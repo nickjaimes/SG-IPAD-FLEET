@@ -1,0 +1,715 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>SG MARKETPLACE</title>
+<style>
+  :root{
+    --bg:#f4f1ea; --surface:#fffdf8; --surface2:#efe9dc; --ink:#1d2a24; --muted:#5a6a61;
+    --line:#d8d0bf; --accent:#0e6b4f; --accent-ink:#ffffff; --gold:#b8860b; --gold-bg:#fdf3d7;
+    --chip:#e7efe9; --danger:#b3261e; --shadow:0 2px 10px rgba(29,42,36,.10);
+    --radius:14px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101613; --surface:#1a211d; --surface2:#232c27; --ink:#eef3ef; --muted:#a9b8ae;
+      --line:#33413a; --accent:#2fae83; --accent-ink:#0b1512; --gold:#e0aa3e; --gold-bg:#2e2716;
+      --chip:#24332b; --danger:#ff8a80; --shadow:0 2px 10px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{font-size:18px}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.5}
+  button,[role="button"],select,input,textarea{font:inherit}
+  button,select,input:not([type="checkbox"]),textarea{min-height:44px}
+  a{color:var(--accent)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px 48px}
+
+  /* Header band */
+  .hero{background:var(--accent);color:#fff;padding:26px 16px 22px}
+  @media (prefers-color-scheme: dark){.hero{background:#0d3d2c}}
+  .hero-in{max-width:1180px;margin:0 auto}
+  .hero h1{margin:0;font-size:2rem;letter-spacing:.02em;font-weight:800}
+  .hero p{margin:6px 0 0;font-size:1.08rem;max-width:640px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .btn{display:inline-flex;align-items:center;gap:8px;border:2px solid transparent;border-radius:10px;
+    padding:10px 18px;font-weight:700;cursor:pointer;text-decoration:none;min-height:48px;font-size:1rem}
+  .btn-white{background:#fff;color:#0e6b4f}
+  .btn-ghost{background:transparent;color:#fff;border-color:rgba(255,255,255,.75)}
+  .btn-accent{background:var(--accent);color:var(--accent-ink)}
+  .btn-plain{background:var(--surface2);color:var(--ink);border-color:var(--line)}
+  .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+  /* Toolbar */
+  .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:20px 0 6px}
+  .search{flex:1 1 260px;display:flex}
+  .search input{flex:1;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:1.05rem}
+  .toolbar select{padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+  .lang{display:flex;gap:6px}
+  .lang button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:44px}
+  .lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+
+  .cats{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+  .cat{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;
+    padding:8px 18px;font-weight:700;cursor:pointer;min-height:44px}
+  .cat[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .count{color:var(--muted);margin:10px 0 0;font-size:.98rem}
+
+  /* Grid + cards */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;margin-top:14px}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .card .photo{position:relative;aspect-ratio:4/3;background:var(--surface2)}
+  .card .photo img{width:100%;height:100%;object-fit:cover;display:block}
+  .badges{position:absolute;top:10px;left:10px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+  .badge{background:var(--gold-bg);color:var(--gold);
+    border:1px solid var(--gold);font-weight:800;font-size:.78rem;letter-spacing:.06em;
+    padding:3px 10px;border-radius:999px}
+  .badge.mine{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .badge.free{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-size:.88rem;padding:5px 12px}
+  .price.free{color:var(--accent);font-size:1.45rem;letter-spacing:.02em}
+  .give-strip{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+    background:var(--gold-bg);border:1.5px solid var(--gold);border-radius:var(--radius);
+    padding:16px 18px;margin-top:16px}
+  .give-strip h2{margin:0;font-size:1.25rem}
+  .give-strip p{margin:4px 0 0;max-width:680px}
+  .give-note{background:var(--chip);border-radius:10px;padding:12px 14px;margin-top:12px;font-weight:700}
+  .card .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .card h3{margin:0;font-size:1.18rem;line-height:1.3}
+  .price{font-size:1.3rem;font-weight:800;color:var(--accent)}
+  .meta{color:var(--muted);font-size:.95rem}
+  .tag{display:inline-block;background:var(--chip);border-radius:6px;padding:2px 9px;font-size:.85rem;font-weight:700}
+  .card .view{margin-top:auto;padding-top:8px}
+  .card .view button{width:100%}
+
+  /* Detail dialog */
+  dialog{border:none;border-radius:16px;padding:0;max-width:640px;width:calc(100% - 32px);
+    background:var(--surface);color:var(--ink);box-shadow:0 12px 40px rgba(0,0,0,.3)}
+  dialog::backdrop{background:rgba(0,0,0,.55)}
+  .detail img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--surface2)}
+  .detail .d-body{padding:18px 20px 22px}
+  .detail h2{margin:0 0 4px;font-size:1.5rem}
+  .detail .desc{margin:10px 0;white-space:pre-wrap}
+  .seller{background:var(--surface2);border-radius:10px;padding:12px 14px;margin-top:12px}
+  .seller p{margin:2px 0}
+  .d-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .close-x{position:absolute;top:10px;right:10px;background:var(--surface);color:var(--ink);
+    border:2px solid var(--line);border-radius:50%;width:44px;height:44px;font-size:1.2rem;cursor:pointer}
+
+  /* Post form */
+  .post{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;margin-top:34px}
+  .post h2{margin:0 0 4px;font-size:1.45rem}
+  .post .sub{color:var(--muted);margin:0 0 14px}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-grid .full{grid-column:1/-1}
+  label{display:block;font-weight:700;margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;border:2px solid var(--line);
+    border-radius:10px;background:var(--bg);color:var(--ink)}
+  .field textarea{min-height:96px;resize:vertical}
+  .hint{font-weight:400;color:var(--muted);font-size:.9rem}
+  .form-note{color:var(--muted);font-size:.95rem;margin:12px 0 0}
+  .err{color:var(--danger);font-weight:700;min-height:1.4em;margin:8px 0 0}
+  .ok-msg{background:var(--chip);border-radius:10px;padding:12px 14px;margin-top:14px;font-weight:700;display:none}
+
+  .empty{background:var(--surface);border:1px dashed var(--line);border-radius:var(--radius);
+    padding:28px;text-align:center;color:var(--muted);margin-top:14px}
+
+  /* Feedback */
+  .feedback{background:var(--surface);border:2px solid var(--gold);border-radius:var(--radius);
+    box-shadow:var(--shadow);padding:20px;margin-top:34px}
+  .feedback h2{margin:0 0 4px;font-size:1.45rem;overflow-wrap:anywhere}
+  .feedback .fb-invite{color:var(--muted);margin:0 0 14px;font-size:1.05rem}
+  .feedback .fb-label{margin:0 0 8px;font-weight:700;color:var(--accent)}
+  .fb-stars{display:flex;flex-wrap:wrap;gap:8px}
+  .fb-star{min-width:54px;min-height:54px;padding:4px 8px;font-size:2rem;line-height:1;
+    color:var(--muted);background:var(--surface2);border:2px solid var(--line);
+    border-radius:10px;cursor:pointer}
+  .fb-star.on{color:var(--gold);border-color:var(--gold);background:var(--gold-bg)}
+  .fb-thanks{margin:10px 0 0;font-weight:700;color:var(--accent)}
+  .fb-thanks[hidden]{display:none}
+  .fb-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  .fb-chip{min-height:54px;padding:8px 18px;border:2px solid var(--line);border-radius:999px;
+    background:var(--surface);color:var(--ink);font-weight:700;cursor:pointer;max-width:100%;overflow-wrap:anywhere}
+  .fb-chip[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+  .fb-message{display:block;width:100%;margin-top:14px;min-height:120px;padding:12px 14px;
+    font-size:1.05rem;line-height:1.55;color:var(--ink);background:var(--bg);
+    border:2px solid var(--line);border-radius:10px;resize:vertical}
+  .fb-send{display:inline-flex;align-items:center;min-height:54px;margin-top:14px;
+    padding:10px 22px;background:var(--accent);color:var(--accent-ink);font-weight:700;
+    font-size:1.08rem;border:2px solid transparent;border-radius:10px;cursor:pointer;
+    max-width:100%;overflow-wrap:anywhere}
+  .fb-honest{margin:12px 0 0;color:var(--muted);font-size:.98rem}
+  .fb-direct{margin:6px 0 0;font-weight:700;color:var(--accent);overflow-wrap:anywhere}
+
+  footer{margin-top:40px;color:var(--muted);font-size:.95rem;border-top:1px solid var(--line);padding-top:16px}
+  @media (max-width:640px){
+    html{font-size:17px}
+    .form-grid{grid-template-columns:1fr}
+    .hero h1{font-size:1.7rem}
+  }
+  @media (min-width:1600px){ html{font-size:20px} .wrap,.hero-in{max-width:1400px} }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <h1>SG MARKETPLACE</h1>
+    <p data-i18n="tagline">Sell it well. Find it fast. Give it away free. Advertise anything — products, giveaways, services, rentals, events.</p>
+    <div class="hero-actions">
+      <a class="btn btn-white" href="#post" data-i18n="ctaPost">＋ Post a listing</a>
+      <a class="btn btn-ghost" href="#browse" id="ctaGive" data-i18n="ctaGive">🎁 Free giveaways</a>
+      <a class="btn btn-ghost" href="#browse" data-i18n="ctaBrowse">Browse listings</a>
+    </div>
+  </div>
+</header>
+
+<div class="wrap" id="browse">
+
+  <div class="toolbar">
+    <div class="search">
+      <input id="q" type="search" data-i18n-ph="searchPh" placeholder="Search: camera, bicycle, lessons…" aria-label="Search listings" />
+    </div>
+    <select id="sort" aria-label="Sort listings">
+      <option value="new" data-i18n="sortNew">Newest first</option>
+      <option value="low" data-i18n="sortLow">Price: low to high</option>
+      <option value="high" data-i18n="sortHigh">Price: high to low</option>
+    </select>
+    <div class="lang" role="group" aria-label="Language">
+      <button id="langEn" aria-pressed="true">EN</button>
+      <button id="langJa" aria-pressed="false">日本語</button>
+    </div>
+  </div>
+
+  <div class="cats" id="cats" role="group" aria-label="Categories"></div>
+
+  <section class="give-strip" aria-label="Free giveaways in Japan">
+    <div>
+      <h2 data-i18n="giveTitle">🎁 Free giveaways — Japan's “please take it” corner</h2>
+      <p data-i18n="giveText">Moving, clearing a room, or passing on something still good? List it free here. In Japan, giveaways keep useful things in the neighbourhood instead of the trash — the taker arranges pickup, says thank you, and the item gets a second life.</p>
+    </div>
+    <button class="btn btn-accent" id="giveBtn" type="button" data-i18n="giveBtn">See free giveaways</button>
+  </section>
+
+  <p class="count" id="count"></p>
+
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>
+    <p data-i18n="emptyMsg">Nothing matches yet. Try another word — or be the first to post it below.</p>
+  </div>
+
+  <section class="post" id="post">
+    <h2 data-i18n="postTitle">Post your listing</h2>
+    <p class="sub" data-i18n="postSub">A clear photo, an honest price, and a way to reach you — that is a professional listing.</p>
+    <form id="postForm" novalidate>
+      <div class="form-grid">
+        <div class="field full">
+          <label for="fTitle" data-i18n="fTitle">Title</label>
+          <input id="fTitle" required maxlength="80" data-i18n-ph="fTitlePh" placeholder="e.g. Vintage film camera, serviced and ready" />
+        </div>
+        <div class="field">
+          <label for="fType" data-i18n="fType">Listing type</label>
+          <select id="fType"></select>
+        </div>
+        <div class="field">
+          <label for="fPrice" data-i18n="fPrice">Price (¥) <span class="hint" data-i18n="fPriceHint">— leave blank for “Ask”</span></label>
+          <input id="fPrice" type="number" min="0" step="1" inputmode="numeric" placeholder="12000" />
+        </div>
+        <div class="field">
+          <label for="fArea" data-i18n="fArea">Area</label>
+          <input id="fArea" maxlength="40" data-i18n-ph="fAreaPh" placeholder="e.g. Asaka, Saitama" />
+        </div>
+        <div class="field">
+          <label for="fSeller" data-i18n="fSeller">Your name or shop name</label>
+          <input id="fSeller" required maxlength="40" placeholder="e.g. Nick S." />
+        </div>
+        <div class="field full">
+          <label for="fContact" data-i18n="fContact">Contact <span class="hint" data-i18n="fContactHint">— email or phone buyers can reach you at</span></label>
+          <input id="fContact" required maxlength="60" placeholder="you@example.com" />
+        </div>
+        <div class="field full">
+          <label for="fPhoto" data-i18n="fPhoto">Photo <span class="hint" data-i18n="fPhotoHint">— optional; shown on your card</span></label>
+          <input id="fPhoto" type="file" accept="image/*" />
+        </div>
+        <div class="field full">
+          <label for="fDesc" data-i18n="fDesc">Description</label>
+          <textarea id="fDesc" required maxlength="600" data-i18n-ph="fDescPh" placeholder="Condition, size, what's included, pickup or delivery…"></textarea>
+        </div>
+      </div>
+      <p class="err" id="formErr" role="alert"></p>
+      <button class="btn btn-accent" type="submit" data-i18n="publish">Publish my listing</button>
+      <p class="form-note" data-i18n="formNote">Your listing appears at the top of the board right away. It stays on this page for this visit — listings are not sent anywhere.</p>
+      <div class="ok-msg" id="okMsg" data-i18n="okMsg">Published! Your listing is at the top of the board. 🎉</div>
+    </form>
+  </section>
+
+  <section class="feedback" aria-labelledby="fbTitle">
+    <h2 id="fbTitle" data-i18n="fbTitle">💬 Your Voice — Feedback</h2>
+    <p class="fb-invite" data-i18n="fbInvite">This marketplace grows by its visitors' voices. Every message is read by the founder, Nick Santiago.</p>
+    <p class="fb-label" id="fbStarLabel" data-i18n="fbStarLabel">Tap a star to rate</p>
+    <div class="fb-stars" role="group" aria-labelledby="fbStarLabel">
+      <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+      <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+      <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+      <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+      <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+    </div>
+    <p class="fb-thanks" id="fbThanks" data-i18n="fbThanks" hidden>Thank you for your rating!</p>
+    <div class="fb-chips" role="group" aria-label="Topic / トピック">
+      <button type="button" class="fb-chip" data-topic="fbLove" aria-pressed="false" data-i18n="fbLove">I love it</button>
+      <button type="button" class="fb-chip" data-topic="fbIdea" aria-pressed="false" data-i18n="fbIdea">An idea for you</button>
+      <button type="button" class="fb-chip" data-topic="fbBug" aria-pressed="false" data-i18n="fbBug">I found a bug</button>
+    </div>
+    <textarea class="fb-message" id="fbMessage" rows="5" data-i18n-ph="fbPh" placeholder="Write your message here…"></textarea>
+    <button type="button" class="fb-send" id="fbSend" data-i18n="fbSend">📩 SEND FEEDBACK</button>
+    <p class="fb-honest" data-i18n="fbHonest">The button opens your mail app — nothing is sent until you press send there.</p>
+    <p class="fb-direct" data-i18n="fbDirect">Or write to us directly: safewayguardian@gmail.com</p>
+  </section>
+
+  <footer>
+    <p data-i18n="footNote">Sample listings are marked SAMPLE so you can see how a good listing looks. Meet sellers in a public place and check the item before you pay.</p>
+  </footer>
+</div>
+
+<dialog id="detail" aria-labelledby="dTitle">
+  <div class="detail" style="position:relative">
+    <button class="close-x" id="dClose" aria-label="Close">✕</button>
+    <img id="dImg" alt="" />
+    <div class="d-body">
+      <span class="tag" id="dTag"></span>
+      <h2 id="dTitle"></h2>
+      <div class="price" id="dPrice"></div>
+      <p class="meta" id="dMeta"></p>
+      <p class="desc" id="dDesc"></p>
+      <p class="give-note" id="dGiveNote" data-i18n="giveNote" hidden>Free giveaway — no payment. Contact the giver, agree a pickup time, and please come as promised.</p>
+      <div class="seller">
+        <p><strong data-i18n="sellerLabel">Seller</strong>: <span id="dSeller"></span></p>
+        <p><strong data-i18n="contactLabel">Contact</strong>: <span id="dContact"></span></p>
+      </div>
+      <div class="d-actions">
+        <a class="btn btn-accent" id="dMail" href="#" data-i18n="contactBtn">Contact seller</a>
+        <button class="btn btn-plain" id="dBack" data-i18n="backBtn">Back to listings</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+
+/* ---------- Categories & translations ---------- */
+var CATS = [
+  { id:"all",      en:"All",        ja:"すべて" },
+  { id:"giveaway", en:"🎁 Giveaways — Free", ja:"🎁 無料・譲渡" },
+  { id:"product",  en:"Products",   ja:"商品" },
+  { id:"service",  en:"Services",   ja:"サービス" },
+  { id:"rental",   en:"Rentals",    ja:"レンタル" },
+  { id:"food",     en:"Food",       ja:"フード" },
+  { id:"event",    en:"Events",     ja:"イベント" },
+  { id:"notice",   en:"Notices",    ja:"お知らせ" }
+];
+var TYPE_LABEL = {};
+CATS.forEach(function(c){ if(c.id!=="all") TYPE_LABEL[c.id]={en:c.en.replace(/s$/,""), ja:c.ja}; });
+TYPE_LABEL.giveaway = {en:"Giveaway · FREE", ja:"無料・譲渡"};
+TYPE_LABEL.product = {en:"Product", ja:"商品"};
+TYPE_LABEL.service = {en:"Service", ja:"サービス"};
+TYPE_LABEL.rental  = {en:"Rental",  ja:"レンタル"};
+TYPE_LABEL.food    = {en:"Food",    ja:"フード"};
+TYPE_LABEL.event   = {en:"Event",   ja:"イベント"};
+TYPE_LABEL.notice  = {en:"Notice",  ja:"お知らせ"};
+
+var I18N = {
+  en:{ tagline:"Sell it well. Find it fast. Give it away free. Advertise anything — products, giveaways, services, rentals, events.",
+    ctaPost:"＋ Post a listing", ctaBrowse:"Browse listings", ctaGive:"🎁 Free giveaways",
+    giveTitle:"🎁 Free giveaways — Japan's “please take it” corner",
+    giveText:"Moving, clearing a room, or passing on something still good? List it free here. In Japan, giveaways keep useful things in the neighbourhood instead of the trash — the taker arranges pickup, says thank you, and the item gets a second life.",
+    giveBtn:"See free giveaways",
+    giveNote:"Free giveaway — no payment. Contact the giver, agree a pickup time, and please come as promised.",
+    free:"FREE",
+    searchPh:"Search: camera, bicycle, free, lessons…",
+    sortNew:"Newest first", sortLow:"Price: low to high", sortHigh:"Price: high to low",
+    emptyMsg:"Nothing matches yet. Try another word — or be the first to post it below.",
+    postTitle:"Post your listing",
+    postSub:"A clear photo, an honest price, and a way to reach you — that is a professional listing. Giving something away? Choose “Giveaways — Free” and the price becomes FREE automatically.",
+    fTitle:"Title", fTitlePh:"e.g. Vintage film camera, serviced and ready",
+    fType:"Listing type", fPrice:"Price (¥)", fPriceHint:"— blank = “Ask”; Giveaway type or 0 = FREE",
+    fArea:"Area", fAreaPh:"e.g. Asaka, Saitama",
+    fSeller:"Your name or shop name",
+    fContact:"Contact", fContactHint:"— email or phone buyers can reach you at",
+    fPhoto:"Photo", fPhotoHint:"— optional; shown on your card",
+    fDesc:"Description", fDescPh:"Condition, size, what's included, pickup or delivery…",
+    publish:"Publish my listing",
+    formNote:"Your listing appears at the top of the board right away. It stays on this page for this visit — listings are not sent anywhere.",
+    okMsg:"Published! Your listing is at the top of the board. 🎉",
+    footNote:"Sample listings are marked SAMPLE so you can see how a good listing looks. Meet sellers in a public place and check the item before you pay. For giveaways there is no payment — just arrange pickup and come at the agreed time.",
+    sellerLabel:"Seller / Giver", contactLabel:"Contact", contactBtn:"Contact seller / giver", backBtn:"Back to listings",
+    viewBtn:"View details", ask:"Ask", sample:"SAMPLE", yours:"YOUR LISTING",
+    showing:function(n){ return n + (n===1 ? " listing" : " listings"); },
+    errFill:"Please fill in the title, your name, a contact, and a short description.",
+    perDay:"/ day", perPerson:"/ person", from:"from ",
+    fbTitle:"💬 Your Voice — Feedback",
+    fbInvite:"This marketplace grows by its visitors' voices. Every message is read by the founder, Nick Santiago.",
+    fbStarLabel:"Tap a star to rate", fbThanks:"Thank you for your rating!",
+    fbLove:"I love it", fbIdea:"An idea for you", fbBug:"I found a bug",
+    fbPh:"Write your message here…", fbSend:"📩 SEND FEEDBACK",
+    fbHonest:"The button opens your mail app — nothing is sent until you press send there.",
+    fbDirect:"Or write to us directly: safewayguardian@gmail.com" },
+  ja:{ tagline:"きれいに売る。すぐ見つける。無料で譲る。商品・無料譲渡・サービス・レンタル・イベント、何でも宣伝できます。",
+    ctaPost:"＋ 出品する", ctaBrowse:"出品を見る", ctaGive:"🎁 無料・譲渡を見る",
+    giveTitle:"🎁 無料・譲渡 —「どうぞお持ちください」のコーナー",
+    giveText:"引っ越し、部屋の片付け、まだ使えるものを次の人へ。ここに無料で出品できます。日本では、譲渡は良いものをゴミにせず地域で活かす習慣です。受け取る方が受け取り日時を調整し、感謝を伝えて、品物に第二の人生を。",
+    giveBtn:"無料・譲渡だけ見る",
+    giveNote:"無料譲渡です — お支払いはありません。出品者に連絡し、受け取り日時を決めて、約束の時間にお越しください。",
+    free:"無料",
+    searchPh:"検索：カメラ、自転車、無料、レッスン…",
+    sortNew:"新しい順", sortLow:"価格の安い順", sortHigh:"価格の高い順",
+    emptyMsg:"まだ見つかりません。別の言葉で探すか、下から最初の出品をどうぞ。",
+    postTitle:"出品する",
+    postSub:"はっきりした写真、正直な価格、連絡先 — それがプロの出品です。無料で譲る場合は「無料・譲渡」を選ぶと、価格は自動で無料になります。",
+    fTitle:"タイトル", fTitlePh:"例：ビンテージフィルムカメラ、整備済み",
+    fType:"出品の種類", fPrice:"価格（円）", fPriceHint:"— 空欄は「要相談」／譲渡または0円は無料",
+    fArea:"地域", fAreaPh:"例：埼玉県朝霞市",
+    fSeller:"あなたの名前・店名",
+    fContact:"連絡先", fContactHint:"— 買い手が連絡できるメールや電話",
+    fPhoto:"写真", fPhotoHint:"— 任意。カードに表示されます",
+    fDesc:"説明", fDescPh:"状態、サイズ、付属品、受け渡し方法…",
+    publish:"出品を公開する",
+    formNote:"出品はすぐにボードの一番上に表示されます。このページを開いている間だけの表示で、どこにも送信されません。",
+    okMsg:"公開しました！あなたの出品はボードの一番上です。🎉",
+    footNote:"サンプル出品には SAMPLE と表示され、良い出品の見本になっています。受け渡しは公共の場所で、品物を確認してからお支払いください。無料譲渡はお支払いなし — 受け取り日時を決めてお越しください。",
+    sellerLabel:"出品者", contactLabel:"連絡先", contactBtn:"出品者に連絡", backBtn:"一覧に戻る",
+    viewBtn:"詳細を見る", ask:"要相談", sample:"SAMPLE", yours:"あなたの出品",
+    showing:function(n){ return n + " 件の出品"; },
+    errFill:"タイトル、名前、連絡先、簡単な説明を入力してください。",
+    perDay:"/ 日", perPerson:"/ 人", from:"〜",
+    fbTitle:"💬 あなたの声 — フィードバック",
+    fbInvite:"このマーケットプレイスは、訪れる皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。",
+    fbStarLabel:"星をタップして評価してください", fbThanks:"評価ありがとうございます！",
+    fbLove:"大好きです", fbIdea:"アイデアがあります", fbBug:"バグを見つけました",
+    fbPh:"ここにメッセージを書いてください…", fbSend:"📩 フィードバックを送る",
+    fbHonest:"ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。",
+    fbDirect:"または直接こちらへ：safewayguardian@gmail.com" }
+};
+var lang = "en";
+function T(k){ return I18N[lang][k]; }
+
+/* ---------- Sample listings (clearly labelled) ---------- */
+var listings = [
+  { id:1, sample:true, type:"product", price:28000, suffix:"",
+    img:"assets/img-01.jpg", alt:"Vintage 35mm film camera on a white background",
+    title:{en:"Vintage 35mm film camera — serviced", ja:"ビンテージフィルムカメラ（整備済み）"},
+    area:{en:"Asaka, Saitama", ja:"埼玉県朝霞市"},
+    seller:"Sample Seller — Camera Corner",
+    contact:"sample@example.com",
+    desc:{en:"Classic 35mm film camera with a fast 58mm lens. Fresh light seals, new battery, shutter speeds checked. A clean, honest example for anyone returning to film.",
+          ja:"58mmの明るいレンズ付きクラシックな35mmフィルムカメラ。モルト交換済み、電池新品、シャッター速度確認済み。フィルムに戻りたい方に。"} },
+  { id:2, sample:true, type:"product", price:15000, suffix:"",
+    img:"assets/img-02.jpg", alt:"City bicycles with baskets parked along a street",
+    title:{en:"City bicycle with basket — ready to ride", ja:"カゴ付きシティサイクル（すぐ乗れます）"},
+    area:{en:"Kita-Fuchū, Tokyo", ja:"東京都北府中"},
+    seller:"Sample Seller — Cycle Sato",
+    contact:"sample@example.com",
+    desc:{en:"Sturdy city bike with front basket, dynamo light and a new chain. Perfect for the station run and weekend errands. Test ride welcome.",
+          ja:"前カゴ、ダイナモライト、チェーン新品の丈夫なシティサイクル。駅までの通勤や週末の買い物に。試乗歓迎。"} },
+  { id:3, sample:true, type:"product", price:3200, suffix:"",
+    img:"assets/img-03.jpg", alt:"Potted monstera plant with large green leaves",
+    title:{en:"Monstera in a white pot — healthy and growing", ja:"モンステラ（白い鉢付き）元気に成長中"},
+    area:{en:"Wakōshi, Saitama", ja:"埼玉県和光市"},
+    seller:"Sample Seller — Green Room",
+    contact:"sample@example.com",
+    desc:{en:"Well-rooted monstera with several fenestrated leaves, in a modern white pot. Bright indirect light and it will reward you with a new leaf every few weeks.",
+          ja:"葉に切れ込みの入った、根の張ったモンステラ。モダンな白い鉢付き。明るい日陰で育てれば数週間ごとに新しい葉が出ます。"} },
+  { id:4, sample:true, type:"product", price:4500, suffix:"",
+    img:"assets/img-04.jpg", alt:"Handmade woven straw tote bag in sunlight",
+    title:{en:"Handwoven market tote — handmade", ja:"手編みマーケットトート（ハンドメイド）"},
+    area:{en:"Shibuya, Tokyo", ja:"東京都渋谷"},
+    seller:"Sample Seller — Atelier Woven",
+    contact:"sample@example.com",
+    desc:{en:"Hand-crocheted raffia tote with braided handles. Fits a laptop, a book and the whole farmers-market run. Each one is made to order in natural or sand.",
+          ja:"ラフィアを手編みしたトートバッグ。ノートPC、本、市場の買い物も入ります。ナチュラルとサンドの2色、受注製作。"} },
+  { id:5, sample:true, type:"service", price:3000, suffix:"perPerson",
+    img:"assets/img-05.jpg", alt:"Close-up of an acoustic guitar body and strings",
+    title:{en:"Acoustic guitar lessons for beginners", ja:"初心者向けアコースティックギター教室"},
+    area:{en:"Asaka / online", ja:"朝霞／オンライン"},
+    seller:"Sample Seller — Studio Strings",
+    contact:"sample@example.com",
+    desc:{en:"Friendly one-hour lessons for total beginners: chords, strumming and your first three songs. Guitar available to borrow for the first month.",
+          ja:"完全初心者向けの楽しい1時間レッスン。コード、ストローク、最初の3曲まで。最初の1か月はギター貸し出し可。"} },
+  { id:6, sample:true, type:"service", price:null, suffix:"",
+    img:"assets/img-06.jpg", alt:"Photographer taking pictures at an event with a professional camera",
+    title:{en:"Event photography & video — festivals, parties, portraits", ja:"イベント撮影（写真・動画）お祭り・パーティー・ポートレート"},
+    area:{en:"Tokyo & Saitama", ja:"東京・埼玉"},
+    seller:"Sample Seller — SG Studio",
+    contact:"sample@example.com",
+    desc:{en:"Professional photo and video coverage for festivals, family events and business gatherings. Edited gallery delivered within one week. Ask for a quote with your date and venue.",
+          ja:"お祭り、家族のイベント、ビジネス集会の写真・動画撮影。編集済みギャラリーを1週間以内にお届け。日程と会場を添えてお見積もりを。"} },
+  { id:7, sample:true, type:"rental", price:6000, suffix:"perDay",
+    img:"assets/img-07.png", alt:"Bright furnished apartment living room with sofa and TV",
+    title:{en:"Sunny guest room — short stays welcome", ja:"日当たりの良いゲストルーム（短期滞在OK）"},
+    area:{en:"Asaka, Saitama", ja:"埼玉県朝霞市"},
+    seller:"Sample Seller — Sakura Stay",
+    contact:"sample@example.com",
+    desc:{en:"Bright, furnished room with its own entrance, five minutes by bicycle from the station. Weekly and monthly rates available — ask for details.",
+          ja:"専用入口のある明るい家具付きの部屋。駅まで自転車で5分。週単位・月単位の料金あり、詳しくはお問い合わせを。"} },
+  { id:8, sample:true, type:"food", price:2500, suffix:"perPerson",
+    img:"assets/img-08.jpg", alt:"Filipino catering dishes laid out for a party",
+    title:{en:"Filipino party catering — trays for 10 to 100 guests", ja:"フィリピン料理ケータリング（10〜100名）"},
+    area:{en:"Tokyo area delivery", ja:"東京エリア配達可"},
+    seller:"Sample Seller — Kusina Catering",
+    contact:"sample@example.com",
+    desc:{en:"Party trays of adobo, pancit, lumpia and more, cooked fresh on the day. Tell us your guest count and date for a full menu and quote.",
+          ja:"アドボ、パンシット、ルンピアなどを当日調理してお届け。人数と日程を教えていただければ、メニューとお見積もりをお送りします。"} },
+  { id:9, sample:true, type:"giveaway", price:0, suffix:"",
+    img:"assets/img-09.jpg", alt:"Light-wood shelf and small side table by a bright window in a Japanese apartment",
+    title:{en:"FREE — Wooden shelf & small table, moving giveaway", ja:"無料 — 木製シェルフと小テーブル（引っ越し譲渡）"},
+    area:{en:"Asaka, Saitama — pickup only", ja:"埼玉県朝霞市 — 受け取りのみ"},
+    seller:"Sample Giver — Moving Family",
+    contact:"sample@example.com",
+    desc:{en:"Light-wood shelf and side table, clean and sturdy, free because we are moving. Ground-floor pickup in Asaka — please bring a friend, the shelf is light but wide. First person who can come gets it.",
+          ja:"引っ越しのため、きれいで丈夫な木製シェルフと小テーブルを無料でお譲りします。朝霞市の1階で受け取りをお願いします。軽いですが大きいので、お二人でお越しください。先に来られる方優先です。"} },
+  { id:10, sample:true, type:"giveaway", price:0, suffix:"",
+    img:"assets/img-10.jpg", alt:"White rice cooker and electric kettle on a kitchen counter",
+    title:{en:"FREE — Rice cooker & electric kettle set", ja:"無料 — 炊飯器と電気ケトルのセット"},
+    area:{en:"Wakōshi, Saitama — pickup only", ja:"埼玉県和光市 — 受け取りのみ"},
+    seller:"Sample Giver — Kitchen Clear-Out",
+    contact:"sample@example.com",
+    desc:{en:"Working rice cooker and electric kettle, cleaned and tested. We upgraded, so these are free to a new home, a student, or anyone starting out in Japan. Pickup evenings or weekends.",
+          ja:"動作確認・清掃済みの炊飯器と電気ケトル。買い替えたため、新しいお家、学生さん、日本で新生活を始める方に無料でお譲りします。受け取りは平日夜か週末で。"} },
+  { id:11, sample:true, type:"giveaway", price:0, suffix:"",
+    img:"assets/img-11.jpg", alt:"Stacked cardboard moving boxes with folded blankets and a small potted plant in a Japanese entryway",
+    title:{en:"FREE — Moving boxes, blankets & a small plant", ja:"無料 — 引っ越し箱・ブランケット・小さい鉢植え"},
+    area:{en:"Niiza, Saitama — pickup only", ja:"埼玉県新座市 — 受け取りのみ"},
+    seller:"Sample Giver — Just Moved In",
+    contact:"sample@example.com",
+    desc:{en:"Clean moving boxes (take all), two washed blankets, and a small healthy plant we have no space for. Perfect if your own move is coming. Please take the whole set in one trip.",
+          ja:"きれいな引っ越し箱（全部まとめて）、洗濯済みブランケット2枚、置き場所のない小さい鉢植えを無料で。ご自分の引っ越しにどうぞ。まとめて一度のお持ち帰りをお願いします。"} }
+];
+var nextId = 100;
+
+/* ---------- Rendering ---------- */
+var grid = document.getElementById("grid");
+var emptyEl = document.getElementById("empty");
+var countEl = document.getElementById("count");
+var activeCat = "all";
+
+function isFree(l){ return l.type === "giveaway" || Number(l.price) === 0; }
+function priceText(l){
+  if (isFree(l)) return T("free") === "無料" ? "無料 · FREE · ¥0" : "FREE · ¥0";
+  if (l.price === null || l.price === undefined || l.price === "") return T("ask");
+  var p = "¥" + Number(l.price).toLocaleString("en-US");
+  if (l.suffix === "perDay") p += " " + T("perDay");
+  if (l.suffix === "perPerson") p += " " + T("perPerson");
+  return p;
+}
+function loc(v){ return (typeof v === "object") ? (v[lang] || v.en) : v; }
+
+function render(){
+  var q = document.getElementById("q").value.trim().toLowerCase();
+  var sort = document.getElementById("sort").value;
+  var items = listings.filter(function(l){
+    if (activeCat !== "all" && l.type !== activeCat) return false;
+    if (!q) return true;
+    var hay = (loc(l.title) + " " + loc(l.desc) + " " + loc(l.area) + " " + l.seller +
+      (isFree(l) ? " free giveaway giveaways 無料 譲渡 ゆずります" : "")).toLowerCase();
+    return hay.indexOf(q) !== -1;
+  });
+  items.sort(function(a,b){
+    if (sort === "low")  return (a.price==null?Infinity:a.price) - (b.price==null?Infinity:b.price);
+    if (sort === "high") return (b.price==null?-1:b.price) - (a.price==null?-1:a.price);
+    return b.id - a.id;
+  });
+  countEl.textContent = T("showing")(items.length);
+  emptyEl.hidden = items.length > 0;
+  grid.innerHTML = "";
+  items.forEach(function(l){
+    var card = document.createElement("article");
+    card.className = "card";
+    var badges = "";
+    if (isFree(l)) badges += '<span class="badge free">' + (lang === "ja" ? "無料 FREE" : "🎁 FREE") + '</span>';
+    if (l.sample) badges += '<span class="badge">' + T("sample") + '</span>';
+    else if (l.mine) badges += '<span class="badge mine">' + T("yours") + '</span>';
+    if (badges) badges = '<div class="badges">' + badges + '</div>';
+    card.innerHTML =
+      '<div class="photo">' + (l.img ? '<img src="' + l.img + '" alt="">' : '') + badges + '</div>' +
+      '<div class="body">' +
+        '<span class="tag">' + TYPE_LABEL[l.type][lang] + '</span>' +
+        '<h3></h3>' +
+        '<div class="price' + (isFree(l) ? ' free' : '') + '"></div>' +
+        '<div class="meta"></div>' +
+        '<div class="view"><button class="btn btn-accent" type="button">' + T("viewBtn") + '</button></div>' +
+      '</div>';
+    card.querySelector("h3").textContent = loc(l.title);
+    card.querySelector(".price").textContent = priceText(l);
+    card.querySelector(".meta").textContent = loc(l.area);
+    var img = card.querySelector("img");
+    if (img) img.alt = l.alt || loc(l.title);
+    card.querySelector("button").addEventListener("click", function(){ openDetail(l); });
+    grid.appendChild(card);
+  });
+}
+
+/* ---------- Categories ---------- */
+var catsEl = document.getElementById("cats");
+function renderCats(){
+  catsEl.innerHTML = "";
+  CATS.forEach(function(c){
+    var b = document.createElement("button");
+    b.className = "cat"; b.type = "button";
+    b.textContent = c[lang];
+    b.setAttribute("aria-pressed", c.id === activeCat ? "true" : "false");
+    b.addEventListener("click", function(){ activeCat = c.id; renderCats(); render(); });
+    catsEl.appendChild(b);
+  });
+  var typeSel = document.getElementById("fType");
+  var cur = typeSel.value;
+  typeSel.innerHTML = "";
+  CATS.forEach(function(c){
+    if (c.id === "all") return;
+    var o = document.createElement("option");
+    o.value = c.id; o.textContent = c[lang];
+    typeSel.appendChild(o);
+  });
+  if (cur) typeSel.value = cur;
+}
+
+/* ---------- Detail dialog ---------- */
+var dlg = document.getElementById("detail");
+function openDetail(l){
+  document.getElementById("dImg").src = l.img || "";
+  document.getElementById("dImg").alt = l.alt || loc(l.title);
+  document.getElementById("dImg").style.display = l.img ? "block" : "none";
+  document.getElementById("dTag").textContent = TYPE_LABEL[l.type][lang] + (l.sample ? " · " + T("sample") : "");
+  document.getElementById("dTitle").textContent = loc(l.title);
+  document.getElementById("dGiveNote").hidden = !isFree(l);
+  var dp = document.getElementById("dPrice");
+  dp.textContent = priceText(l);
+  dp.className = "price" + (isFree(l) ? " free" : "");
+  document.getElementById("dMeta").textContent = loc(l.area);
+  document.getElementById("dDesc").textContent = loc(l.desc);
+  document.getElementById("dSeller").textContent = l.seller;
+  document.getElementById("dContact").textContent = l.contact;
+  var mail = document.getElementById("dMail");
+  if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(l.contact)) {
+    mail.href = "mailto:" + l.contact + "?subject=" + encodeURIComponent("SG MARKETPLACE: " + loc(l.title));
+    mail.style.display = "";
+  } else { mail.style.display = "none"; }
+  if (typeof dlg.showModal === "function") dlg.showModal();
+}
+document.getElementById("dClose").addEventListener("click", function(){ dlg.close(); });
+document.getElementById("dBack").addEventListener("click", function(){ dlg.close(); });
+dlg.addEventListener("click", function(e){ if (e.target === dlg) dlg.close(); });
+
+/* ---------- Post form ---------- */
+var photoData = "";
+document.getElementById("fPhoto").addEventListener("change", function(e){
+  var f = e.target.files && e.target.files[0];
+  if (!f) { photoData = ""; return; }
+  var r = new FileReader();
+  r.onload = function(){ photoData = r.result; };
+  r.readAsDataURL(f);
+});
+document.getElementById("fType").addEventListener("change", function(e){
+  var priceEl = document.getElementById("fPrice");
+  if (e.target.value === "giveaway") { priceEl.value = "0"; }
+  else if (priceEl.value === "0") { priceEl.value = ""; }
+});
+document.getElementById("postForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var title = document.getElementById("fTitle").value.trim();
+  var seller = document.getElementById("fSeller").value.trim();
+  var contact = document.getElementById("fContact").value.trim();
+  var desc = document.getElementById("fDesc").value.trim();
+  var err = document.getElementById("formErr");
+  if (!title || !seller || !contact || !desc) { err.textContent = T("errFill"); return; }
+  err.textContent = "";
+  var typeVal = document.getElementById("fType").value;
+  var priceRaw = document.getElementById("fPrice").value;
+  listings.unshift({
+    id: nextId++, mine: true, sample: false,
+    type: typeVal,
+    price: typeVal === "giveaway" ? 0 : (priceRaw === "" ? null : Number(priceRaw)),
+    suffix: "",
+    img: photoData, alt: title,
+    title: title,
+    area: document.getElementById("fArea").value.trim() || "—",
+    seller: seller, contact: contact, desc: desc
+  });
+  activeCat = typeVal === "giveaway" ? "giveaway" : "all"; renderCats(); render();
+  document.getElementById("okMsg").style.display = "block";
+  document.getElementById("grid").scrollIntoView({ behavior:"smooth", block:"start" });
+  e.target.reset(); photoData = "";
+});
+
+/* ---------- Language ---------- */
+function applyLang(){
+  document.querySelectorAll("[data-i18n]").forEach(function(el){
+    var k = el.getAttribute("data-i18n"); if (I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
+    var k = el.getAttribute("data-i18n-ph"); if (I18N[lang][k]) el.placeholder = I18N[lang][k];
+  });
+  document.getElementById("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+  document.getElementById("langJa").setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+  document.documentElement.lang = lang === "ja" ? "ja" : "en";
+  renderCats(); render();
+}
+function showGiveaways(){
+  activeCat = "giveaway"; renderCats(); render();
+  document.getElementById("grid").scrollIntoView({ behavior:"smooth", block:"start" });
+}
+document.getElementById("giveBtn").addEventListener("click", showGiveaways);
+document.getElementById("ctaGive").addEventListener("click", function(e){ e.preventDefault(); showGiveaways(); });
+document.getElementById("langEn").addEventListener("click", function(){ lang = "en"; applyLang(); });
+document.getElementById("langJa").addEventListener("click", function(){ lang = "ja"; applyLang(); });
+document.getElementById("q").addEventListener("input", render);
+document.getElementById("sort").addEventListener("change", render);
+
+/* ---------- Feedback (in-memory only) ---------- */
+var fbRating = 0;
+var fbTopic = "";
+var fbMessage = document.getElementById("fbMessage");
+document.querySelectorAll(".fb-star").forEach(function(star){
+  star.addEventListener("click", function(){
+    fbRating = parseInt(star.getAttribute("data-star"), 10);
+    document.querySelectorAll(".fb-star").forEach(function(s){
+      s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+    });
+    document.getElementById("fbThanks").hidden = false;
+  });
+});
+document.querySelectorAll(".fb-chip").forEach(function(chip){
+  chip.addEventListener("click", function(){
+    fbTopic = chip.getAttribute("data-topic");
+    document.querySelectorAll(".fb-chip").forEach(function(c){
+      c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+    });
+    if (!fbMessage.value) {
+      fbMessage.value = T(fbTopic) + " — ";
+      fbMessage.focus();
+    }
+  });
+});
+document.getElementById("fbSend").addEventListener("click", function(){
+  var subject = "SG MARKETPLACE — Feedback";
+  if (fbRating > 0) { subject += " (★" + fbRating + ")"; }
+  var msg = fbMessage.value;
+  var parts = [];
+  if (fbTopic) {
+    var topicText = T(fbTopic);
+    var prefix = topicText + " — ";
+    if (msg.indexOf(prefix) === 0) { msg = msg.slice(prefix.length); }
+    parts.push(topicText);
+  }
+  if (msg) { parts.push(msg); }
+  window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+});
+
+applyLang();
+</script>
+</body>
+</html>
