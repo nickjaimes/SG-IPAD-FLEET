@@ -1,0 +1,838 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>TRINITY TNMC-AI — The Tiny Guardian Chip</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Noto+Serif+JP:wght@600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #050b21;
+        --bg-deep: #03071a;
+        --panel: #0b1a42;
+        --panel-2: #0e2154;
+        --panel-3: #123063;
+        --gold: #e8c766;
+        --gold-bright: #f7dd8a;
+        --gold-dim: #9a7f2e;
+        --ink: #f4efdd;
+        --ink-soft: #cfd8f2;
+        --accent: #6fd3e7;
+        --good: #7fe0a8;
+        --gentle: #ffb3a7;
+        --radius: 12px;
+        --bottom-pad: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        * { transition: none !important; animation: none !important; }
+      }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 500px at 50% -120px, #16296b 0%, rgba(22,41,107,0) 60%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-color: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 19px;
+        line-height: 1.75;
+        padding-bottom: var(--bottom-pad);
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      /* ---------- language visibility ---------- */
+      body[data-lang="en"] .jp { display: none !important; }
+      body[data-lang="jp"] .en { display: none !important; }
+
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 16px 8px; }
+
+      /* ---------- Dragon Quest style window ---------- */
+      .win {
+        background: linear-gradient(180deg, var(--panel-2) 0%, var(--panel) 100%);
+        border: 3px solid var(--gold);
+        border-radius: var(--radius);
+        box-shadow:
+          inset 0 0 0 2px var(--bg-deep),
+          inset 0 0 0 4px var(--gold-dim),
+          0 10px 28px rgba(0,0,0,.45);
+        padding: 26px 24px;
+        margin: 0 0 26px;
+      }
+      .win h2, .win h3 {
+        font-family: "Cinzel", "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", Georgia, serif;
+        color: var(--gold-bright);
+        letter-spacing: .02em;
+        margin: 0 0 14px;
+        line-height: 1.35;
+        text-shadow: 0 2px 0 rgba(0,0,0,.5);
+      }
+      .win h2 { font-size: clamp(1.55rem, 4.6vw, 2.15rem); }
+      .win h3 { font-size: clamp(1.2rem, 3.6vw, 1.5rem); }
+      .win p { margin: 0 0 14px; }
+      .win p:last-child { margin-bottom: 0; }
+      .lesson-no {
+        display: inline-block;
+        font-family: "Cinzel", "Noto Serif JP", Georgia, serif;
+        font-weight: 700;
+        color: var(--bg-deep);
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        border-radius: 8px;
+        padding: 2px 14px;
+        margin-bottom: 12px;
+        font-size: 1rem;
+        letter-spacing: .08em;
+      }
+
+      /* ---------- hero ---------- */
+      .hero { text-align: center; padding: 34px 22px 28px; }
+      .hero .crest { font-size: 2.6rem; line-height: 1; color: var(--gold); }
+      .hero h1 {
+        font-family: "Cinzel", "Noto Serif JP", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(2.1rem, 7.5vw, 3.6rem);
+        color: var(--gold-bright);
+        margin: 10px 0 4px;
+        letter-spacing: .03em;
+        text-shadow: 0 3px 0 rgba(0,0,0,.55);
+        line-height: 1.15;
+      }
+      .hero .sub {
+        font-family: "Cinzel", "Noto Serif JP", Georgia, serif;
+        font-size: clamp(1.25rem, 4.5vw, 1.9rem);
+        color: var(--ink);
+        margin: 0 0 14px;
+      }
+      .hero .byline { color: var(--ink-soft); font-size: 1.05rem; margin: 0 0 6px; }
+      .hero .purpose { font-size: 1.15rem; margin: 10px auto 0; max-width: 640px; }
+      .founder-words {
+        margin: 20px auto 0;
+        max-width: 640px;
+        border-top: 1px solid var(--gold-dim);
+        border-bottom: 1px solid var(--gold-dim);
+        padding: 12px 8px;
+        font-style: italic;
+        color: var(--gold-bright);
+        font-size: 1.12rem;
+      }
+
+      /* ---------- honest frame ---------- */
+      .honest {
+        border: 4px solid var(--gold-bright);
+        background: linear-gradient(180deg, #14296b 0%, #0a183f 100%);
+        box-shadow:
+          inset 0 0 0 2px var(--bg-deep),
+          inset 0 0 0 5px var(--gold),
+          0 0 0 2px rgba(247,221,138,.25),
+          0 14px 34px rgba(0,0,0,.55);
+        text-align: left;
+      }
+      .honest .flag {
+        text-align: center;
+        font-family: "Cinzel", "Noto Serif JP", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(1.3rem, 4.5vw, 1.8rem);
+        color: var(--gold-bright);
+        letter-spacing: .06em;
+        margin-bottom: 12px;
+      }
+      .honest p { font-size: 1.13rem; }
+      .honest p.jp-always { color: var(--ink); }
+
+      /* ---------- language toggle ---------- */
+      .langbar { text-align: center; padding: 20px 18px; }
+      .langbar .lbl { display: block; margin-bottom: 12px; color: var(--ink-soft); font-size: 1.02rem; }
+      .lang-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+      .lang-btn {
+        font: inherit;
+        font-size: 1.2rem;
+        font-weight: 700;
+        min-height: 56px;
+        min-width: 150px;
+        padding: 10px 26px;
+        border-radius: 10px;
+        border: 3px solid var(--gold-dim);
+        background: var(--panel-3);
+        color: var(--ink-soft);
+        cursor: pointer;
+      }
+      .lang-btn[aria-pressed="true"] {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color: #231a02;
+        border-color: var(--gold-bright);
+        box-shadow: 0 4px 14px rgba(0,0,0,.4);
+      }
+      .lang-btn:focus-visible, a:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+      /* ---------- lesson menu ---------- */
+      .menu-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+      @media (min-width: 720px) { .menu-list { grid-template-columns: 1fr 1fr; } }
+      .menu-list a {
+        display: flex; align-items: center; gap: 12px;
+        min-height: 52px;
+        padding: 10px 16px;
+        border: 2px solid var(--gold-dim);
+        border-radius: 10px;
+        background: rgba(5,11,33,.35);
+        color: var(--ink);
+        text-decoration: none;
+        font-size: 1.05rem;
+      }
+      .menu-list a:hover { border-color: var(--gold); background: rgba(18,48,99,.55); }
+      .menu-list .n {
+        font-family: "Cinzel", Georgia, serif; font-weight: 700; color: var(--gold-bright);
+        border: 2px solid var(--gold-dim); border-radius: 50%;
+        width: 38px; height: 38px; flex: 0 0 38px;
+        display: flex; align-items: center; justify-content: center;
+      }
+
+      /* ---------- content bits ---------- */
+      .chips { list-style: none; margin: 6px 0 4px; padding: 0; display: grid; gap: 10px; }
+      @media (min-width: 720px) { .chips { grid-template-columns: 1fr 1fr; } }
+      .chips li {
+        border: 2px solid var(--gold-dim); border-radius: 10px;
+        background: rgba(5,11,33,.35); padding: 12px 16px;
+      }
+      .chips b { color: var(--gold-bright); display: block; font-size: 1.08rem; }
+      .laws { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 10px; }
+      .laws li {
+        display: flex; gap: 14px; align-items: flex-start;
+        border: 2px solid var(--gold-dim); border-radius: 10px;
+        background: rgba(5,11,33,.35); padding: 12px 16px;
+      }
+      .laws .num {
+        font-family: "Cinzel", Georgia, serif; font-weight: 900; font-size: 1.3rem;
+        color: var(--bg-deep); background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        border-radius: 8px; width: 44px; height: 44px; flex: 0 0 44px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .laws b { color: var(--gold-bright); }
+      .goldline { color: var(--gold-bright); font-weight: 700; font-size: 1.12rem; }
+      .callout {
+        border: 2px dashed var(--gold); border-radius: 10px;
+        padding: 14px 18px; text-align: center; margin-top: 16px;
+        background: rgba(232,199,102,.07);
+      }
+      .callout .big { font-family: "Cinzel", "Noto Serif JP", Georgia, serif; font-size: 1.5rem; color: var(--gold-bright); font-weight: 700; }
+      .ladder { list-style: none; margin: 10px 0; padding: 0; display: grid; gap: 10px; }
+      .ladder li {
+        border: 2px solid var(--gold-dim); border-radius: 10px; padding: 12px 16px;
+        background: rgba(5,11,33,.35);
+      }
+      .ladder .step { color: var(--accent); font-weight: 700; letter-spacing: .04em; display: block; font-size: .98rem; }
+      .ladder b { color: var(--gold-bright); font-size: 1.1rem; }
+      .duo { display: grid; gap: 16px; margin-top: 6px; }
+      @media (min-width: 760px) { .duo { grid-template-columns: 1fr 1fr; } }
+      .duo .card {
+        border: 2px solid var(--gold-dim); border-radius: 10px;
+        background: rgba(5,11,33,.35); padding: 16px 18px;
+      }
+      .duo .card h3 { margin-top: 0; }
+      .flow {
+        display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: center;
+        margin: 14px 0; text-align: center;
+      }
+      .flow .node {
+        border: 2px solid var(--gold); border-radius: 10px; padding: 10px 18px;
+        font-family: "Cinzel", "Noto Serif JP", Georgia, serif; font-weight: 700; color: var(--gold-bright);
+        background: rgba(5,11,33,.4); font-size: 1.08rem;
+      }
+      .flow .arr { color: var(--gold); font-size: 1.4rem; font-weight: 700; }
+      .motto {
+        text-align: center; font-style: italic; color: var(--gold-bright);
+        font-size: 1.18rem; margin-top: 16px;
+      }
+      .cols { display: grid; gap: 16px; }
+      @media (min-width: 760px) { .cols { grid-template-columns: 1fr 1fr; } }
+      .cols .card { border-radius: 10px; padding: 16px 18px; }
+      .cols .real { border: 2px solid var(--good); background: rgba(127,224,168,.06); }
+      .cols .dream { border: 2px solid var(--accent); background: rgba(111,211,231,.06); }
+      .cols h3 { margin-top: 0; }
+      .cols .real h3 { color: var(--good); }
+      .cols .dream h3 { color: var(--accent); }
+      .cols ul { margin: 0; padding-left: 22px; }
+      .cols li { margin-bottom: 8px; }
+      .closing { text-align: center; font-size: 1.15rem; color: var(--gold-bright); margin-top: 18px; font-style: italic; }
+
+      /* ---------- gallery ---------- */
+      .gallery { display: grid; gap: 18px; grid-template-columns: 1fr; }
+      @media (min-width: 560px) { .gallery { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 900px) { .gallery { grid-template-columns: 1fr 1fr 1fr; } }
+      figure.poster { margin: 0; }
+      .poster-btn {
+        display: block; width: 100%; padding: 0; cursor: zoom-in;
+        background: var(--panel-3); border: 2px solid var(--gold-dim); border-radius: 10px; overflow: hidden;
+      }
+      .poster-btn:hover { border-color: var(--gold); }
+      .poster-btn img { display: block; width: 100%; height: auto; }
+      figcaption { padding: 10px 4px 0; font-size: 1rem; color: var(--ink); }
+      figcaption .no { color: var(--gold-bright); font-family: "Cinzel", Georgia, serif; font-weight: 700; margin-right: 8px; }
+      .tap-hint { color: var(--ink-soft); font-size: .98rem; }
+
+      /* lightbox */
+      .lightbox {
+        position: fixed; inset: 0; z-index: 50;
+        background: rgba(3,7,26,.94);
+        display: none; flex-direction: column; align-items: center; justify-content: center;
+        padding: 18px 14px calc(18px + var(--bottom-pad));
+      }
+      .lightbox.open { display: flex; }
+      .lightbox img { max-width: min(94vw, 720px); max-height: 74vh; width: auto; height: auto; border: 3px solid var(--gold); border-radius: 10px; }
+      .lightbox .cap { color: var(--ink); margin-top: 14px; text-align: center; font-size: 1.05rem; max-width: 720px; }
+      .lb-close {
+        position: absolute; top: 14px; right: 14px;
+        min-width: 56px; min-height: 56px; font-size: 1.5rem; line-height: 1;
+        border-radius: 50%; border: 3px solid var(--gold);
+        background: var(--panel-2); color: var(--gold-bright); cursor: pointer;
+      }
+
+      /* ---------- quiz ---------- */
+      .q { border: 2px solid var(--gold-dim); border-radius: 10px; background: rgba(5,11,33,.35); padding: 16px 18px; margin-bottom: 16px; }
+      .q .qtext { font-size: 1.13rem; font-weight: 700; margin: 0 0 12px; }
+      .q .qtext .qn { color: var(--gold-bright); font-family: "Cinzel", Georgia, serif; margin-right: 8px; }
+      .opts { display: grid; gap: 10px; }
+      .opt {
+        font: inherit; text-align: left; font-size: 1.05rem;
+        min-height: 52px; padding: 10px 16px;
+        border-radius: 10px; border: 2px solid var(--gold-dim);
+        background: var(--panel-3); color: var(--ink); cursor: pointer;
+      }
+      .opt:hover:not(:disabled) { border-color: var(--gold); }
+      .opt:disabled { cursor: default; opacity: .85; }
+      .opt.correct { border-color: var(--good); background: rgba(127,224,168,.14); color: #eafff2; opacity: 1; }
+      .opt.wrong { border-color: var(--gentle); background: rgba(255,179,167,.10); opacity: 1; }
+      .feedback { margin: 12px 0 0; font-size: 1.03rem; display: none; }
+      .feedback.show { display: block; }
+      .feedback.good { color: var(--good); }
+      .feedback.soft { color: var(--gold-bright); }
+      .score {
+        display: none; text-align: center; border: 2px dashed var(--gold); border-radius: 10px;
+        padding: 16px; margin-top: 6px; background: rgba(232,199,102,.07);
+        font-size: 1.2rem; color: var(--gold-bright); font-weight: 700;
+      }
+      .score.show { display: block; }
+      .honest-line { color: var(--ink-soft); font-size: 1rem; text-align: center; margin-top: 14px; }
+      .retry {
+        font: inherit; font-weight: 700; font-size: 1.05rem; min-height: 52px; padding: 10px 26px;
+        border-radius: 10px; border: 3px solid var(--gold);
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: #231a02; cursor: pointer;
+        display: none; margin: 16px auto 0;
+      }
+      .retry.show { display: block; }
+
+      /* ---------- footer ---------- */
+      footer { text-align: center; padding: 10px 16px 34px; color: var(--ink-soft); }
+      footer .f1 { font-family: "Cinzel", "Noto Serif JP", Georgia, serif; color: var(--gold-bright); font-size: 1.25rem; font-weight: 700; margin: 0 0 4px; }
+      footer .f2 { font-size: 1rem; margin: 0 0 4px; }
+      footer .f3 { font-size: .85rem; margin: 0 0 18px; }
+      footer .feedback a {
+        display: inline-flex; align-items: center; min-height: 48px; padding: 8px 22px;
+        border: 2px solid var(--gold-dim); border-radius: 10px; color: var(--gold-bright);
+        text-decoration: none; font-size: 1.02rem;
+      }
+      footer .feedback a:hover { border-color: var(--gold); }
+    </style>
+  </head>
+  <body data-lang="en">
+    <div class="wrap">
+
+      <!-- ================= THE HONEST FRAME (always both languages) ================= -->
+      <section class="win honest" aria-label="Please read first">
+        <div class="flag">⚠ PLEASE READ FIRST ・ 最初にお読みください ⚠</div>
+        <p><strong>A concept of the future — nothing on this page is a real product. Nothing here diagnoses, treats, or prevents any disease. It is a learning vision: study the ideas, dream carefully.</strong></p>
+        <p class="jp-always" lang="ja"><strong>未来のコンセプトです — このページの内容は実在の製品ではありません。診断・治療・予防をうたうものではありません。アイデアを学ぶためのビジョンです。</strong></p>
+      </section>
+
+      <!-- ================= HERO ================= -->
+      <header class="win hero">
+        <div class="crest" aria-hidden="true">◆</div>
+        <h1>TRINITY TNMC-AI</h1>
+        <p class="sub">
+          <span class="en">The Tiny Guardian Chip</span>
+          <span class="jp" lang="ja">小さな守護チップ</span>
+        </p>
+        <p class="byline">
+          <span class="en">A concept by Nick Santiago, Founder of the QUENNE Initiative</span>
+          <span class="jp" lang="ja">QUENNEイニシアチブ創設者 Nick Santiago によるコンセプト</span>
+        </p>
+        <p class="purpose">
+          <span class="en">A learning page — made for viewers and learners to acquire knowledge, one small idea at a time.</span>
+          <span class="jp" lang="ja">学びのページです — 見る人・学ぶ人が、小さなアイデアを一つずつ身につけるために作られました。</span>
+        </p>
+        <p class="founder-words">
+          <span class="en">“All just a fantasy — maybe someday it will really happen.”<br />— Nick Santiago, the founder</span>
+          <span class="jp" lang="ja">「すべてはただの夢。でも、いつか本当になるかもしれない。」<br />— 創設者 Nick Santiago</span>
+        </p>
+      </header>
+
+      <!-- ================= LANGUAGE TOGGLE ================= -->
+      <section class="win langbar" aria-label="Language">
+        <span class="lbl">
+          <span class="en">Choose your language</span>
+          <span class="jp" lang="ja">言語を選んでください</span>
+        </span>
+        <div class="lang-btns">
+          <button type="button" class="lang-btn" id="btn-en" aria-pressed="true">English</button>
+          <button type="button" class="lang-btn" id="btn-jp" aria-pressed="false" lang="ja">日本語</button>
+        </div>
+      </section>
+
+      <!-- ================= LESSON MENU ================= -->
+      <nav class="win" aria-label="Lessons">
+        <h2>
+          <span class="en">The Seven Lessons</span>
+          <span class="jp" lang="ja">7つのレッスン</span>
+        </h2>
+        <ul class="menu-list">
+          <li><a href="#lesson1"><span class="n">1</span><span class="en">What is TNMC-AI?</span><span class="jp" lang="ja">TNMC-AIとは何か？</span></a></li>
+          <li><a href="#lesson2"><span class="n">2</span><span class="en">The Eight Laws Inside</span><span class="jp" lang="ja">内なる八つの法</span></a></li>
+          <li><a href="#lesson3"><span class="n">3</span><span class="en">Powered by the Body</span><span class="jp" lang="ja">体が電源</span></a></li>
+          <li><a href="#lesson4"><span class="n">4</span><span class="en">The Cardio-Guardian</span><span class="jp" lang="ja">心臓の守護者</span></a></li>
+          <li><a href="#lesson5"><span class="n">5</span><span class="en">Two Kinds of Guardian</span><span class="jp" lang="ja">二つの守護者</span></a></li>
+          <li><a href="#lesson6"><span class="n">6</span><span class="en">From Factory to Body</span><span class="jp" lang="ja">工場から体へ</span></a></li>
+          <li><a href="#lesson7"><span class="n">7</span><span class="en">Real Today, Still a Dream</span><span class="jp" lang="ja">今日の現実、まだ夢のもの</span></a></li>
+          <li><a href="#gallery"><span class="n">✦</span><span class="en">The Vision Posters</span><span class="jp" lang="ja">ビジョン・ポスター</span></a></li>
+          <li><a href="#quiz"><span class="n">?</span><span class="en">Check Your Learning</span><span class="jp" lang="ja">学びのチェック</span></a></li>
+        </ul>
+      </nav>
+
+      <!-- ================= LESSON 1 ================= -->
+      <section class="win" id="lesson1">
+        <span class="lesson-no"><span class="en">LESSON 1</span><span class="jp" lang="ja">レッスン 1</span></span>
+        <h2><span class="en">What is TNMC-AI?</span><span class="jp" lang="ja">TNMC-AIとは何か？</span></h2>
+        <div class="en">
+          <p>TNMC-AI means <strong>TRINITY Nano/Micro-Chip AI</strong>. In this vision it is a <strong>tiny, trusted co-processor</strong> — a chip only <strong>3 to 5 millimetres</strong> across that lives close to the body and works quietly beside it.</p>
+          <p>It has three jobs. First, it <strong>senses</strong> the body's signals. Second, it <strong>thinks small</strong>, right on the chip itself — a method called <strong>TinyML</strong>, tiny machine learning. Third, it <strong>coordinates</strong> with a wearable TRINITY hub that a person carries or wears.</p>
+          <p>And above the chip, always, stand two things: <strong>strict policy</strong> — written rules it may never break — and <strong>human oversight</strong>. The chip is a helper. It is never the boss.</p>
+          <p>The vision draws the chip in five shapes:</p>
+        </div>
+        <div class="jp" lang="ja">
+          <p>TNMC-AIとは<strong>「TRINITY ナノ／マイクロチップAI」</strong>のことです。このビジョンでは、わずか<strong>3〜5ミリ</strong>ほどの<strong>小さくて信頼できる補助プロセッサ</strong> — 体のそばに置かれ、静かに働くチップです。</p>
+          <p>仕事は3つです。1つ目は、体の信号を<strong>感じ取る</strong>こと。2つ目は、チップ自身の上で<strong>小さく考える</strong>こと — これは<strong>TinyML</strong>（小さな機械学習）と呼ばれる方法です。3つ目は、身につけるウェアラブルなTRINITYハブと<strong>連携する</strong>ことです。</p>
+          <p>そしてチップの上には、いつも2つのものがあります。<strong>厳格なポリシー</strong>（決して破れない書かれたルール）と、<strong>人間の見守り</strong>です。チップは助手であり、決して主人ではありません。</p>
+          <p>ビジョンでは、チップは5つの形で描かれています。</p>
+        </div>
+        <ul class="chips">
+          <li><b><span class="en">Capsule</span><span class="jp" lang="ja">カプセル型</span></b><span class="en">A small pill-shaped form.</span><span class="jp" lang="ja">小さなカプセルの形。</span></li>
+          <li><b><span class="en">Neural mote</span><span class="jp" lang="ja">ニューラル・モート</span></b><span class="en">A dust-sized speck that sits near the nerves.</span><span class="jp" lang="ja">神経のそばに置かれる、ほこりほどの小さな粒。</span></li>
+          <li><b><span class="en">Nerve cuff</span><span class="jp" lang="ja">神経カフ</span></b><span class="en">A gentle ring that wraps around a nerve.</span><span class="jp" lang="ja">神経をそっと包む輪。</span></li>
+          <li><b><span class="en">Skin sensor</span><span class="jp" lang="ja">皮膚センサー</span></b><span class="en">A sensor that rests on the skin.</span><span class="jp" lang="ja">皮膚の上に置かれるセンサー。</span></li>
+          <li><b><span class="en">Secure crypto enclave</span><span class="jp" lang="ja">セキュア暗号エンクレーブ</span></b><span class="en">A locked vault inside the chip that guards its keys and messages.</span><span class="jp" lang="ja">チップの中の鍵のかかった金庫。鍵と通信を守ります。</span></li>
+        </ul>
+      </section>
+
+      <!-- ================= LESSON 2 ================= -->
+      <section class="win" id="lesson2">
+        <span class="lesson-no"><span class="en">LESSON 2</span><span class="jp" lang="ja">レッスン 2</span></span>
+        <h2><span class="en">The Eight Laws Inside</span><span class="jp" lang="ja">内なる八つの法</span></h2>
+        <p class="en">Inside the chip, the layers rise like the floors of a tower — software below, policy above. From the first floor to the eighth, the laws are:</p>
+        <p class="jp" lang="ja">チップの中では、層が塔の階のように積み上がります — 下にソフトウェア、上にポリシー。第1層から第8層まで、法はこうです。</p>
+        <ol class="laws">
+          <li><span class="num">1</span><div><b><span class="en">Hard safety first</span><span class="jp" lang="ja">安全を絶対に第一に</span></b><br /><span class="en">No command may ever break the safety limits.</span><span class="jp" lang="ja">どんな命令も、安全の限界を破ることはできません。</span></div></li>
+          <li><span class="num">2</span><div><b><span class="en">TinyML reads the signals</span><span class="jp" lang="ja">TinyMLが信号を読む</span></b><br /><span class="en">The chip's small brain reads the body's signals and picks out what matters.</span><span class="jp" lang="ja">チップの小さな頭脳が体の信号を読み、大事なものを見つけます。</span></div></li>
+          <li><span class="num">3</span><div><b><span class="en">Authenticate &amp; hand off</span><span class="jp" lang="ja">認証して、引き渡す</span></b><br /><span class="en">The chip proves who it is before it passes anything on.</span><span class="jp" lang="ja">何かを引き渡す前に、チップは自分が本物であることを証明します。</span></div></li>
+          <li><span class="num">4</span><div><b><span class="en">Decide, human-centred</span><span class="jp" lang="ja">人間中心に決める</span></b><br /><span class="en">Decisions are made for the person, with the person in mind.</span><span class="jp" lang="ja">判断は、その人のために、その人を思って行われます。</span></div></li>
+          <li><span class="num">5</span><div><b><span class="en">Secure maintenance</span><span class="jp" lang="ja">安全な保守</span></b><br /><span class="en">Repairs and updates happen only in a guarded, safe way.</span><span class="jp" lang="ja">修理や更新は、守られた安全な方法でのみ行われます。</span></div></li>
+          <li><span class="num">6</span><div><b><span class="en">Maintenance within budgets</span><span class="jp" lang="ja">予算の内側で保守する</span></b><br /><span class="en">Power and work always stay inside their set limits.</span><span class="jp" lang="ja">電力も仕事も、決められた限界の内側に収まります。</span></div></li>
+          <li><span class="num">7</span><div><b><span class="en">Constrain &amp; execute only signed commands</span><span class="jp" lang="ja">制約し、署名された命令だけを実行</span></b><br /><span class="en">The chip obeys only signed, approved commands — nothing else.</span><span class="jp" lang="ja">チップが従うのは、署名され承認された命令だけです。それ以外には従いません。</span></div></li>
+          <li><span class="num">8</span><div><b><span class="en">Log &amp; learn (anonymized)</span><span class="jp" lang="ja">記録し、学ぶ（匿名化して）</span></b><br /><span class="en">Everything is written down with names removed, so the system can learn safely.</span><span class="jp" lang="ja">すべてが名前を消して記録され、システムは安全に学べます。</span></div></li>
+        </ol>
+        <p class="goldline"><span class="en">The chip never acts alone — policy and people stand above it.</span><span class="jp" lang="ja">チップは決して単独では動きません — ポリシーと人が、その上に立っています。</span></p>
+      </section>
+
+      <!-- ================= LESSON 3 ================= -->
+      <section class="win" id="lesson3">
+        <span class="lesson-no"><span class="en">LESSON 3</span><span class="jp" lang="ja">レッスン 3</span></span>
+        <h2><span class="en">Powered by the Body</span><span class="jp" lang="ja">体が電源</span></h2>
+        <div class="en">
+          <p>No battery to change. No cable to plug in. In the vision, the chip lives on energy the body gives away for free, gathered in two ways:</p>
+          <p><strong>Body heat.</strong> A thermoelectric harvester turns the warmth of the body into a small trickle of electricity.</p>
+          <p><strong>Heartbeat motion.</strong> A piezoelectric harvester turns the tiny movement of each heartbeat into power.</p>
+          <p>The AI spends this power wisely. When the heart is active, the chip is active. When the body rests, the chip rests too — learning quietly in a low-power mode, sipping energy instead of drinking it.</p>
+        </div>
+        <div class="jp" lang="ja">
+          <p>電池交換も、ケーブルもいりません。このビジョンでは、チップは体が無料で分け与えてくれるエネルギーで生きています。集め方は2つです。</p>
+          <p><strong>体熱。</strong>熱電ハーベスターが、体の温かさを小さな電気の流れに変えます。</p>
+          <p><strong>心臓の動き。</strong>圧電ハーベスターが、心拍ごとの小さな動きを電力に変えます。</p>
+          <p>AIはこの電力を賢く使います。心臓が活発なときはチップも活発に。体が休むときはチップも休み、低電力モードで静かに学びます — エネルギーをがぶ飲みせず、少しずつすするのです。</p>
+        </div>
+        <div class="callout">
+          <span class="en">The target written on the posters</span>
+          <span class="jp" lang="ja">ポスターに書かれた目標</span><br />
+          <span class="big"><span class="en">Under 5 mW</span><span class="jp" lang="ja">5ミリワット未満</span></span><br />
+          <span class="en">Less power than a small LED light.</span>
+          <span class="jp" lang="ja">小さなLEDライトより少ない電力です。</span>
+        </div>
+      </section>
+
+      <!-- ================= LESSON 4 ================= -->
+      <section class="win" id="lesson4">
+        <span class="lesson-no"><span class="en">LESSON 4</span><span class="jp" lang="ja">レッスン 4</span></span>
+        <h2><span class="en">The Cardio-Guardian</span><span class="jp" lang="ja">心臓の守護者（カーディオ・ガーディアン）</span></h2>
+        <div class="en">
+          <p>The first imagined job for the chip is guarding the heart. Placed near the heart, the Cardio-Guardian watches three kinds of signals: <strong>electrical</strong> (the sparks of the heart's rhythm), <strong>chemical</strong> (what flows in the blood), and <strong>mechanical</strong> (the heart's movement and pressure).</p>
+          <p>The on-chip AI studies these signals and looks for risky patterns. If something looks wrong, the response climbs a ladder — one careful step at a time:</p>
+        </div>
+        <div class="jp" lang="ja">
+          <p>チップの最初の想像上の仕事は、心臓を守ることです。心臓の近くに置かれたカーディオ・ガーディアンは、3種類の信号を見守ります。<strong>電気的</strong>信号（心臓のリズムの火花）、<strong>化学的</strong>信号（血液の中を流れるもの）、そして<strong>機械的</strong>信号（心臓の動きと圧力）です。</p>
+          <p>チップ上のAIはこれらの信号を学び、危険なパターンを探します。何かおかしいと感じたら、対応ははしごを登るように、一歩ずつ慎重に進みます。</p>
+        </div>
+        <ol class="ladder">
+          <li><span class="step"><span class="en">STEP 1 — FIRST</span><span class="jp" lang="ja">ステップ 1 — 最初に</span></span><b><span class="en">Alert</span><span class="jp" lang="ja">アラート（知らせる）</span></b><br /><span class="en">Warn the person and the people who care for them.</span><span class="jp" lang="ja">本人と、ケアをする人たちに知らせます。</span></li>
+          <li><span class="step"><span class="en">STEP 2 — SECOND</span><span class="jp" lang="ja">ステップ 2 — 次に</span></span><b><span class="en">Assist</span><span class="jp" lang="ja">アシスト（助ける）</span></b><br /><span class="en">Gentle support, only in the ways it was designed to give.</span><span class="jp" lang="ja">設計された方法の範囲で、穏やかに支援します。</span></li>
+          <li><span class="step"><span class="en">STEP 3 — LAST</span><span class="jp" lang="ja">ステップ 3 — 最後に</span></span><b><span class="en">Emergency escalation</span><span class="jp" lang="ja">緊急エスカレーション</span></b><br /><span class="en">Call for human help — the last step, never the first.</span><span class="jp" lang="ja">人間の助けを呼びます — 最後の手段であり、決して最初ではありません。</span></li>
+        </ol>
+        <p class="en">At every step, <strong>humans stay in command</strong>. And so the person is never left in the dark, a simple score — the <strong>Cardiac Risk Index</strong> — could be shown on a watch or a skin patch, letting the person see what the guardian sees.</p>
+        <p class="jp" lang="ja">どのステップでも、<strong>指揮をとるのは人間</strong>です。そして本人が置いてきぼりにならないよう、シンプルなスコア — <strong>心臓リスク指数</strong> — を時計や皮膚パッチに表示できます。守護者が見ているものを、本人も見られるのです。</p>
+      </section>
+
+      <!-- ================= LESSON 5 ================= -->
+      <section class="win" id="lesson5">
+        <span class="lesson-no"><span class="en">LESSON 5</span><span class="jp" lang="ja">レッスン 5</span></span>
+        <h2><span class="en">Two Kinds of Guardian</span><span class="jp" lang="ja">二つの守護者</span></h2>
+        <div class="duo">
+          <div class="card">
+            <h3><span class="en">The Stationary Guardian</span><span class="jp" lang="ja">静止型ガーディアン</span></h3>
+            <p class="en">The “Silent Guardian.” It stays <strong>fixed at one site</strong> in the body and does two quiet jobs: it <strong>monitors</strong> — watches without rest — and it <strong>regulates</strong> — helps keep things steady.</p>
+            <p class="jp" lang="ja">「静かなる守護者」。体の中の<strong>一つの場所に固定</strong>され、2つの静かな仕事をします。<strong>監視</strong> — 休まず見守ること。そして<strong>調整</strong> — 状態を安定させる手助けです。</p>
+          </div>
+          <div class="card">
+            <h3><span class="en">The Navigating Healer</span><span class="jp" lang="ja">移動型ヒーラー</span></h3>
+            <p class="en">Also called the <strong>Micro Explorer</strong>. This one is imagined to <strong>travel through the body's fluids</strong> to reach a target — to look closely, report back, and one day perhaps help with repair.</p>
+            <p class="jp" lang="ja"><strong>マイクロ・エクスプローラー</strong>とも呼ばれます。こちらは<strong>体液の中を移動して</strong>目標にたどり着く姿が想像されています — 近くで観察し、報告し、いつか修復の手助けをするかもしれません。</p>
+          </div>
+        </div>
+        <p class="en" style="margin-top:16px;">And guardians need not work alone. The vision joins them into one network — a guardian for the <strong>brain</strong>, the <strong>heart</strong>, the <strong>lungs</strong>, the <strong>liver</strong> and the <strong>spine</strong> — all sharing one synchronized picture of the whole body. Together, they form the <strong>Internal Guardian System</strong>.</p>
+        <p class="jp" lang="ja" style="margin-top:16px;">守護者は一人で働く必要はありません。このビジョンでは、<strong>脳</strong>・<strong>心臓</strong>・<strong>肺</strong>・<strong>肝臓</strong>・<strong>背骨</strong>の守護者が一つのネットワークにつながり、体全体の同期した姿を共有します。それが<strong>内部ガーディアン・システム</strong>です。</p>
+      </section>
+
+      <!-- ================= LESSON 6 ================= -->
+      <section class="win" id="lesson6">
+        <span class="lesson-no"><span class="en">LESSON 6</span><span class="jp" lang="ja">レッスン 6</span></span>
+        <h2><span class="en">From Factory to Body</span><span class="jp" lang="ja">工場から体へ</span></h2>
+        <div class="en">
+          <p>A chip this small cannot be built by ordinary hands. In the vision, the whole <strong>TRINITY AI Ecosystem</strong> makes it. <strong>NORYEL QGNSF Robotics</strong> fabricates the chips under TRINITY AI guidance, through <strong>supervised autonomous assembly</strong> — robots do the building, people do the supervising. <strong>EAGLE EYE</strong> imaging watches the work and checks every detail.</p>
+          <p>Above the factory sits the <strong>TRINITY Cloud</strong> framework — a circle of three moves that never stops turning:</p>
+        </div>
+        <div class="jp" lang="ja">
+          <p>これほど小さなチップは、普通の手では作れません。このビジョンでは、<strong>TRINITY AIエコシステム</strong>全体がそれを作ります。<strong>NORYEL QGNSFロボティクス</strong>がTRINITY AIの導きのもとでチップを製造し、<strong>監督付き自律組み立て</strong> — ロボットが作り、人間が監督します。<strong>EAGLE EYE</strong>の画像技術が作業を見守り、細部までチェックします。</p>
+          <p>工場の上には<strong>TRINITYクラウド</strong>の枠組みがあります — 止まることなく回り続ける、3つの動きの円です。</p>
+        </div>
+        <div class="flow" aria-hidden="false">
+          <span class="node"><span class="en">Creation</span><span class="jp" lang="ja">創造</span></span>
+          <span class="arr">→</span>
+          <span class="node"><span class="en">Interpretation</span><span class="jp" lang="ja">解釈</span></span>
+          <span class="arr">→</span>
+          <span class="node"><span class="en">Implementation</span><span class="jp" lang="ja">実装</span></span>
+          <span class="arr">↺</span>
+        </div>
+        <p class="en" style="text-align:center;">Make it. Understand it. Apply it. Then begin again.</p>
+        <p class="jp" lang="ja" style="text-align:center;">作る。理解する。活かす。そして、また始める。</p>
+        <p class="motto"><span class="en">“From atom to awareness — we forge intelligence that heals.”</span><span class="jp" lang="ja">「原子から意識へ — 私たちは、癒す知能を鍛え上げる。」</span></p>
+      </section>
+
+      <!-- ================= LESSON 7 ================= -->
+      <section class="win" id="lesson7">
+        <span class="lesson-no"><span class="en">LESSON 7</span><span class="jp" lang="ja">レッスン 7</span></span>
+        <h2><span class="en">What Is Real Today, What Is Still a Dream</span><span class="jp" lang="ja">今日の現実と、まだ夢のもの</span></h2>
+        <p class="en">An honest lesson to end with. TNMC-AI itself is a dream — but it has real neighbours, devices that exist today and point the way. Look at the two columns carefully:</p>
+        <p class="jp" lang="ja">最後は正直なレッスンです。TNMC-AI自体は夢です — しかし、今日すでに存在し、道を示してくれる「現実の隣人」たちがいます。2つの列をよく見てください。</p>
+        <div class="cols">
+          <div class="card real">
+            <h3><span class="en">✓ Real Today</span><span class="jp" lang="ja">✓ 今日の現実</span></h3>
+            <ul>
+              <li><span class="en"><strong>Pacemakers and implantable heart monitors</strong> — small guardians already living beside real hearts.</span><span class="jp" lang="ja"><strong>ペースメーカーと植込み型心臓モニター</strong> — すでに本物の心臓のそばで働く、小さな守護者たち。</span></li>
+              <li><span class="en"><strong>Capsule endoscopy</strong> — a camera inside a pill you swallow, travelling through the body taking pictures.</span><span class="jp" lang="ja"><strong>カプセル内視鏡</strong> — 飲み込むカプセルの中のカメラが、体の中を旅して写真を撮ります。</span></li>
+              <li><span class="en"><strong>Continuous glucose monitors</strong> — skin sensors that read the body's chemistry day and night.</span><span class="jp" lang="ja"><strong>持続血糖モニター</strong> — 昼も夜も体の化学信号を読み続ける皮膚センサー。</span></li>
+              <li><span class="en"><strong>Body-heat powered research sensors</strong> — laboratory devices already sipping power from warmth, like the chip in this vision.</span><span class="jp" lang="ja"><strong>体熱で動く研究用センサー</strong> — このビジョンのチップのように、すでに温かさから電力を得ている実験室の装置。</span></li>
+            </ul>
+          </div>
+          <div class="card dream">
+            <h3><span class="en">✦ Still a Dream</span><span class="jp" lang="ja">✦ まだ夢のもの</span></h3>
+            <ul>
+              <li><span class="en"><strong>One chip that senses everything</strong> — a single tiny guardian reading every signal at once.</span><span class="jp" lang="ja"><strong>すべてを感じ取る1つのチップ</strong> — あらゆる信号を一度に読む、小さな守護者。</span></li>
+              <li><span class="en"><strong>Navigating healing micro-robots</strong> — travellers that swim through the body to find and fix trouble.</span><span class="jp" lang="ja"><strong>体の中を移動して治すマイクロロボット</strong> — 体の中を泳いで問題を見つけ、直す旅人たち。</span></li>
+              <li><span class="en"><strong>Self-evolving implant networks</strong> — guardians inside the body that learn and change together on their own.</span><span class="jp" lang="ja"><strong>自己進化するインプラント・ネットワーク</strong> — 体の中で自ら学び、共に変化する守護者たち。</span></li>
+            </ul>
+          </div>
+        </div>
+        <p class="closing"><span class="en">Every real device in the first column began as somebody's fantasy in the second.</span><span class="jp" lang="ja">左の列の実在の機器はすべて、かつて誰かの夢でした。</span></p>
+      </section>
+
+      <!-- ================= POSTER GALLERY ================= -->
+      <section class="win" id="gallery">
+        <h2><span class="en">The Vision Posters</span><span class="jp" lang="ja">ビジョン・ポスター</span></h2>
+        <p class="en">The founder's sixteen vision boards — the dream, drawn. These posters are concept art for an idea, not pictures of a real device.</p>
+        <p class="jp" lang="ja">創設者による16枚のビジョンボード — 描かれた夢です。これらのポスターはアイデアのためのコンセプトアートであり、実在の機器の写真ではありません。</p>
+        <p class="tap-hint"><span class="en">Tap any poster to see it large.</span><span class="jp" lang="ja">ポスターをタップすると大きく見られます。</span></p>
+        <div class="gallery" id="galleryGrid"></div>
+      </section>
+
+      <!-- ================= QUIZ ================= -->
+      <section class="win" id="quiz">
+        <h2><span class="en">Check Your Learning</span><span class="jp" lang="ja">学びのチェック</span></h2>
+        <p class="en">Five gentle questions from the lessons. Tap an answer — you will know at once if you remembered well. There is no failing here, only learning.</p>
+        <p class="jp" lang="ja">レッスンからの、やさしい5つの質問です。答えをタップすると、すぐに結果が分かります。ここに失敗はありません — 学びがあるだけです。</p>
+        <div id="quizBody"></div>
+        <div class="score" id="scoreBox" role="status"></div>
+        <button type="button" class="retry" id="retryBtn">
+          <span class="en">Try again</span><span class="jp" lang="ja">もう一度挑戦</span>
+        </button>
+        <p class="honest-line"><span class="en">Your answers live on this device only — nothing is sent anywhere.</span><span class="jp" lang="ja">あなたの答えはこの端末の中だけにあります — どこにも送信されません。</span></p>
+      </section>
+
+    </div><!-- /wrap -->
+
+    <!-- ================= FOOTER ================= -->
+    <footer>
+      <p class="f1">Created by Nick Santiago</p>
+      <p class="f2">Powered by Muse AI</p>
+      <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed</p>
+      <p class="feedback">
+        <a href="mailto:safewayguardian@gmail.com?subject=TRINITY%20TNMC-AI%20feedback">
+          <span class="en">✉ Send feedback about this page</span>
+          <span class="jp" lang="ja">✉ このページへの感想を送る</span>
+        </a>
+      </p>
+    </footer>
+
+    <!-- ================= LIGHTBOX ================= -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Poster viewer">
+      <button type="button" class="lb-close" id="lbClose" aria-label="Close">✕</button>
+      <img id="lbImg" alt="" hidden />
+      <p class="cap" id="lbCap"></p>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------------- posters ---------------- */
+        var POSTERS = [
+          { file: "01-tnmc-architecture-board.jpg",          en: "The Master Architecture Board",                        jp: "マスター・アーキテクチャ・ボード" },
+          { file: "02-cardio-guardian-how-it-works.jpg",     en: "Cardio-Guardian — How It Works",                       jp: "カーディオ・ガーディアン — 仕組み" },
+          { file: "03-cardio-guardian-dark.jpg",             en: "Cardio-Guardian — The Dark Board",                     jp: "カーディオ・ガーディアン — ダーク版" },
+          { file: "04-power-system-body-heat.jpg",           en: "The Power System — Body Heat",                         jp: "電源システム — 体熱" },
+          { file: "05-energy-flow.jpg",                      en: "Energy Flow",                                          jp: "エネルギーの流れ" },
+          { file: "06-chip-diagram.jpg",                     en: "Anatomy of the Chip",                                  jp: "チップの解剖図" },
+          { file: "07-tnmc-guardian-device.jpg",             en: "The Guardian Device",                                  jp: "ガーディアン・デバイス" },
+          { file: "08-capsule-cross-section.jpg",            en: "Capsule Cross-Section",                                jp: "カプセルの断面図" },
+          { file: "09-noryel-robotics-fabrication.jpg",      en: "NORYEL Robotics — Fabrication",                        jp: "NORYELロボティクス — 製造" },
+          { file: "10-healing-protocol.jpg",                 en: "The Healing Protocol",                                 jp: "ヒーリング・プロトコル" },
+          { file: "11-internal-guardian-multi-organ.jpg",    en: "Internal Guardian — Multi-Organ Network",              jp: "内部ガーディアン — 多臓器ネットワーク" },
+          { file: "12-internal-guardian-neural-network.jpg", en: "Internal Guardian — SG Neural Network",                jp: "内部ガーディアン — SGニューラルネットワーク" },
+          { file: "13-dual-architecture-safwan.jpg",         en: "Dual Architecture — Guardian & Healer (Safwan Ghazali edition)", jp: "デュアル・アーキテクチャ — 守護者と癒し手（Safwan Ghazali版）" },
+          { file: "14-dual-architecture-santiago.jpg",       en: "Dual Architecture — Guardian & Healer (Founder's edition)",        jp: "デュアル・アーキテクチャ — 守護者と癒し手（創設者版）" },
+          { file: "15-trinity-ai-ecosystem.jpg",             en: "The TRINITY AI Ecosystem",                             jp: "TRINITY AI エコシステム" },
+          { file: "16-trinity-cloud-framework.jpg",          en: "The TRINITY Cloud Framework",                          jp: "TRINITYクラウド・フレームワーク" }
+        ];
+
+        var grid = document.getElementById("galleryGrid");
+        POSTERS.forEach(function (p, i) {
+          var fig = document.createElement("figure");
+          fig.className = "poster";
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "poster-btn";
+          btn.setAttribute("data-idx", String(i));
+          var img = document.createElement("img");
+          img.src = "assets/" + p.file;
+          img.alt = "TRINITY TNMC-AI vision poster: " + p.en;
+          img.loading = "lazy";
+          btn.appendChild(img);
+          var cap = document.createElement("figcaption");
+          var no = document.createElement("span");
+          no.className = "no";
+          no.textContent = "№ " + (i + 1);
+          cap.appendChild(no);
+          var en = document.createElement("span");
+          en.className = "en"; en.textContent = p.en;
+          var jp = document.createElement("span");
+          jp.className = "jp"; jp.setAttribute("lang", "ja"); jp.textContent = p.jp;
+          cap.appendChild(en); cap.appendChild(jp);
+          fig.appendChild(btn); fig.appendChild(cap);
+          grid.appendChild(fig);
+        });
+
+        /* ---------------- lightbox ---------------- */
+        var lb = document.getElementById("lightbox");
+        var lbImg = document.getElementById("lbImg");
+        var lbCap = document.getElementById("lbCap");
+        var lbClose = document.getElementById("lbClose");
+        var lastFocus = null;
+
+        function currentLang() { return document.body.getAttribute("data-lang") || "en"; }
+
+        function openPoster(i) {
+          var p = POSTERS[i];
+          lastFocus = document.activeElement;
+          lbImg.src = "assets/" + p.file;
+          lbImg.hidden = false;
+          lbImg.alt = "TRINITY TNMC-AI vision poster: " + p.en;
+          lbCap.textContent = "№ " + (i + 1) + " — " + (currentLang() === "jp" ? p.jp : p.en);
+          lb.classList.add("open");
+          lbClose.focus();
+        }
+        function closePoster() {
+          lb.classList.remove("open");
+          lbImg.removeAttribute("src");
+          lbImg.hidden = true;
+          if (lastFocus && lastFocus.focus) lastFocus.focus();
+        }
+        grid.addEventListener("click", function (e) {
+          var b = e.target.closest(".poster-btn");
+          if (b) openPoster(parseInt(b.getAttribute("data-idx"), 10));
+        });
+        lbClose.addEventListener("click", closePoster);
+        lb.addEventListener("click", function (e) { if (e.target === lb) closePoster(); });
+        document.addEventListener("keydown", function (e) {
+          if (e.key === "Escape" && lb.classList.contains("open")) closePoster();
+        });
+
+        /* ---------------- quiz ---------------- */
+        var QUIZ = [
+          {
+            en: { q: "What does TNMC-AI sense?",
+                  opts: ["The weather outside", "The body's signals", "Television signals"], correct: 1,
+                  why: "The chip's first job is to sense the body's signals." },
+            jp: { q: "TNMC-AIは何を感じ取りますか？",
+                  opts: ["外の天気", "体の信号", "テレビの電波"], correct: 1,
+                  why: "チップの最初の仕事は、体の信号を感じ取ることです。" }
+          },
+          {
+            en: { q: "What stands above the chip's decisions?",
+                  opts: ["The chip itself", "Nothing at all", "Policy and human oversight"], correct: 2,
+                  why: "Policy and people always stand above the chip — it never acts alone." },
+            jp: { q: "チップの判断の上に立つものは何ですか？",
+                  opts: ["チップ自身", "何もない", "ポリシーと人間の見守り"], correct: 2,
+                  why: "ポリシーと人がいつもチップの上に立ちます — チップは決して単独では動きません。" }
+          },
+          {
+            en: { q: "Name one way the chip is powered.",
+                  opts: ["A wall socket", "Body heat", "Petrol"], correct: 1,
+                  why: "Body heat is one way — heartbeat motion is the other." },
+            jp: { q: "チップの電力の得方を1つ挙げてください。",
+                  opts: ["コンセントの電気", "体熱", "ガソリン"], correct: 1,
+                  why: "体熱がその1つです — もう1つは心臓の動きです。" }
+          },
+          {
+            en: { q: "What is the first step of the response ladder?",
+                  opts: ["Alert", "Assist", "Emergency escalation"], correct: 0,
+                  why: "Alert first, assist second, emergency escalation last." },
+            jp: { q: "対応のはしごの第一歩は何ですか？",
+                  opts: ["アラート（知らせる）", "アシスト（助ける）", "緊急エスカレーション"], correct: 0,
+                  why: "最初にアラート、次にアシスト、緊急エスカレーションは最後です。" }
+          },
+          {
+            en: { q: "Which of these is still a dream today?",
+                  opts: ["Pacemakers", "Continuous glucose monitors", "Navigating healing micro-robots"], correct: 2,
+                  why: "Micro-robots that navigate and heal are still a dream. The other two are real today." },
+            jp: { q: "次のうち、今もまだ夢なのはどれですか？",
+                  opts: ["ペースメーカー", "持続血糖モニター", "体の中を移動して治すマイクロロボット"], correct: 2,
+                  why: "移動して治すマイクロロボットはまだ夢です。他の2つは今日の現実です。" }
+          }
+        ];
+        var TEXT = {
+          en: { good: "✓ Correct — well remembered. ", soft: "Not quite — the right answer now shines in green. ",
+                score: function (s, t) { return "You scored " + s + " of " + t + "."; },
+                cheer: ["Every master was once a beginner. The lessons above are always open — read again and try once more.",
+                        "Good learning. One more read of the lessons and the dream will be yours.",
+                        "Well done — you hold the heart of the vision.",
+                        "Excellent — you could teach this page now. The dream is in good hands."] },
+          jp: { good: "✓ 正解です — よく覚えましたね。", soft: "惜しいです — 正しい答えが緑色に光っています。",
+                score: function (s, t) { return t + "問中 " + s + " 問正解です。"; },
+                cheer: ["すべての達人も、最初は初心者でした。上のレッスンはいつでも開いています — もう一度読んで挑戦しましょう。",
+                        "よく学びました。レッスンをもう一度読めば、夢はあなたのものになります。",
+                        "素晴らしい — ビジョンの心をつかみました。",
+                        "見事です — もうこのページを教えられます。夢は良い手に委ねられました。"] }
+        };
+        var answers = [null, null, null, null, null];
+        var quizBody = document.getElementById("quizBody");
+        var scoreBox = document.getElementById("scoreBox");
+        var retryBtn = document.getElementById("retryBtn");
+
+        function renderQuiz() {
+          var lang = currentLang();
+          var T = TEXT[lang];
+          quizBody.innerHTML = "";
+          QUIZ.forEach(function (item, qi) {
+            var d = item[lang];
+            var box = document.createElement("div");
+            box.className = "q";
+            var qt = document.createElement("p");
+            qt.className = "qtext";
+            var qn = document.createElement("span");
+            qn.className = "qn"; qn.textContent = "Q" + (qi + 1);
+            qt.appendChild(qn);
+            qt.appendChild(document.createTextNode(d.q));
+            box.appendChild(qt);
+            var opts = document.createElement("div");
+            opts.className = "opts";
+            d.opts.forEach(function (label, oi) {
+              var b = document.createElement("button");
+              b.type = "button";
+              b.className = "opt";
+              b.textContent = label;
+              if (answers[qi] !== null) {
+                b.disabled = true;
+                if (oi === d.correct) b.classList.add("correct");
+                else if (oi === answers[qi]) b.classList.add("wrong");
+              }
+              b.addEventListener("click", function () {
+                answers[qi] = oi;
+                renderQuiz();
+              });
+              opts.appendChild(b);
+            });
+            box.appendChild(opts);
+            if (answers[qi] !== null) {
+              var fb = document.createElement("p");
+              var right = answers[qi] === d.correct;
+              fb.className = "feedback show " + (right ? "good" : "soft");
+              fb.textContent = (right ? T.good : T.soft) + d.why;
+              box.appendChild(fb);
+            }
+            quizBody.appendChild(box);
+          });
+          var done = answers.every(function (a) { return a !== null; });
+          if (done) {
+            var score = 0;
+            QUIZ.forEach(function (item, qi) { if (answers[qi] === item[currentLang()].correct) score++; });
+            var cheer = score <= 2 ? T.cheer[0] : score === 3 ? T.cheer[1] : score === 4 ? T.cheer[2] : T.cheer[3];
+            scoreBox.textContent = T.score(score, QUIZ.length) + " " + cheer;
+            scoreBox.classList.add("show");
+            retryBtn.classList.add("show");
+          } else {
+            scoreBox.classList.remove("show");
+            retryBtn.classList.remove("show");
+          }
+        }
+        retryBtn.addEventListener("click", function () {
+          answers = [null, null, null, null, null];
+          renderQuiz();
+          document.getElementById("quiz").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+        renderQuiz();
+
+        /* ---------------- language toggle ---------------- */
+        var btnEn = document.getElementById("btn-en");
+        var btnJp = document.getElementById("btn-jp");
+        function setLang(lang) {
+          document.body.setAttribute("data-lang", lang);
+          document.documentElement.setAttribute("lang", lang === "jp" ? "ja" : "en");
+          btnEn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+          btnJp.setAttribute("aria-pressed", lang === "jp" ? "true" : "false");
+          renderQuiz();
+        }
+        btnEn.addEventListener("click", function () { setLang("en"); });
+        btnJp.addEventListener("click", function () { setLang("jp"); });
+      })();
+    </script>
+  </body>
+</html>
