@@ -1,0 +1,1057 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only light" />
+    <link rel="icon" href="data:," />
+    <title>SG Family Tree Archive</title>
+    <style>
+      :root {
+        --bg: #f6ecd9;
+        --bg-soft: #efe0c6;
+        --card: #fffaf0;
+        --ink: #3a2415;
+        --ink-soft: #6b4a2f;
+        --brown: #4a2c17;
+        --brown-deep: #33200f;
+        --gold: #b8860b;
+        --gold-bright: #d4a017;
+        --gold-soft: #e8cf8f;
+        --line: #d9c49a;
+        --danger: #8f2d1e;
+        --danger-bg: #fbe9e2;
+        --ok: #4d6b2f;
+        --shadow: 0 4px 0 #8a6a3b, 0 10px 22px rgba(58, 36, 21, .18);
+        --shadow-press: 0 1px 0 #8a6a3b, 0 3px 8px rgba(58, 36, 21, .18);
+        color-scheme: only light;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+        font-size: 19px;
+        line-height: 1.5;
+      }
+      h1, h2, h3, .serif { font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif; }
+      main { max-width: 760px; margin: 0 auto; padding: 0 16px 40px; }
+      section { margin-top: 34px; }
+      .sec-head {
+        display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+        border-bottom: 3px solid var(--gold);
+        padding-bottom: 8px; margin-bottom: 16px;
+      }
+      .sec-head h2 { margin: 0; font-size: 1.65rem; color: var(--brown-deep); letter-spacing: .2px; }
+      .sec-head p { margin: 0; color: var(--ink-soft); font-size: 1rem; }
+
+      /* ---------- HERO ---------- */
+      .hero {
+        background: linear-gradient(160deg, var(--brown) 0%, var(--brown-deep) 78%);
+        color: #f7ecd4;
+        text-align: center;
+        padding: 34px 20px 30px;
+        border-bottom: 6px solid var(--gold);
+      }
+      .hero .tree { width: 118px; height: auto; margin: 0 auto 6px; display: block; }
+      .hero h1 {
+        margin: 6px 0 4px; font-size: 2.35rem; line-height: 1.12;
+        color: #f3d98b; letter-spacing: .5px;
+      }
+      .hero .edition { margin: 0; font-size: .95rem; letter-spacing: 3px; color: var(--gold-soft); text-transform: uppercase; }
+      .hero .tagline { margin: 14px auto 0; font-size: 1.3rem; font-style: italic; max-width: 30ch; font-family: Georgia, serif; }
+      .hero .honest {
+        margin: 18px auto 0; max-width: 46ch; font-size: 1.02rem;
+        background: rgba(0,0,0,.28); border: 1.5px solid var(--gold-soft);
+        border-radius: 12px; padding: 12px 16px; color: #f7ecd4;
+      }
+      .hero .stats { margin-top: 18px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+      .hero .stat {
+        background: rgba(255,250,240,.1); border: 1.5px solid var(--gold-soft);
+        border-radius: 999px; padding: 8px 16px; font-size: 1rem; font-weight: 700; color: #f7ecd4;
+      }
+
+      /* ---------- NAV CHIPS ---------- */
+      .jump { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .jump a {
+        flex: 1 1 30%; text-align: center; text-decoration: none;
+        background: var(--card); color: var(--brown-deep);
+        border: 2px solid var(--gold); border-radius: 14px;
+        padding: 12px 6px; font-weight: 800; font-size: 1rem;
+        box-shadow: 0 3px 0 #8a6a3b;
+      }
+      .jump a:active { transform: translateY(3px); box-shadow: 0 0 0 #8a6a3b; }
+
+      /* ---------- BUTTONS ---------- */
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 58px; padding: 14px 22px;
+        font-size: 1.12rem; font-weight: 800; font-family: inherit;
+        border-radius: 16px; border: 2px solid var(--brown-deep);
+        background: var(--gold-bright); color: #2c1a08;
+        box-shadow: var(--shadow); cursor: pointer; text-align: center;
+      }
+      .btn:active { transform: translateY(3px); box-shadow: var(--shadow-press); }
+      .btn.brown { background: var(--brown); color: #f7ecd4; border-color: var(--brown-deep); }
+      .btn.ghost { background: var(--card); color: var(--brown-deep); border-color: var(--gold); }
+      .btn.danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+      .btn.small { min-height: 50px; padding: 10px 16px; font-size: 1rem; border-radius: 13px; }
+      .btn.block { width: 100%; }
+      .btn:disabled { opacity: .55; }
+
+      /* ---------- TREE ---------- */
+      .gen-block { margin-bottom: 26px; }
+      .gen-title {
+        display: flex; align-items: center; gap: 10px;
+        font-size: 1.28rem; margin: 0 0 12px; color: var(--brown-deep);
+      }
+      .gen-title .count {
+        font-family: inherit; font-size: .95rem; font-weight: 700;
+        background: var(--gold-soft); color: #3a2415;
+        border-radius: 999px; padding: 2px 12px;
+      }
+      .cards { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 560px) { .cards { grid-template-columns: 1fr 1fr; } }
+      .pcard {
+        background: var(--card); border: 2px solid var(--line); border-radius: 18px;
+        padding: 16px; display: flex; gap: 14px; align-items: flex-start;
+        cursor: pointer; width: 100%; text-align: left; font: inherit; color: inherit;
+        box-shadow: 0 3px 10px rgba(58,36,21,.1);
+      }
+      .pcard:active { transform: scale(.985); }
+      .pcard .photo {
+        width: 74px; height: 74px; flex: 0 0 74px; border-radius: 50%;
+        object-fit: cover; border: 3px solid var(--gold);
+        background: var(--bg-soft);
+      }
+      .pcard .avatar {
+        width: 74px; height: 74px; flex: 0 0 74px; border-radius: 50%;
+        border: 3px solid var(--gold); background: var(--bg-soft);
+        display: flex; align-items: center; justify-content: center; font-size: 2rem;
+      }
+      .pcard .pname { font-size: 1.3rem; font-weight: 800; line-height: 1.2; margin: 0; font-family: Georgia, serif; }
+      .pcard .prel { margin: 2px 0 0; color: var(--gold); font-weight: 800; font-size: 1.02rem; }
+      .pcard .pyears, .pcard .pplace { margin: 3px 0 0; color: var(--ink-soft); font-size: 1rem; }
+      .badges { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
+      .badge {
+        font-size: .88rem; font-weight: 800; border-radius: 999px; padding: 4px 11px;
+        border: 1.5px solid var(--gold); background: var(--bg-soft); color: var(--brown-deep);
+      }
+      .badge.lost { border-color: var(--danger); color: var(--danger); background: var(--danger-bg); }
+      .empty {
+        border: 2px dashed var(--line); border-radius: 16px; padding: 18px;
+        color: var(--ink-soft); font-size: 1.05rem; background: transparent;
+      }
+
+      /* ---------- FORM ---------- */
+      .form-card {
+        background: var(--card); border: 2px solid var(--line); border-radius: 20px;
+        padding: 20px 18px;
+      }
+      label.flabel { display: block; font-weight: 800; font-size: 1.08rem; margin: 18px 0 7px; color: var(--brown-deep); }
+      label.flabel:first-child { margin-top: 0; }
+      .hint { font-weight: 400; color: var(--ink-soft); font-size: .95rem; }
+      input[type="text"], input[type="number"], select, textarea {
+        width: 100%; min-height: 56px; padding: 12px 14px;
+        font-size: 1.12rem; font-family: inherit; color: var(--ink);
+        background: var(--bg); border: 2px solid var(--line); border-radius: 13px;
+      }
+      textarea { min-height: 96px; resize: vertical; }
+      input:focus, select:focus, textarea:focus { outline: 3px solid var(--gold-bright); outline-offset: 1px; }
+      .seg { display: flex; gap: 10px; }
+      .seg label {
+        flex: 1; display: flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 58px; padding: 12px 8px; border-radius: 14px; cursor: pointer;
+        border: 2px solid var(--line); background: var(--bg);
+        font-weight: 800; font-size: 1.05rem; text-align: center;
+      }
+      .seg input { width: 24px; height: 24px; accent-color: var(--gold); flex: 0 0 auto; }
+      .seg label:has(input:checked) { border-color: var(--gold); background: var(--gold-soft); color: #2c1a08; }
+      .lost-tick {
+        display: flex; gap: 12px; align-items: flex-start; margin-top: 20px;
+        background: var(--danger-bg); border: 2px solid var(--danger);
+        border-radius: 14px; padding: 14px; cursor: pointer;
+        font-weight: 800; font-size: 1.08rem; color: var(--danger);
+      }
+      .lost-tick input { width: 30px; height: 30px; flex: 0 0 auto; accent-color: var(--danger); margin-top: 2px; }
+      .lost-tick .hint { color: inherit; opacity: .85; display: block; font-weight: 600; }
+      .photo-row { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+      .photo-row img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); display: none; }
+      .file-btn {
+        display: inline-flex; align-items: center; min-height: 56px; padding: 12px 18px;
+        border-radius: 14px; border: 2px solid var(--gold); background: var(--bg);
+        font-weight: 800; font-size: 1.05rem; cursor: pointer; color: var(--brown-deep);
+      }
+      input[type="file"] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+      .form-actions { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+      .form-actions .btn { flex: 1 1 200px; }
+
+      /* ---------- MEMORIAL & LOST LISTS ---------- */
+      .mcard {
+        background: var(--card); border: 2px solid var(--line); border-radius: 18px;
+        padding: 18px; margin-bottom: 14px; display: flex; gap: 14px; align-items: flex-start;
+      }
+      .mcard .candle { font-size: 2rem; line-height: 1; flex: 0 0 auto; }
+      .mcard .photo { width: 66px; height: 66px; border-radius: 50%; object-fit: cover; border: 3px solid var(--gold); flex: 0 0 66px; }
+      .mcard h3 { margin: 0; font-size: 1.3rem; }
+      .mcard .years { color: var(--ink-soft); margin: 2px 0 0; }
+      .mcard .note { margin: 8px 0 0; font-style: italic; font-family: Georgia, serif; font-size: 1.08rem; }
+      .mcard .btn { margin-top: 12px; }
+      .memorial-sec { background: var(--bg-soft); border-radius: 22px; padding: 20px 16px 8px; margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; }
+
+      /* ---------- BACKUP ---------- */
+      .backup-out, .import-in {
+        width: 100%; min-height: 170px; font-size: .98rem; line-height: 1.45;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      }
+      .backup-actions { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0 20px; }
+      .backup-actions .btn { flex: 1 1 180px; }
+      .result-line { font-weight: 800; font-size: 1.08rem; margin-top: 12px; min-height: 1.4em; }
+      .result-line.ok { color: var(--ok); }
+      .result-line.bad { color: var(--danger); }
+
+      /* ---------- OVERLAYS ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 50; display: none;
+        background: rgba(20, 10, 2, .72); overflow-y: auto; padding: 18px 12px 40px;
+      }
+      .overlay.open { display: block; }
+      .sheet {
+        max-width: 640px; margin: 0 auto; background: var(--bg);
+        border-radius: 22px; border: 3px solid var(--gold); padding: 22px 18px 26px;
+        box-shadow: 0 24px 60px rgba(0,0,0,.45);
+      }
+      .sheet .close-row { display: flex; justify-content: flex-end; }
+      .detail-photo { width: 130px; height: 130px; border-radius: 50%; object-fit: cover; border: 4px solid var(--gold); display: block; margin: 4px auto 10px; }
+      .detail-avatar { width: 130px; height: 130px; border-radius: 50%; border: 4px solid var(--gold); background: var(--bg-soft); display: flex; align-items: center; justify-content: center; font-size: 3.4rem; margin: 4px auto 10px; }
+      .sheet h2 { text-align: center; margin: 4px 0 2px; font-size: 1.9rem; line-height: 1.15; }
+      .sheet .drel { text-align: center; color: var(--gold); font-weight: 800; font-size: 1.15rem; margin: 0; }
+      .sheet .dbadges { display: flex; gap: 8px; justify-content: center; margin: 12px 0 4px; flex-wrap: wrap; }
+      .drow { border-top: 1.5px solid var(--line); padding: 12px 2px; }
+      .drow .k { font-size: .92rem; font-weight: 800; letter-spacing: 1.2px; text-transform: uppercase; color: var(--ink-soft); }
+      .drow .v { font-size: 1.14rem; margin-top: 3px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .sheet .actions { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+
+      /* ---------- COMPOSE CARDS ---------- */
+      .share-card {
+        background: #fffaf0; color: #3a2415; border: 4px solid #b8860b; border-radius: 20px;
+        padding: 26px 20px; text-align: center; margin-bottom: 18px;
+      }
+      .share-card .sc-top { letter-spacing: 2.5px; font-weight: 800; font-size: .95rem; color: #8a5a12; text-transform: uppercase; }
+      .share-card img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 4px solid #b8860b; margin: 12px auto 6px; display: block; }
+      .share-card .sc-avatar { width: 120px; height: 120px; border-radius: 50%; border: 4px solid #b8860b; background: #efe0c6; display: flex; align-items: center; justify-content: center; font-size: 3.2rem; margin: 12px auto 6px; }
+      .share-card h3 { font-size: 1.85rem; margin: 6px 0 2px; line-height: 1.15; font-family: Georgia, serif; }
+      .share-card .sc-years { font-size: 1.15rem; color: #6b4a2f; margin: 2px 0; }
+      .share-card .sc-note { font-style: italic; font-family: Georgia, serif; font-size: 1.12rem; margin: 12px auto 0; max-width: 36ch; }
+      .share-card .sc-msg { font-size: 1.12rem; margin: 12px auto 0; max-width: 38ch; }
+      .share-card .sc-foot { margin-top: 16px; font-size: .9rem; letter-spacing: 1.5px; color: #8a5a12; font-weight: 700; }
+      .copy-text { width: 100%; min-height: 120px; font-size: 1rem; }
+
+      footer {
+        margin-top: 44px; text-align: center; padding: 26px 18px 10px;
+        border-top: 3px solid var(--gold); color: var(--ink-soft);
+      }
+      footer .big { font-family: Georgia, serif; font-style: italic; font-size: 1.2rem; color: var(--ink); }
+      footer p { margin: 8px 0 0; }
+
+      #toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(140%);
+        background: var(--brown-deep); color: #f7ecd4; border: 2px solid var(--gold);
+        border-radius: 14px; padding: 14px 22px; font-size: 1.08rem; font-weight: 800;
+        z-index: 90; transition: transform .25s ease; max-width: 92vw; text-align: center;
+      }
+      #toast.show { transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        #toast { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ============ HERO ============ -->
+    <header class="hero">
+      <svg class="tree" viewBox="0 0 120 130" aria-hidden="true">
+        <path d="M60 118 C58 96 56 82 48 68 M60 118 C61 94 64 78 76 62 M60 118 C60 100 60 88 60 74" stroke="#8a5a2b" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M60 122 L60 108" stroke="#6e451f" stroke-width="10" stroke-linecap="round"/>
+        <circle cx="60" cy="38" r="27" fill="#7a9a3d"/>
+        <circle cx="34" cy="55" r="19" fill="#87a847"/>
+        <circle cx="87" cy="55" r="19" fill="#87a847"/>
+        <circle cx="46" cy="30" r="15" fill="#94b454"/>
+        <circle cx="75" cy="29" r="15" fill="#94b454"/>
+        <circle cx="60" cy="34" r="5.5" fill="#d4a017"/>
+        <circle cx="38" cy="52" r="4.5" fill="#d4a017"/>
+        <circle cx="84" cy="50" r="4.5" fill="#d4a017"/>
+        <circle cx="52" cy="52" r="4" fill="#eec44f"/>
+        <circle cx="70" cy="46" r="4" fill="#eec44f"/>
+        <path d="M28 124 Q60 116 92 124" stroke="#d4a017" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      </svg>
+      <h1>SG FAMILY TREE ARCHIVE</h1>
+      <p class="edition">First Edition</p>
+      <p class="tagline">“No Filipino family should lose its own story.”</p>
+      <p class="honest">🔒 <strong>Your family's archive lives only in this phone</strong> — like a family Bible kept at home. Nothing is uploaded anywhere. Share pieces only with family you trust.</p>
+      <div class="stats" id="heroStats"></div>
+    </header>
+
+    <main>
+      <nav class="jump" aria-label="Jump to a room">
+        <a href="#tree">🌳 The Tree</a>
+        <a href="#add">➕ Add</a>
+        <a href="#memory">🕊️ In Memory</a>
+        <a href="#lost">🔍 Lost &amp; Found</a>
+        <a href="#backup">📤 Backup</a>
+      </nav>
+
+      <!-- ============ THE TREE ============ -->
+      <section id="tree">
+        <div class="sec-head">
+          <h2>🌳 My Family Tree</h2>
+          <p>Tap any card to open the full page.</p>
+        </div>
+        <div id="treeBody"></div>
+      </section>
+
+      <!-- ============ ADD / EDIT ============ -->
+      <section id="add">
+        <div class="sec-head">
+          <h2 id="formTitle">➕ Add a Relative</h2>
+          <p>Every name you add becomes a page in the family book.</p>
+        </div>
+        <form class="form-card" id="personForm" novalidate>
+          <label class="flabel" for="fName">Full name *</label>
+          <input type="text" id="fName" autocomplete="off" placeholder="e.g. Maria Clara Santos" />
+
+          <label class="flabel" for="fGen">Generation</label>
+          <select id="fGen"></select>
+
+          <label class="flabel" for="fRel">Relationship <span class="hint">— e.g. Mother, Uncle — father's side, Cousin</span></label>
+          <input type="text" id="fRel" autocomplete="off" placeholder="e.g. Mother" />
+
+          <label class="flabel" for="fBorn">Born <span class="hint">(year, if known)</span></label>
+          <input type="number" id="fBorn" inputmode="numeric" min="1800" max="2100" placeholder="e.g. 1952" />
+
+          <span class="flabel" id="statusLabel">Status</span>
+          <div class="seg" role="radiogroup" aria-labelledby="statusLabel">
+            <label><input type="radio" name="fStatus" value="living" checked /> 💚 Living</label>
+            <label><input type="radio" name="fStatus" value="passed" /> 🕊️ Passed away</label>
+          </div>
+
+          <div id="passedFields" hidden>
+            <label class="flabel" for="fDied">Died <span class="hint">(year, if known)</span></label>
+            <input type="number" id="fDied" inputmode="numeric" min="1800" max="2100" placeholder="e.g. 2019" />
+            <label class="flabel" for="fMemory">In loving memory <span class="hint">— a line to remember them by</span></label>
+            <textarea id="fMemory" placeholder="e.g. She sang at every fiesta and never let a grandchild leave hungry."></textarea>
+          </div>
+
+          <label class="flabel" for="fPlace">Lives at / Last known place <span class="hint">— city, province, country</span></label>
+          <input type="text" id="fPlace" autocomplete="off" placeholder="e.g. Batangas City, Batangas, Philippines" />
+
+          <label class="flabel" for="fContact">Address or contact <span class="hint">(optional — private, shown only on their page)</span></label>
+          <input type="text" id="fContact" autocomplete="off" placeholder="e.g. Barangay address, phone, or Facebook name" />
+
+          <span class="flabel">Photo <span class="hint">(optional — a small copy is kept on this phone only)</span></span>
+          <div class="photo-row">
+            <img id="photoPreview" alt="Photo preview" />
+            <label class="file-btn" for="fPhoto">📷 Choose a photo</label>
+            <input type="file" id="fPhoto" accept="image/*" />
+            <button type="button" class="btn ghost small" id="photoRemove" hidden>Remove photo</button>
+          </div>
+
+          <label class="flabel" for="fNotes">Notes / story <span class="hint">— the stories Lola told, where they worked, what they loved</span></label>
+          <textarea id="fNotes" placeholder="Write it down before it is forgotten…"></textarea>
+
+          <label class="lost-tick" for="fLost">
+            <input type="checkbox" id="fLost" />
+            <span>🔍 We lost contact — I am looking for them.
+              <span class="hint">They will appear in Lost &amp; Found, with a reunion card you can post to family groups.</span>
+            </span>
+          </label>
+
+          <div class="form-actions">
+            <button type="submit" class="btn" id="saveBtn">💾 SAVE TO THE TREE</button>
+            <button type="button" class="btn ghost" id="cancelEditBtn" hidden>Cancel editing</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============ IN MEMORY ============ -->
+      <section id="memory">
+        <div class="memorial-sec">
+          <div class="sec-head">
+            <h2>🕊️ In Memory</h2>
+            <p>A quiet corner for those who went ahead of us.</p>
+          </div>
+          <div id="memoryBody"></div>
+        </div>
+      </section>
+
+      <!-- ============ LOST & FOUND ============ -->
+      <section id="lost">
+        <div class="sec-head">
+          <h2>🔍 Lost &amp; Found</h2>
+          <p>Relatives we are searching for. Compose a reunion card and post it to Facebook family groups and hometown groups yourself — this page sends nothing anywhere.</p>
+        </div>
+        <div id="lostBody"></div>
+      </section>
+
+      <!-- ============ BACKUP & SHARE ============ -->
+      <section id="backup">
+        <div class="sec-head">
+          <h2>📤 Backup &amp; Share</h2>
+          <p>Keep the whole archive safe, or pass it to a relative.</p>
+        </div>
+
+        <div class="form-card">
+          <h3 class="serif" style="margin:0 0 6px; font-size:1.35rem;">🌳 Our Family Card</h3>
+          <p style="margin:0 0 12px;">A one-picture summary of the whole tree — screenshot it and send it to the family chat.</p>
+          <button type="button" class="btn brown block" id="familyCardBtn">🌳 COMPOSE FAMILY CARD</button>
+
+          <h3 class="serif" style="margin:26px 0 6px; font-size:1.35rem;">📤 Backup my archive</h3>
+          <p style="margin:0 0 12px;">The whole tree as plain text — every person, every detail. Copy it and keep it safe, or send it to a relative: they can paste it into their own copy of this app below, and the tree is rebuilt on their phone.</p>
+          <textarea class="backup-out" id="backupOut" readonly placeholder="Press MAKE BACKUP TEXT and the whole archive appears here."></textarea>
+          <div class="backup-actions">
+            <button type="button" class="btn" id="makeBackupBtn">📤 MAKE BACKUP TEXT</button>
+            <button type="button" class="btn brown" id="copyBackupBtn">📋 COPY BACKUP</button>
+          </div>
+
+          <h3 class="serif" style="margin:10px 0 6px; font-size:1.35rem;">📥 Bring an archive in</h3>
+          <p style="margin:0 0 12px;">Paste a backup text a relative sent you. Each person found is added to your tree.</p>
+          <textarea class="import-in" id="importIn" placeholder="Paste the backup text here…"></textarea>
+          <div class="backup-actions">
+            <button type="button" class="btn" id="importBtn">📥 BRING IT IN</button>
+            <button type="button" class="btn danger" id="eraseBtn">🗑️ ERASE WHOLE ARCHIVE</button>
+          </div>
+          <p class="result-line" id="importResult" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <footer>
+        <p class="big">Built for the vast, scattered, loving Filipino family — so no one is lost, and no one is forgotten.</p>
+        <p>Created by Nick Santiago · Founder, QUENNE Initiative</p>
+        <p>SG Family Tree Archive — First Edition</p>
+      </footer>
+    </main>
+
+    <!-- ============ PERSON PAGE OVERLAY ============ -->
+    <div class="overlay" id="personOverlay" role="dialog" aria-modal="true">
+      <div class="sheet">
+        <div class="close-row"><button type="button" class="btn ghost small" id="personClose">✕ CLOSE</button></div>
+        <div id="personDetail"></div>
+        <div class="actions" id="personActions"></div>
+      </div>
+    </div>
+
+    <!-- ============ COMPOSE CARD OVERLAY ============ -->
+    <div class="overlay" id="cardOverlay" role="dialog" aria-modal="true">
+      <div class="sheet">
+        <div class="close-row"><button type="button" class="btn ghost small" id="cardClose">✕ CLOSE</button></div>
+        <div id="cardArt"></div>
+        <label class="flabel" for="cardText">Copy-ready message <span class="hint">— paste it with your post</span></label>
+        <textarea class="copy-text" id="cardText" readonly></textarea>
+        <div class="actions">
+          <button type="button" class="btn" id="cardCopyBtn">📋 COPY THE MESSAGE</button>
+          <p style="margin:0; color:var(--ink-soft);">📸 To share the card itself, take a screenshot of it above, then post it wherever your family gathers.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+      "use strict";
+      var KEY = "sgft_people_v1";
+      var GENS = [
+        { id: "grandparents", label: "👴 Grandparents & Elders", emoji: "👴" },
+        { id: "parents",      label: "👨 Parents' Generation",  emoji: "👨" },
+        { id: "mine",         label: "🧑 Me & My Generation",   emoji: "🧑" },
+        { id: "children",     label: "👧 Children",             emoji: "👧" },
+        { id: "grandchildren",label: "👶 Grandchildren",        emoji: "👶" }
+      ];
+      function genLabel(id) {
+        for (var i = 0; i < GENS.length; i++) if (GENS[i].id === id) return GENS[i].label;
+        return GENS[2].label;
+      }
+      function genEmoji(id) {
+        for (var i = 0; i < GENS.length; i++) if (GENS[i].id === id) return GENS[i].emoji;
+        return "🧑";
+      }
+
+      /* ---------- storage ---------- */
+      var people = [];
+      try {
+        var raw = localStorage.getItem(KEY);
+        if (raw) { var parsed = JSON.parse(raw); if (Array.isArray(parsed)) people = parsed; }
+      } catch (e) { people = []; }
+
+      function persist() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(people));
+          return true;
+        } catch (e) {
+          toast("⚠️ This phone's storage is full — the photo may be too big. Try a smaller photo.");
+          return false;
+        }
+      }
+
+      /* ---------- helpers ---------- */
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function uid() { return "p" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36); }
+      function findPerson(id) {
+        for (var i = 0; i < people.length; i++) if (people[i].id === id) return people[i];
+        return null;
+      }
+      function yearsLine(p) {
+        var born = p.born ? String(p.born) : "";
+        if (p.status === "passed") {
+          if (born && p.died) return born + " – " + p.died;
+          if (born) return "Born " + born + " · passed away";
+          if (p.died) return "Died " + p.died;
+          return "Passed away";
+        }
+        if (born) return "Born " + born + " · Living";
+        return "Living";
+      }
+      var toastTimer = null;
+      function toast(msg) {
+        var t = $("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 3200);
+      }
+      function copyText(text, doneMsg) {
+        function done() { toast(doneMsg || "📋 Copied — ready to paste."); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+        } else { fallback(); }
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try { document.execCommand("copy"); done(); }
+          catch (e) { toast("Copy did not work — long-press the text to copy it by hand."); }
+          document.body.removeChild(ta);
+        }
+      }
+
+      /* ---------- render ---------- */
+      function personCardHTML(p) {
+        var photo = p.photo
+          ? '<img class="photo" src="' + p.photo + '" alt="Photo of ' + esc(p.name) + '" />'
+          : '<span class="avatar" aria-hidden="true">' + genEmoji(p.gen) + "</span>";
+        var badges = "";
+        if (p.status === "passed") badges += '<span class="badge">🕊️ IN MEMORY</span>';
+        if (p.lost) badges += '<span class="badge lost">🔍 LOST CONTACT</span>';
+        if (badges) badges = '<span class="badges">' + badges + "</span>";
+        var place = p.place ? '<p class="pplace">📍 ' + esc(p.place) + "</p>" : "";
+        return '<button type="button" class="pcard" data-open="' + p.id + '">' + photo +
+          '<span><span class="pname">' + esc(p.name) + "</span>" +
+          (p.rel ? '<span class="prel" style="display:block">' + esc(p.rel) + "</span>" : "") +
+          '<span class="pyears" style="display:block">' + esc(yearsLine(p)) + "</span>" +
+          place + badges + "</span></button>";
+      }
+
+      function render() {
+        /* hero stats */
+        var mem = 0, lost = 0;
+        people.forEach(function (p) { if (p.status === "passed") mem++; if (p.lost) lost++; });
+        $("heroStats").innerHTML =
+          '<span class="stat">🌳 ' + people.length + (people.length === 1 ? " relative" : " relatives") + "</span>" +
+          '<span class="stat">🕊️ ' + mem + " in memory</span>" +
+          '<span class="stat">🔍 ' + lost + " being searched</span>";
+
+        /* tree */
+        var html = "";
+        GENS.forEach(function (g) {
+          var list = people.filter(function (p) { return p.gen === g.id; });
+          html += '<div class="gen-block"><h3 class="gen-title">' + g.label +
+            '<span class="count">' + list.length + "</span></h3>";
+          if (!list.length) {
+            html += '<p class="empty">No one here yet. Add the first name below — every great tree starts with one person remembered.</p>';
+          } else {
+            html += '<div class="cards">' + list.map(personCardHTML).join("") + "</div>";
+          }
+          html += "</div>";
+        });
+        $("treeBody").innerHTML = html;
+
+        /* memorial */
+        var passed = people.filter(function (p) { return p.status === "passed"; });
+        if (!passed.length) {
+          $("memoryBody").innerHTML = '<p class="empty">This corner is empty for now. When a relative passes away, mark them “Passed away” in their page and they will rest here, remembered.</p>';
+        } else {
+          $("memoryBody").innerHTML = passed.map(function (p) {
+            var pic = p.photo
+              ? '<img class="photo" src="' + p.photo + '" alt="Photo of ' + esc(p.name) + '" />'
+              : '<span class="candle" aria-hidden="true">🕯️</span>';
+            return '<div class="mcard">' + pic + "<div><h3>" + esc(p.name) + "</h3>" +
+              '<p class="years">' + esc(yearsLine(p)) + (p.rel ? " · " + esc(p.rel) : "") + "</p>" +
+              (p.memory ? '<p class="note">“' + esc(p.memory) + '”</p>' : "") +
+              '<button type="button" class="btn brown small" data-memorial="' + p.id + '">🕊️ COMPOSE MEMORIAL CARD</button>' +
+              "</div></div>";
+          }).join("");
+        }
+
+        /* lost & found */
+        var lostList = people.filter(function (p) { return p.lost; });
+        if (!lostList.length) {
+          $("lostBody").innerHTML = '<p class="empty">No one is being searched for right now. If your family lost touch with a relative, tick “We lost contact” on their page and they will appear here.</p>';
+        } else {
+          $("lostBody").innerHTML = lostList.map(function (p) {
+            var pic = p.photo
+              ? '<img class="photo" src="' + p.photo + '" alt="Photo of ' + esc(p.name) + '" />'
+              : '<span class="candle" aria-hidden="true">🔍</span>';
+            return '<div class="mcard">' + pic + "<div><h3>" + esc(p.name) + "</h3>" +
+              '<p class="years">' + esc(yearsLine(p)) + (p.rel ? " · " + esc(p.rel) : "") + "</p>" +
+              (p.place ? '<p class="years">📍 Last known: ' + esc(p.place) + "</p>" : "") +
+              '<button type="button" class="btn small" data-reunion="' + p.id + '">🔍 COMPOSE REUNION CARD</button>' +
+              "</div></div>";
+          }).join("");
+        }
+      }
+
+      /* ---------- form ---------- */
+      var editingId = null;
+      var pendingPhoto = "";   // data URL chosen in the form ("" = none)
+      var photoTouched = false;
+
+      function fillGenSelect() {
+        $("fGen").innerHTML = GENS.map(function (g) {
+          return '<option value="' + g.id + '">' + g.label + "</option>";
+        }).join("");
+      }
+      function currentStatus() {
+        var r = document.querySelector('input[name="fStatus"]:checked');
+        return r ? r.value : "living";
+      }
+      function syncPassedFields() {
+        $("passedFields").hidden = currentStatus() !== "passed";
+      }
+      function setStatus(v) {
+        var radios = document.querySelectorAll('input[name="fStatus"]');
+        radios.forEach(function (r) { r.checked = r.value === v; });
+        syncPassedFields();
+      }
+      function resetForm() {
+        editingId = null;
+        $("personForm").reset();
+        setStatus("living");
+        pendingPhoto = ""; photoTouched = false;
+        $("photoPreview").style.display = "none";
+        $("photoPreview").removeAttribute("src");
+        $("photoRemove").hidden = true;
+        $("formTitle").textContent = "➕ Add a Relative";
+        $("saveBtn").textContent = "💾 SAVE TO THE TREE";
+        $("cancelEditBtn").hidden = true;
+      }
+
+      document.querySelectorAll('input[name="fStatus"]').forEach(function (r) {
+        r.addEventListener("change", syncPassedFields);
+      });
+
+      $("fPhoto").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var max = 360;
+            var w = img.width, h = img.height;
+            var scale = Math.min(1, max / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = cw; canvas.height = ch;
+            canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
+            pendingPhoto = canvas.toDataURL("image/jpeg", 0.82);
+            photoTouched = true;
+            var prev = $("photoPreview");
+            prev.src = pendingPhoto; prev.style.display = "block";
+            $("photoRemove").hidden = false;
+            toast("📷 Photo ready — it will be saved small, on this phone only.");
+          };
+          img.onerror = function () { toast("That photo could not be read — try another one."); };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+        this.value = "";
+      });
+      $("photoRemove").addEventListener("click", function () {
+        pendingPhoto = ""; photoTouched = true;
+        $("photoPreview").style.display = "none";
+        $("photoPreview").removeAttribute("src");
+        this.hidden = true;
+      });
+
+      $("personForm").addEventListener("submit", function (ev) {
+        ev.preventDefault();
+        var name = $("fName").value.trim();
+        if (!name) { toast("Please write the relative's name first."); $("fName").focus(); return; }
+        var status = currentStatus();
+        var yearOrEmpty = function (id) {
+          var v = $(id).value.trim();
+          if (!v) return "";
+          var n = parseInt(v, 10);
+          return (n >= 1800 && n <= 2100) ? String(n) : "";
+        };
+        var data = {
+          name: name,
+          gen: $("fGen").value,
+          rel: $("fRel").value.trim(),
+          born: yearOrEmpty("fBorn"),
+          status: status,
+          died: status === "passed" ? yearOrEmpty("fDied") : "",
+          memory: status === "passed" ? $("fMemory").value.trim() : "",
+          place: $("fPlace").value.trim(),
+          contact: $("fContact").value.trim(),
+          notes: $("fNotes").value.trim(),
+          lost: $("fLost").checked
+        };
+        if (editingId) {
+          var p = findPerson(editingId);
+          if (!p) { resetForm(); return; }
+          for (var k in data) p[k] = data[k];
+          if (photoTouched) p.photo = pendingPhoto;
+          if (persist()) { toast("✏️ " + name + "'s page is updated."); }
+        } else {
+          data.id = uid();
+          data.photo = pendingPhoto || "";
+          people.push(data);
+          if (persist()) { toast("🌳 " + name + " is now in the family tree."); }
+          else { people.pop(); return; }
+        }
+        var savedId = editingId || data.id;
+        resetForm();
+        render();
+        openPerson(savedId);
+      });
+      $("cancelEditBtn").addEventListener("click", function () {
+        resetForm();
+        toast("Editing cancelled — nothing changed.");
+      });
+
+      function startEdit(id) {
+        var p = findPerson(id);
+        if (!p) return;
+        closePerson();
+        editingId = id;
+        $("fName").value = p.name || "";
+        $("fGen").value = p.gen;
+        $("fRel").value = p.rel || "";
+        $("fBorn").value = p.born || "";
+        setStatus(p.status || "living");
+        $("fDied").value = p.died || "";
+        $("fMemory").value = p.memory || "";
+        $("fPlace").value = p.place || "";
+        $("fContact").value = p.contact || "";
+        $("fNotes").value = p.notes || "";
+        $("fLost").checked = !!p.lost;
+        pendingPhoto = p.photo || ""; photoTouched = false;
+        if (p.photo) {
+          var prev = $("photoPreview");
+          prev.src = p.photo; prev.style.display = "block";
+          $("photoRemove").hidden = false;
+        } else {
+          $("photoPreview").style.display = "none";
+          $("photoRemove").hidden = true;
+        }
+        $("formTitle").textContent = "✏️ Edit — " + p.name;
+        $("saveBtn").textContent = "💾 SAVE CHANGES";
+        $("cancelEditBtn").hidden = false;
+        document.getElementById("add").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* ---------- person page ---------- */
+      var openId = null;
+      var deleteArmed = false;
+      function openPerson(id) {
+        var p = findPerson(id);
+        if (!p) return;
+        openId = id; deleteArmed = false;
+        var photo = p.photo
+          ? '<img class="detail-photo" src="' + p.photo + '" alt="Photo of ' + esc(p.name) + '" />'
+          : '<div class="detail-avatar" aria-hidden="true">' + genEmoji(p.gen) + "</div>";
+        var badges = "";
+        if (p.status === "passed") badges += '<span class="badge">🕊️ IN MEMORY</span>';
+        if (p.lost) badges += '<span class="badge lost">🔍 LOST CONTACT</span>';
+        function row(k, v) {
+          return v ? '<div class="drow"><div class="k">' + k + '</div><div class="v">' + esc(v) + "</div></div>" : "";
+        }
+        var lifeRow = p.status === "passed"
+          ? row("Years", yearsLine(p))
+          : row("Born", p.born ? p.born + " · Living" : "Living");
+        $("personDetail").innerHTML = photo +
+          "<h2>" + esc(p.name) + "</h2>" +
+          (p.rel ? '<p class="drel">' + esc(p.rel) + "</p>" : "") +
+          (badges ? '<div class="dbadges">' + badges + "</div>" : "") +
+          row("Generation", genLabel(p.gen)) +
+          lifeRow +
+          (p.status === "passed" ? row("In loving memory", p.memory) : "") +
+          row(p.status === "passed" ? "Lived at" : "Lives at / last known place", p.place) +
+          row("Address / contact (private)", p.contact) +
+          row("Notes & story", p.notes);
+
+        var acts = "";
+        if (p.status === "passed") acts += '<button type="button" class="btn brown block" data-act="memorial">🕊️ COMPOSE MEMORIAL CARD</button>';
+        if (p.lost) acts += '<button type="button" class="btn block" data-act="reunion">🔍 COMPOSE REUNION CARD</button>';
+        acts += '<button type="button" class="btn ghost block" data-act="edit">✏️ EDIT THIS PAGE</button>';
+        acts += '<button type="button" class="btn danger block" data-act="delete">🗑️ DELETE FROM THE TREE</button>';
+        $("personActions").innerHTML = acts;
+        $("personOverlay").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closePerson() {
+        $("personOverlay").classList.remove("open");
+        document.body.style.overflow = "";
+        openId = null; deleteArmed = false;
+      }
+      $("personClose").addEventListener("click", closePerson);
+      $("personOverlay").addEventListener("click", function (ev) { if (ev.target === this) closePerson(); });
+
+      $("personActions").addEventListener("click", function (ev) {
+        var btn = ev.target.closest("button[data-act]");
+        if (!btn || !openId) return;
+        var act = btn.getAttribute("data-act");
+        var p = findPerson(openId);
+        if (act === "edit") { startEdit(openId); }
+        else if (act === "memorial" && p) { composeMemorial(p); }
+        else if (act === "reunion" && p) { composeReunion(p); }
+        else if (act === "delete") {
+          if (!deleteArmed) {
+            deleteArmed = true;
+            btn.textContent = "⚠️ TAP AGAIN TO DELETE " + (p ? p.name.toUpperCase() : "") + " FOREVER";
+            toast("Deleting cannot be undone. Tap the red button again if you are sure.");
+          } else {
+            people = people.filter(function (x) { return x.id !== openId; });
+            persist();
+            closePerson();
+            render();
+            toast("🗑️ Removed from the tree.");
+          }
+        }
+      });
+
+      /* tree / memorial / lost clicks (delegated) */
+      document.addEventListener("click", function (ev) {
+        var open = ev.target.closest("[data-open]");
+        if (open) { openPerson(open.getAttribute("data-open")); return; }
+        var mem = ev.target.closest("[data-memorial]");
+        if (mem) { var mp = findPerson(mem.getAttribute("data-memorial")); if (mp) composeMemorial(mp); return; }
+        var reu = ev.target.closest("[data-reunion]");
+        if (reu) { var rp = findPerson(reu.getAttribute("data-reunion")); if (rp) composeReunion(rp); }
+      });
+
+      /* ---------- compose cards ---------- */
+      function showCard(artHTML, message) {
+        $("cardArt").innerHTML = artHTML;
+        $("cardText").value = message;
+        $("cardOverlay").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeCard() {
+        $("cardOverlay").classList.remove("open");
+        if (!$("personOverlay").classList.contains("open")) document.body.style.overflow = "";
+      }
+      $("cardClose").addEventListener("click", closeCard);
+      $("cardOverlay").addEventListener("click", function (ev) { if (ev.target === this) closeCard(); });
+      $("cardCopyBtn").addEventListener("click", function () {
+        copyText($("cardText").value, "📋 Message copied — paste it with your post.");
+      });
+
+      function cardPhoto(p, emoji) {
+        return p.photo
+          ? '<img src="' + p.photo + '" alt="Photo of ' + esc(p.name) + '" />'
+          : '<div class="sc-avatar" aria-hidden="true">' + emoji + "</div>";
+      }
+      function composeMemorial(p) {
+        var art = '<div class="share-card">' +
+          '<div class="sc-top">🕊️ In Loving Memory 🕯️</div>' +
+          cardPhoto(p, "🕊️") +
+          "<h3>" + esc(p.name) + "</h3>" +
+          '<p class="sc-years">' + esc(yearsLine(p)) + (p.rel ? " · " + esc(p.rel) : "") + "</p>" +
+          (p.memory ? '<p class="sc-note">“' + esc(p.memory) + '”</p>' : "") +
+          '<p class="sc-foot">SG FAMILY TREE ARCHIVE</p></div>';
+        var msg = "🕊️ IN LOVING MEMORY\n" + p.name + "\n" + yearsLine(p) +
+          (p.rel ? " — " + p.rel : "") +
+          (p.memory ? "\n\n“" + p.memory + "”" : "") +
+          "\n\nGone from our sight, never from our family.\n— SG Family Tree Archive";
+        showCard(art, msg);
+      }
+      function composeReunion(p) {
+        var place = p.place || "parts unknown";
+        var art = '<div class="share-card">' +
+          '<div class="sc-top">🔍 Looking for our relative</div>' +
+          cardPhoto(p, "🔍") +
+          "<h3>" + esc(p.name) + "</h3>" +
+          (p.rel ? '<p class="sc-years">' + esc(p.rel) + "</p>" : "") +
+          '<p class="sc-years">' + esc(yearsLine(p)) + "</p>" +
+          '<p class="sc-msg">Last known in <strong>' + esc(place) + "</strong>. Our family is searching. If you know them, please message us.</p>" +
+          '<p class="sc-foot">SG FAMILY TREE ARCHIVE</p></div>';
+        var msg = "🔍 LOOKING FOR OUR RELATIVE — " + p.name +
+          (p.rel ? " (" + p.rel + ")" : "") +
+          ", last known in " + place + ". Our family is searching. If you know them, or know their family, please message us. Maraming salamat po. 🙏\n— SG Family Tree Archive";
+        showCard(art, msg);
+      }
+      $("familyCardBtn").addEventListener("click", function () {
+        if (!people.length) { toast("Add at least one relative first — then the family card can be composed."); return; }
+        var mem = 0, lost = 0;
+        var genCounts = GENS.map(function (g) {
+          var n = people.filter(function (p) { return p.gen === g.id; }).length;
+          return n ? g.label + ": " + n : null;
+        }).filter(Boolean);
+        people.forEach(function (p) { if (p.status === "passed") mem++; if (p.lost) lost++; });
+        var art = '<div class="share-card">' +
+          '<div class="sc-top">🌳 Our Family Tree</div>' +
+          '<div class="sc-avatar" aria-hidden="true">🌳</div>' +
+          "<h3>" + people.length + (people.length === 1 ? " relative" : " relatives") + " remembered</h3>" +
+          '<p class="sc-msg">' + genCounts.map(esc).join("<br />") + "</p>" +
+          '<p class="sc-msg">🕊️ ' + mem + " kept in loving memory · 🔍 " + lost + " we are still searching for</p>" +
+          '<p class="sc-note">“No Filipino family should lose its own story.”</p>' +
+          '<p class="sc-foot">SG FAMILY TREE ARCHIVE</p></div>';
+        var msg = "🌳 OUR FAMILY TREE — " + people.length + (people.length === 1 ? " relative" : " relatives") + " in our archive.\n" +
+          genCounts.join("\n") +
+          "\n🕊️ " + mem + " in loving memory · 🔍 " + lost + " we are still searching for.\n“No Filipino family should lose its own story.”\n— SG Family Tree Archive";
+        showCard(art, msg);
+      });
+
+      /* ---------- backup & import ---------- */
+      function encVal(v) { return String(v == null ? "" : v).replace(/\r?\n/g, "\\n"); }
+      function decVal(v) { return String(v == null ? "" : v).replace(/\\n/g, "\n"); }
+      function makeBackupText() {
+        var lines = [];
+        lines.push("SG FAMILY TREE ARCHIVE — BACKUP");
+        lines.push("People: " + people.length);
+        lines.push("----------------------------------------");
+        people.forEach(function (p) {
+          lines.push("PERSON");
+          lines.push("Name: " + encVal(p.name));
+          lines.push("Generation: " + p.gen);
+          lines.push("Relationship: " + encVal(p.rel));
+          lines.push("Born: " + encVal(p.born));
+          lines.push("Status: " + p.status);
+          lines.push("Died: " + encVal(p.died));
+          lines.push("Memory: " + encVal(p.memory));
+          lines.push("Place: " + encVal(p.place));
+          lines.push("Contact: " + encVal(p.contact));
+          lines.push("Lost: " + (p.lost ? "yes" : "no"));
+          lines.push("Story: " + encVal(p.notes));
+          if (p.photo) lines.push("Photo: " + p.photo);
+          lines.push("END PERSON");
+          lines.push("");
+        });
+        return lines.join("\n");
+      }
+      $("makeBackupBtn").addEventListener("click", function () {
+        if (!people.length) { toast("The tree is still empty — add a relative first."); return; }
+        $("backupOut").value = makeBackupText();
+        toast("📤 Backup text is ready — copy it and keep it safe.");
+      });
+      $("copyBackupBtn").addEventListener("click", function () {
+        var text = $("backupOut").value;
+        if (!text) text = people.length ? makeBackupText() : "";
+        if (!text) { toast("The tree is still empty — add a relative first."); return; }
+        $("backupOut").value = text;
+        copyText(text, "📋 Whole archive copied — send it to a relative or keep it safe.");
+      });
+
+      function parseBackup(text) {
+        var added = 0, skipped = 0;
+        var blocks = text.split(/^PERSON\s*$/m).slice(1);
+        blocks.forEach(function (block) {
+          var endIdx = block.search(/^END PERSON\s*$/m);
+          if (endIdx >= 0) block = block.slice(0, endIdx);
+          var fields = {};
+          block.split(/\r?\n/).forEach(function (line) {
+            var idx = line.indexOf(": ");
+            if (idx < 0) return;
+            fields[line.slice(0, idx).trim().toLowerCase()] = line.slice(idx + 2);
+          });
+          var name = decVal(fields["name"] || "").trim();
+          if (!name) { skipped++; return; }
+          var gen = (fields["generation"] || "mine").trim();
+          var genOk = GENS.some(function (g) { return g.id === gen; });
+          var status = (fields["status"] || "living").trim() === "passed" ? "passed" : "living";
+          var photo = (fields["photo"] || "").trim();
+          if (photo && photo.indexOf("data:image/") !== 0) photo = "";
+          people.push({
+            id: uid(),
+            name: name,
+            gen: genOk ? gen : "mine",
+            rel: decVal(fields["relationship"] || ""),
+            born: decVal(fields["born"] || ""),
+            status: status,
+            died: status === "passed" ? decVal(fields["died"] || "") : "",
+            memory: status === "passed" ? decVal(fields["memory"] || "") : "",
+            place: decVal(fields["place"] || ""),
+            contact: decVal(fields["contact"] || ""),
+            notes: decVal(fields["story"] || ""),
+            lost: (fields["lost"] || "").trim().toLowerCase() === "yes",
+            photo: photo
+          });
+          added++;
+        });
+        return { added: added, skipped: skipped };
+      }
+      $("importBtn").addEventListener("click", function () {
+        var text = $("importIn").value.trim();
+        var res = $("importResult");
+        if (!text) {
+          res.textContent = "Paste a backup text first, then press BRING IT IN.";
+          res.className = "result-line bad";
+          return;
+        }
+        var before = people.length;
+        var out = parseBackup(text);
+        if (!out.added) {
+          people.length = before;
+          res.textContent = "No relatives were found in that text — nothing was added. Check that it is a Family Tree backup.";
+          res.className = "result-line bad";
+          return;
+        }
+        if (!persist()) { people.length = before; persist(); return; }
+        render();
+        $("importIn").value = "";
+        res.textContent = "✅ Brought in: " + out.added + (out.added === 1 ? " relative" : " relatives") +
+          (out.skipped ? " · Skipped: " + out.skipped + " (no name found)" : "") + ". The tree now holds " + people.length + ".";
+        res.className = "result-line ok";
+        toast("📥 Archive brought in — " + out.added + " added.");
+      });
+
+      var eraseArmed = false;
+      $("eraseBtn").addEventListener("click", function () {
+        if (!people.length) { toast("The archive is already empty."); return; }
+        if (!eraseArmed) {
+          eraseArmed = true;
+          this.textContent = "⚠️ TAP AGAIN — ERASE EVERYTHING FOREVER";
+          toast("This erases the whole archive on this phone. Make a backup first if you are not sure.");
+          var btn = this;
+          setTimeout(function () { eraseArmed = false; btn.textContent = "🗑️ ERASE WHOLE ARCHIVE"; }, 6000);
+          return;
+        }
+        people = [];
+        persist();
+        eraseArmed = false;
+        this.textContent = "🗑️ ERASE WHOLE ARCHIVE";
+        $("backupOut").value = "";
+        $("importResult").textContent = "";
+        render();
+        toast("🗑️ The archive on this phone is erased.");
+      });
+
+      /* ---------- init ---------- */
+      fillGenSelect();
+      syncPassedFields();
+      render();
+    </script>
+  </body>
+</html>
