@@ -1,0 +1,1920 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>QUENNE-AI-OS — The Cognitive Operating System for Embodied Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy-950: #060d1f;
+        --navy-900: #0a142e;
+        --navy-800: #101d40;
+        --navy-700: #18294f;
+        --gold: #d9a93b;
+        --gold-bright: #f2cd6b;
+        --gold-dim: #9a7a2e;
+        --ink: #f4f1e6;
+        --ink-soft: #c9cdd9;
+        --line: rgba(217, 169, 59, 0.35);
+        --panel: #0d1834;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--navy-950);
+        color: var(--ink);
+        font-family: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+        font-size: 20px;
+        line-height: 1.55;
+        overflow-x: hidden;
+      }
+      button, a.open-btn, a.gate-pill { min-height: 44px; }
+
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 48px); }
+
+      /* ---------- top nav ---------- */
+      .topbar { padding: 18px 0 4px; }
+      .gate-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        padding: 10px 22px;
+        border: 2px solid var(--gold);
+        border-radius: 999px;
+        color: var(--gold-bright);
+        text-decoration: none;
+        font-weight: 700; font-size: 19px; letter-spacing: 0.04em;
+        background: var(--navy-800);
+      }
+      .gate-pill:hover, .gate-pill:focus-visible { background: var(--navy-700); color: #fff; }
+
+      /* ---------- hero / desktop ---------- */
+      .hero { text-align: center; padding: clamp(28px, 5vw, 56px) 0 8px; }
+      .hero .crown { font-size: clamp(40px, 7vw, 64px); line-height: 1; }
+      h1 {
+        font-family: "Cinzel", serif;
+        font-size: clamp(42px, 8vw, 84px);
+        font-weight: 800; letter-spacing: 0.03em;
+        margin: 10px 0 6px; color: var(--gold-bright);
+      }
+      .hero .full-name {
+        font-size: clamp(19px, 3vw, 25px); color: var(--ink-soft);
+        margin: 0 0 4px;
+      }
+      .hero .full-name strong { color: var(--ink); }
+      .hero .tagline {
+        font-family: "Cinzel", serif;
+        font-size: clamp(22px, 3.6vw, 34px);
+        color: var(--ink); margin: 10px 0 0;
+      }
+      .clock-box {
+        margin: 30px auto 0; max-width: 560px;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 14px; padding: 20px 24px 22px;
+      }
+      .clock-label { font-size: 16px; letter-spacing: 0.22em; color: var(--gold); font-weight: 700; margin: 0; }
+      #clock { font-size: clamp(44px, 8vw, 64px); font-weight: 700; line-height: 1.1; margin: 2px 0 0; font-variant-numeric: tabular-nums; }
+      #dateline { font-size: 20px; color: var(--ink-soft); margin: 2px 0 0; }
+
+      .gauges {
+        display: grid; gap: 18px; margin: 22px auto 0; max-width: 900px;
+        grid-template-columns: minmax(0, 1fr);
+      }
+      @media (min-width: 760px) { .gauges { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .gauge {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 14px; padding: 18px 18px 20px; text-align: left; min-width: 0;
+      }
+      .gauge h3 { margin: 0 0 4px; font-size: 19px; color: var(--gold-bright); letter-spacing: 0.02em; }
+      .gauge .gval { font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      .gauge .gval small { font-size: 18px; color: var(--ink-soft); font-weight: 600; }
+      .track { height: 14px; border-radius: 7px; background: var(--navy-700); margin-top: 10px; position: relative; overflow: hidden; }
+      .fill { height: 100%; border-radius: 7px; background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright)); width: 90%; transition: width 1.2s ease; }
+      .gauge p { margin: 10px 0 0; font-size: 17px; color: var(--ink-soft); }
+
+      .door-line {
+        margin: 34px auto 0; max-width: 900px;
+        border: 2px solid var(--gold); border-radius: 14px;
+        background: var(--navy-800);
+        padding: 18px 20px; text-align: center;
+        font-family: "Cinzel", serif; font-weight: 700;
+        font-size: clamp(22px, 4vw, 32px); letter-spacing: 0.06em; color: var(--gold-bright);
+      }
+      .door-line span { display: block; font-family: "Source Sans 3", sans-serif; font-size: 18px; letter-spacing: 0; color: var(--ink-soft); font-weight: 600; margin-top: 4px; }
+
+      /* ---------- rooms ---------- */
+      section.room { padding: clamp(40px, 6vw, 72px) 0 8px; }
+      .room-head { text-align: center; margin-bottom: 28px; }
+      .room-head h2 {
+        font-family: "Cinzel", serif; font-weight: 700;
+        font-size: clamp(30px, 5vw, 46px); color: var(--gold-bright); margin: 0 0 8px;
+      }
+      .room-head p { margin: 0 auto; max-width: 820px; font-size: 21px; color: var(--ink-soft); }
+
+      .quote-card {
+        max-width: 900px; margin: 0 auto 30px;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        padding: clamp(24px, 4vw, 44px); text-align: center;
+      }
+      .quote-card blockquote {
+        margin: 0; font-family: "Cinzel", serif;
+        font-size: clamp(28px, 4.6vw, 44px); line-height: 1.3; color: var(--ink);
+      }
+      .quote-card figcaption { margin-top: 16px; font-size: 20px; color: var(--gold); font-weight: 600; }
+
+      .principles { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); max-width: 1100px; margin: 0 auto; }
+      @media (min-width: 760px) { .principles { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 1100px) { .principles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .principle {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        padding: 22px; min-width: 0;
+      }
+      .principle .pnum { font-family: "Cinzel", serif; color: var(--gold); font-size: 17px; letter-spacing: 0.18em; font-weight: 700; }
+      .principle h3 { margin: 6px 0 6px; font-size: 24px; color: var(--gold-bright); }
+      .principle p { margin: 0; font-size: 19px; color: var(--ink-soft); }
+      .principle.wide { grid-column: 1 / -1; }
+      @media (min-width: 760px) { .principle.wide { grid-column: auto; } }
+
+      /* ---------- chamber ---------- */
+      .chamber {
+        max-width: 1100px; margin: 0 auto;
+        background: var(--panel); border: 2px solid var(--gold); border-radius: 18px;
+        padding: clamp(20px, 4vw, 40px);
+      }
+      .sim-note {
+        text-align: center; font-size: 18px; color: var(--gold-bright); font-weight: 600;
+        border: 1px dashed var(--gold-dim); border-radius: 10px; padding: 10px 14px; margin: 0 0 24px;
+      }
+      .disturb-label { font-size: 21px; font-weight: 700; text-align: center; margin: 0 0 14px; }
+      .disturb-grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+      @media (min-width: 820px) { .disturb-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .disturb-btn {
+        font: inherit; font-size: 20px; font-weight: 700; cursor: pointer;
+        color: var(--ink); background: var(--navy-700);
+        border: 2px solid var(--line); border-radius: 12px;
+        padding: 16px 14px; min-height: 64px;
+      }
+      .disturb-btn:hover:not(:disabled), .disturb-btn:focus-visible { border-color: var(--gold-bright); color: #fff; }
+      .disturb-btn:disabled { opacity: 0.55; cursor: wait; }
+      .disturb-btn.active { border-color: var(--gold-bright); background: var(--navy-800); box-shadow: 0 0 0 2px var(--gold-dim) inset; }
+
+      .layer-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); margin-top: 26px; }
+      @media (min-width: 820px) { .layer-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .layer-card {
+        background: var(--navy-900); border: 1px solid var(--line); border-radius: 12px;
+        padding: 18px; min-width: 0; opacity: 0.45; transition: opacity 0.4s ease;
+      }
+      .layer-card.awake { opacity: 1; border-color: var(--gold); }
+      .layer-card h3 { margin: 0 0 2px; font-size: 21px; color: var(--gold-bright); }
+      .layer-card .metric { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.15; }
+      .layer-card .metric small { font-size: 19px; color: var(--ink-soft); font-weight: 600; }
+      .layer-card p { margin: 8px 0 0; font-size: 18px; color: var(--ink-soft); min-height: 3.2em; }
+
+      .core-box {
+        margin-top: 22px; background: var(--navy-900); border: 1px solid var(--gold);
+        border-radius: 12px; padding: 20px; text-align: center;
+      }
+      .core-box h3 { margin: 0; font-family: "Cinzel", serif; font-size: 22px; letter-spacing: 0.05em; color: var(--gold-bright); }
+      .balance-track { height: 20px; border-radius: 10px; background: var(--navy-700); margin: 14px auto 6px; max-width: 640px; overflow: hidden; }
+      #balanceFill { height: 100%; width: 100%; background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright)); transition: width 0.7s ease; }
+      #balanceVal { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+      #verdict { font-size: 21px; margin: 12px auto 0; max-width: 760px; color: var(--ink); min-height: 2.6em; }
+      #verdict strong { color: var(--gold-bright); }
+
+      /* ---------- architecture ---------- */
+      .core-card {
+        max-width: 900px; margin: 0 auto 20px; text-align: center;
+        background: var(--navy-800); border: 2px solid var(--gold); border-radius: 16px;
+        padding: clamp(22px, 4vw, 36px);
+      }
+      .core-card h3 { font-family: "Cinzel", serif; margin: 0 0 10px; font-size: clamp(24px, 3.6vw, 32px); color: var(--gold-bright); }
+      .core-card ul, .layer-arch ul { list-style: none; margin: 0; padding: 0; }
+      .core-card li { font-size: 20px; color: var(--ink); padding: 3px 0; }
+      .arch-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); max-width: 1100px; margin: 0 auto; }
+      @media (min-width: 820px) { .arch-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .layer-arch { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 22px; min-width: 0; }
+      .layer-arch h3 { margin: 0 0 10px; font-size: 23px; color: var(--gold-bright); }
+      .layer-arch li { font-size: 19px; color: var(--ink-soft); padding: 4px 0 4px 20px; position: relative; }
+      .layer-arch li::before { content: "◆"; position: absolute; left: 0; color: var(--gold); font-size: 12px; top: 10px; }
+
+      /* ---------- triad ---------- */
+      .triad-grid { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); max-width: 1100px; margin: 0 auto; }
+      @media (min-width: 820px) { .triad-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .triad-card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 26px 22px; text-align: center; min-width: 0; }
+      .triad-card .face { font-size: 52px; line-height: 1; }
+      .triad-card h3 { margin: 12px 0 4px; font-family: "Cinzel", serif; font-size: 27px; color: var(--gold-bright); }
+      .triad-card .role { font-size: 20px; font-weight: 700; color: var(--ink); margin: 0; }
+      .triad-card .module { font-size: 18px; color: var(--ink-soft); margin: 6px 0 0; }
+
+      /* ---------- family + dock ---------- */
+      .family-grid { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); max-width: 1100px; margin: 0 auto; }
+      @media (min-width: 640px) { .family-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 1024px) { .family-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      .family-card {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        padding: 20px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+      }
+      .family-card h3 { margin: 0; font-size: 22px; color: var(--gold-bright); overflow-wrap: anywhere; }
+      .family-card p { margin: 0; font-size: 18px; color: var(--ink-soft); flex: 1; }
+
+      .open-btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        align-self: flex-start;
+        padding: 10px 26px; border-radius: 10px;
+        background: var(--gold); color: #14100a;
+        font-weight: 700; font-size: 19px; letter-spacing: 0.05em;
+        text-decoration: none; border: 2px solid var(--gold);
+      }
+      .open-btn:hover, .open-btn:focus-visible { background: var(--gold-bright); border-color: var(--gold-bright); }
+      .tile .open-btn { align-self: stretch; }
+
+      .dock-grid {
+        display: grid; gap: 14px; max-width: 1240px; margin: 0 auto;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (min-width: 640px) { .dock-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      @media (min-width: 1024px) { .dock-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      @media (min-width: 1600px) { .dock-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+      .tile {
+        background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0;
+      }
+      .tile-num { font-size: 15px; font-weight: 700; letter-spacing: 0.14em; color: var(--gold); }
+      .tile-name {
+        margin: 0; font-size: 19px; line-height: 1.3; color: var(--ink);
+        overflow-wrap: anywhere; flex: 1;
+      }
+
+      /* ---------- SG utilities ---------- */
+      .util-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+      @media (max-width: 620px) { .util-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .util-tab {
+        min-height: 104px; cursor: pointer; padding: 16px 12px; min-width: 0;
+        border: 2px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 12px;
+        font-family: "Source Sans 3", sans-serif; text-align: center;
+        transition: transform .08s ease;
+      }
+      .util-tab:active { transform: translateY(2px); }
+      .util-tab .ui { font-size: 38px; display: block; line-height: 1.15; }
+      .util-tab .ut { font-size: 20px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; display: block; margin-top: 4px; overflow-wrap: break-word; }
+      .util-tab[aria-pressed="true"] { border-color: var(--gold); background: var(--navy-800); box-shadow: inset 0 0 0 1px var(--gold); }
+      .util-panel {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 14px; padding: 26px; min-width: 0; overflow-wrap: break-word;
+      }
+      .util-panel[hidden] { display: none; }
+      .util-panel h3 { margin: 0 0 6px; font-family: "Cinzel", serif; font-size: 25px; font-weight: 700; color: var(--gold-bright); overflow-wrap: break-word; }
+      .util-panel .u-sub { margin: 0 0 18px; color: var(--ink-soft); font-size: 18px; }
+      .u-btn {
+        min-height: 58px; padding: 12px 22px; cursor: pointer;
+        border: 2px solid var(--gold-dim); background: var(--panel); color: var(--gold-bright);
+        border-radius: 10px; font-size: 19px; font-weight: 700; font-family: "Source Sans 3", sans-serif;
+        text-transform: uppercase; letter-spacing: .03em;
+        transition: transform .08s ease;
+      }
+      .u-btn:active { transform: translateY(2px); }
+      .u-btn.gold { background: var(--gold); border-color: var(--gold); color: #14100a; }
+      .u-btn.danger { border-color: #c0564f; color: #ff9a92; }
+      .u-btnrow { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+      .u-input, .u-select, .u-textarea {
+        font-size: 20px; font-family: "Source Sans 3", sans-serif;
+        padding: 12px 14px; min-height: 56px; width: 100%; min-width: 0;
+        border: 2px solid var(--line); border-radius: 10px;
+        background: var(--navy-900); color: var(--ink);
+      }
+      .u-textarea { min-height: 96px; resize: vertical; }
+      .clock-display {
+        background: var(--navy-950); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px 20px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: clamp(34px, 8vw, 52px); font-weight: 600; text-align: center;
+        letter-spacing: .02em; line-height: 1.15; overflow-wrap: break-word;
+      }
+      .clock-display.finished { color: #7ee2a8; }
+
+      /* calculator */
+      .calc-display {
+        background: var(--navy-950); color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
+        padding: 18px 20px; font-family: ui-monospace, "SF Mono", Menlo, monospace;
+        font-size: clamp(32px, 7vw, 46px); font-weight: 600; text-align: right;
+        min-height: 88px; overflow: hidden; word-break: break-all; line-height: 1.2;
+      }
+      .calc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 14px; max-width: 540px; }
+      .calc-btn {
+        min-height: 66px; font-size: 27px; font-weight: 700; cursor: pointer; min-width: 0;
+        border-radius: 10px; border: 2px solid var(--line);
+        background: var(--navy-800); color: var(--ink);
+        font-family: "Source Sans 3", sans-serif;
+        transition: transform .06s ease;
+      }
+      .calc-btn:active { transform: translateY(2px); }
+      .calc-btn.op { color: var(--gold-bright); border-color: var(--gold-dim); background: var(--panel); }
+      .calc-btn.eq { background: var(--gold); border-color: var(--gold); color: #14100a; }
+      .calc-btn.wide { grid-column: span 2; }
+
+      /* compass */
+      .compass-flex { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; min-width: 0; }
+      .compass-svg { width: min(280px, 78vw); height: auto; flex: none; margin: 0 auto; display: block; }
+      .compass-read { flex: 1 1 240px; text-align: center; min-width: 0; }
+      .compass-deg { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: clamp(44px, 9vw, 64px); font-weight: 600; line-height: 1.1; }
+      .compass-card { font-family: "Cinzel", serif; font-size: 30px; font-weight: 700; text-transform: uppercase; color: var(--gold-bright); }
+      .compass-status { color: var(--ink-soft); font-size: 18px; margin-top: 10px; }
+
+      /* flashlight */
+      .torch-btn {
+        width: 100%; min-height: 118px; cursor: pointer; border-radius: 12px;
+        border: 3px solid var(--gold); background: var(--navy-800); color: var(--ink);
+        font-family: "Source Sans 3", sans-serif; font-size: clamp(26px, 6vw, 36px); font-weight: 700;
+        text-transform: uppercase; letter-spacing: .03em;
+        transition: transform .08s ease;
+      }
+      .torch-btn:active { transform: translateY(2px); }
+      .torch-btn.on { background: var(--gold); color: #14100a; }
+      .torch-mode { margin-top: 14px; font-size: 19px; color: var(--ink-soft); text-align: center; }
+      #screenTorch {
+        position: fixed; inset: 0; z-index: 999; background: #ffffff;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+        padding: 24px; text-align: center;
+      }
+      #screenTorch[hidden] { display: none; }
+      #screenTorch p { color: #12233c; font-family: "Source Sans 3", sans-serif; font-size: 26px; font-weight: 800; margin: 0; }
+      #screenTorch button {
+        min-height: 64px; padding: 14px 30px; cursor: pointer;
+        border: 3px solid #12233c; background: #ffffff; color: #12233c;
+        border-radius: 10px; font-size: 22px; font-weight: 800; font-family: "Source Sans 3", sans-serif;
+        text-transform: uppercase;
+      }
+
+      /* stopwatch & timer */
+      .time-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px; }
+      @media (max-width: 860px) { .time-grid { grid-template-columns: minmax(0, 1fr); } }
+      .time-block { min-width: 0; }
+      .time-block h4 { margin: 0 0 12px; font-family: "Cinzel", serif; font-size: 21px; font-weight: 700; text-transform: uppercase; color: var(--gold-bright); }
+      .lap-list { margin: 14px 0 0; padding-left: 26px; font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 18px; max-height: 180px; overflow: auto; }
+      .lap-list li { margin: 4px 0; }
+      .tm-inputs { display: flex; gap: 12px; margin-top: 14px; }
+      .tm-inputs label { flex: 1; font-size: 16px; font-weight: 600; color: var(--ink-soft); min-width: 0; }
+      .tm-state { margin-top: 12px; font-size: 20px; font-weight: 700; min-height: 30px; }
+      .tm-state.done { color: #7ee2a8; }
+
+      /* converter */
+      .conv-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 12px; align-items: end; }
+      @media (max-width: 620px) { .conv-grid { grid-template-columns: minmax(0, 1fr); } .conv-swap { justify-self: center; } }
+      .conv-grid label { font-size: 16px; font-weight: 600; color: var(--ink-soft); display: block; min-width: 0; }
+      .conv-result {
+        margin-top: 18px; background: var(--navy-800); border: 1px solid var(--line);
+        border-radius: 12px; padding: 18px 20px;
+        font-family: "Source Sans 3", sans-serif; font-size: clamp(24px, 5vw, 34px); font-weight: 700;
+        overflow-wrap: break-word;
+      }
+      .conv-result .mono { color: var(--gold-bright); font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+
+      /* files & recycle bin */
+      .file-form { display: grid; gap: 12px; margin-bottom: 20px; }
+      .file-list { display: grid; gap: 12px; }
+      .file-card {
+        border: 1.5px solid var(--line); border-radius: 12px; background: var(--navy-800);
+        padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; min-width: 0;
+      }
+      .file-card .fi { font-size: 30px; line-height: 1.2; }
+      .file-card .fb { flex: 1 1 220px; min-width: 0; }
+      .file-card .ft { font-family: "Source Sans 3", sans-serif; font-weight: 700; font-size: 20px; margin: 0; overflow-wrap: anywhere; }
+      .file-card .fx { margin: 4px 0 0; color: var(--ink-soft); font-size: 17px; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .file-card .u-btn, .bin-card .u-btn { min-height: 50px; font-size: 16px; padding: 8px 16px; }
+      .bin-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 26px; }
+      .bin-head h4 { margin: 0; font-family: "Cinzel", serif; font-size: 22px; font-weight: 700; text-transform: uppercase; color: var(--gold-bright); }
+      .bin-count {
+        font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; font-weight: 600;
+        border: 1.5px solid var(--gold); color: var(--gold-bright); border-radius: 999px; padding: 3px 14px;
+      }
+      .bin-panel { margin-top: 14px; border: 1.5px dashed var(--line); border-radius: 12px; padding: 18px; }
+      .bin-panel[hidden] { display: none; }
+      .bin-card {
+        border: 1.5px solid var(--line); border-radius: 12px; background: var(--panel);
+        padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; min-width: 0;
+      }
+      .bin-card .bt { font-weight: 700; font-size: 19px; flex: 1 1 160px; overflow-wrap: anywhere; min-width: 0; }
+      .empty-note { color: var(--ink-soft); font-size: 18px; margin: 0; }
+
+      /* ---------- lineage + footer ---------- */
+      .lineage {
+        max-width: 900px; margin: 0 auto; text-align: center;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+        padding: clamp(24px, 4vw, 40px);
+      }
+      .lineage p { font-size: 21px; margin: 0 0 14px; color: var(--ink-soft); }
+      .lineage p:last-child { margin-bottom: 0; }
+      .lineage strong { color: var(--gold-bright); }
+
+      footer { text-align: center; padding: 56px 16px 44px; }
+      footer .f1 { font-size: 24px; font-weight: 700; color: var(--ink); margin: 0; }
+      footer .f2 { font-size: 18px; color: var(--ink-soft); margin: 6px 0 0; }
+      footer .f3 { font-size: 15px; color: var(--ink-soft); margin: 8px 0 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .fill, #balanceFill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="topbar" aria-label="Back to the OS Gate">
+        <a class="gate-pill" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk">⌂ OS GATE</a>
+      </nav>
+
+      <!-- ROOM 1 · QUENNE DESKTOP -->
+      <header class="hero">
+        <div class="crown" aria-hidden="true">👑</div>
+        <h1>QUENNE-AI-OS</h1>
+        <p class="full-name"><strong>QUENNE</strong> — the <strong>Qu</strong>antum-<strong>E</strong>dge-<strong>N</strong>euromorphic <strong>E</strong>ngine</p>
+        <p class="tagline">The Cognitive Operating System for Embodied Intelligence</p>
+
+        <div class="clock-box" aria-label="Live clock">
+          <p class="clock-label">QUENNE DESKTOP · LIVE CLOCK</p>
+          <p id="clock">--:--:--</p>
+          <p id="dateline">…</p>
+        </div>
+
+        <div class="gauges" aria-label="Cognitive Homeostasis gauges">
+          <div class="gauge">
+            <h3>State Coherence</h3>
+            <div class="gval"><span data-gauge="coherence">94</span><small> / 100</small></div>
+            <div class="track"><div class="fill" data-fill="coherence" style="width:94%"></div></div>
+            <p>The whole system holds one clear, shared picture of itself.</p>
+          </div>
+          <div class="gauge">
+            <h3>Resource Balance</h3>
+            <div class="gval"><span data-gauge="resource">91</span><small> / 100</small></div>
+            <div class="track"><div class="fill" data-fill="resource" style="width:91%"></div></div>
+            <p>Energy and attention are spent where they matter most.</p>
+          </div>
+          <div class="gauge">
+            <h3>Semantic Calm</h3>
+            <div class="gval"><span data-gauge="semantic">96</span><small> / 100</small></div>
+            <div class="track"><div class="fill" data-fill="semantic" style="width:96%"></div></div>
+            <p>Meaning stays steady even while signals pour in.</p>
+          </div>
+        </div>
+
+        <div class="door-line">74 APPS INSTALLED
+          <span>Every door in the Fleet Dock below opens a living app by Nick Santiago.</span>
+        </div>
+      </header>
+
+      <!-- ROOM 2 · FOUNDER'S WORDS & FIVE PRINCIPLES -->
+      <section class="room" aria-labelledby="words-h">
+        <div class="room-head">
+          <h2 id="words-h">The Founder&rsquo;s Words</h2>
+        </div>
+        <figure class="quote-card">
+          <blockquote>&ldquo;The future is not artificial. It is cognitive.&rdquo;</blockquote>
+          <figcaption>— Nicolas Santiago, Saitama, Japan · 2026</figcaption>
+        </figure>
+        <div class="room-head">
+          <h2>The Five Principles</h2>
+          <p>QUENNE-AI-OS unifies quantum computing, neuromorphic engineering and edge processing, so a system can reason, learn and act in real time across physical and digital domains — embracing uncertainty, continuous learning and biological principles.</p>
+        </div>
+        <div class="principles">
+          <article class="principle">
+            <span class="pnum">PRINCIPLE I</span>
+            <h3>Uncertainty is Native</h3>
+            <p>Probabilistic reasoning at every layer — the system weighs possibilities instead of pretending the world is certain.</p>
+          </article>
+          <article class="principle">
+            <span class="pnum">PRINCIPLE II</span>
+            <h3>Learning Never Stops</h3>
+            <p>Lifelong adaptation without forgetting — every moment teaches, and old wisdom is kept.</p>
+          </article>
+          <article class="principle">
+            <span class="pnum">PRINCIPLE III</span>
+            <h3>Action is Embodied</h3>
+            <p>Sub-5ms sensorimotor loops — thought and movement are one continuous act, in a real body, in the real world.</p>
+          </article>
+          <article class="principle">
+            <span class="pnum">PRINCIPLE IV</span>
+            <h3>Stability is Biological</h3>
+            <p>Homeostatic regulation like living systems — balance is not commanded, it is grown and kept, the way a body keeps itself alive.</p>
+          </article>
+          <article class="principle">
+            <span class="pnum">PRINCIPLE V</span>
+            <h3>Meaning Precedes Data</h3>
+            <p>Semantic understanding drives processing — the system asks what things mean before it counts them.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ROOM 3 · THE HOMEOSTASIS CHAMBER -->
+      <section class="room" aria-labelledby="chamber-h">
+        <div class="room-head">
+          <h2 id="chamber-h">THE HOMEOSTASIS CHAMBER</h2>
+          <p>Choose a disturbance and watch the three layers answer while the Cognitive Homeostasis Core restores balance.</p>
+        </div>
+        <div class="chamber">
+          <p class="sim-note">A simulation of Nick Santiago&rsquo;s QUENNE-AI-OS design — a demonstration you can touch, not a real machine under control.</p>
+          <p class="disturb-label" id="disturbLabel">Pick a disturbance:</p>
+          <div class="disturb-grid" role="group" aria-labelledby="disturbLabel">
+            <button type="button" class="disturb-btn" data-scenario="flood">🌊 A sudden flood of new signals</button>
+            <button type="button" class="disturb-btn" data-scenario="danger">⚠️ The body steps toward danger</button>
+            <button type="button" class="disturb-btn" data-scenario="question">❓ A hard question with no certain answer</button>
+          </div>
+
+          <div class="layer-grid">
+            <article class="layer-card" id="card-quantum">
+              <h3>Quantum Layer</h3>
+              <div class="metric"><span id="qConf">—</span><small id="qConfUnit"></small></div>
+              <p id="qText">Waiting for a disturbance. The Quantum Layer weighs many possible futures at once.</p>
+            </article>
+            <article class="layer-card" id="card-neuro">
+              <h3>Neuromorphic Layer</h3>
+              <div class="metric"><span id="nSpikes">—</span><small id="nSpikesUnit"></small></div>
+              <p id="nText">Waiting. The Neuromorphic Layer learns in spikes, the way living neurons fire.</p>
+            </article>
+            <article class="layer-card" id="card-edge">
+              <h3>Edge Layer</h3>
+              <div class="metric"><span id="eMs">—</span><small id="eMsUnit"></small></div>
+              <p id="eText">Waiting. The Edge Layer acts at the body, in under 5 milliseconds.</p>
+            </article>
+          </div>
+
+          <div class="core-box">
+            <h3>COGNITIVE HOMEOSTASIS CORE</h3>
+            <div class="balance-track"><div id="balanceFill"></div></div>
+            <div><span id="balanceVal">100</span> <span style="color:var(--ink-soft);font-size:19px;">/ 100 · balance</span></div>
+            <p id="verdict" aria-live="polite">The Core holds the system in balance. Choose a disturbance above to see it work.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOM 4 · THE THREE LAYERS & THE CORE -->
+      <section class="room" aria-labelledby="arch-h">
+        <div class="room-head">
+          <h2 id="arch-h">The Three Layers &amp; The Core</h2>
+          <p>One core conducts. Three layers answer. Together they reason, learn and act as one living system.</p>
+        </div>
+        <article class="core-card">
+          <h3>COGNITIVE HOMEOSTASIS CORE</h3>
+          <ul>
+            <li>State Coherence Manager</li>
+            <li>Resource Awareness &amp; Semantic Arbitration</li>
+            <li>Global Optimization Engine</li>
+          </ul>
+        </article>
+        <div class="arch-grid">
+          <article class="layer-arch">
+            <h3>QUANTUM LAYER</h3>
+            <ul>
+              <li>Probabilistic reasoning</li>
+              <li>Entanglement exploration</li>
+              <li>Confidence-weighted decisions</li>
+            </ul>
+          </article>
+          <article class="layer-arch">
+            <h3>NEUROMORPHIC LAYER</h3>
+            <ul>
+              <li>Associative memory</li>
+              <li>Spike-based learning</li>
+              <li>Lifelong plasticity</li>
+            </ul>
+          </article>
+          <article class="layer-arch">
+            <h3>EDGE LAYER</h3>
+            <ul>
+              <li>Sensor fusion</li>
+              <li>Sub-5ms actuation</li>
+              <li>Cyber-physical awareness</li>
+              <li>Real-time optimization</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- ROOM 5 · THE TRIAD MODULES -->
+      <section class="room" aria-labelledby="triad-h">
+        <div class="room-head">
+          <h2 id="triad-h">The Triad Modules</h2>
+          <p>Three named intelligences stand watch inside QUENNE-AI-OS — one to foresee, one to adapt, one to hold the network together.</p>
+        </div>
+        <div class="triad-grid">
+          <article class="triad-card">
+            <div class="face" aria-hidden="true">🤖</div>
+            <h3>Michael</h3>
+            <p class="role">Strategic Perception &amp; Foresight</p>
+            <p class="module">Eagle Eye Module</p>
+          </article>
+          <article class="triad-card">
+            <div class="face" aria-hidden="true">🦅</div>
+            <h3>Gabril</h3>
+            <p class="role">Tactical Adaptation &amp; Insight</p>
+            <p class="module">Stallion Crow</p>
+          </article>
+          <article class="triad-card">
+            <div class="face" aria-hidden="true">🔗</div>
+            <h3>Rafael</h3>
+            <p class="role">Network Coordination &amp; Resilience</p>
+            <p class="module">Complex Network Coordination</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ROOM 6 · THE QUENNE FAMILY -->
+      <section class="room" aria-labelledby="family-h">
+        <div class="room-head">
+          <h2 id="family-h">The QUENNE Family</h2>
+          <p>QUENNE-AI-OS is the flagship of a family of operating-system designs, each one kept in Nick Santiago&rsquo;s GitHub.</p>
+        </div>
+        <div class="family-grid">
+          <article class="family-card">
+            <h3>QUENNE-LINUX-AI-OS</h3>
+            <p>The cognitive engine carried into a Linux-based operating system.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/QUENNE-LINUX-AI-OS" target="_blank" rel="noopener">OPEN</a>
+          </article>
+          <article class="family-card">
+            <h3>QUENNE-Space-OS</h3>
+            <p>The QUENNE mind, designed for the demands of space.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/QUENNE-Space-OS" target="_blank" rel="noopener">OPEN</a>
+          </article>
+          <article class="family-card">
+            <h3>QUENNE-ENERGOS</h3>
+            <p>Cognitive intelligence for energy systems.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/QUENNE-ENERGOS" target="_blank" rel="noopener">OPEN</a>
+          </article>
+          <article class="family-card">
+            <h3>QUENNE-AQUOS</h3>
+            <p>The QUENNE design turned toward water and the living sea.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/QUENNE-AQUOS" target="_blank" rel="noopener">OPEN</a>
+          </article>
+          <article class="family-card">
+            <h3>QUENNE-AFVOS</h3>
+            <p>An autonomous fleet vehicle operating system in the QUENNE line.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/QUENNE-AFVOS" target="_blank" rel="noopener">OPEN</a>
+          </article>
+          <article class="family-card">
+            <h3>QUENNE-MED-AI-OS</h3>
+            <p>Cognitive computing brought to medicine and care.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/QUENNE-MED-AI-OS" target="_blank" rel="noopener">OPEN</a>
+          </article>
+          <article class="family-card">
+            <h3>QUENNE-MED-SERVER-AI-OS</h3>
+            <p>The medical line&rsquo;s server edition — the ward&rsquo;s quiet backbone.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/QUENNE-MED-SERVER-AI-OS" target="_blank" rel="noopener">OPEN</a>
+          </article>
+        </div>
+      </section>
+
+      <!-- SG UTILITIES -->
+      <section class="room" aria-labelledby="utilities-h">
+        <div class="room-head">
+          <h2 id="utilities-h">🧰 SG UTILITIES</h2>
+          <p>An operating system is only real when its everyday tools work. These six utilities run
+            right here on this page — big buttons, plain words, on phone, computer, and TV.
+            Tap a tool to open it.</p>
+        </div>
+        <div class="util-tabs" role="group" aria-label="Choose a utility">
+          <button class="util-tab" type="button" data-util="calc" aria-pressed="true"><span class="ui" aria-hidden="true">🧮</span><span class="ut">Calculator</span></button>
+          <button class="util-tab" type="button" data-util="compass" aria-pressed="false"><span class="ui" aria-hidden="true">🧭</span><span class="ut">Compass</span></button>
+          <button class="util-tab" type="button" data-util="torch" aria-pressed="false"><span class="ui" aria-hidden="true">🔦</span><span class="ut">Flashlight</span></button>
+          <button class="util-tab" type="button" data-util="time" aria-pressed="false"><span class="ui" aria-hidden="true">⏱️</span><span class="ut">Stopwatch &amp; Timer</span></button>
+          <button class="util-tab" type="button" data-util="convert" aria-pressed="false"><span class="ui" aria-hidden="true">🔄</span><span class="ut">Converter</span></button>
+          <button class="util-tab" type="button" data-util="files" aria-pressed="false"><span class="ui" aria-hidden="true">🗑️</span><span class="ut">Files &amp; Bin</span></button>
+        </div>
+
+        <!-- Calculator -->
+        <div class="util-panel" id="panel-calc">
+          <h3>🧮 Calculator</h3>
+          <p class="u-sub">Big buttons, clear numbers. Tap to count.</p>
+          <div class="calc-display" id="calcDisplay" aria-live="polite">0</div>
+          <div class="calc-grid">
+            <button class="calc-btn op" type="button" data-action="clear">C</button>
+            <button class="calc-btn op" type="button" data-action="percent">%</button>
+            <button class="calc-btn op" type="button" data-action="back" aria-label="Delete last digit">&#9003;</button>
+            <button class="calc-btn op" type="button" data-op="divide" aria-label="Divide">&#247;</button>
+            <button class="calc-btn" type="button" data-digit="7">7</button>
+            <button class="calc-btn" type="button" data-digit="8">8</button>
+            <button class="calc-btn" type="button" data-digit="9">9</button>
+            <button class="calc-btn op" type="button" data-op="multiply" aria-label="Multiply">&#215;</button>
+            <button class="calc-btn" type="button" data-digit="4">4</button>
+            <button class="calc-btn" type="button" data-digit="5">5</button>
+            <button class="calc-btn" type="button" data-digit="6">6</button>
+            <button class="calc-btn op" type="button" data-op="subtract" aria-label="Subtract">&#8722;</button>
+            <button class="calc-btn" type="button" data-digit="1">1</button>
+            <button class="calc-btn" type="button" data-digit="2">2</button>
+            <button class="calc-btn" type="button" data-digit="3">3</button>
+            <button class="calc-btn op" type="button" data-op="add" aria-label="Add">+</button>
+            <button class="calc-btn wide" type="button" data-digit="0">0</button>
+            <button class="calc-btn" type="button" data-action="decimal" aria-label="Decimal point">.</button>
+            <button class="calc-btn eq" type="button" data-action="equals" aria-label="Equals">=</button>
+          </div>
+        </div>
+
+        <!-- Compass -->
+        <div class="util-panel" id="panel-compass" hidden>
+          <h3>🧭 Compass</h3>
+          <p class="u-sub">A real compass, reading your phone's motion sensors. Hold the phone flat and turn — the dial follows you.</p>
+          <div class="compass-flex">
+            <svg class="compass-svg" viewBox="0 0 200 200" role="img" aria-label="Compass dial">
+              <circle cx="100" cy="100" r="97" fill="var(--navy-800)" stroke="var(--line)" stroke-width="2" />
+              <g id="compassDial">
+                <circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="9" stroke-dasharray="2.5 20.04" />
+                <text x="100" y="40" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="26" fill="#ff8a7a">N</text>
+                <text x="164" y="109" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="21" fill="var(--ink)">E</text>
+                <text x="100" y="180" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="21" fill="var(--ink)">S</text>
+                <text x="36" y="109" text-anchor="middle" font-family="Cinzel, serif" font-weight="700" font-size="21" fill="var(--ink)">W</text>
+              </g>
+              <polygon points="100,2 91,20 109,20" fill="var(--gold)" />
+              <circle cx="100" cy="100" r="7" fill="var(--gold)" />
+            </svg>
+            <div class="compass-read">
+              <div class="compass-deg" id="compassDeg">—°</div>
+              <div class="compass-card" id="compassCard">Ready</div>
+              <p class="compass-status" id="compassStatus">Tap ENABLE COMPASS, then turn with your phone — the dial will follow.</p>
+              <div class="u-btnrow" style="justify-content:center;">
+                <button class="u-btn gold" type="button" id="compassEnable">Enable Compass</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashlight -->
+        <div class="util-panel" id="panel-torch" hidden>
+          <h3>🔦 Flashlight</h3>
+          <p class="u-sub">One big button for light. If your browser can reach the camera flash, QUENNE-AI-OS uses the real torch. If not, the screen itself turns into a bright white light.</p>
+          <button class="torch-btn" type="button" id="torchBtn" aria-pressed="false">🔦 Turn On</button>
+          <p class="torch-mode" id="torchMode">Torch is off. Tap the big button to light up.</p>
+        </div>
+
+        <!-- Stopwatch & Timer -->
+        <div class="util-panel" id="panel-time" hidden>
+          <h3>⏱️ Stopwatch &amp; Timer</h3>
+          <p class="u-sub">Time a walk, a task, a rest — or count down to it.</p>
+          <div class="time-grid">
+            <div class="time-block">
+              <h4>Stopwatch</h4>
+              <div class="clock-display" id="swDisplay">00:00.0</div>
+              <div class="u-btnrow">
+                <button class="u-btn gold" type="button" id="swToggle">Start</button>
+                <button class="u-btn" type="button" id="swLap">Lap</button>
+                <button class="u-btn" type="button" id="swReset">Reset</button>
+              </div>
+              <ol class="lap-list" id="swLaps" aria-label="Lap times"></ol>
+            </div>
+            <div class="time-block">
+              <h4>Countdown Timer</h4>
+              <div class="clock-display" id="tmDisplay">05:00</div>
+              <div class="tm-inputs">
+                <label>Minutes
+                  <input class="u-input" type="number" id="tmMin" min="0" max="999" value="5" inputmode="numeric" />
+                </label>
+                <label>Seconds
+                  <input class="u-input" type="number" id="tmSec" min="0" max="59" value="0" inputmode="numeric" />
+                </label>
+              </div>
+              <div class="u-btnrow">
+                <button class="u-btn gold" type="button" id="tmToggle">Start Timer</button>
+                <button class="u-btn" type="button" id="tmReset">Reset</button>
+              </div>
+              <p class="tm-state" id="tmState" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit converter -->
+        <div class="util-panel" id="panel-convert" hidden>
+          <h3>🔄 Unit Converter</h3>
+          <p class="u-sub">Length, weight, and temperature — the result updates as you type.</p>
+          <label style="font-size:16px;font-weight:600;color:var(--ink-soft);">What are we measuring?
+            <select class="u-select" id="cvCat">
+              <option value="length" selected>Length — metres, kilometres, miles</option>
+              <option value="weight">Weight — kilograms, pounds</option>
+              <option value="temp">Temperature — °C, °F</option>
+            </select>
+          </label>
+          <div class="conv-grid" style="margin-top:14px;">
+            <label>Value
+              <input class="u-input" type="number" id="cvVal" value="1" step="any" inputmode="decimal" />
+            </label>
+            <label>From
+              <select class="u-select" id="cvFrom"></select>
+            </label>
+            <label>To
+              <select class="u-select" id="cvTo"></select>
+            </label>
+          </div>
+          <div class="u-btnrow">
+            <button class="u-btn" type="button" id="cvSwap">&#8646; Swap units</button>
+          </div>
+          <div class="conv-result" id="cvResult" aria-live="polite"></div>
+        </div>
+
+        <!-- SG Files & Recycle Bin -->
+        <div class="util-panel" id="panel-files" hidden>
+          <h3>📁 SG Files &amp; 🗑️ Recycle Bin</h3>
+          <p class="u-sub">Your little desk inside QUENNE-AI-OS. Write a note, keep it as a file, delete it into the
+            Recycle Bin — then restore it, delete it forever, or empty the bin.
+            <strong>Files live while this page is open</strong> — close the page and they are gone. Nothing leaves your device.</p>
+          <form class="file-form" id="fileForm">
+            <input class="u-input" type="text" id="fileTitle" placeholder="File name — e.g. Shopping list" maxlength="80" aria-label="File name" />
+            <textarea class="u-textarea" id="fileText" placeholder="Write your note here…" maxlength="2000" aria-label="Note text"></textarea>
+            <div>
+              <button class="u-btn gold" type="submit">＋ Save File</button>
+            </div>
+          </form>
+          <div class="file-list" id="fileList" aria-live="polite"></div>
+          <div class="bin-head">
+            <h4>🗑️ Recycle Bin</h4>
+            <span class="bin-count" id="binCount">0 in bin</span>
+            <button class="u-btn" type="button" id="binToggle" aria-expanded="false">Open Bin</button>
+            <button class="u-btn danger" type="button" id="binEmpty">Empty Bin</button>
+          </div>
+          <div class="bin-panel" id="binPanel" hidden>
+            <div id="binList"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOM 7 · THE FLEET DOCK -->
+      <section class="room" aria-labelledby="dock-h">
+        <div class="room-head">
+          <h2 id="dock-h">THE FLEET DOCK</h2>
+          <p>All 74 published apps of Nick Santiago stand here. Every OPEN button leads to the living app.</p>
+        </div>
+        <div class="dock-grid">
+        <article class="tile">
+          <span class="tile-num">№ 1</span>
+          <h4 class="tile-name">SAFEWAY GUARDIAN</h4>
+          <a class="open-btn" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 2</span>
+          <h4 class="tile-name">PROCUT STUDIO</h4>
+          <a class="open-btn" href="https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 3</span>
+          <h4 class="tile-name">SnapMagic</h4>
+          <a class="open-btn" href="https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 4</span>
+          <h4 class="tile-name">SG AI BAND</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 5</span>
+          <h4 class="tile-name">EVENT STUDIO</h4>
+          <a class="open-btn" href="https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 6</span>
+          <h4 class="tile-name">Nick&#x27;s GitHub Universe</h4>
+          <a class="open-btn" href="https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 7</span>
+          <h4 class="tile-name">SG CYBER SHIELD X</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 8</span>
+          <h4 class="tile-name">BUSINESS ARCHITECT / ENGINEER</h4>
+          <a class="open-btn" href="https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 9</span>
+          <h4 class="tile-name">HERBAL GUARDIAN</h4>
+          <a class="open-btn" href="https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 10</span>
+          <h4 class="tile-name">CALAMITY REPORT</h4>
+          <a class="open-btn" href="https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 11</span>
+          <h4 class="tile-name">COMPUTER MEDIC</h4>
+          <a class="open-btn" href="https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 12</span>
+          <h4 class="tile-name">BP DIARY — Public Edition</h4>
+          <a class="open-btn" href="https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 13</span>
+          <h4 class="tile-name">SG BUILDMASTER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 14</span>
+          <h4 class="tile-name">SG JOB FINDER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 15</span>
+          <h4 class="tile-name">SG TRAVEL</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 16</span>
+          <h4 class="tile-name">SG MARKET RADAR</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 17</span>
+          <h4 class="tile-name">SG DAYBOOK</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 18</span>
+          <h4 class="tile-name">SG LEARN PROGRAMMING</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 19</span>
+          <h4 class="tile-name">SG CAREER ADVISER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 20</span>
+          <h4 class="tile-name">SG FAMILY TREE ARCHIVE</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 21</span>
+          <h4 class="tile-name">SG KNOWLEDGE ATLAS</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 22</span>
+          <h4 class="tile-name">SG LEDGER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 23</span>
+          <h4 class="tile-name">SG LEGAL COMPASS</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 24</span>
+          <h4 class="tile-name">SG HEALTH DESK</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 25</span>
+          <h4 class="tile-name">SG PROMO DESK</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 26</span>
+          <h4 class="tile-name">SG SHOPPING BUDDY</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 27</span>
+          <h4 class="tile-name">SG DIY MASSAGE TUTORIAL</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 28</span>
+          <h4 class="tile-name">SG COOKING TUTORIAL</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 29</span>
+          <h4 class="tile-name">SG NIHONGO &amp; KANJI</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 30</span>
+          <h4 class="tile-name">SG CAMERA TREASURES</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 31</span>
+          <h4 class="tile-name">SG FASHION DESIGN</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 32</span>
+          <h4 class="tile-name">SG SHOOTER&#x27;S EYE</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 33</span>
+          <h4 class="tile-name">SG JAPAN TRAVEL BUDDY</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 34</span>
+          <h4 class="tile-name">SG PHILIPPINES TRAVEL BUDDY</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 35</span>
+          <h4 class="tile-name">SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 36</span>
+          <h4 class="tile-name">SG CAMERA DIY MAINTENANCE (NIKON, CANON, SONY)</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 37</span>
+          <h4 class="tile-name">SG STANDOUT CAMERA</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 38</span>
+          <h4 class="tile-name">SG SHOOTER&#x27;S MAP JAPAN</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 39</span>
+          <h4 class="tile-name">SG PROPERTY COMPASS</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-property-compass-ixk6orxlxe2hi8/5u3Vnwo5copyEvl-4TbT-u0EDbhMfCS6hq9A3HKYQtM" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 40</span>
+          <h4 class="tile-name">SG BUDGET WISE</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 41</span>
+          <h4 class="tile-name">SG WORLD TRAVEL BUDDY</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 42</span>
+          <h4 class="tile-name">SG COOKING PLANNER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 43</span>
+          <h4 class="tile-name">SG RETIREMENT PLANNER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk9y6Q1VSKN90TVM0Pr5AeKuksew" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 44</span>
+          <h4 class="tile-name">SG PEOPLE CIRCLE</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 45</span>
+          <h4 class="tile-name">SG STORM CHASER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 46</span>
+          <h4 class="tile-name">SG BUDGET TICKET CHASER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 47</span>
+          <h4 class="tile-name">SG eLIBRARY</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 48</span>
+          <h4 class="tile-name">SG MORNING BOARD</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 49</span>
+          <h4 class="tile-name">SG OFFICE</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 50</span>
+          <h4 class="tile-name">SG HEALTH RISK AWARENESS</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 51</span>
+          <h4 class="tile-name">SG DIGITAL FRONTLINE</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-digital-frontline-wc6oxb9xoeleq/31o9sbL682cpgimAF05P1tnRoc_6QR-bUkLZRV68oKo" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 52</span>
+          <h4 class="tile-name">SG CORE OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 53</span>
+          <h4 class="tile-name">SG HOLIDAY PLANNER</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 54</span>
+          <h4 class="tile-name">SG LOOKBOOK</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 55</span>
+          <h4 class="tile-name">QUANTUM GUARDIAN PRO</h4>
+          <a class="open-btn" href="https://muse.ai/s/quantum-guardian-pro-gxd6oxixdxtgc9w/t36ahOCRvsQXhS35bIjNQUJk5izDiqvFCi91B66bavI" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 56</span>
+          <h4 class="tile-name">SG QUANTUM OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-quantum-os-kc6oxjxxxiexguxg/HPf52O4YEDNe0tknh6dIODdWpOxYdx2D8G8Moaj1xGw" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 57</span>
+          <h4 class="tile-name">SAFEWAY-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/safeway-os-cv6oxmixywxkkxw/PIrxTzdbWS-addP30ByU-kDdhbjRQAXrpX4aQAEeBoo" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 58</span>
+          <h4 class="tile-name">AEGIS-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/aegis-os-xfxh6oxy5xpxjxyxd9/iB1ShcDBAycyZiRtfhxZIg84Sc6msijwROxG2QplPao" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 59</span>
+          <h4 class="tile-name">SG OS GATE</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 60</span>
+          <h4 class="tile-name">AETHERMIND-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/aethermind-os-xgxb6ox0xgxwxvtja/o0b3ia27IKO9oSfS1tVDlmPfVJqFfRodpU2tO-ga8fc" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 61</span>
+          <h4 class="tile-name">PENTARCHON-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/pentarchon-os-xkh6p03ixvskxm/2QrBCyVUI-arRHgJSngNNICENCRivnpI7yYY7Yl_Oy0" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 62</span>
+          <h4 class="tile-name">ELEMENTS-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/elements-os-ixf6p0textx06xu/6xNCwZm52jcCs_tyP93yCG_ZuufyIkGeUpOf8fMKcqM" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 64</span>
+          <h4 class="tile-name">TRI-ARCH-AI-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/tri-arch-ai-os-hg6p1exuxkxoc3/oqOsIrqqj9uZL2BOZcj3Dk9Iiw39FZfd0ORM63cPprU" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 65</span>
+          <h4 class="tile-name">TRIFORM-INTELLIGENCE-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/triform-intelligence-os-xub6p3xw3xwxcqxk/U5I64Ok3gJqtNCZ_9rdiysqS7vV73117ZKyFO-fRI_w" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 66</span>
+          <h4 class="tile-name">SG-TRINITY-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-trinity-os-df6p4bxyqxoxw7/SLMa9lzYoiv-fbfWgPsmIeTJat9QgW1rDnD2fp6HABU" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 67</span>
+          <h4 class="tile-name">QUANTUM-BIOLOGICAL-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/quantum-biological-os-sf6p5n9bxoxz8/qGmqy-eaYhfkobZl-Its_vAnCArzwyF6RszeJCQ8rqc" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 68</span>
+          <h4 class="tile-name">QUANTUM-6G-AI-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/quantum-6g-ai-os-lv6p5xg8xyq5xn/wPGeSsHygTmXiziwtRttlQZEU7yY2bIRg8IV5VRJqNg" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 69</span>
+          <h4 class="tile-name">DUAL-CORE-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/dual-core-os-wxl6p5xynnxtxh0/QBehl-UMILwDZLyaz8gukERapnMv9YfS-BzED2znwvQ" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 70</span>
+          <h4 class="tile-name">QUENNE-LINUX-AI-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/quenne-linux-ai-os-hz6p7xwxndxoxxxr/LrV6LTLjRYhvVhcVU0EyTvHZB7nTnlOeTLBzmhvQoSw" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 71</span>
+          <h4 class="tile-name">STELLARIS</h4>
+          <a class="open-btn" href="https://muse.ai/s/stellaris-xcf6p8iowxduk/oZdaWgv68wRZFH-s4OZXbeAp0uD-Njn67PXmT4bRa18" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 72</span>
+          <h4 class="tile-name">ORGANOS</h4>
+          <a class="open-btn" href="https://muse.ai/s/organos-rh6p97iflpj/qdjoPSa7JhNivZn4PxWj3czNNXyHDXT1c63nlrzIL0g" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 73</span>
+          <h4 class="tile-name">🐎 SG-STALLION-OS</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-stallion-os-es6p9xqbxkxcdxk/VfQTAb4tpksydWVCLLZLhZFyeSF1Kcd1K-bLRsIaJH4" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 74</span>
+          <h4 class="tile-name">🛰️ SG-HIS-OS — Hybrid Intelligent Systems</h4>
+          <a class="open-btn" href="https://muse.ai/s/sg-his-os-nxq6pkxpdl8bz/pdyQKzw3dGPfoUP5ofVrCspHWguMebimph9VMP0_u1s" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        <article class="tile">
+          <span class="tile-num">№ 75</span>
+          <h4 class="tile-name">🛰️ QUENNE-Space-OS — The Orbital Operating System for Humanity</h4>
+          <a class="open-btn" href="https://muse.ai/s/quenne-space-os-xhxl6pyxjxgdxkaxf/dmAS9l5HfcwN1ut097rTGl_XYHRVAdnWkU_qgFOtpI8" target="_blank" rel="noopener">OPEN</a>
+        </article>
+        </div>
+      </section>
+
+      <!-- ROOM 8 · LINEAGE -->
+      <section class="room" aria-labelledby="lineage-h">
+        <div class="room-head">
+          <h2 id="lineage-h">Lineage</h2>
+        </div>
+        <div class="lineage">
+          <p>QUENNE-AI-OS was born as a design in <strong>Nick Santiago&rsquo;s GitHub</strong> — one of the founding designs of the QUENNE Initiative.</p>
+          <p>It is awakened here as a <strong>living web edition</strong>, built with Muse, so anyone in the world can walk inside the design and touch it.</p>
+          <p>Under the <strong>Pairing Doctrine</strong>, every living OS is paired with a mind. The mind-pair of QUENNE-AI-OS is <strong>QUENNE-LLM</strong>.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p class="f1">Created by Nick Santiago</p>
+        <p class="f2">Powered by Muse AI</p>
+        <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed</p>
+      </footer>
+    </div>
+
+    <div id="screenTorch" hidden role="dialog" aria-label="Screen torch — bright white light">
+      <p>🔦 SCREEN TORCH ON</p>
+      <button type="button" id="screenTorchOff">Turn Off</button>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+        /* ---------- live clock ---------- */
+        var clockEl = document.getElementById("clock");
+        var dateEl = document.getElementById("dateline");
+        function tickClock() {
+          var now = new Date();
+          clockEl.textContent = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+          dateEl.textContent = now.toLocaleDateString([], { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+        }
+        tickClock();
+        setInterval(tickClock, 1000);
+
+        /* ---------- homeostasis gauges: gentle breathing around balance ---------- */
+        var gauges = [
+          { key: "coherence", base: 94, amp: 3 },
+          { key: "resource", base: 91, amp: 4 },
+          { key: "semantic", base: 96, amp: 2 }
+        ];
+        var gNums = {}, gFills = {};
+        gauges.forEach(function (g) {
+          gNums[g.key] = document.querySelector('[data-gauge="' + g.key + '"]');
+          gFills[g.key] = document.querySelector('[data-fill="' + g.key + '"]');
+        });
+        if (!reduced) {
+          var t = 0;
+          setInterval(function () {
+            t += 1;
+            gauges.forEach(function (g, i) {
+              var v = Math.round(g.base + Math.sin(t / 2.4 + i * 2.1) * g.amp);
+              gNums[g.key].textContent = v;
+              gFills[g.key].style.width = v + "%";
+            });
+          }, 1400);
+        }
+
+        /* ---------- the homeostasis chamber ---------- */
+        var scenarios = {
+          flood: {
+            dip: 58,
+            confidence: 87,
+            qText: "4,096 possible readings of the flood are weighed at once. The few that matter rise to the top — confidence settles at 87%.",
+            spikes: 12400,
+            nText: "A new pattern is recognised and woven into associative memory — 12,400 learning spikes, and nothing already known is forgotten.",
+            ms: 3.4,
+            eText: "Irrelevant signals are filtered at the sensor in 3.4 ms, before they can flood the core.",
+            verdict: "<strong>Balance restored.</strong> The flood became knowledge, not noise — the system ends calmer and smarter than it began."
+          },
+          danger: {
+            dip: 47,
+            confidence: 96,
+            qText: "Every near future is weighed in an instant. One path keeps the body safe — confidence 96%.",
+            spikes: 860,
+            nText: "The near-miss is learned in a single trial — 860 spikes stamp the lesson in, so the body will flinch earlier next time.",
+            ms: 1.9,
+            eText: "The step is arrested and the weight shifted in 1.9 ms — before conscious thought has even arrived.",
+            verdict: "<strong>Balance restored.</strong> The body protected itself. In QUENNE, action does not wait for deliberation."
+          },
+          question: {
+            dip: 66,
+            confidence: 64,
+            qText: "No future can be proven. The Quantum Layer holds the possibilities open and answers honestly — confidence 64%, and no false certainty is invented.",
+            spikes: 3200,
+            nText: "The question is kept alive in memory — 3,200 spikes of quiet background learning continue long after the moment passes.",
+            ms: 4.6,
+            eText: "The best-weighted action is taken now, in 4.6 ms — and it stays open to revision as learning continues.",
+            verdict: "<strong>Balance restored.</strong> Uncertainty is not a failure here. It is the native state — and the system is at home in it."
+          }
+        };
+
+        var buttons = Array.prototype.slice.call(document.querySelectorAll(".disturb-btn"));
+        var balanceFill = document.getElementById("balanceFill");
+        var balanceVal = document.getElementById("balanceVal");
+        var verdictEl = document.getElementById("verdict");
+        var timers = [];
+
+        function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+        function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+
+        function countTo(el, from, to, ms, decimals) {
+          if (reduced || ms <= 0) { el.textContent = to.toFixed(decimals); return; }
+          var start = null;
+          function step(ts) {
+            if (!start) start = ts;
+            var p = Math.min((ts - start) / ms, 1);
+            el.textContent = (from + (to - from) * p).toFixed(decimals);
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+        function setBalance(v) {
+          balanceFill.style.width = v + "%";
+          balanceVal.textContent = Math.round(v);
+        }
+        function animateBalance(to, ms) {
+          if (reduced) { setBalance(to); return; }
+          var from = parseFloat(balanceVal.textContent) || 100;
+          var start = null;
+          function step(ts) {
+            if (!start) start = ts;
+            var p = Math.min((ts - start) / ms, 1);
+            setBalance(from + (to - from) * p);
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+
+        function runScenario(key, btn) {
+          clearTimers();
+          var s = scenarios[key];
+          buttons.forEach(function (b) { b.disabled = true; b.classList.remove("active"); });
+          btn.classList.add("active");
+          ["quantum", "neuro", "edge"].forEach(function (id) {
+            document.getElementById("card-" + id).classList.remove("awake");
+          });
+          verdictEl.textContent = "The disturbance lands. The Core feels the balance tip…";
+
+          /* the balance dips */
+          animateBalance(s.dip, reduced ? 0 : 900);
+
+          /* quantum answers */
+          later(function () {
+            document.getElementById("card-quantum").classList.add("awake");
+            document.getElementById("qConfUnit").textContent = "% confidence";
+            document.getElementById("qText").textContent = s.qText;
+            countTo(document.getElementById("qConf"), 0, s.confidence, reduced ? 0 : 1100, 0);
+          }, reduced ? 60 : 700);
+
+          /* neuromorphic learns */
+          later(function () {
+            document.getElementById("card-neuro").classList.add("awake");
+            document.getElementById("nSpikesUnit").textContent = " learning spikes";
+            document.getElementById("nText").textContent = s.nText;
+            countTo(document.getElementById("nSpikes"), 0, s.spikes, reduced ? 0 : 1200, 0);
+          }, reduced ? 160 : 1900);
+
+          /* edge acts */
+          later(function () {
+            document.getElementById("card-edge").classList.add("awake");
+            document.getElementById("eMsUnit").textContent = " ms to act";
+            document.getElementById("eText").textContent = s.eText;
+            countTo(document.getElementById("eMs"), 9.9, s.ms, reduced ? 0 : 800, 1);
+          }, reduced ? 260 : 3100);
+
+          /* the core restores balance and speaks */
+          later(function () {
+            animateBalance(100, reduced ? 0 : 1300);
+            verdictEl.innerHTML = s.verdict;
+            buttons.forEach(function (b) { b.disabled = false; });
+          }, reduced ? 420 : 4300);
+        }
+
+        buttons.forEach(function (btn) {
+          btn.addEventListener("click", function () { runScenario(btn.getAttribute("data-scenario"), btn); });
+        });
+      })();
+    </script>
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Utility deck: tab switching ---------- */
+        var tabs = document.querySelectorAll(".util-tab");
+        var panels = {
+          calc: document.getElementById("panel-calc"),
+          compass: document.getElementById("panel-compass"),
+          torch: document.getElementById("panel-torch"),
+          time: document.getElementById("panel-time"),
+          convert: document.getElementById("panel-convert"),
+          files: document.getElementById("panel-files")
+        };
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            tabs.forEach(function (t) { t.setAttribute("aria-pressed", "false"); });
+            tab.setAttribute("aria-pressed", "true");
+            var key = tab.getAttribute("data-util");
+            Object.keys(panels).forEach(function (k) { if (panels[k]) panels[k].hidden = (k !== key); });
+          });
+        });
+
+        /* ---------- Calculator ---------- */
+        var calcDisplay = document.getElementById("calcDisplay");
+        var calc = { cur: "0", acc: null, op: null, waiting: false };
+        function calcShow() { if (calcDisplay) calcDisplay.textContent = calc.cur; }
+        function calcCompute(a, b, op) {
+          switch (op) {
+            case "add": return a + b;
+            case "subtract": return a - b;
+            case "multiply": return a * b;
+            case "divide": return b === 0 ? NaN : a / b;
+          }
+          return b;
+        }
+        function calcFormat(n) {
+          if (typeof n !== "number" || isNaN(n) || !isFinite(n)) return "Error";
+          var r = Math.round(n * 1e10) / 1e10;
+          var s = String(r);
+          if (s.length > 14 && s.indexOf("e") === -1) s = r.toPrecision(10).replace(/\.?0+$/, "");
+          return s;
+        }
+        function calcDigit(d) {
+          if (calc.cur === "Error" || calc.waiting) { calc.cur = d; calc.waiting = false; }
+          else if (calc.cur === "0") { calc.cur = d; }
+          else if (calc.cur.replace("-", "").replace(".", "").length < 12) { calc.cur += d; }
+          calcShow();
+        }
+        function calcDecimal() {
+          if (calc.cur === "Error" || calc.waiting) { calc.cur = "0."; calc.waiting = false; }
+          else if (calc.cur.indexOf(".") === -1) { calc.cur += "."; }
+          calcShow();
+        }
+        function calcOp(nextOp) {
+          var val = parseFloat(calc.cur);
+          if (calc.cur === "Error") return;
+          if (calc.acc === null) { calc.acc = val; }
+          else if (calc.op && !calc.waiting) {
+            var res = calcCompute(calc.acc, val, calc.op);
+            calc.cur = calcFormat(res);
+            calc.acc = (calc.cur === "Error") ? null : res;
+            if (calc.cur === "Error") { calc.op = null; calcShow(); return; }
+          }
+          calc.op = nextOp;
+          calc.waiting = true;
+          calcShow();
+        }
+        function calcEquals() {
+          if (calc.op === null || calc.acc === null) return;
+          var res = calcCompute(calc.acc, parseFloat(calc.cur), calc.op);
+          calc.cur = calcFormat(res);
+          calc.acc = null; calc.op = null; calc.waiting = true;
+          calcShow();
+        }
+        document.querySelectorAll(".calc-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.hasAttribute("data-digit")) { calcDigit(btn.getAttribute("data-digit")); return; }
+            if (btn.hasAttribute("data-op")) { calcOp(btn.getAttribute("data-op")); return; }
+            var a = btn.getAttribute("data-action");
+            if (a === "clear") { calc = { cur: "0", acc: null, op: null, waiting: false }; calcShow(); }
+            else if (a === "decimal") { calcDecimal(); }
+            else if (a === "equals") { calcEquals(); }
+            else if (a === "percent") {
+              if (calc.cur !== "Error") { calc.cur = calcFormat(parseFloat(calc.cur) / 100); calcShow(); }
+            } else if (a === "back") {
+              if (!calc.waiting && calc.cur !== "Error") {
+                calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : "0";
+                if (calc.cur === "-" || calc.cur === "") calc.cur = "0";
+                calcShow();
+              }
+            }
+          });
+        });
+
+        /* ---------- Compass ---------- */
+        var compassDial = document.getElementById("compassDial");
+        var compassDeg = document.getElementById("compassDeg");
+        var compassCard = document.getElementById("compassCard");
+        var compassStatus = document.getElementById("compassStatus");
+        var compassEnable = document.getElementById("compassEnable");
+        var compassGot = false, compassListening = false, compassTimer = null;
+        var CARDINALS = ["North", "North-East", "East", "South-East", "South", "South-West", "West", "North-West"];
+        function onHeading(e) {
+          var h = null;
+          if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; }
+          else if (typeof e.alpha === "number") { h = 360 - e.alpha; }
+          if (h === null || isNaN(h)) return;
+          h = ((h % 360) + 360) % 360;
+          compassGot = true;
+          if (compassDial) compassDial.setAttribute("transform", "rotate(" + (-h) + " 100 100)");
+          if (compassDeg) compassDeg.textContent = Math.round(h) + "°";
+          if (compassCard) compassCard.textContent = CARDINALS[Math.round(h / 45) % 8];
+          if (compassStatus) compassStatus.textContent = "Live — the dial is reading your phone's sensors.";
+        }
+        function compassStart() {
+          if (compassListening) return;
+          compassListening = true;
+          window.addEventListener("deviceorientationabsolute", onHeading, true);
+          window.addEventListener("deviceorientation", onHeading, true);
+          if (compassStatus) compassStatus.textContent = "Listening for your phone's sensors… turn slowly in a circle.";
+          clearTimeout(compassTimer);
+          compassTimer = setTimeout(function () {
+            if (!compassGot && compassStatus) {
+              compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              if (compassDeg) compassDeg.textContent = "—°";
+              if (compassCard) compassCard.textContent = "No signal";
+            }
+          }, 3000);
+        }
+        if (compassEnable) {
+          compassEnable.addEventListener("click", function () {
+            if (typeof DeviceOrientationEvent === "undefined") {
+              if (compassStatus) compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              return;
+            }
+            if (typeof DeviceOrientationEvent.requestPermission === "function") {
+              DeviceOrientationEvent.requestPermission().then(function (res) {
+                if (res === "granted") { compassStart(); }
+                else if (compassStatus) { compassStatus.textContent = "Compass permission was not granted — tap ENABLE COMPASS and choose Allow."; }
+              }).catch(function () {
+                if (compassStatus) compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              });
+            } else { compassStart(); }
+          });
+        }
+
+        /* ---------- Flashlight ---------- */
+        var torchBtn = document.getElementById("torchBtn");
+        var torchMode = document.getElementById("torchMode");
+        var screenTorch = document.getElementById("screenTorch");
+        var torchStream = null, torchTrack = null, torchOn = false, torchKind = null;
+        function torchSetUI() {
+          if (!torchBtn) return;
+          torchBtn.textContent = torchOn ? "🔦 Turn Off" : "🔦 Turn On";
+          torchBtn.setAttribute("aria-pressed", torchOn ? "true" : "false");
+          torchBtn.classList.toggle("on", torchOn);
+        }
+        function torchStopCamera() {
+          if (torchStream) { torchStream.getTracks().forEach(function (t) { t.stop(); }); }
+          torchStream = null; torchTrack = null;
+        }
+        function torchScreenOn() {
+          torchKind = "screen"; torchOn = true;
+          if (screenTorch) screenTorch.hidden = false;
+          if (torchMode) torchMode.textContent = "SCREEN TORCH is on — this browser can't reach the camera flash, so the bright white screen is your light.";
+          torchSetUI();
+        }
+        function torchOff() {
+          if (torchKind === "camera" && torchTrack) {
+            try { torchTrack.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
+            torchStopCamera();
+          }
+          if (screenTorch) screenTorch.hidden = true;
+          torchOn = false; torchKind = null;
+          if (torchMode) torchMode.textContent = "Torch is off. Tap the big button to light up.";
+          torchSetUI();
+        }
+        function torchOnStart() {
+          if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+              var track = stream.getVideoTracks()[0];
+              var caps = (track && typeof track.getCapabilities === "function") ? track.getCapabilities() : {};
+              if (track && caps.torch) {
+                torchStream = stream; torchTrack = track;
+                track.applyConstraints({ advanced: [{ torch: true }] }).then(function () {
+                  torchKind = "camera"; torchOn = true;
+                  if (torchMode) torchMode.textContent = "CAMERA TORCH is on — using your phone's real flash.";
+                  torchSetUI();
+                }).catch(function () { torchStopCamera(); torchScreenOn(); });
+              } else {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                torchScreenOn();
+              }
+            }).catch(function () { torchScreenOn(); });
+          } else { torchScreenOn(); }
+        }
+        if (torchBtn) {
+          torchBtn.addEventListener("click", function () { if (torchOn) { torchOff(); } else { torchOnStart(); } });
+        }
+        var screenTorchOff = document.getElementById("screenTorchOff");
+        if (screenTorchOff) { screenTorchOff.addEventListener("click", torchOff); }
+
+        /* ---------- Stopwatch ---------- */
+        var swDisplay = document.getElementById("swDisplay");
+        var swToggle = document.getElementById("swToggle");
+        var swLaps = document.getElementById("swLaps");
+        var swElapsed = 0, swStartAt = 0, swTimer = null, swLapCount = 0;
+        function swFmt(ms) {
+          var t = Math.floor(ms / 100);
+          var m = Math.floor(t / 600), s = Math.floor((t % 600) / 10), d = t % 10;
+          return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + d;
+        }
+        function swNow() { return swElapsed + (swTimer ? (Date.now() - swStartAt) : 0); }
+        function swRender() { if (swDisplay) swDisplay.textContent = swFmt(swNow()); }
+        if (swToggle) {
+          swToggle.addEventListener("click", function () {
+            if (swTimer) {
+              swElapsed = swNow(); clearInterval(swTimer); swTimer = null;
+              swToggle.textContent = "Start";
+            } else {
+              swStartAt = Date.now();
+              swTimer = setInterval(swRender, 47);
+              swToggle.textContent = "Stop";
+            }
+            swRender();
+          });
+        }
+        var swLapBtn = document.getElementById("swLap");
+        if (swLapBtn) {
+          swLapBtn.addEventListener("click", function () {
+            swLapCount++;
+            var li = document.createElement("li");
+            li.textContent = "Lap " + swLapCount + " — " + swFmt(swNow());
+            if (swLaps) swLaps.appendChild(li);
+          });
+        }
+        var swResetBtn = document.getElementById("swReset");
+        if (swResetBtn) {
+          swResetBtn.addEventListener("click", function () {
+            if (swTimer) { clearInterval(swTimer); swTimer = null; }
+            swElapsed = 0; swLapCount = 0;
+            if (swToggle) swToggle.textContent = "Start";
+            if (swLaps) swLaps.innerHTML = "";
+            swRender();
+          });
+        }
+
+        /* ---------- Countdown timer ---------- */
+        var tmDisplay = document.getElementById("tmDisplay");
+        var tmMin = document.getElementById("tmMin");
+        var tmSec = document.getElementById("tmSec");
+        var tmToggle = document.getElementById("tmToggle");
+        var tmState = document.getElementById("tmState");
+        var tmLeft = null, tmTimer = null, tmEndAt = 0, audioCtx = null;
+        function tmFmt(totalSec) {
+          var m = Math.floor(totalSec / 60), s = totalSec % 60;
+          return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+        }
+        function tmInputSeconds() {
+          var m = parseInt(tmMin && tmMin.value, 10) || 0;
+          var s = parseInt(tmSec && tmSec.value, 10) || 0;
+          return Math.max(0, m * 60 + s);
+        }
+        function tmRender() {
+          if (!tmDisplay) return;
+          var v = (tmLeft === null) ? tmInputSeconds() : Math.max(0, Math.ceil((tmEndAt - Date.now()) / 1000));
+          if (tmTimer === null && tmLeft !== null) v = tmLeft;
+          tmDisplay.textContent = tmFmt(v);
+        }
+        function tmBeep() {
+          try {
+            if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+            if (!audioCtx) return;
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            [0, 0.45, 0.9].forEach(function (off) {
+              var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = "sine"; o.frequency.value = 880;
+              var t0 = audioCtx.currentTime + off;
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(t0); o.stop(t0 + 0.4);
+            });
+          } catch (e) {}
+        }
+        function tmFinish() {
+          clearInterval(tmTimer); tmTimer = null; tmLeft = 0;
+          if (tmDisplay) { tmDisplay.textContent = "00:00"; tmDisplay.classList.add("finished"); }
+          if (tmState) { tmState.textContent = "⏰ FINISHED — time is up!"; tmState.classList.add("done"); }
+          if (tmToggle) tmToggle.textContent = "Start Timer";
+          tmBeep();
+        }
+        if (tmToggle) {
+          tmToggle.addEventListener("click", function () {
+            if (tmTimer) {
+              tmLeft = Math.max(0, Math.ceil((tmEndAt - Date.now()) / 1000));
+              clearInterval(tmTimer); tmTimer = null;
+              tmToggle.textContent = "Resume";
+              if (tmState) { tmState.textContent = "Paused."; tmState.classList.remove("done"); }
+              tmRender();
+              return;
+            }
+            if (tmLeft === null || tmLeft <= 0) {
+              tmLeft = tmInputSeconds();
+              if (tmLeft <= 0) {
+                if (tmState) tmState.textContent = "Set some minutes or seconds first.";
+                return;
+              }
+            }
+            if (tmDisplay) tmDisplay.classList.remove("finished");
+            if (tmState) { tmState.textContent = "Counting down…"; tmState.classList.remove("done"); }
+            tmEndAt = Date.now() + tmLeft * 1000;
+            tmTimer = setInterval(function () {
+              if (Date.now() >= tmEndAt) { tmFinish(); } else { tmRender(); }
+            }, 200);
+            tmToggle.textContent = "Pause";
+            tmRender();
+          });
+        }
+        var tmResetBtn = document.getElementById("tmReset");
+        if (tmResetBtn) {
+          tmResetBtn.addEventListener("click", function () {
+            if (tmTimer) clearInterval(tmTimer);
+            tmTimer = null; tmLeft = null;
+            if (tmDisplay) tmDisplay.classList.remove("finished");
+            if (tmState) { tmState.textContent = ""; tmState.classList.remove("done"); }
+            if (tmToggle) tmToggle.textContent = "Start Timer";
+            tmRender();
+          });
+        }
+        if (tmMin) tmMin.addEventListener("input", function () { if (!tmTimer && tmLeft === null) tmRender(); });
+        if (tmSec) tmSec.addEventListener("input", function () { if (!tmTimer && tmLeft === null) tmRender(); });
+        tmRender();
+
+        /* ---------- Unit converter ---------- */
+        var cvCat = document.getElementById("cvCat");
+        var cvVal = document.getElementById("cvVal");
+        var cvFrom = document.getElementById("cvFrom");
+        var cvTo = document.getElementById("cvTo");
+        var cvResult = document.getElementById("cvResult");
+        var CV_UNITS = {
+          length: [
+            { id: "m", label: "Metres (m)", factor: 1 },
+            { id: "km", label: "Kilometres (km)", factor: 1000 },
+            { id: "mi", label: "Miles (mi)", factor: 1609.344 }
+          ],
+          weight: [
+            { id: "kg", label: "Kilograms (kg)", factor: 1 },
+            { id: "lb", label: "Pounds (lb)", factor: 0.45359237 }
+          ],
+          temp: [
+            { id: "c", label: "Celsius (°C)" },
+            { id: "f", label: "Fahrenheit (°F)" }
+          ]
+        };
+        var CV_SHORT = { m: "m", km: "km", mi: "mi", kg: "kg", lb: "lb", c: "°C", f: "°F" };
+        function cvFillUnits() {
+          var units = CV_UNITS[cvCat.value];
+          cvFrom.innerHTML = ""; cvTo.innerHTML = "";
+          units.forEach(function (u, i) {
+            var o1 = document.createElement("option"); o1.value = u.id; o1.textContent = u.label;
+            var o2 = document.createElement("option"); o2.value = u.id; o2.textContent = u.label;
+            cvFrom.appendChild(o1); cvTo.appendChild(o2);
+          });
+          cvFrom.selectedIndex = 0;
+          cvTo.selectedIndex = units.length > 1 ? 1 : 0;
+        }
+        function cvNum(n) {
+          if (!isFinite(n)) return "—";
+          var r = Math.round(n * 1e6) / 1e6;
+          return String(r);
+        }
+        function cvConvert() {
+          var v = parseFloat(cvVal.value);
+          var cat = cvCat.value, from = cvFrom.value, to = cvTo.value;
+          if (isNaN(v)) { cvResult.textContent = "Type a number to convert."; return; }
+          var out;
+          if (cat === "temp") {
+            var c = (from === "c") ? v : (v - 32) * 5 / 9;
+            out = (to === "c") ? c : c * 9 / 5 + 32;
+          } else {
+            var units = CV_UNITS[cat], fF = null, fT = null;
+            units.forEach(function (u) { if (u.id === from) fF = u.factor; if (u.id === to) fT = u.factor; });
+            out = v * fF / fT;
+          }
+          cvResult.innerHTML = "";
+          var span = document.createElement("span");
+          span.className = "mono";
+          span.textContent = cvNum(v) + " " + CV_SHORT[from] + "  =  " + cvNum(out) + " " + CV_SHORT[to];
+          cvResult.appendChild(span);
+        }
+        if (cvCat) {
+          cvCat.addEventListener("change", function () { cvFillUnits(); cvConvert(); });
+          cvVal.addEventListener("input", cvConvert);
+          cvFrom.addEventListener("change", cvConvert);
+          cvTo.addEventListener("change", cvConvert);
+          var cvSwap = document.getElementById("cvSwap");
+          if (cvSwap) cvSwap.addEventListener("click", function () {
+            var i = cvFrom.selectedIndex; cvFrom.selectedIndex = cvTo.selectedIndex; cvTo.selectedIndex = i;
+            cvConvert();
+          });
+          cvFillUnits(); cvConvert();
+        }
+
+        /* ---------- SG Files & Recycle Bin (this page session only) ---------- */
+        var fileForm = document.getElementById("fileForm");
+        var fileTitle = document.getElementById("fileTitle");
+        var fileText = document.getElementById("fileText");
+        var fileList = document.getElementById("fileList");
+        var binPanel = document.getElementById("binPanel");
+        var binList = document.getElementById("binList");
+        var binCount = document.getElementById("binCount");
+        var binToggle = document.getElementById("binToggle");
+        var files = [], bin = [], fileSeq = 0;
+        function escHtml(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+        function renderFiles() {
+          if (!fileList) return;
+          fileList.innerHTML = "";
+          if (!files.length) {
+            var p = document.createElement("p");
+            p.className = "empty-note";
+            p.textContent = "No files on the desk yet — write your first note above.";
+            fileList.appendChild(p);
+          }
+          files.forEach(function (f) {
+            var card = document.createElement("div");
+            card.className = "file-card";
+            var icon = document.createElement("span");
+            icon.className = "fi"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "📄";
+            var body = document.createElement("div");
+            body.className = "fb";
+            var t = document.createElement("p");
+            t.className = "ft"; t.textContent = f.title;
+            var x = document.createElement("p");
+            x.className = "fx"; x.textContent = f.text;
+            body.appendChild(t); body.appendChild(x);
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "u-btn danger"; del.textContent = "🗑️ Delete";
+            del.setAttribute("aria-label", "Delete " + f.title + " to the Recycle Bin");
+            del.addEventListener("click", function () {
+              files = files.filter(function (g) { return g.id !== f.id; });
+              bin.push(f);
+              renderFiles(); renderBin();
+            });
+            card.appendChild(icon); card.appendChild(body); card.appendChild(del);
+            fileList.appendChild(card);
+          });
+        }
+        function renderBin() {
+          if (binCount) binCount.textContent = bin.length + (bin.length === 1 ? " file in bin" : " files in bin");
+          if (!binList) return;
+          binList.innerHTML = "";
+          if (!bin.length) {
+            var p = document.createElement("p");
+            p.className = "empty-note";
+            p.textContent = "The bin is empty. Deleted files land here first — nothing is gone until you say so.";
+            binList.appendChild(p);
+          }
+          bin.forEach(function (f) {
+            var card = document.createElement("div");
+            card.className = "bin-card";
+            var t = document.createElement("span");
+            t.className = "bt"; t.textContent = "🗑️ " + f.title;
+            var restore = document.createElement("button");
+            restore.type = "button"; restore.className = "u-btn"; restore.textContent = "Restore";
+            restore.setAttribute("aria-label", "Restore " + f.title);
+            restore.addEventListener("click", function () {
+              bin = bin.filter(function (g) { return g.id !== f.id; });
+              files.push(f);
+              renderFiles(); renderBin();
+            });
+            var forever = document.createElement("button");
+            forever.type = "button"; forever.className = "u-btn danger"; forever.textContent = "Delete Forever";
+            forever.setAttribute("aria-label", "Delete " + f.title + " forever");
+            forever.addEventListener("click", function () {
+              bin = bin.filter(function (g) { return g.id !== f.id; });
+              renderBin();
+            });
+            card.appendChild(t); card.appendChild(restore); card.appendChild(forever);
+            binList.appendChild(card);
+          });
+        }
+        if (fileForm) {
+          fileForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var title = (fileTitle.value || "").trim() || "Untitled note";
+            var text = (fileText.value || "").trim();
+            fileSeq++;
+            files.push({ id: fileSeq, title: title, text: text || "(no text)" });
+            fileTitle.value = ""; fileText.value = "";
+            renderFiles();
+            fileTitle.focus();
+          });
+        }
+        if (binToggle) {
+          binToggle.addEventListener("click", function () {
+            var open = binPanel.hidden;
+            binPanel.hidden = !open;
+            binToggle.textContent = open ? "Close Bin" : "Open Bin";
+            binToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          });
+        }
+        var binEmpty = document.getElementById("binEmpty");
+        if (binEmpty) {
+          binEmpty.addEventListener("click", function () { bin = []; renderBin(); });
+        }
+        /* one starter file so the desk is alive on arrival */
+        fileSeq++;
+        files.push({ id: fileSeq, title: "Welcome to SG FILES", text: "This is your desk inside QUENNE-AI-OS. Save notes as files, delete them into the Recycle Bin, and restore them any time — all while this page is open." });
+        renderFiles(); renderBin();
+      })();
+    </script>
+  </body>
+</html>
