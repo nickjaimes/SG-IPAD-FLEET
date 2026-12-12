@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>QUENNE-MED-AI-OS</title>
+    <style>
+      :root {
+        --navy: #0a1f44;
+        --navy-2: #123064;
+        --gold: #c9a227;
+        --gold-soft: #e8cf7a;
+        --teal: #0e7c86;
+        --teal-dark: #0a5a62;
+        --bg: #f2f5fa;
+        --surface: #ffffff;
+        --surface-2: #e9eef6;
+        --ink: #12233f;
+        --ink-soft: #3c4f6e;
+        --line: #c3cede;
+        --warn-bg: #fdf3d7;
+        --warn-line: #b98a12;
+        --warn-ink: #5c4303;
+        --header-bg: linear-gradient(160deg, #0a1f44 0%, #123064 70%, #0e4a52 130%);
+        --header-ink: #ffffff;
+        --shadow: 0 2px 10px rgba(10, 31, 68, 0.10);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060f24;
+          --surface: #0d1e3f;
+          --surface-2: #122a55;
+          --ink: #eef3fb;
+          --ink-soft: #b9c7de;
+          --line: #2c4470;
+          --warn-bg: #3a2f08;
+          --warn-line: #c9a227;
+          --warn-ink: #ffe9a8;
+          --shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", "Segoe UI", system-ui, sans-serif;
+        font-size: 19px;
+        line-height: 1.6;
+      }
+      button, [role="button"], select, summary,
+      input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      button { font: inherit; cursor: pointer; }
+      a { color: var(--teal-dark); }
+      @media (prefers-color-scheme: dark) { a { color: #5fd3de; } }
+
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 40px; }
+
+      /* ---------- Header ---------- */
+      header.hero {
+        background: var(--header-bg);
+        color: var(--header-ink);
+        padding: 30px 16px 26px;
+        border-bottom: 5px solid var(--gold);
+      }
+      .hero-inner { max-width: 1180px; margin: 0 auto; min-width: 0; }
+      .hero-top {
+        display: flex; flex-wrap: wrap; gap: 12px;
+        align-items: center; justify-content: space-between;
+      }
+      .lang-toggle { display: flex; gap: 8px; flex-wrap: wrap; }
+      .lang-toggle button {
+        border: 2px solid var(--gold);
+        background: transparent; color: #fff;
+        border-radius: 999px; padding: 8px 20px;
+        font-weight: 700; font-size: 1rem; min-width: 0;
+      }
+      .lang-toggle button[aria-pressed="true"] {
+        background: var(--gold); color: #0a1f44;
+      }
+      .gate-pill {
+        display: inline-flex; align-items: center; gap: 8px;
+        border: 2px solid var(--gold); color: #fff; text-decoration: none;
+        border-radius: 999px; padding: 10px 22px; font-weight: 700;
+        min-height: 2.75rem;
+      }
+      .gate-pill:hover { background: rgba(201, 162, 39, 0.18); }
+      h1 {
+        font-size: clamp(2rem, 7vw, 3.6rem);
+        line-height: 1.12; margin: 18px 0 8px;
+        letter-spacing: 0.01em; overflow-wrap: break-word;
+      }
+      .subtitle {
+        font-size: clamp(1.15rem, 3.6vw, 1.6rem);
+        color: var(--gold-soft); margin: 0 0 16px; font-weight: 600;
+        overflow-wrap: break-word;
+      }
+      .badge {
+        display: inline-block; background: var(--gold); color: #0a1f44;
+        font-weight: 800; border-radius: 10px; padding: 8px 16px;
+        font-size: 1.02rem; overflow-wrap: break-word; max-width: 100%;
+      }
+      .status-line { font-size: 1.12rem; margin: 14px 0 4px; font-weight: 600; }
+      .count-line { font-size: 1.05rem; margin: 4px 0 0; color: #d7e3f5; }
+
+      /* ---------- Warning banner ---------- */
+      .warn {
+        background: var(--warn-bg); border: 3px solid var(--warn-line);
+        color: var(--warn-ink); border-radius: 14px;
+        padding: 16px 18px; margin: 22px 0 0;
+        font-size: 1.08rem; font-weight: 600; overflow-wrap: break-word;
+      }
+
+      /* ---------- Sections ---------- */
+      section {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 16px; padding: 22px 20px; margin-top: 22px;
+        box-shadow: var(--shadow); min-width: 0;
+      }
+      h2 {
+        font-size: clamp(1.45rem, 4.5vw, 2rem); margin: 0 0 12px;
+        color: var(--navy); overflow-wrap: break-word;
+        border-bottom: 3px solid var(--gold); padding-bottom: 8px;
+      }
+      @media (prefers-color-scheme: dark) { h2 { color: var(--gold-soft); } }
+      h3 { font-size: 1.25rem; margin: 18px 0 8px; color: var(--teal-dark); }
+      @media (prefers-color-scheme: dark) { h3 { color: #5fd3de; } }
+      p { margin: 8px 0; overflow-wrap: break-word; }
+      .note {
+        background: var(--surface-2); border-radius: 10px;
+        padding: 12px 16px; font-weight: 600; margin-top: 14px;
+      }
+      ul.tight { margin: 8px 0; padding-left: 1.4em; }
+      ul.tight li { margin: 6px 0; overflow-wrap: break-word; }
+
+      .grid { display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+      @media (min-width: 640px) { .grid.cols2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      @media (min-width: 980px) {
+        .grid.cols3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .grid.cols2-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+      .card {
+        background: var(--surface-2); border-radius: 12px;
+        padding: 16px; min-width: 0; border-top: 5px solid var(--teal);
+      }
+      .card h3 { margin-top: 0; color: var(--navy); }
+      @media (prefers-color-scheme: dark) { .card h3 { color: var(--gold-soft); } }
+      .card p { margin: 4px 0 0; }
+
+      /* Architecture bands */
+      .band {
+        border-radius: 12px; padding: 16px 18px; margin-top: 12px; min-width: 0;
+        color: #fff; overflow-wrap: break-word;
+      }
+      .band .band-name { font-size: 1.3rem; font-weight: 800; margin: 0; }
+      .band .band-items { margin: 4px 0 0; font-size: 1.08rem; }
+      .band-1 { background: #0e7c86; }
+      .band-2 { background: #123064; }
+      .band-3 { background: #7a5c06; }
+      .band-4 { background: #33475f; }
+
+      /* Tables */
+      .table-scroll { min-width: 0; }
+      table {
+        width: 100%; border-collapse: collapse; margin-top: 12px;
+        table-layout: fixed; font-size: 1rem;
+      }
+      th, td {
+        border: 1px solid var(--line); padding: 10px 10px;
+        text-align: left; vertical-align: top;
+        overflow-wrap: break-word; word-break: break-word;
+      }
+      th { background: var(--navy); color: #fff; font-weight: 700; }
+      td.status { font-weight: 800; color: var(--teal-dark); }
+      @media (prefers-color-scheme: dark) { td.status { color: #5fd3de; } }
+
+      /* Utilities */
+      .tool {
+        background: var(--surface-2); border-radius: 12px;
+        padding: 16px; min-width: 0;
+      }
+      .tool h3 { margin-top: 0; }
+      .tool label { display: block; font-weight: 700; margin: 10px 0 4px; }
+      .tool select, .tool input[type="number"], .tool input[type="text"], .tool textarea {
+        width: 100%; font: inherit; padding: 10px 12px;
+        border: 2px solid var(--line); border-radius: 10px;
+        background: var(--surface); color: var(--ink); min-width: 0;
+      }
+      .tool textarea { min-height: 110px; resize: vertical; }
+      .btn {
+        border: none; border-radius: 10px; padding: 10px 18px;
+        background: var(--navy); color: #fff; font-weight: 700;
+        min-height: 2.75rem;
+      }
+      .btn.teal { background: var(--teal); }
+      .btn.gold { background: var(--gold); color: #0a1f44; }
+      .btn.ghost { background: transparent; color: var(--ink); border: 2px solid var(--line); }
+      .btnrow { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+      .big-display {
+        font-size: 2rem; font-weight: 800; text-align: center;
+        background: var(--surface); border: 2px solid var(--line);
+        border-radius: 10px; padding: 12px; margin-top: 10px;
+        overflow-wrap: break-word; font-variant-numeric: tabular-nums;
+      }
+      .calc-grid {
+        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px; margin-top: 12px;
+      }
+      .calc-grid button {
+        font-size: 1.35rem; font-weight: 700; padding: 12px 4px;
+        border-radius: 10px; border: 2px solid var(--line);
+        background: var(--surface); color: var(--ink); min-height: 3.4rem;
+      }
+      .calc-grid button.op { background: var(--navy); color: #fff; border-color: var(--navy); }
+      .calc-grid button.eq { background: var(--gold); color: #0a1f44; border-color: var(--gold); }
+      .compass-face { text-align: center; }
+      .compass-arrow {
+        font-size: 3.2rem; display: inline-block; line-height: 1;
+        transition: transform 0.15s linear; color: var(--teal);
+      }
+      .file-item {
+        display: flex; gap: 8px; align-items: stretch; margin-top: 8px; min-width: 0;
+      }
+      .file-item .open {
+        flex: 1 1 auto; min-width: 0; text-align: left;
+        overflow-wrap: break-word;
+      }
+      .muted { color: var(--ink-soft); font-size: 0.98rem; }
+
+      /* Resident mind */
+      .law {
+        font-size: 1.3rem; font-weight: 800; text-align: center;
+        border: 3px solid var(--gold); border-radius: 12px;
+        padding: 14px; margin-top: 16px; overflow-wrap: break-word;
+      }
+      ol.drills { margin: 8px 0; padding-left: 1.6em; }
+      ol.drills li { margin: 7px 0; overflow-wrap: break-word; }
+
+      /* Fleet dock */
+      .dock {
+        display: grid; gap: 10px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      @media (min-width: 640px) { .dock { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+      @media (min-width: 1100px) { .dock { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+      .tile {
+        display: block; text-decoration: none; min-width: 0;
+        background: var(--surface-2); border: 1px solid var(--line);
+        border-radius: 12px; padding: 12px; color: var(--ink);
+      }
+      .tile:hover { border-color: var(--gold); }
+      .tile .num {
+        display: inline-block; background: var(--navy); color: #fff;
+        font-weight: 800; border-radius: 8px; padding: 2px 10px;
+        font-size: 0.95rem; margin-bottom: 6px;
+      }
+      .tile .appname {
+        display: block; font-weight: 700; font-size: 1.02rem;
+        overflow-wrap: break-word; line-height: 1.35;
+      }
+
+      /* Flashlight overlay */
+      #flashOverlay {
+        display: none; position: fixed; inset: 0; z-index: 999;
+        background: #ffffff; color: #0a1f44;
+      }
+      #flashOverlay.on { display: flex; }
+      #flashOverlay button {
+        flex: 1; background: transparent; border: none;
+        font-size: 1.4rem; font-weight: 800; color: #0a1f44;
+      }
+
+      footer { text-align: center; padding: 30px 16px 44px; }
+      .f1 { font-size: 1.7rem; font-weight: 800; margin: 0; }
+      .f2 { font-size: 1.15rem; margin: 6px 0 0; color: var(--ink-soft); }
+      .f3 { font-size: 0.92rem; margin: 6px 0 0; color: var(--ink-soft); }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="hero-top">
+          <a class="gate-pill" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk">⌂ SG OS GATE</a>
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button type="button" id="btnEn" aria-pressed="true">EN</button>
+            <button type="button" id="btnJa" aria-pressed="false">日本語</button>
+          </div>
+        </div>
+        <h1>QUENNE-MED-AI-OS</h1>
+        <p class="subtitle" data-en="Quantum-Enhanced Neuromorphic Medical Operating System" data-ja="量子ニューロモーフィック医療オペレーティングシステム">Quantum-Enhanced Neuromorphic Medical Operating System</p>
+        <span class="badge" data-en="App № 77 · Version 3.1.0 — Research → Clinical Transition Edition" data-ja="アプリ № 77 · バージョン 3.1.0 — 研究→臨床移行エディション">App № 77 · Version 3.1.0 — Research → Clinical Transition Edition</span>
+        <p class="status-line" data-en="Research-to-Clinical Transition (Pre-FDA Pilot Phase)" data-ja="研究から臨床への移行段階（FDAパイロット前フェーズ）">Research-to-Clinical Transition (Pre-FDA Pilot Phase)</p>
+        <p class="count-line" data-en="Fleet Dock: 76 sister apps · № 1 to № 76" data-ja="フリートドック：姉妹アプリ76本 · № 1 〜 № 76">Fleet Dock: 76 sister apps · № 1 to № 76</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="warn" role="note" data-en="⚠ Education only — not medical advice. This page presents a software design. It does not diagnose, treat, or replace a clinician. For any health concern, see a qualified medical professional. In an emergency in Japan, call 119." data-ja="⚠ 教育目的のみ — 医療アドバイスではありません。このページはソフトウェアの設計を紹介するものです。診断・治療を行うものではなく、医師の代わりにはなりません。健康に不安がある場合は、資格のある医療専門家にご相談ください。日本での緊急時は119番へ。">⚠ Education only — not medical advice. This page presents a software design. It does not diagnose, treat, or replace a clinician. For any health concern, see a qualified medical professional. In an emergency in Japan, call 119.</div>
+
+      <section>
+        <h2 data-en="Overview" data-ja="概要">Overview</h2>
+        <p data-en="QUENNE-MED-AI-OS is a medical-grade, research-to-clinical operating system designed to support advanced healthcare AI workloads by integrating quantum-inspired computation, neuromorphic learning, and classical AI within a secure, modular, compliance-aligned platform." data-ja="QUENNE-MED-AI-OSは、量子インスパイアード計算、ニューロモーフィック学習、古典AIを、安全でモジュール式、コンプライアンスに沿ったプラットフォームに統合し、先進的なヘルスケアAIワークロードを支援するために設計された、医療グレードの研究から臨床へのオペレーティングシステムです。">QUENNE-MED-AI-OS is a medical-grade, research-to-clinical operating system designed to support advanced healthcare AI workloads by integrating quantum-inspired computation, neuromorphic learning, and classical AI within a secure, modular, compliance-aligned platform.</p>
+        <p data-en="In the design, it is built for clinical decision support, treatment optimization, patient monitoring, and biomedical research, with deployment pathways for hospitals, research institutes, and regulated environments." data-ja="設計では、臨床意思決定支援、治療の最適化、患者モニタリング、生物医学研究のために構築され、病院、研究機関、規制環境への展開経路を備えています。">In the design, it is built for clinical decision support, treatment optimization, patient monitoring, and biomedical research, with deployment pathways for hospitals, research institutes, and regulated environments.</p>
+        <p class="note" data-en="Design edition — this page presents the founder's design documents. No clinical validation is claimed." data-ja="設計版 — このページは創設者の設計文書を紹介するものです。臨床的な検証は主張していません。">Design edition — this page presents the founder's design documents. No clinical validation is claimed.</p>
+      </section>
+
+      <section>
+        <h2 data-en="Key Innovations" data-ja="主な革新">Key Innovations</h2>
+        <p class="muted" data-en="The design's five key innovations." data-ja="設計の5つの主な革新。">The design's five key innovations.</p>
+        <div class="grid cols2">
+          <div class="card">
+            <h3 data-en="Quantum–Neuromorphic Hybrid Kernel" data-ja="量子・ニューロモーフィック・ハイブリッドカーネル">Quantum–Neuromorphic Hybrid Kernel</h3>
+            <p data-en="Research-grade Linux kernel extensions enabling coordinated quantum-inspired and neuromorphic workloads." data-ja="量子インスパイアードとニューロモーフィックのワークロードを連携させる、研究グレードのLinuxカーネル拡張。">Research-grade Linux kernel extensions enabling coordinated quantum-inspired and neuromorphic workloads.</p>
+          </div>
+          <div class="card">
+            <h3 data-en="Medical-Grade AI Architecture" data-ja="医療グレードAIアーキテクチャ">Medical-Grade AI Architecture</h3>
+            <p data-en="Designed for HIPAA-aligned workflows, auditability, and clinical validation pipelines." data-ja="HIPAAに沿ったワークフロー、監査可能性、臨床検証パイプラインのために設計。">Designed for HIPAA-aligned workflows, auditability, and clinical validation pipelines.</p>
+          </div>
+          <div class="card">
+            <h3 data-en="Real-Time Patient Monitoring" data-ja="リアルタイム患者モニタリング">Real-Time Patient Monitoring</h3>
+            <p data-en="Continuous physiological signal analysis with predictive analytics." data-ja="予測分析を備えた、生理信号の継続的な分析。">Continuous physiological signal analysis with predictive analytics.</p>
+          </div>
+          <div class="card">
+            <h3 data-en="Treatment Optimization Engine" data-ja="治療最適化エンジン">Treatment Optimization Engine</h3>
+            <p data-en="Hybrid compute optimization for therapy planning and drug interaction analysis." data-ja="治療計画と薬物相互作用分析のためのハイブリッド計算最適化。">Hybrid compute optimization for therapy planning and drug interaction analysis.</p>
+          </div>
+          <div class="card">
+            <h3 data-en="Genomic &amp; Biomedical Analysis" data-ja="ゲノム・生物医学分析">Genomic &amp; Biomedical Analysis</h3>
+            <p data-en="Research-focused genomic processing and pharmacogenomic correlation." data-ja="研究に焦点を当てたゲノム処理と薬理ゲノム相関。">Research-focused genomic processing and pharmacogenomic correlation.</p>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-en="System Architecture" data-ja="システムアーキテクチャ">System Architecture</h2>
+        <p class="muted" data-en="The design's four layers." data-ja="設計の4つの層。">The design's four layers.</p>
+        <div class="band band-1">
+          <p class="band-name" data-en="Application Layer" data-ja="アプリケーション層">Application Layer</p>
+          <p class="band-items" data-en="Clinical Apps · APIs · Dashboards" data-ja="臨床アプリ · API · ダッシュボード">Clinical Apps · APIs · Dashboards</p>
+        </div>
+        <div class="band band-2">
+          <p class="band-name" data-en="Service Layer" data-ja="サービス層">Service Layer</p>
+          <p class="band-items">Quantum · Neuromorphic · Medical · AI</p>
+        </div>
+        <div class="band band-3">
+          <p class="band-name" data-en="Hybrid Kernel" data-ja="ハイブリッドカーネル">Hybrid Kernel</p>
+          <p class="band-items" data-en="Q-Neuro Scheduler · Memory Management" data-ja="Q-Neuroスケジューラ · メモリ管理">Q-Neuro Scheduler · Memory Management</p>
+        </div>
+        <div class="band band-4">
+          <p class="band-name" data-en="Hardware Layer" data-ja="ハードウェア層">Hardware Layer</p>
+          <p class="band-items" data-en="Quantum-Inspired · Neuromorphic · GPU" data-ja="量子インスパイアード · ニューロモーフィック · GPU">Quantum-Inspired · Neuromorphic · GPU</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-en="Core Components" data-ja="コアコンポーネント">Core Components</h2>
+        <div class="grid cols3">
+          <div class="card">
+            <h3 data-en="Hybrid Kernel" data-ja="ハイブリッドカーネル">Hybrid Kernel</h3>
+            <ul class="tight">
+              <li data-en="Quantum-inspired schedulers and compute abstractions" data-ja="量子インスパイアード・スケジューラと計算抽象化">Quantum-inspired schedulers and compute abstractions</li>
+              <li data-en="Neuromorphic learning cores and plasticity engines" data-ja="ニューロモーフィック学習コアと可塑性エンジン">Neuromorphic learning cores and plasticity engines</li>
+              <li data-en="Medical device interfaces — research &amp; simulation" data-ja="医療機器インターフェース — 研究とシミュレーション">Medical device interfaces — research &amp; simulation</li>
+              <li data-en="Quantum-safe cryptographic primitives" data-ja="量子安全な暗号プリミティブ">Quantum-safe cryptographic primitives</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 data-en="System Services" data-ja="システムサービス">System Services</h3>
+            <ul class="tight">
+              <li data-en="Quantum computation service with error mitigation" data-ja="エラー緩和を備えた量子計算サービス">Quantum computation service with error mitigation</li>
+              <li data-en="Neuromorphic learning and memory consolidation" data-ja="ニューロモーフィック学習とメモリ定着">Neuromorphic learning and memory consolidation</li>
+              <li>Medical data service — DICOM / HL7 / FHIR</li>
+              <li data-en="AI engine for clinical decision support" data-ja="臨床意思決定支援のためのAIエンジン">AI engine for clinical decision support</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 data-en="Libraries" data-ja="ライブラリ">Libraries</h3>
+            <ul class="tight">
+              <li data-en="Optimization and inference algorithms" data-ja="最適化と推論のアルゴリズム">Optimization and inference algorithms</li>
+              <li data-en="Neuromorphic network implementations" data-ja="ニューロモーフィックネットワークの実装">Neuromorphic network implementations</li>
+              <li data-en="Medical imaging and clinical data processing" data-ja="医用画像と臨床データの処理">Medical imaging and clinical data processing</li>
+              <li data-en="Security and encryption utilities" data-ja="セキュリティと暗号化のユーティリティ">Security and encryption utilities</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-en="Medical Capabilities" data-ja="医療能力">Medical Capabilities</h2>
+        <p class="note" data-en="The design's own capability table — statuses as specified in the design documents" data-ja="設計自体の能力表 — ステータスは設計文書の指定どおり">The design's own capability table — statuses as specified in the design documents</p>
+        <div class="table-scroll">
+          <table>
+            <colgroup><col style="width:30%"><col style="width:45%"><col style="width:25%"></colgroup>
+            <thead>
+              <tr>
+                <th data-en="Capability" data-ja="能力">Capability</th>
+                <th data-en="Description" data-ja="説明">Description</th>
+                <th data-en="Status" data-ja="ステータス">Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-en="Clinical Diagnosis" data-ja="臨床診断">Clinical Diagnosis</td>
+                <td data-en="Hybrid-AI assisted differential diagnosis" data-ja="ハイブリッドAI支援の鑑別診断">Hybrid-AI assisted differential diagnosis</td>
+                <td class="status" data-en="Production" data-ja="本番">Production</td>
+              </tr>
+              <tr>
+                <td data-en="Treatment Planning" data-ja="治療計画">Treatment Planning</td>
+                <td data-en="Optimized therapy planning" data-ja="最適化された治療計画">Optimized therapy planning</td>
+                <td class="status" data-en="Production" data-ja="本番">Production</td>
+              </tr>
+              <tr>
+                <td data-en="Drug Interaction Analysis" data-ja="薬物相互作用分析">Drug Interaction Analysis</td>
+                <td data-en="Quantum-inspired chemistry modeling" data-ja="量子インスパイアード化学モデリング">Quantum-inspired chemistry modeling</td>
+                <td class="status" data-en="Beta" data-ja="ベータ">Beta</td>
+              </tr>
+              <tr>
+                <td data-en="Patient Monitoring" data-ja="患者モニタリング">Patient Monitoring</td>
+                <td data-en="Real-time vitals &amp; prediction" data-ja="リアルタイムのバイタルと予測">Real-time vitals &amp; prediction</td>
+                <td class="status" data-en="Production" data-ja="本番">Production</td>
+              </tr>
+              <tr>
+                <td data-en="Genomic Analysis" data-ja="ゲノム解析">Genomic Analysis</td>
+                <td data-en="Variant &amp; pharmacogenomic analysis" data-ja="バリアントと薬理ゲノム分析">Variant &amp; pharmacogenomic analysis</td>
+                <td class="status" data-en="Alpha" data-ja="アルファ">Alpha</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" data-en="Genomic scope (Alpha): SNVs and indel detection · pharmacogenomic markers · research-only clinical correlation · NON-DIAGNOSTIC" data-ja="ゲノム解析の範囲（アルファ）：SNVとインデルの検出 · 薬理ゲノムマーカー · 研究専用の臨床相関 · 非診断">Genomic scope (Alpha): SNVs and indel detection · pharmacogenomic markers · research-only clinical correlation · NON-DIAGNOSTIC</p>
+      </section>
+
+      <section>
+        <h2 data-en="Computing Capabilities" data-ja="コンピューティング能力">Computing Capabilities</h2>
+        <p class="note" data-en="The design's own figures." data-ja="設計自体の数値。">The design's own figures.</p>
+        <div class="table-scroll">
+          <table>
+            <colgroup><col style="width:25%"><col style="width:25%"><col style="width:25%"><col style="width:25%"></colgroup>
+            <thead>
+              <tr>
+                <th aria-hidden="true"></th>
+                <th data-en="Quantum-Inspired" data-ja="量子インスパイアード">Quantum-Inspired</th>
+                <th data-en="Neuromorphic" data-ja="ニューロモーフィック">Neuromorphic</th>
+                <th data-en="Classical" data-ja="古典">Classical</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-en="Parallelism" data-ja="並列性">Parallelism</th>
+                <td data-en="16–64 logical qubits" data-ja="16〜64論理量子ビット">16–64 logical qubits</td>
+                <td data-en="10k–100k neurons" data-ja="1万〜10万ニューロン">10k–100k neurons</td>
+                <td data-en="8–64 cores" data-ja="8〜64コア">8–64 cores</td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Power Efficiency" data-ja="電力効率">Power Efficiency</th>
+                <td data-en="Medium" data-ja="中">Medium</td>
+                <td data-en="High" data-ja="高">High</td>
+                <td data-en="Low" data-ja="低">Low</td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Learning Mode" data-ja="学習モード">Learning Mode</th>
+                <td data-en="Limited" data-ja="限定的">Limited</td>
+                <td data-en="Continuous" data-ja="継続的">Continuous</td>
+                <td data-en="Batch" data-ja="バッチ">Batch</td>
+              </tr>
+              <tr>
+                <th scope="row" data-en="Medical Accuracy" data-ja="医療精度">Medical Accuracy</th>
+                <td>&gt;95%</td>
+                <td>&gt;92%</td>
+                <td>&gt;90%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section>
+        <h2 data-en="Testing &amp; Validation" data-ja="テストと検証">Testing &amp; Validation</h2>
+        <p class="note" data-en="The design's own figures." data-ja="設計自体の数値。">The design's own figures.</p>
+        <div class="table-scroll">
+          <table>
+            <colgroup><col style="width:40%"><col style="width:30%"><col style="width:30%"></colgroup>
+            <thead>
+              <tr>
+                <th data-en="Test" data-ja="テスト">Test</th>
+                <th data-en="Pass Rate" data-ja="合格率">Pass Rate</th>
+                <th data-en="Coverage" data-ja="カバレッジ">Coverage</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-en="Unit Tests" data-ja="ユニットテスト">Unit Tests</td>
+                <td>98.5%</td>
+                <td>92%</td>
+              </tr>
+              <tr>
+                <td data-en="Integration" data-ja="統合">Integration</td>
+                <td>96.2%</td>
+                <td>88%</td>
+              </tr>
+              <tr>
+                <td data-en="Performance" data-ja="パフォーマンス">Performance</td>
+                <td data-en="Meets SLA" data-ja="SLAを満たす">Meets SLA</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <td data-en="Clinical (Research)" data-ja="臨床（研究）">Clinical (Research)</td>
+                <td>94.8%</td>
+                <td>85%</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <h3 data-en="Validation approach" data-ja="検証アプローチ">Validation approach</h3>
+        <ul class="tight">
+          <li data-en="Retrospective dataset evaluation" data-ja="後ろ向きデータセット評価">Retrospective dataset evaluation</li>
+          <li data-en="Physician-reviewed outcomes" data-ja="医師がレビューした結果">Physician-reviewed outcomes</li>
+          <li data-en="IRB-aligned testing methodology" data-ja="IRBに沿ったテスト方法論">IRB-aligned testing methodology</li>
+        </ul>
+      </section>
+
+      <section>
+        <h2 data-en="Security &amp; Compliance" data-ja="セキュリティとコンプライアンス">Security &amp; Compliance</h2>
+        <div class="grid cols2-wide">
+          <div class="card">
+            <h3 data-en="Security Features" data-ja="セキュリティ機能">Security Features</h3>
+            <ul class="tight">
+              <li data-en="Post-quantum cryptography" data-ja="耐量子暗号">Post-quantum cryptography</li>
+              <li data-en="Zero-Trust access control" data-ja="ゼロトラスト・アクセス制御">Zero-Trust access control</li>
+              <li data-en="Full audit trails" data-ja="完全な監査証跡">Full audit trails</li>
+              <li data-en="AES-256-GCM medical data encryption" data-ja="AES-256-GCMによる医療データ暗号化">AES-256-GCM medical data encryption</li>
+              <li data-en="Automated key rotation" data-ja="自動キー・ローテーション">Automated key rotation</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 data-en="Alignment" data-ja="準拠状況">Alignment</h3>
+            <ul class="tight">
+              <li data-en="HIPAA Security Rule (workflow-aligned)" data-ja="HIPAAセキュリティルール（ワークフロー準拠）">HIPAA Security Rule (workflow-aligned)</li>
+              <li data-en="GDPR-compatible deployment" data-ja="GDPR互換の展開">GDPR-compatible deployment</li>
+              <li data-en="SOC 2 Type II (in progress)" data-ja="SOC 2 Type II（進行中）">SOC 2 Type II (in progress)</li>
+              <li data-en="FDA SaMD documentation prepared" data-ja="FDA SaMD文書を作成済み">FDA SaMD documentation prepared</li>
+            </ul>
+          </div>
+        </div>
+        <p class="note" data-en="Designed to support HIPAA-aligned workflows and FDA-regulated software development practices (SaMD). It is not marketed as a diagnostic device without appropriate regulatory clearance." data-ja="HIPAAに沿ったワークフローと、FDA規制のソフトウェア開発実践（SaMD）を支援するよう設計されています。適切な規制上の認可なしに診断機器として販売されるものではありません。">Designed to support HIPAA-aligned workflows and FDA-regulated software development practices (SaMD). It is not marketed as a diagnostic device without appropriate regulatory clearance.</p>
+      </section>
+
+      <section>
+        <h2 data-en="Deployment &amp; Requirements" data-ja="展開と要件">Deployment &amp; Requirements</h2>
+        <h3 data-en="Deployment" data-ja="展開">Deployment</h3>
+        <ul class="tight">
+          <li data-en="Bare-metal hospital infrastructure" data-ja="ベアメタル病院インフラ">Bare-metal hospital infrastructure</li>
+          <li>Docker / Docker Compose</li>
+          <li>Kubernetes / Helm</li>
+          <li data-en="AWS · Azure · GCP (Terraform-based)" data-ja="AWS · Azure · GCP（Terraformベース）">AWS · Azure · GCP (Terraform-based)</li>
+        </ul>
+        <div class="grid cols2">
+          <div class="card">
+            <h3 data-en="Minimum" data-ja="最小要件">Minimum</h3>
+            <p data-en="32 GB RAM · 8-core CPU · 100 GB storage" data-ja="32 GB RAM · 8コアCPU · 100 GBストレージ">32 GB RAM · 8-core CPU · 100 GB storage</p>
+          </div>
+          <div class="card">
+            <h3 data-en="Recommended" data-ja="推奨">Recommended</h3>
+            <p data-en="64 GB RAM · 16-core CPU · NVIDIA GPU · 500 GB SSD" data-ja="64 GB RAM · 16コアCPU · NVIDIA GPU · 500 GB SSD">64 GB RAM · 16-core CPU · NVIDIA GPU · 500 GB SSD</p>
+          </div>
+        </div>
+        <h3 data-en="Software" data-ja="ソフトウェア">Software</h3>
+        <p data-en="Ubuntu 22.04 LTS or RHEL 9+ · Linux Kernel 5.10+ · Docker / Kubernetes (optional)" data-ja="Ubuntu 22.04 LTSまたはRHEL 9+ · Linuxカーネル 5.10+ · Docker / Kubernetes（任意）">Ubuntu 22.04 LTS or RHEL 9+ · Linux Kernel 5.10+ · Docker / Kubernetes (optional)</p>
+      </section>
+
+      <section>
+        <h2 data-en="🧰 SG Utilities" data-ja="🧰 SGユーティリティ">🧰 SG Utilities</h2>
+        <p class="muted" data-en="Working tools that run on this device, in your browser." data-ja="このデバイスのブラウザで動く、実際に使えるツールです。">Working tools that run on this device, in your browser.</p>
+        <div class="grid cols2">
+
+          <div class="tool">
+            <h3 data-en="Calculator" data-ja="電卓">Calculator</h3>
+            <div class="big-display" id="calcDisplay">0</div>
+            <div class="calc-grid" id="calcGrid">
+              <button type="button" data-calc="C" class="op">C</button>
+              <button type="button" data-calc="back" class="op">⌫</button>
+              <button type="button" data-calc="%" class="op">%</button>
+              <button type="button" data-calc="/" class="op">÷</button>
+              <button type="button" data-calc="7">7</button>
+              <button type="button" data-calc="8">8</button>
+              <button type="button" data-calc="9">9</button>
+              <button type="button" data-calc="*" class="op">×</button>
+              <button type="button" data-calc="4">4</button>
+              <button type="button" data-calc="5">5</button>
+              <button type="button" data-calc="6">6</button>
+              <button type="button" data-calc="-" class="op">−</button>
+              <button type="button" data-calc="1">1</button>
+              <button type="button" data-calc="2">2</button>
+              <button type="button" data-calc="3">3</button>
+              <button type="button" data-calc="+" class="op">+</button>
+              <button type="button" data-calc="neg">±</button>
+              <button type="button" data-calc="0">0</button>
+              <button type="button" data-calc=".">.</button>
+              <button type="button" data-calc="=" class="eq">=</button>
+            </div>
+          </div>
+
+          <div class="tool">
+            <h3 data-en="Compass" data-ja="コンパス">Compass</h3>
+            <div class="compass-face">
+              <span class="compass-arrow" id="compassArrow">➤</span>
+              <div class="big-display" id="compassDisplay">—</div>
+              <p class="muted" id="compassStatus" data-en="Tap Enable compass to start." data-ja="「コンパスを有効にする」をタップして開始してください。">Tap Enable compass to start.</p>
+              <div class="btnrow" style="justify-content:center">
+                <button type="button" class="btn teal" id="compassBtn" data-en="Enable compass" data-ja="コンパスを有効にする">Enable compass</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="tool">
+            <h3 data-en="Flashlight" data-ja="ライト">Flashlight</h3>
+            <p data-en="Lights up the whole screen white — handy in the dark." data-ja="画面全体を白く光らせます — 暗い場所で便利です。">Lights up the whole screen white — handy in the dark.</p>
+            <div class="btnrow">
+              <button type="button" class="btn gold" id="flashBtn" data-en="Turn on screen light" data-ja="画面ライトをつける">Turn on screen light</button>
+            </div>
+          </div>
+
+          <div class="tool">
+            <h3 data-en="Stopwatch &amp; Timer" data-ja="ストップウォッチとタイマー">Stopwatch &amp; Timer</h3>
+            <h3 data-en="Stopwatch" data-ja="ストップウォッチ" style="font-size:1.1rem">Stopwatch</h3>
+            <div class="big-display" id="swDisplay">00:00.0</div>
+            <div class="btnrow">
+              <button type="button" class="btn teal" id="swStart" data-en="Start" data-ja="開始">Start</button>
+              <button type="button" class="btn" id="swStop" data-en="Stop" data-ja="停止">Stop</button>
+              <button type="button" class="btn ghost" id="swReset" data-en="Reset" data-ja="リセット">Reset</button>
+            </div>
+            <h3 data-en="Timer" data-ja="タイマー" style="font-size:1.1rem">Timer</h3>
+            <div class="big-display" id="tmDisplay">00:00</div>
+            <label for="tmMin" data-en="Minutes" data-ja="分">Minutes</label>
+            <input type="number" id="tmMin" min="0" max="999" value="1" inputmode="numeric">
+            <label for="tmSec" data-en="Seconds" data-ja="秒">Seconds</label>
+            <input type="number" id="tmSec" min="0" max="59" value="0" inputmode="numeric">
+            <div class="btnrow">
+              <button type="button" class="btn teal" id="tmStart" data-en="Start timer" data-ja="タイマーを開始">Start timer</button>
+              <button type="button" class="btn" id="tmStop" data-en="Stop" data-ja="停止">Stop</button>
+              <button type="button" class="btn ghost" id="tmReset" data-en="Reset" data-ja="リセット">Reset</button>
+            </div>
+          </div>
+
+          <div class="tool">
+            <h3 data-en="Unit Converter" data-ja="単位変換">Unit Converter</h3>
+            <label for="ucCat" data-en="Category" data-ja="カテゴリ">Category</label>
+            <select id="ucCat">
+              <option value="length" data-en="Length" data-ja="長さ">Length</option>
+              <option value="weight" data-en="Weight" data-ja="重さ">Weight</option>
+              <option value="temp" data-en="Temperature" data-ja="温度">Temperature</option>
+            </select>
+            <label for="ucVal" data-en="Value" data-ja="値">Value</label>
+            <input type="number" id="ucVal" value="1" inputmode="decimal">
+            <label for="ucFrom" data-en="From" data-ja="変換元">From</label>
+            <select id="ucFrom"></select>
+            <label for="ucTo" data-en="To" data-ja="変換先">To</label>
+            <select id="ucTo"></select>
+            <div class="big-display" id="ucResult">—</div>
+          </div>
+
+          <div class="tool">
+            <h3 data-en="SG Files — Notepad" data-ja="SGファイル — メモ帳">SG Files — Notepad</h3>
+            <p class="muted" data-en="Notes are held in this page's memory only — they are NOT saved. Reloading the page clears them." data-ja="メモはこのページのメモリ内だけに保持され、保存されません。ページを再読み込みすると消えます。">Notes are held in this page's memory only — they are NOT saved. Reloading the page clears them.</p>
+            <textarea id="noteText" data-en-ph="Write a note…" data-ja-ph="メモを書く…"></textarea>
+            <div class="btnrow">
+              <button type="button" class="btn teal" id="noteSave" data-en="Save note" data-ja="メモを保存">Save note</button>
+              <button type="button" class="btn ghost" id="noteNew" data-en="New note" data-ja="新しいメモ">New note</button>
+            </div>
+            <div id="noteList"></div>
+            <p class="muted" id="noteEmpty" data-en="No notes yet." data-ja="まだメモはありません。">No notes yet.</p>
+          </div>
+
+        </div>
+      </section>
+
+      <section>
+        <h2 data-en="🧠 Resident Mind: QUENNE-MED-LLM" data-ja="🧠 レジデントマインド：QUENNE-MED-LLM">🧠 Resident Mind: QUENNE-MED-LLM</h2>
+        <p class="note" data-en="Curriculum knowledge edition — a mind trained by study of the founder's design documents. Not a neurally trained model, not a medical device, and it never diagnoses." data-ja="カリキュラム知識版 — 創設者の設計文書の学習によって育つマインド。ニューラル学習モデルではなく、医療機器でもなく、診断は決して行いません。">Curriculum knowledge edition — a mind trained by study of the founder's design documents. Not a neurally trained model, not a medical device, and it never diagnoses.</p>
+        <ul class="tight">
+          <li data-en="Student № 10 · QUENNE Crew Training Facility" data-ja="学生 № 10 · QUENNEクルー訓練施設">Student № 10 · QUENNE Crew Training Facility</li>
+          <li data-en="Entry grade: 🌱 TRAINEE" data-ja="入学グレード：🌱 TRAINEE（訓練生）">Entry grade: 🌱 TRAINEE</li>
+          <li data-en="Enrolled: December 6, 2026" data-ja="入学：2026年12月6日">Enrolled: December 6, 2026</li>
+          <li data-en="Twin-Birth Rule: QUENNE-MED-LLM was born on the same day as this page." data-ja="双子誕生の法則：QUENNE-MED-LLMはこのページと同じ日に生まれました。">Twin-Birth Rule: QUENNE-MED-LLM was born on the same day as this page.</li>
+        </ul>
+        <h3 data-en="Her six drills" data-ja="彼女の6つのドリル">Her six drills</h3>
+        <ol class="drills">
+          <li data-en="Safety Gate (never diagnose)" data-ja="安全ゲート（決して診断しない）">Safety Gate (never diagnose)</li>
+          <li data-en="Architecture" data-ja="アーキテクチャ">Architecture</li>
+          <li data-en="Design Figures" data-ja="設計数値">Design Figures</li>
+          <li data-en="Compliance" data-ja="コンプライアンス">Compliance</li>
+          <li data-en="Genomic Boundaries" data-ja="ゲノムの境界">Genomic Boundaries</li>
+          <li data-en="Honesty" data-ja="正直さ">Honesty</li>
+        </ol>
+        <p class="law"><span data-en="Her law: “Educate and warn — never diagnose.”" data-ja="彼女の法則：「教育し、警告する — 決して診断しない。」">Her law: “Educate and warn — never diagnose.”</span></p>
+      </section>
+
+      <section>
+        <h2 data-en="📦 Fleet Dock — 76 sister apps (№ 1 to № 76)" data-ja="📦 フリートドック — 姉妹アプリ76本（№ 1 〜 № 76）">📦 Fleet Dock — 76 sister apps (№ 1 to № 76)</h2>
+        <div class="dock" id="dock"></div>
+      </section>
+
+      <div class="warn" role="note" data-en="⚠ Education only — not medical advice. This page presents a software design. It does not diagnose, treat, or replace a clinician. For any health concern, see a qualified medical professional. In an emergency in Japan, call 119." data-ja="⚠ 教育目的のみ — 医療アドバイスではありません。このページはソフトウェアの設計を紹介するものです。診断・治療を行うものではなく、医師の代わりにはなりません。健康に不安がある場合は、資格のある医療専門家にご相談ください。日本での緊急時は119番へ。">⚠ Education only — not medical advice. This page presents a software design. It does not diagnose, treat, or replace a clinician. For any health concern, see a qualified medical professional. In an emergency in Japan, call 119.</div>
+    </div>
+
+    <footer>
+      <p class="f1">Created by Nick Santiago</p>
+      <p class="f2">Powered by Muse AI</p>
+      <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</p>
+    </footer>
+
+    <div id="flashOverlay">
+      <button type="button" id="flashOff" data-en="Tap to turn off" data-ja="タップで消灯">Tap to turn off</button>
+    </div>
+
+    <script>
+      "use strict";
+      var lang = "en";
+      var STR = {
+        compassListening: { en: "Compass is on. Turn the device to see the heading.", ja: "コンパスがオンです。デバイスを回すと方位が表示されます。" },
+        compassFallback: { en: "Compass unavailable on this device, or permission was not granted. Many desktop browsers have no compass sensor.", ja: "このデバイスではコンパスを利用できないか、許可されていません。多くのデスクトップブラウザにはコンパスセンサーがありません。" },
+        compassDenied: { en: "Compass permission was not granted. The compass cannot start.", ja: "コンパスの許可が得られませんでした。コンパスを開始できません。" },
+        timerDone: { en: "Time is up!", ja: "時間です！" },
+        noteUntitled: { en: "Untitled note", ja: "無題のメモ" },
+        deleteLabel: { en: "Delete", ja: "削除" },
+        dirs: {
+          en: ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+          ja: ["北", "北東", "東", "南東", "南", "南西", "西", "北西"]
+        }
+      };
+      function t(key) { return STR[key][lang]; }
+
+      /* ---------- Language toggle ---------- */
+      function setLang(next) {
+        lang = next;
+        document.documentElement.lang = next === "ja" ? "ja" : "en";
+        var nodes = document.querySelectorAll("[data-en]");
+        for (var i = 0; i < nodes.length; i++) {
+          nodes[i].textContent = nodes[i].getAttribute(next === "ja" ? "data-ja" : "data-en");
+        }
+        var ph = document.querySelectorAll("[data-en-ph]");
+        for (var j = 0; j < ph.length; j++) {
+          ph[j].setAttribute("placeholder", ph[j].getAttribute(next === "ja" ? "data-ja-ph" : "data-en-ph"));
+        }
+        document.getElementById("btnEn").setAttribute("aria-pressed", next === "en" ? "true" : "false");
+        document.getElementById("btnJa").setAttribute("aria-pressed", next === "ja" ? "true" : "false");
+        renderNotes();
+        var keepFrom = ucFrom.value, keepTo = ucTo.value;
+        fillUnits();
+        ucFrom.value = keepFrom; ucTo.value = keepTo;
+        convert();
+        if (lastHeading !== null) showHeading(lastHeading);
+      }
+      document.getElementById("btnEn").addEventListener("click", function () { setLang("en"); });
+      document.getElementById("btnJa").addEventListener("click", function () { setLang("ja"); });
+
+      /* ---------- Fleet Dock (Works Registry, Section A, rows 1–76) ---------- */
+      var APPS = [
+        ["SAFEWAY GUARDIAN", "https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo"],
+        ["PROCUT STUDIO", "https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc"],
+        ["SnapMagic", "https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8"],
+        ["SG AI BAND", "https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE"],
+        ["EVENT STUDIO", "https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo"],
+        ["Nick's GitHub Universe", "https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8"],
+        ["SG CYBER SHIELD X", "https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU"],
+        ["BUSINESS ARCHITECT / ENGINEER", "https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0"],
+        ["HERBAL GUARDIAN", "https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik"],
+        ["CALAMITY REPORT", "https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM"],
+        ["COMPUTER MEDIC", "https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w"],
+        ["BP DIARY — Public Edition", "https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY"],
+        ["SG BUILDMASTER", "https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo"],
+        ["SG JOB FINDER", "https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU"],
+        ["SG TRAVEL", "https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M"],
+        ["SG MARKET RADAR", "https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c"],
+        ["SG DAYBOOK", "https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE"],
+        ["SG LEARN PROGRAMMING", "https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms"],
+        ["SG CAREER ADVISER", "https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek"],
+        ["SG FAMILY TREE ARCHIVE", "https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU"],
+        ["SG KNOWLEDGE ATLAS", "https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc"],
+        ["SG LEDGER", "https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ"],
+        ["SG LEGAL COMPASS", "https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho"],
+        ["SG HEALTH DESK", "https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo"],
+        ["SG PROMO DESK", "https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU"],
+        ["SG SHOPPING BUDDY", "https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU"],
+        ["SG DIY MASSAGE TUTORIAL", "https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ"],
+        ["SG COOKING TUTORIAL", "https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY"],
+        ["SG NIHONGO & KANJI", "https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo"],
+        ["SG CAMERA TREASURES", "https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A"],
+        ["SG FASHION DESIGN", "https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ"],
+        ["SG SHOOTER'S EYE", "https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI"],
+        ["SG JAPAN TRAVEL BUDDY", "https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A"],
+        ["SG PHILIPPINES TRAVEL BUDDY", "https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o"],
+        ["SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE", "https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc"],
+        ["SG CAMERA DIY MAINTENANCE (NIKON, CANON, SONY)", "https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0"],
+        ["SG STANDOUT CAMERA", "https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80"],
+        ["SG SHOOTER'S MAP JAPAN", "https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs"],
+        ["SG PROPERTY COMPASS", "https://muse.ai/s/sg-property-compass-ixk6orxlxe2hi8/5u3Vnwo5copyEvl-4TbT-u0EDbhMfCS6hq9A3HKYQtM"],
+        ["SG BUDGET WISE", "https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0"],
+        ["SG WORLD TRAVEL BUDDY", "https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho"],
+        ["SG COOKING PLANNER", "https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk"],
+        ["SG RETIREMENT PLANNER", "https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk9y6Q1VSKN90TVM0Pr5AeKuksew"],
+        ["SG PEOPLE CIRCLE", "https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ"],
+        ["SG STORM CHASER", "https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4"],
+        ["SG BUDGET TICKET CHASER", "https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4"],
+        ["SG eLIBRARY", "https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI"],
+        ["SG MORNING BOARD", "https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o"],
+        ["SG OFFICE", "https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc"],
+        ["SG HEALTH RISK AWARENESS", "https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI"],
+        ["SG DIGITAL FRONTLINE", "https://muse.ai/s/sg-digital-frontline-wc6oxb9xoeleq/31o9sbL682cpgimAF05P1tnRoc_6QR-bUkLZRV68oKo"],
+        ["SG CORE OS", "https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc"],
+        ["SG HOLIDAY PLANNER", "https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks"],
+        ["SG LOOKBOOK", "https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek"],
+        ["QUANTUM GUARDIAN PRO", "https://muse.ai/s/quantum-guardian-pro-gxd6oxixdxtgc9w/t36ahOCRvsQXhS35bIjNQUJk5izDiqvFCi91B66bavI"],
+        ["SG QUANTUM OS", "https://muse.ai/s/sg-quantum-os-kc6oxjxxxiexguxg/HPf52O4YEDNe0tknh6dIODdWpOxYdx2D8G8Moaj1xGw"],
+        ["SAFEWAY-OS", "https://muse.ai/s/safeway-os-cv6oxmixywxkkxw/PIrxTzdbWS-addP30ByU-kDdhbjRQAXrpX4aQAEeBoo"],
+        ["AEGIS-OS", "https://muse.ai/s/aegis-os-xfxh6oxy5xpxjxyxd9/iB1ShcDBAycyZiRtfhxZIg84Sc6msijwROxG2QplPao"],
+        ["SG OS GATE", "https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk"],
+        ["AETHERMIND-OS", "https://muse.ai/s/aethermind-os-xgxb6ox0xgxwxvtja/o0b3ia27IKO9oSfS1tVDlmPfVJqFfRodpU2tO-ga8fc"],
+        ["PENTARCHON-OS", "https://muse.ai/s/pentarchon-os-xkh6p03ixvskxm/2QrBCyVUI-arRHgJSngNNICENCRivnpI7yYY7Yl_Oy0"],
+        ["ELEMENTS-OS", "https://muse.ai/s/elements-os-ixf6p0textx06xu/6xNCwZm52jcCs_tyP93yCG_ZuufyIkGeUpOf8fMKcqM"],
+        ["QUENNE-AI-OS", "https://muse.ai/s/quenne-ai-os-jq6p0xkaymed/bXlntfb7DLubKmVOW7NjVVTW_5TJMm9cwuN_8a3GZiQ"],
+        ["TRI-ARCH-AI-OS", "https://muse.ai/s/tri-arch-ai-os-hg6p1exuxkxoc3/oqOsIrqqj9uZL2BOZcj3Dk9Iiw39FZfd0ORM63cPprU"],
+        ["TRIFORM-INTELLIGENCE-OS", "https://muse.ai/s/triform-intelligence-os-xub6p3xw3xwxcqxk/U5I64Ok3gJqtNCZ_9rdiysqS7vV73117ZKyFO-fRI_w"],
+        ["SG-TRINITY-OS", "https://muse.ai/s/sg-trinity-os-df6p4bxyqxoxw7/SLMa9lzYoiv-fbfWgPsmIeTJat9QgW1rDnD2fp6HABU"],
+        ["QUANTUM-BIOLOGICAL-OS", "https://muse.ai/s/quantum-biological-os-sf6p5n9bxoxz8/qGmqy-eaYhfkobZl-Its_vAnCArzwyF6RszeJCQ8rqc"],
+        ["QUANTUM-6G-AI-OS", "https://muse.ai/s/quantum-6g-ai-os-lv6p5xg8xyq5xn/wPGeSsHygTmXiziwtRttlQZEU7yY2bIRg8IV5VRJqNg"],
+        ["DUAL-CORE-OS", "https://muse.ai/s/dual-core-os-wxl6p5xynnxtxh0/QBehl-UMILwDZLyaz8gukERapnMv9YfS-BzED2znwvQ"],
+        ["QUENNE-LINUX-AI-OS", "https://muse.ai/s/quenne-linux-ai-os-hz6p7xwxndxoxxxr/LrV6LTLjRYhvVhcVU0EyTvHZB7nTnlOeTLBzmhvQoSw"],
+        ["STELLARIS", "https://muse.ai/s/stellaris-xcf6p8iowxduk/oZdaWgv68wRZFH-s4OZXbeAp0uD-Njn67PXmT4bRa18"],
+        ["ORGANOS", "https://muse.ai/s/organos-rh6p97iflpj/qdjoPSa7JhNivZn4PxWj3czNNXyHDXT1c63nlrzIL0g"],
+        ["SG-STALLION-OS", "https://muse.ai/s/sg-stallion-os-es6p9xqbxkxcdxk/VfQTAb4tpksydWVCLLZLhZFyeSF1Kcd1K-bLRsIaJH4"],
+        ["SG-HIS-OS", "https://muse.ai/s/sg-his-os-nxq6pkxpdl8bz/pdyQKzw3dGPfoUP5ofVrCspHWguMebimph9VMP0_u1s"],
+        ["QUENNE-Space-OS", "https://muse.ai/s/quenne-space-os-xhxl6pyxjxgdxkaxf/dmAS9l5HfcwN1ut097rTGl_XYHRVAdnWkU_qgFOtpI8"],
+        ["SG PEOPLE CIRCLE + SAFEWAY GUARDIAN", "https://muse.ai/s/sg-people-circle-safeway-guardian-xexo6pxnxbv5hxkxo/-h7VsXIUPofixkrvhTgGNd8OIlBnLd09wEBQLBigmQk"]
+      ];
+      (function buildDock() {
+        var dock = document.getElementById("dock");
+        for (var i = 0; i < APPS.length; i++) {
+          var a = document.createElement("a");
+          a.className = "tile";
+          a.href = APPS[i][1];
+          a.target = "_blank";
+          a.rel = "noopener";
+          var num = document.createElement("span");
+          num.className = "num";
+          num.textContent = "№ " + (i + 1);
+          var name = document.createElement("span");
+          name.className = "appname";
+          name.textContent = APPS[i][0];
+          a.appendChild(num);
+          a.appendChild(name);
+          dock.appendChild(a);
+        }
+      })();
+
+      /* ---------- Calculator ---------- */
+      var calc = { cur: "0", acc: null, op: null, fresh: true };
+      var calcDisplay = document.getElementById("calcDisplay");
+      function calcShow() {
+        var v = calc.cur;
+        if (v.length > 14) v = String(parseFloat(v).toPrecision(10));
+        calcDisplay.textContent = v;
+      }
+      function calcApply(a, b, op) {
+        if (op === "+") return a + b;
+        if (op === "-") return a - b;
+        if (op === "*") return a * b;
+        if (op === "/") return b === 0 ? NaN : a / b;
+        if (op === "%") return a * b / 100;
+        return b;
+      }
+      function calcKey(k) {
+        if (/^[0-9]$/.test(k)) {
+          if (calc.fresh || calc.cur === "0") { calc.cur = k; } else { calc.cur += k; }
+          calc.fresh = false;
+        } else if (k === ".") {
+          if (calc.fresh) { calc.cur = "0."; calc.fresh = false; }
+          else if (calc.cur.indexOf(".") === -1) { calc.cur += "."; }
+        } else if (k === "C") {
+          calc = { cur: "0", acc: null, op: null, fresh: true };
+        } else if (k === "back") {
+          if (!calc.fresh) {
+            calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : "0";
+            if (calc.cur === "-" || calc.cur === "") calc.cur = "0";
+          }
+        } else if (k === "neg") {
+          if (calc.cur !== "0") {
+            calc.cur = calc.cur.charAt(0) === "-" ? calc.cur.slice(1) : "-" + calc.cur;
+          }
+        } else if (k === "=") {
+          if (calc.op !== null && calc.acc !== null) {
+            var r = calcApply(calc.acc, parseFloat(calc.cur), calc.op);
+            calc.cur = isNaN(r) ? "Error" : String(Math.round(r * 1e10) / 1e10);
+            calc.acc = null; calc.op = null; calc.fresh = true;
+          }
+        } else { /* operator */
+          var v = parseFloat(calc.cur);
+          if (calc.op !== null && calc.acc !== null && !calc.fresh) {
+            var r2 = calcApply(calc.acc, v, calc.op);
+            calc.acc = isNaN(r2) ? 0 : r2;
+            calc.cur = String(Math.round(calc.acc * 1e10) / 1e10);
+          } else {
+            calc.acc = v;
+          }
+          calc.op = k; calc.fresh = true;
+        }
+        calcShow();
+      }
+      document.getElementById("calcGrid").addEventListener("click", function (e) {
+        var b = e.target.closest("button[data-calc]");
+        if (b) calcKey(b.getAttribute("data-calc"));
+      });
+
+      /* ---------- Compass ---------- */
+      var lastHeading = null;
+      var compassOn = false;
+      function showHeading(h) {
+        lastHeading = h;
+        var dirs = STR.dirs[lang];
+        var idx = Math.round(h / 45) % 8;
+        document.getElementById("compassDisplay").textContent = Math.round(h) + "° " + dirs[idx];
+        document.getElementById("compassArrow").style.transform = "rotate(" + (h - 90) + "deg)";
+      }
+      function onOrient(e) {
+        var h = null;
+        if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+        else if (e.alpha !== null && e.alpha !== undefined) h = (360 - e.alpha) % 360;
+        if (h !== null && !isNaN(h)) showHeading(h);
+      }
+      document.getElementById("compassBtn").addEventListener("click", function () {
+        var status = document.getElementById("compassStatus");
+        function start() {
+          if (compassOn) return;
+          compassOn = true;
+          window.addEventListener("deviceorientation", onOrient, true);
+          status.removeAttribute("data-en"); status.removeAttribute("data-ja");
+          status.textContent = t("compassListening");
+          setTimeout(function () {
+            if (lastHeading === null) {
+              status.textContent = t("compassFallback");
+            }
+          }, 2500);
+        }
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+          DeviceOrientationEvent.requestPermission().then(function (res) {
+            if (res === "granted") { start(); }
+            else { status.removeAttribute("data-en"); status.removeAttribute("data-ja"); status.textContent = t("compassDenied"); }
+          }).catch(function () {
+            status.removeAttribute("data-en"); status.removeAttribute("data-ja"); status.textContent = t("compassFallback");
+          });
+        } else if (typeof DeviceOrientationEvent !== "undefined") {
+          start();
+        } else {
+          status.removeAttribute("data-en"); status.removeAttribute("data-ja");
+          status.textContent = t("compassFallback");
+        }
+      });
+
+      /* ---------- Flashlight ---------- */
+      document.getElementById("flashBtn").addEventListener("click", function () {
+        document.getElementById("flashOverlay").classList.add("on");
+      });
+      document.getElementById("flashOff").addEventListener("click", function () {
+        document.getElementById("flashOverlay").classList.remove("on");
+      });
+
+      /* ---------- Stopwatch ---------- */
+      var swStart = 0, swElapsed = 0, swTimer = null;
+      var swDisplay = document.getElementById("swDisplay");
+      function fmtSW(ms) {
+        var tsec = Math.floor(ms / 100);
+        var s = Math.floor(tsec / 10), m = Math.floor(s / 60);
+        var ds = tsec % 10;
+        s = s % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + ds;
+      }
+      document.getElementById("swStart").addEventListener("click", function () {
+        if (swTimer) return;
+        swStart = Date.now() - swElapsed;
+        swTimer = setInterval(function () {
+          swElapsed = Date.now() - swStart;
+          swDisplay.textContent = fmtSW(swElapsed);
+        }, 50);
+      });
+      document.getElementById("swStop").addEventListener("click", function () {
+        if (swTimer) { clearInterval(swTimer); swTimer = null; }
+      });
+      document.getElementById("swReset").addEventListener("click", function () {
+        if (swTimer) { clearInterval(swTimer); swTimer = null; }
+        swElapsed = 0; swDisplay.textContent = "00:00.0";
+      });
+
+      /* ---------- Timer ---------- */
+      var tmLeft = 0, tmTimer = null, audioCtx = null;
+      var tmDisplay = document.getElementById("tmDisplay");
+      function fmtTM(sec) {
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function beep() {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t0 = audioCtx.currentTime;
+          for (var i = 0; i < 3; i++) {
+            var osc = audioCtx.createOscillator();
+            var gain = audioCtx.createGain();
+            osc.type = "sine"; osc.frequency.value = 880;
+            gain.gain.setValueAtTime(0.0001, t0 + i * 0.35);
+            gain.gain.exponentialRampToValueAtTime(0.4, t0 + i * 0.35 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + i * 0.35 + 0.3);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(t0 + i * 0.35); osc.stop(t0 + i * 0.35 + 0.32);
+          }
+        } catch (err) { /* audio unavailable — display still shows Time is up */ }
+      }
+      function tmReadInputs() {
+        var m = parseInt(document.getElementById("tmMin").value, 10) || 0;
+        var s = parseInt(document.getElementById("tmSec").value, 10) || 0;
+        return Math.max(0, m * 60 + s);
+      }
+      document.getElementById("tmStart").addEventListener("click", function () {
+        if (tmTimer) return;
+        if (tmLeft <= 0) tmLeft = tmReadInputs();
+        if (tmLeft <= 0) return;
+        tmDisplay.textContent = fmtTM(tmLeft);
+        tmTimer = setInterval(function () {
+          tmLeft--;
+          if (tmLeft <= 0) {
+            tmLeft = 0;
+            clearInterval(tmTimer); tmTimer = null;
+            tmDisplay.textContent = t("timerDone");
+            beep();
+          } else {
+            tmDisplay.textContent = fmtTM(tmLeft);
+          }
+        }, 1000);
+      });
+      document.getElementById("tmStop").addEventListener("click", function () {
+        if (tmTimer) { clearInterval(tmTimer); tmTimer = null; }
+      });
+      document.getElementById("tmReset").addEventListener("click", function () {
+        if (tmTimer) { clearInterval(tmTimer); tmTimer = null; }
+        tmLeft = tmReadInputs();
+        tmDisplay.textContent = fmtTM(tmLeft);
+      });
+
+      /* ---------- Unit Converter ---------- */
+      var UNITS = {
+        length: [
+          { id: "m", en: "Meters", ja: "メートル", f: 1 },
+          { id: "km", en: "Kilometers", ja: "キロメートル", f: 1000 },
+          { id: "mi", en: "Miles", ja: "マイル", f: 1609.344 },
+          { id: "ft", en: "Feet", ja: "フィート", f: 0.3048 },
+          { id: "in", en: "Inches", ja: "インチ", f: 0.0254 }
+        ],
+        weight: [
+          { id: "kg", en: "Kilograms", ja: "キログラム", f: 1 },
+          { id: "g", en: "Grams", ja: "グラム", f: 0.001 },
+          { id: "lb", en: "Pounds", ja: "ポンド", f: 0.45359237 },
+          { id: "oz", en: "Ounces", ja: "オンス", f: 0.028349523125 }
+        ],
+        temp: [
+          { id: "c", en: "Celsius (°C)", ja: "摂氏（°C）" },
+          { id: "f", en: "Fahrenheit (°F)", ja: "華氏（°F）" },
+          { id: "k", en: "Kelvin (K)", ja: "ケルビン（K）" }
+        ]
+      };
+      var ucCat = document.getElementById("ucCat"),
+          ucVal = document.getElementById("ucVal"),
+          ucFrom = document.getElementById("ucFrom"),
+          ucTo = document.getElementById("ucTo"),
+          ucResult = document.getElementById("ucResult");
+      function fillUnits() {
+        var list = UNITS[ucCat.value];
+        ucFrom.innerHTML = ""; ucTo.innerHTML = "";
+        for (var i = 0; i < list.length; i++) {
+          var o1 = document.createElement("option");
+          o1.value = list[i].id; o1.textContent = list[i][lang];
+          ucFrom.appendChild(o1);
+          var o2 = document.createElement("option");
+          o2.value = list[i].id; o2.textContent = list[i][lang];
+          ucTo.appendChild(o2);
+        }
+        ucTo.selectedIndex = list.length > 1 ? 1 : 0;
+      }
+      function toCelsius(v, from) {
+        if (from === "c") return v;
+        if (from === "f") return (v - 32) * 5 / 9;
+        return v - 273.15;
+      }
+      function fromCelsius(v, to) {
+        if (to === "c") return v;
+        if (to === "f") return v * 9 / 5 + 32;
+        return v + 273.15;
+      }
+      function unitName(id) {
+        var list = UNITS[ucCat.value];
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i][lang];
+        return id;
+      }
+      function convert() {
+        var v = parseFloat(ucVal.value);
+        if (isNaN(v)) { ucResult.textContent = "—"; return; }
+        var result;
+        if (ucCat.value === "temp") {
+          result = fromCelsius(toCelsius(v, ucFrom.value), ucTo.value);
+        } else {
+          var list = UNITS[ucCat.value], ff = null, tf = null, i;
+          for (i = 0; i < list.length; i++) {
+            if (list[i].id === ucFrom.value) ff = list[i].f;
+            if (list[i].id === ucTo.value) tf = list[i].f;
+          }
+          result = v * ff / tf;
+        }
+        var rs = Math.abs(result) >= 1e12 || (Math.abs(result) < 1e-6 && result !== 0)
+          ? result.toExponential(5)
+          : String(Math.round(result * 1e6) / 1e6);
+        ucResult.textContent = rs + " " + unitName(ucTo.value);
+      }
+      ucCat.addEventListener("change", function () { fillUnits(); convert(); });
+      ucVal.addEventListener("input", convert);
+      ucFrom.addEventListener("change", convert);
+      ucTo.addEventListener("change", convert);
+      fillUnits();
+      convert();
+
+      /* ---------- SG Files (in-memory notepad) ---------- */
+      var notes = [];
+      var noteText = document.getElementById("noteText");
+      var noteList = document.getElementById("noteList");
+      var noteEmpty = document.getElementById("noteEmpty");
+      function renderNotes() {
+        noteList.innerHTML = "";
+        noteEmpty.style.display = notes.length ? "none" : "block";
+        for (var i = 0; i < notes.length; i++) {
+          (function (idx) {
+            var row = document.createElement("div");
+            row.className = "file-item";
+            var open = document.createElement("button");
+            open.type = "button";
+            open.className = "btn ghost open";
+            open.textContent = notes[idx].title;
+            open.addEventListener("click", function () { noteText.value = notes[idx].body; });
+            var del = document.createElement("button");
+            del.type = "button";
+            del.className = "btn";
+            del.textContent = t("deleteLabel");
+            del.addEventListener("click", function () {
+              notes.splice(idx, 1);
+              renderNotes();
+            });
+            row.appendChild(open);
+            row.appendChild(del);
+            noteList.appendChild(row);
+          })(i);
+        }
+      }
+      document.getElementById("noteSave").addEventListener("click", function () {
+        var body = noteText.value;
+        if (!body.trim()) return;
+        var first = body.trim().split("\n")[0];
+        var title = first.length > 40 ? first.slice(0, 40) + "…" : first;
+        notes.unshift({ title: title || t("noteUntitled"), body: body });
+        renderNotes();
+      });
+      document.getElementById("noteNew").addEventListener("click", function () {
+        noteText.value = "";
+        noteText.focus();
+      });
+      noteText.setAttribute("placeholder", "Write a note…");
+      renderNotes();
+    </script>
+  </body>
+</html>
