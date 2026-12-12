@@ -1,0 +1,1529 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Calamity Report</title>
+    <style>
+      :root {
+        --bg: #14181d;
+        --bg-2: #1b2129;
+        --panel: #20272f;
+        --panel-2: #262f3a;
+        --line: #3a4654;
+        --ink: #f4f6f8;
+        --ink-soft: #c3ccd6;
+        --ink-dim: #93a1b1;
+        --green: #1fa34a;
+        --green-deep: #14662f;
+        --red: #d92b20;
+        --red-deep: #9c1c14;
+        --amber: #e8930c;
+        --amber-deep: #9c6004;
+        --gold: #e8c15a;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Noto Sans", sans-serif;
+        font-size: 20px;
+        line-height: 1.45;
+      }
+      .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 48px; }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 8px 0 4px; }
+      .hero .kicker {
+        font-size: 15px; letter-spacing: 0.22em; font-weight: 700;
+        color: var(--gold); text-transform: uppercase; margin: 0 0 6px;
+      }
+      h1 {
+        font-size: 44px; line-height: 1.05; margin: 0 0 8px;
+        font-weight: 900; letter-spacing: 0.01em;
+      }
+      .tagline { font-size: 24px; font-weight: 700; color: var(--ink-soft); margin: 0 0 16px; }
+      .nick-line {
+        font-size: 21px; color: var(--ink);
+        background: var(--bg-2); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 16px 18px; margin: 0 0 14px;
+      }
+      .honest {
+        font-size: 18px; color: var(--ink-soft);
+        background: #232a22; border: 1px dashed #5b6b52;
+        border-radius: var(--radius); padding: 14px 16px; margin: 0;
+      }
+      .honest strong { color: var(--ink); }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 34px; }
+      .step-head { display: flex; align-items: baseline; gap: 12px; margin: 0 0 14px; }
+      .step-num {
+        flex: none; width: 40px; height: 40px; border-radius: 50%;
+        background: var(--gold); color: #1a1a1a;
+        font-size: 22px; font-weight: 900;
+        display: inline-flex; align-items: center; justify-content: center;
+        align-self: center;
+      }
+      h2 { font-size: 28px; margin: 0; font-weight: 900; }
+      .step-sub { color: var(--ink-dim); font-size: 18px; margin: 4px 0 0 52px; }
+
+      /* ---------- Chunky buttons ---------- */
+      .chunk {
+        display: block; width: 100%;
+        border: none; cursor: pointer;
+        font: inherit; color: #fff; text-align: center;
+        border-radius: var(--radius);
+        padding: 22px 16px;
+        font-size: 27px; font-weight: 900; letter-spacing: 0.01em;
+        box-shadow: 0 6px 0 rgba(0,0,0,0.55);
+        transition: transform 0.05s ease, box-shadow 0.05s ease, filter 0.1s ease;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      .chunk:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,0.55); }
+      .chunk small { display: block; font-size: 17px; font-weight: 600; opacity: 0.9; margin-top: 4px; }
+
+      .btn-safe { background: var(--green); box-shadow: 0 6px 0 var(--green-deep); }
+      .btn-help { background: var(--red); box-shadow: 0 6px 0 var(--red-deep); }
+      .btn-looking { background: var(--amber); box-shadow: 0 6px 0 var(--amber-deep); }
+      .btn-safe:active { box-shadow: 0 1px 0 var(--green-deep); }
+      .btn-help:active { box-shadow: 0 1px 0 var(--red-deep); }
+      .btn-looking:active { box-shadow: 0 1px 0 var(--amber-deep); }
+
+      .status-stack { display: grid; gap: 16px; }
+      .status-btn { opacity: 0.55; filter: saturate(0.6); }
+      .status-btn.chosen {
+        opacity: 1; filter: none;
+        outline: 4px solid #fff; outline-offset: 3px;
+      }
+      .status-btn.dim-none { opacity: 1; filter: none; }
+
+      /* ---------- Language switch ---------- */
+      .lang-switch {
+        display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;
+        margin-top: 22px;
+      }
+      .lang-btn {
+        font: inherit; cursor: pointer;
+        background: var(--panel); color: var(--ink-soft);
+        border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 14px 6px; font-size: 19px; font-weight: 900;
+        box-shadow: 0 5px 0 rgba(0,0,0,0.5);
+        transition: transform 0.05s ease, box-shadow 0.05s ease;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      }
+      .lang-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+      .lang-btn.chosen {
+        background: var(--panel-2); color: var(--ink);
+        border-color: var(--gold); outline: 3px solid var(--gold); outline-offset: 2px;
+      }
+
+      /* ---------- Country switch ---------- */
+      .country-switch {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+        margin-top: 14px;
+      }
+      .country-btn {
+        font: inherit; cursor: pointer;
+        background: var(--panel); color: var(--ink-soft);
+        border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 18px 10px; font-size: 22px; font-weight: 900;
+        box-shadow: 0 5px 0 rgba(0,0,0,0.5);
+        transition: transform 0.05s ease, box-shadow 0.05s ease;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      }
+      .country-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+      .country-btn.chosen {
+        background: var(--panel-2); color: var(--ink);
+        border-color: var(--gold); outline: 3px solid var(--gold); outline-offset: 2px;
+      }
+      .country-note { font-size: 17px; color: var(--ink-dim); margin: 10px 2px 0; }
+
+      /* ---------- Form ---------- */
+      .form-panel {
+        background: var(--bg-2); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 20px 16px 8px;
+      }
+      .field { margin-bottom: 18px; }
+      label.f-label {
+        display: block; font-size: 19px; font-weight: 800; margin-bottom: 8px;
+      }
+      input[type="text"], input[type="tel"], textarea {
+        width: 100%; font: inherit; font-size: 21px;
+        background: var(--panel); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 10px;
+        padding: 14px 14px; min-height: 56px;
+      }
+      textarea { min-height: 96px; resize: vertical; }
+      input:focus, textarea:focus { outline: 3px solid var(--gold); outline-offset: 1px; border-color: var(--gold); }
+      ::placeholder { color: var(--ink-dim); }
+      .privacy-line {
+        font-size: 17px; color: var(--gold); margin-top: 8px; line-height: 1.4;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+      .chip {
+        font: inherit; font-size: 19px; font-weight: 700; cursor: pointer;
+        background: var(--panel); color: var(--ink-soft);
+        border: 2px solid var(--line); border-radius: 999px;
+        padding: 12px 18px; min-height: 52px;
+        box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+        transition: transform 0.05s ease, box-shadow 0.05s ease;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      }
+      .chip:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.45); }
+      .chip.on {
+        background: var(--gold); color: #1c1c1c; border-color: var(--gold);
+      }
+      .status-fields { display: none; }
+      .status-fields.show { display: block; }
+      .form-msg {
+        display: none; font-size: 19px; font-weight: 700; color: #ffb3ad;
+        background: #3a1713; border: 1px solid var(--red);
+        border-radius: 10px; padding: 12px 14px; margin: 0 0 16px;
+      }
+      .form-msg.show { display: block; }
+      #publish-msg { margin: 14px 0 0; }
+      @keyframes btnFlash {
+        0%, 100% { outline: 4px solid rgba(255,255,255,0); outline-offset: 3px; }
+        50% { outline: 4px solid #fff; outline-offset: 3px; }
+      }
+      .status-btn.flash { animation: btnFlash 0.55s ease-in-out 3; }
+      .pick-first {
+        font-size: 20px; color: var(--ink-soft); text-align: center;
+        padding: 26px 10px 30px; margin: 0;
+      }
+
+      /* ---------- Publish ---------- */
+      .publish-stack { display: grid; gap: 16px; }
+      .btn-compose { background: #2f6fb2; box-shadow: 0 6px 0 #1c4a7a; }
+      .btn-compose:active { box-shadow: 0 1px 0 #1c4a7a; }
+      .btn-card { background: #5b4a8a; box-shadow: 0 6px 0 #3a2f5c; }
+      .btn-card:active { box-shadow: 0 1px 0 #3a2f5c; }
+      .report-out { display: none; margin-top: 18px; }
+      .report-out.show { display: block; }
+      .report-box {
+        width: 100%; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 17px; line-height: 1.55; min-height: 260px;
+        background: #0e1114; color: #eaf2e6;
+        border: 2px solid var(--line); border-radius: 10px; padding: 14px;
+      }
+      .copy-btn {
+        margin-top: 12px; background: var(--green); box-shadow: 0 6px 0 var(--green-deep);
+      }
+      .copy-btn:active { box-shadow: 0 1px 0 var(--green-deep); }
+      .copy-btn.done { background: var(--gold); color: #1c1c1c; box-shadow: 0 6px 0 #9c7d1e; }
+      .publish-note { font-size: 18px; color: var(--ink-soft); margin: 14px 2px 0; }
+
+      /* ---------- Status card ---------- */
+      .card-out { display: none; margin-top: 20px; }
+      .card-out.show { display: block; }
+      .status-card {
+        border-radius: 18px; overflow: hidden;
+        border: 3px solid var(--line); background: var(--panel);
+      }
+      .status-card .band {
+        padding: 22px 20px; color: #fff;
+        font-size: 34px; font-weight: 900; line-height: 1.15;
+      }
+      .status-card.band-safe .band { background: var(--green); }
+      .status-card.band-help .band { background: var(--red); }
+      .status-card.band-looking .band { background: var(--amber); }
+      .status-card .body { padding: 20px; }
+      .status-card .c-name { font-size: 32px; font-weight: 900; margin: 0 0 6px; word-break: break-word; }
+      .status-card .c-loc { font-size: 23px; color: var(--ink-soft); margin: 0 0 12px; }
+      .status-card .c-row { font-size: 20px; margin: 0 0 8px; }
+      .status-card .c-row b { color: var(--gold); }
+      .status-card .c-detail { font-size: 21px; margin: 10px 0 0; }
+      .status-card .c-foot {
+        font-size: 16px; color: var(--ink-dim);
+        border-top: 1px solid var(--line); padding: 12px 20px;
+        display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      }
+      .shot-hint { font-size: 18px; color: var(--ink-soft); margin: 12px 2px 0; }
+
+      /* ---------- My reports ---------- */
+      .empty-state {
+        font-size: 20px; color: var(--ink-dim); text-align: center;
+        border: 1px dashed var(--line); border-radius: var(--radius);
+        padding: 28px 12px; margin: 0;
+      }
+      .report-item {
+        background: var(--bg-2); border: 1px solid var(--line);
+        border-left: 10px solid var(--line);
+        border-radius: 12px; padding: 14px 16px; margin-bottom: 14px;
+      }
+      .report-item.r-safe { border-left-color: var(--green); }
+      .report-item.r-help { border-left-color: var(--red); }
+      .report-item.r-looking { border-left-color: var(--amber); }
+      .report-item .r-top { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+      .report-item .r-status { font-size: 20px; font-weight: 900; }
+      .report-item .r-time { font-size: 16px; color: var(--ink-dim); }
+      .report-item .r-name { font-size: 23px; font-weight: 800; margin: 4px 0 2px; word-break: break-word; }
+      .report-item .r-place { font-size: 18px; color: var(--ink-soft); margin: 0; }
+      .report-item .r-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+      .mini-btn {
+        font: inherit; font-size: 17px; font-weight: 800; cursor: pointer;
+        border-radius: 10px; padding: 12px 16px; min-height: 48px;
+        border: 2px solid var(--line); background: var(--panel); color: var(--ink);
+        box-shadow: 0 4px 0 rgba(0,0,0,0.45);
+        transition: transform 0.05s ease, box-shadow 0.05s ease;
+        -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+      }
+      .mini-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,0.45); }
+      .mini-btn.u-safe { border-color: var(--green); color: #7fe3a1; }
+      .mini-btn.u-help { border-color: var(--red); color: #ffb3ad; }
+      .mini-btn.u-looking { border-color: var(--amber); color: #ffd08a; }
+      .mini-btn.danger { border-color: var(--red); color: #ffb3ad; }
+      .update-label { font-size: 16px; color: var(--ink-dim); width: 100%; margin: 2px 0 -2px; }
+
+      /* ---------- Official channels ---------- */
+      .call-card {
+        display: flex; align-items: center; gap: 16px;
+        text-decoration: none; color: #fff;
+        border-radius: var(--radius); padding: 20px 18px; margin-bottom: 14px;
+        box-shadow: 0 6px 0 rgba(0,0,0,0.55);
+        transition: transform 0.05s ease, box-shadow 0.05s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .call-card:active { transform: translateY(5px); box-shadow: 0 1px 0 rgba(0,0,0,0.55); }
+      .call-card .cc-num { font-size: 40px; font-weight: 900; line-height: 1; }
+      .call-card .cc-name { font-size: 20px; font-weight: 800; }
+      .call-card .cc-sub { font-size: 16px; opacity: 0.9; }
+      .call-red { background: var(--red); box-shadow: 0 6px 0 var(--red-deep); }
+      .call-blue { background: #1d4e89; box-shadow: 0 6px 0 #123258; }
+      .link-grid { display: grid; gap: 12px; margin-top: 6px; }
+      @media (min-width: 560px) { .link-grid { grid-template-columns: 1fr 1fr; } }
+      .link-btn {
+        display: block; text-decoration: none;
+        background: var(--panel); color: var(--ink);
+        border: 2px solid var(--line); border-radius: var(--radius);
+        padding: 18px 16px; min-height: 64px;
+        box-shadow: 0 5px 0 rgba(0,0,0,0.5);
+        transition: transform 0.05s ease, box-shadow 0.05s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .link-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 rgba(0,0,0,0.5); }
+      .link-btn .lb-name { font-size: 21px; font-weight: 900; display: block; }
+      .link-btn .lb-sub { font-size: 16px; color: var(--ink-dim); display: block; margin-top: 2px; }
+      .channel-note { font-size: 18px; color: var(--ink-soft); margin: 16px 2px 0; }
+
+      /* ---------- Footer ---------- */
+      /* ---------- Feedback ---------- */
+      .feedback .sec-head{ border-bottom:2px solid var(--line); padding-bottom:10px; }
+      .feedback .sec-head h2{ margin:0; font-size:28px; }
+      .feedback{
+        background:var(--panel); border:1px solid var(--line);
+        border-top:5px solid var(--gold); border-radius:var(--radius);
+        padding:22px;
+      }
+      .fb-invite{ margin:14px 0 0; font-size:19px; color:var(--ink-soft); overflow-wrap:anywhere; }
+      .fb-label{ margin:20px 0 10px; font-size:19px; font-weight:800; color:var(--gold); }
+      .fb-stars{ display:flex; flex-wrap:wrap; gap:10px; }
+      .fb-star{
+        min-width:54px; min-height:54px; padding:4px 8px;
+        font-size:32px; line-height:1; color:var(--ink-dim);
+        background:var(--panel-2); border:2px solid var(--line); border-radius:10px; cursor:pointer;
+      }
+      .fb-star.on{ color:var(--gold); border-color:var(--gold); }
+      .fb-star:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-thanks{ margin:12px 0 0; font-size:19px; font-weight:800; color:var(--gold); }
+      .fb-thanks[hidden]{ display:none; }
+      .fb-chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .fb-chip{
+        min-height:54px; padding:10px 22px; border-radius:999px;
+        border:2px solid var(--line); background:var(--panel-2); color:var(--ink);
+        font-size:18px; font-weight:700; cursor:pointer; max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-chip[aria-pressed="true"]{ background:var(--gold); color:#14213d; border-color:var(--gold); }
+      .fb-chip:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-message{
+        display:block; width:100%; margin-top:18px; min-height:120px;
+        padding:12px 16px; font:inherit; font-size:19px; line-height:1.55;
+        color:var(--ink); background:var(--bg-2); border:2px solid var(--line); border-radius:10px;
+        resize:vertical;
+      }
+      .fb-message::placeholder{ color:var(--ink-dim); }
+      .fb-message:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+      .fb-send{
+        display:inline-flex; align-items:center; min-height:60px; margin-top:16px;
+        padding:12px 28px; background:var(--gold); color:#14213d; border:0; border-radius:10px;
+        font-size:21px; font-weight:900; letter-spacing:.03em; cursor:pointer;
+        max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-send:hover{ background:var(--gold); }
+      .fb-send:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-honest{ margin:14px 0 0; font-size:16.5px; color:var(--ink-dim); overflow-wrap:anywhere; }
+      .fb-direct{ margin:8px 0 0; font-size:18px; font-weight:700; color:var(--gold); overflow-wrap:anywhere; }
+
+      @media (max-width:480px){
+        .feedback{ padding:16px; }
+        .fb-send{ width:100%; justify-content:center; }
+      }
+
+      footer {
+        margin-top: 44px; border-top: 1px solid var(--line); padding-top: 20px;
+        font-size: 17px; color: var(--ink-dim);
+      }
+      footer p { margin: 0 0 8px; }
+      footer .credit { color: var(--ink-soft); font-weight: 700; }
+
+      @media (max-width: 420px) {
+        h1 { font-size: 38px; }
+        .chunk { font-size: 24px; }
+        .country-btn { font-size: 19px; }
+        .lang-btn { font-size: 16px; }
+        .call-card .cc-num { font-size: 34px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <p class="kicker" id="t-kicker">📍 Calamity Report · First Edition</p>
+        <h1>CALAMITY REPORT</h1>
+        <p class="tagline" id="t-tagline">So your loved ones know.</p>
+        <p class="nick-line" id="t-nickline">In every calamity, families lose contact. One clear report — your name, your place, your status — can end the worst waiting.</p>
+        <p class="honest" id="t-honest"><strong>How this works, honestly:</strong> this app prepares your report and draws your status card. Publishing happens where your family looks — Facebook, barangay and LGU groups, community boards — and through the official channels below. A live public board needs a server system; that is a future chapter.</p>
+
+        <!-- Language switch -->
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" id="lang-en">ENGLISH</button>
+          <button type="button" class="lang-btn" id="lang-tl">TAGALOG</button>
+          <button type="button" class="lang-btn" id="lang-ja">日本語</button>
+        </div>
+
+        <!-- Country switch -->
+        <div class="country-switch" role="group" aria-label="Choose your country">
+          <button type="button" class="country-btn" id="country-ph">🇵🇭 PHILIPPINES</button>
+          <button type="button" class="country-btn" id="country-jp">🇯🇵 JAPAN</button>
+        </div>
+        <p class="country-note" id="country-note"></p>
+      </header>
+
+      <!-- ================= STEP 1 · STATUS ================= -->
+      <section aria-labelledby="h-step1">
+        <div class="step-head"><span class="step-num">1</span><h2 id="h-step1">Your Status</h2></div>
+        <p class="step-sub" id="t-step1-sub" style="margin-top:-8px; margin-bottom:14px;">Tap the one that is true right now.</p>
+        <div class="status-stack">
+          <button type="button" class="chunk btn-safe status-btn" data-status="safe"><span class="sb-line">✅ I'M SAFE</span><small class="sb-sub">I am alive and in a safe place</small></button>
+          <button type="button" class="chunk btn-help status-btn" data-status="help"><span class="sb-line">🆘 I NEED HELP</span><small class="sb-sub">Rescue, water, food, medicine…</small></button>
+          <button type="button" class="chunk btn-looking status-btn" data-status="looking"><span class="sb-line">🔍 I'M LOOKING FOR SOMEONE</span><small class="sb-sub">A loved one I cannot reach</small></button>
+        </div>
+      </section>
+
+      <!-- ================= STEP 2 · DETAILS ================= -->
+      <section aria-labelledby="h-step2">
+        <div class="step-head"><span class="step-num">2</span><h2 id="h-step2">The Details</h2></div>
+        <div class="form-panel">
+          <p class="pick-first" id="pick-first">☝️ First, tap your status in Step 1 — then fill in the details here.</p>
+          <p class="form-msg" id="form-msg" role="alert"></p>
+          <div id="form-body" hidden>
+
+            <div class="field">
+              <label class="f-label" for="f-name" id="lbl-name">Your full name</label>
+              <input type="text" id="f-name" autocomplete="name" placeholder="e.g. Maria Clara Santos" />
+            </div>
+
+            <div class="field">
+              <label class="f-label" for="f-region" id="lbl-region">Province</label>
+              <input type="text" id="f-region" placeholder="" />
+            </div>
+            <div class="field">
+              <label class="f-label" for="f-city" id="lbl-city">City / Municipality</label>
+              <input type="text" id="f-city" placeholder="" />
+            </div>
+            <div class="field">
+              <label class="f-label" for="f-area" id="lbl-area">Barangay</label>
+              <input type="text" id="f-area" placeholder="" />
+            </div>
+
+            <div class="field">
+              <span class="f-label" id="lbl-event">What happened?</span>
+              <div class="chips" id="event-chips" role="group" aria-labelledby="lbl-event">
+                <button type="button" class="chip" data-event="Typhoon">🌪️ Typhoon</button>
+                <button type="button" class="chip" data-event="Flood">🌊 Flood</button>
+                <button type="button" class="chip" data-event="Earthquake">🌋 Earthquake</button>
+                <button type="button" class="chip" data-event="Tsunami">🌊 Tsunami</button>
+                <button type="button" class="chip" data-event="Fire">🔥 Fire</button>
+                <button type="button" class="chip" data-event="Landslide">⛰️ Landslide</button>
+              </div>
+            </div>
+            <div class="field">
+              <label class="f-label" for="f-situation"><span id="lbl-situation">Situation</span> <span id="lbl-situation-note" style="font-weight:600; color:var(--ink-dim);">(in your own words)</span></label>
+              <textarea id="f-situation" placeholder="What is happening where you are? Roads, water, power, signal…"></textarea>
+            </div>
+
+            <!-- SAFE fields -->
+            <div class="status-fields" id="fields-safe">
+              <div class="field">
+                <label class="f-label" for="f-message" id="lbl-message">A short message for your family</label>
+                <textarea id="f-message" placeholder="I am safe at the evacuation center. Do not worry. I will message again when signal returns."></textarea>
+              </div>
+            </div>
+
+            <!-- HELP fields -->
+            <div class="status-fields" id="fields-help">
+              <div class="field">
+                <span class="f-label" id="lbl-needs">What do you need?</span>
+                <div class="chips" id="need-chips" role="group" aria-labelledby="lbl-needs">
+                  <button type="button" class="chip" data-need="Water">💧 Water</button>
+                  <button type="button" class="chip" data-need="Food">🍚 Food</button>
+                  <button type="button" class="chip" data-need="Medicine">💊 Medicine</button>
+                  <button type="button" class="chip" data-need="Rescue">🚑 Rescue</button>
+                  <button type="button" class="chip" data-need="Shelter">🏠 Shelter</button>
+                  <button type="button" class="chip" data-need="Charging / Signal">🔋 Charging / Signal</button>
+                </div>
+              </div>
+              <div class="field">
+                <label class="f-label" for="f-needtext" id="lbl-needtext">Anything else you need</label>
+                <textarea id="f-needtext" placeholder="e.g. Insulin for my mother. We are 6 people, 2 children, on the roof of the barangay hall."></textarea>
+              </div>
+            </div>
+
+            <!-- LOOKING fields -->
+            <div class="status-fields" id="fields-looking">
+              <div class="field">
+                <label class="f-label" for="f-missing-name" id="lbl-missing-name">Name of the person you are looking for</label>
+                <input type="text" id="f-missing-name" placeholder="e.g. Juan Dela Cruz" />
+              </div>
+              <div class="field">
+                <label class="f-label" for="f-missing-loc" id="lbl-missing-loc">Last known location</label>
+                <input type="text" id="f-missing-loc" placeholder="Where were they last seen or last heard from?" />
+              </div>
+              <div class="field">
+                <label class="f-label" for="f-missing-desc" id="lbl-missing-desc">Their description</label>
+                <textarea id="f-missing-desc" placeholder="Age, height, clothing, anything that helps people recognise them."></textarea>
+              </div>
+              <div class="field">
+                <label class="f-label" for="f-relationship" id="lbl-relationship">Your relationship to them</label>
+                <input type="text" id="f-relationship" placeholder="e.g. Mother, brother, wife, friend…" />
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="f-label" for="f-contact"><span id="lbl-contact">Contact number</span> <span id="lbl-contact-note" style="font-weight:600; color:var(--ink-dim);">(optional)</span></label>
+              <input type="tel" id="f-contact" autocomplete="tel" placeholder="09xx xxx xxxx" />
+              <p class="privacy-line" id="t-privacy">⚠️ Optional. Add a number only if you want the public to reach you. Share your area, not your exact house.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STEP 3 · PUBLISH ================= -->
+      <section aria-labelledby="h-step3">
+        <div class="step-head"><span class="step-num">3</span><h2 id="h-step3">Publish</h2></div>
+        <div class="publish-stack">
+          <button type="button" class="chunk btn-compose" id="btn-compose"><span id="t-compose-line">📋 COMPOSE MY REPORT</span><small id="t-compose-sub">Words you can copy and post anywhere</small></button>
+          <button type="button" class="chunk btn-card" id="btn-card"><span id="t-card-line">🖼️ DRAW MY STATUS CARD</span><small id="t-card-sub">A picture card — screenshot it and post it</small></button>
+        </div>
+        <p class="form-msg" id="publish-msg" role="alert"></p>
+
+        <div class="report-out" id="report-out">
+          <textarea class="report-box" id="report-box" readonly aria-label="Your composed report — tap to select all"></textarea>
+          <button type="button" class="chunk copy-btn" id="btn-copy">📋 COPY MY REPORT</button>
+          <p class="publish-note" id="t-publish-note">Copy this and post it where your family looks — your Facebook, your barangay or LGU group, your community board. If data is down, send the same words by SMS.</p>
+        </div>
+
+        <div class="card-out" id="card-out">
+          <div class="status-card" id="status-card">
+            <div class="band" id="card-band">✅ I'M SAFE</div>
+            <div class="body">
+              <p class="c-name" id="card-name">—</p>
+              <p class="c-loc" id="card-loc">—</p>
+              <p class="c-row" id="card-event-row"><b id="card-event-label">EVENT:</b> <span id="card-event">—</span></p>
+              <p class="c-detail" id="card-detail"></p>
+            </div>
+            <div class="c-foot">
+              <span id="card-time">—</span>
+              <span>📍 CALAMITY REPORT</span>
+            </div>
+          </div>
+          <p class="shot-hint" id="t-shot-hint">📸 Take a <strong>screenshot</strong> of this card and post the photo where your family looks.</p>
+        </div>
+      </section>
+
+      <!-- ================= STEP 4 · MY REPORTS ================= -->
+      <section aria-labelledby="h-step4">
+        <div class="step-head"><span class="step-num">4</span><h2 id="h-step4">📁 My Reports</h2></div>
+        <p class="step-sub" id="t-step4-sub" style="margin-top:-8px; margin-bottom:14px;">Saved on this phone. As the situation changes, update and post again.</p>
+        <div id="reports-list"></div>
+      </section>
+
+      <!-- ================= STEP 5 · OFFICIAL CHANNELS ================= -->
+      <section aria-labelledby="h-step5">
+        <div class="step-head"><span class="step-num">5</span><h2 id="h-step5">🏛️ Official Channels</h2></div>
+        <div id="channels-body"></div>
+      </section>
+
+      <!-- ===== Feedback ===== -->
+      <section class="feedback" aria-labelledby="feedback-title">
+        <div class="sec-head">
+          <h2 id="feedback-title" data-en="💬 Your Voice — Feedback" data-ja="💬 あなたの声 — フィードバック">💬 Your Voice — Feedback</h2>
+        </div>
+        <p class="fb-invite" data-en="This report grows by its visitors' voices. Every message is read by the founder, Nick Santiago." data-ja="このレポートは、訪れる皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。">This report grows by its visitors' voices. Every message is read by the founder, Nick Santiago.</p>
+        <p class="fb-label" id="fb-star-label" data-en="Tap a star to rate" data-ja="星をタップして評価してください">Tap a star to rate</p>
+        <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+          <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+          <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+          <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+          <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+          <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+        </div>
+        <p class="fb-thanks" id="fb-thanks" hidden data-en="Thank you for your rating!" data-ja="評価ありがとうございます！">Thank you for your rating!</p>
+        <div class="fb-chips" role="group" aria-label="Topic / トピック">
+          <button type="button" class="fb-chip" data-topic="love" aria-pressed="false" data-en="I love it" data-ja="大好きです">I love it</button>
+          <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false" data-en="An idea for you" data-ja="アイデアがあります">An idea for you</button>
+          <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false" data-en="I found a bug" data-ja="バグを見つけました">I found a bug</button>
+        </div>
+        <textarea class="fb-message" id="fb-message" rows="5"
+          data-en-ph="Write your message here…"
+          data-ja-ph="ここにメッセージを書いてください…"
+          placeholder="Write your message here…"
+          aria-label="Feedback message / フィードバックのメッセージ"></textarea>
+        <button type="button" class="fb-send" id="fb-send" data-en="📩 SEND FEEDBACK" data-ja="📩 フィードバックを送る">📩 SEND FEEDBACK</button>
+        <p class="fb-honest" data-en="The button opens your mail app — nothing is sent until you press send there." data-ja="ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。">The button opens your mail app — nothing is sent until you press send there.</p>
+        <p class="fb-direct" data-en="Or write to us directly: safewayguardian@gmail.com" data-ja="または直接こちらへ：safewayguardian@gmail.com">Or write to us directly: safewayguardian@gmail.com</p>
+      </section>
+
+      <footer>
+        <p id="t-foot-1">🔒 Reports are prepared on this phone. Nothing is uploaded by this page — you choose where to publish.</p>
+        <p class="credit" id="t-foot-credit">Created by Nick Santiago</p>
+        <p id="t-foot-3">A companion to SAFEWAY GUARDIAN.</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var REPORTS_KEY = "cr_reports_v1";
+        var COUNTRY_KEY = "cr_country_v1";
+        var LANG_KEY = "cr_lang_v1";
+
+        /* ================= i18n ================= */
+        var STATUS_EMOJI = { safe: "✅", help: "🆘", looking: "🔍" };
+        var STATUS_SHORT = {
+          en: { safe: "✅ SAFE", help: "🆘 HELP", looking: "🔍 LOOKING" },
+          tl: { safe: "✅ LIGTAS", help: "🆘 TULONG", looking: "🔍 HINAHANAP" },
+          ja: { safe: "✅ 無事", help: "🆘 助け", looking: "🔍 捜索中" }
+        };
+        var LOCALES = { en: "en-US", tl: "fil-PH", ja: "ja-JP" };
+        var HTML_LANG = { en: "en", tl: "tl", ja: "ja" };
+
+        var EVENT_EMOJI = { "Typhoon": "🌪️", "Flood": "🌊", "Earthquake": "🌋", "Tsunami": "🌊", "Fire": "🔥", "Landslide": "⛰️" };
+        var NEED_EMOJI = { "Water": "💧", "Food": "🍚", "Medicine": "💊", "Rescue": "🚑", "Shelter": "🏠", "Charging / Signal": "🔋" };
+
+        var STRINGS = {
+          en: {
+            kicker: "📍 Calamity Report · First Edition",
+            tagline: "So your loved ones know.",
+            nickline: "In every calamity, families lose contact. One clear report — your name, your place, your status — can end the worst waiting.",
+            honest: "<strong>How this works, honestly:</strong> this app prepares your report and draws your status card. Publishing happens where your family looks — Facebook, barangay and LGU groups, community boards — and through the official channels below. A live public board needs a server system; that is a future chapter.",
+            step1: "Your Status",
+            step1Sub: "Tap the one that is true right now.",
+            status: {
+              safe:    { line: "I'M SAFE", sub: "I am alive and in a safe place" },
+              help:    { line: "I NEED HELP", sub: "Rescue, water, food, medicine…" },
+              looking: { line: "I'M LOOKING FOR SOMEONE", sub: "A loved one I cannot reach" }
+            },
+            step2: "The Details",
+            pickFirst: "☝️ First, tap your status in Step 1 — then fill in the details here.",
+            lblName: "Your full name",
+            phName: "e.g. Maria Clara Santos",
+            lblEvent: "What happened?",
+            events: { "Typhoon": "Typhoon", "Flood": "Flood", "Earthquake": "Earthquake", "Tsunami": "Tsunami", "Fire": "Fire", "Landslide": "Landslide" },
+            lblSituation: "Situation",
+            lblSituationNote: "(in your own words)",
+            phSituation: "What is happening where you are? Roads, water, power, signal…",
+            lblMessage: "A short message for your family",
+            phMessage: "I am safe at the evacuation center. Do not worry. I will message again when signal returns.",
+            lblNeeds: "What do you need?",
+            needs: { "Water": "Water", "Food": "Food", "Medicine": "Medicine", "Rescue": "Rescue", "Shelter": "Shelter", "Charging / Signal": "Charging / Signal" },
+            lblNeedText: "Anything else you need",
+            phNeedText: "e.g. Insulin for my mother. We are 6 people, 2 children, on the roof of the barangay hall.",
+            lblMissingName: "Name of the person you are looking for",
+            phMissingName: "e.g. Juan Dela Cruz",
+            lblMissingLoc: "Last known location",
+            phMissingLoc: "Where were they last seen or last heard from?",
+            lblMissingDesc: "Their description",
+            phMissingDesc: "Age, height, clothing, anything that helps people recognise them.",
+            lblRelationship: "Your relationship to them",
+            phRelationship: "e.g. Mother, brother, wife, friend…",
+            lblContact: "Contact number",
+            lblContactNote: "(optional)",
+            privacy: "⚠️ Optional. Add a number only if you want the public to reach you. Share your area, not your exact house.",
+            step3: "Publish",
+            composeLine: "📋 COMPOSE MY REPORT",
+            composeSub: "Words you can copy and post anywhere",
+            cardLine: "🖼️ DRAW MY STATUS CARD",
+            cardSub: "A picture card — screenshot it and post it",
+            copyBtn: "📋 COPY MY REPORT",
+            copiedBtn: "✅ COPIED! Now post it where your family looks.",
+            publishNote: "Copy this and post it where your family looks — your Facebook, your barangay or LGU group, your community board. If data is down, send the same words by SMS.",
+            shotHint: "📸 Take a <strong>screenshot</strong> of this card and post the photo where your family looks.",
+            step4: "📁 My Reports",
+            step4Sub: "Saved on this phone. As the situation changes, update and post again.",
+            emptyState: "No reports yet.<br>Your saved reports will appear here.",
+            viewBtn: "👁️ VIEW / RE-POST",
+            updateLabel: "Update status:",
+            deleteBtn: "🗑️ DELETE",
+            step5: "🏛️ Official Channels",
+            foot1: "🔒 Reports are prepared on this phone. Nothing is uploaded by this page — you choose where to publish.",
+            footCredit: "Created by Nick Santiago",
+            foot3: "A companion to SAFEWAY GUARDIAN.",
+            msgNoStatus: "☝️ Please tap your status first — I'M SAFE, I NEED HELP, or I'M LOOKING FOR SOMEONE (Step 1).",
+            msgNoName: "✏️ Please write your full name — your family is looking for it.",
+            msgNoMissing: "🔍 Please write the name of the person you are looking for.",
+            msgUpdated: "✅ Status updated to {status} with a new time. Copy the report above and post it again — as the situation changes, post again.",
+            report: {
+              name: "NAME", location: "LOCATION", event: "EVENT", situation: "SITUATION",
+              message: "MESSAGE", need: "I NEED", lookingFor: "LOOKING FOR",
+              lastKnown: "LAST KNOWN LOCATION", description: "DESCRIPTION",
+              relationship: "RELATIONSHIP", contact: "CONTACT", reported: "REPORTED"
+            },
+            cardEvent: "EVENT:",
+            detailNeeds: "Needs: ",
+            detailLookingFor: "Looking for: ",
+            detailLastSeen: "Last seen: "
+          },
+          tl: {
+            kicker: "📍 Calamity Report · Unang Edisyon",
+            tagline: "Para malaman ng mga mahal mo sa buhay.",
+            nickline: "Sa bawat kalamidad, nawawalan ng kontak ang mga pamilya. Isang malinaw na ulat — ang iyong pangalan, ang iyong lugar, ang iyong kalagayan — ang makakapagtapos ng pinakamahirap na paghihintay.",
+            honest: "<strong>Paano ito gumagana, nang tapat:</strong> inihahanda ng app na ito ang iyong ulat at iginuguhit ang iyong status card. Ang paglalathala ay nangyayari kung saan tumitingin ang iyong pamilya — Facebook, mga grupo ng barangay at LGU, mga community board — at sa mga opisyal na channel sa ibaba. Ang live na public board ay nangangailangan ng server system; iyon ay susunod na kabanata.",
+            step1: "Ang Iyong Kalagayan",
+            step1Sub: "Pindutin ang totoo ngayon.",
+            status: {
+              safe:    { line: "LIGTAS AKO", sub: "Buhay ako at nasa ligtas na lugar" },
+              help:    { line: "KAILANGAN KO NG TULONG", sub: "Pagsagip, tubig, pagkain, gamot…" },
+              looking: { line: "MAY HINAHANAP AKO", sub: "Isang mahal sa buhay na hindi ko makontak" }
+            },
+            step2: "Ang mga Detalye",
+            pickFirst: "☝️ Una, pindutin ang iyong kalagayan sa Hakbang 1 — pagkatapos ay punan ang mga detalye dito.",
+            lblName: "Ang iyong buong pangalan",
+            phName: "hal. Maria Clara Santos",
+            lblEvent: "Ano ang nangyari?",
+            events: { "Typhoon": "Bagyo", "Flood": "Baha", "Earthquake": "Lindol", "Tsunami": "Tsunami", "Fire": "Sunog", "Landslide": "Pagguho ng lupa" },
+            lblSituation: "Sitwasyon",
+            lblSituationNote: "(sa sarili mong salita)",
+            phSituation: "Ano ang nangyayari sa lugar mo? Mga kalsada, tubig, kuryente, signal…",
+            lblMessage: "Maikling mensahe para sa iyong pamilya",
+            phMessage: "Ligtas ako sa evacuation center. Huwag kayong mag-alala. Magmemensahe ulit ako kapag bumalik ang signal.",
+            lblNeeds: "Ano ang kailangan mo?",
+            needs: { "Water": "Tubig", "Food": "Pagkain", "Medicine": "Gamot", "Rescue": "Pagsagip", "Shelter": "Matutuluyan", "Charging / Signal": "Pag-charge / Signal" },
+            lblNeedText: "Iba pang kailangan mo",
+            phNeedText: "hal. Insulin para sa aking ina. Anim kami, may 2 bata, nasa bubong ng barangay hall.",
+            lblMissingName: "Pangalan ng taong hinahanap mo",
+            phMissingName: "hal. Juan Dela Cruz",
+            lblMissingLoc: "Huling alam na lokasyon",
+            phMissingLoc: "Saan sila huling nakita o huling nakausap?",
+            lblMissingDesc: "Ang kanilang paglalarawan",
+            phMissingDesc: "Edad, tangkad, damit, anumang makakatulong para makilala sila.",
+            lblRelationship: "Ang relasyon mo sa kanila",
+            phRelationship: "hal. Ina, kapatid, asawa, kaibigan…",
+            lblContact: "Numero ng kontak",
+            lblContactNote: "(opsyonal)",
+            privacy: "⚠️ Opsyonal. Maglagay lang ng numero kung gusto mong makontak ka ng publiko. Ibahagi ang iyong lugar, hindi ang eksaktong bahay mo.",
+            step3: "Ilathala",
+            composeLine: "📋 BUUIN ANG ULAT KO",
+            composeSub: "Mga salitang makokopya at mai-post kahit saan",
+            cardLine: "🖼️ IGUHIT ANG STATUS CARD KO",
+            cardSub: "Larawang card — i-screenshot at i-post",
+            copyBtn: "📋 KOPYAHIN ANG ULAT KO",
+            copiedBtn: "✅ NAKOPYA! I-post na ito kung saan tumitingin ang iyong pamilya.",
+            publishNote: "Kopyahin ito at i-post kung saan tumitingin ang iyong pamilya — sa iyong Facebook, grupo ng barangay o LGU, community board. Kung walang data, ipadala ang parehong mga salita sa pamamagitan ng SMS.",
+            shotHint: "📸 Kumuha ng <strong>screenshot</strong> ng card na ito at i-post ang larawan kung saan tumitingin ang iyong pamilya.",
+            step4: "📁 Aking mga Ulat",
+            step4Sub: "Naka-save sa teleponong ito. Habang nagbabago ang sitwasyon, i-update at i-post ulit.",
+            emptyState: "Wala pang ulat.<br>Ang iyong mga naka-save na ulat ay lalabas dito.",
+            viewBtn: "👁️ TINGNAN / I-POST ULIT",
+            updateLabel: "I-update ang kalagayan:",
+            deleteBtn: "🗑️ BURAHIN",
+            step5: "🏛️ Mga Opisyal na Channel",
+            foot1: "🔒 Ang mga ulat ay inihahanda sa teleponong ito. Walang ina-upload ang pahinang ito — ikaw ang pumipili kung saan ilalathala.",
+            footCredit: "Ginawa ni Nick Santiago",
+            foot3: "Kasama ng SAFEWAY GUARDIAN.",
+            msgNoStatus: "☝️ Pindutin muna ang iyong kalagayan — LIGTAS AKO, KAILANGAN KO NG TULONG, o MAY HINAHANAP AKO (Hakbang 1).",
+            msgNoName: "✏️ Isulat ang iyong buong pangalan — hinahanap ito ng iyong pamilya.",
+            msgNoMissing: "🔍 Isulat ang pangalan ng taong hinahanap mo.",
+            msgUpdated: "✅ Na-update ang kalagayan sa {status} na may bagong oras. Kopyahin ang ulat sa itaas at i-post ulit — habang nagbabago ang sitwasyon, mag-post ulit.",
+            report: {
+              name: "PANGALAN", location: "LOKASYON", event: "PANGYAYARI", situation: "SITWASYON",
+              message: "MENSAHE", need: "KAILANGAN KO", lookingFor: "HINAHANAP",
+              lastKnown: "HULING ALAM NA LOKASYON", description: "PAGLALARAWAN",
+              relationship: "RELASYON", contact: "KONTAK", reported: "INIULAT"
+            },
+            cardEvent: "PANGYAYARI:",
+            detailNeeds: "Kailangan: ",
+            detailLookingFor: "Hinahanap: ",
+            detailLastSeen: "Huling nakita: "
+          },
+          ja: {
+            kicker: "📍 Calamity Report · 初版",
+            tagline: "大切な人に、あなたの無事を。",
+            nickline: "災害のたびに、家族は連絡を失います。名前・場所・状況を伝える一つの明確な報告が、つらい待ち時間を終わらせることができます。",
+            honest: "<strong>仕組みを正直に:</strong> このアプリはあなたの報告を作成し、ステータスカードを描きます。公開は、家族が見ている場所 — Facebook、バランガイや自治体のグループ、コミュニティ掲示板 — と、下記の公式チャンネルで行います。ライブの公開掲示板にはサーバーシステムが必要で、それは今後の課題です。",
+            step1: "あなたの状況",
+            step1Sub: "今のあなたに当てはまるものをタップしてください。",
+            status: {
+              safe:    { line: "無事です", sub: "無事で、安全な場所にいます" },
+              help:    { line: "助けが必要です", sub: "救助、水、食料、薬など…" },
+              looking: { line: "人を探しています", sub: "連絡が取れない大切な人" }
+            },
+            step2: "詳細",
+            pickFirst: "☝️ まずステップ1であなたの状況をタップし、ここに詳細を入力してください。",
+            lblName: "あなたの氏名（フルネーム）",
+            phName: "例：Maria Clara Santos",
+            lblEvent: "何が起きましたか？",
+            events: { "Typhoon": "台風", "Flood": "洪水", "Earthquake": "地震", "Tsunami": "津波", "Fire": "火災", "Landslide": "土砂崩れ" },
+            lblSituation: "状況",
+            lblSituationNote: "（自分の言葉で）",
+            phSituation: "あなたの場所で何が起きていますか？道路、水、電気、電波など…",
+            lblMessage: "家族への短いメッセージ",
+            phMessage: "避難所で無事です。心配しないでください。電波が戻ったらまた連絡します。",
+            lblNeeds: "何が必要ですか？",
+            needs: { "Water": "水", "Food": "食料", "Medicine": "薬", "Rescue": "救助", "Shelter": "避難場所", "Charging / Signal": "充電・電波" },
+            lblNeedText: "その他必要なもの",
+            phNeedText: "例：母のインスリンが必要です。6人（子ども2人）で、バランガイホールの屋根にいます。",
+            lblMissingName: "探している人の名前",
+            phMissingName: "例：Juan Dela Cruz",
+            lblMissingLoc: "最後にいた場所",
+            phMissingLoc: "最後に見かけた、または最後に連絡が取れた場所は？",
+            lblMissingDesc: "その人の特徴",
+            phMissingDesc: "年齢、身長、服装など、その人だと分かる情報。",
+            lblRelationship: "その人との関係",
+            phRelationship: "例：母、兄弟、妻、友人…",
+            lblContact: "連絡先の電話番号",
+            lblContactNote: "（任意）",
+            privacy: "⚠️ 任意です。公に連絡を受けたい場合のみ番号を入れてください。正確な住所ではなく、地域名だけを共有してください。",
+            step3: "公開する",
+            composeLine: "📋 レポートを作成",
+            composeSub: "コピーしてどこにでも投稿できる文章",
+            cardLine: "🖼️ ステータスカードを作る",
+            cardSub: "画像カード — スクリーンショットして投稿",
+            copyBtn: "📋 レポートをコピー",
+            copiedBtn: "✅ コピーしました！家族が見ている場所に投稿してください。",
+            publishNote: "これをコピーして、家族が見ている場所 — Facebook、バランガイや自治体のグループ、コミュニティ掲示板 — に投稿してください。データ通信が使えない場合は、同じ文章をSMSで送ってください。",
+            shotHint: "📸 このカードの<strong>スクリーンショット</strong>を撮り、家族が見ている場所に写真を投稿してください。",
+            step4: "📁 マイレポート",
+            step4Sub: "この電話に保存されています。状況が変わったら更新して再投稿してください。",
+            emptyState: "まだレポートがありません。<br>保存したレポートがここに表示されます。",
+            viewBtn: "👁️ 表示 / 再投稿",
+            updateLabel: "状況を更新：",
+            deleteBtn: "🗑️ 削除",
+            step5: "🏛️ 公式チャンネル",
+            foot1: "🔒 レポートはこの電話で作成されます。このページがアップロードすることは何もありません — 公開場所はあなたが選びます。",
+            footCredit: "Nick Santiago 作成",
+            foot3: "SAFEWAY GUARDIAN のコンパニオン。",
+            msgNoStatus: "☝️ まずあなたの状況をタップしてください — 無事です、助けが必要です、人を探しています（ステップ1）。",
+            msgNoName: "✏️ 氏名を入力してください — 家族が探しています。",
+            msgNoMissing: "🔍 探している人の名前を入力してください。",
+            msgUpdated: "✅ 状況を「{status}」に更新し、新しい時刻になりました。上のレポートをコピーして再投稿してください — 状況が変わるたびに再投稿してください。",
+            report: {
+              name: "名前", location: "場所", event: "状況", situation: "詳しい状況",
+              message: "メッセージ", need: "必要なもの", lookingFor: "探している人",
+              lastKnown: "最後にいた場所", description: "特徴",
+              relationship: "関係", contact: "連絡先", reported: "報告日時"
+            },
+            cardEvent: "状況：",
+            detailNeeds: "必要なもの：",
+            detailLookingFor: "探している人：",
+            detailLastSeen: "最後に目撃："
+          }
+        };
+
+        function S(lang) { return STRINGS[lang] || STRINGS.en; }
+        function statusLine(lang, st) { return S(lang).status[st].line; }
+        function statusHeader(lang, st) { return STATUS_EMOJI[st] + " " + statusLine(lang, st) + " — CALAMITY REPORT"; }
+        function statusBand(lang, st) { return STATUS_EMOJI[st] + " " + statusLine(lang, st); }
+        function eventName(lang, key) { return S(lang).events[key] || key; }
+        function needName(lang, key) { return S(lang).needs[key] || key; }
+
+        var COUNTRIES = {
+          ph: {
+            flag: "🇵🇭",
+            labels: {
+              en: {
+                note: "Philippines — Province · City / Municipality · Barangay",
+                region: { label: "Province", placeholder: "e.g. Leyte" },
+                city:   { label: "City / Municipality", placeholder: "e.g. Tacloban City" },
+                area:   { label: "Barangay", placeholder: "e.g. Brgy. San Jose" }
+              },
+              tl: {
+                note: "Pilipinas — Lalawigan · Lungsod / Munisipalidad · Barangay",
+                region: { label: "Lalawigan", placeholder: "hal. Leyte" },
+                city:   { label: "Lungsod / Munisipalidad", placeholder: "hal. Lungsod ng Tacloban" },
+                area:   { label: "Barangay", placeholder: "hal. Brgy. San Jose" }
+              },
+              ja: {
+                note: "フィリピン — 州 · 市町村 · バランガイ",
+                region: { label: "州（Province）", placeholder: "例：レイテ州" },
+                city:   { label: "市・町（City / Municipality）", placeholder: "例：タクロバン市" },
+                area:   { label: "バランガイ（Barangay）", placeholder: "例：Brgy. San Jose" }
+              }
+            },
+            channels: function (lang) {
+              var sub911 = { en: "Philippines nationwide — tap to call", tl: "Buong Pilipinas — pindutin para tumawag", ja: "フィリピン全国 — タップで発信" }[lang];
+              var subPagasa = { en: "Weather — typhoon &amp; flood warnings", tl: "Panahon — mga babala sa bagyo at baha", ja: "天気 — 台風・洪水の警報" }[lang];
+              var subDswd = { en: "Relief goods &amp; evacuation support", tl: "Relief goods at suporta sa paglikas", ja: "救援物資と避難支援" }[lang];
+              var subRc = { en: "Rescue, blood, relief &amp; tracing", tl: "Pagsagip, dugo, relief at paghahanap", ja: "救助、血液、救援、安否確認" }[lang];
+              var note = {
+                en: "For rescue, the official channels and your LGU disaster office (DRRMO) are the road — post there too, not only on your own wall.",
+                tl: "Para sa pagsagip, ang mga opisyal na channel at ang disaster office ng iyong LGU (DRRMO) ang daan — mag-post din doon, hindi lang sa sarili mong wall.",
+                ja: "救助のためには、公式チャンネルと自治体の防災事務所（DRRMO）が頼りです。自分のウォールだけでなく、そこにも投稿してください。"
+              }[lang];
+              return '' +
+              '<a class="call-card call-red" href="tel:911">' +
+                '<span class="cc-num">911</span>' +
+                '<span><span class="cc-name">🚨 EMERGENCY HOTLINE</span><br><span class="cc-sub">' + sub911 + '</span></span>' +
+              '</a>' +
+              '<div class="link-grid">' +
+                '<a class="link-btn" href="https://ndrrmc.gov.ph" target="_blank" rel="noopener"><span class="lb-name">NDRRMC</span><span class="lb-sub">National Disaster Risk Reduction &amp; Management Council</span></a>' +
+                '<a class="link-btn" href="https://www.pagasa.dost.gov.ph" target="_blank" rel="noopener"><span class="lb-name">PAGASA</span><span class="lb-sub">' + subPagasa + '</span></a>' +
+                '<a class="link-btn" href="https://www.dswd.gov.ph" target="_blank" rel="noopener"><span class="lb-name">DSWD</span><span class="lb-sub">' + subDswd + '</span></a>' +
+                '<a class="link-btn" href="https://redcross.org.ph" target="_blank" rel="noopener"><span class="lb-name">Philippine Red Cross</span><span class="lb-sub">' + subRc + '</span></a>' +
+              '</div>' +
+              '<p class="channel-note">' + note + '</p>';
+            }
+          },
+          jp: {
+            flag: "🇯🇵",
+            labels: {
+              en: {
+                note: "Japan — Prefecture · City or Ward · District.",
+                region: { label: "Prefecture", placeholder: "e.g. Tokyo" },
+                city:   { label: "City / Ward", placeholder: "e.g. Fuchū City / Shinjuku Ward" },
+                area:   { label: "District (chōme / neighborhood)", placeholder: "e.g. 2-chōme, Honmachi" }
+              },
+              tl: {
+                note: "Japan — Prepektura · Lungsod o Ward · Distrito.",
+                region: { label: "Prepektura", placeholder: "hal. Tokyo" },
+                city:   { label: "Lungsod / Ward", placeholder: "hal. Lungsod ng Fuchū / Ward ng Shinjuku" },
+                area:   { label: "Distrito (chōme / kapitbahayan)", placeholder: "hal. 2-chōme, Honmachi" }
+              },
+              ja: {
+                note: "日本 — 都道府県 · 市区町村 · 地区。",
+                region: { label: "都道府県", placeholder: "例：東京都" },
+                city:   { label: "市区町村", placeholder: "例：府中市・新宿区" },
+                area:   { label: "地区（丁目・町内）", placeholder: "例：本町2丁目" }
+              }
+            },
+            channels: function (lang) {
+              var subCall = { en: "Japan — tap to call", tl: "Japan — pindutin para tumawag", ja: "日本 — タップで発信" }[lang];
+              var subJma = { en: "Japan Meteorological Agency — quake, tsunami &amp; weather warnings", tl: "Japan Meteorological Agency — mga babala sa lindol, tsunami at panahon", ja: "気象庁 — 地震・津波・気象警報" }[lang];
+              var subNhk = { en: "Disaster news in English", tl: "Balita sa kalamidad sa Ingles", ja: "英語の災害ニュース" }[lang];
+              var subSt = { en: "Japan Tourism Agency\'s official disaster app", tl: "Opisyal na disaster app ng Japan Tourism Agency", ja: "観光庁の公式防災アプリ" }[lang];
+              var note = {
+                en: "For rescue in Japan, call 119 (fire/ambulance) or 110 (police), and follow your city hall\'s evacuation announcements.",
+                tl: "Para sa pagsagip sa Japan, tumawag sa 119 (bumbero/ambulansya) o 110 (pulis), at sundin ang mga anunsyo ng paglikas ng iyong city hall.",
+                ja: "日本で救助が必要な場合は119（消防・救急）または110（警察）に電話し、市役所の避難情報に従ってください。"
+              }[lang];
+              return '' +
+              '<a class="call-card call-blue" href="tel:110">' +
+                '<span class="cc-num">110</span>' +
+                '<span><span class="cc-name">🚓 POLICE</span><br><span class="cc-sub">' + subCall + '</span></span>' +
+              '</a>' +
+              '<a class="call-card call-red" href="tel:119">' +
+                '<span class="cc-num">119</span>' +
+                '<span><span class="cc-name">🚑 FIRE &amp; AMBULANCE</span><br><span class="cc-sub">' + subCall + '</span></span>' +
+              '</a>' +
+              '<div class="link-grid">' +
+                '<a class="link-btn" href="https://www.jma.go.jp/jma/indexe.html" target="_blank" rel="noopener"><span class="lb-name">JMA</span><span class="lb-sub">' + subJma + '</span></a>' +
+                '<a class="link-btn" href="https://www3.nhk.or.jp/nhkworld/en/news/" target="_blank" rel="noopener"><span class="lb-name">NHK World</span><span class="lb-sub">' + subNhk + '</span></a>' +
+                '<a class="link-btn" href="https://www.jnto.go.jp/safety-tips/eng/app.html" target="_blank" rel="noopener"><span class="lb-name">Safety Tips</span><span class="lb-sub">' + subSt + '</span></a>' +
+              '</div>' +
+              '<p class="channel-note">' + note + '</p>';
+            }
+          }
+        };
+
+        var state = {
+          country: "ph",
+          lang: "en",
+          status: null,
+          events: [],
+          needs: [],
+          editingId: null
+        };
+
+        /* ---------- storage ---------- */
+        function loadReports() {
+          try {
+            var raw = localStorage.getItem(REPORTS_KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) { return []; }
+        }
+        function saveReports(arr) {
+          try { localStorage.setItem(REPORTS_KEY, JSON.stringify(arr)); } catch (e) {}
+        }
+        function loadCountry() {
+          try {
+            var c = localStorage.getItem(COUNTRY_KEY);
+            return (c === "jp" || c === "ph") ? c : "ph";
+          } catch (e) { return "ph"; }
+        }
+        function saveCountry(c) {
+          try { localStorage.setItem(COUNTRY_KEY, c); } catch (e) {}
+        }
+        function loadLang() {
+          try {
+            var l = localStorage.getItem(LANG_KEY);
+            return (l === "tl" || l === "ja" || l === "en") ? l : "en";
+          } catch (e) { return "en"; }
+        }
+        function saveLang(l) {
+          try { localStorage.setItem(LANG_KEY, l); } catch (e) {}
+        }
+
+        /* ---------- helpers ---------- */
+        function $(id) { return document.getElementById(id); }
+        function val(id) { return $(id).value.trim(); }
+        function fmtTime(ts, lang) {
+          var d = new Date(ts);
+          var loc = LOCALES[lang] || undefined;
+          try {
+            return d.toLocaleDateString(loc, { year: "numeric", month: "short", day: "numeric" }) +
+                   " · " + d.toLocaleTimeString(loc, { hour: "numeric", minute: "2-digit" });
+          } catch (e) {
+            return d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) +
+                   " · " + d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+          }
+        }
+        function locString(r) {
+          var parts = [r.area, r.city, r.region].filter(function (p) { return p; });
+          return parts.join(", ");
+        }
+        function countryOf(r) { return COUNTRIES[r.country] ? r.country : "ph"; }
+        function langOf(r) { return STRINGS[r.lang] ? r.lang : "en"; }
+
+        /* ---------- language ---------- */
+        function applyLang() {
+          var lang = state.lang;
+          var t = S(lang);
+          document.documentElement.lang = HTML_LANG[lang];
+
+          $("lang-en").classList.toggle("chosen", lang === "en");
+          $("lang-tl").classList.toggle("chosen", lang === "tl");
+          $("lang-ja").classList.toggle("chosen", lang === "ja");
+
+          $("t-kicker").textContent = t.kicker;
+          $("t-tagline").textContent = t.tagline;
+          $("t-nickline").textContent = t.nickline;
+          $("t-honest").innerHTML = t.honest;
+
+          $("h-step1").textContent = t.step1;
+          $("t-step1-sub").textContent = t.step1Sub;
+          document.querySelectorAll(".status-btn").forEach(function (b) {
+            var st = b.getAttribute("data-status");
+            b.querySelector(".sb-line").textContent = STATUS_EMOJI[st] + " " + t.status[st].line;
+            b.querySelector(".sb-sub").textContent = t.status[st].sub;
+          });
+
+          $("h-step2").textContent = t.step2;
+          $("pick-first").textContent = t.pickFirst;
+          $("lbl-name").textContent = t.lblName;
+          $("f-name").placeholder = t.phName;
+          $("lbl-event").textContent = t.lblEvent;
+          document.querySelectorAll("#event-chips .chip").forEach(function (ch) {
+            var k = ch.getAttribute("data-event");
+            ch.textContent = EVENT_EMOJI[k] + " " + eventName(lang, k);
+          });
+          $("lbl-situation").textContent = t.lblSituation;
+          $("lbl-situation-note").textContent = t.lblSituationNote;
+          $("f-situation").placeholder = t.phSituation;
+          $("lbl-message").textContent = t.lblMessage;
+          $("f-message").placeholder = t.phMessage;
+          $("lbl-needs").textContent = t.lblNeeds;
+          document.querySelectorAll("#need-chips .chip").forEach(function (ch) {
+            var k = ch.getAttribute("data-need");
+            ch.textContent = NEED_EMOJI[k] + " " + needName(lang, k);
+          });
+          $("lbl-needtext").textContent = t.lblNeedText;
+          $("f-needtext").placeholder = t.phNeedText;
+          $("lbl-missing-name").textContent = t.lblMissingName;
+          $("f-missing-name").placeholder = t.phMissingName;
+          $("lbl-missing-loc").textContent = t.lblMissingLoc;
+          $("f-missing-loc").placeholder = t.phMissingLoc;
+          $("lbl-missing-desc").textContent = t.lblMissingDesc;
+          $("f-missing-desc").placeholder = t.phMissingDesc;
+          $("lbl-relationship").textContent = t.lblRelationship;
+          $("f-relationship").placeholder = t.phRelationship;
+          $("lbl-contact").textContent = t.lblContact;
+          $("lbl-contact-note").textContent = t.lblContactNote;
+          $("t-privacy").textContent = t.privacy;
+
+          $("h-step3").textContent = t.step3;
+          $("t-compose-line").textContent = t.composeLine;
+          $("t-compose-sub").textContent = t.composeSub;
+          $("t-card-line").textContent = t.cardLine;
+          $("t-card-sub").textContent = t.cardSub;
+          var cb = $("btn-copy");
+          if (!cb.classList.contains("done")) cb.textContent = t.copyBtn;
+          $("t-publish-note").textContent = t.publishNote;
+          $("t-shot-hint").innerHTML = t.shotHint;
+
+          $("h-step4").textContent = t.step4;
+          $("t-step4-sub").textContent = t.step4Sub;
+          $("h-step5").textContent = t.step5;
+
+          $("t-foot-1").textContent = t.foot1;
+          $("t-foot-credit").textContent = t.footCredit;
+          $("t-foot-3").textContent = t.foot3;
+
+          refreshCountryMeta();
+          renderReports();
+        }
+
+        function setLang(l) {
+          state.lang = l;
+          saveLang(l);
+          applyLang();
+        }
+
+        /* ---------- country ---------- */
+        function refreshCountryMeta() {
+          var cfg = COUNTRIES[state.country].labels[state.lang];
+          $("country-note").textContent = cfg.note;
+          $("lbl-region").textContent = cfg.region.label;
+          $("f-region").placeholder = cfg.region.placeholder;
+          $("lbl-city").textContent = cfg.city.label;
+          $("f-city").placeholder = cfg.city.placeholder;
+          $("lbl-area").textContent = cfg.area.label;
+          $("f-area").placeholder = cfg.area.placeholder;
+          $("channels-body").innerHTML = COUNTRIES[state.country].channels(state.lang);
+        }
+
+        function setCountry(c, keepValues) {
+          state.country = c;
+          saveCountry(c);
+          $("country-ph").classList.toggle("chosen", c === "ph");
+          $("country-jp").classList.toggle("chosen", c === "jp");
+          refreshCountryMeta();
+          if (!keepValues) {
+            $("f-region").value = ""; $("f-city").value = ""; $("f-area").value = "";
+          }
+        }
+
+        /* ---------- status ---------- */
+        function setStatus(s) {
+          state.status = s;
+          var btns = document.querySelectorAll(".status-btn");
+          for (var i = 0; i < btns.length; i++) {
+            var b = btns[i];
+            b.classList.toggle("chosen", b.getAttribute("data-status") === s);
+            b.classList.toggle("dim-none", !s);
+          }
+          $("pick-first").style.display = "none";
+          $("form-body").hidden = false;
+          $("fields-safe").classList.toggle("show", s === "safe");
+          $("fields-help").classList.toggle("show", s === "help");
+          $("fields-looking").classList.toggle("show", s === "looking");
+          hideMsg();
+        }
+
+        function showMsg(text) {
+          var m = $("form-msg");
+          m.textContent = text;
+          m.classList.add("show");
+          var pm = $("publish-msg");
+          if (pm) { pm.textContent = text; pm.classList.add("show"); }
+        }
+        function hideMsg() {
+          $("form-msg").classList.remove("show");
+          var pm = $("publish-msg");
+          if (pm) pm.classList.remove("show");
+        }
+        function flashStatusButtons() {
+          var btns = document.querySelectorAll(".status-btn");
+          btns.forEach(function (b) {
+            b.classList.remove("flash");
+            void b.offsetWidth;
+            b.classList.add("flash");
+          });
+          $("h-step1").scrollIntoView({ behavior: "smooth", block: "center" });
+          setTimeout(function () {
+            btns.forEach(function (b) { b.classList.remove("flash"); });
+          }, 1800);
+        }
+
+        /* ---------- gather & compose ---------- */
+        function gather() {
+          return {
+            country: state.country,
+            lang: state.lang,
+            status: state.status,
+            name: val("f-name"),
+            region: val("f-region"),
+            city: val("f-city"),
+            area: val("f-area"),
+            events: state.events.slice(),
+            situation: val("f-situation"),
+            message: val("f-message"),
+            needs: state.needs.slice(),
+            needText: val("f-needtext"),
+            missingName: val("f-missing-name"),
+            missingLoc: val("f-missing-loc"),
+            missingDesc: val("f-missing-desc"),
+            relationship: val("f-relationship"),
+            contact: val("f-contact")
+          };
+        }
+
+        function validate(r) {
+          var t = S(state.lang);
+          if (!r.status) { showMsg(t.msgNoStatus); flashStatusButtons(); return false; }
+          if (!r.name) { showMsg(t.msgNoName); $("form-msg").scrollIntoView({ behavior: "smooth", block: "center" }); $("f-name").focus(); return false; }
+          if (r.status === "looking" && !r.missingName) { showMsg(t.msgNoMissing); $("form-msg").scrollIntoView({ behavior: "smooth", block: "center" }); $("f-missing-name").focus(); return false; }
+          hideMsg();
+          return true;
+        }
+
+        function composeText(r) {
+          var lang = langOf(r);
+          var L = S(lang).report;
+          var lines = [];
+          lines.push(statusHeader(lang, r.status));
+          lines.push("");
+          lines.push(L.name + ": " + r.name);
+          var loc = locString(r);
+          if (loc) lines.push(L.location + ": " + loc);
+          if (r.events.length) lines.push(L.event + ": " + r.events.map(function (k) { return eventName(lang, k); }).join(", "));
+          if (r.situation) lines.push(L.situation + ": " + r.situation);
+
+          if (r.status === "safe" && r.message) {
+            lines.push(L.message + ": " + r.message);
+          }
+          if (r.status === "help") {
+            var needParts = r.needs.map(function (k) { return needName(lang, k); });
+            if (r.needText) needParts.push(r.needText);
+            if (needParts.length) lines.push(L.need + ": " + needParts.join(" · "));
+          }
+          if (r.status === "looking") {
+            lines.push(L.lookingFor + ": " + r.missingName);
+            if (r.missingLoc) lines.push(L.lastKnown + ": " + r.missingLoc);
+            if (r.missingDesc) lines.push(L.description + ": " + r.missingDesc);
+            if (r.relationship) lines.push(L.relationship + ": " + r.relationship);
+          }
+          if (r.contact) lines.push(L.contact + ": " + r.contact);
+          lines.push("");
+          lines.push(L.reported + ": " + fmtTime(r.time || Date.now(), lang));
+          lines.push("— via CALAMITY REPORT 📍");
+          return lines.join("\n");
+        }
+
+        function keyDetail(r) {
+          var lang = langOf(r);
+          var t = S(lang);
+          if (r.status === "safe") return r.message || r.situation || "";
+          if (r.status === "help") {
+            var parts = [];
+            if (r.needs.length) parts.push(t.detailNeeds + r.needs.map(function (k) { return needName(lang, k); }).join(", "));
+            if (r.needText) parts.push(r.needText);
+            return parts.join(" — ") || r.situation || "";
+          }
+          if (r.status === "looking") {
+            var p = [t.detailLookingFor + (r.missingName || "—")];
+            if (r.missingLoc) p.push(t.detailLastSeen + r.missingLoc);
+            return p.join(" · ");
+          }
+          return "";
+        }
+
+        /* ---------- save report ---------- */
+        function persistReport(r) {
+          var reports = loadReports();
+          r.time = Date.now();
+          if (state.editingId) {
+            for (var i = 0; i < reports.length; i++) {
+              if (reports[i].id === state.editingId) {
+                r.id = state.editingId;
+                reports[i] = r;
+                saveReports(reports);
+                renderReports();
+                return r;
+              }
+            }
+          }
+          r.id = "r" + Date.now().toString(36) + Math.floor(Math.random() * 9999).toString(36);
+          reports.unshift(r);
+          saveReports(reports);
+          renderReports();
+          return r;
+        }
+
+        /* ---------- publish actions ---------- */
+        function doCompose() {
+          var r = gather();
+          if (!validate(r)) return;
+          var saved = persistReport(r);
+          $("report-box").value = composeText(saved);
+          $("report-out").classList.add("show");
+          var cb = $("btn-copy");
+          cb.textContent = S(state.lang).copyBtn;
+          cb.classList.remove("done");
+          $("report-out").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function doCard() {
+          var r = gather();
+          if (!validate(r)) return;
+          var saved = persistReport(r);
+          drawCard(saved);
+          $("card-out").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        function drawCard(r) {
+          var lang = langOf(r);
+          var card = $("status-card");
+          card.className = "status-card band-" + r.status;
+          $("card-band").textContent = statusBand(lang, r.status);
+          $("card-name").textContent = r.name;
+          var loc = locString(r);
+          $("card-loc").textContent = loc ? "📍 " + loc : "";
+          $("card-event-label").textContent = S(lang).cardEvent;
+          if (r.events.length) {
+            $("card-event-row").style.display = "";
+            $("card-event").textContent = r.events.map(function (k) { return eventName(lang, k); }).join(", ");
+          } else {
+            $("card-event-row").style.display = "none";
+          }
+          $("card-detail").textContent = keyDetail(r);
+          $("card-time").textContent = "🕐 " + fmtTime(r.time || Date.now(), lang);
+          $("card-out").classList.add("show");
+        }
+
+        /* ---------- my reports ---------- */
+        function renderReports() {
+          var list = $("reports-list");
+          if (!list) return;
+          var reports = loadReports();
+          var t = S(state.lang);
+          if (!reports.length) {
+            list.innerHTML = '<p class="empty-state">' + t.emptyState + '</p>';
+            return;
+          }
+          list.innerHTML = "";
+          reports.forEach(function (r) {
+            var rLang = langOf(r);
+            var item = document.createElement("div");
+            item.className = "report-item r-" + r.status;
+            var cc = countryOf(r);
+            var loc = locString(r);
+            item.innerHTML =
+              '<div class="r-top"><span class="r-status">' + STATUS_EMOJI[r.status] + " " + statusLine(rLang, r.status) + '</span>' +
+              '<span class="r-time">' + COUNTRIES[cc].flag + " " + fmtTime(r.time, rLang) + '</span></div>' +
+              '<p class="r-name"></p>' +
+              (loc ? '<p class="r-place">📍 ' + escapeHtml(loc) + '</p>' : '') +
+              '<div class="r-actions">' +
+                '<button type="button" class="mini-btn" data-act="view">' + t.viewBtn + '</button>' +
+                '<span class="update-label">' + t.updateLabel + '</span>' +
+                '<button type="button" class="mini-btn u-safe" data-act="upd" data-to="safe">' + STATUS_SHORT[state.lang].safe + '</button>' +
+                '<button type="button" class="mini-btn u-help" data-act="upd" data-to="help">' + STATUS_SHORT[state.lang].help + '</button>' +
+                '<button type="button" class="mini-btn u-looking" data-act="upd" data-to="looking">' + STATUS_SHORT[state.lang].looking + '</button>' +
+                '<button type="button" class="mini-btn danger" data-act="del">' + t.deleteBtn + '</button>' +
+              '</div>';
+            item.querySelector(".r-name").textContent = r.name;
+            item.querySelectorAll("button").forEach(function (b) {
+              b.addEventListener("click", function () {
+                var act = b.getAttribute("data-act");
+                if (act === "view") loadIntoForm(r);
+                else if (act === "upd") updateStatus(r.id, b.getAttribute("data-to"));
+                else if (act === "del") deleteReport(r.id, item);
+              });
+            });
+            list.appendChild(item);
+          });
+        }
+
+        function escapeHtml(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+          });
+        }
+
+        function loadIntoForm(r) {
+          setLang(langOf(r));
+          setCountry(countryOf(r), true);
+          setStatus(r.status);
+          $("f-name").value = r.name || "";
+          $("f-region").value = r.region || "";
+          $("f-city").value = r.city || "";
+          $("f-area").value = r.area || "";
+          $("f-situation").value = r.situation || "";
+          $("f-message").value = r.message || "";
+          $("f-needtext").value = r.needText || "";
+          $("f-missing-name").value = r.missingName || "";
+          $("f-missing-loc").value = r.missingLoc || "";
+          $("f-missing-desc").value = r.missingDesc || "";
+          $("f-relationship").value = r.relationship || "";
+          $("f-contact").value = r.contact || "";
+          state.events = (r.events || []).slice();
+          state.needs = (r.needs || []).slice();
+          syncChips();
+          state.editingId = r.id;
+          $("report-box").value = composeText(r);
+          $("report-out").classList.add("show");
+          drawCard(r);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function updateStatus(id, to) {
+          var reports = loadReports();
+          for (var i = 0; i < reports.length; i++) {
+            if (reports[i].id === id) {
+              reports[i].status = to;
+              reports[i].time = Date.now();
+              saveReports(reports);
+              renderReports();
+              loadIntoForm(reports[i]);
+              showMsg(S(state.lang).msgUpdated.replace("{status}", statusLine(state.lang, to)));
+              return;
+            }
+          }
+        }
+
+        function deleteReport(id, item) {
+          var reports = loadReports().filter(function (r) { return r.id !== id; });
+          saveReports(reports);
+          if (state.editingId === id) state.editingId = null;
+          renderReports();
+        }
+
+        /* ---------- chips ---------- */
+        function syncChips() {
+          document.querySelectorAll("#event-chips .chip").forEach(function (ch) {
+            ch.classList.toggle("on", state.events.indexOf(ch.getAttribute("data-event")) >= 0);
+          });
+          document.querySelectorAll("#need-chips .chip").forEach(function (ch) {
+            ch.classList.toggle("on", state.needs.indexOf(ch.getAttribute("data-need")) >= 0);
+          });
+        }
+        function toggleIn(arr, v) {
+          var i = arr.indexOf(v);
+          if (i >= 0) arr.splice(i, 1); else arr.push(v);
+        }
+
+        /* ---------- wire up ---------- */
+        $("lang-en").addEventListener("click", function () { setLang("en"); });
+        $("lang-tl").addEventListener("click", function () { setLang("tl"); });
+        $("lang-ja").addEventListener("click", function () { setLang("ja"); });
+
+        $("country-ph").addEventListener("click", function () { setCountry("ph"); });
+        $("country-jp").addEventListener("click", function () { setCountry("jp"); });
+
+        document.querySelectorAll(".status-btn").forEach(function (b) {
+          b.addEventListener("click", function () { setStatus(b.getAttribute("data-status")); });
+        });
+        document.querySelectorAll("#event-chips .chip").forEach(function (ch) {
+          ch.addEventListener("click", function () {
+            toggleIn(state.events, ch.getAttribute("data-event"));
+            syncChips();
+          });
+        });
+        document.querySelectorAll("#need-chips .chip").forEach(function (ch) {
+          ch.addEventListener("click", function () {
+            toggleIn(state.needs, ch.getAttribute("data-need"));
+            syncChips();
+          });
+        });
+
+        $("btn-compose").addEventListener("click", doCompose);
+        $("btn-card").addEventListener("click", doCard);
+
+        $("report-box").addEventListener("click", function () { this.select(); });
+        $("btn-copy").addEventListener("click", function () {
+          var box = $("report-box");
+          var btn = $("btn-copy");
+          function done() {
+            btn.textContent = S(state.lang).copiedBtn;
+            btn.classList.add("done");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(box.value).then(done, function () {
+              box.select();
+              try { document.execCommand("copy"); } catch (e) {}
+              done();
+            });
+          } else {
+            box.select();
+            try { document.execCommand("copy"); } catch (e) {}
+            done();
+          }
+        });
+
+        /* Any manual edit after loading a saved report = a fresh report on next save,
+           unless it is only the status being updated from the list. */
+        ["f-name","f-region","f-city","f-area","f-situation","f-message","f-needtext",
+         "f-missing-name","f-missing-loc","f-missing-desc","f-relationship","f-contact"]
+        .forEach(function (id) {
+          $(id).addEventListener("input", function () { state.editingId = null; });
+        });
+
+        /* ---------- init ---------- */
+        state.lang = loadLang();
+        setCountry(loadCountry(), true);
+        applyLang();
+        renderReports();
+
+        /* ---------- Feedback (in-memory only, nothing is saved) ---------- */
+        var fbRating = 0;
+        var fbTopic = "";
+        var FB_TOPICS = {
+          love: { en: "I love it", ja: "大好きです" },
+          idea: { en: "An idea for you", ja: "アイデアがあります" },
+          bug:  { en: "I found a bug", ja: "バグを見つけました" }
+        };
+        var fbLang = (state.lang === "ja") ? "ja" : "en";
+        var fbMessage = document.getElementById("fb-message");
+
+        document.querySelectorAll(".fb-star").forEach(function(star){
+          star.addEventListener("click", function(){
+            fbRating = parseInt(star.getAttribute("data-star"), 10);
+            document.querySelectorAll(".fb-star").forEach(function(s){
+              s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+            });
+            document.getElementById("fb-thanks").hidden = false;
+          });
+        });
+
+        document.querySelectorAll(".fb-chip").forEach(function(chip){
+          chip.addEventListener("click", function(){
+            fbTopic = chip.getAttribute("data-topic");
+            document.querySelectorAll(".fb-chip").forEach(function(c){
+              c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+            });
+            if(!fbMessage.value){
+              fbMessage.value = FB_TOPICS[fbTopic][fbLang] + " — ";
+              fbMessage.focus();
+            }
+          });
+        });
+
+        document.getElementById("fb-send").addEventListener("click", function(){
+          var subject = "CALAMITY REPORT — Feedback";
+          if(fbRating > 0){ subject += " (★" + fbRating + ")"; }
+          var msg = fbMessage.value;
+          var parts = [];
+          if(fbTopic){
+            var topicText = FB_TOPICS[fbTopic][fbLang];
+            var prefix = topicText + " — ";
+            if(msg.indexOf(prefix) === 0){ msg = msg.slice(prefix.length); }
+            parts.push(topicText);
+          }
+          if(msg){ parts.push(msg); }
+          window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+        });
+
+      })();
+    </script>
+  </body>
+</html>
