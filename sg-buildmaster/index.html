@@ -1,0 +1,678 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG BUILDMASTER</title>
+    <style>
+      :root{
+        --navy:#0b2a52;
+        --navy-deep:#071c38;
+        --navy-panel:#0e3568;
+        --navy-panel2:#123f7a;
+        --grid:rgba(255,255,255,.07);
+        --grid-strong:rgba(255,255,255,.13);
+        --ink:#ffffff;
+        --ink-soft:#cfe0f5;
+        --ink-dim:#9db9dd;
+        --amber:#ff9f1c;
+        --amber-deep:#e07f00;
+        --amber-soft:#ffc266;
+        --line:#ffffff;
+        --danger:#ff6b5e;
+        --radius:14px;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        color:var(--ink);
+        font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+        font-size:19px;
+        line-height:1.55;
+        background-color:var(--navy);
+        background-image:
+          linear-gradient(var(--grid-strong) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-strong) 1px, transparent 1px),
+          linear-gradient(var(--grid) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+        background-size:120px 120px,120px 120px,24px 24px,24px 24px;
+        background-attachment:fixed;
+        -webkit-text-size-adjust:100%;
+      }
+      main{ max-width:880px; margin:0 auto; padding:0 16px 64px; }
+
+      /* ---------- HERO ---------- */
+      .hero{
+        padding:44px 8px 30px;
+        text-align:center;
+        border-bottom:2px dashed rgba(255,255,255,.35);
+      }
+      .hero .edition{
+        display:inline-block;
+        font-size:15px; font-weight:800; letter-spacing:.22em;
+        color:var(--navy-deep);
+        background:var(--amber);
+        padding:6px 14px; border-radius:6px;
+        margin-bottom:18px;
+      }
+      h1{
+        margin:0;
+        font-size:clamp(42px,11vw,76px);
+        line-height:1.02;
+        font-weight:900;
+        letter-spacing:.01em;
+        text-shadow:3px 3px 0 rgba(0,0,0,.35);
+      }
+      h1 .sg{ color:var(--amber); }
+      .tagline{
+        margin:18px auto 0;
+        max-width:640px;
+        font-size:clamp(21px,5.4vw,27px);
+        font-weight:700;
+        line-height:1.35;
+      }
+      .hero .honest{
+        margin:16px auto 0;
+        max-width:640px;
+        font-size:19px;
+        color:var(--ink-soft);
+      }
+      .hero .honest b{ color:var(--amber-soft); font-weight:800; }
+
+      /* ---------- SECTIONS ---------- */
+      section{ margin-top:52px; }
+      .sec-head{
+        display:flex; align-items:baseline; gap:12px;
+        border-bottom:3px solid var(--amber);
+        padding-bottom:10px; margin-bottom:20px;
+      }
+      .sec-head h2{
+        margin:0;
+        font-size:clamp(28px,7vw,38px);
+        font-weight:900;
+        letter-spacing:.01em;
+      }
+      .sec-sub{ margin:0 0 20px; color:var(--ink-soft); font-size:19px; }
+
+      /* ---------- CREW ---------- */
+      .crew{
+        background:var(--navy-panel);
+        border:2px solid rgba(255,255,255,.55);
+        border-radius:var(--radius);
+        padding:20px 18px 8px;
+        margin-bottom:20px;
+        box-shadow:6px 6px 0 rgba(0,0,0,.28);
+      }
+      .crew h3{
+        margin:0 0 4px;
+        font-size:23px; font-weight:900;
+        color:var(--amber);
+        letter-spacing:.04em;
+      }
+      .crew .crew-note{ margin:0 0 12px; color:var(--ink-dim); font-size:17px; }
+      .person{
+        padding:14px 2px;
+        border-top:1px dashed rgba(255,255,255,.3);
+      }
+      .person:first-of-type{ border-top:none; }
+      .person .who{
+        font-size:21px; font-weight:800;
+      }
+      .person .jp{
+        display:inline-block;
+        margin-left:8px;
+        font-size:16px; font-weight:700;
+        color:var(--navy-deep);
+        background:var(--ink-soft);
+        border-radius:5px;
+        padding:2px 9px;
+        vertical-align:2px;
+        white-space:nowrap;
+      }
+      .person p{ margin:4px 0 0; color:var(--ink-soft); font-size:18px; }
+      .note-card{
+        background:var(--navy-panel2);
+        border:2px solid var(--amber);
+        border-radius:var(--radius);
+        padding:18px;
+        box-shadow:6px 6px 0 rgba(0,0,0,.28);
+      }
+      .note-card h3{ margin:0 0 6px; font-size:22px; font-weight:900; color:var(--amber); }
+      .note-card p{ margin:0; color:var(--ink-soft); font-size:18px; }
+      .note-card .jp{ font-weight:700; color:var(--ink); }
+
+      /* ---------- PLAN STEPS ---------- */
+      .steps{ list-style:none; margin:0; padding:0; counter-reset:step; }
+      .step{
+        display:flex; gap:16px; align-items:flex-start;
+        background:var(--navy-panel);
+        border:2px solid rgba(255,255,255,.55);
+        border-radius:var(--radius);
+        padding:16px 18px;
+        margin-bottom:14px;
+        box-shadow:5px 5px 0 rgba(0,0,0,.25);
+        position:relative;
+      }
+      .step .num{
+        flex:0 0 auto;
+        width:52px; height:52px;
+        border-radius:50%;
+        background:var(--amber);
+        color:var(--navy-deep);
+        font-size:26px; font-weight:900;
+        display:flex; align-items:center; justify-content:center;
+        box-shadow:0 3px 0 var(--amber-deep);
+      }
+      .step h3{ margin:2px 0 2px; font-size:22px; font-weight:800; }
+      .step p{ margin:0; color:var(--ink-soft); font-size:18px; }
+      .step .arrow{
+        position:absolute; left:42px; bottom:-15px;
+        color:var(--amber); font-size:18px; font-weight:900; z-index:1;
+      }
+
+      /* ---------- BUILD DESK ---------- */
+      .desk{
+        background:var(--navy-panel);
+        border:3px solid var(--amber);
+        border-radius:18px;
+        padding:22px 18px 24px;
+        box-shadow:8px 8px 0 rgba(0,0,0,.3);
+      }
+      .desk label.field-label{
+        display:block;
+        font-size:20px; font-weight:800;
+        margin:22px 0 10px;
+      }
+      .desk label.field-label:first-child{ margin-top:0; }
+      .desk label.field-label .opt{ color:var(--ink-dim); font-weight:600; font-size:17px; }
+      .chips{ display:flex; flex-wrap:wrap; gap:12px; }
+      .chip{
+        flex:1 1 40%;
+        min-height:64px;
+        font:inherit; font-size:20px; font-weight:800;
+        color:var(--ink);
+        background:var(--navy-panel2);
+        border:3px solid rgba(255,255,255,.6);
+        border-radius:12px;
+        padding:12px 10px;
+        cursor:pointer;
+        box-shadow:0 5px 0 rgba(0,0,0,.45);
+        transition:transform .05s ease, box-shadow .05s ease, background .15s ease;
+      }
+      .chip:active{ transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.45); }
+      .chip[aria-pressed="true"]{
+        background:var(--amber);
+        border-color:var(--amber);
+        color:var(--navy-deep);
+      }
+      .type-note{
+        margin:12px 0 0; min-height:28px;
+        font-size:18px; color:var(--amber-soft); font-weight:700;
+      }
+      textarea, input[type="text"]{
+        width:100%;
+        font:inherit; font-size:20px;
+        color:var(--ink);
+        background:var(--navy-deep);
+        border:2px solid rgba(255,255,255,.65);
+        border-radius:12px;
+        padding:14px;
+      }
+      textarea::placeholder, input::placeholder{ color:var(--ink-dim); }
+      textarea:focus, input:focus{ outline:3px solid var(--amber); outline-offset:1px; border-color:var(--amber); }
+      #dropBox{ min-height:150px; resize:vertical; }
+      .btn{
+        display:block; width:100%;
+        font:inherit;
+        min-height:72px;
+        font-size:clamp(20px,5.6vw,25px); font-weight:900;
+        border-radius:14px;
+        padding:16px 14px;
+        cursor:pointer;
+        border:none;
+        transition:transform .05s ease, box-shadow .05s ease;
+      }
+      .btn-amber{
+        margin-top:24px;
+        background:var(--amber);
+        color:var(--navy-deep);
+        box-shadow:0 7px 0 var(--amber-deep), 0 10px 18px rgba(0,0,0,.35);
+      }
+      .btn-amber:active{ transform:translateY(6px); box-shadow:0 1px 0 var(--amber-deep); }
+      .btn-ghost{
+        background:transparent;
+        color:var(--ink);
+        border:3px solid rgba(255,255,255,.7);
+        box-shadow:0 5px 0 rgba(0,0,0,.45);
+        min-height:60px; font-size:20px;
+      }
+      .btn-ghost:active{ transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.45); }
+      .desk-msg{
+        margin:14px 0 0; min-height:26px;
+        font-size:18px; font-weight:700; color:var(--amber-soft);
+      }
+      .request-wrap{ display:none; margin-top:26px; border-top:2px dashed rgba(255,255,255,.35); padding-top:20px; }
+      .request-wrap.show{ display:block; }
+      .request-wrap h3{ margin:0 0 8px; font-size:22px; font-weight:900; color:var(--amber); }
+      .request-wrap p{ margin:0 0 12px; color:var(--ink-soft); font-size:18px; }
+      #requestOut{
+        min-height:280px;
+        font-size:17px; line-height:1.5;
+        white-space:pre-wrap;
+      }
+      .request-actions{ display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; }
+      .request-actions .btn{ flex:1 1 200px; }
+
+      /* ---------- MY PROJECTS ---------- */
+      .empty-note{
+        background:var(--navy-panel);
+        border:2px dashed rgba(255,255,255,.45);
+        border-radius:var(--radius);
+        padding:20px 18px;
+        color:var(--ink-soft); font-size:19px;
+      }
+      .project{
+        background:var(--navy-panel);
+        border:2px solid rgba(255,255,255,.55);
+        border-radius:var(--radius);
+        padding:18px;
+        margin-bottom:16px;
+        box-shadow:5px 5px 0 rgba(0,0,0,.25);
+      }
+      .project .p-type{
+        display:inline-block;
+        font-size:15px; font-weight:800; letter-spacing:.08em;
+        background:var(--amber); color:var(--navy-deep);
+        border-radius:5px; padding:3px 10px;
+      }
+      .project h3{ margin:10px 0 4px; font-size:23px; font-weight:800; }
+      .project .p-date{ margin:0; color:var(--ink-dim); font-size:16px; }
+      .project .p-text{ margin:10px 0 0; color:var(--ink-soft); font-size:18px; }
+      .project .p-actions{ display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+      .project .p-actions .btn{ flex:1 1 150px; min-height:56px; font-size:19px; }
+      .btn-danger{
+        background:transparent; color:var(--danger);
+        border:3px solid var(--danger);
+        box-shadow:0 5px 0 rgba(0,0,0,.45);
+      }
+      .btn-danger:active{ transform:translateY(4px); box-shadow:0 1px 0 rgba(0,0,0,.45); }
+
+      /* ---------- FOOTER ---------- */
+      footer{
+        margin-top:60px;
+        border-top:2px dashed rgba(255,255,255,.35);
+        padding:26px 8px 0;
+        text-align:center;
+      }
+      footer .honest{ margin:0 auto; max-width:640px; font-size:18px; color:var(--ink-soft); }
+      footer .credit{ margin:16px 0 0; font-size:19px; font-weight:800; color:var(--amber-soft); }
+
+      @media (max-width:480px){
+        body{ font-size:18px; }
+        .chip{ flex:1 1 100%; }
+        .step .arrow{ left:40px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        html{ scroll-behavior:auto; }
+        *{ transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <span class="edition">FIRST EDITION</span>
+        <h1><span class="sg">SG</span> BUILDMASTER</h1>
+        <p class="tagline">Drop the project. The Agent assembles the crew and draws the complete proposal plan.</p>
+        <p class="honest"><b>Houses · Buildings · Infrastructure</b> — from empty land to a signed proposal.</p>
+      </header>
+
+      <!-- ================= THE CREW ================= -->
+      <section aria-labelledby="crew-h">
+        <div class="sec-head"><h2 id="crew-h">🏗️ THE CREW</h2></div>
+        <p class="sec-sub">A complete proposal plan is never one person's work. It is a crew of licensed professionals — each one signs their own part, and that chain of signatures is the plan's strength.</p>
+
+        <div class="crew">
+          <h3>GROUND &amp; PAPER CREW</h3>
+          <p class="crew-note">Before anything is drawn — the land and the law.</p>
+          <div class="person">
+            <span class="who">Land Surveyor</span><span class="jp">測量士 / 土地家屋調査士</span>
+            <p>Measures the land and fixes the legal boundaries — everything else stands on these lines.</p>
+          </div>
+          <div class="person">
+            <span class="who">Geotechnical Engineer</span>
+            <p>Drills and tests the soil. Weak ground changes the foundation, the design, and the budget — everything.</p>
+          </div>
+          <div class="person">
+            <span class="who">Real Estate &amp; Legal</span><span class="jp">宅地建物取引士 · 弁護士</span>
+            <p>Ownership, zoning, and what the law allows on that land — checked before a single line is drawn.</p>
+          </div>
+        </div>
+
+        <div class="crew">
+          <h3>DESIGN CREW</h3>
+          <p class="crew-note">The ones who draw it.</p>
+          <div class="person">
+            <span class="who">Architect</span><span class="jp">一級建築士</span>
+            <p>The lead designer — layout, form, and the legal stamp on the plans.</p>
+          </div>
+          <div class="person">
+            <span class="who">Structural Engineer</span>
+            <p>The bones of the building — beams, loads, and earthquake resistance. Decisive here in Japan.</p>
+          </div>
+          <div class="person">
+            <span class="who">MEP Engineers</span>
+            <p>Mechanical, electrical, plumbing — the air, power, and water that make a building live.</p>
+          </div>
+          <div class="person">
+            <span class="who">Civil Engineer</span>
+            <p>Roads, drainage, and retaining walls — and the lead designer when the project is infrastructure.</p>
+          </div>
+          <div class="person">
+            <span class="who">Interior &amp; Landscape Designers</span>
+            <p>The finishes inside, and the land shaped around the building outside.</p>
+          </div>
+        </div>
+
+        <div class="crew">
+          <h3>NUMBERS &amp; PERMITS CREW</h3>
+          <p class="crew-note">What it costs, when it happens, and whether the government says yes.</p>
+          <div class="person">
+            <span class="who">Quantity Surveyor / Estimator</span><span class="jp">積算</span>
+            <p>Turns the drawings into a real cost, line by line — materials, labour, everything counted.</p>
+          </div>
+          <div class="person">
+            <span class="who">Permit Specialist</span><span class="jp">行政書士</span>
+            <p>Files the building confirmation (建築確認申請) and walks the approvals through the authorities.</p>
+          </div>
+          <div class="person">
+            <span class="who">Project Manager</span>
+            <p>Owns the schedule and the coordination — every crew, every deadline, one point of command.</p>
+          </div>
+        </div>
+
+        <div class="crew">
+          <h3>BUILD CREW</h3>
+          <p class="crew-note">After the proposal is approved — the ones who raise it.</p>
+          <div class="person">
+            <span class="who">General Contractor</span><span class="jp">ゼネコン / 工務店</span>
+            <p>Builds it and hires the trades — the company responsible for the whole site.</p>
+          </div>
+          <div class="person">
+            <span class="who">Construction Supervisor</span><span class="jp">施工管理技士</span>
+            <p>Quality and safety on site, every day — the inspector's eye on the ground.</p>
+          </div>
+          <div class="person">
+            <span class="who">Specialist Trades</span>
+            <p>Foundation, steel, electrical, plumbing, HVAC — the hands that do each craft.</p>
+          </div>
+        </div>
+
+        <div class="note-card">
+          <h3>🌉 INFRASTRUCTURE NOTE</h3>
+          <p>Roads, bridges, and water projects add three more chairs at the table: <b>traffic engineers</b> for flow and safety, an <b>environmental assessment</b> (<span class="jp">環境アセスメント</span>), and the <b>government agency's own engineers</b> on the client side.</p>
+        </div>
+      </section>
+
+      <!-- ================= THE COMPLETE PROPOSAL PLAN ================= -->
+      <section aria-labelledby="plan-h">
+        <div class="sec-head"><h2 id="plan-h">📐 THE COMPLETE PROPOSAL PLAN</h2></div>
+        <p class="sec-sub">The document chain the crew produces together — in this order, each step feeding the next.</p>
+        <ol class="steps">
+          <li class="step"><span class="num">1</span><div><h3>Site &amp; Soil Report</h3><p>The survey and the soil test — what the land is, and what it can hold.</p></div><span class="arrow">▼</span></li>
+          <li class="step"><span class="num">2</span><div><h3>Feasibility &amp; Zoning Check</h3><p>What the law allows on this land, and whether the project makes sense at all.</p></div><span class="arrow">▼</span></li>
+          <li class="step"><span class="num">3</span><div><h3>Concept Design</h3><p>The first shape of the project — size, layout, and look, agreed before detail.</p></div><span class="arrow">▼</span></li>
+          <li class="step"><span class="num">4</span><div><h3>Detailed Drawings</h3><p>Architecture, structure, and MEP drawn to building standard — ready to price and to build.</p></div><span class="arrow">▼</span></li>
+          <li class="step"><span class="num">5</span><div><h3>Cost Estimate</h3><p>Every line of the drawings counted and priced by the estimator.</p></div><span class="arrow">▼</span></li>
+          <li class="step"><span class="num">6</span><div><h3>Build Schedule</h3><p>The phases in sequence, with realistic time for each crew and each inspection.</p></div><span class="arrow">▼</span></li>
+          <li class="step"><span class="num">7</span><div><h3>Permits Roadmap</h3><p>Every approval the project needs in Japan, in order, with who files it.</p></div><span class="arrow">▼</span></li>
+          <li class="step"><span class="num">8</span><div><h3>Risk Plan</h3><p>What can go wrong — ground, weather, cost, delay — and the Plan B for each.</p></div></li>
+        </ol>
+      </section>
+
+      <!-- ================= THE BUILD DESK ================= -->
+      <section aria-labelledby="desk-h">
+        <div class="sec-head"><h2 id="desk-h">📥 THE BUILD DESK</h2></div>
+        <p class="sec-sub">Drop your project below. The Desk composes one clear request — copy it, hand it to the Agent, and the Agent draws your complete proposal plan.</p>
+
+        <div class="desk">
+          <span class="field-label" id="type-label" style="display:block;font-size:20px;font-weight:800;margin:0 0 10px;">1 · What kind of project?</span>
+          <div class="chips" role="group" aria-labelledby="type-label">
+            <button type="button" class="chip" data-type="HOUSE" aria-pressed="true">🏠 HOUSE</button>
+            <button type="button" class="chip" data-type="BUILDING" aria-pressed="false">🏢 BUILDING</button>
+            <button type="button" class="chip" data-type="INFRASTRUCTURE" aria-pressed="false">🌉 INFRASTRUCTURE</button>
+            <button type="button" class="chip" data-type="RENOVATION" aria-pressed="false">🔧 RENOVATION</button>
+          </div>
+          <p class="type-note" id="typeNote" aria-live="polite"></p>
+
+          <label class="field-label" for="dropBox">2 · DROP YOUR PROJECT HERE</label>
+          <textarea id="dropBox" rows="5" placeholder="Say it any way you like — one sentence is enough. Example: 'A two-storey wooden house in Saitama for my family, on a 120 m² lot.'"></textarea>
+
+          <label class="field-label" for="projName">3 · Project name <span class="opt">(optional)</span></label>
+          <input type="text" id="projName" placeholder="e.g. Santiago Family House" autocomplete="off" />
+
+          <button type="button" class="btn btn-amber" id="composeBtn">🏗️ SEND TO THE AGENT — DRAW MY COMPLETE PROPOSAL PLAN</button>
+          <p class="desk-msg" id="deskMsg" aria-live="polite"></p>
+
+          <div class="request-wrap" id="requestWrap">
+            <h3>📋 YOUR REQUEST FOR THE AGENT</h3>
+            <p>Tap the box to select it all, then tap COPY and paste it to the Agent. This page sends nothing anywhere — the request is yours to carry.</p>
+            <textarea id="requestOut" readonly aria-label="Composed request for the Agent"></textarea>
+            <div class="request-actions">
+              <button type="button" class="btn btn-amber" id="copyBtn" style="margin-top:0;">📋 COPY THE REQUEST</button>
+              <button type="button" class="btn btn-ghost" id="saveBtn">💾 SAVE THIS PROJECT</button>
+            </div>
+            <p class="desk-msg" id="reqMsg" aria-live="polite"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= MY PROJECTS ================= -->
+      <section aria-labelledby="projects-h">
+        <div class="sec-head"><h2 id="projects-h">📚 MY PROJECTS</h2></div>
+        <p class="sec-sub">Projects you saved from the Desk. They live only on this device.</p>
+        <div id="projectList"></div>
+      </section>
+
+      <!-- ================= FOOTER ================= -->
+      <footer>
+        <p class="honest">SG BUILDMASTER gives general guidance and planning structure. It is not a licensed design — real construction must be signed by licensed professionals.</p>
+        <p class="credit">Created by Nick Santiago · Founder, QUENNE Initiative</p>
+      </footer>
+    </main>
+
+    <script>
+      (function(){
+        "use strict";
+        var KEY = "sgb_projects_v1";
+        var selectedType = "HOUSE";
+
+        var typeNotes = {
+          HOUSE: "🏠 HOUSE noted — a home project: the Architect leads, with survey, soil, and structure behind.",
+          BUILDING: "🏢 BUILDING noted — a larger build: full design crew, estimator, and permit roadmap matter most.",
+          INFRASTRUCTURE: "🌉 INFRASTRUCTURE noted — roads, bridges, water: the Civil Engineer leads, plus traffic and environmental checks.",
+          RENOVATION: "🔧 RENOVATION noted — an existing building: survey what stands first, then design the change."
+        };
+
+        var chips = Array.prototype.slice.call(document.querySelectorAll(".chip"));
+        var typeNote = document.getElementById("typeNote");
+        var dropBox = document.getElementById("dropBox");
+        var projName = document.getElementById("projName");
+        var composeBtn = document.getElementById("composeBtn");
+        var deskMsg = document.getElementById("deskMsg");
+        var requestWrap = document.getElementById("requestWrap");
+        var requestOut = document.getElementById("requestOut");
+        var copyBtn = document.getElementById("copyBtn");
+        var saveBtn = document.getElementById("saveBtn");
+        var reqMsg = document.getElementById("reqMsg");
+        var projectList = document.getElementById("projectList");
+
+        function setType(t){
+          selectedType = t;
+          chips.forEach(function(c){
+            c.setAttribute("aria-pressed", c.getAttribute("data-type") === t ? "true" : "false");
+          });
+          typeNote.textContent = typeNotes[t] || "";
+        }
+        chips.forEach(function(c){
+          c.addEventListener("click", function(){ setType(c.getAttribute("data-type")); });
+        });
+        setType("HOUSE");
+
+        function composeRequest(type, name, text){
+          var lines = [];
+          lines.push("SG BUILDMASTER — COMPLETE PROPOSAL PLAN REQUEST");
+          lines.push("");
+          lines.push("Project type: " + type);
+          if (name) lines.push("Project name: " + name);
+          lines.push("");
+          lines.push("THE PROJECT:");
+          lines.push(text);
+          lines.push("");
+          lines.push("Please draw the COMPLETE PROPOSAL PLAN for this project, in these five parts:");
+          lines.push("");
+          lines.push("(1) THE SITE — the first checks: land survey and legal boundaries, soil / ground conditions, and the zoning and legal limits on this land.");
+          lines.push("(2) THE CREW — which licensed professionals THIS project needs (surveyor, geotechnical engineer, architect, structural engineer, MEP, civil, estimator, permit specialist, project manager, contractor — only the ones this project truly needs), and what each one signs or delivers.");
+          lines.push("(3) THE DOCUMENTS — the proposal plan pieces in order: Site & Soil Report, Feasibility & Zoning Check, Concept Design, Detailed Drawings, Cost Estimate, Build Schedule, Permits Roadmap, Risk Plan — one plain line on what each contains.");
+          lines.push("(4) THE BUILD ORDER — the phases of the work in sequence, from ground preparation to handover.");
+          lines.push("(5) RISKS & PERMITS — the Japan permits roadmap for this project (including building confirmation, 建築確認申請, where it applies) and the top risks, each with a Plan B.");
+          lines.push("");
+          lines.push("Use only real, legal options. Never invent costs or prices as facts — say what must be quoted by a licensed professional.");
+          return lines.join("\n");
+        }
+
+        composeBtn.addEventListener("click", function(){
+          var text = dropBox.value.trim();
+          if (!text){
+            deskMsg.textContent = "✍️ Drop your project first — even one sentence is enough.";
+            dropBox.focus();
+            return;
+          }
+          deskMsg.textContent = "";
+          reqMsg.textContent = "";
+          requestOut.value = composeRequest(selectedType, projName.value.trim(), text);
+          requestWrap.classList.add("show");
+          requestWrap.scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+
+        requestOut.addEventListener("click", function(){ requestOut.select(); });
+        requestOut.addEventListener("focus", function(){ requestOut.select(); });
+
+        copyBtn.addEventListener("click", function(){
+          var done = function(){ reqMsg.textContent = "✅ Copied! Paste it to the Agent and your plan gets drawn."; };
+          var fallback = function(){
+            requestOut.focus(); requestOut.select();
+            try {
+              if (document.execCommand("copy")) { done(); }
+              else { reqMsg.textContent = "The text is selected — copy it with your keyboard or the copy menu."; }
+            } catch(e){
+              reqMsg.textContent = "The text is selected — copy it with your keyboard or the copy menu.";
+            }
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(requestOut.value).then(done, fallback);
+          } else { fallback(); }
+        });
+
+        /* ---------- MY PROJECTS (localStorage) ---------- */
+        function loadProjects(){
+          try {
+            var raw = localStorage.getItem(KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch(e){ return []; }
+        }
+        function storeProjects(arr){
+          try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch(e){}
+        }
+        function esc(s){
+          return String(s == null ? "" : s)
+            .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+            .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+        }
+        function fmtDate(ts){
+          try {
+            var d = new Date(ts);
+            return d.toLocaleDateString("en-GB", { day:"numeric", month:"short", year:"numeric" }) +
+                   " · " + d.toLocaleTimeString("en-GB", { hour:"2-digit", minute:"2-digit" });
+          } catch(e){ return ""; }
+        }
+
+        function renderProjects(){
+          var projects = loadProjects();
+          projectList.innerHTML = "";
+          if (!projects.length){
+            var empty = document.createElement("div");
+            empty.className = "empty-note";
+            empty.textContent = "No saved projects yet. Drop a project at the Build Desk above, draw its request, then tap SAVE THIS PROJECT — it will wait for you here.";
+            projectList.appendChild(empty);
+            return;
+          }
+          projects.forEach(function(p, idx){
+            var card = document.createElement("article");
+            card.className = "project";
+            card.innerHTML =
+              '<span class="p-type">' + esc(p.type) + '</span>' +
+              '<h3>' + esc(p.name || "Untitled project") + '</h3>' +
+              '<p class="p-date">Saved ' + esc(fmtDate(p.ts)) + '</p>' +
+              '<p class="p-text">' + esc(p.text) + '</p>' +
+              '<div class="p-actions">' +
+                '<button type="button" class="btn btn-ghost" data-act="open" data-idx="' + idx + '">📂 RE-OPEN</button>' +
+                '<button type="button" class="btn btn-danger" data-act="del" data-idx="' + idx + '">🗑 DELETE</button>' +
+              '</div>';
+            projectList.appendChild(card);
+          });
+        }
+
+        projectList.addEventListener("click", function(ev){
+          var btn = ev.target.closest ? ev.target.closest("button[data-act]") : null;
+          if (!btn) return;
+          var idx = parseInt(btn.getAttribute("data-idx"), 10);
+          var projects = loadProjects();
+          var p = projects[idx];
+          if (!p) return;
+          if (btn.getAttribute("data-act") === "open"){
+            setType(p.type || "HOUSE");
+            projName.value = p.name || "";
+            dropBox.value = p.text || "";
+            requestOut.value = p.request || composeRequest(p.type || "HOUSE", p.name || "", p.text || "");
+            requestWrap.classList.add("show");
+            deskMsg.textContent = "";
+            reqMsg.textContent = "📂 Project re-opened — its request is ready below to copy.";
+            document.getElementById("desk-h").scrollIntoView({ behavior:"smooth", block:"start" });
+          } else if (btn.getAttribute("data-act") === "del"){
+            projects.splice(idx, 1);
+            storeProjects(projects);
+            renderProjects();
+          }
+        });
+
+        saveBtn.addEventListener("click", function(){
+          var text = dropBox.value.trim();
+          if (!text){
+            reqMsg.textContent = "✍️ Nothing to save yet — drop your project text first.";
+            return;
+          }
+          var projects = loadProjects();
+          projects.unshift({
+            type: selectedType,
+            name: projName.value.trim(),
+            text: text,
+            request: requestOut.value || composeRequest(selectedType, projName.value.trim(), text),
+            ts: Date.now()
+          });
+          storeProjects(projects);
+          renderProjects();
+          reqMsg.textContent = "💾 Saved! Find it in MY PROJECTS below.";
+          document.getElementById("projects-h").scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+
+        renderProjects();
+      })();
+    </script>
+  </body>
+</html>
