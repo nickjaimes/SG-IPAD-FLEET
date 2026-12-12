@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>SG STORM CHASER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#f2f5f9; --bg2:#e4ebf3; --panel:#ffffff; --panel2:#eef3f8;
+        --ink:#12212f; --ink2:#43586c; --line:#c9d6e2;
+        --gold:#b57f03; --gold-bright:#d99e04; --gold-soft:#fdf3d3;
+        --sky:#0e6fb8; --sky-soft:#e2f0fb;
+        --ok:#0d7a4a; --ok-soft:#e0f4e9;
+        --warn:#9a6200; --warn-soft:#fdeed3;
+        --danger:#c1170f; --danger-soft:#fde4e2;
+        --shadow:0 2px 10px rgba(18,33,47,.10);
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+        color:var(--ink);
+        font-family:"Archivo","Noto Sans JP",-apple-system,"Hiragino Sans","Yu Gothic",sans-serif;
+        font-size:18px; line-height:1.5;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){ min-height:2rem; }
+      .wrap{ max-width:1060px; margin:0 auto; padding:18px 16px 48px; }
+
+      /* ---------- header ---------- */
+      header.top{ padding:10px 0 4px; }
+      .brand-row{ display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:14px; }
+      h1{ font-size:clamp(34px,7vw,54px); line-height:1.02; margin:0; font-weight:900; letter-spacing:.5px; }
+      h1 .bolt{ color:var(--gold); }
+      .tagline{ font-size:clamp(17px,3.4vw,21px); color:var(--ink2); font-weight:700; margin:8px 0 0; max-width:34em; }
+      .clock-box{ text-align:right; }
+      .clock{ font-size:30px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.1; }
+      .clock-date{ color:var(--ink2); font-weight:700; font-size:16px; }
+      .lang-row{ display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+      .lang-btn{
+        flex:1 1 100px; min-height:52px; border:3px solid var(--line); background:var(--panel);
+        color:var(--ink); font:inherit; font-weight:800; font-size:18px; border-radius:12px; cursor:pointer;
+      }
+      .lang-btn[aria-pressed="true"]{ background:var(--gold); border-color:var(--gold); color:#1c1400; }
+
+      /* ---------- alert banner ---------- */
+      .alert{
+        margin-top:18px; border-radius:14px; padding:16px 18px; border:3px solid;
+        display:none; box-shadow:var(--shadow);
+      }
+      .alert.show{ display:block; }
+      .alert .alert-title{ font-size:clamp(21px,4.6vw,27px); font-weight:900; line-height:1.2; }
+      .alert .alert-sub{ font-weight:700; margin-top:4px; }
+      .alert.lvl-calm{ background:var(--ok-soft); border-color:var(--ok); }
+      .alert.lvl-watch{ background:var(--warn-soft); border-color:var(--warn); }
+      .alert.lvl-warning{ background:var(--danger-soft); border-color:var(--danger); }
+      .alert.lvl-severe{ background:var(--danger); border-color:var(--danger); color:#fff; }
+
+      /* ---------- sections ---------- */
+      section{ margin-top:30px; }
+      h2{ font-size:clamp(24px,5vw,32px); font-weight:900; margin:0 0 6px; line-height:1.15; }
+      h2 .accent{ color:var(--gold); }
+      .sec-sub{ color:var(--ink2); font-weight:700; margin:0 0 14px; }
+      .card{ background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:18px; box-shadow:var(--shadow); }
+
+      /* ---------- location ---------- */
+      .loc-grid{ display:grid; gap:12px; grid-template-columns:minmax(0,1fr); }
+      .loc-grid > *{ min-width:0; }
+      @media (min-width:720px){ .loc-grid{ grid-template-columns:1fr 1fr; } }
+      .big-btn{
+        display:flex; align-items:center; justify-content:center; gap:10px;
+        min-height:64px; width:100%; border-radius:14px; border:3px solid var(--gold);
+        background:var(--gold); color:#1c1400; font:inherit; font-weight:900; font-size:21px; cursor:pointer;
+        box-shadow:0 4px 0 var(--gold-bright), var(--shadow);
+      }
+      .big-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--gold-bright); }
+      .big-btn.ghost{ background:var(--panel); color:var(--ink); border-color:var(--line); box-shadow:0 4px 0 var(--line), var(--shadow); }
+      .big-btn.ghost:active{ box-shadow:0 1px 0 var(--line); }
+      .search-row{ display:flex; gap:10px; min-width:0; }
+      .search-row button{ flex:0 0 auto; }
+      .search-row input{
+        flex:1; min-width:0; min-height:64px; border-radius:14px; border:3px solid var(--line);
+        background:var(--panel); color:var(--ink); font:inherit; font-size:19px; font-weight:700; padding:0 16px;
+      }
+      .search-row button{
+        min-height:64px; padding:0 22px; border-radius:14px; border:3px solid var(--sky);
+        background:var(--sky); color:#fff; font:inherit; font-weight:900; font-size:19px; cursor:pointer;
+      }
+      .chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+      .chip{
+        min-height:52px; padding:8px 18px; border-radius:999px; border:3px solid var(--line);
+        background:var(--panel); color:var(--ink); font:inherit; font-weight:800; font-size:18px; cursor:pointer;
+      }
+      .chip[aria-pressed="true"]{ background:var(--sky-soft); border-color:var(--sky); color:var(--sky); }
+      .search-results{ display:grid; gap:10px; margin-top:12px; }
+      .search-results:empty{ display:none; }
+      .loc-name{ font-size:clamp(22px,5vw,30px); font-weight:900; margin-top:16px; }
+      .loc-meta{ color:var(--ink2); font-weight:700; }
+      .status-line{ font-weight:800; margin-top:8px; min-height:1.5em; }
+      .status-line.err{ color:var(--danger); }
+
+      /* ---------- now ---------- */
+      .now-grid{ display:grid; gap:14px; grid-template-columns:minmax(0,1fr); }
+      .now-grid > *{ min-width:0; }
+      @media (min-width:720px){ .now-grid{ grid-template-columns:1.15fr .85fr; } }
+      .temp-huge{ font-size:clamp(64px,16vw,104px); font-weight:900; line-height:1; font-variant-numeric:tabular-nums; }
+      .cond-label{ font-size:clamp(22px,5vw,28px); font-weight:900; margin-top:6px; }
+      .feels{ color:var(--ink2); font-weight:800; font-size:19px; margin-top:4px; }
+      .stat-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:14px; }
+      @media (min-width:720px){ .stat-grid{ grid-template-columns:repeat(4,1fr); } }
+      .stat{ background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:12px 14px; }
+      .stat .k{ font-size:15px; font-weight:800; color:var(--ink2); text-transform:uppercase; letter-spacing:.6px; }
+      .stat .v{ font-size:27px; font-weight:900; font-variant-numeric:tabular-nums; line-height:1.15; }
+      .stat .s{ font-size:15px; font-weight:700; color:var(--ink2); }
+      .compass-wrap{ display:flex; align-items:center; gap:18px; flex-wrap:wrap; }
+      .wind-big{ font-size:clamp(38px,9vw,54px); font-weight:900; line-height:1.05; font-variant-numeric:tabular-nums; }
+      .wind-sub{ font-weight:800; color:var(--ink2); font-size:18px; }
+      .gust-note{ margin-top:10px; font-weight:800; background:var(--gold-soft); border:2px solid var(--gold); color:var(--ink); border-radius:12px; padding:10px 14px; }
+
+      /* ---------- chart ---------- */
+      .chart-box{ width:100%; overflow:hidden; }
+      svg text{ font-family:inherit; }
+      .legend{ display:flex; gap:18px; flex-wrap:wrap; font-weight:800; color:var(--ink2); margin-top:8px; }
+      .legend .sw{ display:inline-block; width:16px; height:16px; border-radius:4px; vertical-align:-2px; margin-right:6px; }
+
+      /* ---------- hourly / daily ---------- */
+      .hours{ display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:10px; }
+      .hour{ background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:10px; text-align:center; }
+      .hour .h{ font-weight:900; font-size:17px; }
+      .hour .t{ font-size:24px; font-weight:900; font-variant-numeric:tabular-nums; }
+      .hour .r{ font-weight:800; color:var(--sky); font-size:16px; }
+      .hour .g{ font-weight:800; color:var(--ink2); font-size:15px; }
+      .days{ display:grid; gap:12px; }
+      @media (min-width:720px){ .days{ grid-template-columns:1fr 1fr; } }
+      .day{ background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:16px 18px; box-shadow:var(--shadow); }
+      .day-head{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+      .day-name{ font-size:22px; font-weight:900; }
+      .day-temp{ font-size:22px; font-weight:900; font-variant-numeric:tabular-nums; }
+      .day-meta{ display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:8px; font-weight:800; color:var(--ink2); }
+      .risk{ display:inline-block; padding:4px 12px; border-radius:999px; font-weight:900; font-size:16px; border:2px solid; }
+      .risk.low{ background:var(--ok-soft); border-color:var(--ok); color:var(--ok); }
+      .risk.mod{ background:var(--warn-soft); border-color:var(--warn); color:var(--warn); }
+      .risk.high{ background:var(--danger-soft); border-color:var(--danger); color:var(--danger); }
+
+      /* ---------- links ---------- */
+      .link-grid{ display:grid; gap:12px; }
+      @media (min-width:720px){ .link-grid{ grid-template-columns:1fr 1fr; } }
+      a.link-btn{
+        display:flex; align-items:center; gap:14px; min-height:72px; padding:12px 18px;
+        background:var(--panel); border:3px solid var(--line); border-radius:14px; color:var(--ink);
+        text-decoration:none; box-shadow:0 4px 0 var(--line), var(--shadow);
+      }
+      a.link-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--line); }
+      a.link-btn .lt{ font-size:20px; font-weight:900; line-height:1.2; }
+      a.link-btn .ls{ font-size:16px; font-weight:700; color:var(--ink2); }
+      a.link-btn .ic{ font-size:30px; line-height:1; }
+
+      /* ---------- safety ---------- */
+      .safe-list{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+      .safe-list li{
+        background:var(--panel2); border:2px solid var(--line); border-radius:14px;
+        padding:12px 16px; font-weight:700; font-size:18px; display:flex; gap:12px; align-items:flex-start;
+      }
+      .safe-list .n{
+        flex:0 0 auto; width:34px; height:34px; border-radius:50%; background:var(--gold); color:#1c1400;
+        font-weight:900; display:flex; align-items:center; justify-content:center; font-size:18px;
+      }
+      .call-row{ display:grid; gap:12px; margin-top:14px; }
+      @media (min-width:720px){ .call-row{ grid-template-columns:1fr 1fr; } }
+      a.call-btn{
+        display:flex; align-items:center; justify-content:center; gap:10px; min-height:68px;
+        border-radius:14px; font-weight:900; font-size:23px; text-decoration:none;
+        background:var(--danger); color:#fff; border:3px solid var(--danger);
+        box-shadow:0 4px 0 #7d0d08, var(--shadow);
+      }
+      a.call-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #7d0d08; }
+      a.call-btn.police{ background:var(--sky); border-color:var(--sky); box-shadow:0 4px 0 #0a4d7a, var(--shadow); color:#fff; }
+
+      /* ---------- log ---------- */
+      .log-list{ display:grid; gap:10px; margin-top:14px; }
+      .log-item{ background:var(--panel2); border:2px solid var(--line); border-radius:14px; padding:12px 16px; font-weight:700; }
+      .log-item .lt-time{ font-weight:900; }
+      .log-empty{ color:var(--ink2); font-weight:700; }
+      .btn-row{ display:grid; gap:12px; }
+      @media (min-width:720px){ .btn-row{ grid-template-columns:1fr 1fr; } }
+
+      footer{ margin-top:36px; color:var(--ink2); font-weight:700; font-size:16px; }
+      footer a{ color:var(--sky); }
+      .hidden{ display:none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="top">
+        <div class="brand-row">
+          <div>
+            <h1>SG STORM <span class="bolt">CHASER</span></h1>
+            <p class="tagline" data-i18n="tagline">Live storm tracking for Japan — wind, pressure, rain and typhoons, watched for you around the clock.</p>
+          </div>
+          <div class="clock-box" aria-live="off">
+            <div class="clock" id="clock">--:--:--</div>
+            <div class="clock-date" id="clockDate">—</div>
+          </div>
+        </div>
+        <div class="lang-row" role="group" aria-label="Language">
+          <button class="lang-btn" data-lang="en" aria-pressed="true">ENGLISH</button>
+          <button class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button>
+          <button class="lang-btn" data-lang="es" aria-pressed="false">ESPAÑOL</button>
+        </div>
+      </header>
+
+      <div class="alert" id="alertBox" role="alert">
+        <div class="alert-title" id="alertTitle"></div>
+        <div class="alert-sub" id="alertSub"></div>
+      </div>
+
+      <!-- LOCATION -->
+      <section aria-labelledby="h-location">
+        <h2 id="h-location"><span class="accent">◈</span> <span data-i18n="locTitle">Chase Location</span></h2>
+        <p class="sec-sub" data-i18n="locSub">Pick a city, search anywhere, or use your GPS position.</p>
+        <div class="loc-grid">
+          <button class="big-btn" id="gpsBtn">📍 <span data-i18n="gpsBtn">USE MY LOCATION</span></button>
+          <div class="search-row">
+            <input id="searchInput" type="text" data-i18n-ph="searchPh" placeholder="Search a city… e.g. Kyoto" autocomplete="off" />
+            <button id="searchBtn" data-i18n="searchBtn">SEARCH</button>
+          </div>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+        <div class="chips" id="cityChips"></div>
+        <div class="loc-name" id="locName">Tokyo, Japan</div>
+        <div class="loc-meta" id="locMeta"></div>
+        <div class="status-line" id="statusLine"></div>
+        <div style="margin-top:12px">
+          <button class="big-btn ghost" id="refreshBtn">↻ <span data-i18n="refreshBtn">REFRESH READINGS</span></button>
+        </div>
+      </section>
+
+      <!-- NOW -->
+      <section aria-labelledby="h-now">
+        <h2 id="h-now"><span class="accent">◈</span> <span data-i18n="nowTitle">Right Now</span></h2>
+        <p class="sec-sub" id="updatedLine"></p>
+        <div class="now-grid">
+          <div class="card">
+            <div class="temp-huge"><span id="curTemp">--</span>°</div>
+            <div class="cond-label" id="curCond">—</div>
+            <div class="feels"><span data-i18n="feelsLike">Feels like</span> <span id="curFeels">--</span>°<span id="sunNote"></span></div>
+            <div class="stat-grid">
+              <div class="stat"><div class="k" data-i18n="stHumidity">Humidity</div><div class="v"><span id="stHumidity">--</span><span class="s"> %</span></div></div>
+              <div class="stat"><div class="k" data-i18n="stRain">Rain (1h)</div><div class="v"><span id="stRain">--</span><span class="s"> mm</span></div></div>
+              <div class="stat"><div class="k" data-i18n="stCloud">Cloud cover</div><div class="v"><span id="stCloud">--</span><span class="s"> %</span></div></div>
+              <div class="stat"><div class="k" data-i18n="stPressure">Pressure</div><div class="v"><span id="stPressure">----</span><span class="s"> hPa</span></div><div class="s" id="pressureTrend"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="compass-wrap">
+              <svg width="132" height="132" viewBox="0 0 132 132" role="img" aria-label="Wind direction compass">
+                <circle cx="66" cy="66" r="60" fill="none" stroke="var(--line)" stroke-width="3"/>
+                <text x="66" y="22" text-anchor="middle" font-size="17" font-weight="900" fill="var(--ink)">N</text>
+                <text x="66" y="122" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink2)">S</text>
+                <text x="112" y="72" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink2)">E</text>
+                <text x="20" y="72" text-anchor="middle" font-size="15" font-weight="800" fill="var(--ink2)">W</text>
+                <g id="needle" style="transform-origin:66px 66px">
+                  <polygon points="66,26 75,70 66,62 57,70" fill="var(--gold)"/>
+                </g>
+                <circle cx="66" cy="66" r="6" fill="var(--ink)"/>
+              </svg>
+              <div>
+                <div class="wind-big"><span id="windSpeed">--</span> <span style="font-size:.45em">km/h</span></div>
+                <div class="wind-sub"><span data-i18n="windFrom">Wind from</span> <span id="windDirLabel">—</span> · <span data-i18n="beaufort">Beaufort</span> <span id="beaufortVal">-</span></div>
+                <div class="wind-sub"><span data-i18n="gustsTo">Gusts to</span> <strong style="color:var(--ink)"><span id="windGust">--</span> km/h</strong></div>
+              </div>
+            </div>
+            <div class="gust-note" id="gustNote"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CHART -->
+      <section aria-labelledby="h-chart">
+        <h2 id="h-chart"><span class="accent">◈</span> <span data-i18n="chartTitle">Next 24 Hours — Gusts &amp; Pressure</span></h2>
+        <p class="sec-sub" data-i18n="chartSub">Falling pressure + rising gusts = a storm moving in. Watch the two lines together.</p>
+        <div class="card">
+          <div class="chart-box" id="chartBox"></div>
+          <div class="legend">
+            <span><span class="sw" style="background:var(--gold)"></span><span data-i18n="legGust">Wind gusts (km/h)</span></span>
+            <span><span class="sw" style="background:var(--sky)"></span><span data-i18n="legPressure">Pressure (hPa)</span></span>
+          </div>
+        </div>
+      </section>
+
+      <!-- HOURLY -->
+      <section aria-labelledby="h-hours">
+        <h2 id="h-hours"><span class="accent">◈</span> <span data-i18n="hoursTitle">Hour by Hour</span></h2>
+        <p class="sec-sub" data-i18n="hoursSub">Temperature, rain chance and gusts for the next 12 hours.</p>
+        <div class="hours" id="hoursGrid"></div>
+      </section>
+
+      <!-- 7 DAY -->
+      <section aria-labelledby="h-days">
+        <h2 id="h-days"><span class="accent">◈</span> <span data-i18n="daysTitle">7-Day Storm Outlook</span></h2>
+        <p class="sec-sub" data-i18n="daysSub">Each day scored for storm risk from its strongest gusts, total rain and lowest pressure.</p>
+        <div class="days" id="daysGrid"></div>
+      </section>
+
+      <!-- TYPHOON DESK -->
+      <section aria-labelledby="h-typhoon">
+        <h2 id="h-typhoon"><span class="accent">◈</span> <span data-i18n="tyTitle">Typhoon Desk</span></h2>
+        <p class="sec-sub" data-i18n="tySub">Official tracks and warnings — one tap to the sources the chasers trust.</p>
+        <div class="link-grid">
+          <a class="link-btn" href="https://www.jma.go.jp/bosai/map.html#5/34.5/137/=&elem=root&contents=typhoon" target="_blank" rel="noopener">
+            <span class="ic">🌀</span><span><span class="lt" data-i18n="tyJma">JMA Typhoon Information</span><br /><span class="ls" data-i18n="tyJmaSub">Japan Meteorological Agency — official tracks</span></span>
+          </a>
+          <a class="link-btn" href="https://www.jma.go.jp/bosai/warning/" target="_blank" rel="noopener">
+            <span class="ic">⚠️</span><span><span class="lt" data-i18n="tyWarn">JMA Warnings &amp; Advisories</span><br /><span class="ls" data-i18n="tyWarnSub">Storm, heavy rain and flood warnings by area</span></span>
+          </a>
+          <a class="link-btn" href="https://www.jma.go.jp/bosai/nowc/" target="_blank" rel="noopener">
+            <span class="ic">🌧️</span><span><span class="lt" data-i18n="tyRadar">JMA Rain Radar (Nowcast)</span><br /><span class="ls" data-i18n="tyRadarSub">Live rain radar over Japan</span></span>
+          </a>
+          <a class="link-btn" href="https://www.windy.com" target="_blank" rel="noopener">
+            <span class="ic">🌐</span><span><span class="lt">Windy.com</span><br /><span class="ls" data-i18n="tyWindySub">Global wind, rain and pressure maps</span></span>
+          </a>
+          <a class="link-btn" href="https://www.metoc.navy.mil/jtwc/jtwc.html" target="_blank" rel="noopener">
+            <span class="ic">🎖️</span><span><span class="lt" data-i18n="tyJtwc">JTWC — Joint Typhoon Warning Center</span><br /><span class="ls" data-i18n="tyJtwcSub">US Navy Pacific typhoon forecasts</span></span>
+          </a>
+          <a class="link-btn" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener">
+            <span class="ic">🛡️</span><span><span class="lt">SAFEWAY GUARDIAN</span><br /><span class="ls" data-i18n="tySgSub">SOS, evacuation and lifelines — the sister app</span></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- SAFETY -->
+      <section aria-labelledby="h-safety">
+        <h2 id="h-safety"><span class="accent">◈</span> <span data-i18n="safeTitle">When the Storm Hits</span></h2>
+        <p class="sec-sub" data-i18n="safeSub">The chaser's rules — read them before the wind picks up.</p>
+        <ul class="safe-list" id="safeList"></ul>
+        <div class="call-row">
+          <a class="call-btn" href="tel:119">🚑 <span data-i18n="call119">FIRE / AMBULANCE — 119</span></a>
+          <a class="call-btn police" href="tel:110">🚓 <span data-i18n="call110">POLICE — 110</span></a>
+        </div>
+      </section>
+
+      <!-- FIELD LOG -->
+      <section aria-labelledby="h-log">
+        <h2 id="h-log"><span class="accent">◈</span> <span data-i18n="logTitle">Chaser's Field Log</span></h2>
+        <p class="sec-sub" data-i18n="logSub">Stamp the current readings into your log while you watch the sky. Entries live in this visit — download the log to keep it.</p>
+        <div class="btn-row">
+          <button class="big-btn" id="logBtn">✎ <span data-i18n="logBtn">LOG THIS READING</span></button>
+          <button class="big-btn ghost" id="downloadBtn">⬇ <span data-i18n="downloadBtn">DOWNLOAD LOG (.txt)</span></button>
+        </div>
+        <div class="log-list" id="logList"><p class="log-empty" data-i18n="logEmpty">No entries yet — log your first reading.</p></div>
+      </section>
+
+      <footer>
+        <p><span data-i18n="footData">Weather data:</span> <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a> · <span data-i18n="footOff">Official warnings &amp; tracks:</span> <a href="https://www.jma.go.jp" target="_blank" rel="noopener">Japan Meteorological Agency</a></p>
+        <p data-i18n="footNote">SG STORM CHASER reads live instruments — it never guesses. If the sky and the screen disagree, trust the sky and go inside.</p>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= i18n ================= */
+      var I18N = {
+        en: {
+          tagline: "Live storm tracking for Japan — wind, pressure, rain and typhoons, watched for you around the clock.",
+          locTitle: "Chase Location", locSub: "Pick a city, search anywhere, or use your GPS position.",
+          gpsBtn: "USE MY LOCATION", searchPh: "Search a city… e.g. Kyoto", searchBtn: "SEARCH",
+          refreshBtn: "REFRESH READINGS",
+          nowTitle: "Right Now", feelsLike: "Feels like",
+          stHumidity: "Humidity", stRain: "Rain (1h)", stCloud: "Cloud cover", stPressure: "Pressure",
+          windFrom: "Wind from", beaufort: "Beaufort", gustsTo: "Gusts to",
+          chartTitle: "Next 24 Hours — Gusts & Pressure",
+          chartSub: "Falling pressure + rising gusts = a storm moving in. Watch the two lines together.",
+          legGust: "Wind gusts (km/h)", legPressure: "Pressure (hPa)",
+          hoursTitle: "Hour by Hour", hoursSub: "Temperature, rain chance and gusts for the next 12 hours.",
+          daysTitle: "7-Day Storm Outlook",
+          daysSub: "Each day scored for storm risk from its strongest gusts, total rain and lowest pressure.",
+          tyTitle: "Typhoon Desk", tySub: "Official tracks and warnings — one tap to the sources the chasers trust.",
+          tyJma: "JMA Typhoon Information", tyJmaSub: "Japan Meteorological Agency — official tracks",
+          tyWarn: "JMA Warnings & Advisories", tyWarnSub: "Storm, heavy rain and flood warnings by area",
+          tyRadar: "JMA Rain Radar (Nowcast)", tyRadarSub: "Live rain radar over Japan",
+          tyWindySub: "Global wind, rain and pressure maps",
+          tyJtwc: "JTWC — Joint Typhoon Warning Center", tyJtwcSub: "US Navy Pacific typhoon forecasts",
+          tySgSub: "SOS, evacuation and lifelines — the sister app",
+          safeTitle: "When the Storm Hits", safeSub: "The chaser's rules — read them before the wind picks up.",
+          call119: "FIRE / AMBULANCE — 119", call110: "POLICE — 110",
+          logTitle: "Chaser's Field Log",
+          logSub: "Stamp the current readings into your log while you watch the sky. Entries live in this visit — download the log to keep it.",
+          logBtn: "LOG THIS READING", downloadBtn: "DOWNLOAD LOG (.txt)",
+          logEmpty: "No entries yet — log your first reading.",
+          footData: "Weather data:", footOff: "Official warnings & tracks:",
+          footNote: "SG STORM CHASER reads live instruments — it never guesses. If the sky and the screen disagree, trust the sky and go inside.",
+          loading: "Reading the instruments…", updated: "Updated", loadFail: "Could not reach the weather instruments. Check your connection and tap REFRESH.",
+          gpsFail: "GPS position not available — pick a city instead.", searching: "Searching…", noResults: "No places found — try another spelling.",
+          pressureRising: "Rising — weather improving", pressureSteady: "Steady", pressureFalling: "Falling — weather turning", pressurePlunging: "Dropping fast — storm approaching",
+          gustCalm: "Winds are manageable right now. Keep watching the pressure.",
+          gustStrong: "Strong gusts — loose objects outside can fly. Secure them now.",
+          gustDanger: "DANGEROUS gusts — stay indoors, away from windows.",
+          lvlCalmT: "✅ ALL CLEAR — NO STORM SIGNAL", lvlCalmS: "Readings at this location are calm right now. The chaser keeps watching.",
+          lvlWatchT: "🟡 STORM WATCH", lvlWatchS: "Wind or falling pressure at this location deserves attention. Check the outlook below.",
+          lvlWarningT: "🟠 STORM WARNING", lvlWarningS: "Strong gusts or a fast-falling barometer at this location. Secure loose items and limit travel.",
+          lvlSevereT: "🔴 SEVERE STORM — STAY INDOORS", lvlSevereS: "Dangerous readings at this location right now. Stay inside, away from windows, and follow JMA warnings.",
+          riskLow: "LOW RISK", riskMod: "STORM RISK", riskHigh: "HIGH RISK",
+          rainWord: "rain", gustWord: "gusts", lowPWord: "low",
+          logNeed: "Wait for the first reading before logging.",
+          safeItems: [
+            "Charge phones and battery packs before the storm arrives — power cuts come first.",
+            "Bring in or tie down anything the wind can carry: bicycles, plants, laundry poles.",
+            "Fill the bath and bottles with water; keep a torch and radio where you can reach them in the dark.",
+            "Never chase near rivers, the sea or underpasses — water rises faster than you can run.",
+            "If gusts pass 90 km/h, stay indoors away from windows. Flying debris is the storm's real weapon.",
+            "Follow JMA warnings and your city's evacuation orders — leave early, in daylight, by a high route."
+          ],
+          cond: {0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Light showers",81:"Rain showers",82:"Violent showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"},
+          dirs: ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"]
+        },
+        ja: {
+          tagline: "日本の嵐をライブ追跡 — 風・気圧・雨・台風を、24時間あなたのために見張ります。",
+          locTitle: "追跡地点", locSub: "都市を選ぶか、検索するか、GPSで現在地を指定できます。",
+          gpsBtn: "現在地を使う", searchPh: "都市を検索… 例：京都", searchBtn: "検索",
+          refreshBtn: "最新データに更新",
+          nowTitle: "現在の状況", feelsLike: "体感",
+          stHumidity: "湿度", stRain: "雨量（1時間）", stCloud: "雲量", stPressure: "気圧",
+          windFrom: "風向", beaufort: "風力", gustsTo: "最大瞬間風速",
+          chartTitle: "これから24時間 — 突風と気圧",
+          chartSub: "気圧の低下＋突風の上昇＝嵐の接近サイン。2つの線を一緒に見ましょう。",
+          legGust: "最大瞬間風速 (km/h)", legPressure: "気圧 (hPa)",
+          hoursTitle: "1時間ごと", hoursSub: "これから12時間の気温・降水確率・突風。",
+          daysTitle: "7日間の嵐見通し",
+          daysSub: "各日を最大瞬間風速・総雨量・最低気圧から嵐リスクで評価します。",
+          tyTitle: "台風デスク", tySub: "公式の進路と警報 — チェイサーが信頼する情報源へワンタップ。",
+          tyJma: "気象庁 台風情報", tyJmaSub: "気象庁 — 公式の台風進路",
+          tyWarn: "気象庁 警報・注意報", tyWarnSub: "暴風・大雨・洪水の警報を地域別に",
+          tyRadar: "気象庁 雨雲レーダー（ナウキャスト）", tyRadarSub: "日本上空のライブ雨雲レーダー",
+          tyWindySub: "世界の風・雨・気圧マップ",
+          tyJtwc: "JTWC — 米合同台風警報センター", tyJtwcSub: "米海軍の太平洋台風予報",
+          tySgSub: "SOS・避難・ライフライン — 姉妹アプリ",
+          safeTitle: "嵐が来たら", safeSub: "チェイサーの鉄則 — 風が強くなる前に読んでください。",
+          call119: "消防・救急 — 119", call110: "警察 — 110",
+          logTitle: "チェイサーの観測ログ",
+          logSub: "空を眺めながら、現在の数値をログに刻みましょう。記録はこの訪問中のみ有効 — 残すならダウンロードを。",
+          logBtn: "この数値を記録", downloadBtn: "ログをダウンロード (.txt)",
+          logEmpty: "まだ記録がありません — 最初の観測を記録しましょう。",
+          footData: "気象データ：", footOff: "公式の警報・進路：",
+          footNote: "SG STORM CHASERはライブ計測を読むだけ — 推測はしません。空と画面が食い違ったら、空を信じて屋内へ。",
+          loading: "計測器を読んでいます…", updated: "更新", loadFail: "気象データに接続できませんでした。接続を確認して「更新」を押してください。",
+          gpsFail: "GPS位置を取得できませんでした — 都市を選んでください。", searching: "検索中…", noResults: "場所が見つかりません — 別の表記でお試しください。",
+          pressureRising: "上昇中 — 天気は回復へ", pressureSteady: "横ばい", pressureFalling: "低下中 — 天気が崩れる兆し", pressurePlunging: "急低下 — 嵐が接近中",
+          gustCalm: "現在の風は穏やかです。気圧の動きを見続けましょう。",
+          gustStrong: "強い突風 — 屋外の飛びやすい物を今すぐ固定してください。",
+          gustDanger: "危険な突風 — 屋内に留まり、窓から離れてください。",
+          lvlCalmT: "✅ 晴れ信号 — 嵐の兆候なし", lvlCalmS: "この地点の数値は現在穏やかです。チェイサーは見張り続けます。",
+          lvlWatchT: "🟡 嵐ウォッチ", lvlWatchS: "この地点の風または気圧低下に注意が必要です。下の見通しを確認してください。",
+          lvlWarningT: "🟠 嵐警報レベル", lvlWarningS: "この地点で強い突風または急激な気圧低下。飛散物を固定し、移動は控えめに。",
+          lvlSevereT: "🔴 猛烈な嵐 — 屋内に留まってください", lvlSevereS: "この地点は危険な数値です。屋内で窓から離れ、気象庁の警報に従ってください。",
+          riskLow: "低リスク", riskMod: "嵐リスク", riskHigh: "高リスク",
+          rainWord: "雨量", gustWord: "突風", lowPWord: "最低",
+          logNeed: "最初の計測を待ってから記録してください。",
+          safeItems: [
+            "嵐の到着前にスマホとモバイルバッテリーを充電 — 停電は最初に来ます。",
+            "自転車・植木・物干し竿など、風で飛ぶ物は屋内へ入れるか固定を。",
+            "浴槽とペットボトルに水を確保。懐中電灯とラジオは暗闇でも届く場所に。",
+            "川・海・地下道の近くでは絶対に追跡しない — 水は走るより速く上がります。",
+            "突風が90 km/hを超えたら屋内で窓から離れる。飛来物こそ嵐の本当の武器です。",
+            "気象庁の警報と自治体の避難指示に従う — 明るいうちに、高い道を通って早めに避難を。"
+          ],
+          cond: {0:"快晴",1:"晴れ",2:"一部曇り",3:"曇り",45:"霧",48:"霧氷",51:"弱い霧雨",53:"霧雨",55:"濃い霧雨",56:"着氷性霧雨",57:"着氷性霧雨",61:"弱い雨",63:"雨",65:"強い雨",66:"着氷性の雨",67:"着氷性の雨",71:"弱い雪",73:"雪",75:"強い雪",77:"霧雪",80:"弱いにわか雨",81:"にわか雨",82:"激しいにわか雨",85:"にわか雪",86:"にわか雪",95:"雷雨",96:"雹を伴う雷雨",99:"雹を伴う雷雨"},
+          dirs: ["北","北北東","北東","東北東","東","東南東","南東","南南東","南","南南西","南西","西南西","西","西北西","北西","北北西"]
+        },
+        es: {
+          tagline: "Seguimiento de tormentas en vivo para Japón — viento, presión, lluvia y tifones, vigilados para ti las 24 horas.",
+          locTitle: "Lugar de Caza", locSub: "Elige una ciudad, busca en cualquier lugar o usa tu posición GPS.",
+          gpsBtn: "USAR MI UBICACIÓN", searchPh: "Busca una ciudad… ej. Kioto", searchBtn: "BUSCAR",
+          refreshBtn: "ACTUALIZAR LECTURAS",
+          nowTitle: "Ahora Mismo", feelsLike: "Sensación",
+          stHumidity: "Humedad", stRain: "Lluvia (1h)", stCloud: "Nubes", stPressure: "Presión",
+          windFrom: "Viento del", beaufort: "Beaufort", gustsTo: "Ráfagas de",
+          chartTitle: "Próximas 24 Horas — Ráfagas y Presión",
+          chartSub: "Presión en caída + ráfagas en aumento = tormenta en camino. Observa las dos líneas juntas.",
+          legGust: "Ráfagas de viento (km/h)", legPressure: "Presión (hPa)",
+          hoursTitle: "Hora por Hora", hoursSub: "Temperatura, probabilidad de lluvia y ráfagas para las próximas 12 horas.",
+          daysTitle: "Perspectiva de Tormentas — 7 Días",
+          daysSub: "Cada día se evalúa por sus ráfagas más fuertes, lluvia total y presión más baja.",
+          tyTitle: "Mesa de Tifones", tySub: "Trayectorias y avisos oficiales — un toque a las fuentes en las que confían los cazadores.",
+          tyJma: "Información de Tifones JMA", tyJmaSub: "Agencia Meteorológica de Japón — trayectorias oficiales",
+          tyWarn: "Avisos y Alertas JMA", tyWarnSub: "Alertas de tormenta, lluvia intensa e inundación por zona",
+          tyRadar: "Radar de Lluvia JMA (Nowcast)", tyRadarSub: "Radar de lluvia en vivo sobre Japón",
+          tyWindySub: "Mapas mundiales de viento, lluvia y presión",
+          tyJtwc: "JTWC — Centro Conjunto de Alertas de Tifones", tyJtwcSub: "Pronósticos de tifones del Pacífico de la Marina de EE. UU.",
+          tySgSub: "SOS, evacuación y líneas de vida — la app hermana",
+          safeTitle: "Cuando Llega la Tormenta", safeSub: "Las reglas del cazador — léelas antes de que suba el viento.",
+          call119: "BOMBEROS / AMBULANCIA — 119", call110: "POLICÍA — 110",
+          logTitle: "Diario de Campo del Cazador",
+          logSub: "Registra las lecturas actuales mientras observas el cielo. Las entradas viven en esta visita — descarga el diario para conservarlo.",
+          logBtn: "REGISTRAR ESTA LECTURA", downloadBtn: "DESCARGAR DIARIO (.txt)",
+          logEmpty: "Aún no hay entradas — registra tu primera lectura.",
+          footData: "Datos meteorológicos:", footOff: "Avisos y trayectorias oficiales:",
+          footNote: "SG STORM CHASER lee instrumentos en vivo — nunca adivina. Si el cielo y la pantalla no coinciden, confía en el cielo y entra.",
+          loading: "Leyendo los instrumentos…", updated: "Actualizado", loadFail: "No se pudo contactar con los instrumentos. Revisa tu conexión y toca ACTUALIZAR.",
+          gpsFail: "Posición GPS no disponible — elige una ciudad.", searching: "Buscando…", noResults: "No se encontraron lugares — prueba con otra escritura.",
+          pressureRising: "Subiendo — el tiempo mejora", pressureSteady: "Estable", pressureFalling: "Bajando — el tiempo empeora", pressurePlunging: "Caída rápida — tormenta acercándose",
+          gustCalm: "Los vientos están manejables ahora. Sigue vigilando la presión.",
+          gustStrong: "Ráfagas fuertes — los objetos sueltos pueden volar. Asegúralos ahora.",
+          gustDanger: "Ráfagas PELIGROSAS — quédate dentro, lejos de las ventanas.",
+          lvlCalmT: "✅ TODO TRANQUILO — SIN SEÑAL DE TORMENTA", lvlCalmS: "Las lecturas en este lugar están calmadas ahora. El cazador sigue vigilando.",
+          lvlWatchT: "🟡 VIGILANCIA DE TORMENTA", lvlWatchS: "El viento o la presión en caída en este lugar merecen atención. Revisa la perspectiva abajo.",
+          lvlWarningT: "🟠 AVISO DE TORMENTA", lvlWarningS: "Ráfagas fuertes o barómetro en caída rápida en este lugar. Asegura objetos sueltos y limita los viajes.",
+          lvlSevereT: "🔴 TORMENTA SEVERA — QUÉDATE DENTRO", lvlSevereS: "Lecturas peligrosas en este lugar ahora mismo. Quédate dentro, lejos de las ventanas, y sigue los avisos de JMA.",
+          riskLow: "RIESGO BAJO", riskMod: "RIESGO DE TORMENTA", riskHigh: "RIESGO ALTO",
+          rainWord: "lluvia", gustWord: "ráfagas", lowPWord: "mín",
+          logNeed: "Espera la primera lectura antes de registrar.",
+          safeItems: [
+            "Carga teléfonos y baterías antes de que llegue la tormenta — los cortes de luz llegan primero.",
+            "Guarda o ata todo lo que el viento pueda llevarse: bicicletas, plantas, tendederos.",
+            "Llena la bañera y botellas con agua; ten una linterna y una radio al alcance en la oscuridad.",
+            "Nunca caces cerca de ríos, el mar o pasos subterráneos — el agua sube más rápido de lo que puedes correr.",
+            "Si las ráfagas pasan de 90 km/h, quédate dentro lejos de las ventanas. Los escombros voladores son el arma real de la tormenta.",
+            "Sigue los avisos de JMA y las órdenes de evacuación de tu ciudad — sal temprano, con luz, por una ruta alta."
+          ],
+          cond: {0:"Cielo despejado",1:"Casi despejado",2:"Parcialmente nublado",3:"Nublado",45:"Niebla",48:"Niebla helada",51:"Llovizna ligera",53:"Llovizna",55:"Llovizna densa",56:"Llovizna helada",57:"Llovizna helada",61:"Lluvia ligera",63:"Lluvia",65:"Lluvia intensa",66:"Lluvia helada",67:"Lluvia helada",71:"Nieve ligera",73:"Nieve",75:"Nieve intensa",77:"Granos de nieve",80:"Chubascos ligeros",81:"Chubascos",82:"Chubascos violentos",85:"Chubascos de nieve",86:"Chubascos de nieve",95:"Tormenta eléctrica",96:"Tormenta con granizo",99:"Tormenta con granizo"},
+          dirs: ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSO","SO","OSO","O","ONO","NO","NNO"]
+        }
+      };
+
+      var CITIES = [
+        { en:"Tokyo", ja:"東京", es:"Tokio", lat:35.6812, lon:139.7671 },
+        { en:"Saitama", ja:"さいたま", es:"Saitama", lat:35.8617, lon:139.6455 },
+        { en:"Yokohama", ja:"横浜", es:"Yokohama", lat:35.4437, lon:139.6380 },
+        { en:"Sendai", ja:"仙台", es:"Sendai", lat:38.2682, lon:140.8694 },
+        { en:"Nagoya", ja:"名古屋", es:"Nagoya", lat:35.1815, lon:136.9066 },
+        { en:"Osaka", ja:"大阪", es:"Osaka", lat:34.6937, lon:135.5023 },
+        { en:"Hiroshima", ja:"広島", es:"Hiroshima", lat:34.3853, lon:132.4553 },
+        { en:"Fukuoka", ja:"福岡", es:"Fukuoka", lat:33.5904, lon:130.4017 },
+        { en:"Kagoshima", ja:"鹿児島", es:"Kagoshima", lat:31.5602, lon:130.5581 },
+        { en:"Naha (Okinawa)", ja:"那覇（沖縄）", es:"Naha (Okinawa)", lat:26.2124, lon:127.6809 },
+        { en:"Sapporo", ja:"札幌", es:"Sapporo", lat:43.0618, lon:141.3545 }
+      ];
+
+      var lang = "en";
+      var place = { name:"Tokyo, Japan", lat:35.6812, lon:139.7671 };
+      var lastData = null;
+      var logEntries = [];
+
+      function t(k){ return I18N[lang][k] || I18N.en[k] || k; }
+      function $(id){ return document.getElementById(id); }
+      function fmt(n, d){ if(n === null || n === undefined || isNaN(n)) return "--"; return Number(n).toFixed(d === undefined ? 0 : d); }
+
+      /* ================= clock ================= */
+      function tickClock(){
+        var now = new Date();
+        var loc = lang === "ja" ? "ja-JP" : (lang === "es" ? "es-ES" : "en-GB");
+        try {
+          $("clock").textContent = new Intl.DateTimeFormat(loc, { timeZone:"Asia/Tokyo", hour:"2-digit", minute:"2-digit", second:"2-digit", hour12:false }).format(now);
+          $("clockDate").textContent = new Intl.DateTimeFormat(loc, { timeZone:"Asia/Tokyo", weekday:"long", year:"numeric", month:"long", day:"numeric" }).format(now);
+        } catch(e){
+          $("clock").textContent = now.toLocaleTimeString();
+          $("clockDate").textContent = now.toLocaleDateString();
+        }
+      }
+      setInterval(tickClock, 1000);
+
+      /* ================= language ================= */
+      function applyLang(){
+        document.documentElement.lang = lang === "ja" ? "ja" : lang;
+        document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+        document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.placeholder = t(el.getAttribute("data-i18n-ph")); });
+        document.querySelectorAll(".lang-btn").forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false"); });
+        renderChips();
+        renderSafe();
+        tickClock();
+        if (lastData) renderAll(lastData);
+      }
+      document.querySelectorAll(".lang-btn").forEach(function(b){
+        b.addEventListener("click", function(){ lang = b.getAttribute("data-lang"); applyLang(); });
+      });
+
+      /* ================= cities ================= */
+      function renderChips(){
+        var box = $("cityChips"); box.innerHTML = "";
+        CITIES.forEach(function(c){
+          var b = document.createElement("button");
+          b.className = "chip"; b.textContent = c[lang] || c.en;
+          var active = Math.abs(c.lat - place.lat) < 0.01 && Math.abs(c.lon - place.lon) < 0.01;
+          b.setAttribute("aria-pressed", active ? "true" : "false");
+          b.addEventListener("click", function(){
+            place = { name:(c[lang] || c.en) + (lang === "ja" ? "" : ", Japan"), lat:c.lat, lon:c.lon };
+            $("searchResults").innerHTML = "";
+            loadWeather();
+          });
+          box.appendChild(b);
+        });
+      }
+
+      /* ================= helpers ================= */
+      function dirLabel(deg){
+        var dirs = I18N[lang].dirs;
+        return dirs[Math.round(deg / 22.5) % 16];
+      }
+      function beaufort(kmh){
+        var limits = [1,5,11,19,28,38,49,61,74,88,102,117];
+        for (var i = 0; i < limits.length; i++){ if (kmh <= limits[i]) return i; }
+        return 12;
+      }
+      function condLabel(code){ return (I18N[lang].cond && I18N[lang].cond[code]) || I18N.en.cond[code] || "—"; }
+
+      function setStatus(msg, isErr){
+        var el = $("statusLine");
+        el.textContent = msg || "";
+        el.className = "status-line" + (isErr ? " err" : "");
+      }
+
+      /* ================= weather ================= */
+      function loadWeather(){
+        setStatus(t("loading"), false);
+        $("locName").textContent = place.name;
+        $("locMeta").textContent = place.lat.toFixed(3) + ", " + place.lon.toFixed(3);
+        renderChips();
+        var url = "https://api.open-meteo.com/v1/forecast?latitude=" + place.lat + "&longitude=" + place.lon +
+          "&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,wind_gusts_10m,cloud_cover" +
+          "&hourly=temperature_2m,precipitation_probability,surface_pressure,wind_gusts_10m" +
+          "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_gusts_10m_max,sunrise,sunset" +
+          "&timezone=auto&past_hours=6&forecast_days=8";
+        fetch(url, { cache:"no-store" })
+          .then(function(r){ if(!r.ok) throw new Error("http " + r.status); return r.json(); })
+          .then(function(d){ lastData = d; setStatus("", false); renderAll(d); })
+          .catch(function(){ setStatus(t("loadFail"), true); });
+      }
+
+      function renderAll(d){
+        var c = d.current;
+        var loc = lang === "ja" ? "ja-JP" : (lang === "es" ? "es-ES" : "en-GB");
+        var upd = new Date(c.time);
+        $("updatedLine").textContent = t("updated") + ": " + upd.toLocaleString(loc, { hour:"2-digit", minute:"2-digit", month:"short", day:"numeric" }) + " (" + (d.timezone_abbreviation || "") + ")";
+
+        /* now */
+        $("curTemp").textContent = fmt(c.temperature_2m);
+        $("curCond").textContent = condLabel(c.weather_code);
+        $("curFeels").textContent = fmt(c.apparent_temperature);
+        $("stHumidity").textContent = fmt(c.relative_humidity_2m);
+        $("stRain").textContent = fmt(c.precipitation, 1);
+        $("stCloud").textContent = fmt(c.cloud_cover);
+        $("stPressure").textContent = fmt(c.surface_pressure);
+        $("windSpeed").textContent = fmt(c.wind_speed_10m);
+        $("windGust").textContent = fmt(c.wind_gusts_10m);
+        $("windDirLabel").textContent = dirLabel(c.wind_direction_10m) + " (" + fmt(c.wind_direction_10m) + "°)";
+        $("beaufortVal").textContent = beaufort(c.wind_speed_10m);
+        $("needle").style.transform = "rotate(" + ((c.wind_direction_10m + 180) % 360) + "deg)";
+
+        /* sunrise / sunset */
+        if (d.daily && d.daily.sunrise && d.daily.sunrise[0]){
+          var sr = new Date(d.daily.sunrise[0]), ss = new Date(d.daily.sunset[0]);
+          var tf = { hour:"2-digit", minute:"2-digit", hour12:false };
+          $("sunNote").textContent = " · ☀ " + sr.toLocaleTimeString(loc, tf) + " – " + ss.toLocaleTimeString(loc, tf);
+        }
+
+        /* pressure trend from hourly: now vs 3h ago */
+        var trendTxt = "", trendDelta = 0;
+        if (d.hourly && d.hourly.time){
+          var nowIdx = -1;
+          for (var i = 0; i < d.hourly.time.length; i++){ if (d.hourly.time[i] <= c.time) nowIdx = i; }
+          if (nowIdx >= 3){
+            trendDelta = d.hourly.surface_pressure[nowIdx] - d.hourly.surface_pressure[nowIdx - 3];
+            if (trendDelta <= -2) trendTxt = "↓↓ " + t("pressurePlunging") + " (" + trendDelta.toFixed(1) + " hPa/3h)";
+            else if (trendDelta <= -0.6) trendTxt = "↓ " + t("pressureFalling") + " (" + trendDelta.toFixed(1) + " hPa/3h)";
+            else if (trendDelta >= 0.6) trendTxt = "↑ " + t("pressureRising") + " (+" + trendDelta.toFixed(1) + " hPa/3h)";
+            else trendTxt = "→ " + t("pressureSteady");
+          }
+        }
+        $("pressureTrend").textContent = trendTxt;
+
+        /* gust note */
+        var g = c.wind_gusts_10m;
+        $("gustNote").textContent = g >= 90 ? "🌪 " + t("gustDanger") : (g >= 60 ? "💨 " + t("gustStrong") : "🍃 " + t("gustCalm"));
+
+        renderAlert(c, trendDelta);
+        renderChart(d);
+        renderHours(d);
+        renderDays(d);
+      }
+
+      function renderAlert(c, trendDelta){
+        var box = $("alertBox"), lvl, title, sub;
+        var g = c.wind_gusts_10m, p = c.surface_pressure, thunder = (c.weather_code === 95 || c.weather_code === 96 || c.weather_code === 99);
+        if (g >= 118 || p < 960 || (thunder && g >= 90)){ lvl = "severe"; }
+        else if (g >= 90 || p < 980 || trendDelta <= -4){ lvl = "warning"; }
+        else if (g >= 60 || p < 1000 || trendDelta <= -2 || thunder){ lvl = "watch"; }
+        else { lvl = "calm"; }
+        if (lvl === "severe"){ title = t("lvlSevereT"); sub = t("lvlSevereS"); }
+        else if (lvl === "warning"){ title = t("lvlWarningT"); sub = t("lvlWarningS"); }
+        else if (lvl === "watch"){ title = t("lvlWatchT"); sub = t("lvlWatchS"); }
+        else { title = t("lvlCalmT"); sub = t("lvlCalmS"); }
+        box.className = "alert show lvl-" + lvl;
+        $("alertTitle").textContent = title;
+        $("alertSub").textContent = sub;
+      }
+
+      /* ================= chart (hand-authored SVG from live data) ================= */
+      function renderChart(d){
+        var box = $("chartBox");
+        if (!d.hourly || !d.hourly.time){ box.innerHTML = ""; return; }
+        var start = -1;
+        for (var i = 0; i < d.hourly.time.length; i++){ if (d.hourly.time[i] >= d.current.time){ start = i; break; } }
+        if (start < 0) start = 0;
+        var n = 24, gusts = [], press = [], labels = [];
+        for (var j = 0; j < n; j++){
+          var idx = start + j; if (idx >= d.hourly.time.length) break;
+          gusts.push(d.hourly.wind_gusts_10m[idx]);
+          press.push(d.hourly.surface_pressure[idx]);
+          labels.push(d.hourly.time[idx].slice(11, 13));
+        }
+        var W = 720, H = 260, padL = 44, padR = 44, padT = 14, padB = 30;
+        var iw = W - padL - padR, ih = H - padT - padB;
+        var gMax = Math.max.apply(null, gusts.concat([40])) * 1.15;
+        var pMin = Math.min.apply(null, press) - 4, pMax = Math.max.apply(null, press) + 4;
+        function gx(k){ return padL + (iw * k / (n - 1)); }
+        function gy(v){ return padT + ih - (v / gMax) * ih; }
+        function py(v){ return padT + ih - ((v - pMin) / (pMax - pMin)) * ih; }
+        var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="24 hour gusts and pressure chart">';
+        /* gridlines for gusts */
+        for (var gl = 0; gl <= 3; gl++){
+          var gv = gMax * gl / 3, y = gy(gv);
+          s += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+          s += '<text x="' + (padL - 6) + '" y="' + (y + 5) + '" text-anchor="end" font-size="13" font-weight="700" fill="var(--ink2)">' + Math.round(gv) + '</text>';
+        }
+        /* pressure labels right */
+        for (var pl = 0; pl <= 3; pl++){
+          var pv = pMin + (pMax - pMin) * pl / 3;
+          s += '<text x="' + (W - padR + 6) + '" y="' + (py(pv) + 5) + '" font-size="13" font-weight="700" fill="var(--sky)">' + Math.round(pv) + '</text>';
+        }
+        /* gust bars */
+        var bw = iw / n * 0.55;
+        for (var b = 0; b < gusts.length; b++){
+          var bh = (gusts[b] / gMax) * ih;
+          s += '<rect x="' + (gx(b) - bw / 2) + '" y="' + (padT + ih - bh) + '" width="' + bw + '" height="' + bh + '" rx="3" fill="var(--gold)" opacity="0.85"/>';
+        }
+        /* pressure line */
+        var pts = press.map(function(v, k){ return gx(k).toFixed(1) + "," + py(v).toFixed(1); }).join(" ");
+        s += '<polyline points="' + pts + '" fill="none" stroke="var(--sky)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>';
+        press.forEach(function(v, k){ s += '<circle cx="' + gx(k) + '" cy="' + py(v) + '" r="3" fill="var(--sky)"/>'; });
+        /* hour labels */
+        for (var h = 0; h < labels.length; h += 3){
+          s += '<text x="' + gx(h) + '" y="' + (H - 8) + '" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink2)">' + labels[h] + ':00</text>';
+        }
+        s += "</svg>";
+        box.innerHTML = s;
+      }
+
+      /* ================= hourly ================= */
+      function renderHours(d){
+        var grid = $("hoursGrid"); grid.innerHTML = "";
+        if (!d.hourly) return;
+        var start = -1;
+        for (var i = 0; i < d.hourly.time.length; i++){ if (d.hourly.time[i] >= d.current.time){ start = i; break; } }
+        if (start < 0) start = 0;
+        for (var j = 0; j < 12; j++){
+          var idx = start + j; if (idx >= d.hourly.time.length) break;
+          var div = document.createElement("div"); div.className = "hour";
+          var prob = d.hourly.precipitation_probability ? d.hourly.precipitation_probability[idx] : null;
+          div.innerHTML = '<div class="h">' + d.hourly.time[idx].slice(11, 16) + '</div>' +
+            '<div class="t">' + fmt(d.hourly.temperature_2m[idx]) + '°</div>' +
+            '<div class="r">☔ ' + (prob === null ? "--" : fmt(prob)) + '%</div>' +
+            '<div class="g">💨 ' + fmt(d.hourly.wind_gusts_10m[idx]) + ' km/h</div>';
+          grid.appendChild(div);
+        }
+      }
+
+      /* ================= daily ================= */
+      function renderDays(d){
+        var grid = $("daysGrid"); grid.innerHTML = "";
+        if (!d.daily) return;
+        var loc = lang === "ja" ? "ja-JP" : (lang === "es" ? "es-ES" : "en-US");
+        /* per-day min pressure from hourly */
+        var minP = {};
+        if (d.hourly){
+          for (var i = 0; i < d.hourly.time.length; i++){
+            var day = d.hourly.time[i].slice(0, 10);
+            var v = d.hourly.surface_pressure[i];
+            if (minP[day] === undefined || v < minP[day]) minP[day] = v;
+          }
+        }
+        for (var k = 0; k < Math.min(7, d.daily.time.length); k++){
+          var dateStr = d.daily.time[k];
+          var dt = new Date(dateStr + "T12:00:00");
+          var dayName = dt.toLocaleDateString(loc, { weekday:"long", month:"short", day:"numeric" });
+          var gusts = d.daily.wind_gusts_10m_max[k] || 0;
+          var rain = d.daily.precipitation_sum[k] || 0;
+          var lp = minP[dateStr];
+          var risk = "low", riskTxt = t("riskLow");
+          if (gusts >= 90 || rain >= 80 || (lp !== undefined && lp < 980)){ risk = "high"; riskTxt = t("riskHigh"); }
+          else if (gusts >= 55 || rain >= 30 || (lp !== undefined && lp < 1000)){ risk = "mod"; riskTxt = t("riskMod"); }
+          var card = document.createElement("div"); card.className = "day";
+          card.innerHTML =
+            '<div class="day-head"><span class="day-name">' + dayName + '</span>' +
+            '<span class="day-temp">' + fmt(d.daily.temperature_2m_min[k]) + '° / ' + fmt(d.daily.temperature_2m_max[k]) + '°</span></div>' +
+            '<div style="font-weight:800;margin-top:4px">' + condLabel(d.daily.weather_code[k]) + ' · ☔ ' + fmt(d.daily.precipitation_probability_max[k]) + '%</div>' +
+            '<div class="day-meta"><span>💨 ' + t("gustWord") + ' ' + fmt(gusts) + ' km/h</span>' +
+            '<span>🌧 ' + t("rainWord") + ' ' + fmt(rain, 1) + ' mm</span>' +
+            (lp !== undefined ? '<span>🔽 ' + t("lowPWord") + ' ' + fmt(lp) + ' hPa</span>' : '') +
+            '<span class="risk ' + risk + '">' + riskTxt + '</span></div>';
+          grid.appendChild(card);
+        }
+      }
+
+      /* ================= safety list ================= */
+      function renderSafe(){
+        var ul = $("safeList"); ul.innerHTML = "";
+        I18N[lang].safeItems.forEach(function(item, i){
+          var li = document.createElement("li");
+          li.innerHTML = '<span class="n">' + (i + 1) + '</span><span></span>';
+          li.querySelector("span:last-child").textContent = item;
+          ul.appendChild(li);
+        });
+      }
+
+      /* ================= search & GPS ================= */
+      $("searchBtn").addEventListener("click", doSearch);
+      $("searchInput").addEventListener("keydown", function(e){ if (e.key === "Enter") doSearch(); });
+      function doSearch(){
+        var q = $("searchInput").value.trim();
+        if (!q) return;
+        setStatus(t("searching"), false);
+        var url = "https://geocoding-api.open-meteo.com/v1/search?name=" + encodeURIComponent(q) + "&count=6&language=" + (lang === "ja" ? "ja" : lang) + "&format=json";
+        fetch(url).then(function(r){ return r.json(); }).then(function(d){
+          var box = $("searchResults"); box.innerHTML = "";
+          setStatus("", false);
+          if (!d.results || !d.results.length){ setStatus(t("noResults"), true); return; }
+          d.results.forEach(function(r){
+            var b = document.createElement("button");
+            b.className = "big-btn ghost";
+            b.textContent = "📍 " + r.name + (r.admin1 ? ", " + r.admin1 : "") + (r.country ? ", " + r.country : "");
+            b.addEventListener("click", function(){
+              place = { name: r.name + (r.admin1 ? ", " + r.admin1 : "") + (r.country ? ", " + r.country : ""), lat:r.latitude, lon:r.longitude };
+              box.innerHTML = "";
+              loadWeather();
+            });
+            box.appendChild(b);
+          });
+        }).catch(function(){ setStatus(t("loadFail"), true); });
+      }
+
+      $("gpsBtn").addEventListener("click", function(){
+        if (!navigator.geolocation){ setStatus(t("gpsFail"), true); return; }
+        setStatus(t("loading"), false);
+        navigator.geolocation.getCurrentPosition(function(pos){
+          place = { name: lang === "ja" ? "現在地（GPS）" : (lang === "es" ? "Mi ubicación (GPS)" : "My Location (GPS)"), lat:pos.coords.latitude, lon:pos.coords.longitude };
+          $("searchResults").innerHTML = "";
+          loadWeather();
+        }, function(){ setStatus(t("gpsFail"), true); }, { timeout: 12000 });
+      });
+
+      $("refreshBtn").addEventListener("click", loadWeather);
+
+      /* ================= field log ================= */
+      $("logBtn").addEventListener("click", function(){
+        if (!lastData){ setStatus(t("logNeed"), true); return; }
+        var c = lastData.current;
+        var entry = {
+          when: new Date(),
+          place: place.name,
+          text: fmt(c.temperature_2m) + "°C · " + condLabel(c.weather_code) + " · 💨 " + fmt(c.wind_speed_10m) + " km/h (" + t("gustsTo").toLowerCase() + " " + fmt(c.wind_gusts_10m) + ") " + dirLabel(c.wind_direction_10m) + " · " + fmt(c.surface_pressure) + " hPa · ☔ " + fmt(c.precipitation, 1) + " mm"
+        };
+        logEntries.unshift(entry);
+        renderLog();
+      });
+      function renderLog(){
+        var box = $("logList"); box.innerHTML = "";
+        if (!logEntries.length){ box.innerHTML = '<p class="log-empty">' + t("logEmpty") + "</p>"; return; }
+        logEntries.forEach(function(e){
+          var div = document.createElement("div"); div.className = "log-item";
+          var time = e.when.toLocaleString(lang === "ja" ? "ja-JP" : (lang === "es" ? "es-ES" : "en-GB"), { month:"short", day:"numeric", hour:"2-digit", minute:"2-digit" });
+          div.innerHTML = '<span class="lt-time"></span> — <span class="lt-place"></span><br /><span class="lt-text"></span>';
+          div.querySelector(".lt-time").textContent = time;
+          div.querySelector(".lt-place").textContent = e.place;
+          div.querySelector(".lt-text").textContent = e.text;
+          box.appendChild(div);
+        });
+      }
+      $("downloadBtn").addEventListener("click", function(){
+        if (!logEntries.length){ setStatus(t("logNeed"), true); return; }
+        var lines = ["SG STORM CHASER — FIELD LOG", "============================", ""];
+        logEntries.slice().reverse().forEach(function(e){
+          lines.push(e.when.toLocaleString() + " — " + e.place);
+          lines.push("  " + e.text);
+        });
+        var blob = new Blob([lines.join("\n")], { type:"text/plain" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sg-storm-chaser-log.txt";
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      });
+
+      /* ================= go ================= */
+      applyLang();
+      loadWeather();
+      setInterval(loadWeather, 15 * 60 * 1000);
+    </script>
+  </body>
+</html>
