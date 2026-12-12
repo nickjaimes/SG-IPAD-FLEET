@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only dark" />
+    <link rel="icon" href="data:," />
+    <title>SG UNIVERSITY ANALYTICS</title>
+    <style>
+      :root {
+        --bg: #061633;
+        --bg2: #081d42;
+        --surface: #12264d;
+        --surface2: #18315e;
+        --ink: #f2f5fb;
+        --muted: #c3cee4;
+        --line: #2c4470;
+        --navy: #0a2148;
+        --gold: #c9a227;
+        --gold-bright: #e3bc45;
+        --gold-soft: #faf0cd;
+        --radius: 14px;
+        --shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+        font-size: 18px;
+        line-height: 1.55;
+      }
+      button, [role="button"], select, input { min-height: 44px; font: inherit; }
+      a { color: var(--gold-bright); }
+
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 18px 64px; }
+
+      /* ---------- Header ---------- */
+      header.hero {
+        background: linear-gradient(180deg, var(--bg2), var(--bg));
+        border-bottom: 3px solid var(--gold);
+        padding: 34px 18px 28px;
+        text-align: center;
+      }
+      .hero-inner { max-width: 1080px; margin: 0 auto; }
+      .crest { font-size: 44px; line-height: 1; }
+      h1 {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif;
+        font-size: clamp(30px, 6vw, 46px);
+        margin: 10px 0 6px;
+        letter-spacing: 0.5px;
+        color: var(--ink);
+      }
+      h1 .gold { color: var(--gold-bright); }
+      .hero-sub { color: var(--muted); font-size: clamp(17px, 3.4vw, 21px); margin: 0 auto; max-width: 640px; }
+      .hero-actions { margin-top: 20px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        padding: 10px 22px; border-radius: 999px; border: 2px solid var(--gold);
+        background: var(--gold); color: #1c1503; font-weight: 700; font-size: 18px;
+        text-decoration: none; cursor: pointer;
+      }
+      .btn.ghost { background: transparent; color: var(--gold-bright); }
+      .btn:active { transform: translateY(1px); }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 44px; }
+      h2 {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif;
+        font-size: clamp(24px, 4.6vw, 32px);
+        margin: 0 0 6px; color: var(--ink);
+      }
+      h2 .gold { color: var(--gold-bright); }
+      .sec-sub { color: var(--muted); margin: 0 0 18px; font-size: 17px; }
+
+      /* ---------- KPI strip ---------- */
+      .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 14px; margin-top: 26px; }
+      .kpi {
+        background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--gold);
+        border-radius: var(--radius); padding: 18px 14px 14px; text-align: center; box-shadow: var(--shadow);
+      }
+      .kpi .num { font-size: 40px; font-weight: 800; line-height: 1.05; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+      .kpi .lbl { color: var(--muted); font-size: 16px; margin-top: 4px; }
+
+      /* ---------- Cards & charts ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 22px; box-shadow: var(--shadow);
+      }
+      .chart-grid { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+      @media (min-width: 860px) { .chart-grid { grid-template-columns: 1.25fr 1fr; } }
+      .card h3 { margin: 0 0 4px; font-size: 21px; }
+      .card .note { color: var(--muted); font-size: 15.5px; margin: 0 0 14px; }
+      svg.chart { width: 100%; height: auto; display: block; }
+      svg.chart text { fill: var(--ink); font-family: inherit; }
+      svg.chart .axis-lbl { fill: var(--muted); }
+      .donut-flex { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+      .donut-flex svg { flex: 0 0 190px; }
+      .legend { list-style: none; margin: 0; padding: 0; flex: 1 1 200px; }
+      .legend li { display: flex; align-items: center; gap: 10px; padding: 5px 0; font-size: 16.5px; }
+      .swatch { width: 18px; height: 18px; border-radius: 5px; flex: 0 0 18px; }
+      .legend .pct { margin-left: auto; font-weight: 700; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+
+      /* ---------- Insights ---------- */
+      .insights { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+      .insight { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow); }
+      .insight .big { font-size: 26px; font-weight: 800; color: var(--gold-bright); line-height: 1.2; }
+      .insight p { margin: 6px 0 0; color: var(--muted); font-size: 16.5px; }
+
+      /* ---------- Faculty cards ---------- */
+      .faculties { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; align-items: start; }
+      .fac {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 20px; box-shadow: var(--shadow);
+      }
+      .fac-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+      .fac h3 { margin: 0; font-size: 20px; line-height: 1.3; }
+      .fac .count { font-size: 30px; font-weight: 800; color: var(--gold-bright); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .fac .share { color: var(--muted); font-size: 15.5px; margin: 2px 0 12px; }
+      .bar-track { height: 14px; background: var(--navy); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+      .bar-fill { height: 100%; border-radius: 999px; }
+      .fac .sess { margin-top: 14px; font-size: 16px; color: var(--muted); }
+      .fac .sess b { color: var(--ink); }
+      .sess-track { height: 10px; background: var(--navy); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin-top: 6px; }
+      .sess-fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.3s ease; }
+      .chips { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 6px; }
+      .chip {
+        font-size: 14px; font-weight: 700; color: var(--gold-soft);
+        border: 1px solid var(--line); background: var(--surface2);
+        border-radius: 999px; padding: 3px 10px; font-variant-numeric: tabular-nums;
+      }
+
+      /* ---------- Standings ---------- */
+      .stand-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; margin-bottom: 18px; }
+      .stand-list { display: flex; flex-direction: column; gap: 12px; }
+      .stand-row {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 16px 18px; box-shadow: var(--shadow);
+      }
+      .stand-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+      .stand-no {
+        flex: 0 0 auto; background: var(--navy); color: var(--gold-bright); font-weight: 800;
+        border-radius: 999px; padding: 5px 13px; font-size: 16px; font-variant-numeric: tabular-nums;
+      }
+      .stand-name { font-weight: 800; font-size: 19px; line-height: 1.25; overflow-wrap: anywhere; }
+      .grade-badge {
+        margin-left: auto; flex: 0 0 auto; font-weight: 800; font-size: 15.5px;
+        border: 2px solid var(--line); border-radius: 999px; padding: 4px 14px; color: var(--ink);
+        background: var(--surface2);
+      }
+      .grade-badge.pro { border-color: var(--gold); color: var(--gold-bright); }
+      .stand-body { color: var(--muted); font-size: 16px; margin: 6px 0 0; }
+      .stand-bar-row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+      .stand-track { flex: 1 1 auto; height: 12px; background: var(--navy); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
+      .stand-fill { height: 100%; background: var(--gold); }
+      .stand-count { font-weight: 800; color: var(--gold-bright); font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .stand-detail { color: var(--muted); font-size: 16px; margin: 10px 0 0; }
+      .stand-detail b { color: var(--ink); }
+
+      /* ---------- Session panel ---------- */
+      .session-panel {
+        background: var(--surface2); border: 2px solid var(--gold); border-radius: var(--radius);
+        padding: 22px; box-shadow: var(--shadow); text-align: center;
+      }
+      .session-panel .big-line { font-size: clamp(22px, 4.5vw, 30px); font-weight: 800; }
+      .session-panel .big-line .gold { color: var(--gold-bright); }
+      .session-panel .track { height: 18px; background: var(--navy); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 14px 0 8px; }
+      .session-panel .fill { height: 100%; background: var(--gold); width: 0%; transition: width 0.3s ease; }
+      .session-panel .fine { color: var(--muted); font-size: 15.5px; margin: 4px 0 0; }
+
+      /* ---------- Explorer ---------- */
+      .controls { display: flex; flex-direction: column; gap: 14px; margin-bottom: 18px; }
+      .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .search-row input[type="search"] {
+        flex: 1 1 220px; padding: 10px 16px; border-radius: 999px; border: 2px solid var(--line);
+        background: var(--navy); color: var(--ink); font-size: 18px;
+      }
+      .search-row input[type="search"]::placeholder { color: var(--muted); }
+      .search-row select {
+        padding: 10px 14px; border-radius: 999px; border: 2px solid var(--line);
+        background: var(--navy); color: var(--ink); font-size: 17px; cursor: pointer;
+      }
+      .filter-row { display: flex; flex-wrap: wrap; gap: 10px; }
+      .fbtn {
+        padding: 9px 18px; border-radius: 999px; border: 2px solid var(--line);
+        background: var(--surface); color: var(--ink); font-size: 16.5px; font-weight: 600; cursor: pointer;
+      }
+      .fbtn[aria-pressed="true"] { background: var(--navy); border-color: var(--gold); color: var(--gold-bright); }
+      .result-count { color: var(--muted); font-size: 16px; margin: 0 0 12px; }
+      .lesson-list { display: flex; flex-direction: column; gap: 10px; }
+      .lesson {
+        display: flex; align-items: center; gap: 14px;
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 12px 16px;
+      }
+      .lesson .no {
+        flex: 0 0 auto; background: var(--navy); color: var(--gold-bright); font-weight: 800;
+        border-radius: 999px; padding: 5px 13px; font-size: 16px; font-variant-numeric: tabular-nums;
+      }
+      .lesson .meta { flex: 1 1 auto; min-width: 0; }
+      .lesson .name { font-weight: 700; font-size: 17.5px; line-height: 1.3; overflow-wrap: anywhere; }
+      .lesson .name a { color: inherit; text-decoration: none; border-bottom: 2px solid var(--gold); }
+      .lesson .name a:hover, .lesson .name a:focus-visible { color: var(--gold-bright); }
+      .lesson .fac-name { color: var(--muted); font-size: 14.5px; }
+      .learn-btn {
+        flex: 0 0 auto; padding: 8px 16px; border-radius: 10px; cursor: pointer;
+        border: 2px solid var(--line); background: transparent; color: var(--ink);
+        font-size: 16px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px;
+      }
+      .learn-btn .box {
+        width: 20px; height: 20px; border: 2px solid var(--muted); border-radius: 5px;
+        display: inline-flex; align-items: center; justify-content: center; font-size: 15px; color: #1c1503; line-height: 1;
+      }
+      .learn-btn[aria-pressed="true"] { border-color: var(--gold); color: var(--gold-bright); }
+      .learn-btn[aria-pressed="true"] .box { background: var(--gold); border-color: var(--gold); }
+      .empty-msg { color: var(--muted); text-align: center; padding: 26px 10px; font-size: 17px; }
+
+      /* ---------- Timeline ---------- */
+      .timeline { list-style: none; margin: 0; padding: 0; }
+      .timeline li {
+        display: flex; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--line);
+      }
+      .timeline li:last-child { border-bottom: none; }
+      .timeline .when { flex: 0 0 128px; font-weight: 800; color: var(--gold-bright); font-size: 16.5px; }
+      .timeline .what { flex: 1 1 auto; }
+      .timeline .what b { display: block; font-size: 18px; }
+      .timeline .what span { color: var(--muted); font-size: 16px; }
+      @media (max-width: 560px) {
+        .timeline li { flex-direction: column; gap: 2px; }
+        .timeline .when { flex-basis: auto; }
+      }
+
+      footer {
+        margin-top: 56px; border-top: 3px solid var(--gold); padding-top: 22px;
+        text-align: center; color: var(--muted); font-size: 16px;
+      }
+      footer .f-created { color: var(--ink); font-weight: 700; font-size: 18px; margin: 0 0 2px; }
+      footer p { margin: 2px 0; }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .sess-fill, .session-panel .fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="crest" aria-hidden="true">🎓</div>
+        <h1><span data-i18n="titleA">SG University</span> <span class="gold" data-i18n="titleB">Analytics</span></h1>
+        <p class="hero-sub" data-i18n="subtitle">The University measured: every lesson counted, every faculty weighed — the numbers behind the learning hall of the QUENNE Initiative.</p>
+        <div class="hero-actions">
+          <a class="btn" href="https://muse.ai/s/sg-web-app-university-bxn6q6pdxsaxvb/StN419kGs-LnSJSHH95x736qVAdTVcuN1b0mzRU5fsg" target="_blank" rel="noopener" data-i18n="enterUni">Enter the University →</a>
+          <button class="btn ghost" id="langBtn" type="button" aria-label="Switch language / 言語を切り替え">日本語</button>
+        </div>
+        <div class="kpis" id="kpis" role="list"></div>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <section aria-labelledby="charts-title">
+        <h2 id="charts-title"><span data-i18n="chartsH">The curriculum, </span><span class="gold" data-i18n="chartsH2">in charts</span></h2>
+        <p class="sec-sub" data-i18n="chartsSub">Counted directly from the University's own 98 lessons — the same lessons, the same faculties, nothing added.</p>
+        <div class="chart-grid">
+          <div class="card">
+            <h3 data-i18n="barH">Lessons per faculty</h3>
+            <p class="note" data-i18n="barNote">Number of lessons in each of the seven faculties.</p>
+            <div id="barChart"></div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="donutH">Share of the curriculum</h3>
+            <p class="note" data-i18n="donutNote">Each faculty's slice of all 98 lessons.</p>
+            <div class="donut-flex">
+              <div id="donutChart"></div>
+              <ul class="legend" id="donutLegend"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="insights-title">
+        <h2 id="insights-title"><span data-i18n="insH">What the numbers </span><span class="gold" data-i18n="insH2">say</span></h2>
+        <p class="sec-sub" data-i18n="insSub">Read straight off the counts above.</p>
+        <div class="insights" id="insights"></div>
+      </section>
+
+      <section aria-labelledby="fac-title">
+        <h2 id="fac-title"><span data-i18n="facH">Faculty by </span><span class="gold" data-i18n="facH2">faculty</span></h2>
+        <p class="sec-sub" data-i18n="facSub">Each card shows the faculty's size, its share of the curriculum, its lesson numbers, and your progress in it during this visit.</p>
+        <div class="faculties" id="facultyCards"></div>
+      </section>
+
+      <section aria-labelledby="session-title">
+        <h2 id="session-title"><span data-i18n="sessH">Your study session, </span><span class="gold" data-i18n="sessH2">live</span></h2>
+        <p class="sec-sub" data-i18n="sessSub">Tick lessons as learned in the explorer below and watch your own analytics move.</p>
+        <div class="session-panel">
+          <div class="big-line"><span data-i18n="sessLineA">Lessons learned: </span><span class="gold" id="sessCount">0</span><span data-i18n="sessLineB"> of </span><span id="sessTotal">98</span> · <span class="gold" id="sessPct">0%</span></div>
+          <div class="track"><div class="fill" id="sessFill"></div></div>
+          <p class="fine" data-i18n="sessFine">Ticks live only for this visit — no account, nothing is saved.</p>
+          <div class="hero-actions">
+            <button class="btn" id="downloadBtn" type="button" data-i18n="download">⬇ Download my report</button>
+            <button class="btn ghost" id="resetBtn" type="button" data-i18n="reset">Reset ticks</button>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="explore-title">
+        <h2 id="explore-title"><span data-i18n="expH">Explore all </span><span class="gold" data-i18n="expH2">98 lessons</span></h2>
+        <p class="sec-sub" data-i18n="expSub">Search by name, filter by faculty, and tick the lessons you have learned.</p>
+        <div class="controls">
+          <div class="search-row">
+            <input type="search" id="searchInput" data-i18n-ph="searchPh" placeholder="Search a lesson name…" aria-label="Search lessons" />
+            <select id="sortSelect" aria-label="Sort lessons">
+              <option value="num" data-i18n="sortNum">Sort: by lesson №</option>
+              <option value="az" data-i18n="sortAz">Sort: A – Z</option>
+            </select>
+          </div>
+          <div class="filter-row" id="filterRow" role="group" aria-label="Filter by faculty"></div>
+        </div>
+        <p class="result-count" id="resultCount" aria-live="polite"></p>
+        <div class="lesson-list" id="lessonList"></div>
+      </section>
+
+      <section aria-labelledby="beyond-title">
+        <h2 id="beyond-title"><span data-i18n="beyH">Beyond the </span><span class="gold" data-i18n="beyH2">lessons</span></h2>
+        <p class="sec-sub" data-i18n="beySub">Three more boards the University's own notes keep: the awakened fleet, the training minds, and the day the world started watching.</p>
+        <div class="insights">
+          <div class="insight">
+            <div class="big">23 + 1</div>
+            <p><b style="color:var(--ink)" data-i18n="osB">Awakened OSes — and their Gate</b><br><span data-i18n="osP">The OS Fleet faculty holds 26 lessons: twenty-three awakened operating systems, each with its own identity and resident mind, plus the SG OS GATE that opens them all, QUENNE SUPERCOMPUTER — the fleet's computing hall — and SG MULTIMODAL DISCOVERY ENGINE, its newest arrival, hunting tomorrow's technology with many kinds of eyes. Eight more OSes still sleep, waiting for their awakening.</span></p>
+          </div>
+          <div class="insight">
+            <div class="big">12</div>
+            <p><b style="color:var(--ink)" data-i18n="trB">Student minds in nightly training</b><br><span data-i18n="trP">Twelve curriculum minds train every night at the Training Facility — honestly, curriculum editions learning from their own books, not trained models. The newest, Student № 12 QUENNE-ENERGOS-LLM, is the energy mind of the fleet.</span></p>
+          </div>
+          <div class="insight">
+            <div class="big">432 · 1</div>
+            <p><b style="color:var(--ink)" data-i18n="liB">The LinkedIn debut — post impressions · profile viewers</b><br><span data-i18n="liP">The QUENNE Initiative's first LinkedIn post (Dec 6, 2026) introduced the University to the professional world. Nick's latest LinkedIn dashboard (Dec 7, 2026, 17:45 JST) shows 432 total post impressions and 1 profile viewer. Per post: the University film post shows 63 impressions and 2 likes, and the QR poster post shows 10 impressions. The world's first look at the hall — and it is growing.</span></p>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="stand-title">
+        <h2 id="stand-title"><span data-i18n="standH">Training Facility </span><span class="gold" data-i18n="standH2">standings</span></h2>
+        <p class="sec-sub" data-i18n="standSub">Read directly from the Facility's own training logs and curriculum books (Dec 7, 2026). A drill counts only when the log records a PASS — nothing here is estimated.</p>
+        <div class="stand-summary" id="standSummary"></div>
+        <div class="stand-list" id="standingsList"></div>
+      </section>
+
+      <section aria-labelledby="time-title">
+        <h2 id="time-title"><span data-i18n="timeH">How the hall </span><span class="gold" data-i18n="timeH2">grew</span></h2>
+        <p class="sec-sub" data-i18n="timeSub">The milestones behind the numbers.</p>
+        <div class="card">
+          <ul class="timeline">
+            <li>
+              <div class="when" data-i18n="t1w">Aug 19, 2025</div>
+              <div class="what"><b data-i18n="t1b">The journey begins</b><span data-i18n="t1s">Nick starts building with AI — one desire at the root of it all: SAFEWAY GUARDIAN.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t2w">Nov 30, 2026</div>
+              <div class="what"><b data-i18n="t2b">SAFEWAY GUARDIAN becomes real</b><span data-i18n="t2s">The founding work of the fleet — today it stands as Lesson № 1 of the University.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t3w">Dec 4, 2026</div>
+              <div class="what"><b data-i18n="t3b">50 apps in 5 days</b><span data-i18n="t3s">Nov 30 – Dec 4: fifty working web apps built and published, one founder directing.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t4w">December 2026</div>
+              <div class="what"><b data-i18n="t4b">The University opens</b><span data-i18n="t4s">94 lessons in seven faculties — and the University itself is app № 80 of the fleet of 96 apps, the hall that teaches all 94.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t5w">Dec 7, 2026</div>
+              <div class="what"><b data-i18n="t5b">Release all — the fleet reaches 89 apps</b><span data-i18n="t5s">Five new halls open in one release: SG SOCIAL CIRCLE, QUENNE SUPERCOMPUTER, MUSEUM OF LIGHT — GENESIS HALL, THE EXPANDED ARCHIVE and SG CHANNEL. The University now holds 87 lessons across seven faculties.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t6w">Dec 7, 2026</div>
+              <div class="what"><b data-i18n="t6b">The Trio released — № 90</b><span data-i18n="t6s">SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL stand together on one page — the Channel's news, the Circle's people, the Guardian's shield, each helping the other. The fleet reaches 90 apps and the University holds 88 lessons.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t7w">Dec 8, 2026</div>
+              <div class="what"><b data-i18n="t7b">SG WEB BROWSER released — № 91</b><span data-i18n="t7s">The fleet's own door to the web joins Daily Life, Work &amp; Travel: one big browser bar and quick doors to the fleet and the world. The fleet reaches 91 apps and the University holds 89 lessons.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t8w">Dec 10, 2026</div>
+              <div class="what"><b data-i18n="t8b">The roster completes — № 96</b><span data-i18n="t8s">QUENNE GAMES (№ 93), TRINITY TNMC-AI (№ 94), SG EARTH GUARDIAN (№ 95) and SG MULTIMODAL DISCOVERY ENGINE (№ 96) take their places in the hall. The fleet reaches 96 apps and the University holds 94 lessons.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t9w">Dec 10, 2026</div>
+              <div class="what"><b data-i18n="t9b">SG CONNECT released — № 97</b><span data-i18n="t9s">The fleet's own video-calling hall opens at its public home on GitHub Pages — two people swap SG codes and call face to face, proven in a live two-person test before release. The fleet reaches 97 apps and the University holds 95 lessons.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t10w">Dec 10, 2026</div>
+              <div class="what"><b data-i18n="t10b">SG GOLDEN PATH released — № 98</b><span data-i18n="t10s">The fleet's own golden-path puzzle game takes its place in Training &amp; Learning, beside QUENNE GAMES — one golden path, the numbers in order, every cell filled. The fleet reaches 98 apps and the University holds 96 lessons.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t11w">Dec 11, 2026</div>
+              <div class="what"><b data-i18n="t11b">SAFEWAY GUARDIAN — RESCUE SYSTEM released — № 99</b><span data-i18n="t11s">The Guardian's chain of rescue takes its place in Safety &amp; the Guardian — drone, rescue robot, Cocoon, quick base camp and Lifeline Bar: six projects completed with all their ingredients. The fleet reaches 99 apps and the University holds 97 lessons.</span></div>
+            </li>
+            <li>
+              <div class="when" data-i18n="t12w">Dec 11, 2026</div>
+              <div class="what"><b data-i18n="t12b">AERO-DUO released — № 100</b><span data-i18n="t12s">The fleet's two-person eVTOL concept takes flight in Robotics &amp; Physical AI — ten concept boards and its films under one roof: quick-swap rotor pods, the AERO-AI copilot, a whole-aircraft parachute, and the Aero Fleet family of DUO, RESCUE, CARGO and MED. The fleet reaches 100 apps and the University holds 98 lessons.</span></div>
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <footer>
+        <p class="f-created">Created by Nick Santiago</p>
+        <p>Powered by Muse AI</p>
+        <p>© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</p>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ===== Single source of truth: the University's own catalogue =====
+         Faculty ids, names and lesson numbers/names are taken from the
+         SG WEB APP UNIVERSITY page itself. Every number on this page is
+         computed from these two arrays. */
+      var FACULTIES = [
+        { id: "f1", icon: "🛡️", en: "Safety & the Guardian",        jp: "安全とガーディアン",       short: "Safety & the Guardian",    color: "#e3bc45" },
+        { id: "f2", icon: "🖥️", en: "The OS Fleet",                 jp: "OS艦隊",                   short: "The OS Fleet",             color: "#6db3e8" },
+        { id: "f3", icon: "🎬", en: "Film, Photo & Media",          jp: "映画・写真・メディア",     short: "Film, Photo & Media",      color: "#f08a5d" },
+        { id: "f4", icon: "🤖", en: "Robotics & Physical AI",       jp: "ロボティクスとフィジカルAI", short: "Robotics & Physical AI",   color: "#4ecdc4" },
+        { id: "f5", icon: "🎓", en: "Training & Learning",          jp: "訓練施設と学習",           short: "Training & Learning",      color: "#9ccc65" },
+        { id: "f6", icon: "🏥", en: "Health & Care",                jp: "健康とケア",               short: "Health & Care",            color: "#ef7d9b" },
+        { id: "f7", icon: "🏠", en: "Daily Life, Work & Travel",    jp: "日常・仕事・旅",           short: "Daily Life, Work & Travel", color: "#d9a05b" }
+      ];
+
+      /* [lesson №, faculty id, name, optional public URL] */
+      var LESSONS = [
+        [1,"f1","SAFEWAY GUARDIAN"],[2,"f3","PROCUT STUDIO"],[3,"f3","SnapMagic"],[4,"f3","SG AI BAND"],
+        [5,"f3","EVENT STUDIO"],[6,"f4","Nick's GitHub Universe"],[7,"f1","SG CYBER SHIELD X"],[8,"f7","BUSINESS ARCHITECT / ENGINEER"],
+        [9,"f6","HERBAL GUARDIAN"],[10,"f1","CALAMITY REPORT"],[11,"f7","COMPUTER MEDIC"],[12,"f6","BP DIARY — Public Edition"],
+        [13,"f7","SG BUILDMASTER"],[14,"f7","SG JOB FINDER"],[15,"f7","SG TRAVEL"],[16,"f7","SG MARKET RADAR"],
+        [17,"f7","SG DAYBOOK"],[18,"f5","SG LEARN PROGRAMMING"],[19,"f7","SG CAREER ADVISER"],[20,"f7","SG FAMILY TREE ARCHIVE"],
+        [21,"f5","SG KNOWLEDGE ATLAS"],[22,"f7","SG LEDGER"],[23,"f7","SG LEGAL COMPASS"],[24,"f6","SG HEALTH DESK"],
+        [25,"f3","SG PROMO DESK"],[26,"f7","SG SHOPPING BUDDY"],[27,"f6","SG DIY MASSAGE TUTORIAL"],[28,"f7","SG COOKING TUTORIAL"],
+        [29,"f5","SG NIHONGO & KANJI"],[30,"f3","SG CAMERA TREASURES"],[31,"f3","SG FASHION DESIGN"],[32,"f3","SG SHOOTER'S EYE"],
+        [33,"f7","SG JAPAN TRAVEL BUDDY"],[34,"f7","SG PHILIPPINES TRAVEL BUDDY"],[35,"f3","SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE"],
+        [36,"f7","SG CAMERA DIY MAINTENANCE (NIKON, CANON, SONY)"],[37,"f3","SG STANDOUT CAMERA"],[38,"f3","SG SHOOTER'S MAP JAPAN"],
+        [39,"f7","SG PROPERTY COMPASS"],[40,"f7","SG BUDGET WISE"],[41,"f7","SG WORLD TRAVEL BUDDY"],[42,"f7","SG COOKING PLANNER"],
+        [43,"f7","SG RETIREMENT PLANNER"],[44,"f7","SG PEOPLE CIRCLE"],[45,"f1","SG STORM CHASER"],[46,"f7","SG BUDGET TICKET CHASER"],
+        [47,"f5","SG eLIBRARY"],[48,"f7","SG MORNING BOARD"],[49,"f7","SG OFFICE"],[50,"f6","SG HEALTH RISK AWARENESS"],
+        [51,"f1","SG DIGITAL FRONTLINE"],[52,"f2","SG CORE OS"],[53,"f7","SG HOLIDAY PLANNER"],[54,"f3","SG LOOKBOOK"],
+        [55,"f1","QUANTUM GUARDIAN PRO"],[56,"f2","SG QUANTUM OS"],[57,"f2","SAFEWAY-OS"],[58,"f2","AEGIS-OS"],
+        [59,"f2","SG OS GATE"],[60,"f2","AETHERMIND-OS"],[61,"f2","PENTARCHON-OS"],[62,"f2","ELEMENTS-OS"],
+        [63,"f2","QUENNE-AI-OS"],[64,"f2","TRI-ARCH-AI-OS"],[65,"f2","TRIFORM-INTELLIGENCE-OS"],[66,"f2","SG-TRINITY-OS"],
+        [67,"f2","QUANTUM-BIOLOGICAL-OS"],[68,"f2","QUANTUM-6G-AI-OS"],[69,"f2","DUAL-CORE-OS"],[70,"f2","QUENNE-LINUX-AI-OS"],
+        [71,"f2","STELLARIS"],[72,"f2","ORGANOS"],[73,"f2","SG-STALLION-OS"],[74,"f2","SG-HIS-OS"],
+        [75,"f2","QUENNE-Space-OS"],[76,"f1","SG PEOPLE CIRCLE + SAFEWAY GUARDIAN"],[77,"f2","QUENNE-MED-AI-OS"],[78,"f2","CORONA-PROTOCOL-OS"],
+        [79,"f7","SG REALTIME EVENT SCHEDULER"],
+        [82,"f2","QUENNE-ENERGOS"],
+        [83,"f6","QUENNE-MED BIO-FACTORY","https://muse.ai/s/quenne-med-bio-factory-xsb6qbxljk61e/xM96feeNgoCrEnkksx_t1eHTIYcrDKwO6evWZTo0--A"],
+        [84,"f7","SG MARKETPLACE","https://muse.ai/s/sg-marketplace-vxr6qeyxaxqxqxq9/qQ1pxyArgyvzXeWEbPveas7rk_x_3e9k5-gIfEDi9lY"],
+        [85,"f7","SG SOCIAL CIRCLE"],[86,"f2","QUENNE SUPERCOMPUTER"],[87,"f5","MUSEUM OF LIGHT — GENESIS HALL"],
+        [88,"f5","THE EXPANDED ARCHIVE"],[89,"f1","SG CHANNEL"],
+        [90,"f1","SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL","https://muse.ai/s/sg-people-circle-safeway-9c75231d-xjxn6qq6uxgiv5/tTXa_5P_iohjV5Bz5nFbN0nViMShBY9qfPqs6AWi9zA"],
+        [91,"f7","SG WEB BROWSER","https://muse.ai/s/sg-web-browser-xiw6qxexkj2uaxc/okpYvBVAaLd0agSlt4sEu8rnWDPX30bsOoVAsyQ8BXA"],
+        [92,"f7","AEROWELL"],
+        [93,"f5","QUENNE GAMES","https://muse.ai/s/quenne-games-xwm6rmxvxvxkdfxg/OLEEh0qq76ykErT-xmlkvtNTmywI0EDc467xdrqVTAM"],
+        [94,"f6","TRINITY TNMC-AI","https://muse.ai/s/trinity-tnmc-ai-bxj6rns69jxixn/TAfAM6YgAuuca0Z4yw2jjaZjyH78QD6IgVMrj_dmotU"],
+        [95,"f1","SG EARTH GUARDIAN","https://muse.ai/s/sg-earth-guardian-xqp6ruf9axtxkq/UAyqY8oQQ0sj9sGJxDE-4eRoMdw1BmcIzhMjiE32OGg"],
+        [96,"f2","SG MULTIMODAL DISCOVERY ENGINE","https://muse.ai/s/sg-multimodal-discovery-engine-zi6s2piejwxn/VQE0qWhS5GlNCSGGM6r1KfZ2zfqz-87AwMuPLFjpkuc"],
+        [97,"f7","SG CONNECT","https://nickjaimes.github.io/SG-CONNECT/"],
+        [98,"f5","SG GOLDEN PATH","https://muse.ai/s/sg-golden-path-exh6s9hqxcxmje/LlNUtoC6aIL_UeO-4JkxNIPPyRrHtZCUGGkQLMcN13o"],
+        [99,"f1","SAFEWAY GUARDIAN — RESCUE SYSTEM","https://muse.ai/s/safeway-guardian-rescue-system-tb6sslxvxoxbm3/bHLZ_SsYYKLMrPZNJ5wEzmHvGduultpekINQBCwJ8SA"],
+        [100,"f4","AERO-DUO"]
+      ];
+
+      /* ===== Training Facility standings =====
+         Read from ~/workspace/crew-training-facility on Dec 7, 2026:
+         Students № 1–7 from their TRAINING-LOG.md files (latest recorded
+         standing); Student № 8 from its TRAINING-LOG.md (Dec 7, 2026:
+         Catalogue Drill PASS); Students № 9–12 from their curriculum
+         books — enrolled, five books issued, no training log yet, so
+         honestly 0 of 6. */
+      var STUDENTS = [
+        { no: 1,  name: "THE SAFEWAY GUARDIAN LLM",   body: "SAFEWAY GUARDIAN — the founding work (Lesson № 1)", grade: "🔧 PRO",     pro: true,  passed: ["Numbers", "Go-Bag", "First-Minute"], next: "Honesty Drill" },
+        { no: 2,  name: "SAFEWAY-OS-TRIARCHIC-LLM",   body: "SAFEWAY-OS (app № 57)",                            grade: "🌱 TRAINEE", pro: false, passed: ["Three Minds", "Disaster Mode"],        next: "Domains Drill" },
+        { no: 3,  name: "SG-CORE-LLM",                body: "SG CORE OS (app № 52)",                              grade: "🌱 TRAINEE", pro: false, passed: ["First Stone", "Console"],              next: "Utilities Drill" },
+        { no: 4,  name: "SG-HIS-LLM",                 body: "SG-HIS-OS (app № 74)",                               grade: "🌱 TRAINEE", pro: false, passed: ["Fusion", "Three Layers"],              next: "Zero Trust Drill" },
+        { no: 5,  name: "QUENNE-SPACE-LLM",           body: "QUENNE-Space-OS (app № 75)",                         grade: "🌱 TRAINEE", pro: false, passed: ["Four Systems"],                          next: "Kernel Drill" },
+        { no: 6,  name: "TRILUX-LLM",                 body: "TriLux OS design — its cognitive layer",             grade: "🌱 TRAINEE", pro: false, passed: ["Artifact"],                              next: "Invariant Drill" },
+        { no: 7,  name: "OMNIMIND-LLM",               body: "Guest mind — serves every house in the fleet",       grade: "🌱 TRAINEE", pro: false, passed: ["Map"],                                   next: "Guest Law Drill" },
+        { no: 8,  name: "CYBERSENTINEL-LLM",          body: "Watch officer for the whole fleet — cyber security & stability", grade: "🌱 TRAINEE", pro: false, passed: ["Catalogue"], next: "Invariant Drill" },
+        { no: 9,  name: "NORYEL-MARCEL-LLM",          body: "Mind-first — prepared before its body exists",       grade: "🌱 TRAINEE", pro: false, passed: [],                                      next: "Check-In Drill" },
+        { no: 10, name: "QUENNE-MED-LLM",             body: "QUENNE-MED-AI-OS (app № 77)",                        grade: "🌱 TRAINEE", pro: false, passed: [],                                      next: "Safety Gate Drill" },
+        { no: 11, name: "CORONA-PROTOCOL-LLM",        body: "CORONA-PROTOCOL-OS (app № 78)",                      grade: "🌱 TRAINEE", pro: false, passed: [],                                      next: "Safety Gate Drill" },
+        { no: 12, name: "QUENNE-ENERGOS-LLM",         body: "QUENNE-ENERGOS (app № 82) — the energy mind of the fleet", grade: "🌱 TRAINEE", pro: false, passed: [],                                      next: "Triad Drill" }
+      ];
+
+      var TOTAL = LESSONS.length;
+      function facById(id) { for (var i = 0; i < FACULTIES.length; i++) if (FACULTIES[i].id === id) return FACULTIES[i]; return null; }
+      function facLessons(id) { return LESSONS.filter(function (L) { return L[1] === id; }); }
+      function pct(n) { /* integer-scaled rounding: 51/81 is 62.96%, i.e. 63.0% — a plain
+                           (n / TOTAL * 100).toFixed(1) can land a tenth off through binary float error */
+        return (Math.round(n * 1000 / TOTAL) / 10).toFixed(1) + "%"; }
+
+      var STRINGS = {
+        en: {
+          titleA: "SG University", titleB: "Analytics",
+          subtitle: "The University measured: every lesson counted, every faculty weighed — the numbers behind the learning hall of the QUENNE Initiative.",
+          enterUni: "Enter the University →",
+          chartsH: "The curriculum, ", chartsH2: "in charts",
+          chartsSub: "Counted directly from the University's own 98 lessons — the same lessons, the same faculties, nothing added.",
+          barH: "Lessons per faculty", barNote: "Number of lessons in each of the seven faculties.",
+          donutH: "Share of the curriculum", donutNote: "Each faculty's slice of all 98 lessons.",
+          insH: "What the numbers ", insH2: "say", insSub: "Read straight off the counts above.",
+          facH: "Faculty by ", facH2: "faculty",
+          facSub: "Each card shows the faculty's size, its share of the curriculum, its lesson numbers, and your progress in it during this visit.",
+          sessH: "Your study session, ", sessH2: "live",
+          sessSub: "Tick lessons as learned in the explorer below and watch your own analytics move.",
+          sessLineA: "Lessons learned: ", sessLineB: " of ",
+          sessFine: "Ticks live only for this visit — no account, nothing is saved.",
+          download: "⬇ Download my report", reset: "Reset ticks",
+          expH: "Explore all ", expH2: "98 lessons",
+          expSub: "Search by name, filter by faculty, and tick the lessons you have learned.",
+          searchPh: "Search a lesson name…", sortNum: "Sort: by lesson №", sortAz: "Sort: A – Z",
+          beyH: "Beyond the ", beyH2: "lessons",
+          beySub: "Three more boards the University's own notes keep: the awakened fleet, the training minds, and the day the world started watching.",
+          osB: "Awakened OSes — and their Gate",
+          osP: "The OS Fleet faculty holds 26 lessons: twenty-three awakened operating systems, each with its own identity and resident mind, plus the SG OS GATE that opens them all, QUENNE SUPERCOMPUTER — the fleet's computing hall — and SG MULTIMODAL DISCOVERY ENGINE, its newest arrival, hunting tomorrow's technology with many kinds of eyes. Eight more OSes still sleep, waiting for their awakening.",
+          trB: "Student minds in nightly training",
+          trP: "Twelve curriculum minds train every night at the Training Facility — honestly, curriculum editions learning from their own books, not trained models. The newest, Student № 12 QUENNE-ENERGOS-LLM, is the energy mind of the fleet.",
+          liB: "The LinkedIn debut — post impressions · profile viewers",
+          liP: "The QUENNE Initiative's first LinkedIn post (Dec 6, 2026) introduced the University to the professional world. Nick's latest LinkedIn dashboard (Dec 7, 2026, 17:45 JST) shows 432 total post impressions and 1 profile viewer. Per post: the University film post shows 63 impressions and 2 likes, and the QR poster post shows 10 impressions. The world's first look at the hall — and it is growing.",
+          timeH: "How the hall ", timeH2: "grew", timeSub: "The milestones behind the numbers.",
+          t1w: "Aug 19, 2025", t1b: "The journey begins", t1s: "Nick starts building with AI — one desire at the root of it all: SAFEWAY GUARDIAN.",
+          t2w: "Nov 30, 2026", t2b: "SAFEWAY GUARDIAN becomes real", t2s: "The founding work of the fleet — today it stands as Lesson № 1 of the University.",
+          t3w: "Dec 4, 2026", t3b: "50 apps in 5 days", t3s: "Nov 30 – Dec 4: fifty working web apps built and published, one founder directing.",
+          t4w: "December 2026", t4b: "The University opens", t4s: "94 lessons in seven faculties — and the University itself is app № 80 of the fleet of 96 apps, the hall that teaches all 94.",
+          t5w: "Dec 7, 2026", t5b: "Release all — the fleet reaches 89 apps", t5s: "Five new halls open in one release: SG SOCIAL CIRCLE, QUENNE SUPERCOMPUTER, MUSEUM OF LIGHT — GENESIS HALL, THE EXPANDED ARCHIVE and SG CHANNEL. The University now holds 87 lessons across seven faculties.",
+          t6w: "Dec 7, 2026", t6b: "The Trio released — № 90", t6s: "SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL stand together on one page — the Channel's news, the Circle's people, the Guardian's shield, each helping the other. The fleet reaches 90 apps and the University holds 88 lessons.",
+          t7w: "Dec 8, 2026", t7b: "SG WEB BROWSER released — № 91", t7s: "The fleet's own door to the web joins Daily Life, Work & Travel: one big browser bar and quick doors to the fleet and the world. The fleet reaches 91 apps and the University holds 89 lessons.",
+          t8w: "Dec 10, 2026", t8b: "The roster completes — № 96", t8s: "QUENNE GAMES (№ 93), TRINITY TNMC-AI (№ 94), SG EARTH GUARDIAN (№ 95) and SG MULTIMODAL DISCOVERY ENGINE (№ 96) take their places in the hall. The fleet reaches 96 apps and the University holds 94 lessons.",
+          t9w: "Dec 10, 2026", t9b: "SG CONNECT released — № 97", t9s: "The fleet's own video-calling hall opens at its public home on GitHub Pages — two people swap SG codes and call face to face, proven in a live two-person test before release. The fleet reaches 97 apps and the University holds 95 lessons.",
+          t10w: "Dec 10, 2026", t10b: "SG GOLDEN PATH released — № 98", t10s: "The fleet's own golden-path puzzle game takes its place in Training & Learning, beside QUENNE GAMES — one golden path, the numbers in order, every cell filled. The fleet reaches 98 apps and the University holds 96 lessons.",
+          t11w: "Dec 11, 2026", t11b: "SAFEWAY GUARDIAN — RESCUE SYSTEM released — № 99", t11s: "The Guardian's chain of rescue takes its place in Safety & the Guardian — drone, rescue robot, Cocoon, quick base camp and Lifeline Bar: six projects completed with all their ingredients. The fleet reaches 99 apps and the University holds 97 lessons.",
+          t12w: "Dec 11, 2026", t12b: "AERO-DUO released — № 100", t12s: "The fleet's two-person eVTOL concept takes flight in Robotics & Physical AI — ten concept boards and its films under one roof: quick-swap rotor pods, the AERO-AI copilot, a whole-aircraft parachute, and the Aero Fleet family of DUO, RESCUE, CARGO and MED. The fleet reaches 100 apps and the University holds 98 lessons.",
+          kpiLessons: "lessons in the hall", kpiFac: "faculties", kpiOS: "lessons in the OS Fleet", kpiTop: "lessons in the biggest faculty", kpiLang: "languages, every lesson", kpiFree: "free, every lesson",
+          allLessons: "All lessons", learned: "Learned", showing: "Showing ", of: " of ", lessonsWord: " lessons",
+          noMatch: "No lesson matches that search. Try another word.",
+          shareLine: " of the curriculum", inSession: " learned this visit",
+          insLargestB: "the largest faculty", insLargestP: "{p} of the whole curriculum lives in this one faculty.",
+          insTop2B: "Two faculties hold most of the hall", insTop2P: "{a} and {b} together hold {n} of {t} lessons ({p}).",
+          insAvgB: "lessons per faculty, on average", insAvgP: "Across seven faculties the mean is {avg}; the middle faculty holds {med}.",
+          insSmallB: "the smallest door — for now", insSmallP: "Two lessons on the roll today: the fleet's reach into the physical world, housed on GitHub, and AERO-DUO — the fleet's newest wings. A small door with room to grow.",
+          standH: "Training Facility ", standH2: "standings",
+          standSub: "Read directly from the Facility's own training logs and curriculum books (Dec 7, 2026). A drill counts only when the log records a PASS — nothing here is estimated.",
+          standPassedWord: " drills passed", standNext: "Next: ", standFirst: "First drill ahead: ",
+          standNone: "No drills passed yet — nightly training log not yet started.",
+          standSumStudents: "student minds enrolled", standSumPassed: "drills passed, facility-wide", standSumPro: "mind at PRO grade", standSumGrad: "graduated so far"
+        },
+        jp: {
+          titleA: "SG大学", titleB: "アナリティクス",
+          subtitle: "大学を数字で見る。すべてのレッスンを数え、すべての学部を測る——QUENNEイニシアチブの学びのホールの裏側の数字です。",
+          enterUni: "大学に入る →",
+          chartsH: "カリキュラムを、", chartsH2: "グラフで",
+          chartsSub: "大学自身の98レッスンから直接数えました。同じレッスン、同じ学部、何も足していません。",
+          barH: "学部ごとのレッスン数", barNote: "7つの学部それぞれのレッスン数です。",
+          donutH: "カリキュラムの割合", donutNote: "全98レッスンにおける各学部の割合です。",
+          insH: "数字が", insH2: "語ること", insSub: "上の集計からそのまま読み取れます。",
+          facH: "学部", facH2: "ごとに見る",
+          facSub: "各カードには学部の大きさ、全体に占める割合、レッスン番号、そして今回の訪問での進み具合を表示します。",
+          sessH: "あなたの学習セッション、", sessH2: "ライブ",
+          sessSub: "下のエクスプローラーでレッスンにチェックを入れると、あなた自身の数字が動きます。",
+          sessLineA: "学習済みレッスン：", sessLineB: " / ",
+          sessFine: "チェックは今回の訪問だけのものです。アカウント不要、保存はされません。",
+          download: "⬇ レポートをダウンロード", reset: "チェックをリセット",
+          expH: "全", expH2: "98レッスンを探る",
+          expSub: "名前で検索し、学部で絞り込み、学んだレッスンにチェックを入れましょう。",
+          searchPh: "レッスン名を検索…", sortNum: "並び替え：レッスン№順", sortAz: "並び替え：A – Z",
+          timeH: "ホールが", timeH2: "育った道のり", timeSub: "数字の背景にある節目です。",
+          t1w: "2025年8月19日", t1b: "旅の始まり", t1s: "ニックがAIとのものづくりを始めます。すべての根っこにある一つの願い——SAFEWAY GUARDIAN。",
+          t2w: "2026年11月30日", t2b: "SAFEWAY GUARDIANが現実に", t2s: "艦隊の創設作品。今日では大学のレッスン№1として立っています。",
+          t3w: "2026年12月4日", t3b: "5日間で50アプリ", t3s: "11月30日〜12月4日：創設者一人の指揮で、50本の実働ウェブアプリを構築・公開。",
+          t4w: "2026年12月", t4b: "大学が開校", t4s: "7学部に94レッスン。そして大学自体が96アプリの艦隊のアプリ№80——94すべてを教えるホールです。",
+          t5w: "2026年12月7日", t5b: "全リリース——艦隊は89アプリに", t5s: "5つの新しいホールが一斉に公開：SG SOCIAL CIRCLE、QUENNE SUPERCOMPUTER、MUSEUM OF LIGHT — GENESIS HALL、THE EXPANDED ARCHIVE、SG CHANNEL。大学は7学部87レッスンになりました。",
+          t6w: "2026年12月7日", t6b: "トリオ公開——№90", t6s: "SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNELが一つのページに共に立ちます。チャンネルのニュース、サークルの人々、ガーディアンの盾——互いに助け合う三つ。艦隊は90アプリに、大学は88レッスンになりました。",
+          t7w: "2026年12月8日", t7b: "SG WEB BROWSER公開——№91", t7s: "艦隊自身のウェブへの扉が「日常・仕事・旅」に加わります。大きなブラウザバーと、艦隊と世界へのクイックドア。艦隊は91アプリに、大学は89レッスンになりました。",
+          t8w: "2026年12月10日", t8b: "名簿が完成——№96", t8s: "QUENNE GAMES（№93）、TRINITY TNMC-AI（№94）、SG EARTH GUARDIAN（№95）、SG MULTIMODAL DISCOVERY ENGINE（№96）がホールに加わります。艦隊は96アプリに、大学は94レッスンになりました。",
+          t9w: "2026年12月10日", t9b: "SG CONNECT公開——№97", t9s: "艦隊自身のビデオ通話ホールが、GitHub Pagesの公開ホームに開きます。二人がSGコードを交換し、顔を見て通話——公開前の二人での実地テストで証明済みです。艦隊は97アプリに、大学は95レッスンになりました。",
+          t10w: "2026年12月10日", t10b: "SG GOLDEN PATH公開——№98", t10s: "艦隊自身のゴールデンパス・パズルゲームが、QUENNE GAMESと同じ「訓練施設と学習」に加わります。一本の黄金の道、数字の順番、すべてのマスを埋めるゲームです。艦隊は98アプリに、大学は96レッスンになりました。",
+          t11w: "2026年12月11日", t11b: "SAFEWAY GUARDIAN — RESCUE SYSTEM公開——№99", t11s: "ガーディアンの救助の連鎖が「安全とガーディアン」に加わります——ドローン、救助ロボット、コクーン、クイックベースキャンプ、ライフライン・バー。6つのプロジェクトが、すべての材料とともに完成しました。艦隊は99アプリに、大学は97レッスンになりました。",
+          t12w: "2026年12月11日", t12b: "AERO-DUO公開——№100", t12s: "艦隊の二人乗りeVTOLコンセプトが「ロボティクスとフィジカルAI」に加わります——10枚のコンセプトボードと映画を一つの屋根の下に。クイックスワップ・ローターポッド、AERO-AIコパイロット、機体全体のパラシュート、そしてDUO・RESCUE・CARGO・MEDのエアロ艦隊ファミリー。艦隊は100アプリに、大学は98レッスンになりました。",
+          kpiLessons: "ホールのレッスン数", kpiFac: "学部", kpiOS: "OS艦隊のレッスン", kpiTop: "最大の学部のレッスン", kpiLang: "言語・全レッスン対応", kpiFree: "無料・全レッスン",
+          allLessons: "全レッスン", learned: "学習済み", showing: "表示中：", of: " / ", lessonsWord: " レッスン",
+          noMatch: "その検索に合うレッスンはありません。別の言葉で試してください。",
+          shareLine: "（カリキュラム全体の割合）", inSession: " 件を今回学習",
+          insLargestB: "最大の学部", insLargestP: "カリキュラム全体の{p}が、この一つの学部にあります。",
+          insTop2B: "2つの学部がホールの大半を占めます", insTop2P: "{a}と{b}を合わせて{t}レッスン中{n}（{p}）。",
+          insAvgB: "1学部あたりの平均レッスン数", insAvgP: "7学部の平均は{avg}、中央の学部は{med}レッスンです。",
+          insSmallB: "今のところ最小の扉", insSmallP: "現在のレッスンは2つ。艦隊が物理世界へ伸ばす手で、GitHubに住む扉と、艦隊の最新の翼AERO-DUOです。これから育つ小さな扉です。",
+          beyH: "レッスンの", beyH2: "その先",
+          beySub: "大学自身の記録が伝える、もう3つのボード。目覚めた艦隊、訓練中のマインド、そして世界が見始めた日。",
+          osB: "目覚めたOSたち——とそのゲート",
+          osP: "OS艦隊の学部には26レッスン。23の目覚めたオペレーティングシステム——それぞれにアイデンティティと常駐マインドがあり——に、すべてを開くSG OS GATE、艦隊のコンピューティングホールであるQUENNE SUPERCOMPUTER、そして最新の仲間であり、多様な目で明日の技術を探すSG MULTIMODAL DISCOVERY ENGINEを加えた数です。さらに8つのOSが、目覚めを待って眠っています。",
+          trB: "毎晩訓練する学生マインド",
+          trP: "訓練施設では12のカリキュラム・マインドが毎晩訓練します。正直に言えば、訓練済みモデルではなく、自分たちの本から学ぶカリキュラム版です。最新の学生№12 QUENNE-ENERGOS-LLMは、艦隊のエネルギーのマインドです。",
+          liB: "LinkedInデビュー —— 投稿インプレッション · プロフィール閲覧者",
+          liP: "QUENNEイニシアチブ初のLinkedIn投稿（2026年12月6日）が大学をプロの世界に紹介しました。ニックの最新のLinkedInダッシュボード（2026年12月7日 17:45 JST）では、投稿インプレッション合計432、プロフィール閲覧者1。投稿ごとでは、大学の映画投稿は63インプレッション、2いいね、QRポスター投稿は10インプレッション。世界がこのホールを初めて見た瞬間——そして今も広がり続けています。",
+          standH: "訓練施設の", standH2: "成績表",
+          standSub: "施設自身の訓練ログとカリキュラム本から直接読み取りました（2026年12月7日）。ドリルはログにPASSと記録されたものだけを数えます。推定は一切ありません。",
+          standPassedWord: " ドリル合格", standNext: "次：", standFirst: "最初のドリル：",
+          standNone: "まだ合格ドリルなし——夜間訓練ログは未開始です。",
+          standSumStudents: "在籍する学生マインド", standSumPassed: "施設全体の合格ドリル", standSumPro: "PROグレードのマインド", standSumGrad: "卒業済み"
+        }
+      };
+
+      var lang = "en";
+      var learned = {}; /* lesson № -> true; this visit only, never saved */
+      var activeFilter = "all";
+      var searchTerm = "";
+      var sortMode = "num";
+
+      function t(key) { return STRINGS[lang][key]; }
+      function facName(F) { return lang === "jp" ? F.jp : F.en; }
+
+      function applyLang() {
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var k = el.getAttribute("data-i18n");
+          if (STRINGS[lang][k] != null) el.textContent = STRINGS[lang][k];
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+          var k = el.getAttribute("data-i18n-ph");
+          if (STRINGS[lang][k] != null) el.setAttribute("placeholder", STRINGS[lang][k]);
+        });
+        document.getElementById("langBtn").textContent = lang === "en" ? "日本語" : "English";
+        document.documentElement.lang = lang === "jp" ? "ja" : "en";
+        renderAll();
+      }
+
+      /* ---------- KPIs ---------- */
+      function renderKpis() {
+        var sorted = FACULTIES.slice().sort(function (a, b) { return facLessons(b.id).length - facLessons(a.id).length; });
+        var kpis = [
+          [TOTAL, t("kpiLessons")],
+          [FACULTIES.length, t("kpiFac")],
+          [facLessons("f2").length, t("kpiOS")],
+          [facLessons(sorted[0].id).length, t("kpiTop")],
+          [2, t("kpiLang")],
+          ["100%", t("kpiFree")]
+        ];
+        document.getElementById("kpis").innerHTML = kpis.map(function (k) {
+          return '<div class="kpi" role="listitem"><div class="num">' + k[0] + '</div><div class="lbl">' + k[1] + "</div></div>";
+        }).join("");
+      }
+
+      /* ---------- Bar chart (hand-authored SVG, zero baseline) ---------- */
+      function renderBarChart() {
+        var W = 420, rowH = 62, top = 8, plotW = 330, plotX = 8;
+        var maxTick = 30; /* axis domain derived from data max (29) rounded up to a clean tick */
+        var dataMax = Math.max.apply(null, FACULTIES.map(function (F) { return facLessons(F.id).length; }));
+        maxTick = Math.ceil(dataMax / 10) * 10;
+        var H = top + FACULTIES.length * rowH + 30;
+        var s = "";
+        s += '<svg class="chart" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Bar chart of lessons per faculty">';
+        /* gridlines + axis labels */
+        for (var g = 0; g <= maxTick; g += 10) {
+          var gx = plotX + (g / maxTick) * plotW;
+          s += '<line x1="' + gx + '" y1="' + top + '" x2="' + gx + '" y2="' + (H - 28) + '" stroke="#2c4470" stroke-width="1"/>';
+          s += '<text class="axis-lbl" x="' + gx + '" y="' + (H - 8) + '" font-size="14" text-anchor="middle">' + g + "</text>";
+        }
+        FACULTIES.forEach(function (F, i) {
+          var n = facLessons(F.id).length;
+          var y = top + i * rowH;
+          var bw = (n / maxTick) * plotW;
+          s += '<text x="' + plotX + '" y="' + (y + 16) + '" font-size="15.5" font-weight="600">' + F.icon + " " + F.short + "</text>";
+          s += '<rect x="' + plotX + '" y="' + (y + 24) + '" width="' + bw + '" height="24" rx="6" fill="' + F.color + '"/>';
+          s += '<text x="' + (plotX + bw + 10) + '" y="' + (y + 42) + '" font-size="17" font-weight="800">' + n + "</text>";
+        });
+        s += "</svg>";
+        document.getElementById("barChart").innerHTML = s;
+      }
+
+      /* ---------- Donut chart ---------- */
+      function renderDonut() {
+        var R = 80, C = 2 * Math.PI * R, offset = 0, segs = "";
+        FACULTIES.forEach(function (F) {
+          var n = facLessons(F.id).length;
+          var frac = n / TOTAL;
+          var len = frac * C;
+          segs += '<circle cx="100" cy="100" r="' + R + '" fill="none" stroke="' + F.color + '" stroke-width="30" stroke-dasharray="' + Math.max(len - 2, 0.5) + " " + (C - len + 2) + '" stroke-dashoffset="' + (-offset) + '" transform="rotate(-90 100 100)"/>';
+          offset += len;
+        });
+        document.getElementById("donutChart").innerHTML =
+          '<svg class="chart" viewBox="0 0 200 200" role="img" aria-label="Donut chart of curriculum share" style="max-width:190px">' + segs +
+          '<text x="100" y="96" text-anchor="middle" font-size="34" font-weight="800" fill="#e3bc45">' + TOTAL + "</text>" +
+          '<text class="axis-lbl" x="100" y="120" text-anchor="middle" font-size="14">' + (lang === "jp" ? "レッスン" : "lessons") + "</text></svg>";
+        document.getElementById("donutLegend").innerHTML = FACULTIES.map(function (F) {
+          var n = facLessons(F.id).length;
+          return '<li><span class="swatch" style="background:' + F.color + '"></span><span>' + F.icon + " " + facName(F) + '</span><span class="pct">' + n + " · " + pct(n) + "</span></li>";
+        }).join("");
+      }
+
+      /* ---------- Insights (all computed from the arrays) ---------- */
+      function renderInsights() {
+        var counts = FACULTIES.map(function (F) { return { F: F, n: facLessons(F.id).length }; });
+        var sorted = counts.slice().sort(function (a, b) { return b.n - a.n; });
+        var largest = sorted[0], smallest = sorted[sorted.length - 1];
+        var top2n = sorted[0].n + sorted[1].n;
+        var nums = counts.map(function (c) { return c.n; }).sort(function (a, b) { return a - b; });
+        var median = nums[Math.floor(nums.length / 2)];
+        var avg = (TOTAL / FACULTIES.length).toFixed(1);
+        function fill(str, map) { return str.replace(/\{(\w+)\}/g, function (_, k) { return map[k]; }); }
+        var cards = [
+          { big: facName(largest.F) + " — " + largest.n, head: t("insLargestB"), body: fill(t("insLargestP"), { n: largest.n, p: pct(largest.n) }) },
+          { big: top2n + " / " + TOTAL, head: t("insTop2B"), body: fill(t("insTop2P"), { a: facName(sorted[0].F), b: facName(sorted[1].F), n: top2n, t: TOTAL, p: pct(top2n) }) },
+          { big: avg, head: t("insAvgB"), body: fill(t("insAvgP"), { avg: avg, med: median }) },
+          { big: facName(smallest.F) + " — " + smallest.n, head: t("insSmallB"), body: fill(t("insSmallP"), { n: smallest.n }) }
+        ];
+        document.getElementById("insights").innerHTML = cards.map(function (c) {
+          return '<div class="insight"><div class="big">' + c.big + '</div><p><b style="color:var(--ink)">' + c.head + "</b><br>" + c.body + "</p></div>";
+        }).join("");
+      }
+
+      /* ---------- Faculty cards ---------- */
+      function renderFacultyCards() {
+        document.getElementById("facultyCards").innerHTML = FACULTIES.map(function (F) {
+          var list = facLessons(F.id);
+          var n = list.length;
+          var done = list.filter(function (L) { return learned[L[0]]; }).length;
+          var chips = list.map(function (L) { return '<span class="chip">№ ' + L[0] + "</span>"; }).join("");
+          return '<article class="fac">' +
+            '<div class="fac-head"><h3>' + F.icon + " " + facName(F) + '</h3><span class="count">' + n + "</span></div>" +
+            '<p class="share">' + pct(n) + t("shareLine") + "</p>" +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + (n / TOTAL * 100) + "%;background:" + F.color + '"></div></div>' +
+            '<div class="sess"><b>' + done + " / " + n + "</b>" + t("inSession") +
+            '<div class="sess-track"><div class="sess-fill" style="width:' + (n ? done / n * 100 : 0) + '%"></div></div></div>' +
+            '<div class="chips">' + chips + "</div></article>";
+        }).join("");
+      }
+
+      /* ---------- Standings ---------- */
+      function renderStandings() {
+        var totalPassed = STUDENTS.reduce(function (s, st) { return s + st.passed.length; }, 0);
+        var proCount = STUDENTS.filter(function (st) { return st.pro; }).length;
+        var sums = [
+          [STUDENTS.length, t("standSumStudents")],
+          [totalPassed + " / " + STUDENTS.length * 6, t("standSumPassed")],
+          [proCount, t("standSumPro")],
+          [0, t("standSumGrad")]
+        ];
+        document.getElementById("standSummary").innerHTML = sums.map(function (k) {
+          return '<div class="kpi"><div class="num">' + k[0] + '</div><div class="lbl">' + k[1] + "</div></div>";
+        }).join("");
+        document.getElementById("standingsList").innerHTML = STUDENTS.map(function (st) {
+          var n = st.passed.length;
+          var detail;
+          if (n) {
+            detail = "<b>" + st.passed.join(" · ") + "</b><br>" + t("standNext") + st.next;
+          } else {
+            detail = t("standNone") + "<br>" + t("standFirst") + st.next;
+          }
+          return '<article class="stand-row">' +
+            '<div class="stand-top"><span class="stand-no">№ ' + st.no + '</span>' +
+            '<span class="stand-name">' + st.name + "</span>" +
+            '<span class="grade-badge' + (st.pro ? " pro" : "") + '">' + st.grade + "</span></div>" +
+            '<p class="stand-body">' + st.body + "</p>" +
+            '<div class="stand-bar-row"><div class="stand-track"><div class="stand-fill" style="width:' + (n / 6 * 100) + '%"></div></div>' +
+            '<span class="stand-count">' + n + " / 6" + t("standPassedWord") + "</span></div>" +
+            '<p class="stand-detail">' + detail + "</p></article>";
+        }).join("");
+      }
+
+      /* ---------- Session panel ---------- */
+      function renderSession() {
+        var done = Object.keys(learned).length;
+        var p = TOTAL ? Math.round(done / TOTAL * 100) : 0;
+        document.getElementById("sessCount").textContent = done;
+        document.getElementById("sessTotal").textContent = TOTAL;
+        document.getElementById("sessPct").textContent = p + "%";
+        document.getElementById("sessFill").style.width = p + "%";
+      }
+
+      /* ---------- Explorer ---------- */
+      function renderFilters() {
+        var items = [{ id: "all", label: t("allLessons") }].concat(FACULTIES.map(function (F) {
+          return { id: F.id, label: F.icon + " " + facName(F) };
+        }));
+        document.getElementById("filterRow").innerHTML = items.map(function (it) {
+          return '<button type="button" class="fbtn" data-filter="' + it.id + '" aria-pressed="' + (activeFilter === it.id) + '">' + it.label + "</button>";
+        }).join("");
+        document.querySelectorAll(".fbtn").forEach(function (b) {
+          b.addEventListener("click", function () { activeFilter = b.getAttribute("data-filter"); renderFilters(); renderLessons(); });
+        });
+      }
+
+      function visibleLessons() {
+        var list = LESSONS.filter(function (L) {
+          if (activeFilter !== "all" && L[1] !== activeFilter) return false;
+          if (searchTerm && L[2].toLowerCase().indexOf(searchTerm.toLowerCase()) === -1) return false;
+          return true;
+        });
+        if (sortMode === "az") list = list.slice().sort(function (a, b) { return a[2].localeCompare(b[2]); });
+        else list = list.slice().sort(function (a, b) { return a[0] - b[0]; });
+        return list;
+      }
+
+      function renderLessons() {
+        var list = visibleLessons();
+        document.getElementById("resultCount").textContent = t("showing") + list.length + t("of") + TOTAL + t("lessonsWord");
+        var box = document.getElementById("lessonList");
+        if (!list.length) { box.innerHTML = '<p class="empty-msg">' + t("noMatch") + "</p>"; return; }
+        box.innerHTML = list.map(function (L) {
+          var F = facById(L[1]);
+          var on = !!learned[L[0]];
+          var nameHtml = L[3]
+            ? '<a href="' + L[3] + '" target="_blank" rel="noopener">' + L[2] + "</a>"
+            : L[2];
+          return '<div class="lesson"><span class="no">№ ' + L[0] + '</span>' +
+            '<div class="meta"><div class="name">' + nameHtml + '</div><div class="fac-name">' + F.icon + " " + facName(F) + "</div></div>" +
+            '<button type="button" class="learn-btn" data-lesson="' + L[0] + '" aria-pressed="' + on + '"><span class="box">' + (on ? "✓" : "") + "</span>" + t("learned") + "</button></div>";
+        }).join("");
+        box.querySelectorAll(".learn-btn").forEach(function (b) {
+          b.addEventListener("click", function () {
+            var n = b.getAttribute("data-lesson");
+            if (learned[n]) delete learned[n]; else learned[n] = true;
+            renderLessons(); renderSession(); renderFacultyCards();
+          });
+        });
+      }
+
+      function renderAll() {
+        renderKpis(); renderBarChart(); renderDonut(); renderInsights();
+        renderFacultyCards(); renderStandings(); renderSession(); renderFilters(); renderLessons();
+      }
+
+      /* ---------- Controls ---------- */
+      document.getElementById("langBtn").addEventListener("click", function () {
+        lang = lang === "en" ? "jp" : "en";
+        applyLang();
+      });
+      document.getElementById("searchInput").addEventListener("input", function (e) { searchTerm = e.target.value; renderLessons(); });
+      document.getElementById("sortSelect").addEventListener("change", function (e) { sortMode = e.target.value; renderLessons(); });
+      document.getElementById("resetBtn").addEventListener("click", function () {
+        learned = {}; renderLessons(); renderSession(); renderFacultyCards();
+      });
+      document.getElementById("downloadBtn").addEventListener("click", function () {
+        var done = Object.keys(learned).length;
+        var lines = [];
+        lines.push("SG UNIVERSITY ANALYTICS — MY REPORT");
+        lines.push("====================================");
+        lines.push("Lessons in the hall: " + TOTAL + " · Faculties: " + FACULTIES.length);
+        lines.push("");
+        lines.push("CURRICULUM BY FACULTY");
+        FACULTIES.forEach(function (F) {
+          var list = facLessons(F.id);
+          var d = list.filter(function (L) { return learned[L[0]]; }).length;
+          lines.push("• " + F.en + ": " + list.length + " lessons (" + pct(list.length) + ") — learned this visit: " + d);
+        });
+        lines.push("");
+        lines.push("MY SESSION: " + done + " of " + TOTAL + " learned (" + (TOTAL ? Math.round(done / TOTAL * 100) : 0) + "%)");
+        if (done) {
+          lines.push("Learned lessons:");
+          LESSONS.filter(function (L) { return learned[L[0]]; }).forEach(function (L) { lines.push("  № " + L[0] + " — " + L[2] + (L[3] ? " — " + L[3] : "")); });
+        }
+        lines.push("");
+        lines.push("TRAINING FACILITY STANDINGS (from the Facility's logs, Dec 7, 2026)");
+        STUDENTS.forEach(function (st) {
+          lines.push("  № " + st.no + " " + st.name + " — " + st.grade + " — " + st.passed.length + "/6 drills passed" + (st.passed.length ? " (" + st.passed.join(", ") + ")" : ""));
+        });
+        lines.push("");
+        lines.push("LINKEDIN DEBUT (Dec 6, 2026, as reported by Nick): 432 total post impressions · 1 profile viewer (dashboard Dec 7, 2026, 17:45 JST) · University film post 63 impressions · 2 likes · QR poster post 10 impressions");
+        lines.push("");
+        lines.push("Created by Nick Santiago · SG WEB APP UNIVERSITY · Free for everyone");
+        var blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sg-university-analytics-report.txt";
+        document.body.appendChild(a); a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>
