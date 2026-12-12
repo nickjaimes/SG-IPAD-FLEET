@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>SG PROPERTY COMPASS</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      * { box-sizing: border-box; }
+      :root{
+        --bg:#f6f3ec; --bg2:#efe9db; --card:#fffdf7; --ink:#1c2434; --ink2:#4a5468;
+        --gold:#a87b16; --gold2:#c99a2e; --line:#ddd3ba; --navy:#16233c; --navy2:#1f3153;
+        --ok:#1e7a3c; --okbg:#e3f2e6; --warn:#9a5b00; --warnbg:#fdf0da; --no:#b02a21; --nobg:#fbe7e4;
+        --shadow:0 2px 10px rgba(28,36,52,.10);
+      }
+      html{ scroll-behavior:smooth; }
+      body{ margin:0; overflow-x:clip; background:var(--bg); color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Segoe UI",system-ui,-apple-system,sans-serif;
+        font-size:19px; line-height:1.55; }
+      .wrap{ max-width:1060px; margin:0 auto; padding:0 16px 64px; }
+      h1,h2,h3{ line-height:1.2; margin:0; }
+      p{ margin:0 0 12px; }
+      a{ color:var(--gold); font-weight:700; }
+      img{ max-width:100%; display:block; }
+
+      /* ---------- HERO ---------- */
+      .hero{ background:var(--navy); color:#f2ead2; margin:0 -16px; padding:0 0 30px; }
+      .hero-photo{ width:100%; height:300px; object-fit:cover; object-position:center 62%; }
+      .hero-in{ max-width:1060px; margin:0 auto; padding:26px 16px 0; }
+      .hero .kicker{ color:var(--gold2); font-weight:800; letter-spacing:.14em; font-size:15px; text-transform:uppercase; }
+      .hero h1{ font-size:clamp(38px,7vw,58px); font-weight:900; margin:8px 0 10px; }
+      .hero h1 .gold{ color:var(--gold2); }
+      .hero .sub{ font-size:clamp(19px,3vw,23px); color:#d8dfec; max-width:46em; }
+      .hero-cards{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:22px; }
+      .hero-card{ background:var(--navy2); border:1px solid #3a5484; border-radius:14px; padding:18px; }
+      .hero-card h3{ font-size:23px; margin-bottom:6px; }
+      .hero-card p{ color:#d8dfec; margin:0; font-size:18px; }
+      .hero-card .big{ font-size:26px; font-weight:900; color:var(--gold2); display:block; margin-bottom:4px; }
+      @media (max-width:640px){ .hero-cards{ grid-template-columns:1fr; } .hero-photo{ height:210px; } }
+
+      /* ---------- NAV ---------- */
+      .nav{ position:static; background:var(--bg); padding:12px 0 10px; margin:0 -4px; }
+      @media (min-width:64rem){ .nav{ position:sticky; top:0; z-index:20; } }
+      .nav-row{ display:flex; flex-wrap:wrap; gap:10px; }
+      .nav-btn{ flex:1 1 auto; min-height:58px; padding:10px 14px; border-radius:12px; border:2px solid var(--line);
+        background:var(--card); color:var(--ink); font-size:19px; font-weight:800; cursor:pointer; box-shadow:var(--shadow); }
+      .nav-btn:active{ transform:translateY(2px); }
+      .nav-btn.on{ background:var(--navy); color:#f2ead2; border-color:var(--navy); }
+
+      /* ---------- SECTIONS ---------- */
+      section.room{ display:none; padding-top:14px; }
+      section.room.on{ display:block; }
+      .room-head{ display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin:10px 0 6px; }
+      .room-head h2{ font-size:clamp(30px,5vw,40px); font-weight:900; }
+      .room-head .flag{ font-size:30px; }
+      .lead{ font-size:21px; color:var(--ink2); max-width:48em; }
+      .card{ background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin:16px 0; box-shadow:var(--shadow); }
+      .card h3{ font-size:24px; margin-bottom:10px; }
+      .card h4{ font-size:20px; margin:16px 0 6px; }
+      .photo{ border-radius:14px; overflow:hidden; margin:16px 0; border:1px solid var(--line); }
+      .photo img{ width:100%; height:300px; object-fit:cover; }
+      .photo figcaption{ background:var(--card); padding:10px 16px; font-size:16px; color:var(--ink2); }
+      .photo.tall img{ height:340px; }
+      @media (max-width:640px){ .photo img{ height:210px; } }
+
+      /* ---------- COMPASS TOOL ---------- */
+      .picker{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+      @media (max-width:820px){ .picker{ grid-template-columns:1fr; } }
+      .pick-group h3{ font-size:19px; margin-bottom:8px; color:var(--ink2); text-transform:uppercase; letter-spacing:.06em; }
+      .pick-btn{ display:block; width:100%; text-align:left; margin:0 0 10px; padding:13px 16px; min-height:56px;
+        border-radius:12px; border:2px solid var(--line); background:var(--bg); color:var(--ink);
+        font-size:19px; font-weight:700; cursor:pointer; }
+      .pick-btn small{ display:block; font-weight:500; color:var(--ink2); font-size:16px; }
+      .pick-btn.on{ border-color:var(--gold); background:var(--warnbg); }
+      .verdict{ border-radius:14px; padding:22px; margin-top:18px; border:2px solid var(--line); background:var(--card); }
+      .verdict .stamp{ display:inline-block; font-size:22px; font-weight:900; padding:8px 18px; border-radius:10px; margin-bottom:12px; }
+      .verdict.yes{ border-color:var(--ok); } .verdict.yes .stamp{ background:var(--okbg); color:var(--ok); }
+      .verdict.mid{ border-color:var(--warn); } .verdict.mid .stamp{ background:var(--warnbg); color:var(--warn); }
+      .verdict.no{ border-color:var(--no); } .verdict.no .stamp{ background:var(--nobg); color:var(--no); }
+      .verdict h3{ font-size:25px; margin-bottom:8px; }
+      .verdict ul{ margin:8px 0 0; padding-left:24px; }
+      .verdict li{ margin-bottom:6px; }
+
+      /* ---------- STEPS ---------- */
+      ol.steps{ list-style:none; counter-reset:st; margin:0; padding:0; }
+      ol.steps li{ counter-increment:st; position:relative; padding:4px 0 20px 74px; }
+      ol.steps li::before{ content:counter(st); position:absolute; left:0; top:0; width:54px; height:54px; border-radius:50%;
+        background:var(--navy); color:#f2ead2; font-size:25px; font-weight:900; display:flex; align-items:center; justify-content:center; }
+      ol.steps li::after{ content:""; position:absolute; left:26px; top:60px; bottom:2px; width:3px; background:var(--line); }
+      ol.steps li:last-child::after{ display:none; }
+      ol.steps h4{ font-size:21px; margin:6px 0 4px; }
+      ol.steps p{ color:var(--ink2); margin:0; }
+
+      /* ---------- TABLES ---------- */
+      .tbl{ width:100%; border-collapse:collapse; font-size:18px; }
+      .tbl th,.tbl td{ text-align:left; padding:11px 12px; border-bottom:1px solid var(--line); vertical-align:top; }
+      .tbl th{ font-size:17px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2); }
+      .tbl td:first-child{ font-weight:700; }
+      .tbl .r{ text-align:right; white-space:nowrap; font-weight:800; }
+      @media (max-width:640px){
+        .tbl thead{ display:none; }
+        .tbl tr{ display:block; padding:8px 0; border-bottom:2px solid var(--line); }
+        .tbl td{ display:block; border:none; padding:3px 12px; }
+        .tbl .r{ text-align:left; }
+      }
+
+      /* ---------- LISTS / FLAGS ---------- */
+      ul.check{ list-style:none; margin:0; padding:0; }
+      ul.check li{ padding:10px 0 10px 40px; position:relative; border-bottom:1px solid var(--line); }
+      ul.check li:last-child{ border-bottom:none; }
+      ul.check li::before{ content:"✓"; position:absolute; left:2px; top:8px; width:28px; height:28px; border-radius:8px;
+        background:var(--okbg); color:var(--ok); font-weight:900; display:flex; align-items:center; justify-content:center; font-size:17px; }
+      ul.flags{ list-style:none; margin:0; padding:0; }
+      ul.flags li{ padding:10px 0 10px 40px; position:relative; border-bottom:1px solid var(--line); }
+      ul.flags li:last-child{ border-bottom:none; }
+      ul.flags li::before{ content:"⚑"; position:absolute; left:4px; top:9px; color:var(--no); font-size:22px; }
+      .note{ border-radius:12px; padding:16px 18px; margin:16px 0; font-size:18px; }
+      .note.gold{ background:var(--warnbg); border:1px solid var(--warn); }
+      .note b{ display:block; font-size:19px; margin-bottom:4px; }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+      @media (max-width:720px){ .grid2{ grid-template-columns:1fr; } }
+      .tag{ display:inline-block; background:var(--navy); color:#f2ead2; border-radius:8px; padding:3px 10px; font-size:15px; font-weight:800; margin-right:6px; }
+      dl.words{ margin:0; }
+      dl.words dt{ font-weight:900; font-size:20px; margin-top:14px; }
+      dl.words dd{ margin:2px 0 0; color:var(--ink2); }
+      .src{ font-size:16px; color:var(--ink2); }
+      .src li{ margin-bottom:6px; }
+      footer{ margin-top:40px; border-top:2px solid var(--line); padding-top:18px; color:var(--ink2); font-size:17px; }
+      @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <img class="hero-photo" src="assets/img-01.jpg" alt="A quiet street of traditional wooden houses in Japan — the kind of second-hand home this guide teaches you to buy safely" />
+        <div class="hero-in">
+          <div class="kicker">🧭 SG Property Compass</div>
+          <h1>Buy property in <span class="gold">Japan</span> &amp; the <span class="gold">Philippines</span> — the honest road map</h1>
+          <p class="sub">New build or second-hand. Foreigner, resident, or citizen. This guide shows who may buy what, the steps in order, the real costs on top of the price, and the traps that take people's savings — in big, clear print.</p>
+          <div class="hero-cards">
+            <div class="hero-card">
+              <span class="big">🇯🇵 JAPAN</span>
+              <h3>The open door</h3>
+              <p>Anyone on Earth may buy land and homes here — no visa, no residency, no citizenship needed. Same rights as a Japanese buyer. The hard parts are loans, language and paperwork, not permission.</p>
+            </div>
+            <div class="hero-card">
+              <span class="big">🇵🇭 PHILIPPINES</span>
+              <h3>The guarded gate</h3>
+              <p>Land belongs to Filipinos only — that is in the Constitution. But foreigners have real, legal roads: condominium units, long leases, and full rights again for dual citizens. Know which road is yours before you pay anyone.</p>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ================= NAV ================= -->
+      <nav class="nav" aria-label="Guide rooms">
+        <div class="nav-row">
+          <button class="nav-btn on" data-room="compass">🧭 Find Your Route</button>
+          <button class="nav-btn" data-room="japan">🇯🇵 Japan Guide</button>
+          <button class="nav-btn" data-room="philippines">🇵🇭 Philippines Guide</button>
+          <button class="nav-btn" data-room="newvsused">🆚 New vs Second-hand</button>
+          <button class="nav-btn" data-room="redflags">🚩 Red Flags</button>
+          <button class="nav-btn" data-room="papers">🗂️ Papers &amp; Words</button>
+        </div>
+      </nav>
+
+      <!-- ================= COMPASS ================= -->
+      <section class="room on" id="room-compass">
+        <div class="room-head"><h2>Find your route</h2></div>
+        <p class="lead">Answer three questions. The compass reads the law of the country you picked and tells you plainly: <b>yes</b>, <b>yes with conditions</b>, or <b>not that way — here is your legal road instead</b>.</p>
+
+        <div class="card">
+          <div class="picker">
+            <div class="pick-group">
+              <h3>1 · Country</h3>
+              <button class="pick-btn on" data-pick="country" data-val="jp">🇯🇵 Japan</button>
+              <button class="pick-btn" data-pick="country" data-val="ph">🇵🇭 Philippines</button>
+            </div>
+            <div class="pick-group">
+              <h3>2 · Who are you?</h3>
+              <div id="who-list"></div>
+            </div>
+            <div class="pick-group">
+              <h3>3 · What do you want?</h3>
+              <button class="pick-btn on" data-pick="prop" data-val="house">🏠 House &amp; land <small>A home on its own plot</small></button>
+              <button class="pick-btn" data-pick="prop" data-val="condo">🏢 Condominium <small>One unit in a shared building</small></button>
+              <button class="pick-btn" data-pick="prop" data-val="land">🌱 Land only <small>An empty plot, to build or hold</small></button>
+            </div>
+          </div>
+          <div class="verdict yes" id="verdict" aria-live="polite"></div>
+        </div>
+
+        <div class="note gold">
+          <b>⚖️ Read this first — it protects you</b>
+          This compass teaches the general law, checked December 2026. It is a guide, not legal advice. Before you sign or send money, have a licensed professional check your exact case: a <b>judicial scrivener (司法書士)</b> or lawyer in Japan, a <b>real-estate lawyer</b> in the Philippines. One consultation costs little; a wrong purchase costs everything.
+        </div>
+      </section>
+
+      <!-- ================= JAPAN ================= -->
+      <section class="room" id="room-japan">
+        <div class="room-head"><span class="flag">🇯🇵</span><h2>Buying in Japan</h2></div>
+        <p class="lead">Japan is one of the most open property markets in Asia. Foreigners hold the <b>same ownership rights as Japanese citizens</b> (Civil Code, Article 3) — freehold land, houses, apartments, whole buildings. No visa, no residency, no local partner, no cap on how much you own. Buying, however, gives you <b>no visa and no right to live in Japan</b> — ownership and immigration are separate doors.</p>
+
+        <figure class="photo tall">
+          <img src="assets/img-02.jpg" alt="A modern new-build Japanese house with wooden screens, concrete walls and a small front garden" />
+          <figcaption>A modern Japanese new-build home. New or used, the buying road below is the same — only the checks change.</figcaption>
+        </figure>
+
+        <div class="card">
+          <h3>Who can buy what</h3>
+          <table class="tbl">
+            <thead><tr><th>Buyer</th><th>Land &amp; house</th><th>Condominium</th><th>The catch</th></tr></thead>
+            <tbody>
+              <tr><td>Foreigner living abroad</td><td>✅ Yes, freehold</td><td>✅ Yes</td><td>Loans are rare from abroad — most buy with cash. Must file a report after buying (Step 9) and appoint a tax representative.</td></tr>
+              <tr><td>Foreigner living in Japan (work visa etc.)</td><td>✅ Yes, freehold</td><td>✅ Yes</td><td>Some banks lend; permanent residents get the widest choice of loans and the best rates.</td></tr>
+              <tr><td>Permanent resident</td><td>✅ Yes, freehold</td><td>✅ Yes</td><td>Treated almost like a citizen by banks.</td></tr>
+              <tr><td>Japanese citizen</td><td>✅ Yes, freehold</td><td>✅ Yes</td><td>The standard road, full loan access.</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:12px">Three exceptions apply to <b>everyone</b>, Japanese included: <b>farmland</b> needs the local Agricultural Committee's permission; <b>forest land</b> needs a notification; and land of 200&nbsp;m² or more inside a designated security watch zone near Self-Defense Force bases needs prior notice. An ordinary home in an ordinary neighbourhood touches none of these.</p>
+        </div>
+
+        <div class="card">
+          <h3>The buying road — 9 steps, in order</h3>
+          <ol class="steps">
+            <li><h4>Set your true budget</h4><p>The price is not the whole cost. Add roughly <b>6–10% on top</b> for fees and taxes (table below), plus moving and any renovation. If you need a loan, get a bank's <b>pre-screening (事前審査, jizen shinsa)</b> early — it tells sellers you are serious.</p></li>
+            <li><h4>Search and view</h4><p>Big portals: SUUMO, HOME'S, at home. For cheap countryside houses, search <b>akiya banks (空き家バンク)</b> run by towns. View in person when you can — photos hide slopes, noise and dark rooms. Check the flood and landslide hazard map (ハザードマップ) for the address.</p></li>
+            <li><h4>Send a purchase application (買付証明書)</h4><p>A written offer with your price and conditions. Not yet a contract — but in Japan it is taken seriously, so offer only when you mean it.</p></li>
+            <li><h4>Hear the Important Matters Explanation (重要事項説明)</h4><p>Before signing, a licensed agent must explain the property's legal state: ownership, zoning, road access, water and sewer, hazards, defects on record. <b>Never skip or rush this meeting</b> — it is where bad surprises are legally forced into the open.</p></li>
+            <li><h4>Sign the contract, pay the deposit (手付金)</h4><p>Deposit is usually <b>5–10% of the price</b>. If you walk away after this, you lose the deposit; if the seller walks away, they return double. Read every clause — bring a translator or bilingual agent if Japanese is not your strength.</p></li>
+            <li><h4>Finish the loan (本審査, hon shinsa)</h4><p>The bank's full screening, then the loan contract. Cash buyers skip this step. Non-residents: expect most banks to say no — a few specialist lenders and your home-country bank are the usual roads.</p></li>
+            <li><h4>Settlement day (決済)</h4><p>Usually at the bank. You pay the balance, the seller hands over keys and documents, and a <b>judicial scrivener (司法書士, shihō shoshi)</b> confirms everything and files the registration. Budget the scrivener's fee and the registration tax for this day.</p></li>
+            <li><h4>Registration — the title becomes yours</h4><p>The scrivener registers the transfer at the Legal Affairs Bureau. From 2026, <b>every buyer declares their nationality at registration</b> — a formality, not a test. You receive your registration certificate (登記識別情報) — guard it like a passport.</p></li>
+            <li><h4>After the keys</h4><p>The <b>real estate acquisition tax</b> bill arrives by post a few months later — do not mistake it for a scam, and do not miss it. <b>Non-residents:</b> file the FEFTA report (Form 22, via the Bank of Japan) <b>within 20 days</b> of purchase — your agent or scrivener can file it for you. It is a report, not a permission slip; buying stays open.</p></li>
+          </ol>
+        </div>
+
+        <div class="card">
+          <h3>Costs on top of the price — Japan</h3>
+          <table class="tbl">
+            <thead><tr><th>Cost</th><th>What it is</th><th class="r">Typical size</th></tr></thead>
+            <tbody>
+              <tr><td>Agent's fee</td><td>Paid to the real-estate agency. Legal cap.</td><td class="r">3% of price + ¥60,000 + 10% tax</td></tr>
+              <tr><td>Stamp duty</td><td>Tax stamps on the sales contract; scales with price.</td><td class="r">¥10,000–¥60,000 for most homes</td></tr>
+              <tr><td>Registration tax</td><td>For registering ownership (and the loan, if any). Based on the official assessed value, which is lower than the price.</td><td class="r">0.4%–2% of assessed value</td></tr>
+              <tr><td>Judicial scrivener</td><td>The licensed professional who registers your title.</td><td class="r">About ¥100,000–¥200,000</td></tr>
+              <tr><td>Acquisition tax</td><td>One-time tax, billed months after purchase. Based on assessed value, with reductions for homes.</td><td class="r">3% of assessed value (reduced rate)</td></tr>
+              <tr><td>Insurance</td><td>Fire insurance is expected; earthquake insurance is an add-on many owners take.</td><td class="r">Varies by building</td></tr>
+              <tr><td><b>Plan for</b></td><td><b>All extras together</b></td><td class="r"><b>≈ 6–10% of the price</b></td></tr>
+            </tbody>
+          </table>
+          <h4>Every year after</h4>
+          <p><b>Fixed asset tax (固定資産税)</b> 1.4% of assessed value, plus <b>city planning tax (都市計画税)</b> up to 0.3% — billed in four instalments a year. Condo owners also pay monthly <b>management fees and a repair reserve fund (修繕積立金)</b> — always ask the amounts before buying a unit. Living abroad? You must appoint a <b>tax representative (納税管理人)</b> in Japan to receive and pay these bills.</p>
+        </div>
+
+        <div class="card">
+          <h3>Second-hand homes in Japan — the extra checks</h3>
+          <ul class="check">
+            <li><b>Earthquake standard:</b> homes permitted after <b>June 1981</b> follow the stronger "new earthquake code" (新耐震基準). Older homes are cheaper for a reason — a seismic check or retrofit may be wise.</li>
+            <li><b>Can it be rebuilt? (再建築不可)</b> A house whose plot does not touch a qualifying road by at least 2 metres often <b>cannot legally be rebuilt</b>. These sell cheap and trap the unwary. The Important Matters Explanation must disclose it — ask directly.</li>
+            <li><b>Freehold or leasehold land?</b> Some houses stand on leased land (借地権). You own the house, not the ground, and pay ground rent. Fine if priced honestly — a shock if you assumed freehold.</li>
+            <li><b>Pay for a home inspection (ホームインスペクション)</b> — a few tens of thousands of yen for a professional to check leaks, termites, tilt and rot before you sign.</li>
+            <li><b>Akiya (空き家) reality:</b> a ¥1 house can need ¥10 million of roof, plumbing and septic work. Get a renovation quote <i>before</i> the contract, and confirm water, sewer and road access with the town office.</li>
+            <li><b>Condo health:</b> ask for the management association's repair fund balance and planned big repairs — a healthy fund protects your unit's value.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= PHILIPPINES ================= -->
+      <section class="room" id="room-philippines">
+        <div class="room-head"><span class="flag">🇵🇭</span><h2>Buying in the Philippines</h2></div>
+        <p class="lead">One rule stands above everything: <b>only Filipino citizens (and companies at least 60% Filipino-owned) may own land</b> — Article XII of the 1987 Constitution. It has never changed. But the law also builds honest roads around it, and millions of foreigners and returning Filipinos use them safely. Your first job is knowing <b>which road is legally yours</b>.</p>
+
+        <figure class="photo">
+          <img src="assets/img-03.jpg" alt="Aerial panorama of condominium towers along the Pasig River in Makati, Metro Manila" />
+          <figcaption>Makati, Metro Manila. The towers are condominiums — the one kind of Philippine property a foreigner may own outright, unit by unit.</figcaption>
+        </figure>
+
+        <div class="card">
+          <h3>Who can buy what</h3>
+          <table class="tbl">
+            <thead><tr><th>Buyer</th><th>Land / house &amp; lot</th><th>Condominium</th><th>Notes</th></tr></thead>
+            <tbody>
+              <tr><td>Filipino citizen</td><td>✅ Yes</td><td>✅ Yes</td><td>Full rights, no area limits.</td></tr>
+              <tr><td>Dual citizen (RA 9225)</td><td>✅ Yes</td><td>✅ Yes</td><td>A natural-born Filipino who reacquired Philippine citizenship holds <b>full land rights</b>, same as any Filipino. Keep your Certificate of Reacquisition / dual-citizenship papers for the Registry of Deeds.</td></tr>
+              <tr><td>Former Filipino (balikbayan, citizenship not reacquired)</td><td>⚠️ Yes, within limits</td><td>✅ Yes</td><td>Under BP 185: up to <b>1,000 m² of urban land</b> or <b>1 hectare of rural land</b>, for residence. Beyond that, reacquire citizenship first (RA 9225).</td></tr>
+              <tr><td>Foreigner</td><td>❌ No</td><td>✅ Yes — the 40% rule</td><td>Land titles cannot be issued to you. Your roads: a <b>condo unit</b>, a <b>long-term lease</b>, or a house whose land is leased. A foreigner may also <b>inherit</b> land by hereditary succession.</td></tr>
+              <tr><td>Foreigner married to a Filipino</td><td>⚠️ Spouse's name only</td><td>✅ Yes, your own name</td><td>The land title carries the Filipino spouse's name alone (often annotated "married to…"). You cannot co-own the land, whatever a seller promises. Protect yourself with honest legal advice <i>before</i> paying.</td></tr>
+            </tbody>
+          </table>
+          <div class="note gold"><b>🏢 The 40% rule, plainly</b>
+          Under the Condominium Act (RA 4726), foreigners may own condo units as long as foreigners together hold <b>no more than 40%</b> of the project. You receive a <b>Condominium Certificate of Title (CCT)</b> in your own name — real ownership, sellable and inheritable. Ask the developer or condo corporation to confirm in writing that the 40% cap has room for your unit.</div>
+          <div class="note gold"><b>📜 The lease road</b>
+          A foreigner may lease private land long-term and own the house built on it. Ordinary leases between private parties commonly run up to 50 years by agreement; for registered foreign <b>investors</b>, the Investors' Lease Act — widened by <b>RA 12252 (2025)</b> — now allows leases of up to <b>99 years</b> for approved investment projects (industry, tourism, agriculture and similar). Have any long lease <b>annotated on the land title</b> at the Registry of Deeds so it binds future owners of the land.</div>
+        </div>
+
+        <figure class="photo">
+          <img src="assets/img-04.jpg" alt="A two-storey house in a Philippine subdivision with a carport, balcony and small front garden" />
+          <figcaption>A subdivision house-and-lot — the classic Filipino family purchase. The lot is land, so the buyer's citizenship decides whose name the title can carry.</figcaption>
+        </figure>
+
+        <div class="card">
+          <h3>The buying road — resale (second-hand) in 8 steps</h3>
+          <ol class="steps">
+            <li><h4>Verify before you fall in love (due diligence)</h4><p>Get a <b>certified true copy of the title</b> from the Registry of Deeds — never trust the seller's photocopy. Check: the seller is the titled owner, no liens or annotations on the back, the lot matches the tax declaration, and real property tax (amilyar) receipts are paid up to date. This one step defeats most scams.</p></li>
+            <li><h4>Agree the price — and who pays which tax</h4><p>Custom says the seller pays capital gains tax and the buyer pays the rest, but <b>anything can be agreed</b> — write it into the deed. "NET price" means the seller wants all taxes shifted to you: do the maths before agreeing.</p></li>
+            <li><h4>Sign and notarise the Deed of Absolute Sale</h4><p>The master document of the whole transfer. Both parties (or their attorneys-in-fact with a proper Special Power of Attorney) sign before a notary. Keep several original copies — offices will retain them.</p></li>
+            <li><h4>Pay the national taxes at the BIR</h4><p>At the Revenue District Office where the property sits: <b>Capital Gains Tax 6%</b> within 30 days of notarisation, and <b>Documentary Stamp Tax 1.5%</b> by the 5th day of the following month. Taxes are computed on the <b>highest</b> of the selling price, the BIR zonal value, or the assessed fair market value. The BIR then issues the <b>eCAR</b> (electronic Certificate Authorizing Registration) — no eCAR, no transfer.</p></li>
+            <li><h4>Pay the local transfer tax</h4><p>At the City or Municipal Treasurer's Office: <b>0.5%</b> in provinces, up to <b>0.75%</b> in cities and Metro Manila, plus a tax clearance showing amilyar is fully paid.</p></li>
+            <li><h4>Register at the Registry of Deeds</h4><p>Submit the deed, eCAR, clearances and the owner's duplicate title. The old title is cancelled and a <b>new TCT (land) or CCT (condo) is issued in the buyer's name</b>. Expect a few weeks; the whole transfer typically takes <b>1–3 months</b>.</p></li>
+            <li><h4>Transfer the tax declaration</h4><p>At the Assessor's Office, move the tax declaration into your name so future amilyar bills come to you.</p></li>
+            <li><h4>Keep your folder forever</h4><p>New title, deed, eCAR, tax receipts, tax declaration — this folder is your proof of ownership. Photograph and back it up.</p></li>
+          </ol>
+          <h4>Buying brand-new from a developer instead</h4>
+          <p>Reserve the unit → sign the <b>Contract to Sell</b> → pay the downpayment in instalments → upon full payment the developer executes the Deed of Absolute Sale and the same BIR → Registry of Deeds road follows. Before reserving, verify the project's <b>License to Sell</b> and Certificate of Registration with <b>DHSUD</b> (the housing regulator). Paying in instalments? The <b>Maceda Law (RA 6552)</b> protects you: after at least two years of payments, a defaulting buyer is entitled to a grace period and a refund of at least 50% of payments made.</p>
+        </div>
+
+        <div class="card">
+          <h3>Costs on top of the price — Philippines</h3>
+          <table class="tbl">
+            <thead><tr><th>Cost</th><th>Usual payer</th><th class="r">Rate</th></tr></thead>
+            <tbody>
+              <tr><td>Capital Gains Tax (BIR)</td><td>Seller</td><td class="r">6%</td></tr>
+              <tr><td>Documentary Stamp Tax (BIR)</td><td>Buyer</td><td class="r">1.5%</td></tr>
+              <tr><td>Local transfer tax</td><td>Buyer</td><td class="r">0.5% province · 0.75% city</td></tr>
+              <tr><td>Registration fee (Registry of Deeds)</td><td>Buyer</td><td class="r">≈ 0.25%</td></tr>
+              <tr><td>Notary &amp; deed preparation</td><td>Buyer (negotiable)</td><td class="r">≈ 1%</td></tr>
+              <tr><td><b>Plan for</b></td><td><b>Buyer: ≈ 3–4% extra · Whole transfer: roughly 8–12% of value all-in</b></td><td class="r"><b>3–4% (buyer)</b></td></tr>
+            </tbody>
+          </table>
+          <p>Rates are computed on the <b>highest</b> of selling price, zonal value, or assessed value — a "cheap" declared price does not shrink the bill. Every year after: <b>real property tax (amilyar)</b>, up to 1% of assessed value in provinces and up to 2% in cities/Metro Manila (plus the 1% Special Education Fund) — with a 10% discount in many cities for paying the whole year early in January. Condo owners also pay monthly association dues.</p>
+        </div>
+
+        <div class="card">
+          <h3>Second-hand homes in the Philippines — the extra checks</h3>
+          <ul class="check">
+            <li><b>Title first, always:</b> certified true copy from the Registry of Deeds, read the annotations on the back — mortgages, court cases (lis pendens), adverse claims.</li>
+            <li><b>"Tax declaration only" is not ownership.</b> Land covered only by a tax declaration — or sold as mere "rights" (karapatan) — gives no title. It can be a legitimate family arrangement, but it is <b>not</b> a titled purchase; price and risk must reflect that, and a lawyer is essential.</li>
+            <li><b>Unpaid amilyar follows the land.</b> Ask for the latest tax clearance; back taxes and penalties become your problem after transfer if not settled in the deed.</li>
+            <li><b>Check who else has a claim:</b> heirs who never settled the estate, a spouse who never signed, occupants on the property. An extrajudicial settlement may be needed before a clean sale.</li>
+            <li><b>Visit the lot with the title's technical description</b> — or hire a geodetic engineer to relocate the boundaries. Fences in the Philippines do not always stand where the title says.</li>
+            <li><b>For condos:</b> ask the condo corporation for the unit's dues standing and confirm the 40% foreign-ownership room if you are a foreign buyer.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= NEW VS USED ================= -->
+      <section class="room" id="room-newvsused">
+        <div class="room-head"><h2>New vs second-hand</h2></div>
+        <p class="lead">Neither is "better" — they are different bargains. Here is the honest trade, for both countries.</p>
+        <div class="card">
+          <table class="tbl">
+            <thead><tr><th></th><th>🆕 Brand-new</th><th>🏚️ Second-hand</th></tr></thead>
+            <tbody>
+              <tr><td>Price</td><td>Highest per square metre — you pay for newness, warranties and the developer's margin.</td><td>Lower per square metre; in Japan, houses lose value fast and 20–30-year-old homes can be bargains. Negotiation is normal.</td></tr>
+              <tr><td>Condition</td><td>Modern insulation, earthquake and safety codes, builder warranties (Japan: 10-year defect liability for structure; PH: developer obligations under the Condominium / Subdivision Buyer's Protective Decree, PD 957).</td><td>Condition is whatever the years made it. Inspection is not optional — budget for repairs and renovation from day one.</td></tr>
+              <tr><td>Waiting</td><td>Japan: months for a built-for-sale home, longer for custom builds. PH pre-selling: often 2–4 years before turnover.</td><td>Move in as soon as the transfer completes — weeks in Japan, 1–3 months in the Philippines.</td></tr>
+              <tr><td>Payment shape</td><td>Developers offer instalment downpayments (kind to cash flow, but the unit is not yours until fully paid and titled).</td><td>One full settlement, usually with a loan or cash. In the PH, taxes fall due on strict deadlines right after notarisation.</td></tr>
+              <tr><td>Choice &amp; place</td><td>New projects cluster where land is being developed — often farther from the centre.</td><td>The only way to buy into old, central, established neighbourhoods — and the only way to get land with a mature garden and trees.</td></tr>
+              <tr><td>Hidden costs</td><td>Fittings, curtains, air-conditioning, move-in fees; PH pre-selling prices exclude transfer costs unless stated "inclusive".</td><td>Renovation, old wiring and plumbing, possible back taxes (PH) or a low condo repair fund (JP).</td></tr>
+              <tr><td>Best for</td><td>Buyers who want warranties, modern codes and instalment payments.</td><td>Buyers who want location, space and value — and will pay for an inspection.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="note gold"><b>🧮 The one-number habit</b>
+        Never compare sticker prices. Compare <b>total cost to stand inside with the keys</b>: price + transfer taxes and fees + needed repairs + first-year running costs. Second-hand wins many contests once the developer's "extras" are counted; new wins others once an old roof is priced in. Do the full sum for both, on paper, before you choose.</div>
+      </section>
+
+      <!-- ================= RED FLAGS ================= -->
+      <section class="room" id="room-redflags">
+        <div class="room-head"><h2>Red flags — walk away</h2></div>
+        <p class="lead">Property fraud targets exactly the buyers this guide serves: foreigners, the foreign-based, and the trusting. Any one of these is reason enough to stop, keep your money, and consult a professional.</p>
+        <div class="grid2">
+          <div class="card">
+            <h3>🇵🇭 Philippines</h3>
+            <ul class="flags">
+              <li><b>"Just use a dummy / nominee."</b> Putting land in a Filipino's name while you secretly own it violates the <b>Anti-Dummy Law</b> — criminal penalties and loss of the property. Any agent who suggests it is telling you to commit a crime.</li>
+              <li><b>Seller shows only a photocopy of the title</b>, or the title is "with the bank / with a relative / being processed." Verify at the Registry of Deeds yourself.</li>
+              <li><b>Price far below the zonal value</b>, with pressure to decide today. Stolen and double-sold titles are marketed exactly this way.</li>
+              <li><b>"Rights only" sold as ownership</b> — tax-declaration land, untitled land, or someone else's inherited share, presented as a clean title.</li>
+              <li><b>The titled owner is deceased</b> and the heirs "all agree" — without a settled estate and proper documents, they cannot yet sell cleanly.</li>
+              <li><b>Pre-selling project with no License to Sell</b> from DHSUD, or an agent who cannot show it. No license, no reservation fee — not one peso.</li>
+              <li><b>Payments to a personal account</b> or in cash without official receipts. Pay through traceable channels, always.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🇯🇵 Japan</h3>
+            <ul class="flags">
+              <li><b>An agent with no licence number</b> (宅地建物取引業者免許). Licensed agencies display it; the agent who explains your contract must hold a 宅地建物取引士 licence.</li>
+              <li><b>Pressure to skip the Important Matters Explanation</b> or to sign the same day you first hear it. That meeting exists to protect you.</li>
+              <li><b>再建築不可 (cannot be rebuilt)</b> whispered late, or "the road is fine" without documents. Check road access in the registry and at the city office.</li>
+              <li><b>Leasehold sold as freehold.</b> If the land is 借地権, you will pay ground rent and need the landowner's consent for many things — the price must say so.</li>
+              <li><b>Farmland or forest priced as building land.</b> Zoning (市街化調整区域) can make building illegal. Confirm the land category and zoning at city hall.</li>
+              <li><b>Akiya with no water, sewer or road</b> — "easy to connect" can mean millions of yen. Get the town office's answer in writing.</li>
+              <li><b>Deposit demanded before any contract</b>, or to a personal account. Deposits move at contract signing, through the agency.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="card">
+          <h3>🌏 Both countries</h3>
+          <ul class="flags">
+            <li><b>Buying sight-unseen from photos alone.</b> Visit, or pay a trusted professional to visit, inspect and film for you.</li>
+            <li><b>A Special Power of Attorney you never verified.</b> If someone signs "for" the owner, confirm the SPA is genuine, current, and — if signed abroad — apostilled or consularised.</li>
+            <li><b>Anyone who discourages you from hiring your own lawyer or scrivener.</b> Your professional works for you; the seller's works for the seller.</li>
+            <li><b>Rushing you past deadlines that favour the seller.</b> Honest deals survive a week of checking. Fraud cannot.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ================= PAPERS & WORDS ================= -->
+      <section class="room" id="room-papers">
+        <div class="room-head"><h2>Papers &amp; words</h2></div>
+        <p class="lead">What to gather before you start, and the words that will be used at you — translated into plain speech.</p>
+
+        <div class="grid2">
+          <div class="card">
+            <h3>🗂️ Your document folder — Japan</h3>
+            <ul class="check">
+              <li>Passport (and residence card 在留カード if you live in Japan)</li>
+              <li>Signature, or registered seal (実印) with its certificate if you live in Japan</li>
+              <li><b>Non-residents:</b> an affidavit / signature certificate from your embassy or a notary in your country, in place of a seal certificate</li>
+              <li>Proof of address abroad, and a Japanese address or agent for tax bills</li>
+              <li>For a loan: income certificates, tax returns, employment proof (residents)</li>
+              <li>Name of your tax representative (納税管理人) if you will live abroad</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🗂️ Your document folder — Philippines</h3>
+            <ul class="check">
+              <li>Passport or government ID, and a <b>TIN</b> (Tax Identification Number) — the deed must show buyer and seller TINs</li>
+              <li>Certified true copy of the title (from the Registry of Deeds, not the seller)</li>
+              <li>Latest tax declaration and real property tax clearance</li>
+              <li>Marriage certificate, if buying as a couple — it decides whose name the title can carry</li>
+              <li><b>Dual citizens:</b> your RA 9225 reacquisition papers; <b>former Filipinos:</b> proof of natural-born status for BP 185 limits</li>
+              <li>Buying from abroad: Special Power of Attorney, apostilled or consularised</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>📖 Words you will meet</h3>
+          <dl class="words">
+            <dt>司法書士 (shihō shoshi) — judicial scrivener</dt><dd>The licensed professional in Japan who registers your ownership. No registration, no proof — this person makes your title official.</dd>
+            <dt>重要事項説明 (jūyō jikō setsumei) — Important Matters Explanation</dt><dd>The mandatory pre-contract briefing in Japan where the property's legal problems must be disclosed to you.</dd>
+            <dt>固定資産税 (kotei shisan zei) — fixed asset tax</dt><dd>Japan's yearly property tax: 1.4% of the official assessed value, plus up to 0.3% city planning tax.</dd>
+            <dt>空き家 (akiya) — vacant house</dt><dd>Japan's millions of empty homes, often sold very cheaply — price the renovation before you celebrate the price.</dd>
+            <dt>TCT / CCT</dt><dd>Transfer Certificate of Title (land) and Condominium Certificate of Title (unit) in the Philippines — the title documents themselves.</dd>
+            <dt>eCAR</dt><dd>The BIR's electronic Certificate Authorizing Registration. Without it, the Philippine Registry of Deeds will not transfer your title.</dd>
+            <dt>Amilyar</dt><dd>Everyday Filipino word for the yearly real property tax.</dd>
+            <dt>Zonal value</dt><dd>The BIR's official per-square-metre value of land in an area. Philippine transfer taxes are charged on the highest of price, zonal value, or assessed value.</dd>
+            <dt>DHSUD</dt><dd>The Philippine housing regulator. Developers must hold its License to Sell before legally selling subdivision lots or condo units.</dd>
+            <dt>Maceda Law (RA 6552)</dt><dd>Protects Philippine buyers paying by instalment: grace periods and partial refunds if you default after years of payments.</dd>
+          </dl>
+        </div>
+
+        <div class="card">
+          <h3>🔗 Sources this guide was checked against</h3>
+          <ul class="src">
+            <li>MailMate — <a href="https://mailmate.jp/blog/how-to-buy-a-house-in-japan-as-a-foreigner" target="_blank" rel="noopener">How to Buy a House in Japan as a Foreigner</a> (incl. the 2026 FEFTA Form 22 rule)</li>
+            <li>E-Housing — <a href="https://e-housing.jp/post/can-foreigners-buy-property-in-japan" target="_blank" rel="noopener">Can Foreigners Buy Property in Japan? The 2026 Rules, Step by Step</a></li>
+            <li>Houses of Japan — <a href="https://housesofjapan.com/how-to-buy.html" target="_blank" rel="noopener">How to Buy a House in Japan as a Foreigner: 9-Step Guide</a></li>
+            <li>Respicio &amp; Co. — <a href="https://www.respicio.ph/commentaries/what-are-the-legal-restrictions-for-foreigners-buying-condominiums-or-real-property-in-the-philippines" target="_blank" rel="noopener">Legal Restrictions for Foreigners Buying Condominiums or Real Property in the Philippines</a></li>
+            <li>Genessa Homes — <a href="https://genessahomes.com/taxes-and-fees-when-buying-a-house-philippines.html" target="_blank" rel="noopener">Buying a House in the Philippines: Taxes &amp; Fees</a></li>
+            <li>Senate of the Philippines — <a href="https://issuances-library.senate.gov.ph/legislative-issuance/republic-act-no-12252" target="_blank" rel="noopener">Republic Act No. 12252 (99-year investor land leases, 2025)</a></li>
+            <li>Grid PH — <a href="https://grid.com.ph/blogs/transfer-land-title" target="_blank" rel="noopener">How to Transfer Land Title After Buying Property</a></li>
+          </ul>
+        </div>
+      </section>
+
+      <footer>
+        <p><b>SG PROPERTY COMPASS</b> — a free study guide for buyers in Japan and the Philippines. Rules and rates checked December 2026 against the sources listed above; laws and tax rates change, and every property is its own case. Confirm your purchase with a licensed professional in the country where you buy. Created by Nick Santiago.</p>
+      </footer>
+    </div>
+
+    <script>
+      // ---------- Room navigation ----------
+      var navBtns = document.querySelectorAll('.nav-btn');
+      navBtns.forEach(function(b){
+        b.addEventListener('click', function(){
+          navBtns.forEach(function(x){ x.classList.remove('on'); });
+          b.classList.add('on');
+          document.querySelectorAll('section.room').forEach(function(s){ s.classList.remove('on'); });
+          document.getElementById('room-' + b.dataset.room).classList.add('on');
+          window.scrollTo({ top: document.querySelector('.nav').offsetTop - 8, behavior: 'smooth' });
+        });
+      });
+
+      // ---------- Compass ----------
+      var WHO = {
+        jp: [
+          { v:'resident',  t:'Foreigner living in Japan', s:'Work visa, spouse visa, student…' },
+          { v:'nonresident', t:'Foreigner living abroad', s:'Buying from outside Japan' },
+          { v:'pr',        t:'Permanent resident of Japan', s:'Eijūsha / 永住者' },
+          { v:'citizen',   t:'Japanese citizen', s:'The standard road' }
+        ],
+        ph: [
+          { v:'foreigner', t:'Foreigner', s:'No Filipino citizenship' },
+          { v:'spouse',    t:'Foreigner married to a Filipino', s:'Buying as a couple' },
+          { v:'former',    t:'Former Filipino (balikbayan)', s:'Natural-born, later took another citizenship — not reacquired' },
+          { v:'dual',      t:'Dual citizen (RA 9225)', s:'Reacquired Filipino citizenship' },
+          { v:'citizen',   t:'Filipino citizen', s:'The standard road' }
+        ]
+      };
+      var state = { country:'jp', who:'resident', prop:'house' };
+      var whoList = document.getElementById('who-list');
+
+      function renderWho(){
+        whoList.innerHTML = '';
+        WHO[state.country].forEach(function(w){
+          var b = document.createElement('button');
+          b.className = 'pick-btn' + (state.who === w.v ? ' on' : '');
+          b.dataset.pick = 'who'; b.dataset.val = w.v;
+          b.innerHTML = w.t + '<small>' + w.s + '</small>';
+          b.addEventListener('click', function(){ state.who = w.v; syncPicks(); verdict(); });
+          whoList.appendChild(b);
+        });
+      }
+      function syncPicks(){
+        document.querySelectorAll('.pick-btn[data-pick="country"]').forEach(function(b){ b.classList.toggle('on', b.dataset.val === state.country); });
+        document.querySelectorAll('.pick-btn[data-pick="prop"]').forEach(function(b){ b.classList.toggle('on', b.dataset.val === state.prop); });
+        renderWho();
+      }
+      document.querySelectorAll('.pick-btn[data-pick="country"]').forEach(function(b){
+        b.addEventListener('click', function(){
+          state.country = b.dataset.val;
+          state.who = WHO[state.country][0].v;
+          syncPicks(); verdict();
+        });
+      });
+      document.querySelectorAll('.pick-btn[data-pick="prop"]').forEach(function(b){
+        b.addEventListener('click', function(){ state.prop = b.dataset.val; syncPicks(); verdict(); });
+      });
+
+      function V(cls, stamp, title, body){ return { cls:cls, stamp:stamp, title:title, body:body }; }
+
+      function japanVerdict(){
+        var propName = { house:'a house and its land', condo:'a condominium unit', land:'land' }[state.prop];
+        var extra = {
+          resident: ['Some Japanese banks will lend to you; permanent residence widens the choice a lot.', 'Keep your residence card and income papers ready for the loan screening.'],
+          nonresident: ['Most Japanese banks will not lend to non-residents — plan on cash, or a specialist / home-country lender.', 'After buying, file the FEFTA report (Form 22) within 20 days — your agent or scrivener can file it.', 'Appoint a tax representative (納税管理人) in Japan to receive your yearly tax bills.'],
+          pr: ['Banks treat you almost like a citizen — the widest loan choice and best rates available to a foreign buyer.'],
+          citizen: ['The standard road, with full access to Japanese housing loans.']
+        }[state.who];
+        var notes = [
+          'You own it freehold, for life, and may sell, rent or pass it on — exactly like a Japanese buyer.',
+          'Budget about 6–10% on top of the price for fees and taxes.'
+        ].concat(extra);
+        if (state.prop === 'land') notes.push('One exception for everyone: farmland needs Agricultural Committee permission, and building depends on the zoning — confirm both at city hall before paying.');
+        notes.push('Remember: owning property gives no visa and no right to live in Japan.');
+        return V('yes', '✅ YES — YOU CAN BUY', 'In Japan you may buy ' + propName + ' in your own name.', notes);
+      }
+
+      function phVerdict(){
+        var p = state.prop, w = state.who;
+        if (w === 'citizen' || w === 'dual') {
+          var t = w === 'dual' ? 'As a dual citizen under RA 9225, you hold full land-ownership rights — the same as any Filipino citizen.' : 'As a Filipino citizen, you may own land and homes with no area limits.';
+          return V('yes', '✅ YES — YOU CAN BUY', t, [
+            'Follow the 8-step transfer road in the Philippines Guide: verify the title, notarised deed, BIR taxes and eCAR, transfer tax, then registration.',
+            'Budget about 3–4% on top of the price as the buyer (developer sales and "NET" deals can shift more costs to you — read the deed).'
+          ]);
+        }
+        if (w === 'former') {
+          if (p === 'condo') return V('yes', '✅ YES — YOU CAN BUY', 'A condominium unit may be titled in your name.', ['The 40% foreign-ownership cap does not block you — and as a former Filipino you may also use your BP 185 land rights below if you prefer a house and lot.']);
+          return V('mid', '⚠️ YES — WITHIN LIMITS', 'Under BP 185, a natural-born Filipino who lost citizenship may buy residential land up to 1,000 m² in urban areas or 1 hectare in rural areas.', [
+            'Your ' + (p === 'land' ? 'plot' : 'house and lot') + ' must fit inside those limits and be for residence.',
+            'Need more land, or land for business? Reacquire Filipino citizenship under RA 9225 first — dual citizens hold full rights.',
+            'Bring proof of your natural-born Filipino status; the Registry of Deeds will ask for it.'
+          ]);
+        }
+        // foreigner or spouse
+        if (p === 'condo') return V('yes', '✅ YES — YOU CAN BUY', 'A condominium unit may be titled in your own name under the Condominium Act (RA 4726).', [
+          'Foreigners together may hold at most 40% of the project — ask the developer or condo corporation to confirm in writing that there is room under the cap.',
+          'You receive a CCT (Condominium Certificate of Title): real ownership you can sell, rent out or pass on.',
+          'Then follow the same transfer road: deed, BIR taxes and eCAR, transfer tax, registration.'
+        ]);
+        if (w === 'spouse') return V('mid', '⚠️ YES — IN YOUR SPOUSE\u2019S NAME', 'A married couple may buy the ' + (p === 'land' ? 'land' : 'house and lot') + ', but the title can carry only the Filipino spouse\u2019s name.', [
+          'The foreign spouse cannot co-own Philippine land — any seller who offers to "add your name to the land title" is offering something the law forbids.',
+          'The title is often annotated "married to (your name)" — that note is not ownership.',
+          'Before paying, get your own lawyer to set out, in writing, how your money and rights are protected.',
+          'A condominium unit, by contrast, can be titled in your own name — see that route in this compass.'
+        ]);
+        return V('no', '⛔ NOT THAT WAY — HERE IS YOUR ROAD', 'Philippine land cannot be titled to a foreigner. The Constitution reserves land ownership to Filipinos, and no contract, nominee or "dummy" arrangement can lawfully change that.', [
+          '✅ Own a condominium unit instead — up to the 40% foreign cap per project, titled in your name.',
+          '✅ Lease the land long-term and own the house on it. Registered foreign investors may now lease for up to 99 years (RA 12252); have the lease annotated on the title.',
+          '✅ If you later marry a Filipino or reacquire Filipino citizenship (for natural-born Filipinos, RA 9225), your rights change — re-run this compass.',
+          '⛔ Never use a nominee or dummy owner: it violates the Anti-Dummy Law and can cost you the property and more.'
+        ]);
+      }
+
+      function verdict(){
+        var v = state.country === 'jp' ? japanVerdict() : phVerdict();
+        var box = document.getElementById('verdict');
+        box.className = 'verdict ' + v.cls;
+        box.innerHTML = '<span class="stamp">' + v.stamp + '</span><h3>' + v.title + '</h3><ul>' +
+          v.body.map(function(x){ return '<li>' + x + '</li>'; }).join('') + '</ul>';
+      }
+
+      syncPicks();
+      verdict();
+    </script>
+  </body>
+</html>
