@@ -1,0 +1,2601 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG AI BAND — Second Edition</title>
+    <style>
+      :root{
+        --bg:#0a1424; --bg2:#0e1a30;
+        --panel:#152540; --panel2:#1b2f52; --line:#2b4166;
+        --ink:#f5f8fd; --muted:#b3c4de; --faint:#8fa5c4;
+        --orange:#ff8a2a; --orange2:#f96d1b; --teal:#1fd3ae; --teal2:#17b8a6;
+        --grad:linear-gradient(92deg,#ff8a2a 0%,#e8a83e 45%,#1fd3ae 100%);
+        --radius:18px;
+      }
+      *{box-sizing:border-box;}
+      html{-webkit-text-size-adjust:100%;}
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+        font-size:19px; line-height:1.45;
+      }
+      button,[role="button"],select,input,textarea{font-family:inherit;}
+      button,[role="button"],select,summary,input:not([type="range"]){min-height:3rem;}
+      .wrap{max-width:660px;margin:0 auto;padding:20px 16px 40px;}
+      .view{display:none;}
+      .view.on{display:block;}
+      h1{font-size:42px;line-height:1.08;margin:0 0 10px;font-weight:900;letter-spacing:-.5px;}
+      h2{font-size:29px;margin:0 0 8px;font-weight:850;}
+      h3{font-size:22px;margin:0 0 6px;font-weight:800;}
+      p{margin:0 0 12px;}
+      .muted{color:var(--muted);}
+      .center{text-align:center;}
+
+      /* ---------- brand ---------- */
+      .logo-tile{
+        width:118px;height:118px;border-radius:28px;background:var(--grad);
+        display:flex;flex-direction:column;align-items:center;justify-content:center;
+        margin:14px auto 16px;box-shadow:0 12px 30px rgba(0,0,0,.45);
+        color:#fff;
+      }
+      .logo-tile .sg{font-size:52px;font-weight:900;line-height:.95;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,.25);}
+      .logo-tile svg{margin-top:2px;}
+      .logo-mini{
+        width:64px;height:64px;border-radius:16px;background:var(--grad);
+        display:flex;align-items:center;justify-content:center;margin:6px auto 12px;
+        color:#fff;font-weight:900;font-size:26px;box-shadow:0 8px 20px rgba(0,0,0,.4);
+      }
+      .brand-name{font-size:46px;font-weight:900;letter-spacing:.5px;text-align:center;margin:0;}
+      .tagline-q{
+        text-align:center;font-size:31px;font-weight:900;line-height:1.25;color:var(--orange);
+        margin:18px 4px 4px;text-transform:uppercase;
+      }
+      .tagline-a{text-align:center;font-size:25px;font-weight:800;margin:6px 4px 0;}
+      .rule{height:3px;background:var(--grad);border-radius:2px;margin:20px 30px;}
+
+      /* ---------- generic controls ---------- */
+      .btn{
+        display:flex;align-items:center;justify-content:center;gap:10px;width:100%;
+        border:none;border-radius:16px;padding:18px 20px;cursor:pointer;
+        font-size:22px;font-weight:850;letter-spacing:.4px;color:var(--ink);
+        background:var(--panel2);border:2px solid var(--line);min-height:64px;
+        text-decoration:none;-webkit-tap-highlight-color:transparent;
+      }
+      .btn:active{transform:translateY(2px);}
+      .btn-grad{background:var(--grad);color:#fff;border:none;text-shadow:0 1px 3px rgba(0,0,0,.3);box-shadow:0 10px 24px rgba(0,0,0,.35);}
+      .btn-ghost{background:transparent;}
+      .btn[disabled]{opacity:.55;cursor:default;}
+      .btn-row{display:flex;gap:12px;}
+      .btn-row .btn{flex:1;}
+      .back-btn{
+        display:inline-flex;align-items:center;gap:8px;background:var(--panel);
+        border:2px solid var(--line);color:var(--ink);border-radius:999px;
+        padding:10px 20px;font-size:19px;font-weight:800;cursor:pointer;min-height:52px;
+        margin-bottom:16px;
+      }
+      .card{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:20px;margin:0 0 18px;}
+      .note-card{border-color:#3d5a86;background:#12203a;}
+      .note-card .note-title{color:var(--orange);font-weight:900;font-size:19px;letter-spacing:1px;margin-bottom:6px;}
+
+      /* ---------- home steps strip ---------- */
+      .steps-strip{display:flex;gap:10px;margin:22px 0 26px;}
+      .step-cell{flex:1;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:14px 8px;text-align:center;}
+      .step-num{
+        width:44px;height:44px;border-radius:50%;background:var(--grad);color:#fff;
+        font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;margin:0 auto 8px;
+      }
+      .step-cell p{font-size:16.5px;font-weight:750;margin:0;line-height:1.3;}
+      .home-btns{display:flex;flex-direction:column;gap:14px;margin-top:6px;}
+
+      /* ---------- sung by the ai shelf (QUENNE-MUSIC) ---------- */
+      .shelf{margin-top:30px;}
+      .shelf-head{border-bottom:3px solid var(--orange);padding-bottom:12px;margin-bottom:16px;}
+      .shelf-head h2{font-size:27px;line-height:1.25;margin:0;}
+      .shelf-head h2 .shelf-sub{display:block;font-size:20px;color:var(--orange);margin-top:4px;}
+      .shelf-intro{font-size:19px;color:var(--muted);margin:0 0 18px;}
+      .sung-card{background:var(--panel);border:2px solid var(--line);border-radius:var(--radius);padding:20px;margin:0 0 18px;}
+      .sung-card h3{font-size:24px;line-height:1.25;}
+      .sung-meta{color:var(--muted);font-size:18px;font-weight:700;margin:0 0 14px;}
+      .sung-audio{width:100%;height:54px;display:block;margin:0 0 6px;}
+      .sung-offline{
+        display:none;background:#3a2430;border:2px solid #ff7d9c;color:#ffd7e0;
+        border-radius:12px;padding:12px 16px;font-size:18px;font-weight:700;margin:10px 0 0;
+      }
+      .queue-label{font-size:18px;font-weight:900;letter-spacing:1.5px;color:var(--faint);margin:22px 0 10px;}
+      .queue-item{
+        display:flex;align-items:center;gap:12px;background:var(--panel);
+        border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin:0 0 10px;
+        opacity:.55;
+      }
+      .queue-item .q-title{font-size:20px;font-weight:800;flex:1;}
+      .queue-item .q-state{font-size:16.5px;font-weight:800;color:var(--faint);white-space:nowrap;}
+      .queue-item{flex-wrap:wrap;}
+      .q-order{display:flex;flex-wrap:wrap;gap:6px;width:100%;margin-top:2px;}
+      .q-chip{font-size:15px;font-weight:800;color:var(--muted);background:var(--panel2);border:2px solid var(--line);border-radius:999px;padding:4px 12px;}
+
+      /* ---------- kitchen order ---------- */
+      .kitchen-card h2{font-size:25px;line-height:1.3;}
+      .ko-group{margin-top:16px;}
+      .ko-label{font-size:17px;font-weight:900;letter-spacing:1.5px;color:var(--orange);margin:0 0 8px;}
+      .ko-chips{display:flex;flex-wrap:wrap;gap:10px;}
+      .ko-chip{
+        border:2px solid var(--line);background:var(--panel2);color:var(--ink);
+        border-radius:999px;padding:10px 20px;font-size:19px;font-weight:800;cursor:pointer;min-height:54px;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .ko-chip small{display:block;font-size:14.5px;font-weight:650;opacity:.85;line-height:1.25;}
+      .ko-chip.sel{background:var(--grad);color:#fff;border-color:transparent;}
+      .ko-chip:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+      .ko-note{font-size:18px;font-weight:700;color:var(--muted);margin:18px 0 14px;}
+      .ko-status{min-height:28px;text-align:center;font-size:18.5px;font-weight:800;color:var(--teal);margin:12px 0 0;transition:opacity .13s ease;}
+      /* ---------- Feedback ---------- */
+      .feedback .sec-head{ border-bottom:2px solid var(--line); padding-bottom:10px; }
+      .feedback .sec-head h2{ margin:0; font-size:28px; }
+      .feedback{
+        background:var(--panel); border:1px solid var(--line);
+        border-top:5px solid var(--orange); border-radius:var(--radius);
+        padding:22px;
+      }
+      .fb-invite{ margin:14px 0 0; font-size:19px; color:var(--muted); overflow-wrap:anywhere; }
+      .fb-label{ margin:20px 0 10px; font-size:19px; font-weight:800; color:var(--orange2); }
+      .fb-stars{ display:flex; flex-wrap:wrap; gap:10px; }
+      .fb-star{
+        min-width:54px; min-height:54px; padding:4px 8px;
+        font-size:32px; line-height:1; color:var(--faint);
+        background:var(--panel2); border:2px solid var(--line); border-radius:10px; cursor:pointer;
+      }
+      .fb-star.on{ color:var(--orange2); border-color:var(--orange); }
+      .fb-star:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-thanks{ margin:12px 0 0; font-size:19px; font-weight:800; color:var(--orange2); }
+      .fb-thanks[hidden]{ display:none; }
+      .fb-chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .fb-chip{
+        min-height:54px; padding:10px 22px; border-radius:999px;
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        font-size:18px; font-weight:700; cursor:pointer; max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-chip[aria-pressed="true"]{ background:var(--orange); color:#14213d; border-color:var(--orange2); }
+      .fb-chip:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-message{
+        display:block; width:100%; margin-top:18px; min-height:120px;
+        padding:12px 16px; font:inherit; font-size:19px; line-height:1.55;
+        color:var(--ink); background:var(--bg); border:2px solid var(--line); border-radius:10px;
+        resize:vertical;
+      }
+      .fb-message::placeholder{ color:var(--faint); }
+      .fb-message:focus{ outline:3px solid var(--orange); outline-offset:1px; border-color:var(--orange); }
+      .fb-send{
+        display:inline-flex; align-items:center; min-height:60px; margin-top:16px;
+        padding:12px 28px; background:var(--orange); color:#14213d; border:0; border-radius:10px;
+        font-size:21px; font-weight:900; letter-spacing:.03em; cursor:pointer;
+        max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-send:hover{ background:var(--orange2); }
+      .fb-send:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-honest{ margin:14px 0 0; font-size:16.5px; color:var(--faint); overflow-wrap:anywhere; }
+      .fb-direct{ margin:8px 0 0; font-size:18px; font-weight:700; color:var(--orange2); overflow-wrap:anywhere; }
+
+      @media (max-width:480px){
+        .feedback{ padding:16px; }
+        .fb-send{ width:100%; justify-content:center; }
+      }
+
+      footer{text-align:center;color:var(--faint);font-size:16.5px;margin-top:30px;font-weight:650;}
+
+      /* ---------- create flow ---------- */
+      .progress{display:flex;align-items:flex-start;justify-content:center;margin:22px 0 26px;}
+      .p-step{display:flex;flex-direction:column;align-items:center;width:76px;text-align:center;}
+      .p-dot{
+        width:58px;height:58px;border-radius:50%;background:var(--panel2);border:2px solid var(--line);
+        display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;color:var(--faint);
+      }
+      .p-step.done .p-dot,.p-step.now .p-dot{background:var(--grad);color:#fff;border:none;}
+      .p-step span{font-size:15.5px;font-weight:750;color:var(--muted);margin-top:6px;}
+      .p-step.now span{color:var(--ink);}
+      .p-line{flex:1;height:4px;background:var(--line);border-radius:2px;margin-top:27px;max-width:70px;}
+      .p-line.done{background:var(--grad);}
+      .prompt-chip{
+        display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+        background:var(--panel2);border:2px solid var(--line);border-radius:14px;
+        padding:15px 16px;margin:0 0 12px;font-size:19.5px;font-weight:650;color:var(--ink);cursor:pointer;min-height:60px;
+      }
+      .prompt-chip:active{border-color:var(--teal);}
+      .prompt-chip svg{flex:none;}
+      textarea{
+        width:100%;min-height:170px;resize:vertical;background:var(--panel2);
+        border:2px solid var(--line);border-radius:14px;color:var(--ink);
+        font-size:20px;padding:16px;line-height:1.5;
+      }
+      textarea::placeholder{color:var(--faint);}
+      textarea:focus{outline:none;border-color:var(--teal);}
+      .genre-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 4px;}
+      .genre-card{
+        background:var(--panel);border:2px solid var(--line);border-radius:16px;
+        padding:16px 14px;text-align:left;cursor:pointer;color:var(--ink);min-height:104px;
+      }
+      .genre-card .g-top{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:850;}
+      .genre-card .g-icon{font-size:27px;line-height:1;}
+      .genre-card .g-desc{font-size:16.5px;color:var(--muted);margin-top:7px;font-weight:600;line-height:1.3;}
+      .genre-card.sel{background:var(--grad);border:none;color:#fff;}
+      .genre-card.sel .g-desc{color:rgba(255,255,255,.92);}
+      .mood-row{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0 4px;}
+      .mood-chip{
+        border:2px solid var(--line);background:var(--panel2);color:var(--ink);
+        border-radius:999px;padding:12px 20px;font-size:19px;font-weight:800;cursor:pointer;min-height:52px;
+      }
+      .mood-chip.sel{background:var(--grad);color:#fff;border:none;}
+      .sec-label{font-size:18px;font-weight:900;letter-spacing:1.5px;color:var(--orange);margin:20px 0 4px;}
+      .summary-story{font-size:20px;line-height:1.5;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:16px;}
+
+      /* ---------- song screen ---------- */
+      .chip{
+        display:inline-flex;align-items:center;border-radius:999px;padding:7px 16px;
+        font-size:17px;font-weight:850;margin:0 8px 8px 0;
+      }
+      .chip-genre{background:rgba(255,138,42,.16);color:#ffb066;border:2px solid rgba(255,138,42,.55);}
+      .chip-mood{background:rgba(31,211,174,.13);color:#4fe3c3;border:2px solid rgba(31,211,174,.5);}
+      .chip-public{background:rgba(178,132,255,.15);color:#cda6ff;border:2px solid rgba(178,132,255,.5);}
+      .player-card{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:26px 20px 20px;text-align:center;margin-bottom:20px;}
+      .play-btn{
+        width:104px;height:104px;border-radius:50%;background:var(--grad);border:none;cursor:pointer;
+        display:flex;align-items:center;justify-content:center;margin:4px auto 18px;color:#fff;
+        box-shadow:0 12px 28px rgba(0,0,0,.45);
+      }
+      .play-btn:active{transform:scale(.96);}
+      .prog-wrap{display:flex;align-items:center;gap:12px;}
+      .prog-time{font-size:18px;font-weight:800;min-width:46px;color:var(--muted);}
+      .prog-track{flex:1;height:14px;background:#26395c;border-radius:8px;overflow:hidden;cursor:pointer;}
+      .prog-fill{height:100%;width:0%;background:var(--grad);border-radius:8px;}
+      .vol-row{display:flex;align-items:center;gap:14px;margin-top:18px;flex-wrap:wrap;justify-content:center;}
+      .vol-row input[type="range"]{flex:1;min-width:130px;accent-color:var(--teal);height:36px;}
+      .mini-btn{
+        display:inline-flex;align-items:center;gap:8px;background:var(--panel2);border:2px solid var(--line);
+        color:var(--ink);border-radius:999px;padding:10px 20px;font-size:19px;font-weight:800;cursor:pointer;min-height:52px;
+      }
+      .mini-btn.liked{color:#ff7d9c;border-color:#ff7d9c;}
+      .player-note{font-size:16.5px;color:var(--muted);margin-top:16px;min-height:76px;transition:opacity .13s ease;}
+      .lyrics-sec{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px;}
+      .lyrics-sec h3{color:var(--orange);font-size:19px;letter-spacing:.6px;}
+      .lyrics-sec p{font-size:20.5px;line-height:1.65;margin:0;white-space:pre-line;}
+      .stack-btns{display:flex;flex-direction:column;gap:12px;margin-top:18px;}
+      .status-line{min-height:54px;text-align:center;font-size:18px;font-weight:750;color:var(--teal);margin-top:10px;transition:opacity .13s ease;}
+
+      /* ---------- lyric voice & sing with the band ---------- */
+      .voice-card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:18px 20px;margin-bottom:18px;}
+      .toggle-btn{
+        display:flex;align-items:center;gap:16px;width:100%;background:var(--panel2);
+        border:2px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;
+        color:var(--ink);text-align:left;min-height:80px;-webkit-tap-highlight-color:transparent;
+      }
+      .toggle-btn:active{transform:translateY(2px);}
+      .toggle-btn[disabled]{opacity:.55;cursor:default;}
+      .toggle-track{flex:none;width:76px;height:44px;border-radius:999px;background:#26395c;border:2px solid var(--line);position:relative;transition:background .2s;}
+      .toggle-knob{position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;background:#8fa5c4;transition:left .2s,background .2s;}
+      .toggle-btn[aria-pressed="true"] .toggle-track{background:var(--teal2);border-color:var(--teal2);}
+      .toggle-btn[aria-pressed="true"] .toggle-knob{left:36px;background:#fff;}
+      .toggle-label{font-size:21px;font-weight:900;line-height:1.3;letter-spacing:.3px;}
+      .toggle-label small{display:block;font-size:17px;font-weight:650;color:var(--muted);margin-top:3px;letter-spacing:0;}
+      .voice-status{min-height:52px;font-size:17.5px;font-weight:700;color:var(--orange);margin:10px 0 0;transition:opacity .13s ease;}
+      #sing-status{transition:opacity .13s ease;}
+      /* Opaque sticky bar over the song screen: while scrolling, the big
+         song title slides UNDER this solid bar and is hidden by it, instead
+         of showing through and doubling against the top of the screen. */
+      .song-topbar{
+        position:sticky;top:0;z-index:40;background:var(--bg);
+        margin:-20px -16px 10px;padding:16px 16px 10px;
+      }
+      .song-topbar .back-btn{margin-bottom:0;}
+      #song-title{position:relative;z-index:1;background:var(--bg);}
+      .lyric-line{border-radius:6px;padding:0 3px;transition:background .2s;}
+      .lyric-line.speaking{background:rgba(255,138,42,.38);color:#fff;box-shadow:0 0 0 2px rgba(255,138,42,.38);}
+      .sing-card h2{font-size:26px;}
+      .rec-dot{display:inline-block;width:16px;height:16px;border-radius:50%;background:#ff4d5e;margin-right:9px;animation:blink 1s steps(2) infinite;vertical-align:-2px;}
+      @keyframes blink{50%{opacity:.15;}}
+      @media (prefers-reduced-motion: reduce){.rec-dot{animation:none;}}
+      #perf-audio{width:100%;margin:4px 0 14px;height:54px;}
+
+      /* ---------- library ---------- */
+      .search-input{
+        width:100%;background:var(--panel2);border:2px solid var(--line);border-radius:14px;
+        color:var(--ink);font-size:20px;padding:14px 16px;min-height:58px;
+      }
+      .search-input::placeholder{color:var(--faint);}
+      .search-input:focus{outline:none;border-color:var(--teal);}
+      .filter-row{display:flex;gap:12px;margin-top:12px;}
+      .filter-row select{
+        flex:1;background:var(--panel2);border:2px solid var(--line);border-radius:14px;color:var(--ink);
+        font-size:19px;font-weight:700;padding:12px;min-height:56px;min-width:0;
+      }
+      .song-card{background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:20px;margin-bottom:16px;}
+      .song-card-top{display:flex;align-items:flex-start;gap:10px;}
+      .song-card h3{font-size:26px;flex:1;line-height:1.2;margin:0;}
+      .icon-btn{
+        flex:none;width:52px;height:52px;border-radius:14px;background:var(--panel2);border:2px solid var(--line);
+        color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;
+      }
+      .icon-btn.danger-armed{background:#5a1f2b;border-color:#ff7d9c;color:#ffb3c2;}
+      .song-date{color:var(--muted);font-size:18px;font-weight:650;margin:6px 0 10px;}
+      .song-excerpt{font-size:19px;color:var(--muted);line-height:1.5;margin:8px 0 14px;}
+      .song-meta{display:flex;align-items:center;gap:18px;flex-wrap:wrap;}
+      .song-meta .m{color:var(--muted);font-size:18px;font-weight:700;display:inline-flex;gap:7px;align-items:center;}
+      .play-pill{
+        margin-left:auto;background:var(--panel2);border:2px solid var(--line);color:var(--ink);
+        border-radius:999px;padding:12px 26px;font-size:20px;font-weight:850;cursor:pointer;min-height:56px;
+        display:inline-flex;align-items:center;gap:9px;
+      }
+      .play-pill:active{background:var(--grad);color:#fff;border-color:transparent;}
+      .empty-box{text-align:center;padding:34px 18px;color:var(--muted);font-size:20px;font-weight:650;}
+
+      /* ---------- toast & composing ---------- */
+      #toast{
+        position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);
+        background:#20365c;border:2px solid var(--teal);color:var(--ink);font-size:19px;font-weight:800;
+        padding:14px 24px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:60;
+        max-width:92vw;text-align:center;
+      }
+      #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+      #composing{
+        position:fixed;inset:0;background:rgba(6,12,24,.93);display:none;z-index:50;
+        align-items:center;justify-content:center;flex-direction:column;padding:24px;text-align:center;
+      }
+      #composing.on{display:flex;}
+      .comp-note{font-size:64px;animation:bob 0.9s ease-in-out infinite alternate;}
+      @keyframes bob{from{transform:translateY(-8px) rotate(-6deg);}to{transform:translateY(8px) rotate(6deg);}}
+      @media (prefers-reduced-motion: reduce){.comp-note{animation:none;}}
+      @media (max-width:420px){
+        h1{font-size:37px;}
+        .brand-name{font-size:40px;}
+        .tagline-q{font-size:27px;}
+        .genre-card .g-desc{font-size:15.5px;}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HOME ================= -->
+      <section class="view on" id="view-home">
+        <div class="logo-tile" aria-hidden="true">
+          <div class="sg">SG</div>
+          <svg width="34" height="30" viewBox="0 0 34 30" fill="none" aria-hidden="true">
+            <path d="M13 27V8.5L27 5v16.5" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+            <ellipse cx="8.5" cy="26" rx="5" ry="4" fill="#fff"/>
+            <ellipse cx="22.5" cy="21.5" rx="5" ry="4" fill="#fff"/>
+          </svg>
+        </div>
+        <p class="brand-name">SG AI BAND</p>
+        <p class="tagline-q">Can&rsquo;t sing?<br/>Can&rsquo;t write?<br/>Can&rsquo;t play?</p>
+        <p class="tagline-a">With SG AI BAND, no problem.</p>
+        <div class="rule"></div>
+
+        <div class="steps-strip">
+          <div class="step-cell"><div class="step-num">1</div><p>Describe your story</p></div>
+          <div class="step-cell"><div class="step-num">2</div><p>The band composes</p></div>
+          <div class="step-cell"><div class="step-num">3</div><p>Hear your song</p></div>
+        </div>
+
+        <div class="home-btns">
+          <button class="btn btn-grad" id="btn-home-create" type="button">🎵&ensp;CREATE YOUR SONG</button>
+          <button class="btn" id="btn-home-library" type="button">🎶&ensp;MY MUSIC LIBRARY</button>
+          <button class="btn" id="btn-home-shelf" type="button">🎤&ensp;SUNG BY THE AI</button>
+        </div>
+
+        <!-- ===== SUNG BY THE AI — the QUENNE-MUSIC shelf ===== -->
+        <section class="shelf" id="sung-shelf" aria-labelledby="shelf-title">
+          <div class="shelf-head">
+            <h2 id="shelf-title">🎤 SUNG BY THE AI<span class="shelf-sub">cooked in the crew kitchen</span></h2>
+          </div>
+          <p class="shelf-intro">These are finished songs, truly sung — voice and band together — by ACE-Step, the free, open-source song machine, cooked in the crew kitchen and served from our own music shelf, QUENNE-MUSIC. Cooking one song takes about a quarter of an hour, so new songs arrive here as they are cooked. Tap play and listen.</p>
+
+          <div class="card note-card" style="margin:0 0 18px;">
+            <p class="note-title" data-en="⏳ HOW NEW SUNG SONGS ARRIVE" data-ja="⏳ 新しい歌の届き方">⏳ HOW NEW SUNG SONGS ARRIVE</p>
+            <p style="font-size:19px;margin:0;" data-en="Every sung song is cooked one at a time in the crew kitchen, on the crew's small computer — and cooking takes time: a full song can take an hour or more. When a song is finished, it appears on this shelf, ready to play. The songs already here play instantly — but a brand-new sung song is never instant." data-ja="歌はすべて、クルーの小さなコンピューターで、キッチンで1曲ずつ調理されます。調理には時間がかかります — フルの1曲で1時間以上かかることもあります。完成した歌はこの棚に並び、すぐに再生できます。この棚にある歌はすぐに聴けますが、新しい歌はすぐにはできません。">Every sung song is cooked one at a time in the crew kitchen, on the crew's small computer — and cooking takes time: a full song can take an hour or more. When a song is finished, it appears on this shelf, ready to play. The songs already here play instantly — but a brand-new sung song is never instant.</p>
+          </div>
+
+          <div class="sung-card">
+            <h3>The Band That Learned to Sing (Crew Test Anthem)</h3>
+            <p class="sung-meta">59 seconds · sung by ACE-Step v1.5 · the first song this band ever sang</p>
+            <audio class="sung-audio" id="sung-audio" controls preload="metadata" src="https://nickjaimes.github.io/QUENNE-MUSIC/sg-ai-band-test-song.mp3"></audio>
+            <p class="sung-offline" id="sung-offline">This song can&rsquo;t load right now — you may be offline. The rest of the band works as before.</p>
+            <div class="lyrics-sec" style="margin-top:16px;">
+              <h3>VERSE</h3>
+              <p>We built a band from light and code,
+it learned to play on this long road,
+a hundred dreams in navy and gold,
+and stories waiting to be told.</p>
+            </div>
+            <div class="lyrics-sec" style="margin-bottom:0;">
+              <h3>CHORUS</h3>
+              <p>Sing, my band, sing it true,
+every song begins with you,
+raise the music, let it fly,
+like a guardian in the sky.</p>
+            </div>
+          </div>
+
+          <div class="sung-card">
+            <h3>Through the Difficult Times</h3>
+            <p class="sung-meta">2:29 · sung by ACE-Step v1.5 · the founder&rsquo;s own composition</p>
+            <audio class="sung-audio" id="sung-audio-2" controls preload="metadata" src="https://nickjaimes.github.io/QUENNE-MUSIC/through-the-difficult-times.mp3"></audio>
+            <p class="sung-offline" id="sung-offline-2">This song can&rsquo;t load right now — you may be offline. The rest of the band works as before.</p>
+            <p style="font-size:18px;font-weight:700;color:var(--muted);margin:10px 0 0;" data-en="One honest note: the singing ends near the close of the song, and the last stretch is an instrumental outro — the band plays on to the end." data-ja="正直なお知らせ：歌は終わりの近くで終わります。最後の部分は楽器だけのアウトロで、バンドが最後まで演奏します。">One honest note: the singing ends near the close of the song, and the last stretch is an instrumental outro — the band plays on to the end.</p>
+            <div class="lyrics-sec" style="margin-top:16px;">
+              <h3>(Verse 1)</h3>
+              <p>My journey through difficult times,
+Every step that brought me here was leading me to grace,
+Now the shadows fall behind me and I lift my face,
+In the quiet of the morning, when the light begins to rise,</p>
+            </div>
+            <div class="lyrics-sec">
+              <h3>(Chorus)</h3>
+              <p>So I will sing it louder, let the whole world hear,
+Every heartache turned to harmony, every tear to light,
+We are rising, we are shining, we are gonna be alright,
+Through the Difficult Times — and the sky is clear,</p>
+            </div>
+            <div class="lyrics-sec">
+              <h3>(Verse 2)</h3>
+              <p>I can feel a brand new mercy written in the skies,
+In the quiet of the morning, when the light begins to rise,
+And the road ahead is golden, made for me and you,
+There is music in the ordinary, humming soft and true,</p>
+            </div>
+            <div class="lyrics-sec">
+              <h3>(Bridge)</h3>
+              <p>I know the dawn is glory-bound,
+And if the night comes back around,
+It is the best part of me,
+I will keep this melody,</p>
+            </div>
+            <div class="lyrics-sec" style="margin-bottom:0;">
+              <h3>(Final Chorus)</h3>
+              <p>Every heartache turned to harmony, every tear to light,
+We are rising, we are shining, we are gonna be alright,
+Through the Difficult Times — and the sky is clear,
+Through the Difficult Times — yes, through the Difficult Times, forever true,</p>
+            </div>
+            <p class="muted" style="font-size:17.5px;margin:14px 0 0;">— Composed with SG AI BAND, Second Edition</p>
+          </div>
+
+          <p class="queue-label">THE FOUNDER&rsquo;S OWN SONGS — NEXT IN THE KITCHEN</p>
+          <div class="queue-item"><span class="q-title">Missing You, Mama</span><span class="q-state">🍳 in the kitchen queue</span><span class="q-order" data-queue-order="Missing You, Mama"></span></div>
+          <div class="queue-item"><span class="q-title">Love of My Life</span><span class="q-state">🍳 in the kitchen queue</span><span class="q-order" data-queue-order="Love of My Life"></span></div>
+          <div class="queue-item"><span class="q-title">Strength Within</span><span class="q-state">🍳 in the kitchen queue</span><span class="q-order" data-queue-order="Strength Within"></span></div>
+          <p class="muted" style="font-size:17.5px;margin:4px 0 0;">These three are waiting to be cooked. There is no player until the song is real — when each one is sung, it takes its place on this shelf.</p>
+        </section>
+
+        <div class="card note-card" style="margin-top:24px;">
+          <p class="note-title">SECOND EDITION — HONEST NOTE</p>
+          <p style="font-size:19px;margin:0;">This edition writes real lyrics from your story, and a real band of sampled instruments — piano, bass, drums, guitars, strings and more — plays your song live in this page, arranged for the style you chose: choruses fuller than verses, every genre with its own band. On the song screen you can turn on LYRIC VOICE to hear the words spoken over the music, or SING WITH THE BAND and record your own voice. And now the band can truly sing, too: finished songs cooked by ACE-Step in the crew kitchen live on the SUNG BY THE AI shelf above, played as real recordings. The live band in this page still plays every new song the moment you write it; the shelf is where the sung songs live. The honest ACE-Step report is right below.</p>
+        </div>
+
+        <div class="card note-card" style="margin-top:24px;">
+          <p class="note-title">🎤 ACE-STEP TEST — THE HONEST REPORT</p>
+          <p style="font-size:19px;">What we tried (Dec 12, 2026): cook one real sung song with ACE-Step v1.5 — the free song machine — using its CPU edition and the smallest set of model files: singer brain 710 MB · words 784 MB · music engine 1,446 MB · sound decoder 337 MB — 3.3 GB in all.</p>
+          <p style="font-size:19px;">What happened: THE TEST SUCCEEDED. In the crew kitchen, ACE-Step sang a complete song — &ldquo;The Band That Learned to Sing&rdquo; — a real voice singing the test lyrics, verse and chorus in their right order, over a warm acoustic band. The song runs 59 seconds and took about 16 minutes to cook on the crew's computer. The founder heard it and called it perfect. It is playing right now on the SUNG BY THE AI shelf above.</p>
+          <p style="font-size:19px;margin:0;">So the singing road is open: songs are cooked in the crew kitchen, about a quarter of an hour each, and served from QUENNE-MUSIC — and the test kit on Nick's Mac stands ready as a second kitchen. The founder's own songs are next in the queue.</p>
+        </div>
+
+        <!-- ===== Feedback ===== -->
+        <section class="feedback" aria-labelledby="feedback-title">
+          <div class="sec-head">
+            <h2 id="feedback-title" data-en="💬 Your Voice — Feedback" data-ja="💬 あなたの声 — フィードバック">💬 Your Voice — Feedback</h2>
+          </div>
+          <p class="fb-invite" data-en="This band grows by its listeners' voices. Every message is read by the founder, Nick Santiago." data-ja="このバンドは、聴く皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。">This band grows by its listeners' voices. Every message is read by the founder, Nick Santiago.</p>
+          <p class="fb-label" id="fb-star-label" data-en="Tap a star to rate" data-ja="星をタップして評価してください">Tap a star to rate</p>
+          <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+            <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+            <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+            <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+            <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+            <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+          </div>
+          <p class="fb-thanks" id="fb-thanks" hidden data-en="Thank you for your rating!" data-ja="評価ありがとうございます！">Thank you for your rating!</p>
+          <div class="fb-chips" role="group" aria-label="Topic / トピック">
+            <button type="button" class="fb-chip" data-topic="love" aria-pressed="false" data-en="I love it" data-ja="大好きです">I love it</button>
+            <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false" data-en="An idea for you" data-ja="アイデアがあります">An idea for you</button>
+            <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false" data-en="I found a bug" data-ja="バグを見つけました">I found a bug</button>
+          </div>
+          <textarea class="fb-message" id="fb-message" rows="5"
+            data-en-ph="Write your message here…"
+            data-ja-ph="ここにメッセージを書いてください…"
+            placeholder="Write your message here…"
+            aria-label="Feedback message / フィードバックのメッセージ"></textarea>
+          <button type="button" class="fb-send" id="fb-send" data-en="📩 SEND FEEDBACK" data-ja="📩 フィードバックを送る">📩 SEND FEEDBACK</button>
+          <p class="fb-honest" data-en="The button opens your mail app — nothing is sent until you press send there." data-ja="ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。">The button opens your mail app — nothing is sent until you press send there.</p>
+          <p class="fb-direct" data-en="Or write to us directly: safewayguardian@gmail.com" data-ja="または直接こちらへ：safewayguardian@gmail.com">Or write to us directly: safewayguardian@gmail.com</p>
+        </section>
+
+        <footer>SG AI BAND — Second Edition · Created by Nick Santiago</footer>
+      </section>
+
+      <!-- ================= CREATE ================= -->
+      <section class="view" id="view-create">
+        <button class="back-btn" id="btn-create-back-home" type="button">← Home</button>
+        <h1>Create Your Song</h1>
+        <p class="muted" style="font-size:21px;">Transform your story into healing music</p>
+
+        <div class="progress" aria-hidden="true">
+          <div class="p-step now" id="pd-1"><div class="p-dot">1</div><span>Story</span></div>
+          <div class="p-line" id="pl-1"></div>
+          <div class="p-step" id="pd-2"><div class="p-dot">2</div><span>Style</span></div>
+          <div class="p-line" id="pl-2"></div>
+          <div class="p-step" id="pd-3"><div class="p-dot">3</div><span>Create</span></div>
+        </div>
+
+        <!-- STEP 1 -->
+        <div id="step-1">
+          <div class="card">
+            <h2>✍️ Share Your Story</h2>
+            <p class="muted" style="font-size:19.5px;">Your emotions and experiences will become the heart of your song.</p>
+            <p style="font-weight:800;font-size:19.5px;margin-top:16px;">Need inspiration? Try these prompts:</p>
+            <div id="prompt-list"></div>
+            <textarea id="story-input" placeholder="Tell your story... What emotion or experience do you want to transform into music? Share as much or as little as you'd like."></textarea>
+          </div>
+          <button class="btn btn-grad" id="btn-to-step2" type="button">CONTINUE →</button>
+        </div>
+
+        <!-- STEP 2 -->
+        <div id="step-2" style="display:none;">
+          <h2>Choose Your Style</h2>
+          <p class="muted" style="font-size:19.5px;">Pick the sound of your song, then its mood.</p>
+          <div class="genre-grid" id="genre-grid"></div>
+          <p class="sec-label">MOOD</p>
+          <div class="mood-row" id="mood-row"></div>
+          <div class="btn-row" style="margin-top:22px;">
+            <button class="btn" id="btn-back-step1" type="button">← Back</button>
+            <button class="btn btn-grad" id="btn-to-step3" type="button">Continue →</button>
+          </div>
+        </div>
+
+        <!-- STEP 3 -->
+        <div id="step-3" style="display:none;">
+          <h2>Your Song Is Ready to Be Born</h2>
+          <p class="muted" style="font-size:19.5px;">The band will write the lyrics and compose the music from this story.</p>
+          <p class="sec-label">YOUR STORY</p>
+          <p class="summary-story" id="summary-story"></p>
+          <p class="sec-label">STYLE &amp; MOOD</p>
+          <p id="summary-chips" style="margin-bottom:20px;"></p>
+          <button class="btn btn-grad" id="btn-compose" type="button" style="min-height:78px;font-size:25px;">🎼&ensp;CREATE MY SONG</button>
+          <p style="font-size:18px;font-weight:700;color:var(--muted);margin:14px 0 0;" data-en="Reminder: the live band plays your song instantly. A truly sung version is cooked separately in the crew kitchen — and that takes time." data-ja="ご案内：ライブバンドはあなたの歌をすぐに演奏します。本当に歌ったバージョンは、クルーのキッチンで別に調理されます — 時間がかかります。">Reminder: the live band plays your song instantly. A truly sung version is cooked separately in the crew kitchen — and that takes time.</p>
+          <div class="btn-row" style="margin-top:14px;">
+            <button class="btn" id="btn-back-step2" type="button">← Back</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= SONG ================= -->
+      <section class="view" id="view-song">
+        <div class="song-topbar"><button class="back-btn" id="btn-song-back" type="button">← Back</button></div>
+        <h1 id="song-title">Song</h1>
+        <p id="song-chips"></p>
+
+        <div class="player-card">
+          <button class="play-btn" id="btn-play" type="button" aria-label="Play or pause">
+            <svg id="icon-play" width="42" height="42" viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>
+            <svg id="icon-pause" width="42" height="42" viewBox="0 0 24 24" fill="#fff" style="display:none;" aria-hidden="true"><rect x="5.5" y="4.5" width="4.6" height="15" rx="1.2"/><rect x="13.9" y="4.5" width="4.6" height="15" rx="1.2"/></svg>
+          </button>
+          <div class="prog-wrap">
+            <span class="prog-time" id="time-now">0:00</span>
+            <div class="prog-track" id="prog-track"><div class="prog-fill" id="prog-fill"></div></div>
+            <span class="prog-time" id="time-total">0:00</span>
+          </div>
+          <div class="vol-row">
+            <span aria-hidden="true" style="font-size:22px;">🔊</span>
+            <input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume" />
+            <button class="mini-btn" id="btn-like" type="button">♡ Like</button>
+            <button class="mini-btn" id="btn-share" type="button">⤴ Share</button>
+          </div>
+          <p class="player-note" id="band-line">🎻 A real band of sampled instruments will play this song — drums, bass, chords and melody together.</p>
+        </div>
+
+        <div class="voice-card">
+          <button class="toggle-btn" id="btn-lv" type="button" aria-pressed="false">
+            <span class="toggle-track" aria-hidden="true"><span class="toggle-knob"></span></span>
+            <span class="toggle-label">LYRIC VOICE<small>The phone speaks the words with the music (spoken, not sung)</small></span>
+          </button>
+          <p style="font-size:18px;font-weight:700;color:var(--muted);margin:12px 0 0;" data-en="Reminder: this voice reads the words aloud — it is not singing. Truly sung versions live on the 🎤 SUNG BY THE AI shelf." data-ja="ご案内：この声は歌詞を読み上げるだけで、歌っているわけではありません。本当に歌ったバージョンは「🎤 SUNG BY THE AI」の棚にあります。">Reminder: this voice reads the words aloud — it is not singing. Truly sung versions live on the 🎤 SUNG BY THE AI shelf.</p>
+          <p class="voice-status" id="lv-status"></p>
+        </div>
+
+        <div class="card sing-card">
+          <h2>🎤 SING WITH THE BAND</h2>
+          <p style="font-size:20.5px;font-weight:700;">The band plays, you sing.</p>
+          <p class="muted" style="font-size:18.5px;">Tip: wear earphones so the microphone catches only your voice.</p>
+          <p id="rec-live" style="display:none;font-size:20px;font-weight:900;color:#ff8f9a;margin:0 0 12px;"><span class="rec-dot"></span>RECORDING…</p>
+          <button class="btn btn-grad" id="btn-record" type="button">🔴&ensp;RECORD MY SINGING</button>
+          <button class="btn" id="btn-stop-rec" type="button" style="display:none;">⏹&ensp;STOP</button>
+          <p id="sing-status" style="min-height:26px;font-size:18px;font-weight:750;color:var(--teal);margin:10px 0 0;"></p>
+          <div id="perf-box" style="display:none;margin-top:16px;">
+            <h3>YOUR PERFORMANCE</h3>
+            <audio id="perf-audio" controls preload="metadata"></audio>
+            <button class="btn" id="btn-dl-perf" type="button">⬇&ensp;DOWNLOAD MY PERFORMANCE</button>
+          </div>
+        </div>
+
+        <h2>Song Lyrics</h2>
+        <div id="lyrics-box"></div>
+
+        <div class="card kitchen-card" id="kitchen-card">
+          <h2 data-en="🍳 KITCHEN ORDER — HOW SHOULD THIS SONG BE COOKED?" data-ja="🍳 キッチンオーダー — この歌はどう調理しますか？">🍳 KITCHEN ORDER — HOW SHOULD THIS SONG BE COOKED?</h2>
+          <div id="kitchen-groups"></div>
+          <p class="ko-note" data-en="Reminder: you set your choices here. The cooking itself happens in the crew kitchen and takes time — when the song is finished, it lands on the 🎤 SUNG BY THE AI shelf." data-ja="ご案内：ここで選んだ内容が注文になります。調理そのものはクルーのキッチンで行われ、時間がかかります。完成した歌は「🎤 SUNG BY THE AI」の棚に並びます。">Reminder: you set your choices here. The cooking itself happens in the crew kitchen and takes time — when the song is finished, it lands on the 🎤 SUNG BY THE AI shelf.</p>
+          <button class="btn btn-grad" id="btn-kitchen-copy" type="button" data-en="📋 COPY MY KITCHEN ORDER" data-ja="📋 キッチンオーダーをコピー">📋 COPY MY KITCHEN ORDER</button>
+          <p class="ko-status" id="kitchen-status" role="status"></p>
+        </div>
+
+        <div class="stack-btns">
+          <button class="btn btn-grad" id="btn-save" type="button">💾&ensp;SAVE TO MY LIBRARY</button>
+          <button class="btn" id="btn-download" type="button">⬇&ensp;DOWNLOAD MUSIC</button>
+          <button class="btn" id="btn-another" type="button">✨&ensp;CREATE ANOTHER</button>
+        </div>
+        <p class="status-line" id="song-status"></p>
+        <footer>SG AI BAND — Second Edition · Created by Nick Santiago</footer>
+      </section>
+
+      <!-- ================= LIBRARY ================= -->
+      <section class="view" id="view-library">
+        <button class="back-btn" id="btn-lib-back" type="button">← Home</button>
+        <div class="logo-mini" aria-hidden="true">SG</div>
+        <h1 class="center">My Music Library</h1>
+        <p class="center muted" id="lib-count" style="font-size:21px;"></p>
+
+        <div class="card">
+          <input class="search-input" id="lib-search" type="search" placeholder="Search your songs, lyrics, or stories..." />
+          <div class="filter-row">
+            <select id="lib-genre" aria-label="Filter by genre"></select>
+            <select id="lib-mood" aria-label="Filter by mood"></select>
+          </div>
+        </div>
+
+        <button class="btn" id="btn-lib-shelf" type="button" style="margin-bottom:18px;">🎤&ensp;SUNG BY THE AI — GO TO THE SHELF</button>
+
+        <div id="lib-list"></div>
+        <footer>SG AI BAND — Second Edition · Created by Nick Santiago</footer>
+      </section>
+    </div>
+
+    <div id="composing" role="status">
+      <div class="comp-note">🎵</div>
+      <p style="font-size:27px;font-weight:900;margin:16px 0 6px;">The band is composing…</p>
+      <p class="muted" style="font-size:19px;">Writing lyrics · Composing melody · Tuning instruments</p>
+    </div>
+    <div id="toast" role="status"></div>
+
+    <!-- The real band: Tone.js (MIT) stage + soundfont-player (MIT) sampled
+         instruments. If either fails to load, the page plays on its built-in
+         synth engine instead — the code checks before it ever touches them. -->
+    <script src="https://cdn.jsdelivr.net/npm/tone@15.1.22/build/Tone.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/soundfont-player@0.12.0/dist/soundfont-player.min.js"></script>
+    <script>
+    "use strict";
+    /* ============================================================
+       SG AI BAND — Second Edition
+       On-device songwriting + Web Audio composition engine.
+       Same story + genre + mood => same song (seeded generation).
+       ============================================================ */
+
+    /* ---------- utils ---------- */
+    function $(id){ return document.getElementById(id); }
+    function hashStr(s){
+      var h = 2166136261;
+      for (var i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h,16777619); }
+      return h >>> 0;
+    }
+    function makeRng(seed){
+      var a = seed >>> 0;
+      return function(){
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        var t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function pick(rng, arr){ return arr[Math.floor(rng()*arr.length)]; }
+    function fmtTime(sec){
+      sec = Math.max(0, Math.round(sec));
+      return Math.floor(sec/60) + ":" + ("0" + (sec%60)).slice(-2);
+    }
+    function esc(s){
+      return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+    var toastTimer = null;
+    function toast(msg){
+      var t = $("toast"); t.textContent = msg; t.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 2600);
+    }
+    /* Clean one-at-a-time text swap for the status / caption lines: the old
+       line fades fully out BEFORE the new line is written, so two lines can
+       never be painted on top of each other for a moment while changing.
+       Rapid successive calls keep only the latest text. */
+    function swapText(el, msg){
+      if (!el) return;
+      msg = msg || "";
+      if (el._swapTimer){ clearTimeout(el._swapTimer); el._swapTimer = null; }
+      if (el.textContent === msg && el.style.opacity !== "0") return;
+      el.style.opacity = "0";
+      el._swapTimer = setTimeout(function(){
+        el._swapTimer = null;
+        el.textContent = msg;
+        el.style.opacity = "1";
+      }, 140);
+    }
+
+    /* ---------- genre & mood data (from the concept boards) ---------- */
+    var SCALES = {
+      major:[0,2,4,5,7,9,11], minor:[0,2,3,5,7,8,10],
+      pentMaj:[0,2,4,7,9], pentMin:[0,3,5,7,10],
+      dorian:[0,2,3,5,7,9,10]
+    };
+    var GENRES = {
+      pop:      {name:"Pop",      icon:"🎤", desc:"Catchy and contemporary",  bpm:104, wave:"square",   scale:"pentMaj", prog:[0,4,5,3], accomp:"arp",   bass:"pop",  drums:true },
+      rock:     {name:"Rock",     icon:"🎸", desc:"Powerful and energetic",   bpm:122, wave:"sawtooth", scale:"pentMin", prog:[0,5,2,6], accomp:"strum", bass:"eight",drums:true },
+      acoustic: {name:"Acoustic", icon:"🪕", desc:"Intimate and raw",         bpm:78,  wave:"triangle", scale:"major",   prog:[0,5,3,4], accomp:"pluck", bass:"half", drums:false},
+      classical:{name:"Classical",icon:"🎼", desc:"Orchestral and elegant",   bpm:72,  wave:"sine",     scale:"major",   prog:[0,3,4,0], accomp:"pad",   bass:"half", drums:false},
+      gospel:   {name:"Gospel",   icon:"⛪", desc:"Soulful and uplifting",    bpm:86,  wave:"organ",    scale:"major",   prog:[0,3,0,4], accomp:"pad",   bass:"half", drums:false},
+      edm:      {name:"EDM",      icon:"🔊", desc:"Electronic and danceable", bpm:128, wave:"sawtooth", scale:"minor",   prog:[0,5,2,6], accomp:"arp",   bass:"pulse",drums:true },
+      jazz:     {name:"Jazz",     icon:"🎷", desc:"Smooth and sophisticated", bpm:96,  wave:"sine",     scale:"dorian",  prog:[1,4,0,0], accomp:"pad",   bass:"walk", drums:false, swing:true},
+      country:  {name:"Country",  icon:"🤠", desc:"Heartfelt storytelling",   bpm:98,  wave:"triangle", scale:"major",   prog:[0,3,4,3], accomp:"strum", bass:"half", drums:true },
+      "r&b":    {name:"R&B",      icon:"✨", desc:"Smooth and emotional",     bpm:82,  wave:"sine",     scale:"minor",   prog:[0,3,5,4], accomp:"pad",   bass:"half", drums:false},
+      folk:     {name:"Folk",     icon:"🌾", desc:"Traditional and authentic",bpm:88,  wave:"triangle", scale:"dorian",  prog:[0,0,3,4], accomp:"pluck", bass:"half", drums:false}
+    };
+    var GENRE_KEYS = ["pop","rock","acoustic","classical","gospel","edm","jazz","country","r&b","folk"];
+    var MOODS = ["Uplifting","Comforting","Energetic","Empowering","Healing","Joyful"];
+    var PROMPTS = [
+      "I miss my mother in Philippines...",
+      "The day I overcame my biggest fear...",
+      "A moment that changed everything...",
+      "When I felt most proud of myself...",
+      "The person who believed in me when I didn't...",
+      "My journey through difficult times..."
+    ];
+
+    /* ---------- lyric banks (per mood) ---------- */
+    var BANKS = {
+      Uplifting:{
+        verse:["In the quiet of the morning, when the light begins to rise,","I can feel a brand new mercy written in the skies,","Every step that brought me here was leading me to grace,","Now the shadows fall behind me and I lift my face,","There is music in the ordinary, humming soft and true,","And the road ahead is golden, made for me and you,"],
+        chorus:["So I will sing it louder, let the whole world hear,","{hook} — and the sky is clear,","Every heartache turned to harmony, every tear to light,","We are rising, we are shining, we are gonna be alright,"],
+        bridge:["And if the night comes back around,","I know the dawn is glory-bound,","I will keep this melody,","It is the best part of me,"]
+      },
+      Comforting:{
+        verse:["When the evening settles softly and the world feels far away,","I hold on to every memory like the warmth of yesterday,","There are voices in the distance that still call me home,","And they tell me in the silence, you are not alone,","Every mile between us cannot fade what love has made,","Like a candle in the window, it will never fade,"],
+        chorus:["So rest now, rest now, let the gentle music stay,","{hook} — love will find a way,","Close your eyes and hear the promise in this simple tune,","You are held, you are loved, beneath the same old moon,"],
+        bridge:["And when the longing aches the most,","Love is nearer than a ghost,","It is living in this song,","It has held you all along,"]
+      },
+      Energetic:{
+        verse:["Feel the rhythm in my heartbeat, feel the fire in my feet,","Every second is a drumbeat and the city keeps the beat,","I was waiting for a signal, now the lights are turning green,","This is bigger, this is brighter than I ever could have dreamed,","Turn the volume up to heaven, let the speakers testify,","We were made to move like thunder underneath a summer sky,"],
+        chorus:["Come on, come on, let the music take control,","{hook} — feel it in your soul,","Hands up higher, hearts on fire, dancing through the night,","We are young, we are electric, we are made of light,"],
+        bridge:["No stopping, no slowing,","The beat in us is glowing,","Keep running, keep going,","This joy is overflowing,"]
+      },
+      Empowering:{
+        verse:["I have walked through every shadow that was standing in my way,","I have carried every burden to the breaking light of day,","They said I was too small to stand, too quiet to be heard,","Now my voice is like a river and I mean every word,","Every scar upon my story is a medal that I wear,","Proof that I survived the fire standing right there,"],
+        chorus:["I am stronger than the storm, I am louder than the fear,","{hook} — and my time is here,","Nothing gonna hold me down, I was born to break through,","Watch me rise, watch me shine, in everything I do,"],
+        bridge:["This is my declaration,","My own emancipation,","I am done with hesitation,","Hear my voice across the nation,"]
+      },
+      Healing:{
+        verse:["In the stillness after midnight, when the pain is hard to name,","There is mercy in the breathing, there is softness in the rain,","I am learning to be gentle with the wounds I used to hide,","Letting go of all the heaviness I carried deep inside,","Time is like a tender river washing over stone,","Slowly, surely, I am finding my way home,"],
+        chorus:["Let it heal, let it heal, let the melody mend,","{hook} — broken hearts can bend,","Every tear is a teacher, every night has an end,","You will bloom again, my friend, you will bloom again,"],
+        bridge:["Breathe in the morning,","Breathe out the sorrow,","There is a promise,","Waiting tomorrow,"]
+      },
+      Joyful:{
+        verse:["Sunshine on my shoulders and a rhythm in my shoes,","I woke up this morning chasing every shade of blue,","Laughter in the kitchen and the radio up loud,","Dancing with my shadow like there is no one around,","Every little blessing is a reason to rejoice,","So I am turning up the gratitude inside my voice,"],
+        chorus:["Oh, what a day, what a beautiful day,","{hook} — and we sing it all the way,","Clap your hands and let the happiness stay,","Oh, what a day, what a beautiful, beautiful day,"],
+        bridge:["Sing it in the kitchen,","Sing it in the street,","Joy is in the rhythm,","Joy is in the beat,"]
+      }
+    };
+
+    /* ---------- story analysis ---------- */
+    var STOP = {"the":1,"a":1,"an":1,"and":1,"or":1,"but":1,"of":1,"to":1,"in":1,"on":1,"at":1,"for":1,"with":1,"my":1,"me":1,"i":1,"you":1,"your":1,"it":1,"its":1,"is":1,"was":1,"were":1,"am":1,"are":1,"be":1,"been":1,"that":1,"this":1,"when":1,"what":1,"who":1,"how":1,"all":1,"so":1,"as":1,"by":1,"from":1,"into":1,"about":1,"every":1,"just":1,"very":1,"really":1,"didnt":1,"didn't":1,"dont":1,"don't":1,"im":1,"i'm":1,"ive":1,"now":1,"then":1,"there":1,"here":1,"her":1,"she":1,"he":1,"his":1,"him":1,"they":1,"them":1,"we":1,"our":1,"us":1,"one":1,"day":1,"time":1};
+    function storyLines(story){
+      var raw = String(story).replace(/\.\.\./g,".").replace(/\s+/g," ").trim();
+      var parts = raw.split(/(?<=[.!?])\s+|[,;]\s*/);
+      var out = [];
+      for (var i=0;i<parts.length;i++){
+        var p = parts[i].replace(/^[^A-Za-z0-9]+/,"").replace(/[.!?,;]+$/,"").trim();
+        if (!p) continue;
+        var words = p.split(" ");
+        if (words.length < 3) continue;
+        if (words.length > 12) p = words.slice(0,12).join(" ");
+        p = p.charAt(0).toUpperCase() + p.slice(1);
+        out.push(p);
+      }
+      return out;
+    }
+    function storyKeywords(story){
+      var words = String(story).toLowerCase().replace(/[^a-z0-9' ]/g," ").split(/\s+/);
+      var seen = {}, out = [];
+      for (var i=0;i<words.length;i++){
+        var w = words[i];
+        if (w.length < 4 || STOP[w] || seen[w]) continue;
+        seen[w] = 1; out.push(w);
+      }
+      return out;
+    }
+    function titleCase(s){
+      return s.replace(/\b\w/g, function(c){ return c.toUpperCase(); });
+    }
+    function deriveTitle(story, mood){
+      var s = " " + String(story).toLowerCase() + " ";
+      if (/mother|mama|\bmom\b/.test(s) && /miss|philippines|far|distance|away/.test(s)) return "Missing You, Mama";
+      if (s.indexOf("love of my life") >= 0) return "Love of My Life";
+      if (/believed in me/.test(s)) return "The Person Who Believed in Me";
+      if (/overcame/.test(s) && /fear/.test(s)) return "Strength Within";
+      if (/proud of myself|proudest/.test(s)) return "My Proudest Day";
+      if (/changed everything/.test(s)) return "The Day Everything Changed";
+      if (/difficult times|hard times|tough times/.test(s)) return "Through the Difficult Times";
+      if (/journey/.test(s)) return "My Journey Home";
+      var kw = storyKeywords(story);
+      if (kw.length >= 2) return titleCase(kw.slice(0, Math.min(3, kw.length)).join(" "));
+      var fallbacks = {"Uplifting":"Rise and Shine","Comforting":"You Are Not Alone","Energetic":"Made of Light","Empowering":"Strength Within","Healing":"Bloom Again","Joyful":"What a Beautiful Day"};
+      return fallbacks[mood] || "Song of My Heart";
+    }
+
+    /* ---------- lyric composer ---------- */
+    function composeLyrics(story, genreKey, mood, rng){
+      var bank = BANKS[mood] || BANKS.Uplifting;
+      var lines = storyLines(story);
+      var title = deriveTitle(story, mood);
+      var hook = title;
+      function bankLine(arr, used){
+        var opts = arr.filter(function(l){ return used.indexOf(l) < 0; });
+        if (!opts.length) opts = arr;
+        var l = pick(rng, opts); used.push(l); return l;
+      }
+      function fill(tpl){ return tpl.replace("{hook}", hook); }
+      function verse(firstStoryIdx){
+        var used = [], out = [];
+        if (lines[firstStoryIdx]) out.push(lines[firstStoryIdx] + ",");
+        else out.push(fill(bankLine(bank.verse, used)));
+        out.push(fill(bankLine(bank.verse, used)));
+        if (lines[firstStoryIdx+1]) out.push(lines[firstStoryIdx+1] + ",");
+        else out.push(fill(bankLine(bank.verse, used)));
+        out.push(fill(bankLine(bank.verse, used)));
+        return out;
+      }
+      function chorus(finale){
+        var used = [], out = [];
+        out.push(fill(bankLine(bank.chorus, used)));
+        out.push(fill(bankLine(bank.chorus, used)));
+        out.push(fill(bankLine(bank.chorus, used)));
+        out.push(finale ? (hook + " — yes, " + hook.charAt(0).toLowerCase() + hook.slice(1) + ", forever true,") : fill(bankLine(bank.chorus, used)));
+        return out;
+      }
+      var bridgeUsed = [], bridge = [];
+      if (lines[2]) bridge.push(lines[2] + ",");
+      while (bridge.length < 4) bridge.push(fill(bankLine(bank.bridge, bridgeUsed)));
+      return {
+        title: title,
+        sections: [
+          {name:"Verse 1", lines: verse(0)},
+          {name:"Chorus", lines: chorus(false)},
+          {name:"Verse 2", lines: verse(2)},
+          {name:"Bridge", lines: bridge},
+          {name:"Final Chorus", lines: chorus(true)}
+        ]
+      };
+    }
+    function lyricsToText(song){
+      var out = [song.title, ""];
+      song.lyrics.sections.forEach(function(sec){
+        out.push("(" + sec.name + ")");
+        sec.lines.forEach(function(l){ out.push(l); });
+        out.push("");
+      });
+      out.push("— Composed with SG AI BAND, Second Edition");
+      return out.join("\n");
+    }
+
+    /* ---------- music composer (deterministic) ---------- */
+    var SECTION_PLAN = [
+      {type:"intro",  bars:1},
+      {type:"verse",  bars:4},
+      {type:"chorus", bars:4},
+      {type:"verse",  bars:4},
+      {type:"bridge", bars:4},
+      {type:"chorus", bars:4},
+      {type:"outro",  bars:1}
+    ];
+    function songDuration(genreKey){
+      var g = GENRES[genreKey] || GENRES.pop;
+      var bars = 0;
+      SECTION_PLAN.forEach(function(s){ bars += s.bars; });
+      return bars * 4 * 60 / g.bpm + 0.6;
+    }
+    function midiFreq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+    function chordTones(scale, rootDeg, seventh){
+      var n = scale.length, tones = [], steps = seventh ? [0,2,4,6] : [0,2,4];
+      for (var i=0;i<steps.length;i++){
+        var d = rootDeg + steps[i];
+        tones.push(scale[d % n] + 12 * Math.floor(d / n));
+      }
+      return tones;
+    }
+    function composeMusic(story, genreKey, mood, rng){
+      var g = GENRES[genreKey] || GENRES.pop;
+      var scale = SCALES[g.scale];
+      var n = scale.length;
+      var beat = 60 / g.bpm, barDur = beat * 4;
+      var rootMidi = pick(rng, [48, 50, 52, 53, 55]); /* C3..G3 */
+      var events = [];
+      var curSec = "intro";
+      function ev(t, midi, d, w, gain, role){
+        events.push({t:t, f:midiFreq(midi), m:midi, d:d, w:w, g:gain, kind:"tone", role:role, sec:curSec});
+      }
+      function drumEv(t, w, d, gain){
+        events.push({t:t, f:0, d:d, w:w, g:gain, kind:"drum", role:"drum", sec:curSec});
+      }
+
+      /* rhythm patterns: [startBeat, lengthBeats] inside one bar */
+      var PATTERNS = {
+        verse:  [[0,1],[1,1],[2,1],[3,1]],
+        verseB: [[0,1.5],[1.5,0.5],[2,1],[3,0.5],[3.5,0.5]],
+        chorus: [[0,0.5],[0.5,0.5],[1,1],[2,0.5],[2.5,0.5],[3,1]],
+        chorusB:[[0,1],[1,0.5],[1.5,0.5],[2,1],[3,1]],
+        bridge: [[0,2],[2,2]],
+        bridgeB:[[0,1],[2,1],[3,1]]
+      };
+      function patternFor(type){
+        if (type === "chorus") return rng() < 0.5 ? PATTERNS.chorus : PATTERNS.chorusB;
+        if (type === "bridge") return rng() < 0.5 ? PATTERNS.bridge : PATTERNS.bridgeB;
+        return rng() < 0.5 ? PATTERNS.verse : PATTERNS.verseB;
+      }
+      function genMelody(type, bars){
+        var notes = []; /* {bar, startBeat, lenBeats, deg} */
+        var deg = (type === "chorus") ? 6 + Math.floor(rng()*3) : 3 + Math.floor(rng()*3);
+        for (var b=0;b<bars;b++){
+          var pat = patternFor(type);
+          for (var i=0;i<pat.length;i++){
+            if (rng() < 0.10) continue; /* breathing rest */
+            var step = pick(rng, [-2,-1,-1,0,1,1,2, (type==="chorus"?2:1)]);
+            deg += step;
+            if (deg < 0) deg = 1; if (deg > n + 5) deg = n + 3;
+            var startB = pat[i][0], lenB = pat[i][1];
+            if (g.swing && Math.round(startB*2) % 2 === 1) startB += 0.08; /* gentle swing */
+            notes.push({bar:b, sb:startB, lb:lenB, deg:deg});
+          }
+        }
+        return notes;
+      }
+      var chorusMelody = genMelody("chorus", 4);
+      var t = 0.15;
+      SECTION_PLAN.forEach(function(sec){
+        var secStart = t;
+        curSec = sec.type;
+        var mel = null;
+        if (sec.type === "chorus") mel = chorusMelody;
+        else if (sec.type === "verse" || sec.type === "bridge") mel = genMelody(sec.type, sec.bars);
+        for (var b=0;b<sec.bars;b++){
+          var barStart = secStart + b * barDur;
+          var rootDeg = g.prog[b % g.prog.length];
+          var tones = chordTones(scale, rootDeg, (genreKey === "jazz" || genreKey === "gospel"));
+          var rootSemi = scale[rootDeg % n] + 12 * Math.floor(rootDeg / n);
+          /* accompaniment */
+          if (g.accomp === "pad"){
+            tones.forEach(function(semi){
+              ev(barStart, rootMidi + 12 + semi, barDur * 0.98, g.wave === "organ" ? "organ" : "sine", 0.055, "chord");
+            });
+          } else if (g.accomp === "arp"){
+            for (var e=0;e<8;e++){
+              var semiA = tones[e % tones.length] + (e >= 4 ? 12 : 0);
+              ev(barStart + e * beat * 0.5, rootMidi + 12 + semiA, beat * 0.45, g.wave, 0.05, "chord");
+            }
+          } else if (g.accomp === "strum"){
+            for (var s2=0;s2<4;s2++){
+              tones.forEach(function(semi, ti){
+                ev(barStart + s2 * beat + ti * 0.028, rootMidi + 12 + semi, beat * 0.7, g.wave, 0.05, "chord");
+              });
+            }
+          } else if (g.accomp === "pluck"){
+            tones.forEach(function(semi, ti){
+              ev(barStart + ti * 0.03, rootMidi + 12 + semi, beat * 1.8, "triangle", 0.06, "chord");
+              ev(barStart + 2 * beat + ti * 0.03, rootMidi + 12 + semi, beat * 1.6, "triangle", 0.045, "chord");
+            });
+          }
+          /* bass */
+          var bassM = rootMidi + rootSemi;
+          if (g.bass === "pulse"){
+            for (var p=0;p<8;p++) ev(barStart + p * beat * 0.5, bassM, beat * 0.32, "sine", 0.16, "bass");
+          } else if (g.bass === "eight"){
+            for (var p2=0;p2<8;p2++) ev(barStart + p2 * beat * 0.5, bassM, beat * 0.3, "triangle", 0.13, "bass");
+          } else if (g.bass === "pop"){
+            ev(barStart, bassM, beat * 0.9, "sine", 0.15, "bass");
+            ev(barStart + 2 * beat, bassM, beat * 0.9, "sine", 0.15, "bass");
+            ev(barStart + 3 * beat, rootMidi + rootSemi + scale[(rootDeg+4)%n], beat * 0.7, "sine", 0.11, "bass");
+          } else if (g.bass === "walk"){
+            var walkDegs = [0, 2, 4, 6];
+            for (var wI=0;wI<4;wI++){
+              var wd = rootDeg + walkDegs[wI];
+              ev(barStart + wI * beat, rootMidi + scale[wd % n] + 12 * Math.floor(wd / n), beat * 0.9, "sine", 0.12, "bass");
+            }
+          } else { /* half */
+            ev(barStart, bassM, beat * 1.8, "sine", 0.13, "bass");
+            ev(barStart + 2 * beat, bassM, beat * 1.8, "sine", 0.11, "bass");
+          }
+          /* drums */
+          if (g.drums){
+            if (genreKey === "edm"){
+              for (var k=0;k<4;k++) drumEv(barStart + k * beat, "kick", 0.24, 0.5);
+              drumEv(barStart + beat, "snare", 0.16, 0.17);
+              drumEv(barStart + 3 * beat, "snare", 0.16, 0.17);
+              for (var hI=0;hI<8;hI++) drumEv(barStart + hI * beat * 0.5 + beat * 0.25, "hat", 0.05, 0.10);
+            } else {
+              drumEv(barStart, "kick", 0.22, 0.42);
+              drumEv(barStart + 2 * beat, "kick", 0.22, 0.42);
+              drumEv(barStart + beat, "snare", 0.15, 0.20);
+              drumEv(barStart + 3 * beat, "snare", 0.15, 0.20);
+              for (var h2=0;h2<4;h2++) drumEv(barStart + h2 * beat + beat * 0.5, "hat", 0.04, 0.07);
+            }
+          } else if (genreKey === "jazz"){
+            /* brushed kit: feathered kick, soft brush snare, ticking hat */
+            drumEv(barStart, "kick", 0.18, 0.11);
+            drumEv(barStart + 2 * beat, "kick", 0.18, 0.10);
+            drumEv(barStart + beat, "snare", 0.22, 0.05);
+            drumEv(barStart + 3 * beat, "snare", 0.22, 0.05);
+            for (var h3=0;h3<4;h3++) drumEv(barStart + h3 * beat, "hat", 0.04, 0.035);
+          }
+        }
+        /* melody */
+        if (mel){
+          mel.forEach(function(nt){
+            var mt = secStart + nt.bar * barDur + nt.sb * beat;
+            var semi = scale[nt.deg % n] + 12 * Math.floor(nt.deg / n);
+            var vol = sec.type === "chorus" ? 0.20 : 0.16;
+            ev(mt, rootMidi + 24 + semi, Math.max(0.12, nt.lb * beat * 0.92), g.wave, vol, "melody");
+          });
+        }
+        if (sec.type === "outro"){
+          var oDeg = g.prog[0];
+          var oSemi = scale[oDeg % n];
+          ev(secStart, rootMidi + 24 + oSemi, barDur * 0.95, g.wave, 0.17, "melody");
+        }
+        t += sec.bars * barDur;
+      });
+      return { events: events, duration: t + 0.5, bpm: g.bpm };
+    }
+
+    /* ---------- full song composition ---------- */
+    function composeSong(story, genreKey, mood){
+      var seed = hashStr(story + "|" + genreKey + "|" + mood);
+      var rng = makeRng(seed);
+      var lyr = composeLyrics(story, genreKey, mood, rng);
+      var mus = composeMusic(story, genreKey, mood, rng);
+      return {
+        title: lyr.title,
+        lyrics: lyr,
+        events: mus.events,
+        duration: mus.duration,
+        genre: genreKey, mood: mood, story: story, seed: seed
+      };
+    }
+
+    /* ---------- library (localStorage, per the brief) ---------- */
+    var LIB_KEY = "sg-ai-band-library-v1";
+    var SEEDS = [
+      {id:"seed-1", title:"Love of My Life", date:"Sep 23, 2025", genre:"pop", mood:"Uplifting",
+       story:"love of my life you give strength wish all the best", isPublic:false, plays:0, liked:false},
+      {id:"seed-2", title:"Missing You, Mama", date:"Sep 23, 2025", genre:"folk", mood:"Comforting",
+       story:"I miss my mother in Philippines. Every morning I wake up thinking about her warm hugs and the songs she used to sing to me.", isPublic:true, plays:5, liked:false},
+      {id:"seed-3", title:"The person who believed in me", date:"Sep 23, 2025", genre:"pop", mood:"Energetic",
+       story:"The person who believed in me when I didn't... where are you now, I'm longing for your care", isPublic:false, plays:0, liked:false},
+      {id:"seed-4", title:"Strength Within", date:"Sep 21, 2025", genre:"rock", mood:"Empowering",
+       story:"The day I overcame my biggest fear of speaking", isPublic:true, plays:0, liked:false}
+    ];
+    var memFallback = null;
+    function loadLibrary(){
+      try {
+        var raw = localStorage.getItem(LIB_KEY);
+        if (raw){ var arr = JSON.parse(raw); if (Array.isArray(arr)) return arr; }
+      } catch(e){ if (memFallback) return memFallback; }
+      var seedCopy = SEEDS.map(function(s){ return Object.assign({}, s); });
+      saveLibrary(seedCopy);
+      return seedCopy;
+    }
+    function saveLibrary(arr){
+      memFallback = arr;
+      try { localStorage.setItem(LIB_KEY, JSON.stringify(arr)); } catch(e){}
+    }
+    var library = loadLibrary();
+    function findSong(id){
+      for (var i=0;i<library.length;i++) if (library[i].id === id) return library[i];
+      return null;
+    }
+    function todayStr(){
+      return new Date().toLocaleDateString("en-US", {month:"short", day:"numeric", year:"numeric"});
+    }
+
+    /* ---------- audio engine / player ---------- */
+    var AC = null, masterGain = null, noiseBuf = null, bandBus = null, toneTried = false;
+    /* ---------- Lyric Voice ducking ----------
+       The band and the voice perform TOGETHER: while Lyric Voice speaks,
+       the band's master level eases down to DUCK_LEVEL under the voice and
+       eases back to full between / after spoken lines. Nothing in the voice
+       path ever pauses, stops or mutes the band's transport — only this
+       one gain moves, and only between full and ducked. */
+    var userVol = 0.8;            /* the listener's volume-slider level */
+    var duckFactor = 1;           /* 1 = full band, DUCK_LEVEL = under voice */
+    var DUCK_LEVEL = 0.38;
+    var duckTimer = null;
+    function applyMasterVolume(rampSec){
+      if (!AC || !masterGain) return;
+      var target = Math.max(0, Math.min(1, userVol * duckFactor));
+      var now = AC.currentTime;
+      try {
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(masterGain.gain.value, now);
+        masterGain.gain.linearRampToValueAtTime(target, now + Math.max(0.02, rampSec || 0.1));
+      } catch(e){
+        try { masterGain.gain.value = target; } catch(e2){}
+      }
+    }
+    function duckBand(){
+      if (duckTimer){ clearTimeout(duckTimer); duckTimer = null; }
+      if (duckFactor === DUCK_LEVEL) return;
+      duckFactor = DUCK_LEVEL;
+      applyMasterVolume(0.25);
+    }
+    function unduckBand(){
+      /* Wait a beat first: if the next lyric line starts right away, its
+         duckBand() cancels this timer and the band simply stays ducked —
+         no volume flutter between back-to-back lines. */
+      if (duckTimer){ clearTimeout(duckTimer); }
+      duckTimer = setTimeout(function(){
+        duckTimer = null;
+        duckFactor = 1;
+        applyMasterVolume(0.4);
+      }, 300);
+    }
+    function restoreBandVolume(){
+      if (duckTimer){ clearTimeout(duckTimer); duckTimer = null; }
+      duckFactor = 1;
+      applyMasterVolume(0.06);
+    }
+    /* Keep the band audible while the phone speaks: if the platform has
+       paused our audio context or the iOS sound bridge, restart them —
+       the music itself is never stopped for the voice. */
+    function keepBandRunning(){
+      if (AC && AC.state !== "running"){
+        var rp = AC.resume();
+        if (rp && rp.catch) rp.catch(function(){});
+      }
+      if (bridgeOn && bridgeEl && bridgeEl.paused){
+        var pp = bridgeEl.play();
+        if (pp && pp.catch) pp.catch(function(){});
+      }
+    }
+    /* iPhone/iPad quirk: while the Ring/Silent switch is on silent, iOS mutes
+       raw Web Audio output — the song "plays" (progress moves) but nothing is
+       heard. Sound routed through an <audio> element counts as media playback
+       and stays audible, so on iOS the band plays through that bridge. */
+    var IS_IOS = /iP(hone|ad|od)/.test(navigator.platform || "") ||
+      ((navigator.userAgent || "").indexOf("Mac") !== -1 && "ontouchend" in document);
+    var bridgeEl = null, bridgeDest = null, bridgeOn = false;
+    function bridgePause(){
+      if (bridgeOn && bridgeEl){ try { bridgeEl.pause(); } catch(e){} }
+    }
+    function ensureCtx(){
+      if (!AC){
+        var Ctor = window.AudioContext || window.webkitAudioContext;
+        if (!Ctor) return false;
+        AC = new Ctor();
+        masterGain = AC.createGain();
+        masterGain.gain.value = userVol * duckFactor;
+        /* The band bus: sampled instruments play into this gain, which runs
+           through the Tone.js stage (compressor + reverb) when Tone.js is
+           available, then into masterGain — so volume, the iOS sound bridge,
+           downloads and Sing With The Band all hear the full band. */
+        bandBus = AC.createGain();
+        bandBus.gain.value = 0.95;
+        connectBandBus();
+        if (IS_IOS && typeof AC.createMediaStreamDestination === "function"){
+          try {
+            bridgeDest = AC.createMediaStreamDestination();
+            masterGain.connect(bridgeDest);
+            bridgeEl = document.createElement("audio");
+            bridgeEl.setAttribute("playsinline", "");
+            bridgeEl.srcObject = bridgeDest.stream;
+            bridgeOn = true;
+          } catch(e){ bridgeOn = false; bridgeEl = null; bridgeDest = null; }
+        }
+        if (!bridgeOn) masterGain.connect(AC.destination);
+        var len = AC.sampleRate * 0.5;
+        noiseBuf = AC.createBuffer(1, len, AC.sampleRate);
+        var d = noiseBuf.getChannelData(0);
+        for (var i=0;i<len;i++) d[i] = Math.random() * 2 - 1;
+        /* wake-up tick: one silent buffer inside the tap unlocks iOS audio */
+        try {
+          var unlock = AC.createBufferSource();
+          unlock.buffer = AC.createBuffer(1, 1, AC.sampleRate);
+          unlock.connect(masterGain);
+          unlock.start(0);
+        } catch(e){}
+      }
+      /* "interrupted" (iOS) counts too — resume whenever not running */
+      if (AC.state !== "running"){
+        var rp = AC.resume();
+        if (rp && rp.catch) rp.catch(function(){});
+      }
+      if (bridgeOn && bridgeEl && bridgeEl.paused){
+        var pp = bridgeEl.play();
+        if (pp && pp.catch) pp.catch(function(){
+          /* bridge refused — fall back to the plain speakers path */
+          bridgeOn = false;
+          try { bridgeEl.pause(); bridgeEl.srcObject = null; } catch(e){}
+          try { masterGain.connect(AC.destination); } catch(e){}
+        });
+      }
+      return true;
+    }
+    /* Route the band bus through Tone.js (stage effects) when it can share
+       this page's AudioContext; otherwise connect it straight to masterGain.
+       Any failure here only loses the polish, never the music. */
+    function connectBandBus(){
+      var routed = false;
+      if (!toneTried && window.Tone){
+        toneTried = true;
+        try {
+          Tone.setContext(new Tone.Context(AC));
+          if (Tone.getContext().rawContext === AC){
+            var comp = new Tone.Compressor(-16, 3);
+            var verb = new Tone.Freeverb({ roomSize: 0.72, dampening: 2600 });
+            verb.wet.value = 0.16;
+            bandBus.connect(comp.input);
+            comp.connect(verb);
+            verb.connect(masterGain);
+            routed = true;
+          }
+        } catch(e){ routed = false; }
+      }
+      if (!routed){
+        try { bandBus.disconnect(); } catch(e){}
+        bandBus.connect(masterGain);
+      }
+    }
+    var player = {
+      song: null,        /* composed song currently open */
+      record: null,      /* library record (or null until saved) */
+      playing: false, sources: [], startCtx: 0, baseOffset: 0,
+      raf: null, recording: false, recDest: null, mediaRec: null, recChunks: []
+    };
+    function playTone(dest, ev, when){
+      var t = when;
+      if (ev.kind === "drum"){
+        if (ev.w === "kick"){
+          var o = AC.createOscillator(), gn = AC.createGain();
+          o.type = "sine";
+          o.frequency.setValueAtTime(150, t);
+          o.frequency.exponentialRampToValueAtTime(48, t + 0.16);
+          gn.gain.setValueAtTime(ev.g, t);
+          gn.gain.exponentialRampToValueAtTime(0.001, t + ev.d);
+          o.connect(gn); gn.connect(dest);
+          o.start(t); o.stop(t + ev.d + 0.05);
+          player.sources.push(o);
+        } else if (ev.w === "snare"){
+          var sSrc = AC.createBufferSource(); sSrc.buffer = noiseBuf;
+          var bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1900; bp.Q.value = 0.7;
+          var g3 = AC.createGain();
+          g3.gain.setValueAtTime(ev.g, t);
+          g3.gain.exponentialRampToValueAtTime(0.001, t + ev.d);
+          sSrc.connect(bp); bp.connect(g3); g3.connect(dest);
+          sSrc.start(t); sSrc.stop(t + ev.d + 0.05);
+          player.sources.push(sSrc);
+          var body = AC.createOscillator(), g4 = AC.createGain();
+          body.type = "triangle"; body.frequency.value = 185;
+          g4.gain.setValueAtTime(ev.g * 0.5, t);
+          g4.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+          body.connect(g4); g4.connect(dest);
+          body.start(t); body.stop(t + 0.1);
+          player.sources.push(body);
+        } else { /* hat */
+          var src = AC.createBufferSource(); src.buffer = noiseBuf;
+          var hp = AC.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 7000;
+          var g2 = AC.createGain();
+          g2.gain.setValueAtTime(ev.g, t);
+          g2.gain.exponentialRampToValueAtTime(0.001, t + ev.d);
+          src.connect(hp); hp.connect(g2); g2.connect(dest);
+          src.start(t); src.stop(t + ev.d + 0.05);
+          player.sources.push(src);
+        }
+        return;
+      }
+      var dur = Math.max(0.08, ev.d);
+      function voice(freq, type, vol){
+        var o = AC.createOscillator(), gn = AC.createGain();
+        o.type = type; o.frequency.value = freq;
+        var a = type === "sine" ? 0.05 : 0.015;
+        gn.gain.setValueAtTime(0.0001, t);
+        gn.gain.exponentialRampToValueAtTime(vol, t + a);
+        gn.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.35), t + dur * 0.7);
+        gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        if (type === "square" || type === "sawtooth"){
+          var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 2600;
+          o.connect(lp); lp.connect(gn);
+        } else { o.connect(gn); }
+        gn.connect(dest);
+        o.start(t); o.stop(t + dur + 0.05);
+        player.sources.push(o);
+      }
+      if (ev.w === "organ"){
+        voice(ev.f, "sine", ev.g);
+        voice(ev.f * 2, "sine", ev.g * 0.45);
+        voice(ev.f * 3, "sine", ev.g * 0.18);
+      } else {
+        voice(ev.f, ev.w, ev.g);
+      }
+    }
+    function stopSources(){
+      player.sources.forEach(function(s){ try { s.stop(); } catch(e){} try { s.disconnect(); } catch(e){} });
+      player.sources = [];
+    }
+
+    /* ============================================================
+       THE REAL BAND — sampled instruments in the page.
+       soundfont-player + gleitz midi-js FluidR3_GM soundfonts
+       (both MIT) supply the real recorded pitched instruments, and
+       the smpldsnd drum-machine library (companion samples of the
+       MIT smplr project) supplies real TR-808 / LinnDrum drum
+       recordings; Tone.js (MIT) stages them through the band bus
+       effects. Every genre fields its own band, and the song's
+       structure drives the arrangement:
+       choruses run fuller than verses (extra layer, octave lift),
+       bridges pull back. If the libraries or the samples cannot
+       load, the synth engine still plays the song — never silent.
+       ============================================================ */
+    var BAND_MAPS = {
+      pop:      { melody:"electric_piano_2",     chords:"acoustic_grand_piano",  bass:"electric_bass_finger", layer:"string_ensemble_1",  octave:true, kit:"tr808" },
+      rock:     { melody:"overdriven_guitar",    chords:"electric_guitar_muted", bass:"electric_bass_pick",                            octave:true, kit:"lm2" },
+      acoustic: { melody:"acoustic_guitar_nylon",chords:"acoustic_guitar_steel", bass:"acoustic_bass" },
+      classical:{ melody:"violin",               chords:"string_ensemble_1",     bass:"cello",                layer:"acoustic_grand_piano" },
+      gospel:   { melody:"acoustic_grand_piano",  chords:"church_organ",          bass:"electric_bass_finger", layer:"choir_aahs" },
+      edm:      { melody:"lead_2_sawtooth",      chords:"pad_2_warm",            bass:"synth_bass_1",         octave:true, kit:"tr808" },
+      jazz:     { melody:"alto_sax",             chords:"electric_piano_2",      bass:"contrabass",                                    kit:"lm2" },
+      country:  { melody:"violin",               chords:"acoustic_guitar_steel", bass:"acoustic_bass",        layer:"string_ensemble_1", kit:"lm2" },
+      "r&b":    { melody:"electric_piano_2",     chords:"string_ensemble_1",     bass:"electric_bass_finger", layer:"choir_aahs",        kit:"tr808" },
+      folk:     { melody:"acoustic_guitar_nylon",chords:"acoustic_guitar_steel", bass:"acoustic_bass",        layer:"flute" }
+    };
+    /* Sampled drum machines (smpldsnd drum-machine library, the MIT smplr
+       project's sample companion): real TR-808 and LinnDrum LM-2 recordings. */
+    var DRUM_KITS = {
+      tr808: { base:"https://smpldsnds.github.io/drum-machines/TR-808/",
+               files:{ kick:"kick/bd0000", snare:"snare/sd0000", hat:"hihat-close/ch", clap:"clap/cp" } },
+      lm2:   { base:"https://smpldsnds.github.io/drum-machines/LM-2/",
+               files:{ kick:"kick", snare:"snare-m", hat:"hhclosed", clap:"clap" } }
+    };
+    var DRUM_GAIN = { kick: 1.5, snare: 1.6, hat: 2.6 };
+    function drumFormat(){
+      try {
+        var a = document.createElement("audio");
+        if (a.canPlayType && a.canPlayType('audio/ogg; codecs="vorbis"')) return "ogg";
+      } catch(e){}
+      return "m4a";
+    }
+    function decodeSample(ab){
+      return new Promise(function(res, rej){
+        var p = null;
+        try { p = AC.decodeAudioData(ab, res, rej); } catch(e){ rej(e); return; }
+        if (p && p.catch) p.catch(rej);
+      });
+    }
+    /* Loads one drum kit's samples; resolves to null (never rejects) if the
+       samples cannot be fetched, so the band falls back to its synth kit. */
+    function loadDrumKit(map){
+      var kit = DRUM_KITS[map.kit || "tr808"];
+      if (!kit || typeof fetch === "undefined") return Promise.resolve(null);
+      var fmt = drumFormat();
+      var names = Object.keys(kit.files);
+      var jobs = names.map(function(k){
+        return fetch(kit.base + kit.files[k] + "." + fmt).then(function(r){
+          if (!r.ok) throw new Error("drum sample unavailable");
+          return r.arrayBuffer();
+        }).then(decodeSample);
+      });
+      return Promise.all(jobs).then(function(bufs){
+        var out = {};
+        names.forEach(function(k, i){ out[k] = bufs[i]; });
+        return out;
+      }).catch(function(){ return null; });
+    }
+    var ROLE_GAIN = { melody: 4.0, chord: 3.0, bass: 3.2 };
+    var SEC_SCALE = { intro: 0.85, verse: 0.95, chorus: 1.12, bridge: 0.85, outro: 0.9 };
+    var band = { status:"idle", genre:null, players:null, drums:null, promise:null, failedGenres:{} };
+    var playWantToken = 0;
+    function noteRange(lo, hi){
+      var out = [];
+      for (var m = lo; m <= hi; m++) out.push(m);
+      return out;
+    }
+    function ensureBandForSong(){
+      if (!player.song) return Promise.resolve(false);
+      var gk = player.song.genre;
+      if (band.status === "ready" && band.genre === gk && band.players) return Promise.resolve(true);
+      if (band.failedGenres[gk]){ band.status = "failed"; band.genre = gk; return Promise.resolve(false); }
+      if (band.promise && band.genre === gk) return band.promise;
+      if (!window.Soundfont){ band.failedGenres[gk] = 1; band.status = "failed"; band.genre = gk; return Promise.resolve(false); }
+      if (!ensureCtx()) return Promise.resolve(false);
+      bandStopNotes();
+      band.status = "loading"; band.genre = gk; band.players = null; band.drums = null;
+      var map = BAND_MAPS[gk] || BAND_MAPS.pop;
+      function load(name, lo, hi){
+        return Soundfont.instrument(AC, name, {
+          soundfont: "FluidR3_GM", format: "mp3",
+          destination: bandBus, notes: noteRange(lo, hi)
+        });
+      }
+      var jobKeys = ["melody", "chord", "bass"];
+      var jobs = [
+        load(map.melody, 45, 110),
+        load(map.chords, 38, 102),
+        load(map.bass, 24, 80)
+      ];
+      if (map.layer){ jobKeys.push("layer"); jobs.push(load(map.layer, 38, 102)); }
+      var hasDrums = player.song.events.some(function(e){ return e.kind === "drum"; });
+      if (hasDrums && map.kit){ jobKeys.push("drums"); jobs.push(loadDrumKit(map)); }
+      band.promise = Promise.all(jobs).then(function(ps){
+        if (band.genre !== gk) return false; /* a newer song took the stage */
+        var players = { melody: null, chord: null, bass: null, layer: null };
+        jobKeys.forEach(function(k, idx){
+          if (k === "drums") band.drums = ps[idx];
+          else players[k] = ps[idx];
+        });
+        band.players = players;
+        band.status = "ready"; band.promise = null;
+        updateBandLine();
+        return true;
+      }).catch(function(){
+        if (band.genre === gk){
+          band.failedGenres[gk] = 1;
+          band.status = "failed"; band.promise = null; band.players = null;
+          updateBandLine();
+        }
+        return false;
+      });
+      updateBandLine();
+      return band.promise;
+    }
+    function bandStopNotes(){
+      if (!band.players) return;
+      ["melody","chord","bass","layer"].forEach(function(k){
+        var p = band.players[k];
+        if (p && p.stop){ try { p.stop(); } catch(e){} }
+      });
+    }
+    function bandReadyForSong(){
+      return band.status === "ready" && !!player.song &&
+             band.genre === player.song.genre && !!band.players;
+    }
+    function updateBandLine(){
+      var el = $("band-line");
+      if (!el || !player.song) return;
+      var gname = (GENRES[player.song.genre] || GENRES.pop).name;
+      if (player.playing){
+        swapText(el, (player.engine === "band")
+          ? "🎻 Played live by a real band of sampled instruments — arranged for " + gname + ". Sing along with your lyrics below."
+          : "The full band could not be loaded, so this song plays with the built-in instruments.");
+        return;
+      }
+      if (band.status === "ready" && band.genre === player.song.genre){
+        swapText(el, "🎻 The band is ready — a real band of sampled instruments will play this song, arranged for " + gname + ".");
+      } else if (band.status === "loading" && band.genre === player.song.genre){
+        swapText(el, "The band is tuning up… 🎻");
+      } else if (band.status === "failed" && band.genre === player.song.genre){
+        swapText(el, "The full band could not be loaded, so this song plays with the built-in instruments.");
+      } else {
+        swapText(el, "🎻 A real band of sampled instruments will play this song — drums, bass, chords and melody together.");
+      }
+    }
+    function scheduleSynthEvents(fromOffset, startAt){
+      var evs = player.song.events;
+      for (var i=0;i<evs.length;i++){
+        if (evs[i].t + evs[i].d < fromOffset) continue;
+        var when = startAt + (evs[i].t - fromOffset);
+        if (when < AC.currentTime) when = AC.currentTime + 0.01;
+        playTone(masterGain, evs[i], when);
+      }
+    }
+    function scheduleBandEvents(fromOffset, startAt){
+      var map = BAND_MAPS[player.song.genre] || BAND_MAPS.pop;
+      var g = GENRES[player.song.genre] || GENRES.pop;
+      var barDur = 4 * 60 / g.bpm;
+      var layerBarT = -100, layerNextBar = 0;
+      var evs = player.song.events;
+      for (var i=0;i<evs.length;i++){
+        var ev = evs[i];
+        if (ev.t + ev.d < fromOffset) continue;
+        var when = startAt + (ev.t - fromOffset);
+        if (when < AC.currentTime) when = AC.currentTime + 0.01;
+        if (ev.kind === "drum"){
+          /* sampled drum machine when its samples loaded; synth kit otherwise */
+          var dBuf = null;
+          if (band.drums){
+            var dKey = (ev.w === "snare" && player.song.genre === "edm" && band.drums.clap) ? "clap" : ev.w;
+            dBuf = band.drums[dKey] || null;
+          }
+          if (dBuf){
+            var dSrc = AC.createBufferSource(); dSrc.buffer = dBuf;
+            var dGain = AC.createGain();
+            dGain.gain.value = Math.min(0.95, ev.g * (DRUM_GAIN[ev.w] || 1.6));
+            dSrc.connect(dGain); dGain.connect(bandBus);
+            try { dSrc.start(when); } catch(e){}
+            player.sources.push(dSrc);
+          } else {
+            playTone(bandBus, ev, when);
+          }
+          continue;
+        }
+        var pl = band.players[ev.role] || band.players.melody;
+        if (!pl) continue;
+        var sc = SEC_SCALE[ev.sec] || 1;
+        var gain = Math.min(1.1, ev.g * (ROLE_GAIN[ev.role] || 4) * sc);
+        try { pl.play(ev.m, when, { duration: Math.max(0.1, ev.d), gain: gain }); } catch(e){}
+        /* chorus lift: the melody doubles an octave up */
+        if (ev.role === "melody" && ev.sec === "chorus" && map.octave){
+          try { pl.play(ev.m + 12, when, { duration: Math.max(0.1, ev.d), gain: gain * 0.35 }); } catch(e){}
+        }
+        /* chorus layer: a pad voice swells under the first chord of each bar */
+        if (ev.role === "chord" && ev.sec === "chorus" && band.players.layer){
+          if (ev.t >= layerNextBar){ layerBarT = ev.t; layerNextBar = ev.t + barDur * 0.9; }
+          if (ev.t - layerBarT < 0.07){
+            try { band.players.layer.play(ev.m, when, { duration: barDur * 0.95, gain: 0.13 }); } catch(e){}
+          }
+        }
+      }
+    }
+    function startPlayback(fromOffset){
+      if (!ensureCtx() || !player.song) return false;
+      stopSources();
+      bandStopNotes();
+      var startAt = AC.currentTime + 0.08;
+      player.startCtx = startAt;
+      player.baseOffset = fromOffset;
+      if (bandReadyForSong()){ player.engine = "band"; scheduleBandEvents(fromOffset, startAt); }
+      else { player.engine = "synth"; scheduleSynthEvents(fromOffset, startAt); }
+      player.playing = true;
+      updatePlayIcon();
+      updateBandLine();
+      tickProgress();
+      /* Lyric Voice rides along with the band (never during recordings) */
+      if (lv.on && !player.recording && !sing.active){ lvBegin(fromOffset); lvPump(); }
+      /* if the phone is still holding the sound back, say how to free it */
+      setTimeout(function(){
+        if (player.playing && AC && AC.state !== "running"){
+          setSongStatus("Still no sound? Tap ⏸ then ▶ once more — and if your phone's side switch shows orange, flip it up for sound. 🔊");
+        }
+      }, 800);
+      return true;
+    }
+    function currentElapsed(){
+      if (!player.song) return 0;
+      if (!player.playing) return player.baseOffset;
+      return Math.min(player.song.duration, player.baseOffset + (AC.currentTime - player.startCtx));
+    }
+    function pausePlayback(){
+      player.baseOffset = currentElapsed();
+      lvPause();
+      stopSources();
+      bandStopNotes();
+      playWantToken++;
+      bridgePause();
+      player.playing = false;
+      updatePlayIcon();
+      updateBandLine();
+      if (player.raf) cancelAnimationFrame(player.raf);
+      drawProgress();
+    }
+    function endPlayback(){
+      lvStop();
+      stopSources();
+      bandStopNotes();
+      bridgePause();
+      player.playing = false;
+      player.baseOffset = 0;
+      updatePlayIcon();
+      updateBandLine();
+      if (player.raf) cancelAnimationFrame(player.raf);
+      drawProgress();
+      if (player.recording) finishRecording();
+      if (sing.active) finishSing();
+    }
+    function tickProgress(){
+      if (player.raf) cancelAnimationFrame(player.raf);
+      function frame(){
+        drawProgress();
+        lvPump();
+        if (player.playing){
+          if (currentElapsed() >= player.song.duration - 0.05){ endPlayback(); return; }
+          player.raf = requestAnimationFrame(frame);
+        }
+      }
+      player.raf = requestAnimationFrame(frame);
+    }
+    function drawProgress(){
+      if (!player.song) return;
+      var el = currentElapsed(), dur = player.song.duration;
+      $("time-now").textContent = fmtTime(el);
+      $("time-total").textContent = fmtTime(dur);
+      $("prog-fill").style.width = (dur > 0 ? (el / dur * 100) : 0) + "%";
+    }
+    function updatePlayIcon(){
+      $("icon-play").style.display = player.playing ? "none" : "block";
+      $("icon-pause").style.display = player.playing ? "block" : "none";
+    }
+    function setSongStatus(msg){ swapText($("song-status"), msg || ""); }
+
+    /* ---------- download (MediaRecorder over the same graph) ---------- */
+    function downloadMusic(alreadyWaited){
+      if (!player.song) return;
+      if (player.recording) return;
+      if (sing.active) return;
+      if (!ensureCtx()){ setSongStatus("Sorry — this browser cannot play audio here."); return; }
+      /* render the full band performance when the band can be loaded */
+      if (!alreadyWaited && !bandReadyForSong() && window.Soundfont &&
+          !(band.status === "failed" && band.genre === player.song.genre)){
+        setSongStatus("The band is tuning up… 🎻");
+        var wantDl = ++playWantToken;
+        var patience = new Promise(function(res){ setTimeout(function(){ res(false); }, 9000); });
+        Promise.race([ensureBandForSong(), patience]).then(function(){
+          if (wantDl !== playWantToken) return;
+          if (curView !== "view-song") return;
+          downloadMusic(true);
+        });
+        return;
+      }
+      if (typeof MediaRecorder === "undefined"){
+        setSongStatus("Sorry — this browser cannot record audio, so download is not available here. You can still play the song.");
+        return;
+      }
+      var mime = "";
+      var candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+      for (var i=0;i<candidates.length;i++){
+        try { if (MediaRecorder.isTypeSupported(candidates[i])){ mime = candidates[i]; break; } } catch(e){}
+      }
+      if (!mime){
+        setSongStatus("Sorry — this browser cannot record audio, so download is not available here. You can still play the song.");
+        return;
+      }
+      try {
+        player.recDest = AC.createMediaStreamDestination();
+        masterGain.connect(player.recDest);
+        player.mediaRec = new MediaRecorder(player.recDest.stream, {mimeType: mime});
+      } catch(e){
+        setSongStatus("Sorry — recording could not start in this browser. You can still play the song.");
+        return;
+      }
+      player.recChunks = [];
+      player.mediaRec.ondataavailable = function(e){ if (e.data && e.data.size) player.recChunks.push(e.data); };
+      player.mediaRec.onstop = function(){
+        var blob = new Blob(player.recChunks, {type: mime});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var ext = mime.indexOf("mp4") >= 0 ? "m4a" : "webm";
+        a.href = url;
+        a.download = player.song.title.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + "." + ext;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ document.body.removeChild(a); URL.revokeObjectURL(url); }, 800);
+        try { masterGain.disconnect(player.recDest); } catch(e){}
+        player.recording = false;
+        $("btn-download").disabled = false;
+        $("btn-play").disabled = false;
+        setSongStatus("Downloaded! Your song was recorded live from the band. 🎵");
+      };
+      restoreBandVolume(); /* the download records the band at full volume */
+      player.recording = true;
+      $("btn-download").disabled = true;
+      $("btn-play").disabled = true;
+      setSongStatus("Recording your song… keep this page open while it plays. 🎙️");
+      player.mediaRec.start(250);
+      startPlayback(0);
+    }
+    function finishRecording(){
+      if (player.mediaRec && player.mediaRec.state !== "inactive"){
+        try { player.mediaRec.stop(); } catch(e){}
+      }
+    }
+
+    /* ============================================================
+       LYRIC VOICE — the phone speaks the lyrics, section by section,
+       in time with the music structure. Spoken, not sung.
+       Lyric sections map onto the music plan:
+       Verse 1→verse, Chorus→chorus, Verse 2→verse, Bridge→bridge,
+       Final Chorus→chorus (intro and outro carry no words).
+       ============================================================ */
+    var lv = {
+      on: false, supported: ("speechSynthesis" in window),
+      schedule: [], next: 0, armed: false, cur: -1, resumeIdx: -1
+    };
+    /* Stable per-section key used in lyric-line element ids:
+       "Verse 1" -> verse1, "Chorus" -> chorus, "Verse 2" -> verse2,
+       "Bridge" -> bridge, "Final Chorus" -> finalchorus.
+       The renderer and the schedule both use this, so setLvHighlight()
+       can find the line element ll-{section}-{line}. */
+    function secKey(name){
+      return String(name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+    function lvBuildSchedule(){
+      lv.schedule = [];
+      if (!player.song) return;
+      var g = GENRES[player.song.genre] || GENRES.pop;
+      var barDur = 4 * 60 / g.bpm;
+      var starts = [], t = 0.15;
+      SECTION_PLAN.forEach(function(sec){ starts.push(t); t += sec.bars * barDur; });
+      var map = [1, 2, 3, 4, 5]; /* lyric section index -> SECTION_PLAN index */
+      player.song.lyrics.sections.forEach(function(sec, si){
+        var pi = map[si];
+        if (pi == null || starts[pi] == null) return;
+        var secStart = starts[pi];
+        var secDur = SECTION_PLAN[pi].bars * barDur;
+        sec.lines.forEach(function(line, li){
+          lv.schedule.push({
+            time: secStart + 0.05 + li * (secDur / sec.lines.length),
+            text: line.replace(/—/g, ", ").replace(/,\s*$/, "."),
+            sec: secKey(sec.name), line: li
+          });
+        });
+      });
+      lv.schedule.sort(function(a, b){ return a.time - b.time; });
+    }
+    function setLvHighlight(item){
+      clearLvHighlight();
+      var el = document.getElementById("ll-" + item.sec + "-" + item.line);
+      if (el) el.classList.add("speaking");
+    }
+    function clearLvHighlight(){
+      var els = document.querySelectorAll(".lyric-line.speaking");
+      for (var i = 0; i < els.length; i++) els[i].classList.remove("speaking");
+    }
+    function lvBegin(offset){
+      if (!lv.supported) return;
+      lvBuildSchedule();
+      try { speechSynthesis.cancel(); } catch(e){}
+      clearLvHighlight();
+      lv.cur = -1;
+      if (lv.resumeIdx >= 0 && lv.resumeIdx < lv.schedule.length){
+        lv.next = lv.resumeIdx;   /* re-speak the line that pause interrupted */
+      } else {
+        lv.next = 0;
+        while (lv.next < lv.schedule.length && lv.schedule[lv.next].time < offset - 0.2) lv.next++;
+      }
+      lv.resumeIdx = -1;
+      lv.armed = true;
+    }
+    function lvSpeak(item){
+      var u = new SpeechSynthesisUtterance(item.text);
+      u.rate = 1.02;
+      lv.cur = lv.schedule.indexOf(item);
+      /* The band keeps playing throughout — it only eases down under the
+         voice (duckBand) and back up when the line ends (unduckBand).
+         The transport is never paused, stopped or muted for speech. */
+      u.onstart = function(){ keepBandRunning(); duckBand(); setLvHighlight(item); };
+      u.onend = function(){ unduckBand(); if (lv.cur === lv.schedule.indexOf(item)) clearLvHighlight(); };
+      u.onerror = function(){ unduckBand(); if (lv.cur === lv.schedule.indexOf(item)) clearLvHighlight(); };
+      setLvHighlight(item);
+      keepBandRunning();
+      duckBand();
+      try { speechSynthesis.speak(u); } catch(e){ unduckBand(); }
+    }
+    function lvPump(){
+      if (!lv.armed || !lv.on || !lv.supported || !player.playing) return;
+      if (player.recording || sing.active) return;
+      if (speechSynthesis.speaking || speechSynthesis.pending) return;
+      if (lv.next >= lv.schedule.length) return;
+      var item = lv.schedule[lv.next];
+      if (item.time > currentElapsed() + 0.1) return;
+      lvSpeak(item);
+      lv.next++;
+    }
+    function lvPause(){
+      restoreBandVolume();
+      if (!lv.supported) return;
+      lv.resumeIdx = (lv.cur >= 0 && speechSynthesis.speaking) ? lv.cur : -1;
+      lv.armed = false;
+      try { speechSynthesis.cancel(); } catch(e){}
+      lv.cur = -1;
+      clearLvHighlight();
+    }
+    function lvStop(){
+      /* Toggling Lyric Voice off (or leaving the song) restores the band
+         to full volume immediately. */
+      restoreBandVolume();
+      if (!lv.supported) return;
+      lv.armed = false;
+      lv.resumeIdx = -1;
+      lv.cur = -1;
+      try { speechSynthesis.cancel(); } catch(e){}
+      clearLvHighlight();
+    }
+    function updateLvToggle(){
+      $("btn-lv").setAttribute("aria-pressed", lv.on ? "true" : "false");
+    }
+    function setLvStatus(msg){ swapText($("lv-status"), msg || ""); }
+
+    /* ============================================================
+       SING WITH THE BAND — the band plays, the user sings.
+       Mic + band mix are routed into one MediaRecorder take.
+       Takes live for this session only; they are not saved to
+       the library.
+       ============================================================ */
+    var sing = {
+      active: false, stream: null, micSrc: null, dest: null,
+      rec: null, chunks: [], mime: "", url: null, discard: false
+    };
+    function setSingStatus(msg){ swapText($("sing-status"), msg || ""); }
+    function pickRecMime(){
+      var candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"];
+      for (var i = 0; i < candidates.length; i++){
+        try { if (MediaRecorder.isTypeSupported(candidates[i])) return candidates[i]; } catch(e){}
+      }
+      return "";
+    }
+    function stopMicTracks(){
+      if (sing.stream){
+        sing.stream.getTracks().forEach(function(tr){ try { tr.stop(); } catch(e){} });
+        sing.stream = null;
+      }
+    }
+    function updateSingUI(){
+      $("btn-record").style.display = sing.active ? "none" : "flex";
+      $("btn-stop-rec").style.display = sing.active ? "flex" : "none";
+      $("rec-live").style.display = sing.active ? "block" : "none";
+      $("btn-play").disabled = sing.active;
+      $("btn-download").disabled = sing.active;
+    }
+    function clearPerformance(){
+      var pa = $("perf-audio");
+      try { pa.pause(); } catch(e){}
+      if (sing.url){ URL.revokeObjectURL(sing.url); sing.url = null; }
+      pa.removeAttribute("src");
+      $("perf-box").style.display = "none";
+    }
+    function startSing(){
+      if (sing.active || player.recording) return;
+      if (!ensureCtx()){ setSingStatus("Sorry — audio is not available in this browser."); return; }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+        setSingStatus("Sorry — this browser cannot use the microphone here, so singing cannot be recorded.");
+        return;
+      }
+      if (typeof MediaRecorder === "undefined" || !pickRecMime()){
+        setSingStatus("Sorry — this browser cannot record audio, so singing cannot be saved here. You can still sing along while the song plays.");
+        return;
+      }
+      setSingStatus("Asking for the microphone…");
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function(stream){
+        sing.stream = stream;
+        sing.mime = pickRecMime();
+        try {
+          sing.dest = AC.createMediaStreamDestination();
+          masterGain.connect(sing.dest);            /* the band */
+          sing.micSrc = AC.createMediaStreamSource(stream);
+          sing.micSrc.connect(sing.dest);           /* your voice */
+          sing.rec = new MediaRecorder(sing.dest.stream, { mimeType: sing.mime });
+        } catch(e){
+          stopMicTracks();
+          setSingStatus("Sorry — recording could not start in this browser.");
+          return;
+        }
+        sing.chunks = [];
+        sing.discard = false;
+        sing.rec.ondataavailable = function(e){ if (e.data && e.data.size) sing.chunks.push(e.data); };
+        sing.rec.onstop = onSingStopped;
+        clearPerformance();
+        lvStop();
+        sing.active = true;
+        updateSingUI();
+        setSingStatus("Recording — the band is playing, sing along! 🎤");
+        try { sing.rec.start(250); } catch(e){}
+        startPlayback(0);
+      }).catch(function(){
+        setSingStatus("The microphone was not allowed. Tap RECORD MY SINGING again and choose Allow — or just sing along while the song plays.");
+      });
+    }
+    function finishSing(){
+      if (sing.rec && sing.rec.state !== "inactive"){
+        try { sing.rec.stop(); } catch(e){ onSingStopped(); }
+      } else {
+        onSingStopped();
+      }
+    }
+    function onSingStopped(){
+      var discarded = sing.discard;
+      sing.discard = false;
+      sing.active = false;
+      stopMicTracks();
+      if (sing.dest){ try { masterGain.disconnect(sing.dest); } catch(e){} sing.dest = null; }
+      if (sing.micSrc){ try { sing.micSrc.disconnect(); } catch(e){} sing.micSrc = null; }
+      updateSingUI();
+      if (discarded){ sing.chunks = []; return; }
+      if (!sing.chunks.length){
+        setSingStatus("The recording came out empty — please try again.");
+        return;
+      }
+      var blob = new Blob(sing.chunks, { type: sing.mime || "audio/webm" });
+      if (sing.url) URL.revokeObjectURL(sing.url);
+      sing.url = URL.createObjectURL(blob);
+      $("perf-audio").src = sing.url;
+      $("perf-box").style.display = "block";
+      setSingStatus("Your performance is ready — press play below to hear yourself with the band! 🎉");
+    }
+    function singCleanup(){
+      if (!sing.active) return;
+      sing.discard = true;
+      stopSources();
+      bridgePause();
+      player.playing = false;
+      finishSing();
+    }
+
+    /* ============================================================
+       KITCHEN ORDER — how this song should be cooked.
+       The founder sets the choices on the song screen; they are
+       saved per song on this device (same on-device store style
+       as the library) and read back by the SUNG BY THE AI shelf
+       queue. The cooking itself happens in the crew kitchen —
+       this card only takes the order and copies it out as one
+       plain text, ready to paste to the crew.
+       ============================================================ */
+    var KO_KEY = "sg-ai-band-kitchen-v1";
+    var KO_DEFAULTS = { voice:"Male", singing:"Solo", style:"Ballad", tempo:"Steady", length:"Full", language:"English" };
+    var KO_LENGTH_NOTE = { "Short":"about 90 seconds", "Full":"about 120 seconds", "Long":"about 150 seconds" };
+    var KO_GROUPS = [
+      { key:"voice", label:"VOICE", labelJa:"声", options:[
+        { v:"Male",   en:"Male",   ja:"男性" },
+        { v:"Female", en:"Female", ja:"女性" }
+      ]},
+      { key:"singing", label:"SINGING", labelJa:"歌い方", options:[
+        { v:"Solo", en:"Solo", ja:"ソロ" },
+        { v:"Duet", en:"Duet", ja:"デュエット", sub:"a man and a woman together" }
+      ]},
+      { key:"style", label:"STYLE", labelJa:"スタイル", options:[
+        { v:"Ballad",  en:"Ballad",  ja:"バラード" },
+        { v:"Pop",     en:"Pop",     ja:"ポップ" },
+        { v:"Rock",    en:"Rock",    ja:"ロック" },
+        { v:"Folk",    en:"Folk",    ja:"フォーク" },
+        { v:"Soft R&B", en:"Soft R&B", ja:"ソフトR&B" }
+      ]},
+      { key:"tempo", label:"TEMPO", labelJa:"テンポ", options:[
+        { v:"Gentle", en:"Gentle", ja:"ゆっくり" },
+        { v:"Steady", en:"Steady", ja:"ふつう" },
+        { v:"Bright", en:"Bright", ja:"明るく" }
+      ]},
+      { key:"length", label:"LENGTH", labelJa:"長さ", options:[
+        { v:"Short", en:"Short", ja:"短い", sub:"about 90 seconds" },
+        { v:"Full",  en:"Full",  ja:"フル", sub:"about 120 seconds" },
+        { v:"Long",  en:"Long",  ja:"長い", sub:"about 150 seconds" }
+      ]},
+      { key:"language", label:"LANGUAGE", labelJa:"言語", options:[
+        { v:"English", en:"English", ja:"英語" },
+        { v:"日本語",   en:"日本語",   ja:"日本語" }
+      ]}
+    ];
+    var koMem = null;
+    function loadKitchenOrders(){
+      if (koMem) return koMem;
+      try {
+        var raw = localStorage.getItem(KO_KEY);
+        if (raw){ var obj = JSON.parse(raw); if (obj && typeof obj === "object" && !Array.isArray(obj)){ koMem = obj; return koMem; } }
+      } catch(e){}
+      koMem = {};
+      return koMem;
+    }
+    function getKitchenOrder(id){
+      var out = {};
+      for (var k in KO_DEFAULTS) out[k] = KO_DEFAULTS[k];
+      if (id){
+        var saved = loadKitchenOrders()[id];
+        if (saved){
+          KO_GROUPS.forEach(function(g){
+            g.options.forEach(function(opt){ if (saved[g.key] === opt.v) out[g.key] = opt.v; });
+          });
+        }
+      }
+      return out;
+    }
+    function saveKitchenOrder(id, order){
+      if (!id) return;
+      var all = loadKitchenOrders();
+      all[id] = order;
+      try { localStorage.setItem(KO_KEY, JSON.stringify(all)); } catch(e){}
+    }
+    function currentKitchenId(){
+      if (player.record && player.record.id) return player.record.id;
+      if (player.song) return "title:" + player.song.title;
+      return null;
+    }
+    function renderKitchen(){
+      var box = $("kitchen-groups");
+      if (!box || !player.song) return;
+      var id = currentKitchenId();
+      var o = getKitchenOrder(id);
+      box.innerHTML = "";
+      KO_GROUPS.forEach(function(g){
+        var wrap = document.createElement("div");
+        wrap.className = "ko-group";
+        var lab = document.createElement("p");
+        lab.className = "ko-label";
+        lab.textContent = g.label;
+        lab.setAttribute("data-en", g.label);
+        lab.setAttribute("data-ja", g.labelJa);
+        wrap.appendChild(lab);
+        var row = document.createElement("div");
+        row.className = "ko-chips";
+        g.options.forEach(function(opt){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "ko-chip" + (o[g.key] === opt.v ? " sel" : "");
+          b.setAttribute("aria-pressed", o[g.key] === opt.v ? "true" : "false");
+          b.setAttribute("data-en", opt.en);
+          b.setAttribute("data-ja", opt.ja);
+          b.innerHTML = esc(opt.en) + (opt.sub ? "<small>" + esc(opt.sub) + "</small>" : "");
+          b.addEventListener("click", function(){
+            var cur = getKitchenOrder(id);
+            cur[g.key] = opt.v;
+            saveKitchenOrder(id, cur);
+            renderKitchen();
+            renderQueueOrders();
+          });
+          row.appendChild(b);
+        });
+        wrap.appendChild(row);
+        box.appendChild(wrap);
+      });
+      var st = $("kitchen-status");
+      if (st) st.textContent = "";
+    }
+    function kitchenRecordForTitle(title){
+      var t = String(title).toLowerCase();
+      for (var i = 0; i < library.length; i++){
+        if (String(library[i].title).toLowerCase() === t) return library[i];
+      }
+      return null;
+    }
+    function renderQueueOrders(){
+      var holders = document.querySelectorAll("[data-queue-order]");
+      for (var i = 0; i < holders.length; i++){
+        var rec = kitchenRecordForTitle(holders[i].getAttribute("data-queue-order"));
+        var o = getKitchenOrder(rec ? rec.id : null);
+        var vals = [o.voice, o.singing, o.style, o.tempo, o.length, o.language];
+        holders[i].innerHTML = vals.map(function(v){ return '<span class="q-chip">' + esc(v) + '</span>'; }).join("");
+      }
+    }
+    function kitchenOrderText(){
+      var o = getKitchenOrder(currentKitchenId());
+      var lines = [
+        "🍳 KITCHEN ORDER — SG AI BAND",
+        "",
+        "Song: " + player.song.title,
+        "",
+        lyricsToText(player.song),
+        "",
+        "KITCHEN ORDER:",
+        "Voice: " + o.voice,
+        "Singing: " + o.singing + (o.singing === "Duet" ? " (a man and a woman together)" : ""),
+        "Style: " + o.style,
+        "Tempo: " + o.tempo,
+        "Length: " + o.length + " (" + (KO_LENGTH_NOTE[o.length] || "") + ")",
+        "Language: " + o.language
+      ];
+      return lines.join("\n");
+    }
+    function koFallbackCopy(text){
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy"); } catch(e){}
+      document.body.removeChild(ta);
+    }
+    function copyKitchenOrder(){
+      if (!player.song) return;
+      var text = kitchenOrderText();
+      function done(){
+        swapText($("kitchen-status"), "Copied — paste it to the crew 📋");
+        toast("Copied — paste it to the crew 📋");
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ koFallbackCopy(text); done(); });
+      } else { koFallbackCopy(text); done(); }
+    }
+    var koCopyBtn = $("btn-kitchen-copy");
+    if (koCopyBtn) koCopyBtn.addEventListener("click", copyKitchenOrder);
+
+    /* ---------- view navigation ---------- */
+    var lastView = "view-home";
+    var curView = "view-home";
+    function showView(id){
+      curView = id;
+      playWantToken++;
+      var views = ["view-home","view-create","view-song","view-library"];
+      views.forEach(function(v){ $(v).classList.toggle("on", v === id); });
+      if (id !== "view-home"){
+        ["sung-audio","sung-audio-2"].forEach(function(aid){
+          var shelfAudio = $(aid);
+          if (shelfAudio && !shelfAudio.paused){ try { shelfAudio.pause(); } catch(e){} }
+        });
+      }
+      if (id !== "view-song" && player.playing) pausePlayback();
+      if (id !== "view-song"){
+        lvStop();
+        singCleanup();
+        stopSources(); bandStopNotes(); player.playing = false; player.baseOffset = 0;
+      }
+      window.scrollTo(0, 0);
+      if (id === "view-home") renderQueueOrders();
+    }
+
+    /* ---------- create flow ---------- */
+    var draft = { story:"", genre:"pop", mood:"Uplifting" };
+    var curStep = 1;
+    function setStep(n){
+      curStep = n;
+      [1,2,3].forEach(function(i){
+        $("step-" + i).style.display = (i === n) ? "block" : "none";
+        var dot = $("pd-" + i);
+        dot.classList.toggle("now", i === n);
+        dot.classList.toggle("done", i < n);
+      });
+      $("pl-1").classList.toggle("done", n >= 2);
+      $("pl-2").classList.toggle("done", n >= 3);
+      if (n === 3){
+        $("summary-story").textContent = draft.story;
+        $("summary-chips").innerHTML =
+          '<span class="chip chip-genre">' + esc(GENRES[draft.genre].name) + '</span>' +
+          '<span class="chip chip-mood">' + esc(draft.mood.toLowerCase()) + '</span>';
+      }
+      window.scrollTo(0, 0);
+    }
+    function buildCreateUI(){
+      var pl = $("prompt-list");
+      pl.innerHTML = "";
+      PROMPTS.forEach(function(p){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "prompt-chip";
+        b.innerHTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#1fd3ae" stroke-width="2.2" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.4 3.5 6.6 5.6 4.7 8 4.7c1.6 0 3.2.9 4 2.2.8-1.3 2.4-2.2 4-2.2 2.4 0 4.5 1.9 4.5 4.7 0 3.8-3.5 7.1-8.5 11.1z"/></svg><span>' + esc(p) + '</span>';
+        b.addEventListener("click", function(){
+          $("story-input").value = p.replace(/\.\.\.$/, "").trim();
+          $("story-input").focus();
+        });
+        pl.appendChild(b);
+      });
+      var gg = $("genre-grid");
+      gg.innerHTML = "";
+      GENRE_KEYS.forEach(function(key){
+        var g = GENRES[key];
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "genre-card" + (draft.genre === key ? " sel" : "");
+        b.setAttribute("data-genre", key);
+        b.innerHTML = '<div class="g-top"><span class="g-icon" aria-hidden="true">' + g.icon + '</span><span>' + esc(g.name) + '</span></div><div class="g-desc">' + esc(g.desc) + '</div>';
+        b.addEventListener("click", function(){
+          draft.genre = key;
+          var cards = gg.querySelectorAll(".genre-card");
+          cards.forEach(function(c){ c.classList.toggle("sel", c.getAttribute("data-genre") === key); });
+        });
+        gg.appendChild(b);
+      });
+      var mr = $("mood-row");
+      mr.innerHTML = "";
+      MOODS.forEach(function(m){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "mood-chip" + (draft.mood === m ? " sel" : "");
+        b.textContent = m;
+        b.addEventListener("click", function(){
+          draft.mood = m;
+          var chips = mr.querySelectorAll(".mood-chip");
+          chips.forEach(function(c){ c.classList.toggle("sel", c.textContent === m); });
+        });
+        mr.appendChild(b);
+      });
+    }
+
+    /* ---------- song screen ---------- */
+    var songReturnView = "view-home";
+    function renderSongScreen(){
+      var s = player.song, r = player.record;
+      $("song-title").textContent = s.title;
+      var chips = '<span class="chip chip-genre">' + esc(GENRES[s.genre].name) + '</span>' +
+                  '<span class="chip chip-mood">' + esc(s.mood.toLowerCase()) + '</span>';
+      if (r && r.isPublic) chips += '<span class="chip chip-public">public</span>';
+      $("song-chips").innerHTML = chips;
+      var lb = $("btn-like");
+      lb.classList.toggle("liked", !!(r && r.liked));
+      lb.textContent = (r && r.liked) ? "♥ Liked" : "♡ Like";
+      $("btn-save").innerHTML = r ? "✓&ensp;SAVED IN MY LIBRARY" : "💾&ensp;SAVE TO MY LIBRARY";
+      var box = $("lyrics-box");
+      box.innerHTML = "";
+      s.lyrics.sections.forEach(function(sec, si){
+        var d = document.createElement("div");
+        d.className = "lyrics-sec";
+        var spans = sec.lines.map(function(line, li){
+          return '<span class="lyric-line" id="ll-' + secKey(sec.name) + '-' + li + '">' + esc(line) + '</span>';
+        }).join("\n");
+        d.innerHTML = "<h3>(" + esc(sec.name) + ")</h3><p>" + spans + "</p>";
+        box.appendChild(d);
+      });
+      /* fresh song screen: no voice running, no leftover take */
+      lvStop();
+      updateLvToggle();
+      if (!lv.supported){
+        $("btn-lv").disabled = true;
+        setLvStatus("This browser has no speech voice, so Lyric Voice is not available here.");
+      } else {
+        setLvStatus(lv.on ? "Lyric Voice is ON — press play and the phone will speak the words over the music. The band keeps playing, quieter under the voice." : "");
+      }
+      clearPerformance();
+      setSingStatus("");
+      updateSingUI();
+      setSongStatus("");
+      renderKitchen();
+      player.baseOffset = 0;
+      updatePlayIcon();
+      drawProgress();
+      /* warm up the real band for this song's genre in the background,
+         so it is ready when the listener presses play */
+      ensureBandForSong();
+      updateBandLine();
+    }
+    function openSong(record, countPlay, returnView){
+      lvStop();
+      singCleanup();
+      stopSources(); bandStopNotes(); player.playing = false;
+      var composed = composeSong(record.story, record.genre, record.mood);
+      if (record.title) composed.title = record.title;
+      player.song = composed;
+      player.record = record;
+      songReturnView = returnView || "view-library";
+      if (countPlay){
+        record.plays = (record.plays || 0) + 1;
+        saveLibrary(library);
+      }
+      renderSongScreen();
+      showView("view-song");
+    }
+    function composeNewSong(){
+      var overlay = $("composing");
+      overlay.classList.add("on");
+      setTimeout(function(){
+        var composed = composeSong(draft.story, draft.genre, draft.mood);
+        var record = {
+          id: "s" + Date.now(),
+          title: composed.title,
+          date: todayStr(),
+          genre: draft.genre, mood: draft.mood,
+          story: draft.story, isPublic: false, plays: 0, liked: false
+        };
+        library.unshift(record);
+        saveLibrary(library);
+        overlay.classList.remove("on");
+        player.song = composed;
+        player.record = record;
+        songReturnView = "view-home";
+        renderSongScreen();
+        showView("view-song");
+        toast("Your song is ready! 🎵");
+      }, 1400);
+    }
+
+    /* ---------- library screen ---------- */
+    function buildLibraryFilters(){
+      var gs = $("lib-genre"), ms = $("lib-mood");
+      gs.innerHTML = '<option value="">All Genres</option>' + GENRE_KEYS.map(function(k){
+        return '<option value="' + k + '">' + GENRES[k].name + '</option>';
+      }).join("");
+      ms.innerHTML = '<option value="">All Moods</option>' + MOODS.map(function(m){
+        return '<option value="' + m + '">' + m + '</option>';
+      }).join("");
+    }
+    var armedDeleteId = null, armTimer = null;
+    function renderLibrary(){
+      var q = $("lib-search").value.trim().toLowerCase();
+      var gf = $("lib-genre").value, mf = $("lib-mood").value;
+      $("lib-count").textContent = library.length + (library.length === 1 ? " song" : " songs") + " created • Your stories transformed into music";
+      var list = $("lib-list");
+      list.innerHTML = "";
+      var shown = 0;
+      library.forEach(function(rec){
+        if (gf && rec.genre !== gf) return;
+        if (mf && rec.mood !== mf) return;
+        if (q){
+          var composed = composeSong(rec.story, rec.genre, rec.mood);
+          var hay = (rec.title + " " + rec.story + " " + lyricsToText({title: rec.title, lyrics: composed.lyrics})).toLowerCase();
+          if (hay.indexOf(q) < 0) return;
+        }
+        shown++;
+        var card = document.createElement("div");
+        card.className = "song-card";
+        var chips = '<span class="chip chip-genre">' + esc(GENRES[rec.genre].name.toLowerCase()) + '</span>' +
+                    '<span class="chip chip-mood">' + esc(rec.mood.toLowerCase()) + '</span>' +
+                    (rec.isPublic ? '<span class="chip chip-public">public</span>' : '');
+        var excerpt = rec.story.length > 130 ? rec.story.slice(0, 130).trim() + "…" : rec.story;
+        card.innerHTML =
+          '<div class="song-card-top"><h3>' + esc(rec.title) + '</h3>' +
+          '<button class="icon-btn" type="button" data-act="privacy" aria-label="Toggle private or public">' +
+            (rec.isPublic
+              ? '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>'
+              : '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></svg>') +
+          '</button>' +
+          '<button class="icon-btn" type="button" data-act="delete" aria-label="Delete song">' +
+            '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 7h16M9.5 7V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2M6.5 7l1 13h9l1-13"/></svg>' +
+          '</button></div>' +
+          '<p class="song-date">' + esc(rec.date) + (rec.isPublic ? ' · Public' : ' · Private') + '</p>' +
+          '<p>' + chips + '</p>' +
+          '<p class="song-excerpt">' + esc(excerpt) + '</p>' +
+          '<div class="song-meta">' +
+            '<span class="m">🕐 ' + fmtTime(songDuration(rec.genre)) + '</span>' +
+            '<span class="m">♥ ' + (rec.plays || 0) + ' plays</span>' +
+            '<button class="play-pill" type="button" data-act="play">▶ Play</button>' +
+          '</div>';
+        card.querySelector('[data-act="play"]').addEventListener("click", function(){
+          openSong(rec, true, "view-library");
+        });
+        card.querySelector('[data-act="privacy"]').addEventListener("click", function(){
+          rec.isPublic = !rec.isPublic;
+          saveLibrary(library);
+          renderLibrary();
+          toast(rec.isPublic ? "Song is now public 🌐" : "Song is now private 🔒");
+        });
+        card.querySelector('[data-act="delete"]').addEventListener("click", function(){
+          if (armedDeleteId === rec.id){
+            library = library.filter(function(x){ return x.id !== rec.id; });
+            saveLibrary(library);
+            armedDeleteId = null;
+            renderLibrary();
+            toast("Song deleted");
+          } else {
+            armedDeleteId = rec.id;
+            renderLibrary();
+            var btns = list.querySelectorAll('[data-act="delete"]');
+            toast("Tap the trash button again to delete");
+            clearTimeout(armTimer);
+            armTimer = setTimeout(function(){ armedDeleteId = null; renderLibrary(); }, 3500);
+          }
+        });
+        if (armedDeleteId === rec.id){
+          var db = card.querySelector('[data-act="delete"]');
+          db.classList.add("danger-armed");
+        }
+        list.appendChild(card);
+      });
+      if (!shown){
+        var empty = document.createElement("div");
+        empty.className = "empty-box card";
+        empty.textContent = library.length === 0
+          ? "No songs yet. Create your first song!"
+          : "No songs match your search. Try different words.";
+        list.appendChild(empty);
+      }
+    }
+
+    /* ---------- wiring ---------- */
+    function init(){
+      buildCreateUI();
+      buildLibraryFilters();
+      renderQueueOrders();
+
+      $("btn-home-create").addEventListener("click", function(){
+        setStep(1);
+        showView("view-create");
+      });
+      $("btn-home-library").addEventListener("click", function(){
+        renderLibrary();
+        showView("view-library");
+      });
+      $("btn-create-back-home").addEventListener("click", function(){
+        if (curStep > 1) setStep(curStep - 1); else showView("view-home");
+      });
+      $("btn-to-step2").addEventListener("click", function(){
+        var v = $("story-input").value.trim();
+        if (!v){ toast("Tell us a little of your story first ✍️"); $("story-input").focus(); return; }
+        draft.story = v;
+        setStep(2);
+      });
+      $("btn-back-step1").addEventListener("click", function(){ setStep(1); });
+      $("btn-to-step3").addEventListener("click", function(){ setStep(3); });
+      $("btn-back-step2").addEventListener("click", function(){ setStep(2); });
+      $("btn-compose").addEventListener("click", composeNewSong);
+
+      $("btn-song-back").addEventListener("click", function(){
+        if (songReturnView === "view-library") renderLibrary();
+        showView(songReturnView);
+      });
+      $("btn-lib-back").addEventListener("click", function(){ showView("view-home"); });
+
+      /* ----- SUNG BY THE AI shelf (QUENNE-MUSIC) ----- */
+      function goToShelf(){
+        showView("view-home");
+        setTimeout(function(){
+          var el = $("sung-shelf");
+          if (el) el.scrollIntoView({ block:"start" });
+        }, 80);
+      }
+      $("btn-home-shelf").addEventListener("click", goToShelf);
+      $("btn-lib-shelf").addEventListener("click", goToShelf);
+      var sungAudio = $("sung-audio");
+      if (sungAudio){
+        var showSungOffline = function(){ $("sung-offline").style.display = "block"; };
+        sungAudio.addEventListener("error", showSungOffline, true);
+        if (sungAudio.error) showSungOffline();
+      }
+      var sungAudio2 = $("sung-audio-2");
+      if (sungAudio2){
+        var showSungOffline2 = function(){ $("sung-offline-2").style.display = "block"; };
+        sungAudio2.addEventListener("error", showSungOffline2, true);
+        if (sungAudio2.error) showSungOffline2();
+      }
+
+      $("btn-play").addEventListener("click", function(){
+        if (player.recording) return;
+        if (sing.active) return;
+        if (!ensureCtx()){ setSongStatus("Sorry — audio is not available in this browser."); return; }
+        if (player.playing){ pausePlayback(); return; }
+        if (player.baseOffset >= player.song.duration - 0.1) player.baseOffset = 0;
+        if (bandReadyForSong() || (band.status === "failed" && band.genre === player.song.genre) || !window.Soundfont){
+          startPlayback(player.baseOffset);
+          updateBandLine();
+          return;
+        }
+        /* first play for this genre: give the band a moment to tune up,
+           then play with the full band — or with the built-in instruments
+           if the band could not be loaded. Never a silent song. */
+        var want = ++playWantToken;
+        setSongStatus("The band is tuning up… 🎻");
+        updateBandLine();
+        var patience = new Promise(function(res){ setTimeout(function(){ res(false); }, 9000); });
+        Promise.race([ensureBandForSong(), patience]).then(function(){
+          if (want !== playWantToken) return;
+          if (curView !== "view-song" || player.playing) return;
+          setSongStatus("");
+          startPlayback(player.baseOffset);
+          updateBandLine();
+        });
+      });
+      $("prog-track").addEventListener("click", function(e){
+        if (!player.song) return;
+        if (sing.active) return;
+        var rect = this.getBoundingClientRect();
+        var frac = (e.clientX - rect.left) / rect.width;
+        frac = Math.max(0, Math.min(0.999, frac));
+        var target = frac * player.song.duration;
+        if (player.playing) startPlayback(target);
+        else { player.baseOffset = target; drawProgress(); }
+      });
+      $("vol").addEventListener("input", function(){
+        userVol = this.value / 100;
+        applyMasterVolume(0.03);
+      });
+      $("btn-like").addEventListener("click", function(){
+        if (!player.record) return;
+        player.record.liked = !player.record.liked;
+        saveLibrary(library);
+        renderSongScreen();
+        toast(player.record.liked ? "Added to your loved songs ♥" : "Like removed");
+      });
+      $("btn-share").addEventListener("click", function(){
+        if (!player.song) return;
+        var text = lyricsToText(player.song);
+        function done(){ toast("Lyrics copied — paste them anywhere to share 📋"); }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+      function fallbackCopy(text){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch(e){}
+        document.body.removeChild(ta);
+      }
+      $("btn-save").addEventListener("click", function(){
+        if (!player.record) return;
+        if (library.indexOf(player.record) < 0){ library.unshift(player.record); }
+        saveLibrary(library);
+        renderSongScreen();
+        toast("Saved in My Music Library 💾");
+      });
+      $("btn-download").addEventListener("click", downloadMusic);
+
+      /* ---------- Lyric Voice toggle ---------- */
+      $("btn-lv").addEventListener("click", function(){
+        if (!lv.supported){
+          lv.on = false;
+          updateLvToggle();
+          setLvStatus("Sorry — this browser has no speech voice, so Lyric Voice cannot work here.");
+          return;
+        }
+        lv.on = !lv.on;
+        updateLvToggle();
+        if (lv.on){
+          setLvStatus("Lyric Voice is ON — the phone will speak the words over the music, and the band keeps playing, quieter under the voice (spoken, not sung).");
+          if (player.playing && !player.recording && !sing.active){
+            lvBegin(currentElapsed());
+            lvPump();
+          }
+        } else {
+          setLvStatus("");
+          lvStop();
+        }
+      });
+
+      /* ---------- Sing With The Band ---------- */
+      $("btn-record").addEventListener("click", startSing);
+      $("btn-stop-rec").addEventListener("click", function(){
+        if (!sing.active) return;
+        endPlayback(); /* stops the song; endPlayback finishes the take */
+      });
+      $("btn-dl-perf").addEventListener("click", function(){
+        if (!sing.url || !player.song) return;
+        var a = document.createElement("a");
+        var ext = (sing.mime && sing.mime.indexOf("mp4") >= 0) ? "m4a" : "webm";
+        a.href = sing.url;
+        a.download = player.song.title.replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-") + "-my-performance." + ext;
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ document.body.removeChild(a); }, 800);
+        setSingStatus("Downloaded! That is you, singing with the band. 🎤");
+      });
+      $("btn-another").addEventListener("click", function(){
+        stopSources(); bandStopNotes(); player.playing = false; player.baseOffset = 0;
+        $("story-input").value = "";
+        draft.story = "";
+        setStep(1);
+        showView("view-create");
+      });
+
+      $("lib-search").addEventListener("input", renderLibrary);
+      $("lib-genre").addEventListener("change", renderLibrary);
+      $("lib-mood").addEventListener("change", renderLibrary);
+    }
+    init();
+
+    /* ---------- Feedback (in-memory only, nothing is saved) ---------- */
+    var fbRating = 0;
+    var fbTopic = "";
+    var FB_TOPICS = {
+      love: { en: "I love it", ja: "大好きです" },
+      idea: { en: "An idea for you", ja: "アイデアがあります" },
+      bug:  { en: "I found a bug", ja: "バグを見つけました" }
+    };
+    var fbMessage = document.getElementById("fb-message");
+
+    document.querySelectorAll(".fb-star").forEach(function(star){
+      star.addEventListener("click", function(){
+        fbRating = parseInt(star.getAttribute("data-star"), 10);
+        document.querySelectorAll(".fb-star").forEach(function(s){
+          s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+        });
+        document.getElementById("fb-thanks").hidden = false;
+      });
+    });
+
+    document.querySelectorAll(".fb-chip").forEach(function(chip){
+      chip.addEventListener("click", function(){
+        fbTopic = chip.getAttribute("data-topic");
+        document.querySelectorAll(".fb-chip").forEach(function(c){
+          c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+        });
+        if(!fbMessage.value){
+          fbMessage.value = FB_TOPICS[fbTopic]["en"] + " — ";
+          fbMessage.focus();
+        }
+      });
+    });
+
+    document.getElementById("fb-send").addEventListener("click", function(){
+      var subject = "SG AI BAND — Feedback";
+      if(fbRating > 0){ subject += " (★" + fbRating + ")"; }
+      var msg = fbMessage.value;
+      var parts = [];
+      if(fbTopic){
+        var topicText = FB_TOPICS[fbTopic]["en"];
+        var prefix = topicText + " — ";
+        if(msg.indexOf(prefix) === 0){ msg = msg.slice(prefix.length); }
+        parts.push(topicText);
+      }
+      if(msg){ parts.push(msg); }
+      var a = document.createElement("a");
+      a.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function(){ document.body.removeChild(a); }, 100);
+    });
+
+    </script>
+  </body>
+</html>
