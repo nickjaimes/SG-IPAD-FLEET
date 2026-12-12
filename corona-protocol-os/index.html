@@ -1,0 +1,1230 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>CORONA-PROTOCOL-OS</title>
+    <style>
+      :root{
+        --navy:#061430;
+        --navy2:#081c42;
+        --panel:#0c2450;
+        --panel2:#102c5e;
+        --gold:#e0b83c;
+        --gold-soft:#f2d67c;
+        --ink:#ffffff;
+        --muted:#ccd9f5;
+        --line:#2a4d8f;
+        --warn-bg:#3a2a05;
+        --warn-line:#e0b83c;
+        --radius:14px;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ overflow-x:hidden; }
+      body{
+        margin:0;
+        background:var(--navy);
+        color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Segoe UI",system-ui,-apple-system,sans-serif;
+        font-size:19px;
+        line-height:1.65;
+      }
+      .wrap{ max-width:1120px; margin:0 auto; padding:0 16px 48px; }
+      h1,h2,h3{ overflow-wrap:break-word; line-height:1.25; margin:0; }
+      p{ overflow-wrap:break-word; }
+      a{ color:var(--gold-soft); }
+
+      /* ---------- Header ---------- */
+      header.top{ padding:26px 0 8px; text-align:center; }
+      .gate-pill{
+        display:inline-flex; align-items:center; justify-content:center;
+        min-height:52px; padding:10px 26px;
+        border:2px solid var(--gold); border-radius:999px;
+        color:var(--gold-soft); text-decoration:none; font-weight:700; font-size:1.05rem;
+        background:var(--navy2);
+      }
+      .gate-pill:active{ background:var(--panel2); }
+      h1.title{
+        margin-top:20px;
+        font-size:clamp(1.9rem,7.2vw,3.4rem);
+        font-weight:800; letter-spacing:.5px; color:#fff;
+        overflow-wrap:break-word;
+      }
+      .subtitle{ margin-top:10px; font-size:clamp(1rem,3.6vw,1.3rem); color:var(--gold-soft); font-weight:600; }
+      .tagline{ margin-top:8px; font-size:clamp(1.05rem,4vw,1.45rem); font-style:italic; color:var(--muted); }
+      .lang-toggle{ display:flex; gap:12px; justify-content:center; margin-top:20px; flex-wrap:wrap; }
+      .lang-toggle button{
+        min-height:52px; min-width:120px; padding:10px 22px;
+        font-size:1.1rem; font-weight:700; cursor:pointer;
+        border-radius:12px; border:2px solid var(--gold);
+        background:var(--navy2); color:var(--muted);
+      }
+      .lang-toggle button.active{ background:var(--gold); color:#131313; }
+
+      /* ---------- Warning banner ---------- */
+      .warn{
+        margin:26px 0 6px; padding:18px 20px;
+        background:var(--warn-bg); border:3px solid var(--warn-line); border-radius:var(--radius);
+        font-size:1.08rem; font-weight:600; color:#ffe9a8;
+      }
+
+      /* ---------- Sections ---------- */
+      section{ margin-top:38px; min-width:0; }
+      .sec-head{
+        display:flex; align-items:baseline; gap:12px; flex-wrap:wrap;
+        border-bottom:3px solid var(--gold); padding-bottom:10px; margin-bottom:18px;
+      }
+      .sec-head h2{ font-size:clamp(1.45rem,5.4vw,2.1rem); font-weight:800; color:#fff; }
+      .card{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:20px; min-width:0;
+      }
+      .card p{ margin:0 0 12px; }
+      .card p:last-child{ margin-bottom:0; }
+      .honest{
+        border-left:6px solid var(--gold); background:var(--navy2);
+        padding:14px 16px; border-radius:8px; margin-top:14px; font-weight:600;
+      }
+
+      /* layers */
+      .layers{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:10px; }
+      .layers li{
+        display:flex; gap:14px; align-items:center; min-width:0;
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:14px 18px;
+      }
+      .layers .lv{
+        flex:0 0 auto; background:var(--gold); color:#131313; font-weight:800;
+        border-radius:10px; padding:6px 12px; font-size:1.05rem; min-width:56px; text-align:center;
+      }
+      .layers .lname{ font-size:1.12rem; font-weight:600; overflow-wrap:break-word; min-width:0; }
+
+      /* component cards */
+      .grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+      @media (max-width:640px){ .grid{ grid-template-columns:minmax(0,1fr); } }
+      .comp{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px; min-width:0; }
+      .comp .ico{ font-size:2.2rem; line-height:1; }
+      .comp h3{ font-size:1.3rem; margin:10px 0 8px; color:var(--gold-soft); }
+      .comp p{ margin:0; color:var(--ink); }
+
+      /* tables */
+      .fig-label{
+        background:var(--warn-bg); border:2px solid var(--warn-line); border-radius:10px;
+        padding:12px 16px; font-weight:700; color:#ffe9a8; margin-bottom:16px;
+      }
+      .tbl-title{ font-size:1.25rem; font-weight:800; margin:22px 0 10px; color:#fff; }
+      table{ width:100%; table-layout:fixed; border-collapse:collapse; background:var(--panel); border-radius:10px; overflow:hidden; }
+      th,td{ border:1px solid var(--line); padding:12px 10px; text-align:left; vertical-align:top; overflow-wrap:anywhere; min-width:0; }
+      th{ background:var(--panel2); color:var(--gold-soft); font-size:1.02rem; }
+      td{ font-size:1.02rem; }
+      @media (max-width:560px){ th,td{ padding:8px 6px; font-size:.88rem; } }
+      .aim{
+        margin-top:18px; background:var(--navy2); border:2px solid var(--gold); border-radius:var(--radius);
+        padding:16px 18px; font-size:1.1rem; font-weight:600;
+      }
+
+      /* generic lists */
+      .rows{ display:flex; flex-direction:column; gap:14px; }
+      .row-item{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; min-width:0; }
+      .row-item h3{ font-size:1.25rem; color:var(--gold-soft); margin-bottom:6px; }
+      .row-item p{ margin:0; }
+      .lessons{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:14px; }
+      .lessons li{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; min-width:0; }
+      .lessons h3{ font-size:1.22rem; color:var(--gold-soft); margin-bottom:6px; }
+      .lessons p{ margin:0; }
+      .closing-note{ margin-top:16px; font-weight:700; font-size:1.1rem; color:var(--gold-soft); }
+
+      blockquote.founder{
+        margin:38px 0 0; padding:24px 22px; text-align:center;
+        background:var(--panel); border:2px solid var(--gold); border-radius:var(--radius);
+        font-size:clamp(1.2rem,4.6vw,1.6rem); font-style:italic; font-weight:600;
+      }
+      blockquote.founder .attr{ display:block; margin-top:12px; font-size:1rem; font-style:normal; color:var(--muted); }
+
+      /* ---------- Utilities ---------- */
+      .tool{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px; min-width:0; margin-bottom:16px; }
+      .tool h3{ font-size:1.35rem; color:var(--gold-soft); margin-bottom:14px; }
+      .tool button{
+        min-height:52px; padding:10px 18px; font-size:1.08rem; font-weight:700; cursor:pointer;
+        border-radius:12px; border:2px solid var(--gold); background:var(--navy2); color:#fff;
+      }
+      .tool button:active{ background:var(--panel2); }
+      .tool input[type="number"], .tool input[type="text"], .tool select, .tool textarea{
+        min-height:52px; font-size:1.1rem; padding:10px 12px; width:100%;
+        border-radius:10px; border:2px solid var(--line); background:var(--navy2); color:#fff;
+      }
+      .tool textarea{ min-height:96px; resize:vertical; }
+      .btn-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top:12px; }
+      .btn-row button{ flex:1 1 120px; }
+
+      /* calculator */
+      .calc-display{
+        background:#04102a; border:2px solid var(--line); border-radius:10px;
+        padding:16px; font-size:2rem; font-weight:700; text-align:right; min-height:76px;
+        overflow-wrap:anywhere; margin-bottom:14px;
+      }
+      .calc-grid{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; }
+      .calc-grid button{ min-height:60px; font-size:1.35rem; }
+      .calc-grid button.op{ background:var(--gold); color:#131313; border-color:var(--gold); }
+
+      /* compass */
+      .compass-wrap{ display:flex; flex-direction:column; align-items:center; gap:14px; }
+      .dial{
+        width:210px; height:210px; max-width:70vw; aspect-ratio:1/1; border-radius:50%;
+        border:3px solid var(--gold); background:var(--navy2); position:relative; flex:0 0 auto;
+      }
+      .dial .needle{
+        position:absolute; left:50%; top:50%; width:6px; height:88px; margin-left:-3px; margin-top:-88px;
+        background:var(--gold); border-radius:3px; transform-origin:50% 100%;
+      }
+      .dial .n-mark{ position:absolute; top:8px; left:0; right:0; text-align:center; font-weight:800; color:var(--gold-soft); }
+      .compass-read{ font-size:1.5rem; font-weight:800; }
+      .compass-msg{ color:var(--muted); text-align:center; min-height:1.6em; }
+
+      /* clock tools */
+      .clock-read{ font-size:clamp(2rem,9vw,3rem); font-weight:800; text-align:center; font-variant-numeric:tabular-nums; padding:8px 0; }
+      .timer-inputs{ display:grid; grid-template-columns:minmax(0,1fr); gap:10px; }
+
+      /* converter */
+      .conv-grid{ display:grid; grid-template-columns:minmax(0,1fr); gap:12px; }
+      .conv-result{ font-size:1.5rem; font-weight:800; color:var(--gold-soft); min-height:1.5em; overflow-wrap:anywhere; }
+      label.flabel{ display:block; font-weight:700; margin:10px 0 6px; color:var(--muted); }
+
+      /* sg files */
+      .note-item{ background:var(--navy2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; margin-top:12px; min-width:0; }
+      .note-item h4{ margin:0 0 6px; font-size:1.15rem; color:var(--gold-soft); overflow-wrap:break-word; }
+      .note-item p{ margin:0 0 10px; white-space:pre-wrap; overflow-wrap:break-word; }
+      .note-item button{ min-height:44px; font-size:1rem; }
+      .scope-note{ color:var(--muted); font-size:.98rem; margin-top:10px; }
+
+      /* flashlight overlay */
+      #flashOverlay{
+        display:none; position:fixed; inset:0; z-index:999; background:#ffffff;
+        align-items:center; justify-content:center; flex-direction:column; gap:20px; padding:24px; text-align:center;
+      }
+      #flashOverlay.on{ display:flex; }
+      #flashOverlay p{ color:#131313; font-size:1.3rem; font-weight:700; margin:0; }
+      #flashOverlay button{
+        min-height:60px; padding:14px 34px; font-size:1.2rem; font-weight:800; cursor:pointer;
+        border-radius:14px; border:3px solid #131313; background:#131313; color:#fff;
+      }
+
+      /* ---------- Fleet dock ---------- */
+      .dock-count{ font-size:1.15rem; font-weight:700; color:var(--gold-soft); margin-bottom:16px; }
+      .dock{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+      @media (max-width:760px){ .dock{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media (min-width:1400px){ .dock{ grid-template-columns:repeat(4,minmax(0,1fr)); } }
+      .tile{
+        display:flex; flex-direction:column; gap:4px; min-width:0; min-height:84px;
+        background:var(--panel); border:1px solid var(--line); border-radius:12px;
+        padding:12px 14px; text-decoration:none; color:#fff;
+      }
+      .tile:active{ background:var(--panel2); }
+      .tile .num{ color:var(--gold); font-weight:800; font-size:.95rem; }
+      .tile .nm{ font-weight:600; font-size:1rem; overflow-wrap:break-word; line-height:1.35; }
+
+      /* ---------- Footer ---------- */
+      footer{ margin-top:52px; text-align:center; border-top:2px solid var(--line); padding-top:26px; }
+      footer .f1{ font-size:1.35rem; font-weight:800; }
+      footer .f2{ font-size:1.1rem; color:var(--muted); margin-top:6px; }
+      footer .f3{ font-size:.92rem; color:var(--muted); margin-top:8px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- 1. HEADER -->
+      <header class="top">
+        <a class="gate-pill" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk" data-i18n="gate">⌂ OS GATE</a>
+        <h1 class="title">CORONA-PROTOCOL-OS</h1>
+        <div class="subtitle" data-i18n="subtitle">SAFEWAY GUARDIAN presents · Fleet App № 78 · The 22nd OS Awake</div>
+        <div class="tagline" data-i18n="tagline">The Immune System for Humanity in the 21st Century</div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" id="btnEn" class="active">EN</button>
+          <button type="button" id="btnJa">日本語</button>
+        </div>
+      </header>
+
+      <!-- 2. WARNING BANNER (top) -->
+      <div class="warn" data-i18n="warn"></div>
+
+      <!-- 3. FOUNDER'S STORY -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="story_h"></h2></div>
+        <div class="card"><p data-i18n="story_b"></p></div>
+      </section>
+
+      <!-- 4. WHAT THE DESIGN IS -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="design_h"></h2></div>
+        <div class="card">
+          <p data-i18n="design_b"></p>
+          <p data-i18n="design_disclaimer"></p>
+          <div class="honest" data-i18n="design_honest"></div>
+        </div>
+      </section>
+
+      <!-- 5. SEVEN LAYERS -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="layers_h"></h2></div>
+        <ul class="layers" id="layersList"></ul>
+      </section>
+
+      <!-- 6. SIX COMPONENTS -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="comp_h"></h2></div>
+        <div class="grid" id="compGrid"></div>
+      </section>
+
+      <!-- 7. DESIGN'S OWN FIGURES -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="fig_h"></h2></div>
+        <div class="fig-label" data-i18n="fig_label"></div>
+        <div class="tbl-title" data-i18n="hw_h"></div>
+        <div id="hwTable"></div>
+        <div class="tbl-title" data-i18n="bench_h"></div>
+        <div id="benchTable"></div>
+        <div class="aim" data-i18n="aim"></div>
+      </section>
+
+      <!-- 8. DEPLOYMENT SCENARIOS -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="deploy_h"></h2></div>
+        <div class="rows" id="deployRows"></div>
+      </section>
+
+      <!-- 9. SECURITY & PRIVACY -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="sec_h"></h2></div>
+        <div class="rows" id="secRows"></div>
+      </section>
+
+      <!-- 10. PREPAREDNESS EDUCATION -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="prep_h"></h2></div>
+        <ul class="lessons" id="lessonList"></ul>
+        <p class="closing-note" data-i18n="prep_close"></p>
+      </section>
+
+      <!-- 11. GHPL PRINCIPLES -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="ghpl_h"></h2></div>
+        <div class="rows" id="ghplRows"></div>
+        <div class="honest" data-i18n="ethics" style="margin-top:16px;"></div>
+      </section>
+
+      <!-- 12. ROADMAP -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="road_h"></h2></div>
+        <div class="fig-label" data-i18n="road_label"></div>
+        <div class="rows" id="roadRows"></div>
+      </section>
+
+      <blockquote class="founder">
+        <span data-i18n="quote"></span>
+        <span class="attr" data-i18n="quote_attr"></span>
+      </blockquote>
+
+      <!-- 13. SG UTILITIES -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="util_h"></h2></div>
+        <p data-i18n="util_sub" style="margin-top:0;color:var(--muted);"></p>
+
+        <!-- Calculator -->
+        <div class="tool">
+          <h3 data-i18n="calc_h"></h3>
+          <div class="calc-display" id="calcDisplay">0</div>
+          <div class="calc-grid" id="calcGrid"></div>
+        </div>
+
+        <!-- Compass -->
+        <div class="tool">
+          <h3 data-i18n="compass_h"></h3>
+          <div class="compass-wrap">
+            <div class="dial"><div class="n-mark">N</div><div class="needle" id="needle"></div></div>
+            <div class="compass-read" id="compassRead">—</div>
+            <div class="compass-msg" id="compassMsg"></div>
+            <div class="btn-row" style="width:100%;max-width:340px;">
+              <button type="button" id="compassBtn" data-i18n="compass_btn"></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashlight -->
+        <div class="tool">
+          <h3 data-i18n="flash_h"></h3>
+          <p data-i18n="flash_sub" style="margin-top:0;"></p>
+          <div class="btn-row">
+            <button type="button" id="flashBtn" data-i18n="flash_btn"></button>
+          </div>
+        </div>
+
+        <!-- Stopwatch -->
+        <div class="tool">
+          <h3 data-i18n="sw_h"></h3>
+          <div class="clock-read" id="swRead">00:00.00</div>
+          <div class="btn-row">
+            <button type="button" id="swStart" data-i18n="start"></button>
+            <button type="button" id="swPause" data-i18n="pause"></button>
+            <button type="button" id="swReset" data-i18n="reset"></button>
+          </div>
+        </div>
+
+        <!-- Timer -->
+        <div class="tool">
+          <h3 data-i18n="timer_h"></h3>
+          <div class="clock-read" id="timerRead">00:00</div>
+          <div class="timer-inputs">
+            <div>
+              <label class="flabel" for="timerMin" data-i18n="timer_min_label"></label>
+              <input type="number" id="timerMin" min="0" max="999" value="5" inputmode="numeric" />
+            </div>
+          </div>
+          <div class="compass-msg" id="timerMsg" style="margin-top:10px;"></div>
+          <div class="btn-row">
+            <button type="button" id="timerStart" data-i18n="start"></button>
+            <button type="button" id="timerPause" data-i18n="pause"></button>
+            <button type="button" id="timerReset" data-i18n="reset"></button>
+          </div>
+        </div>
+
+        <!-- Unit converter -->
+        <div class="tool">
+          <h3 data-i18n="conv_h"></h3>
+          <div class="conv-grid">
+            <div>
+              <label class="flabel" for="convCat" data-i18n="conv_cat"></label>
+              <select id="convCat"></select>
+            </div>
+            <div>
+              <label class="flabel" for="convVal" data-i18n="conv_val"></label>
+              <input type="number" id="convVal" value="1" inputmode="decimal" />
+            </div>
+            <div>
+              <label class="flabel" for="convFrom" data-i18n="conv_from"></label>
+              <select id="convFrom"></select>
+            </div>
+            <div>
+              <label class="flabel" for="convTo" data-i18n="conv_to"></label>
+              <select id="convTo"></select>
+            </div>
+            <div class="conv-result" id="convResult"></div>
+          </div>
+        </div>
+
+        <!-- SG FILES -->
+        <div class="tool">
+          <h3 data-i18n="files_h"></h3>
+          <label class="flabel" for="noteTitle" data-i18n="files_title_label"></label>
+          <input type="text" id="noteTitle" />
+          <label class="flabel" for="noteBody" data-i18n="files_body_label"></label>
+          <textarea id="noteBody"></textarea>
+          <div class="btn-row">
+            <button type="button" id="noteAdd" data-i18n="files_add"></button>
+          </div>
+          <p class="scope-note" data-i18n="files_scope"></p>
+          <div id="noteList"></div>
+        </div>
+      </section>
+
+      <!-- 14. RESIDENT MIND -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="mind_h"></h2></div>
+        <div class="card"><p data-i18n="mind_b"></p></div>
+      </section>
+
+      <!-- 2b. WARNING BANNER (repeated before the Fleet Dock) -->
+      <div class="warn" data-i18n="warn" style="margin-top:38px;"></div>
+
+      <!-- 15. FLEET DOCK -->
+      <section>
+        <div class="sec-head"><h2 data-i18n="dock_h"></h2></div>
+        <div class="dock-count" data-i18n="dock_count"></div>
+        <div class="dock" id="dockGrid"></div>
+      </section>
+
+      <!-- 16. FOOTER -->
+      <footer>
+        <div class="f1">Created by Nick Santiago</div>
+        <div class="f2">Powered by Muse AI</div>
+        <div class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</div>
+      </footer>
+    </div>
+
+    <!-- Flashlight overlay -->
+    <div id="flashOverlay">
+      <p data-i18n="flash_on_text"></p>
+      <button type="button" id="flashOff" data-i18n="flash_off"></button>
+    </div>
+
+    <script>
+      "use strict";
+      var LANG = "en";
+
+      var T = {
+        en: {
+          gate: "⌂ OS GATE",
+          subtitle: "SAFEWAY GUARDIAN presents · Fleet App № 78 · The 22nd OS Awake",
+          tagline: "The Immune System for Humanity in the 21st Century",
+          warn: "⚠ EDUCATION & PREPAREDNESS ONLY — This page presents a design and teaches general preparedness. It does not diagnose any illness, does not give treatment or dosage instructions, and makes no cure or efficacy claims. For your health, follow official public-health guidance and see a qualified clinician.",
+          story_h: "Born from lived experience",
+          story_b: "CORONA-PROTOCOL-OS was born from Nick Santiago's own experience of COVID. Living through the pandemic, his idea was to reverse-engineer the problem — to study how a virus spreads, how systems failed, and how people were left unprepared — and to build, from that understanding, something that helps people be ready before the next crisis comes. This page is a monument to that idea: preparedness, learned the hard way, offered freely to everyone.",
+          design_h: "What this design is",
+          design_b: "From the founder's repository: CORONA-PROTOCOL-OS, Version 1.0 Alpha, licensed under the Global Health Public License (GHPL). The design describes a quantum-enhanced operating system for predictive pandemic prevention, equitable healthcare delivery, and global health security — built on Fedora Core, combining quantum computing, neuromorphic architectures, and swarm intelligence.",
+          design_disclaimer: "The design's own disclaimer, echoed honestly: this is an open-source research design. It presents decision-support concepts — not medical diagnosis or treatment recommendations.",
+          design_honest: "Design edition — an alpha-stage research design presented as an educational page. No clinical validation is claimed; no part of this design has been deployed in a production health system.",
+          layers_h: "The Seven Layers — the design's architecture",
+          comp_h: "The Six Components",
+          fig_h: "The Design's Own Figures",
+          fig_label: "The design's own figures — specified targets, not measured results.",
+          hw_h: "Hardware the design specifies",
+          bench_h: "Benchmarks the design specifies",
+          aim: "The design's stated aim: “30-day outbreak forecasting with 95% accuracy” — the design's specified target, not a validated result.",
+          deploy_h: "Deployment Scenarios — the design's three",
+          sec_h: "Security & Privacy by Design",
+          prep_h: "Preparedness Education — for every household",
+          prep_close: "When in doubt about your health, follow official public-health guidance and see a qualified clinician.",
+          ghpl_h: "The GHPL Principles — the design's license",
+          ethics: "The design's Ethics Charter: equity in access and benefit · privacy and data sovereignty · transparency and accountability · human oversight and control.",
+          road_h: "Roadmap — the design's own phases",
+          road_label: "This is the design's own roadmap — its stated plan, not a record of completed work.",
+          quote: "“The best time to build a pandemic prevention system was 20 years ago. The second best time is now.”",
+          quote_attr: "— the founder's closing words in the design",
+          util_h: "🧰 SG Utilities",
+          util_sub: "Every tool below works right here, on your device.",
+          calc_h: "🧮 Calculator",
+          compass_h: "🧭 Compass",
+          compass_btn: "Start compass",
+          compass_fallback: "Compass sensor not available on this device or browser. Try a phone with a motion sensor, and allow motion access when asked.",
+          compass_wait: "Move your phone slowly in a figure-eight to calibrate.",
+          flash_h: "🔦 Screen Flashlight",
+          flash_sub: "Turns the whole screen bright white — handy in a dark room or a power cut.",
+          flash_btn: "Turn light ON",
+          flash_on_text: "Screen light is ON",
+          flash_off: "Turn light OFF",
+          sw_h: "⏱ Stopwatch",
+          timer_h: "⏲ Timer",
+          timer_min_label: "Minutes",
+          timer_done: "Time's up!",
+          start: "Start",
+          pause: "Pause",
+          reset: "Reset",
+          conv_h: "🔁 Unit Converter",
+          conv_cat: "Category",
+          conv_val: "Value",
+          conv_from: "From",
+          conv_to: "To",
+          cat_length: "Length",
+          cat_weight: "Weight",
+          cat_temp: "Temperature",
+          files_h: "🗂 SG FILES — notes for this visit",
+          files_title_label: "Note title",
+          files_body_label: "Note text",
+          files_add: "Add note",
+          files_del: "Delete",
+          files_scope: "Notes are kept only in this page's memory for this visit, and disappear when the page closes.",
+          files_empty: "No notes yet.",
+          mind_h: "🧠 Resident Mind",
+          mind_b: "CORONA-PROTOCOL-LLM — Student № 11 of the QUENNE Crew Training Facility, enrolled on the day this OS awakened (Dec 6, 2026) under the Twin-Birth Rule. A curriculum knowledge edition prepared faithfully from the founder's design documents — honestly labelled: it is not a neurally trained model, not a medical system, and it never diagnoses. It trains nightly; its first and hardest drill is the Safety Gate: education and preparedness only, and every health question ends at official guidance and a clinician's door.",
+          dock_h: "📦 Fleet Dock",
+          dock_count: "77 fleet apps · № 1 to № 77 — tap any tile to open it."
+        },
+        ja: {
+          gate: "⌂ OSゲート",
+          subtitle: "SAFEWAY GUARDIAN 提供 · フリートアプリ № 78 · 22番目に目覚めたOS",
+          tagline: "21世紀の人類のための免疫システム",
+          warn: "⚠ 教育と備え専用 — このページは設計を紹介し、一般的な備えを学ぶためのものです。病気の診断は行わず、治療や用量の指示も行わず、治癒や効果の主張もしません。健康については、公的機関の指針に従い、資格のある医師にご相談ください。",
+          story_h: "実体験から生まれて",
+          story_b: "CORONA-PROTOCOL-OSは、Nick Santiago自身の新型コロナウイルス体験から生まれました。パンデミックを生き抜く中で彼が考えたのは、問題をリバースエンジニアリングすること――ウイルスがどう広がるか、仕組みがどこで破綻したか、人々がなぜ備えられなかったかを研究し、その理解から、次の危機が来る前に人々が備えられるものを築くことでした。このページはその思いの記念碑です。困難の中で学んだ備えを、すべての人へ無償で届けます。",
+          design_h: "この設計とは",
+          design_b: "創設者のリポジトリより：CORONA-PROTOCOL-OS、バージョン1.0 Alpha、ライセンスは Global Health Public License（GHPL）。この設計は、予測的パンデミック予防、公平な医療提供、そして世界の健康安全保障のための、量子技術で強化されたオペレーティングシステムを描いています。Fedora Coreを基盤に、量子コンピューティング、ニューロモルフィック・アーキテクチャ、群知能を組み合わせています。",
+          design_disclaimer: "設計自体の免責事項を正直に繰り返します：これはオープンソースの研究設計です。提示するのは意思決定支援の概念であり、医学的な診断や治療の推奨ではありません。",
+          design_honest: "設計版――教育ページとして提示するアルファ段階の研究設計です。臨床的な検証は主張しません。この設計のいかなる部分も、実稼働の医療システムに導入されたことはありません。",
+          layers_h: "7つのレイヤー ― 設計のアーキテクチャ",
+          comp_h: "6つのコンポーネント",
+          fig_h: "設計自体の数値",
+          fig_label: "設計自体の数値――測定結果ではなく、設計が掲げる目標値です",
+          hw_h: "設計が指定するハードウェア",
+          bench_h: "設計が指定するベンチマーク",
+          aim: "設計が掲げる目標：「95%の精度で30日先の発生を予測」――これは設計が指定する目標値であり、検証済みの結果ではありません。",
+          deploy_h: "導入シナリオ ― 設計の3つ",
+          sec_h: "設計に組み込まれたセキュリティとプライバシー",
+          prep_h: "備えの教育 ― すべての家庭へ",
+          prep_close: "健康に不安があるときは、公的機関の指針に従い、資格のある医師にご相談ください。",
+          ghpl_h: "GHPLの原則 ― 設計のライセンス",
+          ethics: "設計の倫理憲章：アクセスと利益の公平性 · プライバシーとデータ主権 · 透明性と説明責任 · 人による監督と管理。",
+          road_h: "ロードマップ ― 設計自体のフェーズ",
+          road_label: "これは設計自体のロードマップです。設計が示す計画であり、完了した実績ではありません。",
+          quote: "「パンデミック予防システムを築く最良の時は20年前だった。次に良い時は、今だ。」",
+          quote_attr: "――設計における創設者の結びの言葉",
+          util_h: "🧰 SGユーティリティ",
+          util_sub: "以下のツールはすべて、この端末の上でそのまま動作します。",
+          calc_h: "🧮 計算機",
+          compass_h: "🧭 コンパス",
+          compass_btn: "コンパスを開始",
+          compass_fallback: "この端末またはブラウザではコンパスセンサーを利用できません。モーションセンサー付きのスマートフォンでお試しいただき、求められたらモーションへのアクセスを許可してください。",
+          compass_wait: "スマートフォンを8の字にゆっくり動かして調整してください。",
+          flash_h: "🔦 画面フラッシュライト",
+          flash_sub: "画面全体を明るい白色にします。暗い部屋や停電のときに便利です。",
+          flash_btn: "ライトを点ける",
+          flash_on_text: "画面ライトが点いています",
+          flash_off: "ライトを消す",
+          sw_h: "⏱ ストップウォッチ",
+          timer_h: "⏲ タイマー",
+          timer_min_label: "分",
+          timer_done: "時間です！",
+          start: "開始",
+          pause: "一時停止",
+          reset: "リセット",
+          conv_h: "🔁 単位変換",
+          conv_cat: "カテゴリ",
+          conv_val: "値",
+          conv_from: "変換元",
+          conv_to: "変換先",
+          cat_length: "長さ",
+          cat_weight: "重さ",
+          cat_temp: "温度",
+          files_h: "🗂 SG FILES ― この訪問中のメモ",
+          files_title_label: "メモのタイトル",
+          files_body_label: "メモの内容",
+          files_add: "メモを追加",
+          files_del: "削除",
+          files_scope: "メモはこのページのメモリ内に、この訪問の間だけ残り、ページを閉じると消えます。",
+          files_empty: "まだメモはありません。",
+          mind_h: "🧠 レジデント・マインド",
+          mind_b: "CORONA-PROTOCOL-LLM ― QUENNEクルー訓練施設の学生№11。このOSが目覚めた日（2026年12月6日）に、双子誕生の規則のもとで入学しました。創設者の設計文書から忠実に編まれたカリキュラム知識版であり、正直に明記します：これはニューラルに訓練されたモデルではなく、医療システムでもなく、決して診断を行いません。毎夜訓練を行い、最初で最も難しいドリルはセーフティゲートです。教育と備えのみ。そして健康に関するあらゆる質問は、公的機関の指針と医師のもとで終わります。",
+          dock_h: "📦 フリート・ドック",
+          dock_count: "フリートアプリ77本 · № 1 〜 № 77 ― タイルをタップすると開きます。"
+        }
+      };
+
+      function t(key){ return T[LANG][key] || key; }
+
+      /* ---------- Structured content ---------- */
+      var LAYERS = [
+        { lv:"L7", en:"Health Applications", ja:"医療アプリケーション" },
+        { lv:"L6", en:"Integration Frameworks", ja:"統合フレームワーク" },
+        { lv:"L5", en:"Swarm Intelligence (Crow / Stallion / Ant)", ja:"群知能（Crow / Stallion / Ant）" },
+        { lv:"L4", en:"Quantum Neuromorphic Fabric", ja:"量子ニューロモルフィック・ファブリック" },
+        { lv:"L3", en:"Trinity AI (Predict / Prescribe / Adapt)", ja:"Trinity AI（予測 / 処方 / 適応）" },
+        { lv:"L2", en:"Eagle Eye Surveillance Core", ja:"Eagle Eye 監視コア" },
+        { lv:"L1", en:"Fedora Core + Quantum Kernel Extensions", ja:"Fedora Core + 量子カーネル拡張" }
+      ];
+
+      var COMPONENTS = [
+        { ico:"🧬", enT:"Trinity AI Framework", jaT:"Trinity AI フレームワーク",
+          en:"Predictive Analytics, Prescriptive Intelligence, Adaptive Learning.",
+          ja:"予測アナリティクス、処方型インテリジェンス、適応学習。" },
+        { ico:"🦅", enT:"Eagle Eye Surveillance Core", jaT:"Eagle Eye 監視コア",
+          en:"Real-time planetary health monitoring and multi-modal sensor fusion — the design's own description.",
+          ja:"リアルタイムの地球規模の健康モニタリングとマルチモーダル・センサー融合――設計自体の説明です。" },
+        { ico:"⚛️", enT:"Quantum Neuromorphic Fabric", jaT:"量子ニューロモルフィック・ファブリック",
+          en:"Quantum spiking neural networks and brain-inspired pattern recognition.",
+          ja:"量子スパイキングニューラルネットワークと、脳に着想を得たパターン認識。" },
+        { ico:"🐦", enT:"Swarm Intelligence Suite", jaT:"群知能スイート",
+          en:"Crow Algorithm (decentralized collective decision-making), Stallion Ops (high-velocity emergency response), Ant Swarm (optimization of global health logistics).",
+          ja:"Crowアルゴリズム（分散型の集合的意思決定）、Stallion Ops（高速な緊急対応）、Ant Swarm（世界の医療物流の最適化）。" },
+        { ico:"🔄", enT:"Smart Adapt Engine", jaT:"スマート・アダプト・エンジン",
+          en:"Continuous self-optimization and real-time performance adaptation.",
+          ja:"継続的な自己最適化とリアルタイムの性能適応。" },
+        { ico:"📡", enT:"Smart Connectivity Mesh", jaT:"スマート・コネクティビティ・メッシュ",
+          en:"A quantum-secured global health network — the design's own description.",
+          ja:"量子技術で守られた世界の健康ネットワーク――設計自体の説明です。" }
+      ];
+
+      var HW = {
+        head: { en:["Item","Minimum","Recommended","Production"], ja:["項目","最小","推奨","量産"] },
+        rows: [
+          { en:["QPU","100 qubits","1,000 qubits","10,000+ qubits"], ja:["QPU","100量子ビット","1,000量子ビット","10,000量子ビット以上"] },
+          { en:["Memory","128GB","512GB","2TB+"], ja:["メモリ","128GB","512GB","2TB以上"] },
+          { en:["Storage","2TB NVMe","10TB NVMe","100TB+ object"], ja:["ストレージ","2TB NVMe","10TB NVMe","100TB以上のオブジェクト"] },
+          { en:["Neuromorphic","software emulation","Intel Loihi 2","custom QSNN"], ja:["ニューロモルフィック","ソフトウェア・エミュレーション","Intel Loihi 2","カスタムQSNN"] },
+          { en:["Network","10GbE","100GbE + QKD","quantum satellite"], ja:["ネットワーク","10GbE","100GbE + QKD","量子衛星"] }
+        ]
+      };
+
+      var BENCH = {
+        head: { en:["Measure","Traditional Systems","CPOS (design)","Improvement"], ja:["指標","従来システム","CPOS（設計）","改善"] },
+        rows: [
+          { en:["Outbreak Prediction","7–14 days","30–90 days","4–12×"], ja:["発生予測","7〜14日","30〜90日","4〜12倍"] },
+          { en:["Drug Discovery","3–5 years","30–60 days","36–60×"], ja:["創薬","3〜5年","30〜60日","36〜60倍"] },
+          { en:["Genome Analysis","6 hours","5 minutes","72×"], ja:["ゲノム解析","6時間","5分","72倍"] },
+          { en:["Energy Efficiency","300W per node","10W per node","30×"], ja:["エネルギー効率","ノードあたり300W","ノードあたり10W","30倍"] },
+          { en:["Decision Latency","seconds–minutes","<100ms","100–1000×"], ja:["意思決定の遅延","数秒〜数分","100ms未満","100〜1000倍"] }
+        ]
+      };
+
+      var DEPLOY = [
+        { enT:"🌍 Global Health Monitoring Center", jaT:"🌍 世界健康モニタリングセンター",
+          en:"Planetary surveillance, pandemic prediction, and global coordination.",
+          ja:"地球規模の監視、パンデミック予測、世界的な調整。" },
+        { enT:"🚑 Mobile Field Hospital", jaT:"🚑 移動式野外病院",
+          en:"A telemedicine hub and emergency response unit. The design also lists autonomous diagnostics as a design feature — a feature of the design documents only, never a capability of this page.",
+          ja:"遠隔医療の拠点であり、緊急対応ユニットです。設計には自律診断も設計上の機能として挙げられていますが、それは設計文書上の機能であり、このページの能力ではありません。" },
+        { enT:"📱 Personal Health Guardian", jaT:"📱 パーソナル・ヘルス・ガーディアン",
+          en:"Smartphone, wearable, and home sensors; early warning; privacy: local processing only.",
+          ja:"スマートフォン、ウェアラブル、家庭用センサー。早期警告。プライバシー：処理はローカルのみ。" }
+      ];
+
+      var SECURITY = [
+        { enT:"🔐 Quantum-Safe Architecture", jaT:"🔐 量子安全アーキテクチャ",
+          en:"Quantum key distribution (QKD), post-quantum cryptography, and quantum random number generation.",
+          ja:"量子鍵配送（QKD）、耐量子暗号、量子乱数生成。" },
+        { enT:"🤝 Federated Learning", jaT:"🤝 連合学習",
+          en:"Train without sharing raw data.",
+          ja:"生データを共有せずに学習します。" },
+        { enT:"🧊 Homomorphic Encryption", jaT:"🧊 準同型暗号",
+          en:"Process encrypted health data.",
+          ja:"暗号化された健康データを処理します。" },
+        { enT:"🎲 Differential Privacy", jaT:"🎲 差分プライバシー",
+          en:"The design specifies ε = 0.1.",
+          ja:"設計は ε = 0.1 を指定します。" },
+        { enT:"🌐 Data Sovereignty", jaT:"🌐 データ主権",
+          en:"Country-controlled health data pods.",
+          ja:"国が管理する健康データポッド。" }
+      ];
+
+      var LESSONS = [
+        { enT:"🧰 Keep a household readiness kit", jaT:"🧰 家庭の備えキットを用意する",
+          en:"Water, food, the medicines you already use as prescribed by your own doctor, masks, a thermometer, and hygiene supplies.",
+          ja:"水、食料、かかりつけ医の処方どおりに普段使っている薬、マスク、体温計、衛生用品。" },
+        { enT:"📻 Know your official sources", jaT:"📻 公的な情報源を知る",
+          en:"In Japan: the Ministry of Health, Labour and Welfare and your municipality. Worldwide: the WHO and your national public-health authority.",
+          ja:"日本では厚生労働省とお住まいの自治体。世界ではWHOと各国の公衆衛生当局。" },
+        { enT:"🌬 Ventilation and hand hygiene", jaT:"🌬 換気と手指衛生",
+          en:"Open windows for fresh air, wash hands with soap, and cover coughs and sneezes.",
+          ja:"窓を開けて換気し、石けんで手を洗い、咳やくしゃみの際は口を覆いましょう。" },
+        { enT:"🏠 Stay home when you are sick", jaT:"🏠 体調が悪いときは家で休む",
+          en:"Rest at home and follow official guidance.",
+          ja:"家で休養し、公的機関の指針に従いましょう。" },
+        { enT:"💉 Keep vaccinations per your clinician's advice", jaT:"💉 予防接種は医師の助言に従って",
+          en:"Follow your own clinician's advice about vaccinations.",
+          ja:"予防接種については、かかりつけ医の助言に従いましょう。" },
+        { enT:"🤝 Care for elders and neighbours", jaT:"🤝 高齢者とご近所を気づかう",
+          en:"Check on older people and the people next door — a knock and a kind word are part of preparedness.",
+          ja:"高齢の方やご近所の方に声をかけましょう。声かけと気づかいも備えの一部です。" }
+      ];
+
+      var GHPL = [
+        { enT:"⚖️ Equitable Access", jaT:"⚖️ 公平なアクセス",
+          en:"Technology must benefit all humanity.",
+          ja:"技術は全人類の利益でなければなりません。" },
+        { enT:"💡 Open Innovation", jaT:"💡 オープン・イノベーション",
+          en:"Patents licensed for global health applications.",
+          ja:"特許は世界の健康用途にライセンスされます。" },
+        { enT:"🌱 Benefit Sharing", jaT:"🌱 利益の共有",
+          en:"Commercial derivatives contribute to a global health fund.",
+          ja:"商業的な派生物は世界の健康基金に貢献します。" },
+        { enT:"🔎 Transparency", jaT:"🔎 透明性",
+          en:"All modifications documented and shared.",
+          ja:"すべての変更は記録され、共有されます。" }
+      ];
+
+      var ROADMAP = [
+        { enT:"2024–2025 · Foundation Phase", jaT:"2024〜2025 · 基盤フェーズ",
+          en:"Core architecture design, quantum computing integration, open source release.",
+          ja:"コアアーキテクチャの設計、量子コンピューティングの統合、オープンソース公開。" },
+        { enT:"2026–2027 · Scaling Phase", jaT:"2026〜2027 · 拡大フェーズ",
+          en:"Wider deployment, quantum advantage demonstration, CPOS 1.0 production release (design goal).",
+          ja:"より広い導入、量子優位性の実証、CPOS 1.0 量産リリース（設計目標）。" },
+        { enT:"2028–2030 · Transformation Phase", jaT:"2028〜2030 · 変革フェーズ",
+          en:"Universal coverage goal, planetary health intelligence, CPOS 2.0 (design goal).",
+          ja:"普遍的カバレッジの目標、地球規模の健康インテリジェンス、CPOS 2.0（設計目標）。" },
+        { enT:"2030+ · Quantum Future", jaT:"2030年以降 · 量子の未来",
+          en:"Quantum biological simulation, CPOS 3.0 (design goal).",
+          ja:"量子生物学的シミュレーション、CPOS 3.0（設計目標）。" }
+      ];
+
+      var DOCK = [
+        [1,"SAFEWAY GUARDIAN","https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo"],
+        [2,"PROCUT STUDIO","https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc"],
+        [3,"SnapMagic","https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8"],
+        [4,"SG AI BAND","https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE"],
+        [5,"EVENT STUDIO","https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo"],
+        [6,"Nick's GitHub Universe","https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8"],
+        [7,"SG CYBER SHIELD X","https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU"],
+        [8,"BUSINESS ARCHITECT / ENGINEER","https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0"],
+        [9,"HERBAL GUARDIAN","https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik"],
+        [10,"CALAMITY REPORT","https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM"],
+        [11,"COMPUTER MEDIC","https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w"],
+        [12,"BP DIARY — Public Edition","https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY"],
+        [13,"SG BUILDMASTER","https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo"],
+        [14,"SG JOB FINDER","https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU"],
+        [15,"SG TRAVEL","https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M"],
+        [16,"SG MARKET RADAR","https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c"],
+        [17,"SG DAYBOOK","https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE"],
+        [18,"SG LEARN PROGRAMMING","https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms"],
+        [19,"SG CAREER ADVISER","https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek"],
+        [20,"SG FAMILY TREE ARCHIVE","https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU"],
+        [21,"SG KNOWLEDGE ATLAS","https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc"],
+        [22,"SG LEDGER","https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ"],
+        [23,"SG LEGAL COMPASS","https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho"],
+        [24,"SG HEALTH DESK","https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo"],
+        [25,"SG PROMO DESK","https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU"],
+        [26,"SG SHOPPING BUDDY","https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU"],
+        [27,"SG DIY MASSAGE TUTORIAL","https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ"],
+        [28,"SG COOKING TUTORIAL","https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY"],
+        [29,"SG NIHONGO & KANJI","https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo"],
+        [30,"SG CAMERA TREASURES","https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A"],
+        [31,"SG FASHION DESIGN","https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ"],
+        [32,"SG SHOOTER'S EYE","https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI"],
+        [33,"SG JAPAN TRAVEL BUDDY","https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A"],
+        [34,"SG PHILIPPINES TRAVEL BUDDY","https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o"],
+        [35,"SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE","https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc"],
+        [36,"SG CAMERA DIY MAINTENANCE (NIKON, CANON, SONY)","https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0"],
+        [37,"SG STANDOUT CAMERA","https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80"],
+        [38,"SG SHOOTER'S MAP JAPAN","https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs"],
+        [39,"SG PROPERTY COMPASS","https://muse.ai/s/sg-property-compass-ixk6orxlxe2hi8/5u3Vnwo5copyEvl-4TbT-u0EDbhMfCS6hq9A3HKYQtM"],
+        [40,"SG BUDGET WISE","https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0"],
+        [41,"SG WORLD TRAVEL BUDDY","https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho"],
+        [42,"SG COOKING PLANNER","https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk"],
+        [43,"SG RETIREMENT PLANNER","https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk6Q1VSKN90TVM0Pr5AeKuksew"],
+        [44,"SG PEOPLE CIRCLE","https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ"],
+        [45,"SG STORM CHASER","https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4"],
+        [46,"SG BUDGET TICKET CHASER","https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4"],
+        [47,"SG eLIBRARY","https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI"],
+        [48,"SG MORNING BOARD","https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o"],
+        [49,"SG OFFICE","https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc"],
+        [50,"SG HEALTH RISK AWARENESS","https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI"],
+        [51,"SG DIGITAL FRONTLINE","https://muse.ai/s/sg-digital-frontline-wc6oxb9xoeleq/31o9sbL682cpgimAF05P1tnRoc_6QR-bUkLZRV68oKo"],
+        [52,"SG CORE OS","https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc"],
+        [53,"SG HOLIDAY PLANNER","https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks"],
+        [54,"SG LOOKBOOK","https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek"],
+        [55,"QUANTUM GUARDIAN PRO","https://muse.ai/s/quantum-guardian-pro-gxd6oxixdxtgc9w/t36ahOCRvsQXhS35bIjNQUJk5izDiqvFCi91B66bavI"],
+        [56,"SG QUANTUM OS","https://muse.ai/s/sg-quantum-os-kc6oxjxxxiexguxg/HPf52O4YEDNe0tknh6dIODdWpOxYdx2D8G8Moaj1xGw"],
+        [57,"SAFEWAY-OS","https://muse.ai/s/safeway-os-cv6oxmixywxkkxw/PIrxTzdbWS-addP30ByU-kDdhbjRQAXrpX4aQAEeBoo"],
+        [58,"AEGIS-OS","https://muse.ai/s/aegis-os-xfxh6oxy5xpxjxyxd9/iB1ShcDBAycyZiRtfhxZIg84Sc6msijwROxG2QplPao"],
+        [59,"SG OS GATE","https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk"],
+        [60,"AETHERMIND-OS","https://muse.ai/s/aethermind-os-xgxb6ox0xgxwxvtja/o0b3ia27IKO9oSfS1tVDlmPfVJqFfRodpU2tO-ga8fc"],
+        [61,"PENTARCHON-OS","https://muse.ai/s/pentarchon-os-xkh6p03ixvskxm/2QrBCyVUI-arRHgJSngNNICENCRivnpI7yYY7Yl_Oy0"],
+        [62,"ELEMENTS-OS","https://muse.ai/s/elements-os-ixf6p0textx06xu/6xNCwZm52jcCs_tyP93yCG_ZuufyIkGeUpOf8fMKcqM"],
+        [63,"QUENNE-AI-OS","https://muse.ai/s/quenne-ai-os-jq6p0xkaymed/bXlntfb7DLubKmVOW7NjVVTW_5TJMm9cwuN_8a3GZiQ"],
+        [64,"TRI-ARCH-AI-OS","https://muse.ai/s/tri-arch-ai-os-hg6p1exuxkxoc3/oqOsIrqqj9uZL2BOZcj3Dk9Iiw39FZfd0ORM63cPprU"],
+        [65,"TRIFORM-INTELLIGENCE-OS","https://muse.ai/s/triform-intelligence-os-xub6p3xw3xwxcqxk/U5I64Ok3gJqtNCZ_9rdiysqS7vV73117ZKyFO-fRI_w"],
+        [66,"SG-TRINITY-OS","https://muse.ai/s/sg-trinity-os-df6p4bxyqxoxw7/SLMa9lzYoiv-fbfWgPsmIeTJat9QgW1rDnD2fp6HABU"],
+        [67,"QUANTUM-BIOLOGICAL-OS","https://muse.ai/s/quantum-biological-os-sf6p5n9bxoxz8/qGmqy-eaYhfkobZl-Its_vAnCArzwyF6RszeJCQ8rqc"],
+        [68,"QUANTUM-6G-AI-OS","https://muse.ai/s/quantum-6g-ai-os-lv6p5xg8xyq5xn/wPGeSsHygTmXiziwtRttlQZEU7yY2bIRg8IV5VRJqNg"],
+        [69,"DUAL-CORE-OS","https://muse.ai/s/dual-core-os-wxl6p5xynnxtxh0/QBehl-UMILwDZLyaz8gukERapnMv9YfS-BzED2znwvQ"],
+        [70,"QUENNE-LINUX-AI-OS","https://muse.ai/s/quenne-linux-ai-os-hz6p7xwxndxoxxxr/LrV6LTLjRYhvVhcVU0EyTvHZB7nTnlOeTLBzmhvQoSw"],
+        [71,"STELLARIS","https://muse.ai/s/stellaris-xcf6p8iowxduk/oZdaWgv68wRZFH-s4OZXbeAp0uD-Njn67PXmT4bRa18"],
+        [72,"ORGANOS","https://muse.ai/s/organos-rh6p97iflpj/qdjoPSa7JhNivZn4PxWj3czNNXyHDXT1c63nlrzIL0g"],
+        [73,"SG-STALLION-OS","https://muse.ai/s/sg-stallion-os-es6p9xqbxkxcdxk/VfQTAb4tpksydWVCLLZLhZFyeSF1Kcd1K-bLRsIaJH4"],
+        [74,"SG-HIS-OS","https://muse.ai/s/sg-his-os-nxq6pkxpdl8bz/pdyQKzw3dGPfoUP5ofVrCspHWguMebimph9VMP0_u1s"],
+        [75,"QUENNE-Space-OS","https://muse.ai/s/quenne-space-os-xhxl6pyxjxgdxkaxf/dmAS9l5HfcwN1ut097rTGl_XYHRVAdnWkU_qgFOtpI8"],
+        [76,"SG PEOPLE CIRCLE + SAFEWAY GUARDIAN","https://muse.ai/s/sg-people-circle-safeway-guardian-xexo6pxnxbv5hxkxo/-h7VsXIUPofixkrvhTgGNd8OIlBnLd09wEBQLBigmQk"],
+        [77,"QUENNE-MED-AI-OS","https://muse.ai/s/quenne-med-ai-os-lb6pxtjxjrx03d/KwNdepkTMBE3MToz4AOFuC1aKDb5bmU2c33HqzWwbcg"]
+      ];
+
+      /* ---------- Rendering ---------- */
+      function el(tag, cls, text){
+        var e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text != null) e.textContent = text;
+        return e;
+      }
+
+      function renderStatic(){
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++){
+          var k = nodes[i].getAttribute("data-i18n");
+          if (T[LANG][k] != null) nodes[i].textContent = T[LANG][k];
+        }
+        document.documentElement.lang = (LANG === "ja") ? "ja" : "en";
+        document.getElementById("btnEn").classList.toggle("active", LANG === "en");
+        document.getElementById("btnJa").classList.toggle("active", LANG === "ja");
+      }
+
+      function renderLayers(){
+        var ul = document.getElementById("layersList");
+        ul.innerHTML = "";
+        LAYERS.forEach(function(L){
+          var li = el("li");
+          li.appendChild(el("span", "lv", L.lv));
+          li.appendChild(el("span", "lname", L[LANG]));
+          ul.appendChild(li);
+        });
+      }
+
+      function renderComponents(){
+        var g = document.getElementById("compGrid");
+        g.innerHTML = "";
+        COMPONENTS.forEach(function(c){
+          var d = el("div", "comp");
+          d.appendChild(el("div", "ico", c.ico));
+          d.appendChild(el("h3", null, LANG === "ja" ? c.jaT : c.enT));
+          d.appendChild(el("p", null, c[LANG]));
+          g.appendChild(d);
+        });
+      }
+
+      function buildTable(spec){
+        var table = el("table");
+        var thead = el("thead"); var tr = el("tr");
+        spec.head[LANG].forEach(function(h){ tr.appendChild(el("th", null, h)); });
+        thead.appendChild(tr); table.appendChild(thead);
+        var tbody = el("tbody");
+        spec.rows.forEach(function(r){
+          var row = el("tr");
+          r[LANG].forEach(function(cell, idx){
+            var td = el("td", null, cell);
+            if (idx === 0) td.style.fontWeight = "700";
+            row.appendChild(td);
+          });
+          tbody.appendChild(row);
+        });
+        table.appendChild(tbody);
+        return table;
+      }
+
+      function renderTables(){
+        var hw = document.getElementById("hwTable"); hw.innerHTML = ""; hw.appendChild(buildTable(HW));
+        var bn = document.getElementById("benchTable"); bn.innerHTML = ""; bn.appendChild(buildTable(BENCH));
+      }
+
+      function renderRows(id, data){
+        var box = document.getElementById(id);
+        box.innerHTML = "";
+        data.forEach(function(item){
+          var d = el("div", "row-item");
+          d.appendChild(el("h3", null, LANG === "ja" ? item.jaT : item.enT));
+          d.appendChild(el("p", null, item[LANG]));
+          box.appendChild(d);
+        });
+      }
+
+      function renderLessons(){
+        var ul = document.getElementById("lessonList");
+        ul.innerHTML = "";
+        LESSONS.forEach(function(L){
+          var li = el("li");
+          li.appendChild(el("h3", null, LANG === "ja" ? L.jaT : L.enT));
+          li.appendChild(el("p", null, L[LANG]));
+          ul.appendChild(li);
+        });
+      }
+
+      function renderDock(){
+        var g = document.getElementById("dockGrid");
+        g.innerHTML = "";
+        DOCK.forEach(function(d){
+          var a = el("a", "tile");
+          a.href = d[2];
+          a.appendChild(el("span", "num", "№ " + d[0]));
+          a.appendChild(el("span", "nm", d[1]));
+          g.appendChild(a);
+        });
+      }
+
+      function renderAll(){
+        renderStatic();
+        renderLayers();
+        renderComponents();
+        renderTables();
+        renderRows("deployRows", DEPLOY);
+        renderRows("secRows", SECURITY);
+        renderLessons();
+        renderRows("ghplRows", GHPL);
+        renderRows("roadRows", ROADMAP);
+        renderDock();
+        buildConverterOptions();
+        convert();
+        renderNotes();
+        updateCompassText();
+      }
+
+      /* ---------- Language toggle ---------- */
+      document.getElementById("btnEn").addEventListener("click", function(){ LANG = "en"; renderAll(); });
+      document.getElementById("btnJa").addEventListener("click", function(){ LANG = "ja"; renderAll(); });
+
+      /* ---------- Calculator ---------- */
+      var calc = { cur: "0", acc: null, op: null, fresh: true };
+      var calcDisplay = document.getElementById("calcDisplay");
+      function calcShow(){ calcDisplay.textContent = calc.cur; }
+      function calcInput(key){
+        if (/^[0-9]$/.test(key)){
+          if (calc.fresh || calc.cur === "0"){ calc.cur = key; calc.fresh = false; }
+          else if (calc.cur.replace(/[-.]/g,"").length < 12){ calc.cur += key; }
+        } else if (key === "."){
+          if (calc.fresh){ calc.cur = "0."; calc.fresh = false; }
+          else if (calc.cur.indexOf(".") === -1){ calc.cur += "."; }
+        } else if (key === "C"){
+          calc = { cur: "0", acc: null, op: null, fresh: true };
+        } else if (key === "⌫"){
+          if (!calc.fresh){ calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : "0"; }
+        } else if (key === "±"){
+          if (calc.cur !== "0"){ calc.cur = calc.cur.charAt(0) === "-" ? calc.cur.slice(1) : "-" + calc.cur; }
+        } else if (key === "+" || key === "−" || key === "×" || key === "÷"){
+          calcCompute();
+          calc.acc = parseFloat(calc.cur); calc.op = key; calc.fresh = true;
+        } else if (key === "="){
+          calcCompute(); calc.op = null; calc.acc = null; calc.fresh = true;
+        }
+        calcShow();
+      }
+      function calcCompute(){
+        if (calc.acc === null || calc.op === null || calc.fresh) return;
+        var b = parseFloat(calc.cur), a = calc.acc, r;
+        if (calc.op === "+") r = a + b;
+        else if (calc.op === "−") r = a - b;
+        else if (calc.op === "×") r = a * b;
+        else if (calc.op === "÷") r = (b === 0) ? NaN : a / b;
+        calc.cur = isNaN(r) ? "Error" : String(Math.round(r * 1e10) / 1e10);
+      }
+      (function buildCalc(){
+        var keys = ["C","±","⌫","÷","7","8","9","×","4","5","6","−","1","2","3","+","0",".","="];
+        var grid = document.getElementById("calcGrid");
+        keys.forEach(function(k){
+          var b = el("button", null, k);
+          b.type = "button";
+          if ("÷×−+=".indexOf(k) !== -1) b.className = "op";
+          if (k === "0") b.style.gridColumn = "span 2";
+          b.addEventListener("click", function(){ calcInput(k); });
+          grid.appendChild(b);
+        });
+      })();
+
+      /* ---------- Compass ---------- */
+      var compassStarted = false, lastHeading = null;
+      var CARD = { en:["N","NE","E","SE","S","SW","W","NW"], ja:["北","北東","東","南東","南","南西","西","北西"] };
+      function updateCompassText(){
+        var read = document.getElementById("compassRead");
+        var msg = document.getElementById("compassMsg");
+        if (lastHeading === null){
+          read.textContent = "—";
+          if (!compassStarted) msg.textContent = "";
+          return;
+        }
+        var idx = Math.round(lastHeading / 45) % 8;
+        read.textContent = Math.round(lastHeading) + "° " + CARD[LANG][idx];
+        msg.textContent = t("compass_wait");
+      }
+      function onOrient(e){
+        var h = null;
+        if (typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+        else if (typeof e.alpha === "number") h = 360 - e.alpha;
+        if (h === null) return;
+        lastHeading = ((h % 360) + 360) % 360;
+        document.getElementById("needle").style.transform = "rotate(" + lastHeading + "deg)";
+        updateCompassText();
+      }
+      document.getElementById("compassBtn").addEventListener("click", function(){
+        var msg = document.getElementById("compassMsg");
+        function start(){
+          if (!("DeviceOrientationEvent" in window)){ msg.textContent = t("compass_fallback"); return; }
+          window.addEventListener("deviceorientation", onOrient, true);
+          compassStarted = true;
+          msg.textContent = t("compass_wait");
+          setTimeout(function(){
+            if (lastHeading === null && compassStarted) msg.textContent = t("compass_fallback");
+          }, 3500);
+        }
+        if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function"){
+          DeviceOrientationEvent.requestPermission().then(function(res){
+            if (res === "granted") start(); else msg.textContent = t("compass_fallback");
+          }).catch(function(){ msg.textContent = t("compass_fallback"); });
+        } else { start(); }
+      });
+
+      /* ---------- Flashlight ---------- */
+      var overlay = document.getElementById("flashOverlay");
+      document.getElementById("flashBtn").addEventListener("click", function(){ overlay.classList.add("on"); });
+      document.getElementById("flashOff").addEventListener("click", function(){ overlay.classList.remove("on"); });
+
+      /* ---------- Stopwatch ---------- */
+      var sw = { running:false, startAt:0, elapsed:0, raf:null };
+      var swRead = document.getElementById("swRead");
+      function fmtSW(ms){
+        var m = Math.floor(ms / 60000), s = Math.floor((ms % 60000) / 1000), cs = Math.floor((ms % 1000) / 10);
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + (cs < 10 ? "0" : "") + cs;
+      }
+      function swTick(){
+        swRead.textContent = fmtSW(sw.elapsed + (Date.now() - sw.startAt));
+        sw.raf = requestAnimationFrame(swTick);
+      }
+      document.getElementById("swStart").addEventListener("click", function(){
+        if (sw.running) return;
+        sw.running = true; sw.startAt = Date.now(); swTick();
+      });
+      document.getElementById("swPause").addEventListener("click", function(){
+        if (!sw.running) return;
+        sw.elapsed += Date.now() - sw.startAt; sw.running = false;
+        cancelAnimationFrame(sw.raf); swRead.textContent = fmtSW(sw.elapsed);
+      });
+      document.getElementById("swReset").addEventListener("click", function(){
+        sw.running = false; sw.elapsed = 0; cancelAnimationFrame(sw.raf);
+        swRead.textContent = "00:00.00";
+      });
+
+      /* ---------- Timer ---------- */
+      var timer = { running:false, endAt:0, remain:0, int:null };
+      var timerRead = document.getElementById("timerRead");
+      var timerMsg = document.getElementById("timerMsg");
+      var audioCtx = null;
+      function fmtTimer(sec){
+        sec = Math.max(0, Math.ceil(sec));
+        var m = Math.floor(sec / 60), s = sec % 60;
+        return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function beep(){
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          for (var i = 0; i < 3; i++){
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.connect(g); g.connect(audioCtx.destination);
+            o.frequency.value = 880;
+            var t0 = audioCtx.currentTime + i * 0.35;
+            g.gain.setValueAtTime(0.001, t0);
+            g.gain.exponentialRampToValueAtTime(0.4, t0 + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
+            o.start(t0); o.stop(t0 + 0.3);
+          }
+        } catch (err) { /* sound is a bonus; the on-screen message always shows */ }
+      }
+      function timerTick(){
+        var left = (timer.endAt - Date.now()) / 1000;
+        if (left <= 0){
+          clearInterval(timer.int); timer.running = false; timer.remain = 0;
+          timerRead.textContent = "00:00";
+          timerMsg.textContent = t("timer_done");
+          beep();
+          if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+          return;
+        }
+        timerRead.textContent = fmtTimer(left);
+      }
+      document.getElementById("timerStart").addEventListener("click", function(){
+        if (timer.running) return;
+        if (timer.remain <= 0){
+          var mins = parseFloat(document.getElementById("timerMin").value);
+          if (!mins || mins <= 0) return;
+          timer.remain = mins * 60;
+        }
+        timerMsg.textContent = "";
+        timer.endAt = Date.now() + timer.remain * 1000;
+        timer.running = true;
+        timerRead.textContent = fmtTimer(timer.remain);
+        timer.int = setInterval(timerTick, 200);
+      });
+      document.getElementById("timerPause").addEventListener("click", function(){
+        if (!timer.running) return;
+        timer.remain = Math.max(0, (timer.endAt - Date.now()) / 1000);
+        timer.running = false; clearInterval(timer.int);
+        timerRead.textContent = fmtTimer(timer.remain);
+      });
+      document.getElementById("timerReset").addEventListener("click", function(){
+        timer.running = false; timer.remain = 0; clearInterval(timer.int);
+        timerRead.textContent = "00:00"; timerMsg.textContent = "";
+      });
+
+      /* ---------- Unit converter ---------- */
+      var UNITS = {
+        length: {
+          label: "cat_length", base: "m",
+          items: [
+            { id:"m", en:"Meters (m)", ja:"メートル (m)", f:1 },
+            { id:"km", en:"Kilometers (km)", ja:"キロメートル (km)", f:1000 },
+            { id:"mi", en:"Miles (mi)", ja:"マイル (mi)", f:1609.344 },
+            { id:"ft", en:"Feet (ft)", ja:"フィート (ft)", f:0.3048 }
+          ]
+        },
+        weight: {
+          label: "cat_weight", base: "kg",
+          items: [
+            { id:"kg", en:"Kilograms (kg)", ja:"キログラム (kg)", f:1 },
+            { id:"g", en:"Grams (g)", ja:"グラム (g)", f:0.001 },
+            { id:"lb", en:"Pounds (lb)", ja:"ポンド (lb)", f:0.45359237 }
+          ]
+        },
+        temp: {
+          label: "cat_temp", base: "c",
+          items: [
+            { id:"c", en:"Celsius (°C)", ja:"摂氏 (°C)" },
+            { id:"f", en:"Fahrenheit (°F)", ja:"華氏 (°F)" }
+          ]
+        }
+      };
+      var convCat = document.getElementById("convCat");
+      var convFrom = document.getElementById("convFrom");
+      var convTo = document.getElementById("convTo");
+      var convVal = document.getElementById("convVal");
+      function fillUnits(){
+        var cat = UNITS[convCat.value];
+        var prevF = convFrom.value, prevT = convTo.value;
+        convFrom.innerHTML = ""; convTo.innerHTML = "";
+        cat.items.forEach(function(u){
+          var o1 = el("option", null, u[LANG]); o1.value = u.id; convFrom.appendChild(o1);
+          var o2 = el("option", null, u[LANG]); o2.value = u.id; convTo.appendChild(o2);
+        });
+        if (prevF && cat.items.some(function(u){ return u.id === prevF; })) convFrom.value = prevF;
+        if (prevT && cat.items.some(function(u){ return u.id === prevT; })) convTo.value = prevT;
+        if (convFrom.value === convTo.value && cat.items.length > 1) convTo.value = cat.items[1].id;
+      }
+      function buildConverterOptions(){
+        var prevCat = convCat.value || "length";
+        convCat.innerHTML = "";
+        Object.keys(UNITS).forEach(function(k){
+          var o = el("option", null, t(UNITS[k].label)); o.value = k; convCat.appendChild(o);
+        });
+        convCat.value = prevCat;
+        fillUnits();
+      }
+      function convert(){
+        var cat = UNITS[convCat.value];
+        var v = parseFloat(convVal.value);
+        var out = document.getElementById("convResult");
+        if (isNaN(v)){ out.textContent = ""; return; }
+        var fromU = null, toU = null;
+        cat.items.forEach(function(u){ if (u.id === convFrom.value) fromU = u; if (u.id === convTo.value) toU = u; });
+        var r;
+        if (convCat.value === "temp"){
+          var c = (fromU.id === "c") ? v : (v - 32) * 5 / 9;
+          r = (toU.id === "c") ? c : c * 9 / 5 + 32;
+        } else {
+          r = v * fromU.f / toU.f;
+        }
+        var rs = Math.round(r * 10000) / 10000;
+        out.textContent = v + " " + unitShort(fromU) + " = " + rs + " " + unitShort(toU);
+      }
+      function unitShort(u){
+        var m = /\(([^)]+)\)/.exec(u.en);
+        return m ? m[1] : u.id;
+      }
+      convCat.addEventListener("change", function(){ fillUnits(); convert(); });
+      convFrom.addEventListener("change", convert);
+      convTo.addEventListener("change", convert);
+      convVal.addEventListener("input", convert);
+
+      /* ---------- SG FILES (in-memory notes) ---------- */
+      var notes = [];
+      function renderNotes(){
+        var box = document.getElementById("noteList");
+        box.innerHTML = "";
+        if (notes.length === 0){ box.appendChild(el("p", "scope-note", t("files_empty"))); return; }
+        notes.forEach(function(n, i){
+          var d = el("div", "note-item");
+          d.appendChild(el("h4", null, n.title));
+          d.appendChild(el("p", null, n.body));
+          var b = el("button", null, t("files_del"));
+          b.type = "button";
+          b.addEventListener("click", function(){ notes.splice(i, 1); renderNotes(); });
+          d.appendChild(b);
+          box.appendChild(d);
+        });
+      }
+      document.getElementById("noteAdd").addEventListener("click", function(){
+        var titleEl = document.getElementById("noteTitle");
+        var bodyEl = document.getElementById("noteBody");
+        var title = titleEl.value.trim(), body = bodyEl.value.trim();
+        if (!title && !body) return;
+        notes.push({ title: title || "—", body: body });
+        titleEl.value = ""; bodyEl.value = "";
+        renderNotes();
+      });
+
+      renderAll();
+      calcShow();
+    </script>
+  </body>
+</html>
