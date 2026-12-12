@@ -1,0 +1,702 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG MULTIMODAL APP-BUILDER</title>
+    <style>
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        font-size: 19px;
+        line-height: 1.5;
+        color: #ffffff;
+        background: linear-gradient(180deg, #0c1e57 0%, #071238 55%, #04081f 100%);
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, input, textarea, select, label.filebtn { min-height: 48px; }
+      button { font-family: inherit; cursor: pointer; }
+
+      .wrap { max-width: 1240px; margin: 0 auto; padding: 18px 16px 40px; }
+
+      /* ---------- Masthead ---------- */
+      .masthead { text-align: center; padding: 10px 6px 4px; }
+      .masthead h1 {
+        margin: 0;
+        font-size: clamp(30px, 5.4vw, 52px);
+        font-weight: 900;
+        letter-spacing: .02em;
+        color: #ffd94d;
+        text-shadow: 0 3px 0 #7a5200, 0 6px 14px rgba(0,0,0,.55);
+      }
+      .masthead p {
+        margin: 8px auto 0;
+        max-width: 760px;
+        font-size: clamp(17px, 2.4vw, 21px);
+        color: #dbe4ff;
+      }
+      .langrow { display: flex; justify-content: center; gap: 14px; margin: 18px 0 6px; flex-wrap: wrap; }
+
+      /* ---------- Dragon Quest pieces ---------- */
+      .dq {
+        background: linear-gradient(180deg, #2b4bd8 0%, #1a2f96 60%, #14236e 100%);
+        border: 3px solid #ffffff;
+        border-radius: 14px;
+        box-shadow: inset 0 0 0 4px #0d1a52, inset 0 0 0 7px #ffffff, 0 8px 0 rgba(0,0,0,.45), 0 14px 22px rgba(0,0,0,.35);
+      }
+      .btn3d {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        padding: 12px 22px;
+        font-size: 20px; font-weight: 800; letter-spacing: .01em;
+        color: #ffffff; text-align: center; text-decoration: none;
+        background: linear-gradient(180deg, #4163e8 0%, #2440b8 55%, #182c86 100%);
+        border: 3px solid #ffffff; border-radius: 12px;
+        box-shadow: 0 6px 0 #081038, 0 10px 14px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.55);
+        transition: transform .06s ease, box-shadow .06s ease;
+        user-select: none; -webkit-user-select: none; touch-action: manipulation;
+      }
+      .btn3d:active { transform: translateY(5px); box-shadow: 0 1px 0 #081038, 0 3px 6px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.4); }
+      .btn3d.gold {
+        background: linear-gradient(180deg, #ffe066 0%, #ffc61a 55%, #f5a301 100%);
+        color: #2a1c00;
+        box-shadow: 0 6px 0 #7a5200, 0 10px 14px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.75);
+      }
+      .btn3d.gold:active { transform: translateY(5px); box-shadow: 0 1px 0 #7a5200, 0 3px 6px rgba(0,0,0,.4); }
+      .btn3d.small { font-size: 17px; padding: 8px 16px; min-height: 44px; }
+      .btn3d[disabled] { opacity: .55; pointer-events: none; }
+      .langbtn.active {
+        background: linear-gradient(180deg, #ffe066 0%, #ffc61a 55%, #f5a301 100%);
+        color: #2a1c00;
+        box-shadow: 0 6px 0 #7a5200, 0 10px 14px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.75);
+      }
+
+      /* ---------- Studio layout ---------- */
+      .studio { display: grid; grid-template-columns: minmax(0,1fr) 430px; gap: 26px; margin-top: 20px; align-items: start; }
+      @media (max-width: 940px) { .studio { grid-template-columns: minmax(0,1fr); } }
+
+      .panel { padding: 20px 20px 22px; margin-bottom: 24px; }
+      .panel h2 {
+        margin: 0 0 6px; font-size: 25px; font-weight: 900; letter-spacing: .03em; color: #ffd94d;
+        text-shadow: 0 2px 0 rgba(0,0,0,.5);
+        display: flex; align-items: center; gap: 10px;
+      }
+      .panel h2 .mode-ico { font-size: 26px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+      .panel .hint { margin: 0 0 14px; color: #dbe4ff; font-size: 17px; }
+      .panel label.flabel { display: block; font-weight: 800; margin: 12px 0 6px; color: #ffffff; }
+      .panel input[type="text"], .panel textarea {
+        width: 100%; font: inherit; font-size: 20px; color: #ffffff;
+        background: #0c1c55; border: 3px solid #ffffff; border-radius: 10px;
+        padding: 12px 14px; outline: none;
+      }
+      .panel textarea { min-height: 132px; resize: vertical; line-height: 1.55; }
+      .panel input[type="text"]:focus, .panel textarea:focus { box-shadow: 0 0 0 3px #ffd94d; }
+      input[type="file"].hiddenfile { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+
+      .photogrid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+      .photogrid figure { margin: 0; position: relative; width: 108px; }
+      .photogrid img { width: 108px; height: 108px; object-fit: cover; border-radius: 10px; border: 3px solid #ffffff; display: block; }
+      .photogrid button {
+        margin-top: 6px; width: 100%; min-height: 40px; font-size: 15px; font-weight: 700;
+        background: #8c1d18; color: #fff; border: 2px solid #ffffff; border-radius: 8px;
+      }
+      .countline { margin-top: 12px; font-weight: 700; color: #ffe9a3; }
+      .filmline { margin-top: 12px; font-weight: 700; color: #ffe9a3; word-break: break-all; }
+      .warnbox {
+        margin-top: 12px; padding: 12px 14px; border-radius: 10px;
+        background: #5c4300; border: 3px solid #ffd94d; color: #fff7dd; font-size: 17px; font-weight: 600;
+      }
+
+      .stylerow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+      @media (max-width: 560px) { .stylerow { grid-template-columns: 1fr; } }
+      .stylepick { padding: 10px; text-align: center; font-size: 17px; flex-direction: column; align-items: stretch; }
+      .stylepick .swatch { display: block; width: 100%; height: 54px; border-radius: 8px; margin-bottom: 8px; border: 3px solid #ffffff; }
+      .sw-dq { background: linear-gradient(180deg, #2b4bd8, #14236e); box-shadow: inset 0 0 0 3px #0d1a52, inset 0 0 0 5px #ffffff; }
+      .sw-navy { background: linear-gradient(180deg, #10275e, #050f2c); box-shadow: inset 0 0 0 3px #c9a227; }
+      .sw-clean { background: linear-gradient(180deg, #ffffff, #e8eef7); }
+      .stylepick.chosen {
+        background: linear-gradient(180deg, #ffe066 0%, #ffc61a 55%, #f5a301 100%); color: #2a1c00;
+        box-shadow: 0 6px 0 #7a5200, 0 10px 14px rgba(0,0,0,.45), inset 0 2px 0 rgba(255,255,255,.75);
+      }
+
+      .actions { display: grid; gap: 16px; }
+      .actions .btn3d { width: 100%; font-size: 23px; padding: 16px 20px; }
+      .status {
+        min-height: 30px; text-align: center; font-weight: 800; font-size: 19px; color: #aef2b0;
+        text-shadow: 0 2px 4px rgba(0,0,0,.6);
+      }
+
+      /* ---------- Phone preview ---------- */
+      .previewcol { position: sticky; top: 14px; }
+      @media (max-width: 940px) { .previewcol { position: static; } }
+      .previewlabel { text-align: center; font-weight: 900; letter-spacing: .04em; color: #ffd94d; font-size: 20px; margin: 4px 0 12px; text-shadow: 0 2px 0 rgba(0,0,0,.55); }
+      .phone {
+        margin: 0 auto; max-width: 400px; background: #050505; border-radius: 46px; padding: 13px;
+        box-shadow: 0 18px 40px rgba(0,0,0,.6), inset 0 0 0 3px #3a3a3a;
+      }
+      .screen { border-radius: 34px; overflow: hidden; min-height: 600px; display: flex; flex-direction: column; }
+      .notch { height: 26px; display: flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+      .notch i { width: 110px; height: 18px; border-radius: 10px; background: rgba(0,0,0,.85); display: block; }
+      .appbody { padding: 20px 18px 26px; flex: 1 0 auto; }
+      .appbody h3 { margin: 2px 0 16px; font-size: 30px; line-height: 1.25; font-weight: 900; text-align: center; overflow-wrap: break-word; }
+      .appbody .lines p { margin: 0 0 12px; font-size: 19px; overflow-wrap: break-word; }
+      .appbody img.app-photo { width: 100%; height: auto; display: block; margin: 0 0 14px; }
+      .appbody video { width: 100%; display: block; margin: 0 0 14px; background: #000; }
+      .slot {
+        border: 3px dashed currentColor; border-radius: 12px; padding: 22px 14px; text-align: center;
+        font-weight: 700; font-size: 17px; margin: 0 0 14px; opacity: .92;
+      }
+      .speakbtn {
+        display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%;
+        min-height: 56px; margin-top: 8px; font-size: 20px; font-weight: 900; border-radius: 12px; cursor: pointer;
+        font-family: inherit; touch-action: manipulation;
+      }
+
+      /* Theme: Dragon Quest */
+      .theme-dq { background: linear-gradient(180deg, #2b4bd8 0%, #1a2f96 60%, #12236b 100%); color: #ffffff; }
+      .theme-dq .notch { background: transparent; }
+      .theme-dq h3 { color: #ffd94d; text-shadow: 0 2px 0 #7a5200; }
+      .theme-dq img.app-photo, .theme-dq video { border: 3px solid #fff; border-radius: 10px; box-shadow: inset 0 0 0 3px #0d1a52; outline: 3px solid #ffffff; outline-offset: -9px; }
+      .theme-dq video { outline: none; box-shadow: none; }
+      .theme-dq .speakbtn { background: linear-gradient(180deg,#ffe066,#f5a301); color: #2a1c00; border: 3px solid #ffffff; box-shadow: 0 5px 0 #7a5200; }
+      .theme-dq .speakbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #7a5200; }
+      .theme-dq .slot { background: rgba(255,255,255,.08); }
+
+      /* Theme: Navy & Gold */
+      .theme-navy { background: linear-gradient(180deg, #10275e 0%, #081a42 60%, #040c26 100%); color: #f4ecd8; }
+      .theme-navy h3 { color: #e9c766; letter-spacing: .02em; }
+      .theme-navy img.app-photo, .theme-navy video { border: 2px solid #c9a227; border-radius: 6px; }
+      .theme-navy .speakbtn { background: transparent; color: #e9c766; border: 2px solid #c9a227; box-shadow: 0 5px 0 #6b5510; }
+      .theme-navy .speakbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #6b5510; }
+      .theme-navy .slot { background: rgba(201,162,39,.08); }
+
+      /* Theme: Clean Light */
+      .theme-clean { background: #f7f9fc; color: #14263f; }
+      .theme-clean .notch i { background: rgba(20,38,63,.25); }
+      .theme-clean h3 { color: #0c2d5a; }
+      .theme-clean img.app-photo, .theme-clean video { border-radius: 14px; box-shadow: 0 4px 14px rgba(12,45,90,.18); }
+      .theme-clean .speakbtn { background: #0c2d5a; color: #ffffff; border: none; box-shadow: 0 5px 0 #061a36; }
+      .theme-clean .speakbtn:active { transform: translateY(4px); box-shadow: 0 1px 0 #061a36; }
+      .theme-clean .slot { background: #eef3fa; }
+
+      footer {
+        margin-top: 34px; text-align: center; color: #b9c6f2; font-size: 16px; padding: 0 12px;
+      }
+      footer .fname { color: #ffd94d; font-weight: 800; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="masthead">
+        <h1 data-i18n="appTitle">SG MULTIMODAL APP-BUILDER</h1>
+        <p data-i18n="tagline">Words + photos + film + voice — understood together, fused into one app.</p>
+        <div class="langrow" role="group" aria-label="Language">
+          <button type="button" class="btn3d langbtn active" id="btnEn">ENGLISH</button>
+          <button type="button" class="btn3d langbtn" id="btnJa">日本語</button>
+        </div>
+      </header>
+
+      <div class="studio">
+        <div class="controls">
+          <!-- WORDS -->
+          <section class="panel dq" aria-labelledby="hWords">
+            <h2 id="hWords"><span class="mode-ico" aria-hidden="true">✍️</span><span data-i18n="wordsTitle">WORDS</span></h2>
+            <p class="hint" data-i18n="wordsHint">Type your app's title and its words. One line per line — each line becomes a line in your app.</p>
+            <label class="flabel" for="inTitle" data-i18n="titleLabel">App title</label>
+            <input type="text" id="inTitle" autocomplete="off" />
+            <label class="flabel" for="inLines" data-i18n="linesLabel">Your words (one per line)</label>
+            <textarea id="inLines"></textarea>
+          </section>
+
+          <!-- PHOTO -->
+          <section class="panel dq" aria-labelledby="hPhoto">
+            <h2 id="hPhoto"><span class="mode-ico" aria-hidden="true">📷</span><span data-i18n="photoTitle">PHOTOS</span></h2>
+            <p class="hint" data-i18n="photoHint">Choose photos from your device. They appear inside your app. Your files never leave your device.</p>
+            <label class="btn3d" for="inPhotos"><span aria-hidden="true">🖼️</span><span data-i18n="photoBtn">ADD PHOTOS</span></label>
+            <input type="file" class="hiddenfile" id="inPhotos" accept="image/*" multiple />
+            <div class="photogrid" id="photoGrid"></div>
+            <div class="countline" id="photoCount"></div>
+          </section>
+
+          <!-- FILM -->
+          <section class="panel dq" aria-labelledby="hFilm">
+            <h2 id="hFilm"><span class="mode-ico" aria-hidden="true">🎬</span><span data-i18n="filmTitle">FILM</span></h2>
+            <p class="hint" data-i18n="filmHint">Choose one film from your device. It plays inside your app — tap to play.</p>
+            <label class="btn3d" for="inFilm"><span aria-hidden="true">🎞️</span><span data-i18n="filmBtn">CHOOSE A FILM</span></label>
+            <input type="file" class="hiddenfile" id="inFilm" accept="video/*" />
+            <div class="filmline" id="filmLine"></div>
+            <div id="filmActions" style="margin-top:10px;"></div>
+            <div class="warnbox" id="filmWarn" hidden></div>
+          </section>
+
+          <!-- VOICE -->
+          <section class="panel dq" aria-labelledby="hVoice">
+            <h2 id="hVoice"><span class="mode-ico" aria-hidden="true">🔊</span><span data-i18n="voiceTitle">VOICE</span></h2>
+            <p class="hint" data-i18n="voiceHint">Your app can read its words aloud with your device's own voice. The voice follows the page language — English or Japanese.</p>
+            <button type="button" class="btn3d" id="btnSpeakTest"><span aria-hidden="true">▶️</span><span data-i18n="voiceTest">HEAR IT NOW</span></button>
+            <button type="button" class="btn3d" id="btnSpeakStop" style="margin-left:10px;"><span data-i18n="voiceStop">STOP</span></button>
+          </section>
+
+          <!-- STYLE -->
+          <section class="panel dq" aria-labelledby="hStyle">
+            <h2 id="hStyle"><span class="mode-ico" aria-hidden="true">👑</span><span data-i18n="styleTitle">STYLE</span></h2>
+            <p class="hint" data-i18n="styleHint">Choose a dress for your app.</p>
+            <div class="stylerow">
+              <button type="button" class="btn3d stylepick chosen" data-style="dq"><span class="swatch sw-dq" aria-hidden="true"></span><span data-i18n="styleDq">Dragon Quest</span></button>
+              <button type="button" class="btn3d stylepick" data-style="navy"><span class="swatch sw-navy" aria-hidden="true"></span><span data-i18n="styleNavy">Navy &amp; Gold</span></button>
+              <button type="button" class="btn3d stylepick" data-style="clean"><span class="swatch sw-clean" aria-hidden="true"></span><span data-i18n="styleClean">Clean Light</span></button>
+            </div>
+          </section>
+
+          <!-- ACTIONS -->
+          <section class="panel dq" aria-labelledby="hBuild">
+            <h2 id="hBuild"><span class="mode-ico" aria-hidden="true">🛠️</span><span data-i18n="buildTitle">BUILD</span></h2>
+            <div class="actions">
+              <button type="button" class="btn3d gold" id="btnBuild"><span aria-hidden="true">⚡</span><span data-i18n="buildBtn">BUILD MY APP</span></button>
+              <button type="button" class="btn3d" id="btnDownload"><span aria-hidden="true">⬇️</span><span data-i18n="downloadBtn">DOWNLOAD APP</span></button>
+              <div class="status" id="status" role="status" aria-live="polite"></div>
+            </div>
+          </section>
+        </div>
+
+        <!-- PREVIEW -->
+        <div class="previewcol">
+          <div class="previewlabel" data-i18n="previewLabel">YOUR APP — LIVE PREVIEW</div>
+          <div class="phone">
+            <div class="screen theme-dq" id="screen">
+              <div class="notch" aria-hidden="true"><i></i></div>
+              <div class="appbody" id="appBody"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <span data-i18n="createdBy">Created by</span> <span class="fname">Nick Santiago</span> · <span data-i18n="founderOf">Founder, QUENNE Initiative</span> · © 2026
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      var FILM_CARRY_LIMIT = 12 * 1024 * 1024; // ~12 MB: bigger films play here but cannot travel inside a downloaded file
+
+      var EXAMPLE = {
+        en: {
+          title: "MY FIRST MULTIMODAL APP",
+          lines: [
+            "This app was born from many modes at once.",
+            "Words I typed. Photos I will add. A film I will choose. A voice that reads aloud.",
+            "Add your own photo and film in the panels — they appear right here, inside your app."
+          ]
+        },
+        ja: {
+          title: "はじめてのマルチモーダルアプリ",
+          lines: [
+            "このアプリは、いろいろなモードがひとつになって生まれました。",
+            "打った言葉。これから加える写真。選ぶフィルム。読み上げる声。",
+            "パネルから自分の写真とフィルムを加えてください。ここ、あなたのアプリの中に現れます。"
+          ]
+        }
+      };
+
+      var I18N = {
+        en: {
+          appTitle: "SG MULTIMODAL APP-BUILDER",
+          tagline: "Words + photos + film + voice — understood together, fused into one app.",
+          wordsTitle: "WORDS",
+          wordsHint: "Type your app's title and its words. One line per line — each line becomes a line in your app.",
+          titleLabel: "App title",
+          linesLabel: "Your words (one per line)",
+          photoTitle: "PHOTOS",
+          photoHint: "Choose photos from your device. They appear inside your app. Your files never leave your device.",
+          photoBtn: "ADD PHOTOS",
+          photoRemove: "Remove",
+          photoCount: function (n) { return n === 0 ? "No photos yet — your app shows an open slot." : "Photos inside your app: " + n; },
+          filmTitle: "FILM",
+          filmHint: "Choose one film from your device. It plays inside your app — tap to play.",
+          filmBtn: "CHOOSE A FILM",
+          filmNone: "No film yet — your app shows an open slot.",
+          filmChosen: function (name, size) { return "Film: " + name + " (" + size + ")"; },
+          filmRemove: "REMOVE FILM",
+          filmTooBig: function (size) { return "Your film is " + size + ". It plays in the preview, but it is too large to travel inside the downloaded file — the download will carry everything else."; },
+          voiceTitle: "VOICE",
+          voiceHint: "Your app can read its words aloud with your device's own voice. The voice follows the page language — English or Japanese.",
+          voiceTest: "HEAR IT NOW",
+          voiceStop: "STOP",
+          voiceEmpty: "Type a title or some words first, then I can read them aloud.",
+          styleTitle: "STYLE",
+          styleHint: "Choose a dress for your app.",
+          styleDq: "Dragon Quest",
+          styleNavy: "Navy & Gold",
+          styleClean: "Clean Light",
+          buildTitle: "BUILD",
+          buildBtn: "BUILD MY APP",
+          downloadBtn: "DOWNLOAD APP",
+          builtMsg: "Built! Your app is alive in the preview.",
+          previewLabel: "YOUR APP — LIVE PREVIEW",
+          readAloud: "READ ALOUD",
+          photoSlot: "📷 Your photo will appear here",
+          filmSlot: "🎬 Your film will appear here",
+          downloadedMsg: "Downloaded! Open that file anywhere — your app runs on its own.",
+          downloadedNoFilm: "Downloaded — everything except the film, which was too large to travel inside the file.",
+          filmNoteInApp: "The film was too large to travel inside this file. Everything else made the trip.",
+          createdBy: "Created by",
+          founderOf: "Founder, QUENNE Initiative",
+          untitled: "MY APP"
+        },
+        ja: {
+          appTitle: "SG マルチモーダル・アプリビルダー",
+          tagline: "言葉＋写真＋フィルム＋声 — まとめて理解して、ひとつのアプリに。",
+          wordsTitle: "言葉",
+          wordsHint: "アプリの題名と文章を打ってください。1行ずつ — そのままアプリの行になります。",
+          titleLabel: "アプリの題名",
+          linesLabel: "文章（1行にひとつ）",
+          photoTitle: "写真",
+          photoHint: "端末から写真を選んでください。アプリの中に現れます。ファイルが端末の外に出ることはありません。",
+          photoBtn: "写真を加える",
+          photoRemove: "消す",
+          photoCount: function (n) { return n === 0 ? "まだ写真はありません — アプリには空き枠が出ます。" : "アプリの中の写真：" + n + "枚"; },
+          filmTitle: "フィルム",
+          filmHint: "端末から動画をひとつ選んでください。アプリの中で再生できます — タップで再生。",
+          filmBtn: "動画を選ぶ",
+          filmNone: "まだ動画はありません — アプリには空き枠が出ます。",
+          filmChosen: function (name, size) { return "動画：" + name + "（" + size + "）"; },
+          filmRemove: "動画を消す",
+          filmTooBig: function (size) { return "動画は " + size + " あります。プレビューでは再生できますが、ダウンロードファイルの中に入れて運ぶには大きすぎます — ダウンロードにはそれ以外が全部入ります。"; },
+          voiceTitle: "声",
+          voiceHint: "アプリは端末の声で文章を読み上げます。声はページの言語に合わせます — 英語か日本語です。",
+          voiceTest: "今すぐ聞く",
+          voiceStop: "止める",
+          voiceEmpty: "まず題名か文章を打ってください。それから読み上げます。",
+          styleTitle: "スタイル",
+          styleHint: "アプリの衣装を選んでください。",
+          styleDq: "ドラゴンクエスト風",
+          styleNavy: "ネイビー＆ゴールド",
+          styleClean: "クリーンライト",
+          buildTitle: "作る",
+          buildBtn: "アプリを作る",
+          downloadBtn: "アプリをダウンロード",
+          builtMsg: "完成！プレビューでアプリが動いています。",
+          previewLabel: "あなたのアプリ — ライブプレビュー",
+          readAloud: "読み上げ",
+          photoSlot: "📷 ここにあなたの写真が現れます",
+          filmSlot: "🎬 ここにあなたの動画が現れます",
+          downloadedMsg: "ダウンロード完了！そのファイルをどこで開いても、アプリがそのまま動きます。",
+          downloadedNoFilm: "ダウンロード完了 — 動画だけは大きすぎて入らなかったので、それ以外が全部入っています。",
+          filmNoteInApp: "動画が大きすぎて、このファイルの中には入りませんでした。他のものは全部入っています。",
+          createdBy: "作った人：",
+          founderOf: "QUENNE Initiative 創設者",
+          untitled: "マイアプリ"
+        }
+      };
+
+      var state = {
+        lang: "en",
+        style: "dq",
+        photos: [],        // data URLs (downscaled JPEG)
+        film: null         // { name, size, url (object URL), dataUrl|null, tooBig }
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var inTitle = $("inTitle"), inLines = $("inLines");
+      function t(key) { return I18N[state.lang][key]; }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function fmtSize(bytes) {
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return Math.round(bytes / 1024) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+      function getLines() {
+        return inLines.value.split("\n").map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
+      }
+      function getTitle() { return inTitle.value.trim() || t("untitled"); }
+
+      /* ---------- Language ---------- */
+      function applyLang(lang) {
+        // If the untouched example is showing, swap it to the new language.
+        var other = lang === "en" ? "ja" : "en";
+        if (inTitle.value.trim() === EXAMPLE[other].title) inTitle.value = EXAMPLE[lang].title;
+        if (inLines.value.trim() === EXAMPLE[other].lines.join("\n")) inLines.value = EXAMPLE[lang].lines.join("\n");
+        state.lang = lang;
+        document.documentElement.lang = lang === "ja" ? "ja" : "en";
+        var dict = I18N[lang];
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var k = nodes[i].getAttribute("data-i18n");
+          if (typeof dict[k] === "string") nodes[i].textContent = dict[k];
+        }
+        $("btnEn").classList.toggle("active", lang === "en");
+        $("btnJa").classList.toggle("active", lang === "ja");
+        renderPhotoPanel();
+        renderFilmPanel();
+        renderPreview();
+      }
+      $("btnEn").addEventListener("click", function () { applyLang("en"); });
+      $("btnJa").addEventListener("click", function () { applyLang("ja"); });
+
+      /* ---------- Photos ---------- */
+      function downscale(file) {
+        return new Promise(function (resolve) {
+          var url = URL.createObjectURL(file);
+          var img = new Image();
+          img.onload = function () {
+            var max = 1600, w = img.naturalWidth, h = img.naturalHeight;
+            var scale = Math.min(1, max / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = cw; canvas.height = ch;
+            canvas.getContext("2d").drawImage(img, 0, 0, cw, ch);
+            URL.revokeObjectURL(url);
+            resolve(canvas.toDataURL("image/jpeg", 0.85));
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            var r = new FileReader();
+            r.onload = function () { resolve(r.result); };
+            r.onerror = function () { resolve(null); };
+            r.readAsDataURL(file);
+          };
+          img.src = url;
+        });
+      }
+      $("inPhotos").addEventListener("change", function (e) {
+        var files = Array.prototype.slice.call(e.target.files || []);
+        e.target.value = "";
+        if (!files.length) return;
+        var chain = Promise.resolve();
+        files.forEach(function (f) {
+          if (f.type.indexOf("image/") !== 0) return;
+          chain = chain.then(function () { return downscale(f); }).then(function (d) {
+            if (d) state.photos.push(d);
+          });
+        });
+        chain.then(function () { renderPhotoPanel(); renderPreview(); });
+      });
+      function renderPhotoPanel() {
+        var grid = $("photoGrid");
+        grid.innerHTML = "";
+        state.photos.forEach(function (src, i) {
+          var fig = document.createElement("figure");
+          var img = document.createElement("img");
+          img.src = src; img.alt = "";
+          var btn = document.createElement("button");
+          btn.type = "button"; btn.textContent = t("photoRemove");
+          btn.addEventListener("click", function () {
+            state.photos.splice(i, 1);
+            renderPhotoPanel(); renderPreview();
+          });
+          fig.appendChild(img); fig.appendChild(btn);
+          grid.appendChild(fig);
+        });
+        $("photoCount").textContent = t("photoCount")(state.photos.length);
+      }
+
+      /* ---------- Film ---------- */
+      $("inFilm").addEventListener("change", function (e) {
+        var f = (e.target.files || [])[0];
+        e.target.value = "";
+        if (!f) return;
+        clearFilm();
+        var film = {
+          name: f.name,
+          size: f.size,
+          url: URL.createObjectURL(f),
+          dataUrl: null,
+          tooBig: f.size > FILM_CARRY_LIMIT
+        };
+        state.film = film;
+        if (!film.tooBig) {
+          var r = new FileReader();
+          r.onload = function () { if (state.film === film) film.dataUrl = r.result; };
+          r.readAsDataURL(f);
+        }
+        renderFilmPanel(); renderPreview();
+      });
+      function clearFilm() {
+        if (state.film && state.film.url) URL.revokeObjectURL(state.film.url);
+        state.film = null;
+      }
+      function renderFilmPanel() {
+        var line = $("filmLine"), warn = $("filmWarn"), acts = $("filmActions");
+        acts.innerHTML = "";
+        if (!state.film) {
+          line.textContent = t("filmNone");
+          warn.hidden = true;
+          return;
+        }
+        line.textContent = t("filmChosen")(state.film.name, fmtSize(state.film.size));
+        var btn = document.createElement("button");
+        btn.type = "button"; btn.className = "btn3d small"; btn.textContent = t("filmRemove");
+        btn.addEventListener("click", function () { clearFilm(); renderFilmPanel(); renderPreview(); });
+        acts.appendChild(btn);
+        if (state.film.tooBig) {
+          warn.textContent = t("filmTooBig")(fmtSize(state.film.size));
+          warn.hidden = false;
+        } else { warn.hidden = true; }
+      }
+
+      /* ---------- Voice ---------- */
+      function speakWords() {
+        if (!("speechSynthesis" in window)) return;
+        var parts = [];
+        if (inTitle.value.trim()) parts.push(inTitle.value.trim());
+        parts = parts.concat(getLines());
+        if (!parts.length) { setStatus(t("voiceEmpty")); return; }
+        window.speechSynthesis.cancel();
+        var u = new SpeechSynthesisUtterance(state.lang === "ja" ? parts.join("。") : parts.join(". "));
+        u.lang = state.lang === "ja" ? "ja-JP" : "en-US";
+        u.rate = 1;
+        var voices = window.speechSynthesis.getVoices();
+        for (var i = 0; i < voices.length; i++) {
+          if (voices[i].lang && voices[i].lang.toLowerCase().indexOf(u.lang.toLowerCase().slice(0, 2)) === 0) { u.voice = voices[i]; break; }
+        }
+        window.speechSynthesis.speak(u);
+      }
+      $("btnSpeakTest").addEventListener("click", speakWords);
+      $("btnSpeakStop").addEventListener("click", function () {
+        if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      });
+      if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
+
+      /* ---------- Style ---------- */
+      var picks = document.querySelectorAll(".stylepick");
+      picks.forEach(function (b) {
+        b.addEventListener("click", function () {
+          state.style = b.getAttribute("data-style");
+          picks.forEach(function (x) { x.classList.toggle("chosen", x === b); });
+          renderPreview();
+        });
+      });
+
+      /* ---------- Preview ---------- */
+      function renderPreview() {
+        var screen = $("screen");
+        screen.className = "screen theme-" + state.style;
+        var body = $("appBody");
+        var html = "<h3>" + esc(getTitle()) + "</h3>";
+        if (state.photos.length) {
+          state.photos.forEach(function (src) {
+            html += '<img class="app-photo" src="' + src + '" alt="" />';
+          });
+        } else {
+          html += '<div class="slot">' + esc(t("photoSlot")) + "</div>";
+        }
+        if (state.film) {
+          html += '<video src="' + state.film.url + '" controls playsinline preload="metadata"></video>';
+        } else {
+          html += '<div class="slot">' + esc(t("filmSlot")) + "</div>";
+        }
+        var lines = getLines();
+        if (lines.length) {
+          html += '<div class="lines">';
+          lines.forEach(function (ln) { html += "<p>" + esc(ln) + "</p>"; });
+          html += "</div>";
+        }
+        html += '<button type="button" class="speakbtn" id="pvSpeak"><span aria-hidden="true">🔊</span>' + esc(t("readAloud")) + "</button>";
+        body.innerHTML = html;
+        $("pvSpeak").addEventListener("click", speakWords);
+      }
+
+      inTitle.addEventListener("input", renderPreview);
+      inLines.addEventListener("input", renderPreview);
+
+      /* ---------- Build & Download ---------- */
+      function setStatus(msg) { $("status").textContent = msg; }
+      $("btnBuild").addEventListener("click", function () {
+        renderPreview();
+        setStatus(t("builtMsg"));
+        if (window.innerWidth <= 940) {
+          $("screen").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      var EXPORT_CSS = {
+        dq: "body{margin:0;font-family:'Avenir Next','Segoe UI',system-ui,'Hiragino Kaku Gothic ProN',sans-serif;background:linear-gradient(180deg,#2b4bd8,#14236e);color:#fff;min-height:100vh}.box{max-width:640px;margin:0 auto;padding:28px 18px 40px}h1{color:#ffd94d;text-align:center;font-size:32px;text-shadow:0 2px 0 #7a5200;overflow-wrap:break-word}img.photo{width:100%;display:block;margin:0 0 14px;border:3px solid #fff;border-radius:10px}video{width:100%;display:block;margin:0 0 14px;background:#000;border:3px solid #fff;border-radius:10px}p{font-size:19px;line-height:1.55;overflow-wrap:break-word}.note{border:3px dashed #fff;border-radius:12px;padding:18px;text-align:center;font-weight:700}button.speak{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:10px;font-size:20px;font-weight:900;border-radius:12px;border:3px solid #fff;background:linear-gradient(180deg,#ffe066,#f5a301);color:#2a1c00;box-shadow:0 5px 0 #7a5200;cursor:pointer;font-family:inherit}button.speak:active{transform:translateY(4px);box-shadow:0 1px 0 #7a5200}",
+        navy: "body{margin:0;font-family:'Avenir Next','Segoe UI',system-ui,'Hiragino Kaku Gothic ProN',sans-serif;background:linear-gradient(180deg,#10275e,#040c26);color:#f4ecd8;min-height:100vh}.box{max-width:640px;margin:0 auto;padding:28px 18px 40px}h1{color:#e9c766;text-align:center;font-size:32px;overflow-wrap:break-word}img.photo{width:100%;display:block;margin:0 0 14px;border:2px solid #c9a227;border-radius:6px}video{width:100%;display:block;margin:0 0 14px;background:#000;border:2px solid #c9a227;border-radius:6px}p{font-size:19px;line-height:1.55;overflow-wrap:break-word}.note{border:2px dashed #c9a227;border-radius:10px;padding:18px;text-align:center;font-weight:700}button.speak{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:10px;font-size:20px;font-weight:900;border-radius:12px;border:2px solid #c9a227;background:transparent;color:#e9c766;box-shadow:0 5px 0 #6b5510;cursor:pointer;font-family:inherit}button.speak:active{transform:translateY(4px);box-shadow:0 1px 0 #6b5510}",
+        clean: "body{margin:0;font-family:'Avenir Next','Segoe UI',system-ui,'Hiragino Kaku Gothic ProN',sans-serif;background:#f7f9fc;color:#14263f;min-height:100vh}.box{max-width:640px;margin:0 auto;padding:28px 18px 40px}h1{color:#0c2d5a;text-align:center;font-size:32px;overflow-wrap:break-word}img.photo{width:100%;display:block;margin:0 0 14px;border-radius:14px;box-shadow:0 4px 14px rgba(12,45,90,.18)}video{width:100%;display:block;margin:0 0 14px;background:#000;border-radius:14px}p{font-size:19px;line-height:1.55;overflow-wrap:break-word}.note{border:3px dashed #0c2d5a;border-radius:12px;padding:18px;text-align:center;font-weight:700;background:#eef3fa}button.speak{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:10px;font-size:20px;font-weight:900;border-radius:12px;border:none;background:#0c2d5a;color:#fff;box-shadow:0 5px 0 #061a36;cursor:pointer;font-family:inherit}button.speak:active{transform:translateY(4px);box-shadow:0 1px 0 #061a36}"
+      };
+
+      function buildExport() {
+        var title = getTitle();
+        var lines = getLines();
+        var speakParts = [inTitle.value.trim() || title].concat(lines);
+        var speakJson = JSON.stringify(speakParts).replace(/<\//g, "<\\/");
+        var langAttr = state.lang === "ja" ? "ja" : "en";
+        var speechLang = state.lang === "ja" ? "ja-JP" : "en-US";
+        var joiner = state.lang === "ja" ? "。" : ". ";
+        var filmHtml;
+        var filmMissing = false;
+        if (state.film && state.film.dataUrl) {
+          filmHtml = '<video src="' + state.film.dataUrl + '" controls playsinline preload="metadata"></video>';
+        } else if (state.film && state.film.tooBig) {
+          filmHtml = '<div class="note">' + esc(t("filmNoteInApp")) + "</div>";
+          filmMissing = true;
+        } else if (state.film) {
+          // data URL still loading — treat as missing rather than fail
+          filmHtml = '<div class="note">' + esc(t("filmNoteInApp")) + "</div>";
+          filmMissing = true;
+        } else {
+          filmHtml = "";
+        }
+        var photosHtml = state.photos.map(function (src) {
+          return '<img class="photo" src="' + src + '" alt="" />';
+        }).join("\n");
+        var linesHtml = lines.map(function (ln) { return "<p>" + esc(ln) + "</p>"; }).join("\n");
+        var html =
+          "<!doctype html>\n" +
+          '<html lang="' + langAttr + '">\n<head>\n<meta charset="utf-8" />\n' +
+          '<meta name="viewport" content="width=device-width, initial-scale=1" />\n' +
+          "<title>" + esc(title) + "</title>\n" +
+          "<style>" + EXPORT_CSS[state.style] + "</style>\n</head>\n<body>\n" +
+          '<div class="box">\n<h1>' + esc(title) + "</h1>\n" +
+          (photosHtml ? photosHtml + "\n" : "") +
+          (filmHtml ? filmHtml + "\n" : "") +
+          linesHtml + "\n" +
+          '<button type="button" class="speak" id="speakBtn">🔊 ' + esc(t("readAloud")) + "</button>\n" +
+          "</div>\n" +
+          "<script>\n" +
+          "var PARTS = " + speakJson + ";\n" +
+          'document.getElementById("speakBtn").addEventListener("click", function () {\n' +
+          '  if (!("speechSynthesis" in window)) return;\n' +
+          "  window.speechSynthesis.cancel();\n" +
+          '  var u = new SpeechSynthesisUtterance(PARTS.join(' + JSON.stringify(joiner) + "));\n" +
+          '  u.lang = "' + speechLang + '";\n' +
+          "  window.speechSynthesis.speak(u);\n" +
+          "});\n" +
+          "<\/script>\n</body>\n</html>";
+        return { html: html, filmMissing: filmMissing };
+      }
+
+      $("btnDownload").addEventListener("click", function () {
+        var out = buildExport();
+        var blob = new Blob([out.html], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        var slug = getTitle().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+        a.href = url;
+        a.download = (slug || "my-multimodal-app") + ".html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+        setStatus(out.filmMissing ? t("downloadedNoFilm") : t("downloadedMsg"));
+      });
+
+      /* ---------- Start: preload the example ---------- */
+      inTitle.value = EXAMPLE.en.title;
+      inLines.value = EXAMPLE.en.lines.join("\n");
+      renderPhotoPanel();
+      renderFilmPanel();
+      renderPreview();
+    </script>
+  </body>
+</html>
