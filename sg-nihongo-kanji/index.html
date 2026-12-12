@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>SG Nihongo Kanji</title>
+    <style>
+      :root {
+        --paper: #fcfbf6;
+        --card: #ffffff;
+        --ink: #1b2140;
+        --ink-soft: #454c6e;
+        --indigo: #1d2b64;
+        --indigo-deep: #131d47;
+        --indigo-soft: #e9ecf7;
+        --vermillion: #d8401c;
+        --vermillion-dark: #b23212;
+        --line: #ddd9c9;
+        --gold: #c9a227;
+        --shadow: 0 3px 0 rgba(19, 29, 71, 0.22);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic,
+          "Noto Sans JP", "Segoe UI", system-ui, sans-serif;
+        font-size: 19px;
+        line-height: 1.55;
+      }
+      main { max-width: 880px; margin: 0 auto; padding: 0 16px 56px; }
+      section { margin-top: 44px; }
+      h2 {
+        font-size: 30px; line-height: 1.25; margin: 0 0 6px;
+        color: var(--indigo-deep);
+      }
+      .sec-lede { color: var(--ink-soft); margin: 0 0 20px; font-size: 19px; }
+      .rule-line { height: 4px; background: var(--vermillion); border-radius: 2px; width: 72px; margin: 0 0 14px; }
+
+      /* ---------- HERO ---------- */
+      .hero {
+        background: var(--indigo);
+        color: #fff;
+        margin: 0 -16px;
+        padding: 40px 20px 36px;
+        text-align: center;
+        border-bottom: 6px solid var(--vermillion);
+      }
+      .hero-inner { max-width: 880px; margin: 0 auto; }
+      .hanko {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 74px; height: 74px; border-radius: 10px;
+        background: var(--vermillion); color: #fff;
+        font-size: 44px; font-weight: 700; line-height: 1;
+        box-shadow: 0 4px 0 rgba(0,0,0,.28);
+        transform: rotate(-3deg);
+        margin-bottom: 18px;
+      }
+      .hero h1 { font-size: 40px; line-height: 1.15; margin: 0 0 4px; letter-spacing: .5px; }
+      .hero .jp { font-size: 22px; opacity: .92; margin: 0 0 14px; }
+      .hero .tagline { font-size: 23px; font-weight: 700; margin: 0 0 14px; }
+      .hero .honest {
+        font-size: 18px; opacity: .92; max-width: 620px; margin: 0 auto;
+        background: rgba(255,255,255,.1); border-radius: 12px; padding: 12px 16px;
+      }
+      .hero nav { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+      .hero nav a {
+        color: #fff; text-decoration: none; font-weight: 700; font-size: 18px;
+        border: 2px solid rgba(255,255,255,.65); border-radius: 999px;
+        padding: 10px 18px; min-height: 48px; display: inline-flex; align-items: center;
+      }
+      .hero nav a:active { background: rgba(255,255,255,.18); }
+
+      /* ---------- BUTTONS ---------- */
+      .btn {
+        font: inherit; font-weight: 700; cursor: pointer;
+        border: none; border-radius: 14px;
+        min-height: 56px; padding: 12px 26px;
+        background: var(--indigo); color: #fff;
+        box-shadow: 0 4px 0 var(--indigo-deep);
+        transition: transform .05s ease, box-shadow .05s ease;
+      }
+      .btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--indigo-deep); }
+      .btn.vermillion { background: var(--vermillion); box-shadow: 0 4px 0 var(--vermillion-dark); }
+      .btn.vermillion:active { box-shadow: 0 0 0 var(--vermillion-dark); }
+      .btn.ghost {
+        background: var(--card); color: var(--indigo-deep);
+        border: 2px solid var(--indigo); box-shadow: 0 4px 0 var(--indigo);
+      }
+      .btn.ghost:active { box-shadow: 0 0 0 var(--indigo); }
+
+      /* ---------- KANA CHARTS ---------- */
+      .tabs { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+      .tab {
+        font: inherit; font-weight: 700; font-size: 20px; cursor: pointer;
+        min-height: 56px; padding: 10px 22px; border-radius: 14px;
+        background: var(--card); color: var(--ink);
+        border: 2px solid var(--indigo);
+        box-shadow: 0 4px 0 var(--indigo);
+      }
+      .tab:active { transform: translateY(4px); box-shadow: 0 0 0 var(--indigo); }
+      .tab[aria-selected="true"] { background: var(--indigo); color: #fff; }
+      .kana-grid {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+      }
+      .kana-cell {
+        background: var(--card); border: 2px solid var(--line); border-radius: 12px;
+        text-align: center; padding: 10px 2px 8px;
+      }
+      .kana-cell .k { display: block; font-size: 36px; line-height: 1.15; font-weight: 600; }
+      .kana-cell .r { display: block; font-size: 16px; color: var(--vermillion); font-weight: 700; }
+      .kana-cell.wide { grid-column: 1 / -1; }
+      .kana-cell.empty { background: transparent; border: 2px dashed var(--line); opacity: .45; }
+      .chart-note { color: var(--ink-soft); font-size: 17px; margin-top: 12px; }
+
+      /* ---------- FLASHCARDS ---------- */
+      .flash-wrap { text-align: center; }
+      .flashcard {
+        background: var(--card); border: 3px solid var(--indigo); border-radius: 22px;
+        box-shadow: var(--shadow);
+        max-width: 420px; margin: 0 auto; padding: 30px 16px 26px;
+        min-height: 300px; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; gap: 8px;
+      }
+      .flashcard .script-tag {
+        font-size: 15px; font-weight: 700; letter-spacing: 2px;
+        color: var(--vermillion); text-transform: uppercase;
+      }
+      .flashcard .big-kana { font-size: 120px; line-height: 1.1; font-weight: 600; }
+      .flashcard .answer { display: none; }
+      .flashcard.flipped .answer { display: block; }
+      .flashcard .romaji { font-size: 44px; font-weight: 800; color: var(--indigo-deep); }
+      .flashcard .hint { font-size: 19px; color: var(--ink-soft); max-width: 320px; }
+      .flashcard .tap-note { color: var(--ink-soft); font-size: 17px; }
+      .flashcard.flipped .tap-note { display: none; }
+      .flash-btns { display: flex; gap: 12px; justify-content: center; margin-top: 18px; flex-wrap: wrap; }
+      .seen-count { margin-top: 14px; font-size: 18px; color: var(--ink-soft); font-weight: 700; }
+
+      /* ---------- KANJI LADDER ---------- */
+      .step-title {
+        font-size: 24px; margin: 30px 0 4px; color: var(--indigo-deep);
+        display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
+      }
+      .step-title .step-jp { color: var(--vermillion); font-size: 22px; }
+      .step-sub { color: var(--ink-soft); margin: 0 0 14px; font-size: 17px; }
+      .kanji-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+      @media (min-width: 640px) { .kanji-grid { grid-template-columns: 1fr 1fr; } }
+      .kanji-card {
+        background: var(--card); border: 2px solid var(--line); border-radius: 16px;
+        padding: 18px; display: flex; gap: 18px; align-items: flex-start;
+      }
+      .kanji-card .big-kanji {
+        font-size: 72px; line-height: 1; font-weight: 600;
+        color: var(--indigo-deep); flex: 0 0 auto; padding-top: 4px;
+      }
+      .kanji-card .meaning { font-size: 22px; font-weight: 800; margin: 0 0 8px; }
+      .kanji-card dl { margin: 0; font-size: 18px; }
+      .kanji-card dt {
+        font-weight: 800; font-size: 14px; letter-spacing: 1.5px;
+        color: var(--vermillion); margin-top: 8px;
+      }
+      .kanji-card dd { margin: 2px 0 0; }
+      .kanji-card .example {
+        margin-top: 12px; background: var(--indigo-soft); border-radius: 10px;
+        padding: 10px 12px; font-size: 18px;
+      }
+      .kanji-card .example .ex-word { font-weight: 800; font-size: 21px; }
+
+      /* ---------- PHRASES ---------- */
+      .phrase-list { display: grid; gap: 12px; }
+      .phrase {
+        background: var(--card); border: 2px solid var(--line); border-radius: 16px;
+        padding: 16px 18px;
+      }
+      .phrase .jp-line { font-size: 27px; font-weight: 700; line-height: 1.35; }
+      .phrase .romaji-line { color: var(--vermillion); font-weight: 700; font-size: 19px; margin-top: 2px; }
+      .phrase .meaning-line { color: var(--ink-soft); font-size: 19px; margin-top: 2px; }
+      .phrase.emergency { border-color: var(--vermillion); border-width: 3px; }
+      .emg-tag {
+        display: inline-block; background: var(--vermillion); color: #fff;
+        font-size: 15px; font-weight: 800; letter-spacing: 1.5px;
+        border-radius: 8px; padding: 4px 10px; margin-bottom: 8px;
+      }
+
+      /* ---------- FREE ROADS ---------- */
+      .road-grid { display: grid; gap: 14px; }
+      @media (min-width: 640px) { .road-grid { grid-template-columns: 1fr 1fr; } }
+      .road {
+        background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 18px;
+      }
+      .road h3 { margin: 0 0 6px; font-size: 22px; }
+      .road p { margin: 0 0 12px; color: var(--ink-soft); font-size: 18px; }
+      .road a {
+        display: inline-flex; align-items: center; min-height: 48px;
+        font-weight: 800; color: var(--vermillion); font-size: 19px;
+      }
+
+      /* ---------- STUDY DESK ---------- */
+      .desk {
+        background: var(--card); border: 3px solid var(--indigo); border-radius: 20px;
+        padding: 22px; box-shadow: var(--shadow);
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+      .chip {
+        font: inherit; font-size: 19px; font-weight: 700; cursor: pointer;
+        min-height: 52px; padding: 8px 18px; border-radius: 999px;
+        background: var(--indigo-soft); color: var(--ink);
+        border: 2px solid var(--indigo);
+      }
+      .chip[aria-pressed="true"] { background: var(--vermillion); border-color: var(--vermillion-dark); color: #fff; }
+      .desk label { display: block; font-weight: 800; font-size: 19px; margin-bottom: 8px; }
+      .desk textarea {
+        width: 100%; font: inherit; font-size: 19px; color: var(--ink);
+        background: var(--paper); border: 2px solid var(--line); border-radius: 12px;
+        padding: 12px; min-height: 96px; resize: vertical;
+      }
+      .desk textarea.output { min-height: 220px; margin-top: 16px; }
+      .desk .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+      .copy-note { font-weight: 700; color: var(--vermillion); min-height: 28px; margin-top: 10px; }
+
+      /* ---------- PROGRESS ---------- */
+      .progress-count {
+        font-size: 30px; font-weight: 800; color: var(--indigo-deep); margin: 0 0 16px;
+      }
+      .progress-count .n { color: var(--vermillion); font-size: 40px; }
+      .check-list { display: grid; gap: 10px; }
+      .check-item {
+        display: flex; align-items: center; gap: 14px;
+        background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+        padding: 10px 16px; min-height: 60px; cursor: pointer;
+        font-size: 20px; font-weight: 600;
+      }
+      .check-item input[type="checkbox"] {
+        width: 34px; height: 34px; flex: 0 0 auto; accent-color: var(--vermillion);
+        cursor: pointer; margin: 0;
+      }
+      .check-item.done { border-color: var(--vermillion); background: var(--indigo-soft); }
+
+      footer {
+        margin-top: 56px; text-align: center; color: var(--ink-soft);
+        border-top: 3px solid var(--line); padding-top: 24px;
+      }
+      footer .foot-tag { font-size: 22px; font-weight: 800; color: var(--ink); margin: 0 0 6px; }
+      footer p { margin: 4px 0; font-size: 17px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <div class="hero-inner">
+          <div class="hanko" aria-hidden="true">あ</div>
+          <h1>SG NIHONGO &amp; KANJI</h1>
+          <p class="jp">エスジー 日本語・漢字 — First Edition</p>
+          <p class="tagline">One kana a day. One kanji a day. One day, you read Japan.</p>
+          <p class="honest">A starter school, not a whole language — it teaches the true basics well and points to the free roads beyond.</p>
+          <nav aria-label="Sections">
+            <a href="#kana">🔤 Kana Charts</a>
+            <a href="#flashcards">🃏 Flashcards</a>
+            <a href="#kanji">🪜 Kanji Ladder</a>
+            <a href="#phrases">🗣️ Phrases</a>
+            <a href="#desk">🖥️ Study Desk</a>
+            <a href="#progress">✅ Progress</a>
+          </nav>
+        </div>
+      </header>
+
+      <!-- ================= KANA CHARTS ================= -->
+      <section id="kana">
+        <div class="rule-line"></div>
+        <h2>🔤 The Kana Charts</h2>
+        <p class="sec-lede">Japanese has two kana alphabets. <strong>Hiragana</strong> is the round, everyday one — learn it first. <strong>Katakana</strong> is the sharp one, used for foreign words and names. Each chart holds all 46 basic characters, in the traditional gojūon order.</p>
+        <div class="tabs" role="tablist" aria-label="Choose a kana chart">
+          <button class="tab" id="tab-hira" role="tab" aria-selected="true" aria-controls="panel-hira">ひらがな HIRAGANA</button>
+          <button class="tab" id="tab-kata" role="tab" aria-selected="false" aria-controls="panel-kata">カタカナ KATAKANA</button>
+        </div>
+        <div id="panel-hira" role="tabpanel" aria-labelledby="tab-hira">
+          <div class="kana-grid" id="grid-hira"></div>
+          <p class="chart-note">46 basic hiragana. Read across each row: a · i · u · e · o.</p>
+        </div>
+        <div id="panel-kata" role="tabpanel" aria-labelledby="tab-kata" hidden>
+          <div class="kana-grid" id="grid-kata"></div>
+          <p class="chart-note">46 basic katakana — the same sounds as hiragana, in their sharp shapes.</p>
+        </div>
+      </section>
+
+      <!-- ================= FLASHCARDS ================= -->
+      <section id="flashcards">
+        <div class="rule-line"></div>
+        <h2>🃏 Flashcards</h2>
+        <p class="sec-lede">One card at a time, hiragana and katakana mixed. Say the sound out loud first — then flip the card to check yourself.</p>
+        <div class="flash-wrap">
+          <div class="flashcard" id="flashcard">
+            <div class="script-tag" id="fc-script">Hiragana</div>
+            <div class="big-kana" id="fc-kana">あ</div>
+            <div class="tap-note">Think of the sound… then tap FLIP.</div>
+            <div class="answer">
+              <div class="romaji" id="fc-romaji">a</div>
+              <div class="hint" id="fc-hint"></div>
+            </div>
+          </div>
+          <div class="flash-btns">
+            <button class="btn vermillion" id="fc-flip" type="button">🔄 FLIP CARD</button>
+            <button class="btn" id="fc-next" type="button">⏭️ NEXT CARD</button>
+          </div>
+          <p class="seen-count" id="fc-seen">Cards seen this session: 1</p>
+        </div>
+      </section>
+
+      <!-- ================= KANJI LADDER ================= -->
+      <section id="kanji">
+        <div class="rule-line"></div>
+        <h2>🪜 The Kanji Ladder</h2>
+        <p class="sec-lede">40 starter kanji — the true beginner core — in four gentle steps. Each card gives the meaning, the ON'YOMI reading (used in compound words, shown in katakana), the KUN'YOMI reading (used when the kanji stands with its own word, shown in hiragana), and one real example word.</p>
+        <div id="kanji-ladder"></div>
+      </section>
+
+      <!-- ================= PHRASES ================= -->
+      <section id="phrases">
+        <div class="rule-line"></div>
+        <h2>🗣️ First Phrases</h2>
+        <p class="sec-lede">The survival set. Learn these twelve and you can greet, thank, ask, and call for help anywhere in Japan.</p>
+        <div class="phrase-list">
+          <div class="phrase">
+            <div class="jp-line">おはようございます</div>
+            <div class="romaji-line">ohayō gozaimasu</div>
+            <div class="meaning-line">Good morning (polite — the one to use at work).</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">こんにちは</div>
+            <div class="romaji-line">konnichiwa</div>
+            <div class="meaning-line">Hello (daytime greeting).</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">こんばんは</div>
+            <div class="romaji-line">konbanwa</div>
+            <div class="meaning-line">Good evening.</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">ありがとうございます</div>
+            <div class="romaji-line">arigatō gozaimasu</div>
+            <div class="meaning-line">Thank you (polite).</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">すみません</div>
+            <div class="romaji-line">sumimasen</div>
+            <div class="meaning-line">Excuse me / I'm sorry — also how you call a waiter or get attention.</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">お願いします</div>
+            <div class="romaji-line">onegaishimasu</div>
+            <div class="meaning-line">Please — say it when asking for anything.</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">はい ／ いいえ</div>
+            <div class="romaji-line">hai ／ iie</div>
+            <div class="meaning-line">Yes ／ No.</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">分かりません</div>
+            <div class="romaji-line">wakarimasen</div>
+            <div class="meaning-line">I don't understand. Honest and always safe to say.</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">英語を話せますか</div>
+            <div class="romaji-line">eigo o hanasemasu ka</div>
+            <div class="meaning-line">Do you speak English?</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">トイレはどこですか</div>
+            <div class="romaji-line">toire wa doko desu ka</div>
+            <div class="meaning-line">Where is the toilet?</div>
+          </div>
+          <div class="phrase">
+            <div class="jp-line">いくらですか</div>
+            <div class="romaji-line">ikura desu ka</div>
+            <div class="meaning-line">How much is it?</div>
+          </div>
+          <div class="phrase emergency">
+            <span class="emg-tag">🚨 EMERGENCY</span>
+            <div class="jp-line">助けてください</div>
+            <div class="romaji-line">tasukete kudasai</div>
+            <div class="meaning-line">Please help me! — the one to shout when you truly need help.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= FREE ROADS ================= -->
+      <section id="roads">
+        <div class="rule-line"></div>
+        <h2>🚪 The Free Roads</h2>
+        <p class="sec-lede">This school teaches the first steps. These free roads carry you the rest of the way — no paid course needed.</p>
+        <div class="road-grid">
+          <div class="road">
+            <h3>📺 NHK WORLD — Easy Japanese</h3>
+            <p>Free lessons from Japan's public broadcaster, made for newcomers. Short audio dramas with kana, romaji, and plain explanations — the best first road of all.</p>
+            <a href="https://www3.nhk.or.jp/nhkworld/en/learnjapanese/" target="_blank" rel="noopener">Open NHK WORLD →</a>
+          </div>
+          <div class="road">
+            <h3>🦉 Duolingo (free tier)</h3>
+            <p>A few game-like minutes a day on your phone. The free tier is enough for daily kana and kanji drills — good for keeping the habit alive.</p>
+            <a href="https://www.duolingo.com" target="_blank" rel="noopener">Open Duolingo →</a>
+          </div>
+          <div class="road">
+            <h3>🧠 Anki</h3>
+            <p>The famous flashcard program that shows each card just before you would forget it. Free on desktop and Android. Download a shared beginner deck and study a little every day.</p>
+            <a href="https://apps.ankiweb.net" target="_blank" rel="noopener">Open Anki →</a>
+          </div>
+          <div class="road">
+            <h3>📖 Tae Kim's Guide</h3>
+            <p>A complete, free online grammar guide that explains how Japanese sentences really work — plain, honest, and deep. Read it when phrases stop being enough.</p>
+            <a href="https://guidetojapanese.org" target="_blank" rel="noopener">Open Tae Kim's Guide →</a>
+          </div>
+          <div class="road">
+            <h3>🏛️ City Hall Japanese Classes — 日本語教室</h3>
+            <p>Most cities in Japan run Japanese classes for residents at the city hall or community center — many are free, the rest nearly free. Ask at your 市役所 (shiyakusho, city hall) counter.</p>
+          </div>
+          <div class="road">
+            <h3>🤝 International Association — 国際交流協会</h3>
+            <p>Your local international association （国際交流協会） often runs a language-exchange corner: you teach your language, a Japanese partner teaches theirs. Real conversation, new friends, no fee.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STUDY DESK ================= -->
+      <section id="desk">
+        <div class="rule-line"></div>
+        <h2>🖥️ The Study Desk</h2>
+        <p class="sec-lede">Want a lesson built just for you? Pick a topic, write what you want to say or understand, and the Desk composes a request you can paste to Muse.</p>
+        <div class="desk">
+          <div class="chips" id="desk-chips" role="group" aria-label="Lesson topic">
+            <button class="chip" type="button" data-topic="Kana" aria-pressed="true">🔤 Kana</button>
+            <button class="chip" type="button" data-topic="Kanji" aria-pressed="false">🪜 Kanji</button>
+            <button class="chip" type="button" data-topic="Phrases" aria-pressed="false">🗣️ Phrases</button>
+            <button class="chip" type="button" data-topic="Work Words" aria-pressed="false">💼 Work Words</button>
+            <button class="chip" type="button" data-topic="Travel Words" aria-pressed="false">🚃 Travel Words</button>
+          </div>
+          <label for="desk-input">What I want to say or understand</label>
+          <textarea id="desk-input" placeholder="Example: I want to tell my supervisor the panel passed inspection, and understand the reply."></textarea>
+          <div class="btn-row">
+            <button class="btn vermillion" id="desk-compose" type="button">✍️ COMPOSE MY LESSON REQUEST</button>
+          </div>
+          <textarea class="output" id="desk-output" readonly placeholder="Your lesson request will appear here, ready to copy."></textarea>
+          <div class="btn-row">
+            <button class="btn" id="desk-copy" type="button">📋 COPY MY REQUEST</button>
+          </div>
+          <p class="copy-note" id="copy-note" role="status"></p>
+        </div>
+      </section>
+
+      <!-- ================= PROGRESS ================= -->
+      <section id="progress">
+        <div class="rule-line"></div>
+        <h2>✅ My Progress</h2>
+        <p class="sec-lede">Tick each step as you truly climb it. Your ticks are saved on this phone only, and they stay between visits.</p>
+        <p class="progress-count"><span class="n" id="progress-n">0</span> of 8 steps climbed</p>
+        <div class="check-list" id="check-list"></div>
+      </section>
+
+      <footer>
+        <p class="foot-tag">One kana a day. One kanji a day.</p>
+        <p>SG NIHONGO &amp; KANJI — First Edition</p>
+        <p>Created by Nick Santiago · Founder, QUENNE Initiative</p>
+      </footer>
+    </main>
+
+    <script>
+      "use strict";
+
+      /* ================= KANA DATA (46 basic each, gojūon order) ================= */
+      var HIRA_ROWS = [
+        [["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"]],
+        [["か","ka"],["き","ki"],["く","ku"],["け","ke"],["こ","ko"]],
+        [["さ","sa"],["し","shi"],["す","su"],["せ","se"],["そ","so"]],
+        [["た","ta"],["ち","chi"],["つ","tsu"],["て","te"],["と","to"]],
+        [["な","na"],["に","ni"],["ぬ","nu"],["ね","ne"],["の","no"]],
+        [["は","ha"],["ひ","hi"],["ふ","fu"],["へ","he"],["ほ","ho"]],
+        [["ま","ma"],["み","mi"],["む","mu"],["め","me"],["も","mo"]],
+        [["や","ya"],null,["ゆ","yu"],null,["よ","yo"]],
+        [["ら","ra"],["り","ri"],["る","ru"],["れ","re"],["ろ","ro"]],
+        [["わ","wa"],null,null,null,["を","wo"]],
+        [["ん","n"]]
+      ];
+      var KATA_ROWS = [
+        [["ア","a"],["イ","i"],["ウ","u"],["エ","e"],["オ","o"]],
+        [["カ","ka"],["キ","ki"],["ク","ku"],["ケ","ke"],["コ","ko"]],
+        [["サ","sa"],["シ","shi"],["ス","su"],["セ","se"],["ソ","so"]],
+        [["タ","ta"],["チ","chi"],["ツ","tsu"],["テ","te"],["ト","to"]],
+        [["ナ","na"],["ニ","ni"],["ヌ","nu"],["ネ","ne"],["ノ","no"]],
+        [["ハ","ha"],["ヒ","hi"],["フ","fu"],["ヘ","he"],["ホ","ho"]],
+        [["マ","ma"],["ミ","mi"],["ム","mu"],["メ","me"],["モ","mo"]],
+        [["ヤ","ya"],null,["ユ","yu"],null,["ヨ","yo"]],
+        [["ラ","ra"],["リ","ri"],["ル","ru"],["レ","re"],["ロ","ro"]],
+        [["ワ","wa"],null,null,null,["ヲ","wo"]],
+        [["ン","n"]]
+      ];
+
+      var HINTS = {
+        a: "Say 'ah' — like the a in 'father'.",
+        i: "Say 'ee' — like the ee in 'see'.",
+        u: "Say 'oo' — like 'boot', but short and relaxed.",
+        e: "Say 'eh' — like the e in 'egg'.",
+        o: "Say 'oh' — like the o in 'ocean', but short.",
+        ka: "ka — like the start of 'kite'.",
+        ki: "ki — sounds just like 'key'.",
+        ku: "ku — like a dove's 'coo', short.",
+        ke: "ke — like the start of 'keg'.",
+        ko: "ko — like the start of 'coin', short.",
+        sa: "sa — like the start of 'salsa'.",
+        shi: "shi — sounds just like 'she'.",
+        su: "su — like 'Sue', but clipped short.",
+        se: "se — like the start of 'set'.",
+        so: "so — sounds like 'sew' a button.",
+        ta: "ta — like the start of 'tap'.",
+        chi: "chi — like the start of 'cheese'.",
+        tsu: "tsu — the sound 'tsunami' starts with.",
+        te: "te — like the start of 'ten'.",
+        to: "to — sounds like 'toe', short.",
+        na: "na — like the start of 'nana'.",
+        ni: "ni — sounds just like 'knee'.",
+        nu: "nu — like the start of 'noodle'.",
+        ne: "ne — like the start of 'net'.",
+        no: "no — like the start of 'note'.",
+        ha: "ha — like a laugh: 'ha!'.",
+        hi: "hi — like a giggle: 'hee hee'.",
+        fu: "fu — the fu in 'Mt. Fuji', blown softly.",
+        he: "he — sounds like 'hey', short.",
+        ho: "ho — like the start of 'home'.",
+        ma: "ma — sounds just like 'mama' starts.",
+        mi: "mi — sounds just like 'me'.",
+        mu: "mu — like a cow's 'moo', but short.",
+        me: "me — like the start of 'met'.",
+        mo: "mo — like the start of 'more', short.",
+        ya: "ya — like the start of 'yard'.",
+        yu: "yu — sounds just like 'you'.",
+        yo: "yo — like the start of 'yoga'.",
+        ra: "ra — soft r, like the start of 'rabbit' said lightly.",
+        ri: "ri — soft r, like the start of 'reed'.",
+        ru: "ru — soft r, like the start of 'roof'.",
+        re: "re — soft r, like the start of 'red'.",
+        ro: "ro — soft r, like the start of 'road'.",
+        wa: "wa — like the start of 'water'.",
+        wo: "wo — said simply 'o'. It works as a grammar marker in sentences.",
+        n: "n — a full sound all by itself, like a hum: 'nn'."
+      };
+
+      function renderChart(rows, gridId) {
+        var grid = document.getElementById(gridId);
+        rows.forEach(function (row) {
+          row.forEach(function (cell) {
+            var div = document.createElement("div");
+            if (cell === null) {
+              div.className = "kana-cell empty";
+              div.setAttribute("aria-hidden", "true");
+            } else if (row.length === 1) {
+              div.className = "kana-cell wide";
+              div.innerHTML = '<span class="k"></span><span class="r"></span>';
+              div.querySelector(".k").textContent = cell[0];
+              div.querySelector(".r").textContent = cell[1];
+            } else {
+              div.className = "kana-cell";
+              div.innerHTML = '<span class="k"></span><span class="r"></span>';
+              div.querySelector(".k").textContent = cell[0];
+              div.querySelector(".r").textContent = cell[1];
+            }
+            grid.appendChild(div);
+          });
+        });
+      }
+      renderChart(HIRA_ROWS, "grid-hira");
+      renderChart(KATA_ROWS, "grid-kata");
+
+      /* Chart tabs */
+      var tabHira = document.getElementById("tab-hira");
+      var tabKata = document.getElementById("tab-kata");
+      var panelHira = document.getElementById("panel-hira");
+      var panelKata = document.getElementById("panel-kata");
+      function showChart(which) {
+        var hira = which === "hira";
+        tabHira.setAttribute("aria-selected", hira ? "true" : "false");
+        tabKata.setAttribute("aria-selected", hira ? "false" : "true");
+        panelHira.hidden = !hira;
+        panelKata.hidden = hira;
+      }
+      tabHira.addEventListener("click", function () { showChart("hira"); });
+      tabKata.addEventListener("click", function () { showChart("kata"); });
+
+      /* ================= FLASHCARDS ================= */
+      var DECK = [];
+      HIRA_ROWS.forEach(function (row) { row.forEach(function (c) { if (c) DECK.push({ kana: c[0], romaji: c[1], script: "Hiragana" }); }); });
+      KATA_ROWS.forEach(function (row) { row.forEach(function (c) { if (c) DECK.push({ kana: c[0], romaji: c[1], script: "Katakana" }); }); });
+
+      var fcCard = document.getElementById("flashcard");
+      var fcScript = document.getElementById("fc-script");
+      var fcKana = document.getElementById("fc-kana");
+      var fcRomaji = document.getElementById("fc-romaji");
+      var fcHint = document.getElementById("fc-hint");
+      var fcSeen = document.getElementById("fc-seen");
+      var currentIdx = -1;
+      var seen = 0;
+
+      function drawCard() {
+        var next;
+        do {
+          next = Math.floor(Math.random() * DECK.length);
+        } while (DECK.length > 1 && next === currentIdx);
+        currentIdx = next;
+        var card = DECK[currentIdx];
+        fcScript.textContent = card.script;
+        fcKana.textContent = card.kana;
+        fcRomaji.textContent = card.romaji;
+        fcHint.textContent = HINTS[card.romaji] || "";
+        fcCard.classList.remove("flipped");
+        seen += 1;
+        fcSeen.textContent = "Cards seen this session: " + seen;
+      }
+      document.getElementById("fc-flip").addEventListener("click", function () {
+        fcCard.classList.toggle("flipped");
+      });
+      document.getElementById("fc-next").addEventListener("click", drawCard);
+      drawCard();
+
+      /* ================= KANJI LADDER ================= */
+      var KANJI_STEPS = [
+        {
+          title: "Step 1 — Numbers & Time", jp: "数と時間", sub: "Count, tell the time, name the day. You will use these every single day in Japan.",
+          items: [
+            { k: "一", m: "one", on: "イチ (ichi) ・ イツ (itsu)", kun: "ひと・つ (hitotsu)", ex: ["一つ", "ひとつ (hitotsu)", "one thing"] },
+            { k: "二", m: "two", on: "ニ (ni)", kun: "ふた・つ (futatsu)", ex: ["二つ", "ふたつ (futatsu)", "two things"] },
+            { k: "三", m: "three", on: "サン (san)", kun: "みっ・つ (mittsu)", ex: ["三つ", "みっつ (mittsu)", "three things"] },
+            { k: "四", m: "four", on: "シ (shi)", kun: "よっ・つ (yottsu) ・ よん (yon)", ex: ["四つ", "よっつ (yottsu)", "four things"] },
+            { k: "五", m: "five", on: "ゴ (go)", kun: "いつ・つ (itsutsu)", ex: ["五つ", "いつつ (itsutsu)", "five things"] },
+            { k: "六", m: "six", on: "ロク (roku)", kun: "むっ・つ (muttsu)", ex: ["六つ", "むっつ (muttsu)", "six things"] },
+            { k: "七", m: "seven", on: "シチ (shichi)", kun: "なな・つ (nanatsu) ・ なな (nana)", ex: ["七つ", "ななつ (nanatsu)", "seven things"] },
+            { k: "八", m: "eight", on: "ハチ (hachi)", kun: "やっ・つ (yattsu)", ex: ["八つ", "やっつ (yattsu)", "eight things"] },
+            { k: "九", m: "nine", on: "キュウ (kyū) ・ ク (ku)", kun: "ここの・つ (kokonotsu)", ex: ["九つ", "ここのつ (kokonotsu)", "nine things"] },
+            { k: "十", m: "ten", on: "ジュウ (jū)", kun: "とお (tō)", ex: ["十", "とお (tō)", "ten (things)"] },
+            { k: "日", m: "sun · day", on: "ニチ (nichi) ・ ジツ (jitsu)", kun: "ひ (hi) ・ か (ka)", ex: ["今日", "きょう (kyō)", "today"] },
+            { k: "月", m: "moon · month", on: "ゲツ (getsu) ・ ガツ (gatsu)", kun: "つき (tsuki)", ex: ["月曜日", "げつようび (getsuyōbi)", "Monday"] },
+            { k: "年", m: "year", on: "ネン (nen)", kun: "とし (toshi)", ex: ["今年", "ことし (kotoshi)", "this year"] },
+            { k: "時", m: "time · hour", on: "ジ (ji)", kun: "とき (toki)", ex: ["三時", "さんじ (sanji)", "three o'clock"] },
+            { k: "分", m: "minute · part", on: "ブン (bun) ・ フン (fun)", kun: "わ・かる (wakaru) — to understand", ex: ["五分", "ごふん (gofun)", "five minutes"] },
+            { k: "週", m: "week", on: "シュウ (shū)", kun: "— (used in compound words)", ex: ["来週", "らいしゅう (raishū)", "next week"] }
+          ]
+        },
+        {
+          title: "Step 2 — Nature", jp: "自然", sub: "The world outside the window — mountains, rivers, weather, and the train that carries you through it.",
+          items: [
+            { k: "山", m: "mountain", on: "サン (san)", kun: "やま (yama)", ex: ["富士山", "ふじさん (Fujisan)", "Mt. Fuji"] },
+            { k: "川", m: "river", on: "セン (sen)", kun: "かわ (kawa)", ex: ["川", "かわ (kawa)", "river"] },
+            { k: "田", m: "rice field", on: "デン (den)", kun: "た (ta)", ex: ["田んぼ", "たんぼ (tanbo)", "rice paddy"] },
+            { k: "天", m: "sky · heaven", on: "テン (ten)", kun: "あま (ama)", ex: ["天気", "てんき (tenki)", "weather"] },
+            { k: "気", m: "air · spirit · feeling", on: "キ (ki) ・ ケ (ke)", kun: "— (used in compound words)", ex: ["元気", "げんき (genki)", "healthy · well"] },
+            { k: "雨", m: "rain", on: "ウ (u)", kun: "あめ (ame) ・ あま (ama)", ex: ["雨", "あめ (ame)", "rain"] },
+            { k: "電", m: "electricity", on: "デン (den)", kun: "— (used in compound words)", ex: ["電車", "でんしゃ (densha)", "train"] },
+            { k: "車", m: "car · vehicle", on: "シャ (sha)", kun: "くるま (kuruma)", ex: ["車", "くるま (kuruma)", "car"] }
+          ]
+        },
+        {
+          title: "Step 3 — People & Life", jp: "人と生活", sub: "People, school, and the language itself — the words for your everyday life.",
+          items: [
+            { k: "人", m: "person", on: "ジン (jin) ・ ニン (nin)", kun: "ひと (hito)", ex: ["日本人", "にほんじん (nihonjin)", "Japanese person"] },
+            { k: "男", m: "man · male", on: "ダン (dan) ・ ナン (nan)", kun: "おとこ (otoko)", ex: ["男の人", "おとこのひと (otoko no hito)", "man"] },
+            { k: "女", m: "woman · female", on: "ジョ (jo)", kun: "おんな (onna)", ex: ["女の人", "おんなのひと (onna no hito)", "woman"] },
+            { k: "子", m: "child", on: "シ (shi) ・ ス (su)", kun: "こ (ko)", ex: ["子ども", "こども (kodomo)", "child · children"] },
+            { k: "本", m: "book · origin", on: "ホン (hon)", kun: "もと (moto)", ex: ["本", "ほん (hon)", "book"] },
+            { k: "語", m: "language · word", on: "ゴ (go)", kun: "かた・る (kataru) — to tell", ex: ["日本語", "にほんご (nihongo)", "the Japanese language"] },
+            { k: "学", m: "to learn", on: "ガク (gaku)", kun: "まな・ぶ (manabu)", ex: ["学校", "がっこう (gakkō)", "school"] },
+            { k: "生", m: "life · birth", on: "セイ (sei) ・ ショウ (shō)", kun: "い・きる (ikiru) — to live", ex: ["学生", "がくせい (gakusei)", "student"] },
+            { k: "先", m: "before · ahead", on: "セン (sen)", kun: "さき (saki)", ex: ["先生", "せんせい (sensei)", "teacher"] }
+          ]
+        },
+        {
+          title: "Step 4 — Actions & Things", jp: "動きと物", sub: "Eat, drink, see, hear, buy, go, come — the verbs that move your day.",
+          items: [
+            { k: "食", m: "to eat · food", on: "ショク (shoku)", kun: "た・べる (taberu)", ex: ["食べ物", "たべもの (tabemono)", "food"] },
+            { k: "飲", m: "to drink", on: "イン (in)", kun: "の・む (nomu)", ex: ["飲み物", "のみもの (nomimono)", "a drink"] },
+            { k: "見", m: "to see", on: "ケン (ken)", kun: "み・る (miru)", ex: ["見る", "みる (miru)", "to see"] },
+            { k: "聞", m: "to hear · to ask", on: "ブン (bun) ・ モン (mon)", kun: "き・く (kiku)", ex: ["新聞", "しんぶん (shinbun)", "newspaper"] },
+            { k: "買", m: "to buy", on: "バイ (bai)", kun: "か・う (kau)", ex: ["買い物", "かいもの (kaimono)", "shopping"] },
+            { k: "行", m: "to go", on: "コウ (kō) ・ ギョウ (gyō)", kun: "い・く (iku) ・ ゆ・く (yuku)", ex: ["行く", "いく (iku)", "to go"] },
+            { k: "来", m: "to come", on: "ライ (rai)", kun: "く・る (kuru)", ex: ["来る", "くる (kuru)", "to come"] }
+          ]
+        }
+      ];
+
+      var ladder = document.getElementById("kanji-ladder");
+      KANJI_STEPS.forEach(function (step) {
+        var h = document.createElement("h3");
+        h.className = "step-title";
+        h.innerHTML = "";
+        h.appendChild(document.createTextNode(step.title + " "));
+        var jp = document.createElement("span");
+        jp.className = "step-jp";
+        jp.textContent = step.jp;
+        h.appendChild(jp);
+        ladder.appendChild(h);
+
+        var sub = document.createElement("p");
+        sub.className = "step-sub";
+        sub.textContent = step.sub;
+        ladder.appendChild(sub);
+
+        var grid = document.createElement("div");
+        grid.className = "kanji-grid";
+        step.items.forEach(function (it) {
+          var card = document.createElement("article");
+          card.className = "kanji-card";
+          var big = document.createElement("div");
+          big.className = "big-kanji";
+          big.textContent = it.k;
+          var body = document.createElement("div");
+          var meaning = document.createElement("p");
+          meaning.className = "meaning";
+          meaning.textContent = it.m;
+          var dl = document.createElement("dl");
+          dl.innerHTML =
+            "<dt>ON'YOMI</dt><dd></dd>" +
+            "<dt>KUN'YOMI</dt><dd></dd>";
+          dl.querySelectorAll("dd")[0].textContent = it.on;
+          dl.querySelectorAll("dd")[1].textContent = it.kun;
+          var ex = document.createElement("div");
+          ex.className = "example";
+          var exWord = document.createElement("span");
+          exWord.className = "ex-word";
+          exWord.textContent = it.ex[0];
+          ex.appendChild(exWord);
+          ex.appendChild(document.createTextNode("　" + it.ex[1] + " — " + it.ex[2]));
+          body.appendChild(meaning);
+          body.appendChild(dl);
+          body.appendChild(ex);
+          card.appendChild(big);
+          card.appendChild(body);
+          grid.appendChild(card);
+        });
+        ladder.appendChild(grid);
+      });
+
+      /* ================= STUDY DESK ================= */
+      var RULE = "Teach in small true steps: kanji with kana and romaji, plain meanings, real example sentences. Never invent a reading, a meaning, or a grammar rule — if unsure, say so plainly.";
+      var deskTopic = "Kana";
+      var chips = document.querySelectorAll("#desk-chips .chip");
+      chips.forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          chips.forEach(function (c) { c.setAttribute("aria-pressed", "false"); });
+          chip.setAttribute("aria-pressed", "true");
+          deskTopic = chip.getAttribute("data-topic");
+        });
+      });
+      var deskInput = document.getElementById("desk-input");
+      var deskOutput = document.getElementById("desk-output");
+      var copyNote = document.getElementById("copy-note");
+      document.getElementById("desk-compose").addEventListener("click", function () {
+        var want = deskInput.value.trim();
+        var text =
+          "MY LESSON REQUEST — SG NIHONGO & KANJI\n" +
+          "Topic: " + deskTopic + "\n" +
+          "What I want to say or understand: " + (want || "(I have not written it yet — please start with the gentle basics of this topic.)") + "\n\n" +
+          "Please build me a small beginner lesson on this: the words or sentences I need, each with kana/kanji, romaji, and a plain English meaning, plus a few minutes of practice I can do today.\n\n" +
+          RULE;
+        deskOutput.value = text;
+        copyNote.textContent = "Composed below — tap COPY MY REQUEST, then paste it to Muse.";
+      });
+      deskOutput.addEventListener("click", function () { deskOutput.select(); });
+      document.getElementById("desk-copy").addEventListener("click", function () {
+        if (!deskOutput.value) {
+          copyNote.textContent = "Compose your request first, then copy it.";
+          return;
+        }
+        deskOutput.select();
+        function done() { copyNote.textContent = "✅ Copied! Paste it to Muse and your lesson begins."; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(deskOutput.value).then(done, function () {
+            document.execCommand("copy"); done();
+          });
+        } else {
+          document.execCommand("copy"); done();
+        }
+      });
+
+      /* ================= MY PROGRESS ================= */
+      var PROGRESS_KEY = "sgnk_progress_v1";
+      var PROGRESS_STEPS = [
+        "I can read hiragana",
+        "I can read katakana",
+        "10 kanji",
+        "25 kanji",
+        "40 kanji",
+        "I can greet and thank",
+        "I asked a price by myself",
+        "I read a station sign"
+      ];
+      var saved = [];
+      try {
+        var raw = localStorage.getItem(PROGRESS_KEY);
+        if (raw) { var parsed = JSON.parse(raw); if (Array.isArray(parsed)) saved = parsed; }
+      } catch (e) { saved = []; }
+
+      var checkList = document.getElementById("check-list");
+      var progressN = document.getElementById("progress-n");
+      var boxes = [];
+      PROGRESS_STEPS.forEach(function (label, i) {
+        var item = document.createElement("label");
+        item.className = "check-item";
+        var box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = saved[i] === true;
+        var span = document.createElement("span");
+        span.textContent = label;
+        item.appendChild(box);
+        item.appendChild(span);
+        if (box.checked) item.classList.add("done");
+        box.addEventListener("change", function () {
+          item.classList.toggle("done", box.checked);
+          saveProgress();
+          updateCount();
+        });
+        boxes.push(box);
+        checkList.appendChild(item);
+      });
+      function saveProgress() {
+        try {
+          localStorage.setItem(PROGRESS_KEY, JSON.stringify(boxes.map(function (b) { return b.checked; })));
+        } catch (e) { /* storage unavailable — ticks still work for this visit */ }
+      }
+      function updateCount() {
+        var n = boxes.filter(function (b) { return b.checked; }).length;
+        progressN.textContent = n;
+      }
+      updateCount();
+    </script>
+  </body>
+</html>
