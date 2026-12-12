@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>SG Camera Treasures</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;900&family=IBM+Plex+Mono:wght@500;700&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        --paper: #faf5ea;
+        --paper-2: #f3ead7;
+        --ink: #221a12;
+        --ink-soft: #57493a;
+        --brass: #9a6b1e;
+        --brass-bright: #b9822a;
+        --stamp: #b23a2e;
+        --card: #fffdf6;
+        --line: #dccdb0;
+        --tag-bg: #f7ecca;
+        --shadow: 0 10px 28px rgba(60, 42, 12, .14);
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: auto; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 19px;
+        line-height: 1.6;
+      }
+      img { max-width: 100%; display: block; }
+      a { color: var(--brass); }
+
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 20px 72px; }
+
+      /* ---------- Hero ---------- */
+      .hero { position: relative; margin: 0 -20px; }
+      .hero img { width: 100%; height: min(62vh, 520px); object-fit: cover; }
+      .hero .veil {
+        position: absolute; inset: 0;
+        background: linear-gradient(to top, rgba(16, 10, 4, .88) 0%, rgba(16, 10, 4, .38) 46%, rgba(16, 10, 4, .12) 100%);
+        display: flex; flex-direction: column; justify-content: flex-end;
+        padding: 28px 24px 30px;
+      }
+      .hero .stamp-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+      .hanko {
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 14px;
+        letter-spacing: .12em; color: #ffe9bd; border: 2px solid rgba(255, 233, 189, .75);
+        padding: 6px 12px; border-radius: 4px; text-transform: uppercase;
+      }
+      .hanko.red { color: #ffd9d2; border-color: rgba(255, 170, 158, .8); }
+      .hero h1 {
+        font-family: "Bitter", Georgia, serif; font-weight: 900;
+        font-size: clamp(40px, 8.5vw, 74px); line-height: 1.02; margin: 0 0 12px;
+        color: #fdf6e3; letter-spacing: .01em;
+      }
+      .hero p { color: #f3e6c8; font-size: clamp(18px, 3.4vw, 22px); margin: 0; max-width: 640px; }
+      .hero figcaption { margin: 0 -20px; }
+      .credit { font-size: 13.5px; color: var(--ink-soft); padding: 8px 24px 0; }
+
+      /* ---------- Jump chips ---------- */
+      .jump { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 6px; }
+      .jump a {
+        text-decoration: none; font-weight: 700; font-size: 17px;
+        border: 2px solid var(--brass); color: var(--ink);
+        padding: 10px 18px; border-radius: 999px; background: var(--card);
+        min-height: 48px; display: inline-flex; align-items: center;
+      }
+      .jump a:active { transform: translateY(1px); }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 56px; }
+      .sec-head { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+      .sec-num {
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 15px;
+        color: var(--stamp); letter-spacing: .14em;
+      }
+      h2 {
+        font-family: "Bitter", Georgia, serif; font-weight: 900;
+        font-size: clamp(30px, 5.6vw, 44px); line-height: 1.08; margin: 0;
+      }
+      .sec-lede { font-size: 20px; color: var(--ink-soft); max-width: 720px; margin: 10px 0 24px; }
+      h3 { font-family: "Bitter", Georgia, serif; font-size: 24px; margin: 0 0 6px; }
+
+      .photo-band { border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); margin: 6px 0 26px; }
+      .photo-band img { width: 100%; height: 320px; object-fit: cover; }
+      .photo-band figcaption { background: var(--card); padding: 12px 18px; font-size: 16px; color: var(--ink-soft); border-top: 3px solid var(--brass); margin: 0; }
+      figure { margin: 0; }
+
+      /* ---------- Filters ---------- */
+      .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 22px; }
+      .filters button {
+        font: inherit; font-weight: 700; font-size: 17px; cursor: pointer;
+        border: 2px solid var(--line); background: var(--card); color: var(--ink);
+        border-radius: 999px; padding: 10px 20px; min-height: 48px;
+      }
+      .filters button[aria-pressed="true"] { background: var(--brass); border-color: var(--brass); color: #fff8ea; }
+
+      /* ---------- Shop cards ---------- */
+      .grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+      @media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+      .shop {
+        background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+        padding: 22px 22px 18px; box-shadow: var(--shadow);
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .shop.hidden { display: none; }
+      .shop .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+      .shop h3 { font-size: 25px; }
+      .shop .jp { font-family: "IBM Plex Mono", monospace; font-size: 15px; color: var(--ink-soft); }
+      .area {
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 13.5px;
+        letter-spacing: .08em; text-transform: uppercase; white-space: nowrap;
+        background: var(--tag-bg); color: var(--brass); border: 1px dashed var(--brass);
+        padding: 5px 10px; border-radius: 4px;
+      }
+      .shop p { margin: 0; font-size: 18px; }
+      .shop .best { font-size: 17px; color: var(--ink-soft); }
+      .shop .best strong { color: var(--ink); }
+      .maplink {
+        margin-top: auto; align-self: flex-start; text-decoration: none;
+        font-weight: 800; font-size: 17px; color: #fff8ea; background: var(--stamp);
+        padding: 12px 20px; border-radius: 8px; min-height: 48px;
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .maplink:active { transform: translateY(1px); }
+
+      /* ---------- Grades ---------- */
+      .grades { display: flex; flex-direction: column; gap: 12px; }
+      .grade {
+        display: grid; grid-template-columns: 74px 1fr; gap: 16px; align-items: start;
+        background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+      }
+      .grade .badge {
+        font-family: "Bitter", serif; font-weight: 900; font-size: 30px; text-align: center;
+        border: 3px solid var(--brass); border-radius: 8px; padding: 8px 0; color: var(--brass);
+        line-height: 1;
+      }
+      .grade.junk .badge { border-color: var(--stamp); color: var(--stamp); }
+      .grade h3 { font-size: 21px; }
+      .grade p { margin: 0; font-size: 18px; color: var(--ink-soft); }
+      .grade p strong { color: var(--ink); }
+
+      /* ---------- Checklist ---------- */
+      .check-cols { display: grid; grid-template-columns: 1fr; gap: 18px; }
+      @media (min-width: 820px) { .check-cols { grid-template-columns: 1fr 1fr 1fr; } }
+      .check-card { background: var(--card); border: 1px solid var(--line); border-top: 6px solid var(--brass); border-radius: 10px; padding: 20px; }
+      .check-card.red { border-top-color: var(--stamp); }
+      .check-card ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+      .check-card li { font-size: 17.5px; padding-left: 30px; position: relative; }
+      .check-card li::before {
+        content: ""; position: absolute; left: 0; top: 7px; width: 14px; height: 14px;
+        border: 2.5px solid var(--brass); border-radius: 3px;
+      }
+      .check-card li b { display: block; font-size: 18.5px; }
+      .word { font-family: "IBM Plex Mono", monospace; font-weight: 700; color: var(--stamp); }
+
+      /* ---------- Price sense ---------- */
+      .sense { display: grid; grid-template-columns: 1fr; gap: 18px; }
+      @media (min-width: 720px) { .sense { grid-template-columns: 1fr 1fr; } }
+      .sense .tile { background: var(--paper-2); border-radius: 10px; padding: 20px 22px; }
+      .sense h3 { font-size: 22px; }
+      .sense p { margin: 0; font-size: 18px; color: var(--ink-soft); }
+      .sense p strong { color: var(--ink); }
+
+      /* ---------- Phrases ---------- */
+      .phrases { display: flex; flex-direction: column; gap: 12px; }
+      .phrase {
+        background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+        padding: 16px 20px; display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center;
+      }
+      .phrase .jp-text { font-size: 23px; font-weight: 700; flex: 1 1 260px; }
+      .phrase .romaji { font-family: "IBM Plex Mono", monospace; font-size: 15.5px; color: var(--brass); display: block; font-weight: 700; }
+      .phrase .en { flex: 1 1 220px; color: var(--ink-soft); font-size: 17.5px; }
+      .copy-btn {
+        font: inherit; font-weight: 700; font-size: 16px; cursor: pointer;
+        border: 2px solid var(--brass); background: transparent; color: var(--ink);
+        border-radius: 8px; padding: 10px 18px; min-height: 48px; min-width: 104px;
+      }
+      .copy-btn.copied { background: var(--brass); color: #fff8ea; }
+
+      /* ---------- Family shelf ---------- */
+      .family { display: grid; grid-template-columns: 1fr; gap: 18px; }
+      @media (min-width: 720px) { .family { grid-template-columns: 1fr 1fr; } }
+      .member { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 22px; box-shadow: var(--shadow); }
+      .member .lens-line { font-family: "IBM Plex Mono", monospace; font-weight: 700; color: var(--brass); font-size: 16.5px; }
+      .member p { margin: 6px 0 0; font-size: 18px; color: var(--ink-soft); }
+      .member p strong { color: var(--ink); }
+
+      /* ---------- Creed ---------- */
+      .creed {
+        margin-top: 64px; background: var(--ink); color: var(--paper);
+        border-radius: 12px; padding: 34px 28px; text-align: left;
+      }
+      .creed h2 { color: var(--brass-bright); font-size: clamp(28px, 5vw, 38px); }
+      .creed p { font-size: 20px; max-width: 700px; }
+      .creed .sig { font-family: "IBM Plex Mono", monospace; font-size: 15px; letter-spacing: .1em; color: var(--brass-bright); text-transform: uppercase; }
+
+      footer { margin-top: 44px; font-size: 14.5px; color: var(--ink-soft); border-top: 1px solid var(--line); padding-top: 18px; }
+      footer p { margin: 4px 0; }
+
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <figure class="hero">
+        <img src="assets/img-01.jpg" alt="Inside a Tokyo second-hand camera shop: glass cabinets full of vintage film cameras and lenses with handwritten price tags" />
+        <div class="veil">
+          <div class="stamp-row">
+            <span class="hanko">中古カメラ · Used Cameras</span>
+            <span class="hanko red">The Hunter's Guide · Japan</span>
+          </div>
+          <h1>SG Camera Treasures</h1>
+          <p>Japan is the world's greatest second-hand camera kingdom — and every camera in its glass cabinets is waiting for a second life. This is the hunter's field guide: where to hunt, how to check, and how to know a fair price when you see one.</p>
+        </div>
+      </figure>
+      <p class="credit">Photo: Osawa Camera, Tokyo — a working used-camera shop, photographed for PetaPixel's guide to Tokyo camera stores.</p>
+
+      <nav class="jump" aria-label="Jump to a section">
+        <a href="#grounds">🗺️ Hunting Grounds</a>
+        <a href="#grades">🏷️ Read the Grades</a>
+        <a href="#check">🔍 The Inspection</a>
+        <a href="#price">💴 Price Sense</a>
+        <a href="#words">🗣️ Words for the Counter</a>
+        <a href="#family">📷 The Adopted Family</a>
+      </nav>
+
+      <!-- ================= 1. HUNTING GROUNDS ================= -->
+      <section id="grounds">
+        <div class="sec-head"><span class="sec-num">01 · THE MAP</span><h2>The Hunting Grounds</h2></div>
+        <p class="sec-lede">The famous roads first, then the recycle-shop wilds, then the online shelf. Every pin opens in Google Maps — go and stand in front of the glass yourself.</p>
+
+        <div class="filters" role="group" aria-label="Filter the hunting grounds">
+          <button type="button" data-filter="all" aria-pressed="true">All grounds</button>
+          <button type="button" data-filter="tokyo" aria-pressed="false">Tokyo shops</button>
+          <button type="button" data-filter="chains" aria-pressed="false">Recycle chains</button>
+          <button type="button" data-filter="online" aria-pressed="false">Online shelf</button>
+        </div>
+
+        <div class="grid" id="shopGrid">
+          <article class="shop" data-kind="tokyo">
+            <div class="top"><div><h3>Fujiya Camera</h3><span class="jp">フジヤカメラ</span></div><span class="area">Nakano</span></div>
+            <p>The anchor store of Nakano Broadway — a whole department of used bodies and lenses across floors, from everyday DSLRs to film classics, plus a famous junk corner where the brave dig.</p>
+            <p class="best"><strong>Best for:</strong> sheer volume. If it exists second-hand in Tokyo, it probably passed through here.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Fujiya+Camera+Nakano+Broadway+Tokyo" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="tokyo">
+            <div class="top"><div><h3>Five Star Camera</h3><span class="jp">五星カメラ · ファイブスター</span></div><span class="area">Nakano</span></div>
+            <p>Nakano Broadway's other legend — small floor, serious glass. Leica, Contax, Hasselblad and the kind of lenses collectors cross oceans for, graded carefully and priced honestly.</p>
+            <p class="best"><strong>Best for:</strong> vintage glass and rangefinders with real provenance.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Five+Star+Camera+Nakano+Broadway+Tokyo" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="tokyo">
+            <div class="top"><div><h3>Garakutaya</h3><span class="jp">我楽多屋</span></div><span class="area">Nakano</span></div>
+            <p>"The junk shop" — cameras hang from the ceiling, baskets overflow with caps, straps, hoods and mystery accessories. Everything is a gamble and priced like one. Pure treasure-hunt joy.</p>
+            <p class="best"><strong>Best for:</strong> accessories, oddities, and the thrill of the dig.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Garakutaya+Nakano+Broadway+camera" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="tokyo">
+            <div class="top"><div><h3>Map Camera</h3><span class="jp">マップカメラ</span></div><span class="area">Shinjuku</span></div>
+            <p>The polished flagship of used digital: strict in-house grading, clean cabinets, trade-in counter, and stock you can check online before you travel. The safest first hunt for a beginner.</p>
+            <p class="best"><strong>Best for:</strong> modern mirrorless and DSLRs with trustworthy grades.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Map+Camera+Shinjuku+Tokyo" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="tokyo">
+            <div class="top"><div><h3>Lucky Camera</h3><span class="jp">ラッキーカメラ</span></div><span class="area">Shinjuku</span></div>
+            <p>A Shinjuku institution for film shooters — rows of mechanical SLRs, rangefinders and medium-format bodies that were serviced, not just shelved. Ask the staff; they know every camera in the case.</p>
+            <p class="best"><strong>Best for:</strong> film cameras that actually work, not just look pretty.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Lucky+Camera+Shinjuku+Tokyo" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="tokyo">
+            <div class="top"><div><h3>Naniwa Camera</h3><span class="jp">ナニワカメラ</span></div><span class="area">Shinjuku · Osaka</span></div>
+            <p>A big, long-running chain with deep used stock in both Tokyo and its Osaka home turf. Wide aisles, clear grade tags, and a repair-minded culture behind the counter.</p>
+            <p class="best"><strong>Best for:</strong> comparing many bodies side by side in one visit.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Naniwa+Camera+Shinjuku+Tokyo" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="tokyo">
+            <div class="top"><div><h3>Katsumi-do Camera</h3><span class="jp">カツミ堂写真機店</span></div><span class="area">Ginza</span></div>
+            <p>Ginza's old-guard film shop — the window in the photograph below is theirs. Olympus, Pentax and Konica classics with neat handwritten tags, in the middle of Tokyo's most elegant streets.</p>
+            <p class="best"><strong>Best for:</strong> a slow, civilised browse through film history.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Katsumido+Camera+Ginza+Tokyo" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="chains">
+            <div class="top"><div><h3>Hard Off</h3><span class="jp">ハードオフ</span></div><span class="area">Nationwide</span></div>
+            <p>The recycle giant. Graded cameras sit in the glass case — but the real hunt is the junk section: untested bodies and lenses at gamble prices, with a test corner in many stores to check before you pay.</p>
+            <p class="best"><strong>Best for:</strong> junk-bin gambles and forgotten accessories.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Hard+Off+camera+near+me+Japan" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="chains">
+            <div class="top"><div><h3>Book Off Super Bazaar</h3><span class="jp">ブックオフ</span></div><span class="area">Nationwide</span></div>
+            <p>The biggest Book Off stores carry a camera corner among the books and games. Stock is luck of the day — which is exactly why regular hunters drop in whenever they pass one.</p>
+            <p class="best"><strong>Best for:</strong> surprise finds while hunting everything else.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Book+Off+Super+Bazaar+near+me+Japan" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="chains">
+            <div class="top"><div><h3>Kitamura Camera</h3><span class="jp">カメラのキタムラ</span></div><span class="area">Nationwide</span></div>
+            <p>A nationwide camera chain whose used stock is searchable online and can often be sent to your local store. Less romance, more reliability — and branches in towns the famous roads never reach.</p>
+            <p class="best"><strong>Best for:</strong> hunting a specific model from your sofa first.</p>
+            <a class="maplink" href="https://www.google.com/maps/search/?api=1&amp;query=Kitamura+Camera+near+me+Japan" target="_blank" rel="noopener">📍 Open in Maps</a>
+          </article>
+
+          <article class="shop" data-kind="online">
+            <div class="top"><div><h3>Mercari</h3><span class="jp">メルカリ</span></div><span class="area">Online</span></div>
+            <p>Japan's flea-market app — millions of private sellers. Treasures surface daily, but you are the inspector now: read the defect words in Section 3, study every photo, and check the seller's history.</p>
+            <p class="best"><strong>Best for:</strong> patient hunting and price research — sold prices tell the truth.</p>
+            <p class="best">Find it: open the Mercari app, or search <strong>メルカリ</strong> in your browser.</p>
+          </article>
+
+          <article class="shop" data-kind="online">
+            <div class="top"><div><h3>Yahoo! Auctions</h3><span class="jp">ヤフオク</span></div><span class="area">Online</span></div>
+            <p>Where Japan's collectors have traded for decades. Rare glass appears here that never reaches a shop shelf. Bid with a ceiling decided in advance — auction fever is the most expensive defect of all.</p>
+            <p class="best"><strong>Best for:</strong> rare and collectible pieces, with discipline.</p>
+            <p class="best">Find it: search <strong>ヤフオク</strong> in your browser — it lives inside the Yahoo! Japan site.</p>
+          </article>
+        </div>
+
+        <figure class="photo-band" style="margin-top:26px;">
+          <img src="assets/img-02.jpg" alt="The entrance of Nakano Broadway in Tokyo, the covered arcade that houses Fujiya Camera, Five Star Camera and Garakutaya" loading="lazy" />
+          <figcaption><strong>Nakano Broadway, Tokyo.</strong> Three of the hunting grounds above live inside this one arcade — a full day's hunt under a single roof. Photo: NAVITIME.</figcaption>
+        </figure>
+      </section>
+
+      <!-- ================= 2. GRADES ================= -->
+      <section id="grades">
+        <div class="sec-head"><span class="sec-num">02 · THE TAGS</span><h2>Read the Grades Before the Price</h2></div>
+        <p class="sec-lede">Japanese shops grade honestly — but every shop keeps its own scale, so read the words on the tag, not just the letter. This is the common ladder, top to bottom.</p>
+
+        <figure class="photo-band">
+          <img src="assets/img-03.jpg" alt="A Ginza shop window of used film cameras — Olympus OM-2N, OM-4Ti and Pentax Spotmatic — with rows of lenses, each carrying a handwritten grade and price tag" loading="lazy" />
+          <figcaption><strong>A real window, read closely:</strong> every tag carries the model, the grade, the condition notes and the tax-included price. The tag is the contract — photograph it before you buy. Photo: Katsumi-do Camera, Ginza, via Japan Specialist.</figcaption>
+        </figure>
+
+        <div class="grades">
+          <div class="grade"><div class="badge">S</div><div><h3>新品同様 — Like new</h3><p><strong>Essentially unused.</strong> Box, papers, no marks. You pay near-new money for it — the treasure here is certainty, not savings.</p></div></div>
+          <div class="grade"><div class="badge">A</div><div><h3>美品 — Beautiful</h3><p><strong>The sweet spot for most hunters.</strong> Light signs of careful use, everything working, glass clean. This is where value lives.</p></div></div>
+          <div class="grade"><div class="badge">AB</div><div><h3>美品〜良品 — Beautiful to good</h3><p>Between A and B: honest wear, full function. <strong>Read the tag's notes</strong> — the reason it slipped from A is always written there.</p></div></div>
+          <div class="grade"><div class="badge">B</div><div><h3>良品 — Good, with stories</h3><p>Visible scratches, brassing, maybe a small quirk — <strong>but working</strong>. The photographer's grade: cameras bought to be used hard, priced kindly.</p></div></div>
+          <div class="grade"><div class="badge">C</div><div><h3>難あり — Has an issue</h3><p>Something is wrong and the tag says what. Buy C only when <strong>the flaw is one you can live with or fix</strong> — a dim viewfinder, not a dying shutter.</p></div></div>
+          <div class="grade junk"><div class="badge">J</div><div><h3>ジャンク — Junk</h3><p><strong>Untested or broken, sold as-is, no returns.</strong> Junk is a lottery ticket, not a camera — price it in your heart as parts and repair practice, and any working shot it ever gives you is a gift.</p></div></div>
+        </div>
+      </section>
+
+      <!-- ================= 3. INSPECTION ================= -->
+      <section id="check">
+        <div class="sec-head"><span class="sec-num">03 · THE RITUAL</span><h2>Before You Fall in Love</h2></div>
+        <p class="sec-lede">Love at first sight is fine. Buying at first sight is not. Run the ritual — shops expect it, and the good ones respect you for it. Ask first: <em>触ってもいいですか</em> — "May I handle it?"</p>
+
+        <figure class="photo-band">
+          <img src="assets/img-04.jpg" alt="Inside Garakutaya in Nakano Broadway: cameras hang from the ceiling above packed glass cases of used bodies and lenses" loading="lazy" />
+          <figcaption><strong>Garakutaya, Nakano Broadway</strong> — where the ritual matters most. In the junk corners, your own eyes and hands are the only warranty. Photo: Garakutaya's shop blog.</figcaption>
+        </figure>
+
+        <div class="check-cols">
+          <div class="check-card">
+            <h3>The Body</h3>
+            <ul>
+              <li><b>Shutter count</b>Ask, or check in the menu / file number. Low count on a pro body is treasure; very high count is a countdown.</li>
+              <li><b>Sensor dust test</b>Stop down to f/16–f/22, shoot a white wall or the sky, zoom in. A few specks clean off; a sandstorm doesn't.</li>
+              <li><b>Every shutter speed</b>Fire them all, especially the slow ones — 1 second should sound like 1 second, not a shrug.</li>
+              <li><b>Light seals &amp; mirror foam</b>On film bodies, crumbling black foam means light leaks. Budget a seal replacement into the price.</li>
+              <li><b>Battery room</b>Open it. Green or white corrosion (<span class="word">サビ</span>) is yesterday's leaking battery — walk away.</li>
+            </ul>
+          </div>
+          <div class="check-card">
+            <h3>The Lens</h3>
+            <ul>
+              <li><b>Fungus — <span class="word">カビ</span></b>Shine your phone light through the glass at an angle. Spider-web threads or snowflakes inside mean fungus. It spreads and it etches.</li>
+              <li><b>Haze — <span class="word">クモリ</span></b>A milky fog on inner elements softens every photo. Light haze can be cleaned; heavy haze is forever.</li>
+              <li><b>Balsam separation — <span class="word">バルサム切れ</span></b>Rainbow or milky edges inside old glued elements. Beautiful in a shop window, costly on your negatives.</li>
+              <li><b>Aperture blades</b>Stop down and look: blades should snap clean and dry. Oily, lazy blades mean a service bill.</li>
+              <li><b>Focus &amp; zoom feel</b>Smooth and even, no grit, no wobble. Zoom creep on a big telephoto is normal wear — price it, don't fear it.</li>
+            </ul>
+          </div>
+          <div class="check-card red">
+            <h3>The Words That Warn</h3>
+            <ul>
+              <li><b><span class="word">動作未確認</span></b>"Operation unconfirmed." The junk creed: nobody checked. Believe them.</li>
+              <li><b><span class="word">現状品</span></b>"As-is, current state." No complaints accepted later — the price must carry the risk.</li>
+              <li><b><span class="word">キズ</span> / <span class="word">凹み</span></b>Scratch / dent. Cosmetic on a body, serious on a front element.</li>
+              <li><b><span class="word">難あり</span></b>"Has a difficulty" — the polite C-grade flag. The tag or the staff will name the flaw; ask until they do.</li>
+              <li><b><span class="word">保証</span></b>Warranty. Graded stock at real camera shops usually carries a short one — ask how long, and keep the receipt.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4. PRICE SENSE ================= -->
+      <section id="price">
+        <div class="sec-head"><span class="sec-num">04 · THE WALLET</span><h2>Price Sense</h2></div>
+        <p class="sec-lede">No prices are printed in this guide, on purpose — treasure prices move with the season and the yen. These are the rules that keep a hunter honest in any shop, in any year.</p>
+        <div class="sense">
+          <div class="tile"><h3>税込 — the tag is the total</h3><p>Japanese price tags are <strong>tax-included</strong>. The number on the little card is the number at the register. No surprises, ever.</p></div>
+          <div class="tile"><h3>Tax-free is for visitors</h3><p>The tax-free counter serves <strong>tourists on short stays</strong>. Residents of Japan pay the tax like everyone else — don't plan a hunt around a discount that isn't yours.</p></div>
+          <div class="tile"><h3>Compare the same grade</h3><p>An A-grade at Map Camera and a B-grade at a recycle shop are <strong>different cameras wearing the same name</strong>. Compare grade to grade, shop to shop, before calling anything expensive.</p></div>
+          <div class="tile"><h3>Sold prices tell the truth</h3><p>On Mercari and Yahoo! Auctions, search <strong>completed, sold listings</strong> for your model. What people paid — not what sellers dream — is the market.</p></div>
+          <div class="tile"><h3>Junk is priced as a gamble</h3><p>A junk body that works is a miracle, not a bargain strategy. <strong>Never pay working-camera money for an untested camera</strong>, however beautiful it looks in the bin.</p></div>
+          <div class="tile"><h3>The warranty is part of the price</h3><p>A slightly higher price at a shop that grades strictly and guarantees its work can be <strong>cheaper than a bargain plus a repair</strong>. Ask what the 保証 covers, and for how long.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= 5. PHRASES ================= -->
+      <section id="words">
+        <div class="sec-head"><span class="sec-num">05 · THE COUNTER</span><h2>Words for the Counter</h2></div>
+        <p class="sec-lede">Shop staff meet foreign hunters every day, and a little Japanese opens every glass case. Tap <strong>Copy</strong> and show your phone if the words won't come out — the characters do the talking.</p>
+        <div class="phrases" id="phraseList">
+          <div class="phrase"><div class="jp-text">触ってもいいですか？<span class="romaji">Sawatte mo ii desu ka?</span></div><div class="en">"May I handle it?" — always the first words. The case opens for polite hands.</div><button type="button" class="copy-btn" data-copy="触ってもいいですか？">Copy</button></div>
+          <div class="phrase"><div class="jp-text">動作確認できますか？<span class="romaji">Dōsa kakunin dekimasu ka?</span></div><div class="en">"Can I check that it works?" — ask for a battery and a test shot.</div><button type="button" class="copy-btn" data-copy="動作確認できますか？">Copy</button></div>
+          <div class="phrase"><div class="jp-text">シャッター回数は分かりますか？<span class="romaji">Shattā kaisū wa wakarimasu ka?</span></div><div class="en">"Do you know the shutter count?" — the odometer question for digital bodies.</div><button type="button" class="copy-btn" data-copy="シャッター回数は分かりますか？">Copy</button></div>
+          <div class="phrase"><div class="jp-text">カビやクモリはありますか？<span class="romaji">Kabi ya kumori wa arimasu ka?</span></div><div class="en">"Is there any fungus or haze?" — ask it straight; honest shops answer straight.</div><button type="button" class="copy-btn" data-copy="カビやクモリはありますか？">Copy</button></div>
+          <div class="phrase"><div class="jp-text">保証はありますか？<span class="romaji">Hoshō wa arimasu ka?</span></div><div class="en">"Is there a warranty?" — and for how long. Get it on the receipt.</div><button type="button" class="copy-btn" data-copy="保証はありますか？">Copy</button></div>
+          <div class="phrase"><div class="jp-text">電池を入れてもらえますか？<span class="romaji">Denchi o irete moraemasu ka?</span></div><div class="en">"Could you put a battery in it for me?" — an untested camera should wake up before it goes home.</div><button type="button" class="copy-btn" data-copy="電池を入れてもらえますか？">Copy</button></div>
+          <div class="phrase"><div class="jp-text">もう少し探しているものがあります<span class="romaji">Mō sukoshi sagashite iru mono ga arimasu</span></div><div class="en">"I'm still looking around" — the gentle way to keep browsing without pressure.</div><button type="button" class="copy-btn" data-copy="もう少し探しているものがあります">Copy</button></div>
+          <div class="phrase"><div class="jp-text">これをください<span class="romaji">Kore o kudasai</span></div><div class="en">"This one, please." — the happiest sentence in the whole guide. The hunt is over; a treasure goes home.</div><button type="button" class="copy-btn" data-copy="これをください">Copy</button></div>
+        </div>
+        <p class="sec-lede" style="margin-top:18px;">One custom to know: <strong>prices in Japanese camera shops are fixed</strong> — haggling isn't the game here. The discount is already in the grade. Ask your questions, run the ritual, and decide with a clear head.</p>
+      </section>
+
+      <!-- ================= 6. FAMILY ================= -->
+      <section id="family">
+        <div class="sec-head"><span class="sec-num">06 · HOME SHELF</span><h2>The Adopted Family</h2></div>
+        <p class="sec-lede">Every hunter's shelf tells his story. These are the cameras that already found their second life — the working family behind the festival photographs, the gala films and the everyday frames.</p>
+        <div class="family">
+          <div class="member"><h3>Nikon D7200</h3><span class="lens-line">+ the long 105–600mm zoom</span><p><strong>The festival reach.</strong> The long eye that finds a performer's expression from the back of Yoyogi Park — stage faces, candid moments, the shot nobody else in the crowd can make.</p></div>
+          <div class="member"><h3>Nikon D610</h3><span class="lens-line">+ the 24–300mm zoom</span><p><strong>The full-frame storyteller.</strong> One body, one lens, the whole day — opening ceremonies, street colour, portraits at golden hour. The walk-around partner.</p></div>
+          <div class="member"><h3>Sony AX100</h3><span class="lens-line">4K video camera</span><p><strong>The main camera.</strong> When a film must never stop — the gala, the full program, the long ceremony — the AX100 stands on the tripod and carries the whole story in one continuous take.</p></div>
+          <div class="member"><h3>DJI Pocket 4</h3><span class="lens-line">gimbal camera</span><p><strong>The quiet mover.</strong> Small enough to be invisible, steady enough to glide through a crowd. The camera that walks so the film can breathe.</p></div>
+          <div class="member"><h3>GoPro 4 &amp; GoPro 7</h3><span class="lens-line">action cameras</span><p><strong>The wide witnesses.</strong> Extra angles from the edges of the stage — proof that a veteran camera, however old, still earns its place in the bag when the day is big enough.</p></div>
+          <div class="member"><h3>The Next Chair Is Empty</h3><span class="lens-line">reserved · 中古</span><p><strong>For the next treasure.</strong> Somewhere in a glass cabinet in Nakano or a junk bin in a Hard Off, a camera that somebody gave up on is waiting for the photographer who believes every camera deserves a second life.</p></div>
+        </div>
+      </section>
+
+      <!-- ================= CREED ================= -->
+      <div class="creed">
+        <h2>The Hunter's Creed</h2>
+        <p>A photographer's life means not expecting sunshine always — rainy season too. Every clip, every video, every photo is worth capturing, and every honest camera, however old, is worth one more pair of hands.</p>
+        <p>Hunt slowly. Check carefully. Pay fairly. Then go out and give the treasure the one thing the shop never could: <strong>a life full of pictures.</strong></p>
+        <p class="sig">SG Camera Treasures · For the hunters of second lives</p>
+      </div>
+
+      <footer>
+        <p>Photos: Osawa Camera interior via PetaPixel · Nakano Broadway via NAVITIME · Garakutaya via the shop's blog · Katsumi-do Camera window via Japan Specialist. All other words are the guide's own.</p>
+        <p>Grades, customs and defect words reflect how Japanese used-camera shops generally work; each shop keeps its own scale and warranty terms — the tag and the staff are the final word.</p>
+      </footer>
+
+    </div>
+
+    <script>
+      // Filter the hunting grounds (in-memory only).
+      (function () {
+        var buttons = document.querySelectorAll('.filters button');
+        var cards = document.querySelectorAll('#shopGrid .shop');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var kind = btn.getAttribute('data-filter');
+            buttons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+            cards.forEach(function (card) {
+              var show = kind === 'all' || card.getAttribute('data-kind') === kind;
+              card.classList.toggle('hidden', !show);
+            });
+          });
+        });
+      })();
+
+      // Copy a Japanese phrase for showing at the counter.
+      (function () {
+        var buttons = document.querySelectorAll('.copy-btn');
+        buttons.forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            var text = btn.getAttribute('data-copy');
+            function done() {
+              var old = btn.textContent;
+              btn.textContent = 'Copied ✓';
+              btn.classList.add('copied');
+              setTimeout(function () { btn.textContent = old; btn.classList.remove('copied'); }, 1800);
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+            } else { fallback(); }
+            function fallback() {
+              var ta = document.createElement('textarea');
+              ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+              document.body.appendChild(ta); ta.select();
+              try { document.execCommand('copy'); } catch (e) {}
+              document.body.removeChild(ta); done();
+            }
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
