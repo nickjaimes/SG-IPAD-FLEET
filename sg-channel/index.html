@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only dark" />
+    <link rel="icon" href="data:," />
+    <title>SG CHANNEL — Disaster News &amp; Preparedness</title>
+    <style>
+      :root {
+        --bg: #081120;
+        --bg-soft: #0b1830;
+        --panel: #0f1f3a;
+        --panel-2: #132842;
+        --line: #274264;
+        --gold: #e8b93c;
+        --gold-soft: #f4d06f;
+        --gold-dark: #1a1405;
+        --text: #f3f6fb;
+        --muted: #bccadd;
+        --red: #e5484d;
+        --red-deep: #2a0e12;
+        --red-line: #8c2b31;
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP",
+          system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+      .wrap { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+      a { color: var(--gold-soft); }
+      a:focus-visible, button:focus-visible, summary:focus-visible,
+      input:focus-visible, textarea:focus-visible {
+        outline: 3px solid var(--gold);
+        outline-offset: 2px;
+      }
+
+      /* ---------- Header ---------- */
+      header.site {
+        background: var(--bg-soft);
+        border-bottom: 2px solid var(--gold);
+      }
+      .header-in {
+        display: flex; flex-wrap: wrap; align-items: center;
+        gap: 14px 22px; padding: 18px 0 14px;
+      }
+      .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+      .brand svg { flex: 0 0 auto; }
+      .brand-name { font-size: 1.65rem; font-weight: 800; letter-spacing: .04em; line-height: 1.1; }
+      .brand-sub { font-size: .92rem; color: var(--gold-soft); letter-spacing: .14em; font-weight: 700; }
+      /* ---------- 3D pop buttons (nav + language toggle) ---------- */
+      /* Each button wears its own jewel-tone colour via --bt/--bm/--bb
+         (gradient top / middle / bottom) and --bs (deep bottom edge). */
+      .btn3d {
+        --bt: #1d3a63; --bm: #132842; --bb: #0d1c33; --bs: #04070f;
+        background: linear-gradient(180deg, var(--bt) 0%, var(--bm) 55%, var(--bb) 100%);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, .28);
+        border-bottom: 4px solid var(--bs);
+        border-radius: 999px;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, .30),
+          inset 0 -1px 0 rgba(0, 0, 0, .35),
+          0 5px 0 var(--bs),
+          0 10px 18px rgba(0, 0, 0, .5);
+        transition: transform 120ms ease, box-shadow 120ms ease,
+          color 120ms ease, border-color 120ms ease;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+      }
+      .btn3d:hover, .btn3d:focus-visible {
+        transform: translateY(-2px);
+        color: #fff;
+        border-color: rgba(255, 255, 255, .65);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, .38),
+          inset 0 -1px 0 rgba(0, 0, 0, .35),
+          0 7px 0 var(--bs),
+          0 16px 26px rgba(0, 0, 0, .55);
+      }
+      .btn3d:active {
+        transform: translateY(2px);
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, .18),
+          inset 0 2px 6px rgba(0, 0, 0, .45),
+          0 2px 0 var(--bs),
+          0 5px 10px rgba(0, 0, 0, .45);
+      }
+      /* Per-button colours */
+      .c-gold   { --bt: #c08c14; --bm: #96690a; --bb: #6e4c04; --bs: #4a3202; }
+      .c-red    { --bt: #d63a40; --bm: #b01e28; --bb: #7e121c; --bs: #57090f; }
+      .c-teal   { --bt: #15908f; --bm: #0c6e6e; --bb: #075050; --bs: #043636; }
+      .c-blue   { --bt: #3568d8; --bm: #2149a8; --bb: #163273; --bs: #0e214d; }
+      .c-violet { --bt: #8f4cc9; --bm: #6d2ea3; --bb: #4a1c70; --bs: #33124d; }
+      .c-orange { --bt: #e07f26; --bm: #b85c0b; --bb: #844004; --bs: #5a2c02; }
+      .c-green  { --bt: #31a259; --bm: #1f7d40; --bb: #145c2c; --bs: #0d3f1e; }
+      .c-plum   { --bt: #c53e92; --bm: #9c2470; --bb: #6d174e; --bs: #4a0f35; }
+      .c-bronze { --bt: #b0823c; --bm: #8a6124; --bb: #5f420f; --bs: #402c08; }
+      .lang-btn {
+        margin-left: auto;
+        font-size: 1.08rem; font-weight: 800;
+        padding: 12px 26px; min-height: 54px; cursor: pointer;
+      }
+      nav.main {
+        display: flex; flex-wrap: wrap; gap: 16px;
+        padding: 8px 0 22px;
+      }
+      nav.main a {
+        text-decoration: none; font-weight: 800;
+        font-size: 1.06rem; padding: 13px 24px; min-height: 54px;
+        display: inline-flex; align-items: center; justify-content: center;
+        text-align: center;
+      }
+
+      /* ---------- Hero ---------- */
+      .hero { padding: 44px 0 30px; }
+      .eyebrow {
+        color: var(--gold); font-weight: 800; letter-spacing: .22em;
+        font-size: 1rem; margin: 0 0 12px;
+      }
+      h1 { font-size: clamp(2.3rem, 6.5vw, 3.7rem); line-height: 1.12; margin: 0 0 16px; font-weight: 900; }
+      .strapline { font-size: 1.22rem; color: var(--muted); max-width: 62ch; margin: 0 0 26px; }
+      .hero-btns { display: flex; flex-wrap: wrap; gap: 12px; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 54px; padding: 13px 24px; border-radius: 10px;
+        font-size: 1.08rem; font-weight: 800; text-decoration: none;
+        border: 2px solid var(--gold); cursor: pointer; text-align: center;
+      }
+      .btn-gold { background: var(--gold); color: var(--gold-dark); }
+      .btn-gold:hover { background: var(--gold-soft); }
+      .btn-ghost { background: transparent; color: var(--gold-soft); }
+      .btn-ghost:hover { background: var(--panel-2); }
+
+      /* ---------- Immediate news band ---------- */
+      .immediate {
+        background: var(--red-deep);
+        border: 2px solid var(--red);
+        border-radius: var(--radius);
+        padding: 24px 22px 20px;
+        margin: 10px 0 8px;
+      }
+      .immediate h2 {
+        margin: 0 0 6px; font-size: clamp(1.5rem, 4.5vw, 2rem);
+        color: #ffd9da; line-height: 1.25;
+      }
+      .immediate .sub { color: #f3c1c3; margin: 0 0 18px; font-size: 1.05rem; }
+      .live-grid {
+        display: grid; gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      }
+      .live-btn {
+        display: flex; align-items: center; gap: 10px;
+        background: #40151a; color: #fff;
+        border: 2px solid var(--red); border-radius: 12px;
+        padding: 14px 18px; min-height: 64px;
+        font-size: 1.12rem; font-weight: 800; text-decoration: none;
+      }
+      .live-btn:hover { background: var(--red); }
+      .live-btn .dot {
+        flex: 0 0 auto; width: 12px; height: 12px; border-radius: 50%;
+        background: var(--red);
+      }
+      .live-btn:hover .dot { background: #fff; }
+      .immediate .honest { margin: 18px 0 0; color: #f6d7d8; font-size: 1.02rem; }
+
+      /* ---------- Sections ---------- */
+      section.block { padding: 38px 0 6px; }
+      section.block > h2 {
+        font-size: clamp(1.7rem, 4.5vw, 2.2rem); margin: 0 0 8px; font-weight: 900;
+        border-bottom: 3px solid var(--gold); padding-bottom: 10px;
+      }
+      .note { color: var(--muted); font-size: 1.08rem; margin: 12px 0 20px; max-width: 75ch; }
+      .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(245px, 1fr)); }
+      .grid-2 { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+      .card {
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 22px;
+      }
+      .card h3 { margin: 0 0 8px; font-size: 1.35rem; line-height: 1.3; }
+      .card p { margin: 0 0 14px; color: var(--muted); font-size: 1.05rem; }
+      .card .links { display: flex; flex-direction: column; gap: 10px; }
+      .link-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        border: 2px solid var(--gold); color: var(--gold-soft);
+        border-radius: 10px; padding: 10px 16px; min-height: 48px;
+        font-weight: 800; font-size: 1.02rem; text-decoration: none;
+      }
+      .link-btn:hover { background: var(--gold); color: var(--gold-dark); }
+      .tel-btn {
+        display: flex; align-items: center; gap: 10px;
+        background: var(--panel-2); border: 2px solid var(--line);
+        border-radius: 10px; padding: 10px 16px; min-height: 54px;
+        color: var(--text); text-decoration: none; font-size: 1.05rem; font-weight: 700;
+      }
+      .tel-btn:hover { border-color: var(--gold); }
+      .tel-btn .num { font-size: 1.5rem; font-weight: 900; color: var(--gold-soft); }
+
+      /* Guardian sub-block */
+      .guardian-block {
+        margin-top: 18px; background: var(--panel-2);
+        border: 2px solid var(--gold); border-radius: var(--radius);
+        padding: 24px 22px;
+        display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px;
+      }
+      .guardian-block .g-text { flex: 1 1 320px; }
+      .guardian-block h3 { margin: 0 0 6px; font-size: 1.45rem; }
+      .guardian-block p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+
+      /* ---------- Filter + expandable cards ---------- */
+      .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 20px; }
+      .fbtn {
+        background: transparent; color: var(--text);
+        border: 2px solid var(--line); border-radius: 999px;
+        padding: 10px 22px; min-height: 48px;
+        font-size: 1.02rem; font-weight: 800; cursor: pointer;
+      }
+      .fbtn:hover { border-color: var(--gold); }
+      .fbtn.active { background: var(--gold); border-color: var(--gold); color: var(--gold-dark); }
+      details.card { padding: 0; overflow: hidden; }
+      details.card summary {
+        list-style: none; cursor: pointer; padding: 20px 22px; min-height: 56px;
+        display: flex; align-items: flex-start; gap: 12px;
+      }
+      details.card summary::-webkit-details-marker { display: none; }
+      details.card summary .ttl { font-size: 1.28rem; font-weight: 800; line-height: 1.3; flex: 1 1 auto; }
+      details.card summary .chev { color: var(--gold); font-size: 1.3rem; font-weight: 900; flex: 0 0 auto; }
+      details.card[open ] summary .chev { transform: rotate(180deg); }
+      details.card .body { padding: 0 22px 22px; }
+      details.card .body p { margin: 0 0 16px; }
+      .chip {
+        display: inline-block; font-size: .85rem; font-weight: 800;
+        letter-spacing: .08em; color: var(--gold-dark); background: var(--gold);
+        border-radius: 6px; padding: 3px 10px; margin-bottom: 10px;
+      }
+      .card-list { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+      .hidden { display: none !important; }
+
+      /* ---------- Newsroom ---------- */
+      .briefing { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+      .briefing h3 { margin: 0 0 14px; font-size: 1.35rem; }
+      .briefing ul { margin: 0; padding-left: 22px; }
+      .briefing li { margin-bottom: 12px; font-size: 1.05rem; }
+      .briefing li:last-child { margin-bottom: 0; }
+      .briefing .headline { margin: 0 0 12px; font-size: 1.15rem; font-weight: 800; line-height: 1.4; }
+      .briefing .region-tag { font-weight: 900; color: var(--gold-soft); }
+      .src-link { font-weight: 700; white-space: nowrap; }
+      .region-line {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 1.02rem; font-weight: 700; color: var(--gold-soft);
+        margin: 0 0 14px;
+      }
+      .your-badge {
+        display: inline-block; font-size: .72rem; font-weight: 900;
+        letter-spacing: .08em; color: var(--gold-dark); background: var(--gold);
+        border-radius: 6px; padding: 2px 8px; white-space: nowrap; vertical-align: middle;
+      }
+      .live-btn.is-region { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+      details.card.is-region { border-color: var(--gold); }
+      .privacy-line { font-size: .95rem; color: var(--muted); max-width: 70ch; margin: 0 auto 14px; }
+      .read-box {
+        margin-top: 18px; background: var(--panel-2); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 22px;
+      }
+      .read-box h3 { margin: 0 0 8px; font-size: 1.3rem; }
+      .read-box p { margin: 0; color: var(--muted); font-size: 1.05rem; }
+
+      /* ---------- Checklist ---------- */
+      .counter-line { font-size: 1.2rem; font-weight: 800; color: var(--gold-soft); margin: 0 0 14px; }
+      .check-list { display: grid; gap: 10px; margin-bottom: 8px; }
+      .check-item {
+        display: flex; align-items: flex-start; gap: 14px;
+        background: var(--panel); border: 1px solid var(--line);
+        border-radius: 12px; padding: 16px 18px; cursor: pointer;
+        font-size: 1.08rem; font-weight: 600; min-height: 56px;
+      }
+      .check-item input[type="checkbox"] {
+        width: 28px; height: 28px; flex: 0 0 auto; margin-top: 2px;
+        accent-color: var(--gold);
+      }
+      .check-item.done { border-color: var(--gold); }
+      .sub-h { font-size: 1.45rem; margin: 30px 0 14px; font-weight: 900; }
+
+      /* ---------- Worksheet ---------- */
+      form.worksheet { display: grid; gap: 16px; max-width: 760px; }
+      .field label { display: block; font-weight: 800; font-size: 1.08rem; margin-bottom: 8px; }
+      .field .req { color: var(--gold-soft); }
+      .field input, .field textarea {
+        width: 100%; background: var(--panel-2); color: var(--text);
+        border: 2px solid var(--line); border-radius: 10px;
+        padding: 13px 16px; font-size: 1.08rem; font-family: inherit;
+        min-height: 52px;
+      }
+      .field textarea { min-height: 120px; resize: vertical; }
+      .form-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+      .form-msg { min-height: 1.6em; color: var(--gold-soft); font-weight: 700; margin: 0; }
+      .steps { margin: 0 0 6px; padding-left: 24px; }
+      .steps li { margin-bottom: 8px; font-size: 1.05rem; }
+      .example-box {
+        background: var(--panel-2); border: 1px solid var(--line);
+        border-radius: 10px; padding: 14px 16px; margin-bottom: 14px;
+        font-size: 1.02rem; color: var(--muted);
+      }
+
+      /* ---------- Feedback ---------- */
+      .feedback {
+        margin-top: 44px; background: var(--panel);
+        border: 2px solid var(--gold); border-radius: var(--radius);
+        padding: 26px 22px;
+      }
+      .feedback h2 {
+        margin: 0 0 8px; font-size: clamp(1.6rem, 4.5vw, 2.1rem); font-weight: 900;
+        border-bottom: 3px solid var(--gold); padding-bottom: 10px;
+      }
+      .fb-invite { color: var(--muted); font-size: 1.08rem; margin: 12px 0 20px; max-width: 75ch; }
+      .fb-label { font-weight: 800; color: var(--gold-soft); font-size: 1.05rem; margin: 0 0 10px; }
+      .fb-stars { display: flex; flex-wrap: wrap; gap: 10px; }
+      .fb-star {
+        min-width: 54px; min-height: 54px; padding: 4px 8px;
+        font-family: inherit; font-size: 2rem; line-height: 1;
+        color: var(--muted); background: var(--panel-2);
+        border: 2px solid var(--line); border-radius: 10px; cursor: pointer;
+      }
+      .fb-star.on { color: var(--gold); border-color: var(--gold); }
+      .fb-thanks { margin: 12px 0 0; font-weight: 800; color: var(--gold-soft); font-size: 1.1rem; }
+      .fb-thanks[hidden] { display: none; }
+      .fb-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+      .fb-chip {
+        min-height: 54px; padding: 10px 22px;
+        border: 2px solid var(--line); border-radius: 999px;
+        background: var(--panel-2); color: var(--text);
+        font: inherit; font-size: 1.05rem; font-weight: 800; cursor: pointer;
+        max-width: 100%; overflow-wrap: anywhere;
+      }
+      .fb-chip[aria-pressed="true"] { background: var(--gold); color: var(--gold-dark); border-color: var(--gold); }
+      .fb-message {
+        display: block; width: 100%; margin-top: 18px; min-height: 120px;
+        padding: 13px 16px; font: inherit; font-size: 1.08rem; line-height: 1.55;
+        color: var(--text); background: var(--panel-2);
+        border: 2px solid var(--line); border-radius: 10px; resize: vertical;
+      }
+      .fb-message::placeholder { color: var(--muted); }
+      .fb-send {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 54px; margin-top: 16px; padding: 13px 28px;
+        background: var(--gold); color: var(--gold-dark);
+        font: inherit; font-weight: 800; font-size: 1.12rem;
+        border: 2px solid var(--gold); border-radius: 10px; cursor: pointer;
+        max-width: 100%; overflow-wrap: anywhere;
+      }
+      .fb-send:hover { background: var(--gold-soft); }
+      .fb-honest { margin: 14px 0 0; font-size: 1rem; color: var(--muted); }
+      .fb-direct { margin: 6px 0 0; font-size: 1.05rem; font-weight: 700; color: var(--gold-soft); overflow-wrap: anywhere; }
+
+      /* ---------- Footer ---------- */
+      footer.site {
+        margin-top: 52px; border-top: 2px solid var(--gold);
+        background: var(--bg-soft); padding: 30px 0 38px; text-align: center;
+      }
+      footer.site .f-main { font-size: 1.08rem; max-width: 70ch; margin: 0 auto 20px; }
+      footer.site .f-created { font-size: 1.05rem; font-weight: 700; margin: 0 0 4px; }
+      footer.site .f-powered { font-size: .92rem; color: var(--muted); margin: 0 0 4px; }
+      footer.site .f-copy { font-size: .82rem; color: var(--muted); margin: 0; }
+
+      @media (max-width: 640px) {
+        body { font-size: 17px; }
+        .lang-btn { margin-left: 0; }
+        .brand-name { font-size: 1.45rem; }
+        .hero { padding-top: 32px; }
+        .immediate { padding: 20px 16px 16px; }
+      }
+      @media (min-width: 1700px) {
+        body { font-size: 21px; }
+        .wrap { max-width: 1420px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .btn3d { transition: none; }
+        .btn3d:hover, .btn3d:focus-visible, .btn3d:active { transform: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= HEADER ================= -->
+    <header class="site">
+      <div class="wrap">
+        <div class="header-in">
+          <div class="brand">
+            <svg width="56" height="56" viewBox="0 0 64 64" role="img" aria-label="SG CHANNEL shield">
+              <path d="M32 3 L56 11 V30 C56 46 46 56 32 61 C18 56 8 46 8 30 V11 Z"
+                fill="#0f1f3a" stroke="#e8b93c" stroke-width="3" />
+              <line x1="32" y1="44" x2="32" y2="22" stroke="#e8b93c" stroke-width="3.4" stroke-linecap="round" />
+              <circle cx="32" cy="19" r="3.2" fill="#e8b93c" />
+              <path d="M23.5 13.5 a12 12 0 0 1 17 0" fill="none" stroke="#e8b93c" stroke-width="3" stroke-linecap="round" />
+              <path d="M19 9 a18.5 18.5 0 0 1 26 0" fill="none" stroke="#e8b93c" stroke-width="3" stroke-linecap="round" opacity=".65" />
+              <line x1="24" y1="50" x2="40" y2="50" stroke="#e8b93c" stroke-width="3" stroke-linecap="round" />
+              <line x1="27" y1="44" x2="24" y2="50" stroke="#e8b93c" stroke-width="3" stroke-linecap="round" />
+              <line x1="37" y1="44" x2="40" y2="50" stroke="#e8b93c" stroke-width="3" stroke-linecap="round" />
+            </svg>
+            <div>
+              <div class="brand-name">SG CHANNEL</div>
+              <div class="brand-sub">SAFEWAY GUARDIAN CHANNEL</div>
+            </div>
+          </div>
+          <button type="button" class="lang-btn btn3d c-gold" id="langToggle" aria-label="Switch language">日本語</button>
+        </div>
+        <nav class="main" aria-label="Sections">
+          <a class="btn3d c-red" href="#safety" data-i18n="nav_safety">Safety Quick Access</a>
+          <a class="btn3d c-teal" href="#alerts" data-i18n="nav_alerts">Official alerts</a>
+          <a class="btn3d c-blue" href="#newsroom" data-i18n="nav_newsroom">Newsroom</a>
+          <a class="btn3d c-violet" href="#video" data-i18n="nav_video">Video News</a>
+          <a class="btn3d c-orange" href="#radio" data-i18n="nav_radio">Radio</a>
+          <a class="btn3d c-green" href="#connectivity" data-i18n="nav_connectivity">Connectivity</a>
+          <a class="btn3d c-plum" href="#preparedness" data-i18n="nav_preparedness">Preparedness</a>
+          <a class="btn3d c-bronze" href="#field-reports" data-i18n="nav_field">Field reports</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="wrap">
+      <!-- ================= HERO ================= -->
+      <div class="hero">
+        <p class="eyebrow" data-i18n="hero_eyebrow">JAPAN · PHILIPPINES · WORLD</p>
+        <h1 data-i18n="hero_h1">Disaster News &amp; Preparedness</h1>
+        <p class="strapline" data-i18n="hero_strap">Find official warnings, evacuation resources and practical guidance for before, during and after a disaster — for Japan, the Philippines and the world. SG CHANNEL issues no warnings of its own; it points you to the agencies that do.</p>
+        <div class="hero-btns">
+          <a class="btn btn-gold" href="#safety" data-i18n="hero_b1">Safety Quick Access</a>
+          <a class="btn btn-ghost" href="#alerts" data-i18n="hero_b2">Check official alerts</a>
+          <a class="btn btn-ghost" href="#preparedness" data-i18n="hero_b3">Open preparedness checklist</a>
+        </div>
+      </div>
+
+      <!-- ================= IMMEDIATE NEWS ================= -->
+      <div class="immediate" role="region" aria-label="Immediate news">
+        <h2 data-i18n="imm_h">🔴 IMMEDIATE NEWS — WHEN DISASTER STRIKES</h2>
+        <p class="sub" data-i18n="imm_sub">One tap to the live official sources.</p>
+        <p class="region-line hidden" id="regionLineImmediate"></p>
+        <div class="live-grid" id="liveGrid">
+          <a class="live-btn" data-region="japan" href="https://www.jma.go.jp/bosai/map.html?lang=en" target="_blank" rel="noopener"><span class="dot"></span><span data-i18n="imm_1">JMA Live Warnings</span></a>
+          <a class="live-btn" data-region="world" href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener"><span class="dot"></span><span data-i18n="imm_2">USGS Live Earthquakes</span></a>
+          <a class="live-btn" data-region="world" href="https://www.gdacs.org/" target="_blank" rel="noopener"><span class="dot"></span><span data-i18n="imm_3">GDACS Live Disaster Map</span></a>
+          <a class="live-btn" data-region="philippines" href="https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin" target="_blank" rel="noopener"><span class="dot"></span><span data-i18n="imm_4">PAGASA Latest Bulletins</span></a>
+          <a class="live-btn" data-region="philippines" href="https://earthquake.phivolcs.dost.gov.ph/" target="_blank" rel="noopener"><span class="dot"></span><span data-i18n="imm_5">PHIVOLCS Earthquakes</span></a>
+          <a class="live-btn" data-region="japan" href="https://www3.nhk.or.jp/nhkworld/en/tv/" target="_blank" rel="noopener"><span class="dot"></span><span data-i18n="imm_6">NHK WORLD Live TV</span></a>
+        </div>
+        <p class="honest" data-i18n="imm_honest">SG CHANNEL points you to the official live sources the moment disaster strikes — the agencies issue the warnings; we get you there fast.</p>
+      </div>
+
+      <!-- ================= SAFETY QUICK ACCESS ================= -->
+      <section class="block" id="safety">
+        <h2 data-i18n="safety_h">Safety Quick Access</h2>
+        <p class="note" data-i18n="safety_note">The essentials, one tap away — hazard maps, emergency numbers, lifelines and official weather.</p>
+        <div class="grid">
+          <div class="card">
+            <h3 data-i18n="sq1_h">Evacuation</h3>
+            <p data-i18n="sq1_p">Check flood, landslide and tsunami risk for any address, and find evacuation sites near you.</p>
+            <div class="links">
+              <a class="link-btn" href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener" data-i18n="sq1_a">Japan Hazard Map Portal ↗</a>
+              <a class="link-btn" href="https://hazardhunter.georisk.gov.ph/" target="_blank" rel="noopener">HazardHunterPH ↗</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="sq2_h">SOS · Emergency calls</h3>
+            <p data-i18n="sq2_p">Tap a number to call.</p>
+            <div class="links">
+              <a class="tel-btn" href="tel:119"><span class="num">119</span><span data-i18n="sq2_a">Japan — Ambulance &amp; Fire</span></a>
+              <a class="tel-btn" href="tel:110"><span class="num">110</span><span data-i18n="sq2_b">Japan — Police</span></a>
+              <a class="tel-btn" href="tel:911"><span class="num">911</span><span data-i18n="sq2_c">Philippines — Emergency</span></a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="sq3_h">Lifelines</h3>
+            <p data-i18n="sq3_p">Power outage information and the disaster message dial.</p>
+            <div class="links">
+              <a class="link-btn" href="https://teideninfo.tepco.co.jp/" target="_blank" rel="noopener" data-i18n="sq3_a">TEPCO outage map ↗</a>
+              <a class="link-btn" href="https://www.meralco.com.ph/help/faqs/" target="_blank" rel="noopener" data-i18n="sq3_b">Meralco help &amp; FAQs ↗</a>
+              <a class="link-btn" href="https://group.ntt/jp/disaster/service/171.html" target="_blank" rel="noopener" data-i18n="sq3_c">NTT Disaster Message Dial 171 ↗</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="sq4_h">Weather</h3>
+            <p data-i18n="sq4_p">Official forecasts and warnings from Japan and the Philippines.</p>
+            <div class="links">
+              <a class="link-btn" href="https://www.jma.go.jp/bosai/map.html?lang=en" target="_blank" rel="noopener" data-i18n="sq4_a">JMA Weather Map ↗</a>
+              <a class="link-btn" href="https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin" target="_blank" rel="noopener" data-i18n="sq4_b">PAGASA Cyclone Bulletins ↗</a>
+              <a class="link-btn" href="https://www.pagasa.dost.gov.ph/flood" target="_blank" rel="noopener" data-i18n="sq4_c">PAGASA Flood Bulletins ↗</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="guardian-block">
+          <div class="g-text">
+            <h3 data-i18n="guardian_h">Original Safeway Guardian</h3>
+            <p data-i18n="guardian_p">The original Safeway Guardian app — personal safety, SOS and evacuation help in one place, in English, Japanese and Filipino.</p>
+          </div>
+          <a class="btn btn-gold" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener" data-i18n="guardian_btn">Open Safeway Guardian</a>
+        </div>
+      </section>
+
+      <!-- ================= OFFICIAL ALERTS ================= -->
+      <section class="block" id="alerts">
+        <h2 data-i18n="alerts_h">Official Alerts &amp; Evacuation</h2>
+        <p class="note" data-i18n="alerts_note">Tap a card title to read the guide here. Use the official source for current conditions and instructions.</p>
+        <div class="filters" role="group" aria-label="Filter by region">
+          <button type="button" class="fbtn active" data-filter="all" data-i18n="f_all">All regions</button>
+          <button type="button" class="fbtn" data-filter="japan" data-i18n="f_japan">Japan</button>
+          <button type="button" class="fbtn" data-filter="philippines" data-i18n="f_phil">Philippines</button>
+          <button type="button" class="fbtn" data-filter="world" data-i18n="f_world">World</button>
+        </div>
+        <div class="card-list" id="alertCards">
+          <details class="card" data-region="japan">
+            <summary><span class="ttl" data-i18n="al1_t">JMA Weather Warnings</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_japan">JAPAN</span>
+              <p data-i18n="al1_g">Japan Meteorological Agency warnings and advisories on an interactive map. Zoom to your municipality to see which warnings are active, then follow your city or town office for evacuation instructions.</p>
+              <a class="link-btn" href="https://www.jma.go.jp/bosai/map.html?lang=en" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="japan">
+            <summary><span class="ttl" data-i18n="al2_t">JMA Earthquakes</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_japan">JAPAN</span>
+              <p data-i18n="al2_g">Latest earthquake information from JMA: epicentre, magnitude and seismic intensity by area. Check the time of the quake and whether a tsunami advisory followed.</p>
+              <a class="link-btn" href="https://www.jma.go.jp/bosai/map.html#contents=earthquake_map" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="japan">
+            <summary><span class="ttl" data-i18n="al3_t">JMA Tsunami Information</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_japan">JAPAN</span>
+              <p data-i18n="al3_g">Official tsunami warnings and advisories for Japan's coasts. If you feel a strong or long-lasting quake near the coast, move to high ground first — do not wait to check the map.</p>
+              <a class="link-btn" href="https://www.jma.go.jp/bosai/map.html#contents=tsunami" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="japan">
+            <summary><span class="ttl" data-i18n="al4_t">Japan Hazard Map Portal</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_japan">JAPAN</span>
+              <p data-i18n="al4_g">The national hazard map portal. Enter an address to layer flood, landslide, tsunami and storm-surge risk, and to find designated evacuation sites.</p>
+              <a class="link-btn" href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="philippines">
+            <summary><span class="ttl" data-i18n="al5_t">PAGASA Tropical Cyclone Bulletins</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_phil">PHILIPPINES</span>
+              <p data-i18n="al5_g">Numbered bulletins for each tropical cyclone: issue time, forecast track, wind signals and the areas named. Always read the latest numbered bulletin, not an older screenshot.</p>
+              <a class="link-btn" href="https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="philippines">
+            <summary><span class="ttl" data-i18n="al6_t">PHIVOLCS Earthquake Bulletins</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_phil">PHILIPPINES</span>
+              <p data-i18n="al6_g">Philippine earthquake information: location, depth, magnitude and reported intensities, plus tsunami threat evaluations when they apply.</p>
+              <a class="link-btn" href="https://earthquake.phivolcs.dost.gov.ph/" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="japan">
+            <summary><span class="ttl" data-i18n="al7_t">Japan River and Flood Information</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_japan">JAPAN</span>
+              <p data-i18n="al7_g">River water levels, flood forecasts and dam information across Japan. Rising levels upstream can reach your area hours later — check early.</p>
+              <a class="link-btn" href="https://www.river.go.jp/e/" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="philippines">
+            <summary><span class="ttl" data-i18n="al8_t">PAGASA Flood Bulletins</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_phil">PHILIPPINES</span>
+              <p data-i18n="al8_g">Flood bulletins and general flood advisories for river basins and regions across the Philippines.</p>
+              <a class="link-btn" href="https://www.pagasa.dost.gov.ph/flood" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="world">
+            <summary><span class="ttl" data-i18n="al9_t">GDACS Global Disaster Map</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_world">WORLD</span>
+              <p data-i18n="al9_g">The UN and EU global disaster alert map: earthquakes, cyclones, floods, volcanoes and droughts, colour-rated Green, Orange and Red.</p>
+              <a class="link-btn" href="https://www.gdacs.org/" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="world">
+            <summary><span class="ttl" data-i18n="al10_t">USGS Latest Earthquakes</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_world">WORLD</span>
+              <p data-i18n="al10_g">Worldwide earthquake map and list from the US Geological Survey, updated continuously. Filter by magnitude and time window to find the event you felt.</p>
+              <a class="link-btn" href="https://earthquake.usgs.gov/earthquakes/map/" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card" data-region="philippines">
+            <summary><span class="ttl" data-i18n="al11_t">HazardHunterPH</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <span class="chip" data-i18n="r_phil">PHILIPPINES</span>
+              <p data-i18n="al11_g">Philippine hazard assessment for any location: flood, landslide, ground shaking, liquefaction and tsunami exposure, with a printable report.</p>
+              <a class="link-btn" href="https://hazardhunter.georisk.gov.ph/" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= NEWSROOM ================= -->
+      <section class="block" id="newsroom">
+        <h2 data-i18n="news_h">Disaster Newsroom</h2>
+        <p class="note" data-i18n="news_note">Follow bulletins at the source for issue times, affected areas and revisions.</p>
+        <p class="region-line hidden" id="regionLineNewsroom"></p>
+        <div class="grid grid-2" id="briefingGrid">
+          <article class="briefing">
+            <h3 data-i18n="br0_t">Disaster News Briefing · 10 December 2026</h3>
+            <p class="headline" data-i18n="br0_h">Strong earthquake off Aomori — tsunami warnings issued, then lifted</p>
+            <ul>
+              <li data-news-region="japan"><span class="region-tag" data-i18n="tag_japan">Japan —</span> <span data-i18n="br0_a">JMA reports a magnitude 7.5 earthquake off the eastern coast of Aomori Prefecture at 23:15 JST on 8 December, depth about 54 km, with maximum seismic intensity upper 6 in Hachinohe, Aomori. JMA issued tsunami warnings for the central Pacific coast of Hokkaido, the Pacific coast of Aomori, and Iwate, forecasting waves up to 3 metres; observed tsunami reached 70 cm at Kuji, Iwate. All tsunami warnings and advisories were lifted on the morning of 9 December, and JMA and the Cabinet Office issued a subsequent-earthquake advisory for the Hokkaido–Sanriku offshore region through 16 December.</span> <a class="src-link" href="https://www.jma.go.jp/bosai/earthquake/index.html" target="_blank" rel="noopener" data-i18n="src">Source ↗</a></li>
+            </ul>
+          </article>
+          <article class="briefing">
+            <h3 data-i18n="br1_t">Disaster News Briefing · 7 December 2026</h3>
+            <ul>
+              <li data-news-region="japan"><span class="region-tag" data-i18n="tag_japan">Japan —</span> <span data-i18n="br1_a">JMA logged an M3.7 earthquake in southern Nagano at 14:40 JST on 6 Dec, maximum seismic intensity 2.</span> <a class="src-link" href="https://www.jma.go.jp/bosai/forecast/" target="_blank" rel="noopener" data-i18n="src">Source ↗</a></li>
+              <li data-news-region="philippines"><span class="region-tag" data-i18n="tag_phil">Philippines —</span> <span data-i18n="br1_b">PAGASA 12-hour thunderstorm watch issued 22:00 PH time 6 Dec, covering listed Visayas provinces, Palawan and Occidental Mindoro, with outlook to 10:00 PH time 7 Dec.</span> <a class="src-link" href="https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin" target="_blank" rel="noopener" data-i18n="src">Source ↗</a></li>
+              <li data-news-region="world"><span class="region-tag" data-i18n="tag_world">World —</span> <span data-i18n="br1_c">Deep M5.6 earthquake in Indonesia, 6 Dec 06:03 UTC, depth 588.7 km — GDACS Green.</span> <a class="src-link" href="https://www.gdacs.org/report.aspx?eventtype=EQ&amp;eventid=1550698" target="_blank" rel="noopener" data-i18n="src">Source ↗</a></li>
+            </ul>
+          </article>
+          <article class="briefing">
+            <h3 data-i18n="br2_t">Disaster News Briefing · 6 December 2026</h3>
+            <ul>
+              <li data-news-region="japan"><span class="region-tag" data-i18n="tag_japan">Japan —</span> <span data-i18n="br2_a">No major new disaster verified in JMA earthquake information.</span> <a class="src-link" href="https://www.jma.go.jp/bosai/earthquake/index.html" target="_blank" rel="noopener" data-i18n="src">Source ↗</a></li>
+              <li data-news-region="philippines"><span class="region-tag" data-i18n="tag_phil">Philippines —</span> <span data-i18n="br2_b">PAGASA final bulletin at 04:45 PH time 6 Dec ended the Southern Luzon thunderstorm advisories.</span> <a class="src-link" href="https://www.pagasa.dost.gov.ph/regional-forecast/southern-luzon-prsd" target="_blank" rel="noopener" data-i18n="src">Source ↗</a></li>
+              <li data-news-region="world"><span class="region-tag" data-i18n="tag_world">World —</span> <span data-i18n="br2_c">M6.1 Southern East Pacific Rise, 5 Dec 05:49 UTC — GDACS Green.</span> <a class="src-link" href="https://www.gdacs.org/report.aspx?eventtype=EQ&amp;eventid=1550334" target="_blank" rel="noopener" data-i18n="src">Source ↗</a></li>
+            </ul>
+          </article>
+        </div>
+
+        <h3 class="sub-h" data-i18n="expl_h">Background explainers</h3>
+        <div class="card-list">
+          <details class="card">
+            <summary><span class="ttl" data-i18n="ex1_t">Nankai Trough monitoring update</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="ex1_g">In its assessment dated 9 November 2026, JMA reported no particular change indicating a higher likelihood of a major Nankai Trough earthquake than normal. This is a dated assessment — always read the latest one at the source.</p>
+              <a class="link-btn" href="https://www.jma.go.jp/jma/press/2611/09a/nt20261109.html" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="ex2_t">Bulusan Volcano observation bulletins</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="ex2_g">PHIVOLCS observation bulletins for Bulusan Volcano, published through WOVOdat: alert level, seismic activity and guidance for nearby communities.</p>
+              <a class="link-btn" href="https://wovodat.phivolcs.dost.gov.ph/bulletin/list-of-bulletin?vdId=565" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="ex3_t">What Japan's alert levels mean</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="ex3_g">Evacuation information in Japan runs from Level 1 to Level 5. Level 3: people who need more time — older people and people with disabilities — should begin evacuating. Level 4: everyone in dangerous areas should evacuate. Level 5: take the best possible action to protect your life immediately.</p>
+              <a class="link-btn" href="https://www.jma.go.jp/jma/en/Emergency_Warning/ew_index.html" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="ex4_t">How to follow Philippine cyclone updates</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="ex4_g">Check the bulletin's issue time first, then the forecast track, then whether your province is named under a wind signal. A newer numbered bulletin replaces every older one.</p>
+              <a class="link-btn" href="https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="ex5_t">Global disaster monitoring</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="ex5_g">GDACS combines United Nations and European Union monitoring to rate disaster events worldwide. Use it for the whole picture, then go to the national agency for the instructions that apply to you.</p>
+              <a class="link-btn" href="https://www.gdacs.org/" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+        </div>
+
+        <div class="read-box">
+          <h3 data-i18n="read_h">How to read a bulletin</h3>
+          <p data-i18n="read_p">Check four things: the event time, the issue time, the affected area, and the revision or bulletin number. For evacuation instructions, check your local authority — national bulletins do not replace local orders.</p>
+        </div>
+      </section>
+
+      <!-- ================= VIDEO NEWS ================= -->
+      <section class="block" id="video">
+        <h2 data-i18n="video_h">Video News</h2>
+        <p class="note" data-i18n="video_note">External video opens at the broadcaster.</p>
+        <div class="grid grid-2">
+          <div class="card">
+            <h3 data-i18n="v1_h">NHK WORLD-JAPAN Live TV</h3>
+            <p data-i18n="v1_p">Live English-language television from Japan's public broadcaster, including breaking disaster coverage.</p>
+            <div class="links">
+              <a class="link-btn" href="https://www3.nhk.or.jp/nhkworld/en/tv/" target="_blank" rel="noopener" data-i18n="v1_btn">Watch NHK WORLD ↗</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="v2_h">PTV Philippines</h3>
+            <p data-i18n="v2_p">Philippine state television — news and public affairs from PTV.</p>
+            <div class="links">
+              <a class="link-btn" href="https://www.ptv.ph/" target="_blank" rel="noopener" data-i18n="v2_btn">Watch PTV ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= RADIO ================= -->
+      <section class="block" id="radio">
+        <h2 data-i18n="radio_h">Radio</h2>
+        <p class="note" data-i18n="radio_note">Radio keeps working when other networks struggle. Keep these stations one tap away.</p>
+        <div class="grid">
+          <div class="card">
+            <h3 data-i18n="rd1_h">NHK WORLD-JAPAN Radio</h3>
+            <p data-i18n="rd1_p">News radio in English and other languages from NHK.</p>
+            <div class="links">
+              <a class="link-btn" href="https://www3.nhk.or.jp/nhkworld/en/radio/" target="_blank" rel="noopener" data-i18n="rd1_btn">Listen to NHK Radio ↗</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="rd2_h">Radyo Pilipinas</h3>
+            <p data-i18n="rd2_p">Philippine Broadcasting Service — government radio for news and disaster information.</p>
+            <div class="links">
+              <a class="link-btn" href="https://www.pbs.gov.ph/" target="_blank" rel="noopener" data-i18n="rd2_btn">Open Radyo Pilipinas ↗</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="rd3_h">When the internet is down</h3>
+            <p data-i18n="rd3_p">Keep a battery or hand-crank radio ready. Local stations keep broadcasting when networks fail. In Japan, dial 171 to leave or check disaster voice messages for your family.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= CONNECTIVITY ================= -->
+      <section class="block" id="connectivity">
+        <h2 data-i18n="conn_h">Starlink Connectivity</h2>
+        <p class="note" data-i18n="conn_note">Satellite internet can keep a household or community online when ground networks fail. It needs a clear view of the sky and its own power supply.</p>
+        <div class="grid">
+          <div class="card">
+            <h3 data-i18n="cn1_h">Check availability</h3>
+            <p data-i18n="cn1_p">See whether Starlink service is offered at your address on the coverage map.</p>
+            <div class="links">
+              <a class="link-btn" href="https://www.starlink.com/map" target="_blank" rel="noopener" data-i18n="cn1_btn">Open coverage map ↗</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="cn2_h">Plan for clear sky and power</h3>
+            <p data-i18n="cn2_p">Setup and support guidance: an unobstructed view of the sky, and power from a battery or generator during outages.</p>
+            <div class="links">
+              <a class="link-btn" href="https://support.starlink.com/" target="_blank" rel="noopener" data-i18n="cn2_btn">Open Starlink support ↗</a>
+            </div>
+          </div>
+          <div class="card">
+            <h3 data-i18n="cn3_h">Satellite service for phones</h3>
+            <p data-i18n="cn3_p">Starlink Direct to Cell brings satellite service to ordinary phones, starting with messaging where there is no ground signal.</p>
+            <div class="links">
+              <a class="link-btn" href="https://www.starlink.com/us/technology#direct-to-cell" target="_blank" rel="noopener" data-i18n="cn3_btn">About Direct to Cell ↗</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PREPAREDNESS ================= -->
+      <section class="block" id="preparedness">
+        <h2 data-i18n="prep_h">Preparedness</h2>
+        <p class="note" data-i18n="prep_note">Work through the household checklist before disaster season. Ticks stay on this device for this visit only.</p>
+        <p class="counter-line" id="checkCounter">0 of 5 completed</p>
+        <div class="check-list" id="checkList">
+          <label class="check-item"><input type="checkbox" class="prep-check" /><span data-i18n="ck1">Find evacuation sites and a family meeting place</span></label>
+          <label class="check-item"><input type="checkbox" class="prep-check" /><span data-i18n="ck2">Write down household and out-of-area contacts</span></label>
+          <label class="check-item"><input type="checkbox" class="prep-check" /><span data-i18n="ck3">Prepare water, food, essential medicines and a flashlight</span></label>
+          <label class="check-item"><input type="checkbox" class="prep-check" /><span data-i18n="ck4">Check batteries, cables and a portable radio</span></label>
+          <label class="check-item"><input type="checkbox" class="prep-check" /><span data-i18n="ck5">Plan for children, pets and people who need evacuation assistance</span></label>
+        </div>
+
+        <h3 class="sub-h" data-i18n="guides_h">Official hazard guides</h3>
+        <div class="card-list">
+          <details class="card">
+            <summary><span class="ttl" data-i18n="g1_t">Earthquake and tsunami</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="g1_g">JMA's emergency warning guide: what the warnings mean and what to do when the ground shakes or a tsunami warning sounds.</p>
+              <a class="link-btn" href="https://www.jma.go.jp/jma/en/Emergency_Warning/ew_index.html" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="g2_t">Heavy rain, flooding and landslides</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="g2_g">Use the Hazard Map Portal to learn your home's flood depth and landslide risk before the rain starts — not during it.</p>
+              <a class="link-btn" href="https://disaportal.gsi.go.jp/" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="g3_t">Emergency bag and home supplies</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="g3_g">Tokyo's official pocket guide to stockpiles and emergency bags: water, food, light, warmth and sanitation for the first days.</p>
+              <a class="link-btn" href="https://www.bousai.metro.tokyo.lg.jp/bousai/1000031/1000804.html" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="g4_t">Multilingual alerts in Japan</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="g4_g">JNTO's Safety Tips app pushes disaster alerts in multiple languages, for visitors and residents in Japan.</p>
+              <a class="link-btn" href="https://www.jnto.go.jp/safety-tips/eng/app.html" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="g5_t">Flooding and power outages</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="g5_g">FEMA's hazard information sheets: practical steps before, during and after floods and extended power outages.</p>
+              <a class="link-btn" href="https://www.ready.gov/sites/default/files/2025-02/fema_full-suite-hazard-info-sheets.pdf#page=12" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+          <details class="card">
+            <summary><span class="ttl" data-i18n="g6_t">Typhoon and severe weather</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <p data-i18n="g6_g">Follow PAGASA bulletins through the storm: wind signals, rainfall warnings and flood advice for the Philippines.</p>
+              <a class="link-btn" href="https://www.pagasa.dost.gov.ph/tropical-cyclone/severe-weather-bulletin" target="_blank" rel="noopener" data-i18n="open_src">Open official source ↗</a>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- ================= FIELD REPORT ================= -->
+      <section class="block" id="field-reports">
+        <h2 data-i18n="field_h">Field Report Worksheet</h2>
+        <p class="note" data-i18n="field_note">Record an observation and export a copy. This worksheet keeps its draft on this device and does not transmit it. Leave out personal details. This edition is text-only — there is no photo upload.</p>
+        <div class="card-list" style="margin-bottom:22px;">
+          <details class="card">
+            <summary><span class="ttl" data-i18n="fr_ex_t">Reporting example and verification steps</span><span class="chev">▾</span></summary>
+            <div class="body">
+              <div class="example-box" data-i18n="fr_example">Training example: “14:05 JST, Asaka City, Saitama — the river path under the bridge is flooded to ankle depth and the water is still rising. Checked against Japan River and Flood Information.”</div>
+              <ol class="steps">
+                <li data-i18n="fr_s1">Note the exact time and place.</li>
+                <li data-i18n="fr_s2">Check an official source.</li>
+                <li data-i18n="fr_s3">Write only what you observed.</li>
+              </ol>
+            </div>
+          </details>
+        </div>
+        <form class="worksheet" id="reportForm" novalidate>
+          <div class="field">
+            <label for="fArea"><span data-i18n="f_area">Area or municipality</span> <span class="req" data-i18n="f_req">(required)</span></label>
+            <input type="text" id="fArea" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="fTime"><span data-i18n="f_time">Observation time, with time zone</span> <span class="req" data-i18n="f_req">(required)</span></label>
+            <input type="text" id="fTime" autocomplete="off" data-i18n-ph="f_time_ph" placeholder="e.g. 7 Dec 2026, 14:05 JST" />
+          </div>
+          <div class="field">
+            <label for="fWhat"><span data-i18n="f_what">What did you observe?</span> <span class="req" data-i18n="f_req">(required)</span></label>
+            <textarea id="fWhat"></textarea>
+          </div>
+          <div class="field">
+            <label for="fUrl"><span data-i18n="f_url">Supporting public source URL</span> <span data-i18n="f_opt">(optional)</span></label>
+            <input type="url" id="fUrl" autocomplete="off" placeholder="https://" />
+          </div>
+          <div class="form-btns">
+            <button type="button" class="btn btn-gold" id="btnDownload" data-i18n="f_download">Download draft</button>
+            <button type="button" class="btn btn-ghost" id="btnClear" data-i18n="f_clear">Clear draft</button>
+          </div>
+          <p class="form-msg" id="formMsg" role="status"></p>
+        </form>
+      </section>
+
+      <!-- ================= FEEDBACK ================= -->
+      <section class="feedback" aria-labelledby="feedback-title">
+        <h2 id="feedback-title" data-i18n="fb_h">💬 Your Voice — Feedback</h2>
+        <p class="fb-invite" data-i18n="fb_invite">SG CHANNEL grows by its viewers' voices. Every message is read by the founder, Nick Santiago.</p>
+        <p class="fb-label" id="fb-star-label" data-i18n="fb_rate">Tap a star to rate</p>
+        <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+          <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+          <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+          <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+          <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+          <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+        </div>
+        <p class="fb-thanks" id="fbThanks" hidden data-i18n="fb_thanks">Thank you for your rating!</p>
+        <div class="fb-chips" role="group" aria-label="Topic / トピック">
+          <button type="button" class="fb-chip" data-topic="love" aria-pressed="false" data-i18n="fb_love">I love it</button>
+          <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false" data-i18n="fb_idea">An idea for you</button>
+          <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false" data-i18n="fb_bug">I found a bug</button>
+        </div>
+        <textarea class="fb-message" id="fbMessage" rows="5" data-i18n-ph="fb_ph" placeholder="Write your message here…"></textarea>
+        <button type="button" class="fb-send" id="fbSend" data-i18n="fb_send">📩 SEND FEEDBACK</button>
+        <p class="fb-honest" data-i18n="fb_honest">The button opens your mail app — nothing is sent until you press send there.</p>
+        <p class="fb-direct" data-i18n="fb_direct">Or write to us directly: safewayguardian@gmail.com</p>
+      </section>
+    </main>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="site">
+      <div class="wrap">
+        <p class="privacy-line" data-i18n="privacy_line">Your location is read only on your own device to show news for your region — it is never sent to or stored on any server.</p>
+        <p class="f-main" data-i18n="foot_main">SG CHANNEL — Independent disaster information portal. Follow official warnings and local evacuation instructions.</p>
+        <p class="f-created">Created by Nick Santiago</p>
+        <p class="f-powered">Powered by Muse AI</p>
+        <p class="f-copy">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</p>
+      </div>
+    </footer>
+
+    <script>
+      var I18N = {
+        en: {
+          nav_safety: "Safety Quick Access", nav_alerts: "Official alerts", nav_newsroom: "Newsroom",
+          nav_video: "Video News", nav_radio: "Radio", nav_connectivity: "Connectivity",
+          nav_preparedness: "Preparedness", nav_field: "Field reports",
+          hero_eyebrow: "JAPAN · PHILIPPINES · WORLD",
+          hero_h1: "Disaster News & Preparedness",
+          hero_strap: "Find official warnings, evacuation resources and practical guidance for before, during and after a disaster — for Japan, the Philippines and the world. SG CHANNEL issues no warnings of its own; it points you to the agencies that do.",
+          hero_b1: "Safety Quick Access", hero_b2: "Check official alerts", hero_b3: "Open preparedness checklist",
+          imm_h: "🔴 IMMEDIATE NEWS — WHEN DISASTER STRIKES",
+          imm_sub: "One tap to the live official sources.",
+          imm_1: "JMA Live Warnings", imm_2: "USGS Live Earthquakes", imm_3: "GDACS Live Disaster Map",
+          imm_4: "PAGASA Latest Bulletins", imm_5: "PHIVOLCS Earthquakes", imm_6: "NHK WORLD Live TV",
+          imm_honest: "SG CHANNEL points you to the official live sources the moment disaster strikes — the agencies issue the warnings; we get you there fast.",
+          safety_h: "Safety Quick Access",
+          safety_note: "The essentials, one tap away — hazard maps, emergency numbers, lifelines and official weather.",
+          sq1_h: "Evacuation", sq1_p: "Check flood, landslide and tsunami risk for any address, and find evacuation sites near you.",
+          sq1_a: "Japan Hazard Map Portal ↗",
+          sq2_h: "SOS · Emergency calls", sq2_p: "Tap a number to call.",
+          sq2_a: "Japan — Ambulance & Fire", sq2_b: "Japan — Police", sq2_c: "Philippines — Emergency",
+          sq3_h: "Lifelines", sq3_p: "Power outage information and the disaster message dial.",
+          sq3_a: "TEPCO outage map ↗", sq3_b: "Meralco help & FAQs ↗", sq3_c: "NTT Disaster Message Dial 171 ↗",
+          sq4_h: "Weather", sq4_p: "Official forecasts and warnings from Japan and the Philippines.",
+          sq4_a: "JMA Weather Map ↗", sq4_b: "PAGASA Cyclone Bulletins ↗", sq4_c: "PAGASA Flood Bulletins ↗",
+          guardian_h: "Original Safeway Guardian",
+          guardian_p: "The original Safeway Guardian app — personal safety, SOS and evacuation help in one place, in English, Japanese and Filipino.",
+          guardian_btn: "Open Safeway Guardian",
+          alerts_h: "Official Alerts & Evacuation",
+          alerts_note: "Tap a card title to read the guide here. Use the official source for current conditions and instructions.",
+          f_all: "All regions", f_japan: "Japan", f_phil: "Philippines", f_world: "World",
+          r_japan: "JAPAN", r_phil: "PHILIPPINES", r_world: "WORLD",
+          open_src: "Open official source ↗", src: "Source ↗",
+          al1_t: "JMA Weather Warnings", al1_g: "Japan Meteorological Agency warnings and advisories on an interactive map. Zoom to your municipality to see which warnings are active, then follow your city or town office for evacuation instructions.",
+          al2_t: "JMA Earthquakes", al2_g: "Latest earthquake information from JMA: epicentre, magnitude and seismic intensity by area. Check the time of the quake and whether a tsunami advisory followed.",
+          al3_t: "JMA Tsunami Information", al3_g: "Official tsunami warnings and advisories for Japan's coasts. If you feel a strong or long-lasting quake near the coast, move to high ground first — do not wait to check the map.",
+          al4_t: "Japan Hazard Map Portal", al4_g: "The national hazard map portal. Enter an address to layer flood, landslide, tsunami and storm-surge risk, and to find designated evacuation sites.",
+          al5_t: "PAGASA Tropical Cyclone Bulletins", al5_g: "Numbered bulletins for each tropical cyclone: issue time, forecast track, wind signals and the areas named. Always read the latest numbered bulletin, not an older screenshot.",
+          al6_t: "PHIVOLCS Earthquake Bulletins", al6_g: "Philippine earthquake information: location, depth, magnitude and reported intensities, plus tsunami threat evaluations when they apply.",
+          al7_t: "Japan River and Flood Information", al7_g: "River water levels, flood forecasts and dam information across Japan. Rising levels upstream can reach your area hours later — check early.",
+          al8_t: "PAGASA Flood Bulletins", al8_g: "Flood bulletins and general flood advisories for river basins and regions across the Philippines.",
+          al9_t: "GDACS Global Disaster Map", al9_g: "The UN and EU global disaster alert map: earthquakes, cyclones, floods, volcanoes and droughts, colour-rated Green, Orange and Red.",
+          al10_t: "USGS Latest Earthquakes", al10_g: "Worldwide earthquake map and list from the US Geological Survey, updated continuously. Filter by magnitude and time window to find the event you felt.",
+          al11_t: "HazardHunterPH", al11_g: "Philippine hazard assessment for any location: flood, landslide, ground shaking, liquefaction and tsunami exposure, with a printable report.",
+          news_h: "Disaster Newsroom",
+          news_note: "Follow bulletins at the source for issue times, affected areas and revisions.",
+          br0_t: "Disaster News Briefing · 10 December 2026",
+          br0_h: "Strong earthquake off Aomori — tsunami warnings issued, then lifted",
+          br0_a: "JMA reports a magnitude 7.5 earthquake off the eastern coast of Aomori Prefecture at 23:15 JST on 8 December, depth about 54 km, with maximum seismic intensity upper 6 in Hachinohe, Aomori. JMA issued tsunami warnings for the central Pacific coast of Hokkaido, the Pacific coast of Aomori, and Iwate, forecasting waves up to 3 metres; observed tsunami reached 70 cm at Kuji, Iwate. All tsunami warnings and advisories were lifted on the morning of 9 December, and JMA and the Cabinet Office issued a subsequent-earthquake advisory for the Hokkaido–Sanriku offshore region through 16 December.",
+          br1_t: "Disaster News Briefing · 7 December 2026",
+          br1_a: "JMA logged an M3.7 earthquake in southern Nagano at 14:40 JST on 6 Dec, maximum seismic intensity 2.",
+          br1_b: "PAGASA 12-hour thunderstorm watch issued 22:00 PH time 6 Dec, covering listed Visayas provinces, Palawan and Occidental Mindoro, with outlook to 10:00 PH time 7 Dec.",
+          br1_c: "Deep M5.6 earthquake in Indonesia, 6 Dec 06:03 UTC, depth 588.7 km — GDACS Green.",
+          br2_t: "Disaster News Briefing · 6 December 2026",
+          br2_a: "No major new disaster verified in JMA earthquake information.",
+          br2_b: "PAGASA final bulletin at 04:45 PH time 6 Dec ended the Southern Luzon thunderstorm advisories.",
+          br2_c: "M6.1 Southern East Pacific Rise, 5 Dec 05:49 UTC — GDACS Green.",
+          tag_japan: "Japan —", tag_phil: "Philippines —", tag_world: "World —",
+          expl_h: "Background explainers",
+          ex1_t: "Nankai Trough monitoring update", ex1_g: "In its assessment dated 9 November 2026, JMA reported no particular change indicating a higher likelihood of a major Nankai Trough earthquake than normal. This is a dated assessment — always read the latest one at the source.",
+          ex2_t: "Bulusan Volcano observation bulletins", ex2_g: "PHIVOLCS observation bulletins for Bulusan Volcano, published through WOVOdat: alert level, seismic activity and guidance for nearby communities.",
+          ex3_t: "What Japan's alert levels mean", ex3_g: "Evacuation information in Japan runs from Level 1 to Level 5. Level 3: people who need more time — older people and people with disabilities — should begin evacuating. Level 4: everyone in dangerous areas should evacuate. Level 5: take the best possible action to protect your life immediately.",
+          ex4_t: "How to follow Philippine cyclone updates", ex4_g: "Check the bulletin's issue time first, then the forecast track, then whether your province is named under a wind signal. A newer numbered bulletin replaces every older one.",
+          ex5_t: "Global disaster monitoring", ex5_g: "GDACS combines United Nations and European Union monitoring to rate disaster events worldwide. Use it for the whole picture, then go to the national agency for the instructions that apply to you.",
+          read_h: "How to read a bulletin",
+          read_p: "Check four things: the event time, the issue time, the affected area, and the revision or bulletin number. For evacuation instructions, check your local authority — national bulletins do not replace local orders.",
+          video_h: "Video News", video_note: "External video opens at the broadcaster.",
+          v1_h: "NHK WORLD-JAPAN Live TV", v1_p: "Live English-language television from Japan's public broadcaster, including breaking disaster coverage.", v1_btn: "Watch NHK WORLD ↗",
+          v2_h: "PTV Philippines", v2_p: "Philippine state television — news and public affairs from PTV.", v2_btn: "Watch PTV ↗",
+          radio_h: "Radio", radio_note: "Radio keeps working when other networks struggle. Keep these stations one tap away.",
+          rd1_h: "NHK WORLD-JAPAN Radio", rd1_p: "News radio in English and other languages from NHK.", rd1_btn: "Listen to NHK Radio ↗",
+          rd2_h: "Radyo Pilipinas", rd2_p: "Philippine Broadcasting Service — government radio for news and disaster information.", rd2_btn: "Open Radyo Pilipinas ↗",
+          rd3_h: "When the internet is down", rd3_p: "Keep a battery or hand-crank radio ready. Local stations keep broadcasting when networks fail. In Japan, dial 171 to leave or check disaster voice messages for your family.",
+          conn_h: "Starlink Connectivity",
+          conn_note: "Satellite internet can keep a household or community online when ground networks fail. It needs a clear view of the sky and its own power supply.",
+          cn1_h: "Check availability", cn1_p: "See whether Starlink service is offered at your address on the coverage map.", cn1_btn: "Open coverage map ↗",
+          cn2_h: "Plan for clear sky and power", cn2_p: "Setup and support guidance: an unobstructed view of the sky, and power from a battery or generator during outages.", cn2_btn: "Open Starlink support ↗",
+          cn3_h: "Satellite service for phones", cn3_p: "Starlink Direct to Cell brings satellite service to ordinary phones, starting with messaging where there is no ground signal.", cn3_btn: "About Direct to Cell ↗",
+          prep_h: "Preparedness",
+          prep_note: "Work through the household checklist before disaster season. Ticks stay on this device for this visit only.",
+          counter: "{n} of 5 completed",
+          ck1: "Find evacuation sites and a family meeting place",
+          ck2: "Write down household and out-of-area contacts",
+          ck3: "Prepare water, food, essential medicines and a flashlight",
+          ck4: "Check batteries, cables and a portable radio",
+          ck5: "Plan for children, pets and people who need evacuation assistance",
+          guides_h: "Official hazard guides",
+          g1_t: "Earthquake and tsunami", g1_g: "JMA's emergency warning guide: what the warnings mean and what to do when the ground shakes or a tsunami warning sounds.",
+          g2_t: "Heavy rain, flooding and landslides", g2_g: "Use the Hazard Map Portal to learn your home's flood depth and landslide risk before the rain starts — not during it.",
+          g3_t: "Emergency bag and home supplies", g3_g: "Tokyo's official pocket guide to stockpiles and emergency bags: water, food, light, warmth and sanitation for the first days.",
+          g4_t: "Multilingual alerts in Japan", g4_g: "JNTO's Safety Tips app pushes disaster alerts in multiple languages, for visitors and residents in Japan.",
+          g5_t: "Flooding and power outages", g5_g: "FEMA's hazard information sheets: practical steps before, during and after floods and extended power outages.",
+          g6_t: "Typhoon and severe weather", g6_g: "Follow PAGASA bulletins through the storm: wind signals, rainfall warnings and flood advice for the Philippines.",
+          field_h: "Field Report Worksheet",
+          field_note: "Record an observation and export a copy. This worksheet keeps its draft on this device and does not transmit it. Leave out personal details. This edition is text-only — there is no photo upload.",
+          fr_ex_t: "Reporting example and verification steps",
+          fr_example: "Training example: “14:05 JST, Asaka City, Saitama — the river path under the bridge is flooded to ankle depth and the water is still rising. Checked against Japan River and Flood Information.”",
+          fr_s1: "Note the exact time and place.", fr_s2: "Check an official source.", fr_s3: "Write only what you observed.",
+          f_area: "Area or municipality", f_time: "Observation time, with time zone", f_what: "What did you observe?",
+          f_url: "Supporting public source URL", f_req: "(required)", f_opt: "(optional)",
+          f_time_ph: "e.g. 7 Dec 2026, 14:05 JST",
+          f_download: "Download draft", f_clear: "Clear draft",
+          msg_missing: "Please fill in the three required fields first.",
+          msg_saved: "Draft downloaded as a text file.",
+          msg_cleared: "Draft cleared.",
+          dl_title: "SG CHANNEL — Field Report Draft",
+          dl_area: "Area or municipality", dl_time: "Observation time", dl_what: "Observation", dl_url: "Supporting public source URL",
+          foot_main: "SG CHANNEL — Independent disaster information portal. Follow official warnings and local evacuation instructions.",
+          privacy_line: "Your location is read only on your own device to show news for your region — it is never sent to or stored on any server.",
+          region_line: "📍 Showing news for your region — {region}",
+          region_japan: "Japan", region_philippines: "Philippines", region_world: "World",
+          your_region: "YOUR REGION",
+          fb_h: "💬 Your Voice — Feedback",
+          fb_invite: "SG CHANNEL grows by its viewers' voices. Every message is read by the founder, Nick Santiago.",
+          fb_rate: "Tap a star to rate",
+          fb_thanks: "Thank you for your rating!",
+          fb_love: "I love it", fb_idea: "An idea for you", fb_bug: "I found a bug",
+          fb_ph: "Write your message here…",
+          fb_send: "📩 SEND FEEDBACK",
+          fb_honest: "The button opens your mail app — nothing is sent until you press send there.",
+          fb_direct: "Or write to us directly: safewayguardian@gmail.com",
+          toggle_label: "日本語"
+        },
+        ja: {
+          nav_safety: "安全クイックアクセス", nav_alerts: "公式警報", nav_newsroom: "ニュースルーム",
+          nav_video: "映像ニュース", nav_radio: "ラジオ", nav_connectivity: "接続",
+          nav_preparedness: "備え", nav_field: "現場レポート",
+          hero_eyebrow: "日本 · フィリピン · 世界",
+          hero_h1: "災害ニュースと防災",
+          hero_strap: "災害の前・最中・後に役立つ、公式の警報、避難情報、実践的なガイダンスを、日本・フィリピン・世界についてまとめています。SG CHANNELは独自の警報を出しません。警報を発する公式機関へご案内します。",
+          hero_b1: "安全クイックアクセス", hero_b2: "公式警報を確認", hero_b3: "防災チェックリストを開く",
+          imm_h: "🔴 緊急ニュース — 災害発生時",
+          imm_sub: "公式のライブ情報源へ、ワンタップで。",
+          imm_1: "JMA ライブ警報", imm_2: "USGS ライブ地震情報", imm_3: "GDACS ライブ災害マップ",
+          imm_4: "PAGASA 最新警報", imm_5: "PHIVOLCS 地震情報", imm_6: "NHKワールド ライブTV",
+          imm_honest: "災害が発生した瞬間、SG CHANNELは公式のライブ情報源へご案内します。警報を発するのは公的機関です。私たちは、そこへ速くたどり着くお手伝いをします。",
+          safety_h: "安全クイックアクセス",
+          safety_note: "必需の情報をワンタップで — ハザードマップ、緊急通報番号、ライフライン、公式の天気情報。",
+          sq1_h: "避難", sq1_p: "住所ごとの洪水・土砂災害・津波のリスクを確認し、近くの避難場所を探せます。",
+          sq1_a: "ハザードマップポータルサイト ↗",
+          sq2_h: "SOS · 緊急通報", sq2_p: "番号をタップすると発信します。",
+          sq2_a: "日本 — 救急・消防", sq2_b: "日本 — 警察", sq2_c: "フィリピン — 緊急通報",
+          sq3_h: "ライフライン", sq3_p: "停電情報と災害用伝言ダイヤル。",
+          sq3_a: "東京電力 停電情報 ↗", sq3_b: "Meralco ヘルプ・FAQ ↗", sq3_c: "NTT 災害用伝言ダイヤル 171 ↗",
+          sq4_h: "天気・気象", sq4_p: "日本とフィリピンの公式予報と警報。",
+          sq4_a: "気象庁 天気図 ↗", sq4_b: "PAGASA 台風警報 ↗", sq4_c: "PAGASA 洪水警報 ↗",
+          guardian_h: "オリジナル Safeway Guardian",
+          guardian_p: "オリジナルのSafeway Guardianアプリ。個人の安全、SOS、避難支援をひとつに。英語・日本語・フィリピン語対応。",
+          guardian_btn: "Safeway Guardianを開く",
+          alerts_h: "公式警報と避難情報",
+          alerts_note: "カードのタイトルをタップすると、ここでガイドが読めます。現在の状況と指示は公式情報源で確認してください。",
+          f_all: "すべての地域", f_japan: "日本", f_phil: "フィリピン", f_world: "世界",
+          r_japan: "日本", r_phil: "フィリピン", r_world: "世界",
+          open_src: "公式情報源を開く ↗", src: "情報源 ↗",
+          al1_t: "気象庁 気象警報・注意報", al1_g: "気象庁の警報・注意報を地図で確認できます。お住まいの市区町村まで拡大し、発表中の警報を見て、市町村役場の避難指示に従ってください。",
+          al2_t: "気象庁 地震情報", al2_g: "気象庁の最新地震情報：震源、マグニチュード、各地の震度。地震の発生時刻と、津波注意報が続いたかどうかを確認してください。",
+          al3_t: "気象庁 津波情報", al3_g: "日本の沿岸に対する公式の津波警報・注意報。海岸近くで強い揺れや長く続く揺れを感じたら、まず高台へ — 地図の確認を待たないでください。",
+          al4_t: "ハザードマップポータルサイト", al4_g: "国のハザードマップポータル。住所を入力すると、洪水・土砂災害・津波・高潮のリスクを重ねて表示し、指定避難場所を探せます。",
+          al5_t: "PAGASA 台風警報", al5_g: "台風ごとの番号付き警報：発表時刻、進路予報、風のシグナル、対象地域。古いスクリーンショットではなく、最新の番号の警報を必ず読んでください。",
+          al6_t: "PHIVOLCS 地震情報", al6_g: "フィリピンの地震情報：震源地、深さ、マグニチュード、各地の震度。該当する場合は津波の脅威評価も含まれます。",
+          al7_t: "川の防災情報", al7_g: "日本全国の河川水位、洪水予報、ダム情報。上流の水位上昇は数時間後にあなたの地域へ届くことがあります — 早めに確認を。",
+          al8_t: "PAGASA 洪水警報", al8_g: "フィリピンの河川流域・地域ごとの洪水警報と一般洪水注意報。",
+          al9_t: "GDACS 世界災害マップ", al9_g: "国連とEUによる世界の災害警報マップ：地震、台風、洪水、火山、干ばつを緑・オレンジ・赤で表示します。",
+          al10_t: "USGS 最新地震情報", al10_g: "米国地質調査所の世界地震マップとリスト。随時更新されます。マグニチュードと期間で絞り込み、感じた地震を探せます。",
+          al11_t: "HazardHunterPH", al11_g: "フィリピンの任意の地点のハザード評価：洪水、地すべり、揺れ、液状化、津波のリスク。印刷できるレポート付き。",
+          news_h: "災害ニュースルーム",
+          news_note: "発表時刻、対象地域、訂正の有無は、情報源の公式発表で確認してください。",
+          br0_t: "災害ニュース速報 · 2026年12月10日",
+          br0_h: "青森県沖で強い地震 — 津波警報が発表され、その後解除",
+          br0_a: "気象庁によると、12月8日23:15（日本時間）、青森県東方沖でマグニチュード7.5の地震が発生しました。深さは約54km、最大震度は青森県八戸市で6強。気象庁は北海道太平洋沿岸中部、青森県太平洋沿岸、岩手県に津波警報を発表し、最大3メートルの津波を予想しました。岩手県久慈では70cmの津波を観測。津波警報・注意報は12月9日朝にすべて解除され、気象庁と内閣府は北海道・三陸沖を対象とする後発地震注意情報を12月16日まで発表しました。",
+          br1_t: "災害ニュース速報 · 2026年12月7日",
+          br1_a: "気象庁は12月6日14:40（日本時間）、長野県南部でM3.7の地震を記録。最大震度2。",
+          br1_b: "PAGASAは12月6日22:00（フィリピン時間）に12時間の雷雨ウォッチを発表。対象はビサヤ地方の各州、パラワン、西ミンドロ。見通しは12月7日10:00まで。",
+          br1_c: "インドネシアで深いM5.6の地震。12月6日06:03 UTC、深さ588.7km — GDACSグリーン。",
+          br2_t: "災害ニュース速報 · 2026年12月6日",
+          br2_a: "気象庁の地震情報で、新たな大規模災害は確認されませんでした。",
+          br2_b: "PAGASAは12月6日04:45（フィリピン時間）の最終警報で、南ルソンの雷雨注意報を終了しました。",
+          br2_c: "南東太平洋海嶺でM6.1。12月5日05:49 UTC — GDACSグリーン。",
+          tag_japan: "日本 —", tag_phil: "フィリピン —", tag_world: "世界 —",
+          expl_h: "背景解説",
+          ex1_t: "南海トラフ監視情報", ex1_g: "気象庁は2026年11月9日付の評価で、南海トラフ沿いの大規模地震の発生可能性が平常時より高まったことを示す特段の変化は観察されていないと発表しました。これは日付のある評価です — 最新の評価を情報源で確認してください。",
+          ex2_t: "ブルサン火山 観測速報", ex2_g: "WOVOdatを通じて公開されるPHIVOLCSのブルサン火山観測速報：警戒レベル、地震活動、周辺地域への案内。",
+          ex3_t: "日本の避難情報レベルとは", ex3_g: "日本の避難情報はレベル1から5まで。レベル3：避難に時間のかかる方（高齢者、障がいのある方など）は避難を開始。レベル4：危険な区域にいる全員が避難。レベル5：命を守る最善の行動を直ちにとってください。",
+          ex4_t: "フィリピンの台風情報の追い方", ex4_g: "まず警報の発表時刻、次に進路予報、そして自分の州が風のシグナルに含まれているかを確認してください。新しい番号の警報が、古いものすべてに置き換わります。",
+          ex5_t: "世界の災害監視", ex5_g: "GDACSは国連とEUの監視を組み合わせ、世界の災害を評価します。全体像の把握に使い、自分に当てはまる指示は各国の機関で確認してください。",
+          read_h: "警報の読み方",
+          read_p: "4つを確認してください：発生時刻、発表時刻、対象地域、訂正・警報番号。避難の指示は自治体で確認してください — 国の警報が自治体の指示に代わることはありません。",
+          video_h: "映像ニュース", video_note: "動画は放送局のサイトで開きます。",
+          v1_h: "NHKワールド JAPAN ライブTV", v1_p: "日本の公共放送による英語のライブテレビ。災害の速報も含みます。", v1_btn: "NHKワールドを見る ↗",
+          v2_h: "PTV フィリピン", v2_p: "フィリピンの国営テレビ — PTVのニュースと公共番組。", v2_btn: "PTVを見る ↗",
+          radio_h: "ラジオ", radio_note: "ラジオは他のネットワークが苦しくなっても働き続けます。この放送局をワンタップの場所に。",
+          rd1_h: "NHKワールド ラジオ日本", rd1_p: "NHKの英語ほかの言語によるニュースラジオ。", rd1_btn: "NHKラジオを聴く ↗",
+          rd2_h: "ラジオ・ピリピナス", rd2_p: "フィリピン放送サービス — ニュースと災害情報の政府ラジオ。", rd2_btn: "ラジオ・ピリピナスを開く ↗",
+          rd3_h: "インターネットが止まったら", rd3_p: "電池式または手回しラジオを用意してください。地域の放送局はネットワークが止まっても放送を続けます。日本では171にダイヤルすると、家族への災害用伝言を残したり確認したりできます。",
+          conn_h: "Starlink 接続",
+          conn_note: "衛星インターネットは、地上のネットワークが止まっても家庭や地域をつなぎ続けられます。空の見通しと、独自の電源が必要です。",
+          cn1_h: "提供エリアを確認", cn1_p: "カバレッジマップで、あなたの住所がStarlinkの提供エリアかどうかを確認できます。", cn1_btn: "カバレッジマップを開く ↗",
+          cn2_h: "空の見通しと電源の計画", cn2_p: "設置とサポートの案内：遮るもののない空の見通しと、停電時の電池や発電機による電源。", cn2_btn: "Starlinkサポートを開く ↗",
+          cn3_h: "携帯電話への衛星サービス", cn3_p: "Starlink Direct to Cellは、通常の携帯電話への衛星サービス。地上の電波がない場所でのメッセージから始まります。", cn3_btn: "Direct to Cellについて ↗",
+          prep_h: "備え・防災",
+          prep_note: "災害シーズンの前に、家庭のチェックリストを確認しましょう。チェックはこの端末に、この訪問の間だけ残ります。",
+          counter: "5項目中 {n} 項目完了",
+          ck1: "避難場所と家族の集合場所を確認する",
+          ck2: "家族と地域外の連絡先を書き留める",
+          ck3: "水・食料・常備薬・懐中電灯を用意する",
+          ck4: "電池・ケーブル・携帯ラジオを確認する",
+          ck5: "子ども・ペット・避難に支援が必要な人への計画を立てる",
+          guides_h: "公式ハザードガイド",
+          g1_t: "地震と津波", g1_g: "気象庁の緊急警報ガイド：警報の意味と、揺れたとき・津波警報が鳴ったときの行動。",
+          g2_t: "大雨・洪水・土砂災害", g2_g: "ハザードマップポータルで、自宅の浸水深と土砂災害リスクを、雨が降り出す前に — 降っている最中ではなく — 確認しましょう。",
+          g3_t: "非常用バッグと家庭の備蓄", g3_g: "東京都の公式ポケットガイド：最初の数日を過ごすための水、食料、明かり、暖かさ、衛生用品。",
+          g4_t: "日本での多言語警報", g4_g: "JNTOのSafety Tipsアプリは、日本にいる旅行者と在住者へ、多言語で災害警報を届けます。",
+          g5_t: "洪水と停電", g5_g: "FEMAのハザード情報シート：洪水と長期停電の前・最中・後の実践的な手順。",
+          g6_t: "台風と荒天", g6_g: "嵐の間もPAGASAの警報を追いましょう：風のシグナル、雨量警報、フィリピンの洪水への助言。",
+          field_h: "現場レポート・ワークシート",
+          field_note: "観察を記録し、コピーを書き出せます。このワークシートの下書きはこの端末にのみ保存され、送信されることはありません。個人情報は書かないでください。この版はテキストのみです — 写真のアップロードはありません。",
+          fr_ex_t: "報告の例と確認手順",
+          fr_example: "訓練用の例：「14:05（日本時間）、埼玉県朝霞市 — 橋の下の川沿いの道が足首の深さまで浸水し、水位はまだ上がっている。『川の防災情報』で確認済み。」",
+          fr_s1: "正確な時刻と場所を記録する。", fr_s2: "公式情報源で確認する。", fr_s3: "観察したことだけを書く。",
+          f_area: "地域・市区町村", f_time: "観察時刻（タイムゾーン付き）", f_what: "何を観察しましたか？",
+          f_url: "裏付けとなる公開情報源のURL", f_req: "（必須）", f_opt: "（任意）",
+          f_time_ph: "例：2026年12月7日 14:05 JST",
+          f_download: "下書きをダウンロード", f_clear: "下書きを消去",
+          msg_missing: "まず3つの必須項目を入力してください。",
+          msg_saved: "下書きをテキストファイルとしてダウンロードしました。",
+          msg_cleared: "下書きを消去しました。",
+          dl_title: "SG CHANNEL — 現場レポート下書き",
+          dl_area: "地域・市区町村", dl_time: "観察時刻", dl_what: "観察内容", dl_url: "裏付けとなる公開情報源のURL",
+          foot_main: "SG CHANNEL — 独立した防災情報ポータルです。公式の警報と自治体の避難指示に従ってください。",
+          privacy_line: "あなたの位置情報は、地域のニュースを表示するためにこの端末上でのみ読み取られます。サーバーへ送信されたり、保存されたりすることは決してありません。",
+          region_line: "📍 あなたの地域のニュースを表示中 — {region}",
+          region_japan: "日本", region_philippines: "フィリピン", region_world: "世界",
+          your_region: "あなたの地域",
+          fb_h: "💬 あなたの声 — フィードバック",
+          fb_invite: "SG CHANNELは、視聴者の皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。",
+          fb_rate: "星をタップして評価してください",
+          fb_thanks: "評価ありがとうございます！",
+          fb_love: "大好きです", fb_idea: "アイデアがあります", fb_bug: "バグを見つけました",
+          fb_ph: "ここにメッセージを書いてください…",
+          fb_send: "📩 フィードバックを送る",
+          fb_honest: "ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。",
+          fb_direct: "または直接こちらへ：safewayguardian@gmail.com",
+          toggle_label: "ENGLISH"
+        }
+      };
+
+      var lang = "en";
+      var toggleBtn = document.getElementById("langToggle");
+
+      function applyLang(l) {
+        lang = l;
+        document.documentElement.lang = (l === "ja") ? "ja" : "en";
+        var dict = I18N[l];
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+        }
+        var phs = document.querySelectorAll("[data-i18n-ph]");
+        for (var j = 0; j < phs.length; j++) {
+          var pk = phs[j].getAttribute("data-i18n-ph");
+          if (dict[pk] !== undefined) phs[j].setAttribute("placeholder", dict[pk]);
+        }
+        toggleBtn.textContent = dict.toggle_label;
+        updateCounter();
+        if (typeof updateRegionUI === "function") updateRegionUI();
+      }
+
+      toggleBtn.addEventListener("click", function () {
+        applyLang(lang === "en" ? "ja" : "en");
+      });
+
+      /* ---------- Region filter ---------- */
+      var fbtns = document.querySelectorAll(".fbtn");
+      var alertCards = document.querySelectorAll("#alertCards .card");
+      for (var f = 0; f < fbtns.length; f++) {
+        fbtns[f].addEventListener("click", function () {
+          for (var k = 0; k < fbtns.length; k++) fbtns[k].classList.remove("active");
+          this.classList.add("active");
+          var want = this.getAttribute("data-filter");
+          for (var c = 0; c < alertCards.length; c++) {
+            var show = (want === "all") || (alertCards[c].getAttribute("data-region") === want);
+            alertCards[c].classList.toggle("hidden", !show);
+          }
+        });
+      }
+
+      /* ---------- Checklist counter ---------- */
+      var checks = document.querySelectorAll(".prep-check");
+      var counterEl = document.getElementById("checkCounter");
+      function updateCounter() {
+        var n = 0;
+        for (var i = 0; i < checks.length; i++) if (checks[i].checked) n++;
+        counterEl.textContent = I18N[lang].counter.replace("{n}", n);
+      }
+      for (var q = 0; q < checks.length; q++) {
+        checks[q].addEventListener("change", function () {
+          this.closest(".check-item").classList.toggle("done", this.checked);
+          updateCounter();
+        });
+      }
+
+      /* ---------- Field report worksheet ---------- */
+      var fArea = document.getElementById("fArea");
+      var fTime = document.getElementById("fTime");
+      var fWhat = document.getElementById("fWhat");
+      var fUrl = document.getElementById("fUrl");
+      var formMsg = document.getElementById("formMsg");
+
+      document.getElementById("btnDownload").addEventListener("click", function () {
+        var d = I18N[lang];
+        if (!fArea.value.trim() || !fTime.value.trim() || !fWhat.value.trim()) {
+          formMsg.textContent = d.msg_missing;
+          return;
+        }
+        var lines = [
+          d.dl_title,
+          "================================",
+          d.dl_area + ": " + fArea.value.trim(),
+          d.dl_time + ": " + fTime.value.trim(),
+          d.dl_what + ": " + fWhat.value.trim()
+        ];
+        if (fUrl.value.trim()) lines.push(d.dl_url + ": " + fUrl.value.trim());
+        var blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "sg-channel-field-report.txt";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+        formMsg.textContent = d.msg_saved;
+      });
+
+      document.getElementById("btnClear").addEventListener("click", function () {
+        fArea.value = ""; fTime.value = ""; fWhat.value = ""; fUrl.value = "";
+        formMsg.textContent = I18N[lang].msg_cleared;
+      });
+
+      /* ---------- Region-aware news (on-device only) ---------- */
+      var detectedRegion = null;
+      function regionLabel(key) {
+        var d = I18N[lang];
+        if (key === "japan") return d.region_japan;
+        if (key === "philippines") return d.region_philippines;
+        return d.region_world;
+      }
+      function updateRegionUI() {
+        if (!detectedRegion) return;
+        var d = I18N[lang];
+        var text = d.region_line.replace("{region}", regionLabel(detectedRegion));
+        var els = [document.getElementById("regionLineImmediate"), document.getElementById("regionLineNewsroom")];
+        for (var i = 0; i < els.length; i++) { if (els[i]) { els[i].textContent = text; els[i].classList.remove("hidden"); } }
+        var badges = document.querySelectorAll(".your-badge");
+        for (var b = 0; b < badges.length; b++) badges[b].textContent = d.your_region;
+      }
+      function makeBadge() {
+        var s = document.createElement("span");
+        s.className = "your-badge";
+        s.textContent = I18N[lang].your_region;
+        return s;
+      }
+      function applyRegion(region) {
+        detectedRegion = region;
+        updateRegionUI();
+        /* IMMEDIATE NEWS: region doors first + gold marker */
+        var grid = document.getElementById("liveGrid");
+        if (grid) {
+          var btns = Array.prototype.slice.call(grid.querySelectorAll(".live-btn"));
+          var first = btns.filter(function (b) { return b.getAttribute("data-region") === region; });
+          var rest = btns.filter(function (b) { return b.getAttribute("data-region") !== region; });
+          first.forEach(function (b) { b.classList.add("is-region"); b.appendChild(makeBadge()); grid.appendChild(b); });
+          rest.forEach(function (b) { grid.appendChild(b); });
+        }
+        /* Official Alerts: region cards first + marker */
+        var list = document.getElementById("alertCards");
+        if (list) {
+          var cards = Array.prototype.slice.call(list.querySelectorAll(".card"));
+          var cf = cards.filter(function (c) { return c.getAttribute("data-region") === region; });
+          var cr = cards.filter(function (c) { return c.getAttribute("data-region") !== region; });
+          cf.forEach(function (c) {
+            c.classList.add("is-region");
+            var ttl = c.querySelector("summary .ttl");
+            if (ttl && !c.querySelector(".your-badge")) ttl.parentNode.insertBefore(makeBadge(), ttl.nextSibling);
+            list.appendChild(c);
+          });
+          cr.forEach(function (c) { list.appendChild(c); });
+          /* Re-query after reorder so the filter works on the new order */
+          alertCards = list.querySelectorAll(".card");
+        }
+        /* Auto-select the region filter (visitor can change it) */
+        var target = document.querySelector('.fbtn[data-filter="' + region + '"]');
+        if (target) target.click();
+        /* Newsroom: region items to the top of each briefing, dates/content unchanged */
+        var uls = document.querySelectorAll("#briefingGrid .briefing ul");
+        for (var u = 0; u < uls.length; u++) {
+          var items = Array.prototype.slice.call(uls[u].querySelectorAll("li"));
+          var fi = items.filter(function (li) { return li.getAttribute("data-news-region") === region; });
+          var ri = items.filter(function (li) { return li.getAttribute("data-news-region") !== region; });
+          fi.forEach(function (li) { uls[u].appendChild(li); });
+          ri.forEach(function (li) { uls[u].appendChild(li); });
+        }
+      }
+      function detectRegion() {
+        if (!("geolocation" in navigator)) return;
+        try {
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            var lat = pos.coords.latitude, lon = pos.coords.longitude;
+            var region = "world";
+            if (lat >= 30 && lat <= 46 && lon >= 129 && lon <= 147) region = "japan";
+            else if (lat >= 4 && lat <= 20 && lon >= 116 && lon <= 128) region = "philippines";
+            applyRegion(region);
+          }, function () { /* denial / timeout: keep default order, show nothing different */ },
+          { timeout: 8000, maximumAge: 300000, enableHighAccuracy: false });
+        } catch (e) { /* calm fallback */ }
+      }
+
+      /* ---------- Feedback (in-memory only) ---------- */
+      var fbRating = 0;
+      var fbTopic = "";
+      var FB_TOPICS = {
+        love: { en: "I love it", ja: "大好きです" },
+        idea: { en: "An idea for you", ja: "アイデアがあります" },
+        bug: { en: "I found a bug", ja: "バグを見つけました" }
+      };
+      var fbMessage = document.getElementById("fbMessage");
+
+      Array.prototype.forEach.call(document.querySelectorAll(".fb-star"), function (star) {
+        star.addEventListener("click", function () {
+          fbRating = parseInt(star.getAttribute("data-star"), 10);
+          Array.prototype.forEach.call(document.querySelectorAll(".fb-star"), function (s) {
+            s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+          });
+          document.getElementById("fbThanks").hidden = false;
+        });
+      });
+
+      Array.prototype.forEach.call(document.querySelectorAll(".fb-chip"), function (chip) {
+        chip.addEventListener("click", function () {
+          fbTopic = chip.getAttribute("data-topic");
+          Array.prototype.forEach.call(document.querySelectorAll(".fb-chip"), function (c) {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          if (!fbMessage.value) {
+            fbMessage.value = FB_TOPICS[fbTopic][lang] + " — ";
+            fbMessage.focus();
+          }
+        });
+      });
+
+      document.getElementById("fbSend").addEventListener("click", function () {
+        var subject = "SG CHANNEL — Feedback";
+        if (fbRating > 0) { subject += " (★" + fbRating + ")"; }
+        var msg = fbMessage.value;
+        var parts = [];
+        if (fbTopic) {
+          var topicText = FB_TOPICS[fbTopic][lang];
+          var prefix = topicText + " — ";
+          if (msg.indexOf(prefix) === 0) { msg = msg.slice(prefix.length); }
+          parts.push(topicText);
+        }
+        if (msg) { parts.push(msg); }
+        window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+      });
+
+      applyLang("en");
+      detectRegion();
+    </script>
+  </body>
+</html>
