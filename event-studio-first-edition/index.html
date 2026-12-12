@@ -1,0 +1,1876 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>EVENT STUDIO — Fourth Edition</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: dark;
+        --bg:#0a0a10; --panel:#14141d; --panel2:#1b1b27; --line:#2c2c3d;
+        --ink:#f4eedd; --muted:#b3ab97; --gold:#d9a441; --gold-ink:#1a1405;
+        --red:#e2574c; --ok:#57c785;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size:19px; line-height:1.45;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]) { min-height:2rem; }
+      .wrap{ max-width:920px; margin:0 auto; padding:20px 16px 64px; }
+      h1,h2{ font-family:"Playfair Display", Georgia, serif; }
+      .intro{ padding:10px 2px 4px; }
+      .intro h1{ font-size:34px; margin:0 0 6px; letter-spacing:.5px; }
+      .intro h1 .gold{ color:var(--gold); }
+      .intro p{ margin:6px 0; font-size:20px; }
+      .intro .small{ font-size:17px; color:var(--muted); }
+      section.card{
+        background:var(--panel); border:1px solid var(--line); border-radius:14px;
+        padding:20px 18px 24px; margin-top:22px;
+      }
+      .stephead{ display:flex; align-items:baseline; gap:12px; margin:0 0 6px; }
+      .stepnum{
+        font-family:"Playfair Display", Georgia, serif; font-weight:800; color:var(--gold);
+        font-size:30px; line-height:1;
+      }
+      .stephead h2{ font-size:26px; margin:0; }
+      .hint{ color:var(--muted); font-size:17px; margin:4px 0 14px; }
+      label.flabel{ display:block; font-weight:700; font-size:17px; margin:14px 0 6px; }
+      input[type="text"], input[type="date"]{
+        width:100%; font-size:20px; padding:13px 14px; min-height:56px;
+        background:var(--panel2); color:var(--ink);
+        border:1px solid var(--line); border-radius:10px;
+      }
+      input::placeholder{ color:var(--muted); }
+      .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+      @media (max-width:640px){ .grid2{ grid-template-columns:1fr; } }
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        font:inherit; font-weight:700; font-size:19px; cursor:pointer;
+        background:var(--panel2); color:var(--ink);
+        border:1px solid var(--line); border-radius:12px;
+        padding:12px 18px; min-height:54px; text-decoration:none;
+      }
+      .btn:active{ transform:translateY(1px); }
+      .btn.gold{ background:var(--gold); border-color:var(--gold); color:var(--gold-ink); }
+      .btn.danger{ color:var(--red); }
+      .btn:disabled{ opacity:.45; cursor:not-allowed; }
+      .btn.small{ font-size:17px; min-height:46px; padding:8px 14px; }
+      .btnrow{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+      /* Segments */
+      .segment{
+        border:1px solid var(--line); border-radius:12px; background:var(--panel2);
+        padding:16px; margin-top:16px;
+      }
+      .seghead{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+      .seghead .segname{
+        flex:1 1 220px; font-size:21px; font-weight:700; min-height:54px;
+        background:var(--panel); color:var(--ink);
+        border:1px solid var(--line); border-radius:10px; padding:10px 14px;
+      }
+      .seghead .iconbtn, .itemctl button{
+        font:inherit; font-weight:700; cursor:pointer; min-width:48px; min-height:48px;
+        background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px;
+        font-size:19px; padding:6px 10px;
+      }
+      .items{
+        display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+        gap:12px; margin-top:14px;
+      }
+      .item{ background:var(--panel); border:1px solid var(--line); border-radius:10px; overflow:hidden; }
+      .item .thumb{ width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:#000; }
+      .item .meta{ padding:8px 10px 2px; font-size:15px; color:var(--muted); word-break:break-all; }
+      .item .dur{ color:var(--gold); font-weight:700; }
+      .itemctl{ display:flex; gap:6px; padding:8px; }
+      .itemctl button{ flex:1; min-width:0; }
+      .empty{
+        border:1.5px dashed var(--line); border-radius:10px; padding:18px;
+        color:var(--muted); font-size:17px; margin-top:14px; text-align:center;
+      }
+      .summary{ font-size:19px; font-weight:700; margin-top:16px; }
+      .summary span{ color:var(--gold); }
+      /* Style controls */
+      .segcontrol{ display:flex; flex-wrap:wrap; gap:10px; }
+      .segcontrol .btn.on{ background:var(--gold); border-color:var(--gold); color:var(--gold-ink); }
+      input[type="range"]{ width:100%; min-height:48px; accent-color:var(--gold); }
+      .rangeval{ font-weight:700; color:var(--gold); }
+      .toggleline{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+      .toggleline:first-of-type{ border-top:none; }
+      .toggleline .tlabel{ font-weight:600; font-size:19px; }
+      .toggleline .tdesc{ color:var(--muted); font-size:16px; }
+      /* Stage */
+      .stagebox{ background:#000; border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+      canvas#stage{ width:100%; height:auto; display:block; background:#000; }
+      .progress{ height:14px; background:var(--panel2); border:1px solid var(--line); border-radius:7px; overflow:hidden; margin-top:14px; }
+      .progress > div{ height:100%; width:0%; background:var(--gold); transition:width .2s linear; }
+      .sceneline{ font-size:18px; margin-top:8px; min-height:26px; }
+      .sceneline b{ color:var(--gold); }
+      .note{ font-size:16px; color:var(--muted); margin-top:12px; }
+      .dlready{ display:none; margin-top:14px; }
+      .status{ font-weight:700; margin-top:10px; min-height:26px; }
+      .status.ok{ color:var(--ok); }
+      /* Assistant Director, badges, trim */
+      .captionin{
+        width:100%; margin-top:10px; font-size:18px; padding:10px 12px; min-height:48px;
+        background:var(--panel); color:var(--ink); border:1px solid var(--line); border-radius:10px;
+      }
+      .adpanel{ margin-top:14px; border:1.5px dashed var(--gold); border-radius:10px; padding:12px 14px; }
+      .adpanel .adtitle{ font-weight:700; font-size:18px; }
+      .adpanel .adhonest{ color:var(--muted); font-size:16px; margin:4px 0 6px; }
+      .adstatus{ font-size:16px; margin-top:8px; min-height:22px; }
+      .chip{ display:inline-block; font-size:13px; font-weight:700; padding:2px 9px; border-radius:999px; margin:5px 5px 0 0; letter-spacing:.3px; }
+      .chip.blur{ background:var(--red); color:#fff; }
+      .chip.dup{ background:var(--gold); color:var(--gold-ink); }
+      .trimctl{ padding:4px 10px 10px; border-top:1px solid var(--line); }
+      .trimctl label{ font-size:14px; font-weight:700; color:var(--muted); display:block; margin-top:4px; }
+      .trimctl input[type="range"]{ min-height:36px; }
+      .btn.armed{ background:var(--red) !important; border-color:var(--red) !important; color:#fff !important; }
+      /* ---------- Feedback ---------- */
+      .feedback .sec-head{ border-bottom:2px solid var(--line); padding-bottom:10px; }
+      .feedback .sec-head h2{ margin:0; font-size:28px; }
+      .feedback{
+        background:var(--panel); border:1px solid var(--line);
+        border-top:5px solid var(--gold); border-radius:14px;
+        padding:22px;
+      }
+      .fb-invite{ margin:14px 0 0; font-size:19px; color:var(--muted); overflow-wrap:anywhere; }
+      .fb-label{ margin:20px 0 10px; font-size:19px; font-weight:800; color:var(--gold); }
+      .fb-stars{ display:flex; flex-wrap:wrap; gap:10px; }
+      .fb-star{
+        min-width:54px; min-height:54px; padding:4px 8px;
+        font-size:32px; line-height:1; color:var(--muted);
+        background:var(--panel2); border:2px solid var(--line); border-radius:10px; cursor:pointer;
+      }
+      .fb-star.on{ color:var(--gold); border-color:var(--gold); }
+      .fb-star:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-thanks{ margin:12px 0 0; font-size:19px; font-weight:800; color:var(--gold); }
+      .fb-thanks[hidden]{ display:none; }
+      .fb-chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .fb-chip{
+        min-height:54px; padding:10px 22px; border-radius:999px;
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        font-size:18px; font-weight:700; cursor:pointer; max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-chip[aria-pressed="true"]{ background:var(--gold); color:var(--gold-ink); border-color:var(--gold); }
+      .fb-chip:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-message{
+        display:block; width:100%; margin-top:18px; min-height:120px;
+        padding:12px 16px; font:inherit; font-size:19px; line-height:1.55;
+        color:var(--ink); background:var(--bg); border:2px solid var(--line); border-radius:10px;
+        resize:vertical;
+      }
+      .fb-message::placeholder{ color:var(--muted); }
+      .fb-message:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+      .fb-send{
+        display:inline-flex; align-items:center; min-height:60px; margin-top:16px;
+        padding:12px 28px; background:var(--gold); color:var(--gold-ink); border:0; border-radius:10px;
+        font-size:21px; font-weight:900; letter-spacing:.03em; cursor:pointer;
+        max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-send:hover{ background:var(--gold); }
+      .fb-send:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-honest{ margin:14px 0 0; font-size:16.5px; color:var(--muted); overflow-wrap:anywhere; }
+      .fb-direct{ margin:8px 0 0; font-size:18px; font-weight:700; color:var(--gold); overflow-wrap:anywhere; }
+
+      @media (max-width:480px){
+        .feedback{ padding:16px; }
+        .fb-send{ width:100%; justify-content:center; }
+      }
+
+      footer{ margin-top:28px; color:var(--muted); font-size:16px; }
+      footer .card{ background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:18px; }
+      footer h3{ font-family:"Playfair Display", Georgia, serif; color:var(--ink); margin:0 0 8px; font-size:21px; }
+      /* Studio Desk — Third Edition */
+      textarea{
+        width:100%; font-size:20px; line-height:1.45; padding:13px 14px; min-height:96px;
+        background:var(--panel2); color:var(--ink);
+        border:1px solid var(--line); border-radius:10px; font-family:inherit; resize:vertical;
+      }
+      textarea::placeholder{ color:var(--muted); }
+      .desk-kicker{ font-size:17px; font-weight:700; letter-spacing:1.2px; color:var(--gold); text-transform:uppercase; margin:0 0 4px; }
+      .desk-title{ font-family:"Playfair Display", Georgia, serif; font-size:32px; margin:0 0 8px; line-height:1.15; }
+      .desk-title .gold{ color:var(--gold); }
+      .flowstrip{
+        display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:16px 0 6px;
+      }
+      .flowstep{
+        flex:1 1 200px; background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+        padding:14px 14px; font-size:19px; font-weight:700; text-align:center; line-height:1.3;
+      }
+      .flowstep span{ display:block; font-size:15px; font-weight:600; color:var(--muted); margin-top:3px; }
+      .flowarrow{ font-size:22px; color:var(--gold); font-weight:800; text-align:center; }
+      @media (max-width:640px){ .flowarrow{ transform:rotate(90deg); width:100%; } .flowstep{ flex-basis:100%; } }
+      .shapechips{ display:flex; flex-wrap:wrap; gap:12px; margin-top:4px; }
+      .shapechip{
+        flex:1 1 220px; font:inherit; font-size:20px; font-weight:700; cursor:pointer;
+        background:var(--panel2); color:var(--ink); border:2px solid var(--line); border-radius:14px;
+        padding:16px 14px; min-height:64px;
+      }
+      .shapechip.on{ background:var(--gold); border-color:var(--gold); color:var(--gold-ink); }
+      .requestbox{
+        width:100%; min-height:180px; font-size:18px; line-height:1.5; margin-top:14px;
+      }
+      .desk-note{ font-size:18px; color:var(--muted); margin-top:10px; line-height:1.5; }
+      .desk-note b{ color:var(--ink); }
+      .panel-list{ font-size:19px; line-height:1.55; margin:10px 0 0; padding-left:22px; }
+      .panel-list li{ margin:7px 0; }
+      .honest-lines{ margin-top:14px; border-top:1px solid var(--line); padding-top:12px; }
+      .honest-lines p{ font-size:19px; font-weight:700; margin:8px 0; }
+      .floor-divider{
+        margin-top:34px; text-align:center; padding:22px 16px;
+        border:1px solid var(--gold); border-radius:14px; background:var(--panel);
+      }
+      .floor-divider .fd-kicker{ font-size:16px; font-weight:700; letter-spacing:1.2px; color:var(--gold); text-transform:uppercase; }
+      .floor-divider h2{ font-size:28px; margin:6px 0 4px; }
+      .floor-divider p{ font-size:18px; color:var(--muted); margin:4px 0 0; }
+      .copied-msg{ font-weight:700; color:var(--ok); min-height:26px; margin-top:8px; font-size:18px; }
+      /* Director's Board — Fourth Edition */
+      .presetgrid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:6px; }
+      @media (max-width:640px){ .presetgrid{ grid-template-columns:1fr; } }
+      .presetbtn{
+        font:inherit; font-size:20px; font-weight:700; cursor:pointer; text-align:left;
+        background:var(--panel2); color:var(--ink); border:2px solid var(--line); border-radius:14px;
+        padding:16px; min-height:72px; line-height:1.3;
+      }
+      .presetbtn span{ display:block; font-size:16px; font-weight:600; color:var(--muted); margin-top:4px; }
+      .presetbtn:active{ transform:translateY(1px); }
+      .board-list{ list-style:none; margin:10px 0 0; padding:0; font-size:19px; line-height:1.5; }
+      .board-list li{ display:flex; gap:12px; align-items:flex-start; padding:11px 0; border-top:1px solid var(--line); }
+      .board-list li:first-child{ border-top:none; }
+      .board-list .tick{
+        flex:0 0 auto; width:30px; height:30px; border-radius:9px; margin-top:2px;
+        background:var(--gold); color:var(--gold-ink); font-weight:800; font-size:17px;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .board-list b{ display:block; font-size:19px; }
+      .board-list .bd{ color:var(--muted); font-size:16px; }
+      .runsheet{ width:100%; min-height:190px; font-size:17px; line-height:1.55; margin-top:12px; font-family:ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="intro">
+        <h1>🎬 EVENT <span class="gold">STUDIO</span> <span style="font-size:20px; color:var(--muted)">— Fourth Edition</span></h1>
+        <p>Tell it the event. Drop in your photos &amp; videos. It builds the whole film — opening title, chapter cards, your footage, closing credits.</p>
+        <p class="small">Fourth Edition adds THE DIRECTOR'S BOARD on top — one-tap program templates (Philippine Festival, wedding, birthday, school &amp; community), an auto-built RUN SHEET you can copy or download, plus two new floor powers: transition styles and a “show the whole photo” fit, so no face ever gets cropped away. The Studio Desk and the full Studio Floor below are all still here, unchanged and working. Everything on this page still happens on this device. Best export: desktop Chrome.</p>
+      </div>
+
+      <!-- THE DIRECTOR'S BOARD — Fourth Edition -->
+      <section class="card" aria-label="The Director's Board">
+        <p class="desk-kicker">Fourth Edition · New on top</p>
+        <h2 class="desk-title">THE DIRECTOR'S <span class="gold">BOARD</span></h2>
+        <p style="font-size:20px; margin:6px 0 0;">Start faster, shoot with a plan. Pick a program template to lay out your segments in one tap — then let the Board write your run sheet from the event and segments you have below.</p>
+
+        <div class="stephead" style="margin-top:22px;"><span class="stepnum">▦</span><h2>Start From a Template</h2></div>
+        <p class="hint" style="font-size:18px;">One tap lays out the segment names in program order, down on the Studio Floor. It never deletes photos or videos you already added — if a segment already holds media, the template is added after it instead.</p>
+        <div class="presetgrid" id="presetGrid">
+          <button class="presetbtn" type="button" data-preset="festival">🎪 PHILIPPINE FESTIVAL<span>Preparations · Opening Ceremony · Performances · Finale</span></button>
+          <button class="presetbtn" type="button" data-preset="wedding">💍 WEDDING<span>Preparations · Ceremony · Reception · Party</span></button>
+          <button class="presetbtn" type="button" data-preset="birthday">🎂 BIRTHDAY<span>Arrival · Games · Cake &amp; Wishes · Party</span></button>
+          <button class="presetbtn" type="button" data-preset="community">🏫 SCHOOL &amp; COMMUNITY<span>Arrival · Opening · Program · Awards · Closing</span></button>
+        </div>
+        <p class="copied-msg" id="presetMsg" aria-live="polite"></p>
+
+        <div class="stephead" style="margin-top:22px;"><span class="stepnum">☰</span><h2>Your Run Sheet</h2></div>
+        <p class="hint" style="font-size:18px;">The Board reads your Event (Step 1) and your Segments &amp; Media (Step 2) and writes the shooting order — every segment, how much media it holds, and how long it runs in the film. Copy it, download it, or print it from your browser before the event.</p>
+        <div class="btnrow" style="margin-top:6px;">
+          <button class="btn gold" id="runSheetBtn" type="button" style="font-size:20px; min-height:58px;">☰ BUILD MY RUN SHEET</button>
+        </div>
+        <label class="flabel" for="runSheetBox" style="font-size:19px;">Run sheet — tap to select all</label>
+        <textarea class="runsheet" id="runSheetBox" readonly placeholder="Tap BUILD MY RUN SHEET and your program order will appear here."></textarea>
+        <div class="btnrow">
+          <button class="btn gold" id="runSheetCopyBtn" type="button">📋 COPY RUN SHEET</button>
+          <button class="btn" id="runSheetDlBtn" type="button">⬇ DOWNLOAD (.TXT)</button>
+        </div>
+        <p class="copied-msg" id="runSheetMsg" aria-live="polite"></p>
+
+        <div class="stephead" style="margin-top:22px;"><span class="stepnum">✓</span><h2>Director's Day Checklist</h2></div>
+        <p class="hint" style="font-size:18px;">The quiet list a director runs through before the first frame — yours, from years of festival floors.</p>
+        <ul class="board-list">
+          <li><span class="tick" aria-hidden="true">1</span><div><b>Batteries &amp; cards, the night before</b><span class="bd">Every camera charged, every card emptied and formatted in its own camera.</span></div></li>
+          <li><span class="tick" aria-hidden="true">2</span><div><b>Program order in your pocket</b><span class="bd">Build the run sheet above — segments in official order, one chapter each.</span></div></li>
+          <li><span class="tick" aria-hidden="true">3</span><div><b>One camera never stops</b><span class="bd">Your main camera rolls the whole segment; the others roam for close-ups.</span></div></li>
+          <li><span class="tick" aria-hidden="true">4</span><div><b>Faces first, wide shots second</b><span class="bd">Get the performer close, then the crowd and the stage that hold them.</span></div></li>
+          <li><span class="tick" aria-hidden="true">5</span><div><b>Rain is still a story</b><span class="bd">A photographer's life is not sunshine always — every clip is worth capturing.</span></div></li>
+          <li><span class="tick" aria-hidden="true">6</span><div><b>Back up before you sleep</b><span class="bd">Cards copied to the big disk the same night, while the day is still fresh.</span></div></li>
+        </ul>
+      </section>
+
+      <!-- THE STUDIO DESK — Third Edition -->
+      <section class="card" aria-label="The Studio Desk">
+        <p class="desk-kicker">Third Edition · Still here, below the Board</p>
+        <h2 class="desk-title">THE STUDIO <span class="gold">DESK</span></h2>
+        <p style="font-size:20px; margin:6px 0 0;">For the big productions. You describe the event film once — Muse does the heavy assembly, and you keep the director's chair.</p>
+
+        <div class="flowstrip" aria-label="How the Studio Desk works">
+          <div class="flowstep">1 · DESCRIBE YOUR EVENT FILM<span>Fill the form below</span></div>
+          <div class="flowarrow" aria-hidden="true">→</div>
+          <div class="flowstep">2 · THE CUTTING ROOM<span>Muse assembles the film</span></div>
+          <div class="flowarrow" aria-hidden="true">→</div>
+          <div class="flowstep">3 · YOU APPROVE THE FILM<span>Nothing is final until you say so</span></div>
+        </div>
+
+        <div class="stephead" style="margin-top:22px;"><span class="stepnum">✎</span><h2>Describe Your Event Film</h2></div>
+        <p class="hint" style="font-size:18px;">Everything here stays on this device. This form sends nothing anywhere by itself — it only writes your request, ready to paste to Muse in chat.</p>
+
+        <label class="flabel" for="deskTitle" style="font-size:19px;">Event title</label>
+        <input type="text" id="deskTitle" placeholder="e.g. Philippine Festival Tokyo 2026" autocomplete="off" />
+
+        <label class="flabel" for="deskDrive" style="font-size:19px;">Where are the photos and videos?</label>
+        <input type="text" id="deskDrive" placeholder="Paste your Google Drive folder link here" autocomplete="off" />
+        <p class="desk-note">No Drive link? No problem — you can also <b>send the photos and videos to Muse in chat</b>, and say so in your request.</p>
+
+        <label class="flabel" for="deskProgram" style="font-size:19px;">The program — segments in order</label>
+        <textarea id="deskProgram" placeholder="e.g. Opening Ceremony, TUFS Dance, BGYO, Finale — one segment per line or separated by commas"></textarea>
+        <p class="desk-note">Write them in program order. <b>Each segment becomes a chapter</b> in the film, with its own chapter card.</p>
+
+        <label class="flabel" id="deskShapeLabel" style="font-size:19px;">Film shape</label>
+        <div class="shapechips" role="group" aria-labelledby="deskShapeLabel" id="deskShapeCtl">
+          <button class="shapechip on" type="button" data-shape="Horizontal 16:9">🎬 HORIZONTAL 16:9</button>
+          <button class="shapechip" type="button" data-shape="Vertical 9:16">📱 VERTICAL 9:16</button>
+        </div>
+
+        <label class="flabel" for="deskMusic" style="font-size:19px;">Music wishes</label>
+        <input type="text" id="deskMusic" placeholder="e.g. My own music file in the folder — or describe the mood: joyful festival energy" autocomplete="off" />
+
+        <label class="flabel" for="deskNotes" style="font-size:19px;">Notes for Muse (optional)</label>
+        <textarea id="deskNotes" placeholder="Anything else — favourite moments, names to spell carefully, things to leave out…"></textarea>
+
+        <div class="btnrow" style="margin-top:20px;">
+          <button class="btn gold" id="deskComposeBtn" type="button" style="font-size:21px; min-height:62px; padding:14px 22px; width:100%;">🎬 COMPOSE MY FILM REQUEST</button>
+        </div>
+
+        <label class="flabel" for="deskRequest" style="font-size:19px;">Your film request — tap to select all</label>
+        <textarea class="requestbox" id="deskRequest" readonly placeholder="Your composed request will appear here. Tap COMPOSE MY FILM REQUEST above first."></textarea>
+        <div class="btnrow">
+          <button class="btn gold" id="deskCopyBtn" type="button" style="font-size:20px; min-height:58px;">📋 COPY REQUEST</button>
+        </div>
+        <p class="copied-msg" id="deskCopyMsg" aria-live="polite"></p>
+        <p style="font-size:19px; font-weight:700; margin-top:6px;">Paste this request to Muse in chat — the Cutting Room builds the film, and nothing is final until you approve it.</p>
+      </section>
+
+      <section class="card" aria-label="The Cutting Room">
+        <div class="stephead"><span class="stepnum">✂</span><h2>The Cutting Room</h2></div>
+        <p style="font-size:20px; margin:6px 0 0;">Your film is assembled on Muse's computer — not on your phone — with the free Kinocut / FFmpeg bench and your house style.</p>
+        <ul class="panel-list">
+          <li>Opening title card with your event details</li>
+          <li>A chapter card for every segment in your program</li>
+          <li>Photos with a gentle slow zoom, full video clips in program order</li>
+          <li>Gentle colour grade and the gold <b>“Nick Santiago Photography”</b> watermark</li>
+          <li>Your music laid under the film, with fades in and out</li>
+          <li>Closing credits to finish</li>
+        </ul>
+        <div class="honest-lines">
+          <p>Free and open-source tools only. No paid APIs.</p>
+          <p>You approve the film before it is used or shared anywhere.</p>
+        </div>
+      </section>
+
+      <section class="card" aria-label="How it works">
+        <div class="stephead"><span class="stepnum">?</span><h2>How It Works</h2></div>
+        <p style="font-size:20px; margin:6px 0 0;">Two ways to make a film — pick the one that fits the job:</p>
+        <ul class="panel-list">
+          <li><b>The Studio Floor below</b> is your phone studio — for quick films you make yourself, right here, in minutes.</li>
+          <li><b>The Studio Desk above</b> is for the big productions — the festival films that used to take you hours of tiring assembly. You describe the event once, Muse does the heavy assembly in the Cutting Room, and you keep the director's chair: you check it, you approve it, then it goes out.</li>
+        </ul>
+        <p class="desk-note">The Desk does not upload or send anything by itself. It only composes your request on this device — you paste it to Muse when you are ready.</p>
+      </section>
+
+      <div class="floor-divider">
+        <div class="fd-kicker">Below · Fully working, with new powers</div>
+        <h2>THE STUDIO FLOOR — your studio, still yours</h2>
+        <p>Your event form, segments, Assistant Director, stage preview and CREATE VIDEO export — plus the Fourth Edition's new transitions and photo fit in Step 3.</p>
+      </div>
+
+      <!-- STEP 1 · EVENT DETAILS -->
+      <section class="card" aria-label="Event details">
+        <div class="stephead"><span class="stepnum">1</span><h2>The Event</h2></div>
+        <p class="hint">Typed once — the Studio prints it on the opening title and the closing credits.</p>
+        <label class="flabel" for="fTitle">Event title</label>
+        <input type="text" id="fTitle" placeholder="e.g. Philippine Festival Tokyo 2026" autocomplete="off" />
+        <div class="grid2">
+          <div>
+            <label class="flabel" for="fSubtitle">Subtitle / theme</label>
+            <input type="text" id="fSubtitle" placeholder="e.g. A Celebration of Culture" autocomplete="off" />
+          </div>
+          <div>
+            <label class="flabel" for="fDate">Date</label>
+            <input type="text" id="fDate" placeholder="e.g. November 28–29, 2026" autocomplete="off" />
+          </div>
+          <div>
+            <label class="flabel" for="fVenue">Venue</label>
+            <input type="text" id="fVenue" placeholder="e.g. Yoyogi Park, Tokyo" autocomplete="off" />
+          </div>
+          <div>
+            <label class="flabel" for="fOrganizer">Organizer / presented by</label>
+            <input type="text" id="fOrganizer" placeholder="e.g. Philippine Assistance Group" autocomplete="off" />
+          </div>
+        </div>
+        <label class="flabel" for="fCredit">Filmed &amp; produced by (credits + watermark)</label>
+        <input type="text" id="fCredit" value="Nick Santiago Photography" autocomplete="off" />
+      </section>
+
+      <!-- STEP 2 · SEGMENTS & MEDIA -->
+      <section class="card" aria-label="Segments and media">
+        <div class="stephead"><span class="stepnum">2</span><h2>Segments &amp; Media</h2></div>
+        <p class="hint">One segment per part of the program — in program order, like your festival schedule: Opening Ceremony → each performance → Finale. Every segment gets its own chapter card in the film. Add photos and videos into each one, in the order you want them to play.</p>
+        <div id="segments"></div>
+        <div class="btnrow">
+          <button class="btn gold" id="addSegmentBtn" type="button">＋ Add Segment</button>
+        </div>
+        <p class="summary" id="mediaSummary">No media yet.</p>
+      </section>
+
+      <!-- STEP 3 · MUSIC & STYLE -->
+      <section class="card" aria-label="Music and style">
+        <div class="stephead"><span class="stepnum">3</span><h2>Music &amp; Style</h2></div>
+
+        <label class="flabel">Production type</label>
+        <div class="segcontrol" id="modeCtl">
+          <button class="btn on" type="button" data-mode="production">🎬 Full Production — photos + videos</button>
+          <button class="btn" type="button" data-mode="slideshow">🖼️ Slideshow — photos only</button>
+        </div>
+
+        <label class="flabel">Music (your own audio file, optional)</label>
+        <div class="btnrow" style="margin-top:0">
+          <button class="btn" id="musicBtn" type="button">🎵 Add Music File</button>
+          <button class="btn danger" id="musicRemoveBtn" type="button" style="display:none">Remove Music</button>
+        </div>
+        <p class="note" id="musicName">No music — the film will carry the videos' own sound.</p>
+
+        <label class="flabel" for="musicVol">Music volume: <span class="rangeval" id="musicVolVal">80%</span></label>
+        <input type="range" id="musicVol" min="0" max="100" step="5" value="80" />
+
+        <label class="flabel">When music is playing, the video clips are…</label>
+        <div class="segcontrol" id="amodeCtl">
+          <button class="btn on" type="button" data-amode="music-only">🎵 Music only — clips muted</button>
+          <button class="btn" type="button" data-amode="music-video">🔊 Music + video sound</button>
+        </div>
+
+        <div class="toggleline">
+          <div><div class="tlabel">Fade music in</div><div class="tdesc">The music rises gently over the first 3 seconds.</div></div>
+          <button class="btn small" id="fadeInBtn" type="button" aria-pressed="false">OFF</button>
+        </div>
+        <div class="toggleline">
+          <div><div class="tlabel">Fade music out</div><div class="tdesc">The music settles down over the last 4 seconds.</div></div>
+          <button class="btn small" id="fadeOutBtn" type="button" aria-pressed="false">OFF</button>
+        </div>
+
+        <label class="flabel">Screen format</label>
+        <div class="segcontrol" id="formatCtl">
+          <button class="btn on" type="button" data-format="16:9">16:9 — YouTube / TV</button>
+          <button class="btn" type="button" data-format="9:16">9:16 — Reels / TikTok</button>
+          <button class="btn" type="button" data-format="1:1">1:1 — Square</button>
+        </div>
+
+        <label class="flabel">Title card style — opening, chapters &amp; credits</label>
+        <div class="segcontrol" id="titleStyleCtl">
+          <button class="btn on" type="button" data-tstyle="gold">🏆 Gold Classic</button>
+          <button class="btn" type="button" data-tstyle="clean">🤍 Clean Light</button>
+          <button class="btn" type="button" data-tstyle="celebration">🎉 Celebration</button>
+        </div>
+
+        <label class="flabel">Transitions — how one scene becomes the next <span style="color:var(--gold)">· NEW</span></label>
+        <div class="segcontrol" id="transCtl">
+          <button class="btn on" type="button" data-trans="fade">🌫️ Gentle Fade</button>
+          <button class="btn" type="button" data-trans="black">⬛ Dip to Black</button>
+          <button class="btn" type="button" data-trans="cut">✂ Straight Cut</button>
+        </div>
+
+        <label class="flabel">Photo fit — how a photo fills the screen <span style="color:var(--gold)">· NEW</span></label>
+        <div class="segcontrol" id="fitCtl">
+          <button class="btn on" type="button" data-fit="cover">🖼️ Fill Screen</button>
+          <button class="btn" type="button" data-fit="contain">👨‍👩‍👧 Show Whole Photo — nobody cropped</button>
+        </div>
+        <p class="note">“Show Whole Photo” keeps the entire picture — tall phone photos and group shots stay complete, over a soft darkened backdrop of the same photo. Videos always fill the screen.</p>
+
+        <label class="flabel" for="photoSecs">Each photo stays on screen: <span class="rangeval" id="photoSecsVal">4 seconds</span></label>
+        <input type="range" id="photoSecs" min="2" max="10" step="1" value="4" />
+
+        <div class="toggleline">
+          <div><div class="tlabel">Slow zoom on photos (Ken Burns)</div><div class="tdesc">The cinema feeling — photos gently push in or pull back.</div></div>
+          <button class="btn small gold" id="kenburnsBtn" type="button" aria-pressed="true">ON</button>
+        </div>
+        <div class="toggleline">
+          <div><div class="tlabel">Credit watermark</div><div class="tdesc">Your credit line, small in the corner of every photo and video.</div></div>
+          <button class="btn small gold" id="watermarkBtn" type="button" aria-pressed="true">ON</button>
+        </div>
+        <div class="toggleline">
+          <div><div class="tlabel">✨ Photo Enhance</div><div class="tdesc">A gentle auto levels, contrast and colour lift on every photo — in preview and export.</div></div>
+          <button class="btn small" id="enhanceBtn" type="button" aria-pressed="false">OFF</button>
+        </div>
+      </section>
+
+      <!-- STEP 4 · PREVIEW & EXPORT -->
+      <section class="card" aria-label="Preview and export">
+        <div class="stephead"><span class="stepnum">4</span><h2>Preview &amp; Export</h2></div>
+        <p class="hint">Watch the whole production here — then export it as one real video file (WebM) you can save and share.</p>
+        <label class="flabel">Export quality</label>
+        <div class="segcontrol" id="qualityCtl">
+          <button class="btn on" type="button" data-quality="720">720p — faster</button>
+          <button class="btn" type="button" data-quality="1080">1080p — sharper</button>
+        </div>
+        <p class="note">1080p looks sharper on big screens, but it renders more slowly and makes a bigger file.</p>
+        <div class="stagebox"><canvas id="stage" width="1280" height="720"></canvas></div>
+        <div class="progress"><div id="progressFill"></div></div>
+        <p class="sceneline" id="sceneLine">Ready when you are.</p>
+        <div class="btnrow">
+          <button class="btn gold" id="playBtn" type="button">▶ Play Preview</button>
+          <button class="btn" id="restartBtn" type="button">⏮ Restart</button>
+          <button class="btn gold" id="exportBtn" type="button">🎬 Export Video</button>
+        </div>
+        <p class="status" id="exportStatus"></p>
+        <div class="dlready" id="dlBox">
+          <a class="btn gold" id="dlLink" href="#" download="event-studio-production.webm">⬇ Download Your Film (WebM)</a>
+        </div>
+        <p class="note">Export records the film in real time — a 3-minute production takes 3 minutes. Keep this page open while it records. On phones, preview works everywhere; exporting works best in desktop Chrome.</p>
+      </section>
+
+      <!-- ===== Feedback ===== -->
+      <section class="feedback" aria-labelledby="feedback-title">
+        <div class="sec-head">
+          <h2 id="feedback-title" data-en="💬 Your Voice — Feedback" data-ja="💬 あなたの声 — フィードバック">💬 Your Voice — Feedback</h2>
+        </div>
+        <p class="fb-invite" data-en="This studio grows by its visitors' voices. Every message is read by the founder, Nick Santiago." data-ja="このスタジオは、訪れる皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。">This studio grows by its visitors' voices. Every message is read by the founder, Nick Santiago.</p>
+        <p class="fb-label" id="fb-star-label" data-en="Tap a star to rate" data-ja="星をタップして評価してください">Tap a star to rate</p>
+        <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+          <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+          <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+          <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+          <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+          <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+        </div>
+        <p class="fb-thanks" id="fb-thanks" hidden data-en="Thank you for your rating!" data-ja="評価ありがとうございます！">Thank you for your rating!</p>
+        <div class="fb-chips" role="group" aria-label="Topic / トピック">
+          <button type="button" class="fb-chip" data-topic="love" aria-pressed="false" data-en="I love it" data-ja="大好きです">I love it</button>
+          <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false" data-en="An idea for you" data-ja="アイデアがあります">An idea for you</button>
+          <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false" data-en="I found a bug" data-ja="バグを見つけました">I found a bug</button>
+        </div>
+        <textarea class="fb-message" id="fb-message" rows="5"
+          data-en-ph="Write your message here…"
+          data-ja-ph="ここにメッセージを書いてください…"
+          placeholder="Write your message here…"
+          aria-label="Feedback message / フィードバックのメッセージ"></textarea>
+        <button type="button" class="fb-send" id="fb-send" data-en="📩 SEND FEEDBACK" data-ja="📩 フィードバックを送る">📩 SEND FEEDBACK</button>
+        <p class="fb-honest" data-en="The button opens your mail app — nothing is sent until you press send there." data-ja="ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。">The button opens your mail app — nothing is sent until you press send there.</p>
+        <p class="fb-direct" data-en="Or write to us directly: safewayguardian@gmail.com" data-ja="または直接こちらへ：safewayguardian@gmail.com">Or write to us directly: safewayguardian@gmail.com</p>
+      </section>
+
+      <footer>
+        <div class="card">
+          <h3>Later editions</h3>
+          <p><b>New in this Fourth Edition:</b> <b>THE DIRECTOR'S BOARD</b> on top — one-tap program templates, an auto-built <b>Run Sheet</b> (copy or download), and the Director's Day Checklist — plus two new floor powers: <b>transition styles</b> (Gentle Fade · Dip to Black · Straight Cut) and <b>Show Whole Photo</b> fit, so tall photos and group shots are never cropped. Everything from the earlier editions is still here and working.</p>
+          <p><b>From the Third Edition, still here:</b> <b>THE STUDIO DESK</b> — describe your event film once, and Muse assembles it for you in the Cutting Room on Muse's computer. To be clear: the Desk is <b>director-assisted assembly by Muse</b>, not an AI director living inside this page.</p>
+          <p><b>From the Second Edition, still here:</b> the 🎬 <b>Assistant Director</b> — it sorts a segment's photos by their real capture time, flags likely-blurry shots and near-duplicates, and <b>suggests</b> what to remove. It never deletes or decides alone: nothing is removed without your tap. Also: per-clip trim, segment captions, music mixing, three title styles, Photo Enhance and 1080p export.</p>
+          <p>Still to come in future chapters: a true content-aware AI director <b>inside the page</b> that understands the content of the footage and picks the best moments by itself, and cloud projects you can open on any device. That remains a future chapter — it is not what the Desk does today. Until then, you remain the director — the Studio does the tiring labour.</p>
+        </div>
+      </footer>
+    </div>
+
+    <input type="file" id="photoInput" accept="image/*" multiple hidden />
+    <input type="file" id="videoInput" accept="video/*" multiple hidden />
+    <input type="file" id="musicInput" accept="audio/*" hidden />
+    <video id="stageVideo" playsinline style="display:none"></video>
+    <audio id="musicEl" loop style="display:none"></audio>
+
+    <script>
+    (function(){
+      "use strict";
+      var $ = function(id){ return document.getElementById(id); };
+      var uid = 1;
+      function nid(){ return uid++; }
+      function fmtTime(sec){
+        sec = Math.max(0, Math.round(sec));
+        var m = Math.floor(sec/60), s = sec%60;
+        return m + ":" + (s<10 ? "0" : "") + s;
+      }
+
+      var state = {
+        segments: [],
+        musicUrl: null, musicName: "",
+        format: "16:9",
+        photoSecs: 4,
+        kenburns: true,
+        watermark: true,
+        mode: "production",
+        musicVol: 80,
+        fadeIn: false,
+        fadeOut: false,
+        audioMode: "music-only",
+        titleStyle: "gold",
+        enhance: false,
+        quality: "720",
+        transition: "fade",
+        photoFit: "cover"
+      };
+
+      /* ---------- Segments & media ---------- */
+      function findSeg(id){
+        for (var i=0;i<state.segments.length;i++) if (state.segments[i].id===id) return state.segments[i];
+        return null;
+      }
+      function addSegment(name){
+        state.segments.push({ id:nid(), name:name||"", caption:"", items:[], adStatus:"", adChecked:false, adBusy:false, adArmBlur:false, adArmDup:false });
+        renderSegments();
+      }
+      function videoDur(it){
+        var d = it.duration || 5;
+        var s = it.trimStart || 0;
+        var e = (it.trimEnd && it.trimEnd > s) ? it.trimEnd : d;
+        return Math.max(e - s, 0.5);
+      }
+      function renderSegments(){
+        var box = $("segments");
+        box.innerHTML = "";
+        state.segments.forEach(function(seg, si){
+          var wrap = document.createElement("div");
+          wrap.className = "segment";
+
+          var head = document.createElement("div");
+          head.className = "seghead";
+          var nameIn = document.createElement("input");
+          nameIn.type = "text"; nameIn.className = "segname";
+          nameIn.placeholder = "Segment name — e.g. Opening Ceremony";
+          nameIn.value = seg.name;
+          nameIn.setAttribute("aria-label","Segment name");
+          nameIn.addEventListener("input", function(){ seg.name = nameIn.value; updateSummary(); drawIdle(); });
+          head.appendChild(nameIn);
+
+          var up = document.createElement("button");
+          up.type="button"; up.className="iconbtn"; up.textContent="↑"; up.title="Move segment up";
+          up.disabled = si===0;
+          up.addEventListener("click", function(){
+            var t = state.segments[si-1]; state.segments[si-1]=state.segments[si]; state.segments[si]=t; renderSegments();
+          });
+          var down = document.createElement("button");
+          down.type="button"; down.className="iconbtn"; down.textContent="↓"; down.title="Move segment down";
+          down.disabled = si===state.segments.length-1;
+          down.addEventListener("click", function(){
+            var t = state.segments[si+1]; state.segments[si+1]=state.segments[si]; state.segments[si]=t; renderSegments();
+          });
+          var del = document.createElement("button");
+          del.type="button"; del.className="iconbtn"; del.textContent="✕"; del.title="Delete segment";
+          del.style.color = "var(--red)";
+          del.addEventListener("click", function(){
+            seg.items.forEach(function(it){ try{ URL.revokeObjectURL(it.url); }catch(e){} });
+            state.segments.splice(si,1); renderSegments();
+          });
+          head.appendChild(up); head.appendChild(down); head.appendChild(del);
+          wrap.appendChild(head);
+
+          var btnrow = document.createElement("div");
+          btnrow.className = "btnrow";
+          var addP = document.createElement("button");
+          addP.type="button"; addP.className="btn small"; addP.textContent="🖼️ Add Photos";
+          addP.addEventListener("click", function(){ pendingSeg = seg.id; $("photoInput").click(); });
+          var addV = document.createElement("button");
+          addV.type="button"; addV.className="btn small"; addV.textContent="🎞️ Add Videos";
+          addV.addEventListener("click", function(){ pendingSeg = seg.id; $("videoInput").click(); });
+          btnrow.appendChild(addP); btnrow.appendChild(addV);
+          wrap.appendChild(btnrow);
+
+          var capIn = document.createElement("input");
+          capIn.type = "text"; capIn.className = "captionin";
+          capIn.placeholder = "Caption (optional) — shown over this segment, e.g. a performer's name";
+          capIn.value = seg.caption || "";
+          capIn.setAttribute("aria-label", "Segment caption");
+          capIn.addEventListener("input", function(){ seg.caption = capIn.value; });
+          wrap.appendChild(capIn);
+
+          /* Assistant Director panel */
+          var ad = document.createElement("div");
+          ad.className = "adpanel";
+          var adt = document.createElement("div");
+          adt.className = "adtitle"; adt.textContent = "🎬 Assistant Director";
+          var adh = document.createElement("div");
+          adh.className = "adhonest";
+          adh.textContent = "The Assistant Director suggests — you decide. Nothing is removed without your tap.";
+          ad.appendChild(adt); ad.appendChild(adh);
+          var adrow = document.createElement("div");
+          adrow.className = "btnrow"; adrow.style.marginTop = "6px";
+          var sortBtn = document.createElement("button");
+          sortBtn.type = "button"; sortBtn.className = "btn small"; sortBtn.textContent = "🕐 Sort by Time";
+          sortBtn.disabled = seg.adBusy;
+          sortBtn.addEventListener("click", function(){ adSortByTime(seg); });
+          var checkBtn = document.createElement("button");
+          checkBtn.type = "button"; checkBtn.className = "btn small"; checkBtn.textContent = "🔍 Check Photos";
+          checkBtn.disabled = seg.adBusy;
+          checkBtn.addEventListener("click", function(){ adCheckPhotos(seg); });
+          adrow.appendChild(sortBtn); adrow.appendChild(checkBtn);
+          ad.appendChild(adrow);
+          if (seg.adChecked){
+            var actrow = document.createElement("div");
+            actrow.className = "btnrow";
+            var nBlur = seg.items.filter(function(it){ return it.kind === "photo" && it.blur; }).length;
+            var nDupExtra = 0;
+            var groups = {};
+            seg.items.forEach(function(it){ if (it.kind === "photo" && it.dupGroup){ (groups[it.dupGroup] = groups[it.dupGroup] || []).push(it); } });
+            Object.keys(groups).forEach(function(k){ if (groups[k].length > 1) nDupExtra += groups[k].length - 1; });
+            var rmBlur = document.createElement("button");
+            rmBlur.type = "button"; rmBlur.className = "btn small" + (seg.adArmBlur ? " armed" : "");
+            rmBlur.textContent = seg.adArmBlur ? "⚠ Tap again to confirm removal" : ("Remove flagged blur (" + nBlur + ")");
+            rmBlur.disabled = !nBlur;
+            rmBlur.addEventListener("click", function(){
+              if (!seg.adArmBlur){ seg.adArmBlur = true; seg.adArmDup = false; renderSegments(); return; }
+              seg.adArmBlur = false;
+              seg.items = seg.items.filter(function(it){
+                if (it.kind === "photo" && it.blur){ try{ URL.revokeObjectURL(it.url); }catch(e){} return false; }
+                return true;
+              });
+              seg.adStatus = "Removed the flagged blurry photos. The rest are untouched.";
+              renderSegments();
+            });
+            var keepSharp = document.createElement("button");
+            keepSharp.type = "button"; keepSharp.className = "btn small" + (seg.adArmDup ? " armed" : "");
+            keepSharp.textContent = seg.adArmDup ? "⚠ Tap again to confirm removal" : ("Keep sharpest of each duplicate group (" + nDupExtra + " to remove)");
+            keepSharp.disabled = !nDupExtra;
+            keepSharp.addEventListener("click", function(){
+              if (!seg.adArmDup){ seg.adArmDup = true; seg.adArmBlur = false; renderSegments(); return; }
+              seg.adArmDup = false;
+              var g2 = {};
+              seg.items.forEach(function(it){ if (it.kind === "photo" && it.dupGroup){ (g2[it.dupGroup] = g2[it.dupGroup] || []).push(it); } });
+              var drop = {};
+              Object.keys(g2).forEach(function(k){
+                var arr = g2[k];
+                if (arr.length < 2) return;
+                var best = arr[0];
+                arr.forEach(function(it){ if (it.sharp > best.sharp) best = it; });
+                arr.forEach(function(it){ if (it !== best) drop[it.id] = true; });
+              });
+              seg.items = seg.items.filter(function(it){
+                if (drop[it.id]){ try{ URL.revokeObjectURL(it.url); }catch(e){} return false; }
+                return true;
+              });
+              seg.items.forEach(function(it){ it.dupGroup = 0; });
+              seg.adStatus = "Kept the sharpest frame of each duplicate group.";
+              renderSegments();
+            });
+            actrow.appendChild(rmBlur); actrow.appendChild(keepSharp);
+            ad.appendChild(actrow);
+          }
+          var ads = document.createElement("div");
+          ads.className = "adstatus"; ads.textContent = seg.adStatus || "";
+          ad.appendChild(ads);
+          wrap.appendChild(ad);
+
+          if (!seg.items.length){
+            var em = document.createElement("div");
+            em.className = "empty";
+            em.textContent = "No photos or videos in this segment yet.";
+            wrap.appendChild(em);
+          } else {
+            var grid = document.createElement("div");
+            grid.className = "items";
+            seg.items.forEach(function(item, ii){
+              var cell = document.createElement("div");
+              cell.className = "item";
+              var thumb;
+              if (item.kind === "photo"){
+                thumb = document.createElement("img");
+                thumb.src = item.url; thumb.alt = item.name; thumb.className = "thumb";
+              } else {
+                thumb = document.createElement("video");
+                thumb.src = item.url; thumb.muted = true; thumb.playsInline = true;
+                thumb.preload = "metadata"; thumb.className = "thumb";
+              }
+              cell.appendChild(thumb);
+              var meta = document.createElement("div");
+              meta.className = "meta";
+              var durTxt;
+              if (item.kind === "photo") durTxt = state.photoSecs + "s photo";
+              else if (item.duration) durTxt = ((item.trimStart > 0 || (item.trimEnd && item.trimEnd < item.duration)) ? fmtTime(videoDur(item)) + " of " : "") + fmtTime(item.duration) + " video";
+              else durTxt = "video";
+              meta.innerHTML = "";
+              var nm = document.createElement("div"); nm.textContent = item.name;
+              var dr = document.createElement("div"); dr.className="dur"; dr.textContent = durTxt;
+              meta.appendChild(nm); meta.appendChild(dr);
+              if (item.kind === "photo" && item.blur){
+                var cb = document.createElement("span"); cb.className = "chip blur"; cb.textContent = "⚠ BLUR"; meta.appendChild(cb);
+              }
+              if (item.kind === "photo" && item.dupGroup){
+                var cd = document.createElement("span"); cd.className = "chip dup"; cd.textContent = "DUPLICATE"; meta.appendChild(cd);
+              }
+              cell.appendChild(meta);
+              var ctl = document.createElement("div");
+              ctl.className = "itemctl";
+              var left = document.createElement("button");
+              left.type="button"; left.textContent="◀"; left.title="Move earlier"; left.disabled = ii===0;
+              left.addEventListener("click", function(){
+                var t = seg.items[ii-1]; seg.items[ii-1]=seg.items[ii]; seg.items[ii]=t; renderSegments();
+              });
+              var right = document.createElement("button");
+              right.type="button"; right.textContent="▶"; right.title="Move later"; right.disabled = ii===seg.items.length-1;
+              right.addEventListener("click", function(){
+                var t = seg.items[ii+1]; seg.items[ii+1]=seg.items[ii]; seg.items[ii]=t; renderSegments();
+              });
+              var rm = document.createElement("button");
+              rm.type="button"; rm.textContent="✕"; rm.title="Remove"; rm.style.color="var(--red)";
+              rm.addEventListener("click", function(){
+                try{ URL.revokeObjectURL(item.url); }catch(e){}
+                seg.items.splice(ii,1); renderSegments();
+              });
+              ctl.appendChild(left); ctl.appendChild(right); ctl.appendChild(rm);
+              cell.appendChild(ctl);
+              if (item.kind === "video" && item.duration > 0){
+                var tc = document.createElement("div");
+                tc.className = "trimctl";
+                var mkTrim = function(label, key){
+                  var lab = document.createElement("label");
+                  var val = document.createElement("span");
+                  val.className = "rangeval";
+                  val.textContent = fmtTime(item[key] || 0);
+                  lab.textContent = label + " ";
+                  lab.appendChild(val);
+                  var rg = document.createElement("input");
+                  rg.type = "range"; rg.min = "0"; rg.max = String(Math.floor(item.duration * 10) / 10);
+                  rg.step = "0.1"; rg.value = String(item[key] || 0);
+                  rg.setAttribute("aria-label", label + " trim");
+                  rg.addEventListener("input", function(){
+                    var v = parseFloat(rg.value) || 0;
+                    if (key === "trimStart") v = Math.min(v, (item.trimEnd || item.duration) - 0.5);
+                    else v = Math.max(v, (item.trimStart || 0) + 0.5);
+                    item[key] = Math.max(0, v);
+                    val.textContent = fmtTime(item[key]);
+                  });
+                  rg.addEventListener("change", function(){ renderSegments(); });
+                  var holder = document.createElement("div");
+                  holder.appendChild(lab); holder.appendChild(rg);
+                  return holder;
+                };
+                tc.appendChild(mkTrim("✂ Start", "trimStart"));
+                tc.appendChild(mkTrim("✂ End", "trimEnd"));
+                cell.appendChild(tc);
+              }
+              grid.appendChild(cell);
+            });
+            wrap.appendChild(grid);
+          }
+          box.appendChild(wrap);
+        });
+        updateSummary();
+      }
+
+      var pendingSeg = null;
+      function addFiles(segId, files, kind){
+        var seg = findSeg(segId);
+        if (!seg) return;
+        Array.prototype.forEach.call(files, function(f){
+          var url = URL.createObjectURL(f);
+          var item = { id:nid(), kind:kind, url:url, name:f.name, duration:0, img:null, file:f, trimStart:0, trimEnd:0, sharp:0, blur:false, dupGroup:0, hash:null };
+          if (kind === "photo"){
+            var img = new Image();
+            img.src = url;
+            item.img = img;
+          } else {
+            var v = document.createElement("video");
+            v.preload = "metadata";
+            v.onloadedmetadata = function(){ item.duration = v.duration || 0; if (!item.trimEnd) item.trimEnd = item.duration; renderSegments(); };
+            v.src = url;
+          }
+          seg.items.push(item);
+        });
+        renderSegments();
+      }
+      $("photoInput").addEventListener("change", function(){
+        if (this.files && this.files.length) addFiles(pendingSeg, this.files, "photo");
+        this.value = "";
+      });
+      $("videoInput").addEventListener("change", function(){
+        if (this.files && this.files.length) addFiles(pendingSeg, this.files, "video");
+        this.value = "";
+      });
+      $("addSegmentBtn").addEventListener("click", function(){ addSegment(""); });
+
+      function countMedia(){
+        var p=0, v=0;
+        state.segments.forEach(function(s){ s.items.forEach(function(it){ if(it.kind==="photo") p++; else v++; }); });
+        return { photos:p, videos:v };
+      }
+      function updateSummary(){
+        var c = countMedia();
+        var tl = buildTimeline();
+        if (!c.photos && !c.videos){
+          $("mediaSummary").textContent = "No media yet.";
+        } else {
+          $("mediaSummary").innerHTML = "<span>" + c.photos + "</span> photos · <span>" + c.videos + "</span> videos · film length about <span>" + fmtTime(tl.total) + "</span>";
+        }
+      }
+
+      /* ---------- Assistant Director ---------- */
+      function parseExifTime(buf){
+        try {
+          var dv = new DataView(buf);
+          if (dv.byteLength < 4 || dv.getUint16(0) !== 0xFFD8) return 0;
+          var off = 2;
+          while (off + 4 <= dv.byteLength){
+            var marker = dv.getUint16(off);
+            if ((marker & 0xFF00) !== 0xFF00) return 0;
+            var len = dv.getUint16(off + 2);
+            if (marker === 0xFFE1 && dv.getUint32(off + 4) === 0x45786966){
+              return parseTiff(dv, off + 10);
+            }
+            if (marker === 0xFFDA) break;
+            off += 2 + len;
+          }
+        } catch(e){}
+        return 0;
+      }
+      function parseTiff(dv, base){
+        var little = dv.getUint16(base) === 0x4949;
+        function g16(o){ return dv.getUint16(o, little); }
+        function g32(o){ return dv.getUint32(o, little); }
+        if (g16(base + 2) !== 42) return 0;
+        function scanIFD(ifdOff, tags){
+          var found = {};
+          var count = g16(ifdOff);
+          for (var i = 0; i < count; i++){
+            var e = ifdOff + 2 + i * 12;
+            var tag = g16(e);
+            if (tags.indexOf(tag) >= 0) found[tag] = e;
+          }
+          return found;
+        }
+        function asciiAt(entry){
+          var cnt = g32(entry + 4);
+          var start = cnt <= 4 ? entry + 8 : base + g32(entry + 8);
+          var s = "";
+          for (var i = 0; i < cnt && start + i < dv.byteLength; i++){
+            var c = dv.getUint8(start + i);
+            if (c === 0) break;
+            s += String.fromCharCode(c);
+          }
+          return s;
+        }
+        var ifd0 = base + g32(base + 4);
+        var f0 = scanIFD(ifd0, [0x8769, 0x0132]);
+        var dtStr = "";
+        if (f0[0x8769] !== undefined){
+          var exifOff = base + g32(f0[0x8769] + 8);
+          var f1 = scanIFD(exifOff, [0x9003]);
+          if (f1[0x9003] !== undefined) dtStr = asciiAt(f1[0x9003]);
+        }
+        if (!dtStr && f0[0x0132] !== undefined) dtStr = asciiAt(f0[0x0132]);
+        var m = /(\d{4}):(\d{2}):(\d{2})\s+(\d{2}):(\d{2}):(\d{2})/.exec(dtStr || "");
+        if (!m) return 0;
+        var d = new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+        return isNaN(d.getTime()) ? 0 : d.getTime();
+      }
+      function readExifTime(file){
+        return new Promise(function(resolve){
+          if (!file){ resolve(0); return; }
+          var isJpeg = /image\/jpe?g/i.test(file.type || "") || /\.jpe?g$/i.test(file.name || "");
+          if (!isJpeg){ resolve(0); return; }
+          var reader = new FileReader();
+          reader.onload = function(){ resolve(parseExifTime(reader.result)); };
+          reader.onerror = function(){ resolve(0); };
+          try { reader.readAsArrayBuffer(file.slice(0, 262144)); } catch(e){ resolve(0); }
+        });
+      }
+      function adSortByTime(seg){
+        var photos = seg.items.filter(function(it){ return it.kind === "photo"; });
+        if (!photos.length){ seg.adStatus = "No photos in this segment to sort."; renderSegments(); return; }
+        seg.adBusy = true; seg.adStatus = "Reading capture times…"; renderSegments();
+        Promise.all(photos.map(function(it){ return readExifTime(it.file); })).then(function(times){
+          seg.adBusy = false;
+          var timed = [], noTime = 0;
+          photos.forEach(function(it, i){
+            if (times[i] > 0) timed.push({ it:it, t:times[i] });
+            else noTime++;
+          });
+          if (!timed.length){
+            seg.adStatus = "No capture times found in these photos — order left as it is. (Phone screenshots and edited exports often have no EXIF time.)";
+            renderSegments(); return;
+          }
+          timed.sort(function(a, b){ return a.t - b.t; });
+          var sorted = timed.map(function(x){ return x.it; });
+          var si = 0;
+          seg.items = seg.items.map(function(it){
+            if (it.kind === "photo" && times[photos.indexOf(it)] > 0) return sorted[si++];
+            return it;
+          });
+          seg.adStatus = "Sorted " + timed.length + " photos by capture time." + (noTime ? " " + noTime + " photo" + (noTime > 1 ? "s" : "") + " had no EXIF time and kept their exact places." : "");
+          renderSegments();
+        });
+      }
+      function loadItemImage(item){
+        return new Promise(function(resolve){
+          var img = item.img;
+          if (img && img.complete && img.naturalWidth){ resolve(img); return; }
+          var im = new Image();
+          im.onload = function(){ item.img = im; resolve(im); };
+          im.onerror = function(){ resolve(null); };
+          im.src = item.url;
+        });
+      }
+      function analysePhoto(img){
+        var W = 128, H = Math.max(8, Math.round(W * img.naturalHeight / img.naturalWidth));
+        var cv = document.createElement("canvas"); cv.width = W; cv.height = H;
+        var cx = cv.getContext("2d");
+        cx.drawImage(img, 0, 0, W, H);
+        var data = cx.getImageData(0, 0, W, H).data;
+        var gray = new Float32Array(W * H);
+        for (var i = 0; i < W * H; i++){
+          gray[i] = 0.299 * data[i * 4] + 0.587 * data[i * 4 + 1] + 0.114 * data[i * 4 + 2];
+        }
+        var sum = 0, n = 0, vals = [];
+        for (var y = 1; y < H - 1; y++){
+          for (var x = 1; x < W - 1; x++){
+            var idx = y * W + x;
+            var lap = 4 * gray[idx] - gray[idx - 1] - gray[idx + 1] - gray[idx - W] - gray[idx + W];
+            vals.push(lap); sum += lap; n++;
+          }
+        }
+        var mean = n ? sum / n : 0, vsum = 0;
+        vals.forEach(function(v){ vsum += (v - mean) * (v - mean); });
+        var sharp = n ? vsum / n : 0;
+        var hv = document.createElement("canvas"); hv.width = 8; hv.height = 8;
+        var hx = hv.getContext("2d");
+        hx.drawImage(img, 0, 0, 8, 8);
+        var hd = hx.getImageData(0, 0, 8, 8).data;
+        var g8 = [], avg = 0;
+        for (var j = 0; j < 64; j++){
+          var g = 0.299 * hd[j * 4] + 0.587 * hd[j * 4 + 1] + 0.114 * hd[j * 4 + 2];
+          g8.push(g); avg += g;
+        }
+        avg /= 64;
+        var hash = "";
+        g8.forEach(function(g){ hash += g >= avg ? "1" : "0"; });
+        return { sharp: sharp, hash: hash };
+      }
+      function hamming(a, b){
+        var d = 0;
+        for (var i = 0; i < Math.min(a.length, b.length); i++) if (a[i] !== b[i]) d++;
+        return d;
+      }
+      function adCheckPhotos(seg){
+        var photos = seg.items.filter(function(it){ return it.kind === "photo"; });
+        if (!photos.length){ seg.adStatus = "No photos in this segment to check."; renderSegments(); return; }
+        seg.adBusy = true; seg.adStatus = "Checking " + photos.length + " photos — sharpness and duplicates…"; renderSegments();
+        var chain = Promise.resolve();
+        photos.forEach(function(it){
+          chain = chain.then(function(){
+            return loadItemImage(it).then(function(img){
+              if (img){
+                var r = analysePhoto(img);
+                it.sharp = r.sharp; it.hash = r.hash;
+                it.blur = r.sharp < 45;
+              }
+            });
+          });
+        });
+        chain.then(function(){
+          var parent = photos.map(function(_, i){ return i; });
+          function find(a){ while (parent[a] !== a){ parent[a] = parent[parent[a]]; a = parent[a]; } return a; }
+          for (var i = 0; i < photos.length; i++){
+            for (var j = i + 1; j < photos.length; j++){
+              if (photos[i].hash && photos[j].hash && hamming(photos[i].hash, photos[j].hash) <= 6){
+                var ra = find(i), rb = find(j);
+                if (ra !== rb) parent[ra] = rb;
+              }
+            }
+          }
+          var groups = {};
+          photos.forEach(function(it, i){ var r = find(i); (groups[r] = groups[r] || []).push(it); });
+          var gid = 0, dupCount = 0;
+          photos.forEach(function(it){ it.dupGroup = 0; });
+          Object.keys(groups).forEach(function(k){
+            if (groups[k].length > 1){
+              gid++;
+              groups[k].forEach(function(it){ it.dupGroup = gid; });
+              dupCount += groups[k].length;
+            }
+          });
+          var nBlur = photos.filter(function(it){ return it.blur; }).length;
+          seg.adBusy = false; seg.adChecked = true; seg.adArmBlur = false; seg.adArmDup = false;
+          seg.adStatus = "Checked " + photos.length + " photos: " + nBlur + " flagged ⚠ BLUR, " + dupCount + " in duplicate groups. Suggestions only — remove them below only if you agree.";
+          renderSegments();
+        });
+      }
+
+      /* ---------- Music & style ---------- */
+      $("musicBtn").addEventListener("click", function(){ $("musicInput").click(); });
+      $("musicInput").addEventListener("change", function(){
+        if (this.files && this.files.length){
+          if (state.musicUrl) { try{ URL.revokeObjectURL(state.musicUrl); }catch(e){} }
+          state.musicUrl = URL.createObjectURL(this.files[0]);
+          state.musicName = this.files[0].name;
+          $("musicEl").src = state.musicUrl;
+          $("musicName").textContent = "🎵 " + state.musicName;
+          $("musicRemoveBtn").style.display = "";
+        }
+        this.value = "";
+      });
+      $("musicRemoveBtn").addEventListener("click", function(){
+        if (state.musicUrl) { try{ URL.revokeObjectURL(state.musicUrl); }catch(e){} }
+        state.musicUrl = null; state.musicName = "";
+        $("musicEl").removeAttribute("src");
+        $("musicName").textContent = "No music — the film will carry the videos' own sound.";
+        $("musicRemoveBtn").style.display = "none";
+      });
+
+      function segCtl(id, attr, cb){
+        var ctl = $(id);
+        Array.prototype.forEach.call(ctl.querySelectorAll("button"), function(b){
+          b.addEventListener("click", function(){
+            Array.prototype.forEach.call(ctl.querySelectorAll("button"), function(x){ x.classList.remove("on"); });
+            b.classList.add("on");
+            cb(b.getAttribute(attr));
+          });
+        });
+      }
+      segCtl("modeCtl", "data-mode", function(v){ state.mode = v; updateSummary(); drawIdle(); });
+      segCtl("formatCtl", "data-format", function(v){
+        state.format = v;
+        var s = stageSize();
+        var cv = $("stage"); cv.width = s[0]; cv.height = s[1];
+        drawIdle();
+      });
+      $("photoSecs").addEventListener("input", function(){
+        state.photoSecs = parseInt(this.value, 10) || 4;
+        $("photoSecsVal").textContent = state.photoSecs + " seconds";
+        renderSegments();
+      });
+      function wireToggle(id, key){
+        $(id).addEventListener("click", function(){
+          state[key] = !state[key];
+          this.textContent = state[key] ? "ON" : "OFF";
+          this.classList.toggle("gold", state[key]);
+          this.setAttribute("aria-pressed", state[key] ? "true" : "false");
+          drawIdle();
+        });
+      }
+      wireToggle("kenburnsBtn", "kenburns");
+      wireToggle("watermarkBtn", "watermark");
+      wireToggle("fadeInBtn", "fadeIn");
+      wireToggle("fadeOutBtn", "fadeOut");
+      wireToggle("enhanceBtn", "enhance");
+      segCtl("transCtl", "data-trans", function(v){ state.transition = v; drawIdle(); });
+      segCtl("fitCtl", "data-fit", function(v){ state.photoFit = v; drawIdle(); });
+      segCtl("amodeCtl", "data-amode", function(v){ state.audioMode = v; applyAudio(); });
+      segCtl("titleStyleCtl", "data-tstyle", function(v){ state.titleStyle = v; drawIdle(); });
+      segCtl("qualityCtl", "data-quality", function(v){
+        state.quality = v;
+        var s = stageSize();
+        var cv = $("stage"); cv.width = s[0]; cv.height = s[1];
+        drawIdle();
+      });
+      $("musicVol").addEventListener("input", function(){
+        state.musicVol = parseInt(this.value, 10) || 0;
+        $("musicVolVal").textContent = state.musicVol + "%";
+        applyAudio();
+      });
+
+      ["fTitle","fSubtitle","fDate","fVenue","fOrganizer","fCredit"].forEach(function(id){
+        $(id).addEventListener("input", drawIdle);
+      });
+
+      /* ---------- Timeline ---------- */
+      function ev(id){ return $(id).value.trim(); }
+      function buildTimeline(){
+        var scenes = [];
+        scenes.push({ type:"title", dur:3.5, label:"Opening Title" });
+        state.segments.forEach(function(seg, i){
+          var items = seg.items.filter(function(it){ return state.mode === "production" || it.kind === "photo"; });
+          if (!items.length) return;
+          var nm = seg.name || ("Part " + (i+1));
+          scenes.push({ type:"chapter", dur:3, num:i+1, name:nm, label:"Chapter — " + nm });
+          items.forEach(function(it){
+            if (it.kind === "photo") scenes.push({ type:"photo", dur:state.photoSecs, item:it, label:it.name, caption:seg.caption || "" });
+            else scenes.push({ type:"video", dur:videoDur(it), item:it, label:it.name, caption:seg.caption || "" });
+          });
+        });
+        scenes.push({ type:"credits", dur:4, label:"Closing Credits" });
+        var total = 0;
+        scenes.forEach(function(s){ s.start = total; total += s.dur; });
+        return { scenes:scenes, total:total };
+      }
+      function hasMediaScenes(tl){
+        return tl.scenes.some(function(s){ return s.type==="photo" || s.type==="video"; });
+      }
+
+      /* ---------- Canvas drawing ---------- */
+      var stage = $("stage"), ctx = stage.getContext("2d");
+      var stageVideo = $("stageVideo"), musicEl = $("musicEl");
+      function stageSize(){
+        var q = state.quality === "1080" ? 1.5 : 1;
+        if (state.format === "9:16") return [Math.round(720 * q), Math.round(1280 * q)];
+        if (state.format === "1:1") return [Math.round(960 * q), Math.round(960 * q)];
+        return [Math.round(1280 * q), Math.round(720 * q)];
+      }
+      function wrapLines(text, font, maxW){
+        ctx.font = font;
+        var words = String(text).split(/\s+/).filter(Boolean);
+        if (!words.length) return [];
+        var lines = [], cur = words[0];
+        for (var i=1;i<words.length;i++){
+          var test = cur + " " + words[i];
+          if (ctx.measureText(test).width > maxW && cur){ lines.push(cur); cur = words[i]; }
+          else cur = test;
+        }
+        lines.push(cur);
+        return lines;
+      }
+      var PAL = { accent:"#d9a441", title:"#f7f1de", sub:"#cfc7ae", meta:"#a99f83" };
+      function refreshPal(){
+        if (state.titleStyle === "clean"){
+          PAL = { accent:"#a8741a", title:"#191922", sub:"#4a463c", meta:"#6b6656" };
+        } else if (state.titleStyle === "celebration"){
+          PAL = { accent:"#ffd97a", title:"#fff7e6", sub:"#ffe3b3", meta:"#f3cf9e" };
+        } else {
+          PAL = { accent:"#d9a441", title:"#f7f1de", sub:"#cfc7ae", meta:"#a99f83" };
+        }
+      }
+      function goldRule(cx, y, w){
+        ctx.fillStyle = PAL.accent;
+        ctx.fillRect(cx - w/2, y, w, 3);
+      }
+      function cardBG(){
+        var W = stage.width, H = stage.height;
+        if (state.titleStyle === "clean"){
+          var gl = ctx.createLinearGradient(0, 0, 0, H);
+          gl.addColorStop(0, "#ffffff"); gl.addColorStop(1, "#e9e2cf");
+          ctx.fillStyle = gl; ctx.fillRect(0,0,W,H);
+          return;
+        }
+        if (state.titleStyle === "celebration"){
+          var gf = ctx.createLinearGradient(0, 0, W, H);
+          gf.addColorStop(0, "#2a0a2e"); gf.addColorStop(0.5, "#7b1e3b"); gf.addColorStop(1, "#b3541e");
+          ctx.fillStyle = gf; ctx.fillRect(0,0,W,H);
+          return;
+        }
+        var g = ctx.createRadialGradient(W/2, H/2, 40, W/2, H/2, Math.max(W,H)*0.75);
+        g.addColorStop(0, "#17171f"); g.addColorStop(1, "#050508");
+        ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+      }
+      function drawTitle(t){
+        var W = stage.width, H = stage.height;
+        cardBG();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        var org = ev("fOrganizer"), sub = ev("fSubtitle");
+        var title = ev("fTitle") || "Untitled Event";
+        var top = org || sub;
+        if (top){
+          ctx.fillStyle = PAL.accent;
+          ctx.font = "600 " + Math.round(W*0.026) + "px 'Source Sans 3', sans-serif";
+          ctx.fillText(top.toUpperCase(), W/2, H*0.20);
+        }
+        var tFont = "800 " + Math.round(W*0.078) + "px 'Playfair Display', Georgia, serif";
+        var lines = wrapLines(title, tFont, W*0.86);
+        ctx.font = tFont; ctx.fillStyle = PAL.title;
+        var lh = W*0.095, y0 = H/2 - (lines.length-1)*lh/2;
+        lines.forEach(function(ln, i){ ctx.fillText(ln, W/2, y0 + i*lh); });
+        goldRule(W/2, H*0.70, W*0.22);
+        if (org && sub){
+          ctx.fillStyle = PAL.sub;
+          ctx.font = "italic 600 " + Math.round(W*0.028) + "px 'Playfair Display', Georgia, serif";
+          ctx.fillText(sub, W/2, H*0.755);
+        }
+        var dv = [ev("fDate"), ev("fVenue")].filter(Boolean).join("  ·  ");
+        if (dv){
+          ctx.fillStyle = PAL.meta;
+          ctx.font = "600 " + Math.round(W*0.024) + "px 'Source Sans 3', sans-serif";
+          ctx.fillText(dv, W/2, H*0.86);
+        }
+      }
+      function drawChapter(s){
+        var W = stage.width, H = stage.height;
+        cardBG();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = PAL.accent;
+        ctx.font = "700 " + Math.round(W*0.026) + "px 'Source Sans 3', sans-serif";
+        ctx.fillText("P A R T  " + s.num, W/2, H*0.40);
+        var nFont = "800 " + Math.round(W*0.062) + "px 'Playfair Display', Georgia, serif";
+        var lines = wrapLines(s.name, nFont, W*0.86);
+        ctx.font = nFont; ctx.fillStyle = PAL.title;
+        var lh = W*0.078, y0 = H/2 - (lines.length-1)*lh/2 + H*0.03;
+        lines.forEach(function(ln, i){ ctx.fillText(ln, W/2, y0 + i*lh); });
+        goldRule(W/2, H*0.66, W*0.16);
+      }
+      function drawCredits(){
+        var W = stage.width, H = stage.height;
+        cardBG();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = PAL.accent;
+        ctx.font = "700 " + Math.round(W*0.024) + "px 'Source Sans 3', sans-serif";
+        ctx.fillText("T H A N K  Y O U  F O R  W A T C H I N G", W/2, H*0.30);
+        var title = ev("fTitle") || "Untitled Event";
+        var tFont = "800 " + Math.round(W*0.05) + "px 'Playfair Display', Georgia, serif";
+        var lines = wrapLines(title, tFont, W*0.86);
+        ctx.font = tFont; ctx.fillStyle = PAL.title;
+        var lh = W*0.062, y0 = H*0.42 - (lines.length-1)*lh/2;
+        lines.forEach(function(ln, i){ ctx.fillText(ln, W/2, y0 + i*lh); });
+        goldRule(W/2, H*0.58, W*0.18);
+        ctx.fillStyle = PAL.meta;
+        ctx.font = "600 " + Math.round(W*0.023) + "px 'Source Sans 3', sans-serif";
+        ctx.fillText("FILMED & PRODUCED BY", W/2, H*0.66);
+        ctx.fillStyle = PAL.title;
+        ctx.font = "800 " + Math.round(W*0.04) + "px 'Playfair Display', Georgia, serif";
+        ctx.fillText(ev("fCredit") || "Nick Santiago Photography", W/2, H*0.72);
+        var dv = [ev("fDate"), ev("fVenue")].filter(Boolean).join("  ·  ");
+        if (dv){
+          ctx.fillStyle = PAL.meta;
+          ctx.font = "600 " + Math.round(W*0.022) + "px 'Source Sans 3', sans-serif";
+          ctx.fillText(dv, W/2, H*0.84);
+        }
+      }
+      function drawCover(src, sw, sh, scale){
+        var W = stage.width, H = stage.height;
+        if (!sw || !sh){ ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H); return; }
+        var base = Math.max(W/sw, H/sh) * (scale || 1);
+        var dw = sw*base, dh = sh*base;
+        ctx.drawImage(src, (W-dw)/2, (H-dh)/2, dw, dh);
+      }
+      function drawContain(src, sw, sh, scale){
+        var W = stage.width, H = stage.height;
+        if (!sw || !sh){ ctx.fillStyle="#000"; ctx.fillRect(0,0,W,H); return; }
+        /* Soft darkened backdrop of the same photo, then the whole photo on top */
+        ctx.save();
+        try { ctx.filter = "brightness(0.38) saturate(1.05)"; } catch(e){}
+        var bb = Math.max(W/sw, H/sh) * 1.06;
+        ctx.drawImage(src, (W - sw*bb)/2, (H - sh*bb)/2, sw*bb, sh*bb);
+        ctx.restore();
+        var base = Math.min(W/sw, H/sh) * (scale || 1);
+        var dw = sw*base, dh = sh*base;
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,.55)"; ctx.shadowBlur = Math.round(W*0.02);
+        ctx.drawImage(src, (W-dw)/2, (H-dh)/2, dw, dh);
+        ctx.restore();
+      }
+      function drawWatermark(){
+        if (!state.watermark) return;
+        var credit = ev("fCredit") || "Nick Santiago Photography";
+        var W = stage.width, H = stage.height;
+        ctx.font = "600 " + Math.round(W*0.02) + "px 'Source Sans 3', sans-serif";
+        ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+        ctx.shadowColor = "rgba(0,0,0,.8)"; ctx.shadowBlur = 6;
+        ctx.fillStyle = "rgba(255,255,255,.85)";
+        ctx.fillText(credit, W - W*0.025, H - H*0.03);
+        ctx.shadowBlur = 0;
+      }
+      function drawCaption(text){
+        if (!text) return;
+        var W = stage.width, H = stage.height;
+        ctx.font = "600 " + Math.round(W*0.03) + "px 'Source Sans 3', sans-serif";
+        var tw = ctx.measureText(text).width;
+        var bw = Math.min(tw + W*0.055, W*0.92), bh = Math.round(H*0.088);
+        var x = W*0.045, y = H - bh - H*0.075;
+        ctx.fillStyle = "rgba(8,8,14,.74)";
+        ctx.fillRect(x, y, bw, bh);
+        ctx.fillStyle = PAL.accent;
+        ctx.fillRect(x, y, Math.max(4, W*0.006), bh);
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillText(text, x + W*0.024, y + bh/2 + 1);
+      }
+      function drawScene(s, t){
+        refreshPal();
+        var W = stage.width, H = stage.height;
+        ctx.fillStyle = "#000"; ctx.fillRect(0,0,W,H);
+        if (s.type === "title") drawTitle(t);
+        else if (s.type === "chapter") drawChapter(s);
+        else if (s.type === "credits") drawCredits();
+        else if (s.type === "photo"){
+          var img = s.item.img;
+          if (img && img.complete && img.naturalWidth){
+            var scale = 1;
+            if (state.kenburns){
+              var p = Math.min(t / s.dur, 1);
+              scale = (s.item.id % 2 === 0) ? (1 + 0.10*p) : (1.10 - 0.10*p);
+            }
+            var drawFn = state.photoFit === "contain" ? drawContain : drawCover;
+            /* Ken Burns pushes in gently; in whole-photo mode keep the push smaller so edges stay in frame */
+            var fitScale = state.photoFit === "contain" ? (1 + (scale - 1) * 0.45) : scale;
+            if (state.enhance){
+              ctx.save();
+              try { ctx.filter = "brightness(1.05) contrast(1.09) saturate(1.14)"; } catch(e){}
+              drawFn(img, img.naturalWidth, img.naturalHeight, fitScale);
+              ctx.restore();
+            } else {
+              drawFn(img, img.naturalWidth, img.naturalHeight, fitScale);
+            }
+          }
+          drawCaption(s.caption);
+          drawWatermark();
+        }
+        else if (s.type === "video"){
+          if (stageVideo.readyState >= 2 && stageVideo.videoWidth){
+            drawCover(stageVideo, stageVideo.videoWidth, stageVideo.videoHeight, 1);
+          }
+          drawCaption(s.caption);
+          drawWatermark();
+        }
+      }
+      var FADE = 0.6;
+      function drawFrame(tl, elapsed){
+        var scenes = tl.scenes, s = null, idx = -1;
+        for (var i=0;i<scenes.length;i++){
+          if (elapsed >= scenes[i].start && elapsed < scenes[i].start + scenes[i].dur){ s = scenes[i]; idx = i; break; }
+        }
+        if (!s){ s = scenes[scenes.length-1]; idx = scenes.length-1; }
+        var local = elapsed - s.start;
+        drawScene(s, local);
+        var fadeDur = state.transition === "cut" ? 0 : FADE;
+        var next = scenes[idx+1];
+        if (fadeDur > 0 && next && local > s.dur - fadeDur){
+          var p = (local - (s.dur - fadeDur)) / fadeDur;
+          if (state.transition === "fade" && s.type !== "video" && next.type !== "video"){
+            ctx.save(); ctx.globalAlpha = p;
+            drawScene(next, p * fadeDur);
+            ctx.restore();
+          } else {
+            /* Dip to Black — and every transition touching a video — settles through black */
+            ctx.fillStyle = "rgba(0,0,0," + p.toFixed(3) + ")";
+            ctx.fillRect(0,0,stage.width,stage.height);
+          }
+        } else if (fadeDur > 0 && local < fadeDur && idx > 0 && (state.transition === "black" || s.type === "video" || scenes[idx-1].type === "video")){
+          ctx.fillStyle = "rgba(0,0,0," + (1 - local/fadeDur).toFixed(3) + ")";
+          ctx.fillRect(0,0,stage.width,stage.height);
+        }
+        return { scene:s, idx:idx, local:local };
+      }
+      function drawIdle(){
+        if (P.playing) return;
+        var tl = buildTimeline();
+        drawScene(tl.scenes[0], 0);
+      }
+
+      /* ---------- Audio graph (for export sound) ---------- */
+      var AC = null, recDest = null, musicGain = null, videoGain = null;
+      function ensureAudio(){
+        if (AC) return;
+        try {
+          var Ctor = window.AudioContext || window.webkitAudioContext;
+          if (!Ctor) return;
+          AC = new Ctor();
+          recDest = AC.createMediaStreamDestination();
+          musicGain = AC.createGain();
+          videoGain = AC.createGain();
+          var ms = AC.createMediaElementSource(musicEl);
+          var vs = AC.createMediaElementSource(stageVideo);
+          ms.connect(musicGain); musicGain.connect(AC.destination); musicGain.connect(recDest);
+          vs.connect(videoGain); videoGain.connect(AC.destination); videoGain.connect(recDest);
+          applyAudio();
+        } catch(e){ AC = null; recDest = null; musicGain = null; videoGain = null; }
+      }
+      function fadeFactor(){
+        if (!P.tl || !P.playing) return 1;
+        var e = P.elapsed, total = P.tl.total, f = 1;
+        if (state.fadeIn && e < 3) f = Math.min(f, Math.max(e / 3, 0));
+        if (state.fadeOut && total - e < 4) f = Math.min(f, Math.max((total - e) / 4, 0));
+        return f;
+      }
+      function applyAudio(){
+        var hasMusic = !!state.musicUrl;
+        var mVol = (state.musicVol / 100) * fadeFactor();
+        var vVol = (hasMusic && state.audioMode === "music-only") ? 0 : 1;
+        if (musicGain){ try { musicGain.gain.value = mVol; } catch(e){} }
+        else { try { musicEl.volume = Math.min(Math.max(mVol, 0), 1); } catch(e){} }
+        if (videoGain){ try { videoGain.gain.value = vVol; } catch(e){} }
+        else { try { stageVideo.muted = vVol === 0; stageVideo.volume = vVol; } catch(e){} }
+      }
+
+      /* ---------- Player ---------- */
+      var P = { playing:false, exporting:false, tl:null, startStamp:0, offset:0, raf:0, idx:-1, elapsed:0 };
+      var recorder = null, chunks = [];
+
+      function sceneAt(tl, elapsed){
+        for (var i=0;i<tl.scenes.length;i++){
+          var s = tl.scenes[i];
+          if (elapsed >= s.start && elapsed < s.start + s.dur) return i;
+        }
+        return tl.scenes.length - 1;
+      }
+      function enterScene(idx){
+        var s = P.tl.scenes[idx];
+        if (s.type === "video"){
+          if (stageVideo.getAttribute("src") !== s.item.url) stageVideo.src = s.item.url;
+          try { stageVideo.currentTime = s.item.trimStart || 0; } catch(e){}
+          var pr = stageVideo.play();
+          if (pr && pr.catch) pr.catch(function(){});
+        } else {
+          if (!stageVideo.paused) stageVideo.pause();
+        }
+      }
+      function tick(now){
+        if (!P.playing) return;
+        var elapsed = P.offset + (now - P.startStamp)/1000;
+        P.elapsed = elapsed;
+        if (elapsed >= P.tl.total){ finishPlayback(); return; }
+        var idx = sceneAt(P.tl, elapsed);
+        if (idx !== P.idx){ P.idx = idx; enterScene(idx); }
+        var s = P.tl.scenes[idx];
+        if (s.type === "video"){
+          var local = (s.item.trimStart || 0) + (elapsed - s.start);
+          if (Math.abs(stageVideo.currentTime - local) > 0.45){
+            try { stageVideo.currentTime = local; } catch(e){}
+          }
+          if (stageVideo.paused){
+            var pr = stageVideo.play();
+            if (pr && pr.catch) pr.catch(function(){});
+          }
+        }
+        applyAudio();
+        drawFrame(P.tl, elapsed);
+        $("progressFill").style.width = (elapsed / P.tl.total * 100).toFixed(1) + "%";
+        $("sceneLine").innerHTML = "Now showing: <b></b> · " + fmtTime(elapsed) + " / " + fmtTime(P.tl.total);
+        $("sceneLine").querySelector("b").textContent = s.label;
+        P.raf = requestAnimationFrame(tick);
+      }
+      function startPlayback(exporting){
+        var tl = buildTimeline();
+        if (!hasMediaScenes(tl)){
+          $("sceneLine").textContent = "Add at least one photo or video in Step 2 first — then the Studio can build your film.";
+          return false;
+        }
+        ensureAudio();
+        if (AC && AC.state === "suspended") AC.resume();
+        P.tl = tl; P.exporting = exporting; P.offset = 0; P.idx = -1; P.elapsed = 0;
+        P.startStamp = performance.now(); P.playing = true;
+        if (state.musicUrl){
+          try { musicEl.currentTime = 0; } catch(e){}
+          var mp = musicEl.play();
+          if (mp && mp.catch) mp.catch(function(){});
+        }
+        $("playBtn").textContent = "⏸ Pause";
+        $("exportBtn").disabled = true;
+        P.raf = requestAnimationFrame(tick);
+        return true;
+      }
+      function pausePlayback(){
+        P.offset = P.elapsed;
+        P.playing = false;
+        cancelAnimationFrame(P.raf);
+        if (!stageVideo.paused) stageVideo.pause();
+        if (state.musicUrl) musicEl.pause();
+        $("playBtn").textContent = "▶ Resume";
+      }
+      function resumePlayback(){
+        ensureAudio();
+        if (AC && AC.state === "suspended") AC.resume();
+        P.startStamp = performance.now();
+        P.playing = true;
+        var s = P.tl.scenes[P.idx];
+        if (s && s.type === "video"){
+          var pr = stageVideo.play();
+          if (pr && pr.catch) pr.catch(function(){});
+        }
+        if (state.musicUrl){
+          var mp = musicEl.play();
+          if (mp && mp.catch) mp.catch(function(){});
+        }
+        $("playBtn").textContent = "⏸ Pause";
+        P.raf = requestAnimationFrame(tick);
+      }
+      function stopCommon(){
+        P.playing = false;
+        cancelAnimationFrame(P.raf);
+        if (!stageVideo.paused) stageVideo.pause();
+        if (state.musicUrl) musicEl.pause();
+        $("playBtn").textContent = "▶ Play Preview";
+        $("exportBtn").disabled = false;
+      }
+      function finishPlayback(){
+        var wasExporting = P.exporting;
+        stopCommon();
+        P.exporting = false;
+        $("progressFill").style.width = "100%";
+        $("sceneLine").textContent = wasExporting ? "Recording finished — preparing your download…" : "The End. 🎬";
+        if (wasExporting && recorder && recorder.state !== "inactive"){
+          recorder.stop();
+        }
+        if (!wasExporting) drawIdle();
+      }
+      $("playBtn").addEventListener("click", function(){
+        if (P.exporting) return;
+        if (P.playing) pausePlayback();
+        else if (P.tl && P.elapsed > 0 && P.elapsed < P.tl.total && P.idx >= 0) resumePlayback();
+        else startPlayback(false);
+      });
+      $("restartBtn").addEventListener("click", function(){
+        if (P.exporting) return;
+        stopCommon();
+        P.tl = null; P.idx = -1; P.elapsed = 0;
+        $("progressFill").style.width = "0%";
+        startPlayback(false);
+      });
+
+      /* ---------- Export ---------- */
+      $("exportBtn").addEventListener("click", function(){
+        if (P.playing || P.exporting) return;
+        if (typeof MediaRecorder === "undefined"){
+          $("exportStatus").textContent = "This browser cannot record video. Preview works — for export, open this page in desktop Chrome.";
+          return;
+        }
+        $("dlBox").style.display = "none";
+        $("exportStatus").textContent = "";
+        if (!startPlayback(true)) return;
+        try {
+          var stream = stage.captureStream(30);
+          if (recDest){
+            recDest.stream.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+          }
+          var mime = "";
+          ["video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"].forEach(function(m){
+            if (!mime && MediaRecorder.isTypeSupported(m)) mime = m;
+          });
+          chunks = [];
+          var bps = state.quality === "1080" ? 16*1000*1000 : 8*1000*1000;
+          recorder = new MediaRecorder(stream, mime ? { mimeType:mime, videoBitsPerSecond: bps } : { videoBitsPerSecond: bps });
+          recorder.ondataavailable = function(e){ if (e.data && e.data.size) chunks.push(e.data); };
+          recorder.onstop = function(){
+            var blob = new Blob(chunks, { type:"video/webm" });
+            var url = URL.createObjectURL(blob);
+            var link = $("dlLink");
+            link.href = url;
+            var name = (ev("fTitle") || "event").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase();
+            link.setAttribute("download", (name || "event") + "-production.webm");
+            $("dlBox").style.display = "block";
+            $("exportStatus").textContent = "✅ Your film is ready — tap Download. (" + (blob.size/1024/1024).toFixed(1) + " MB)";
+            $("exportStatus").className = "status ok";
+            $("sceneLine").textContent = "Export complete.";
+            drawIdle();
+          };
+          recorder.start(250);
+          $("exportStatus").textContent = "🔴 Recording your film in real time — keep this page open…";
+          $("exportStatus").className = "status";
+        } catch(e){
+          stopCommon(); P.exporting = false;
+          $("exportStatus").textContent = "Export could not start in this browser. Preview works — try desktop Chrome for export.";
+        }
+      });
+
+      /* ---------- Studio Desk (Third Edition) — in-memory only ---------- */
+      var deskShape = "Horizontal 16:9";
+      (function(){
+        var ctl = $("deskShapeCtl");
+        if (!ctl) return;
+        Array.prototype.forEach.call(ctl.querySelectorAll("button"), function(b){
+          b.addEventListener("click", function(){
+            Array.prototype.forEach.call(ctl.querySelectorAll("button"), function(x){ x.classList.remove("on"); });
+            b.classList.add("on");
+            deskShape = b.getAttribute("data-shape") || deskShape;
+          });
+        });
+        $("deskRequest").addEventListener("click", function(){ this.select(); });
+        $("deskComposeBtn").addEventListener("click", function(){
+          var title = $("deskTitle").value.trim();
+          var drive = $("deskDrive").value.trim();
+          var program = $("deskProgram").value.trim();
+          var music = $("deskMusic").value.trim();
+          var notes = $("deskNotes").value.trim();
+          var lines = [];
+          lines.push("🎬 EVENT STUDIO — FILM REQUEST");
+          lines.push("");
+          lines.push("Event title: " + (title || "(please ask me — I have not typed it yet)"));
+          lines.push("Photos & videos: " + (drive || "I will send them to you in chat"));
+          lines.push("");
+          lines.push("The program (in order — each segment is a chapter):");
+          lines.push(program || "(please ask me for the segment list)");
+          lines.push("");
+          lines.push("Shape: " + deskShape);
+          lines.push("Music: " + (music || "No special wishes — your judgement, please"));
+          if (notes) { lines.push(""); lines.push("Notes: " + notes); }
+          lines.push("");
+          lines.push("Please build this film in the Cutting Room with my house style: opening title card with the event details, a chapter card per segment, photos with a slow zoom, full clips, gentle grade, gold “Nick Santiago Photography” watermark, music with fades, and closing credits. Free and open-source tools only. Show me the film for my approval before it is used or shared anywhere.");
+          $("deskRequest").value = lines.join("\n");
+          $("deskCopyMsg").textContent = "";
+          $("deskRequest").focus();
+          $("deskRequest").select();
+        });
+        $("deskCopyBtn").addEventListener("click", function(){
+          var box = $("deskRequest");
+          if (!box.value.trim()){
+            $("deskCopyMsg").textContent = "Compose your request first — tap COMPOSE MY FILM REQUEST above.";
+            return;
+          }
+          box.focus(); box.select();
+          function done(ok){
+            $("deskCopyMsg").textContent = ok ? "✅ Copied! Now paste it to Muse in chat." : "Selected — press Copy on your keyboard, or long-press to copy.";
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(box.value).then(function(){ done(true); }, function(){
+              try { done(document.execCommand("copy")); } catch(e){ done(false); }
+            });
+          } else {
+            try { done(document.execCommand("copy")); } catch(e){ done(false); }
+          }
+        });
+      })();
+
+      /* ---------- Director's Board (Fourth Edition) — in-memory only ---------- */
+      var PRESETS = {
+        festival: ["Preparations", "Opening Ceremony", "Performances", "Finale"],
+        wedding: ["Preparations", "The Ceremony", "The Reception", "The Party"],
+        birthday: ["Arrival & Welcome", "Games & Fun", "Cake & Wishes", "The Party"],
+        community: ["Arrival", "Opening", "The Program", "Awards", "Closing"]
+      };
+      (function(){
+        var grid = $("presetGrid");
+        if (grid){
+          Array.prototype.forEach.call(grid.querySelectorAll("button"), function(b){
+            b.addEventListener("click", function(){
+              var names = PRESETS[b.getAttribute("data-preset")] || [];
+              var hasMedia = state.segments.some(function(s){ return s.items.length > 0; });
+              var msg;
+              if (!hasMedia){
+                state.segments.forEach(function(s){ s.items.forEach(function(it){ try{ URL.revokeObjectURL(it.url); }catch(e){} }); });
+                state.segments = [];
+                names.forEach(function(n){ state.segments.push({ id:nid(), name:n, caption:"", items:[], adStatus:"", adChecked:false, adBusy:false, adArmBlur:false, adArmDup:false }); });
+                msg = "✅ Template laid out on the Studio Floor — " + names.length + " segments in program order. Scroll down to Step 2 and add your photos & videos into each one.";
+              } else {
+                names.forEach(function(n){
+                  var exists = state.segments.some(function(s){ return (s.name || "").trim().toLowerCase() === n.toLowerCase(); });
+                  if (!exists) state.segments.push({ id:nid(), name:n, caption:"", items:[], adStatus:"", adChecked:false, adBusy:false, adArmBlur:false, adArmDup:false });
+                });
+                msg = "✅ Template added after your existing segments — nothing you already added was touched. Scroll down to Step 2 to see them.";
+              }
+              renderSegments();
+              drawIdle();
+              $("presetMsg").textContent = msg;
+            });
+          });
+        }
+        function segFilmSecs(seg){
+          var items = seg.items.filter(function(it){ return state.mode === "production" || it.kind === "photo"; });
+          if (!items.length) return 0;
+          var t = 3; /* chapter card */
+          items.forEach(function(it){ t += it.kind === "photo" ? state.photoSecs : videoDur(it); });
+          return t;
+        }
+        function buildRunSheet(){
+          var lines = [];
+          lines.push("🎬 EVENT STUDIO — RUN SHEET");
+          lines.push("");
+          lines.push("Event: " + (ev("fTitle") || "(no title yet — type it in Step 1)"));
+          var sub = ev("fSubtitle"); if (sub) lines.push("Theme: " + sub);
+          var dv = [ev("fDate"), ev("fVenue")].filter(Boolean).join("  ·  ");
+          if (dv) lines.push(dv);
+          var org = ev("fOrganizer"); if (org) lines.push("Presented by: " + org);
+          lines.push("Filmed & produced by: " + (ev("fCredit") || "Nick Santiago Photography"));
+          lines.push("");
+          lines.push("FORMAT: " + state.format + "  ·  Quality: " + state.quality + "p  ·  Photo fit: " + (state.photoFit === "contain" ? "Show whole photo" : "Fill screen") + "  ·  Transitions: " + state.transition);
+          lines.push("");
+          lines.push("PROGRAM ORDER");
+          lines.push("0. Opening Title — 0:04");
+          var total = 3.5, anyMedia = false;
+          state.segments.forEach(function(seg, i){
+            var items = seg.items.filter(function(it){ return state.mode === "production" || it.kind === "photo"; });
+            var np = items.filter(function(it){ return it.kind === "photo"; }).length;
+            var nv = items.length - np;
+            var secs = segFilmSecs(seg);
+            if (items.length) anyMedia = true;
+            total += secs;
+            var nm = seg.name || ("Part " + (i + 1));
+            lines.push((i + 1) + ". " + nm + " — " + np + " photo" + (np === 1 ? "" : "s") + ", " + nv + " video" + (nv === 1 ? "" : "s") + (items.length ? ", runs about " + fmtTime(secs) : " — no media yet"));
+            if (seg.caption) lines.push("   Caption: " + seg.caption);
+          });
+          total += 4;
+          lines.push((state.segments.length + 1) + ". Closing Credits — 0:04");
+          lines.push("");
+          lines.push(anyMedia ? ("TOTAL FILM LENGTH: about " + fmtTime(total)) : "TOTAL FILM LENGTH: add photos & videos in Step 2 and build this sheet again.");
+          lines.push("");
+          lines.push("Director's reminder: segments play in this order. One segment, one chapter card. You approve the film before it goes anywhere.");
+          return lines.join("\n");
+        }
+        $("runSheetBtn").addEventListener("click", function(){
+          $("runSheetBox").value = buildRunSheet();
+          $("runSheetMsg").textContent = "✅ Run sheet built — from your event and segments, right now.";
+        });
+        $("runSheetBox").addEventListener("click", function(){ this.select(); });
+        $("runSheetCopyBtn").addEventListener("click", function(){
+          var box = $("runSheetBox");
+          if (!box.value.trim()) box.value = buildRunSheet();
+          box.focus(); box.select();
+          function done(ok){ $("runSheetMsg").textContent = ok ? "✅ Copied! Paste it anywhere — notes, chat, or print it." : "Selected — press Copy on your keyboard, or long-press to copy."; }
+          if (navigator.clipboard && navigator.clipboard.writeText){
+            navigator.clipboard.writeText(box.value).then(function(){ done(true); }, function(){
+              try { done(document.execCommand("copy")); } catch(e){ done(false); }
+            });
+          } else {
+            try { done(document.execCommand("copy")); } catch(e){ done(false); }
+          }
+        });
+        $("runSheetDlBtn").addEventListener("click", function(){
+          var box = $("runSheetBox");
+          if (!box.value.trim()) box.value = buildRunSheet();
+          var blob = new Blob([box.value], { type: "text/plain;charset=utf-8" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          var name = (ev("fTitle") || "event").replace(/[^\w\- ]+/g, "").trim().replace(/\s+/g, "-").toLowerCase();
+          a.href = url; a.download = (name || "event") + "-run-sheet.txt";
+          document.body.appendChild(a); a.click();
+          document.body.removeChild(a);
+          setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
+          $("runSheetMsg").textContent = "✅ Run sheet downloaded — check your downloads.";
+        });
+      })();
+
+      /* ---------- Init ---------- */
+      addSegment("Opening Ceremony");
+      addSegment("");
+      drawIdle();
+      updateSummary();
+
+      /* ---------- Feedback (in-memory only, nothing is saved) ---------- */
+      var fbRating = 0;
+      var fbTopic = "";
+      var FB_TOPICS = {
+        love: { en: "I love it", ja: "大好きです" },
+        idea: { en: "An idea for you", ja: "アイデアがあります" },
+        bug:  { en: "I found a bug", ja: "バグを見つけました" }
+      };
+      var fbMessage = document.getElementById("fb-message");
+
+      document.querySelectorAll(".fb-star").forEach(function(star){
+        star.addEventListener("click", function(){
+          fbRating = parseInt(star.getAttribute("data-star"), 10);
+          document.querySelectorAll(".fb-star").forEach(function(s){
+            s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+          });
+          document.getElementById("fb-thanks").hidden = false;
+        });
+      });
+
+      document.querySelectorAll(".fb-chip").forEach(function(chip){
+        chip.addEventListener("click", function(){
+          fbTopic = chip.getAttribute("data-topic");
+          document.querySelectorAll(".fb-chip").forEach(function(c){
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          if(!fbMessage.value){
+            fbMessage.value = FB_TOPICS[fbTopic]["en"] + " — ";
+            fbMessage.focus();
+          }
+        });
+      });
+
+      document.getElementById("fb-send").addEventListener("click", function(){
+        var subject = "EVENT STUDIO — Feedback";
+        if(fbRating > 0){ subject += " (★" + fbRating + ")"; }
+        var msg = fbMessage.value;
+        var parts = [];
+        if(fbTopic){
+          var topicText = FB_TOPICS[fbTopic]["en"];
+          var prefix = topicText + " — ";
+          if(msg.indexOf(prefix) === 0){ msg = msg.slice(prefix.length); }
+          parts.push(topicText);
+        }
+        if(msg){ parts.push(msg); }
+        var mailLink = document.createElement("a");
+        mailLink.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+        document.body.appendChild(mailLink);
+        mailLink.click();
+        document.body.removeChild(mailLink);
+      });
+
+    })();
+    </script>
+  </body>
+</html>
