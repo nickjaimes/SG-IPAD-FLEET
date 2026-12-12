@@ -1,0 +1,1040 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>SG Realtime Event Scheduler</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --blue:#0038a8; --blue-dark:#002a7a; --gold:#f2b705; --ink:#0a0f1e;
+        --bg:#edf1fb; --surface:#ffffff; --surface2:#e2ebfd; --text:#0a0f1e;
+        --muted:#43517a; --line:#bfcdf0; --accent-text:#0038a8; --danger:#b3001b;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#060a17; --surface:#101a36; --surface2:#18264e; --text:#f2f5ff;
+          --muted:#a7b4dc; --line:#2b3c70; --accent-text:#8fb0ff;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ font-size:20px; }
+      @media (min-width:1800px){ html{ font-size:22px; } }
+      body{
+        margin:0; background:var(--bg); color:var(--text);
+        font-family:"Noto Sans JP", -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+        overflow-x:hidden; line-height:1.5;
+      }
+      .display{ font-family:"Barlow Condensed","Noto Sans JP",sans-serif; }
+      .sr-only{ position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+      button, input, select, textarea{ font:inherit; }
+      button{ cursor:pointer; }
+
+      /* ---------- HERO ---------- */
+      .hero{
+        background:linear-gradient(155deg, #0038a8 0%, #002a7a 78%);
+        color:#fff; padding:20px 20px 30px; border-bottom:6px solid var(--gold);
+      }
+      .hero-inner{ max-width:1180px; margin:0 auto; }
+      .hero-top{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; }
+      .clock-chip{
+        background:rgba(4,10,30,.55); border:2px solid rgba(242,183,5,.65); color:#fff;
+        border-radius:999px; padding:8px 20px; font-weight:700; display:flex; gap:10px; align-items:center;
+        min-height:56px;
+      }
+      .clock-chip .dot{ width:12px; height:12px; border-radius:50%; background:#ff3b30; animation:pulse 1.6s infinite; flex:none; }
+      @keyframes pulse{ 0%{opacity:1} 50%{opacity:.25} 100%{opacity:1} }
+      @media (prefers-reduced-motion: reduce){ .clock-chip .dot{ animation:none; } }
+      #clock{ font-variant-numeric:tabular-nums; font-weight:900; letter-spacing:.03em; }
+      .hero-actions{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
+      .lang-toggle{ display:flex; border:2px solid rgba(255,255,255,.65); border-radius:14px; overflow:hidden; }
+      .lang-btn{
+        min-height:56px; min-width:76px; padding:0 18px; background:transparent; color:#fff;
+        border:0; font-weight:800; font-size:1rem;
+      }
+      .lang-btn.active{ background:var(--gold); color:#0a0f1e; }
+      .btn{
+        min-height:56px; padding:10px 24px; border-radius:14px; border:2px solid transparent;
+        font-weight:800; font-size:1rem; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+        text-decoration:none; line-height:1.25; text-align:center;
+      }
+      .btn-gold{ background:var(--gold); color:#0a0f1e; }
+      .btn-blue{ background:var(--blue); color:#fff; }
+      .btn-outline{ background:var(--surface); color:var(--text); border-color:var(--line); }
+      .btn-danger{ background:var(--surface); color:var(--danger); border-color:var(--danger); }
+      .btn:active{ transform:translateY(1px); }
+      .sample-badge{
+        display:inline-block; margin-top:22px; background:var(--gold); color:#0a0f1e;
+        font-weight:900; letter-spacing:.14em; padding:6px 18px; border-radius:8px; font-size:.95rem;
+      }
+      .hero h1{
+        margin:10px 0 6px; font-size:clamp(2.1rem, 6.5vw, 3.6rem); line-height:1.08; font-weight:900;
+        overflow-wrap:break-word;
+      }
+      .hero h1 .placeholder{ opacity:.55; font-weight:700; }
+      .hero-meta{ margin:0; font-size:clamp(1rem, 2.6vw, 1.25rem); font-weight:500; color:#dbe6ff; display:flex; flex-wrap:wrap; gap:8px 22px; }
+      .hero-meta span{ display:inline-flex; align-items:center; gap:8px; min-width:0; overflow-wrap:break-word; }
+      .hero-meta svg{ flex:none; }
+
+      /* ---------- LIVE BAND ---------- */
+      .liveband{ background:#05070d; color:#eef2ff; padding:26px 20px 30px; }
+      .live-inner{ max-width:1180px; margin:0 auto; }
+      .live-head{ display:flex; align-items:center; gap:14px; margin-bottom:18px; }
+      .live-dot{ width:16px; height:16px; border-radius:50%; background:#ff3b30; animation:pulse 1.6s infinite; flex:none; }
+      @media (prefers-reduced-motion: reduce){ .live-dot{ animation:none; } }
+      .live-head h2{ margin:0; font-size:1.35rem; letter-spacing:.22em; font-weight:900; color:#fff; }
+      .live-head .rule{ flex:1; height:2px; background:linear-gradient(90deg, var(--gold), transparent); min-width:20px; }
+      .live-grid{ display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+      @media (max-width:760px){ .live-grid{ grid-template-columns:1fr; } }
+      .now-card{
+        background:linear-gradient(150deg, #0038a8, #002a7a); border:3px solid var(--gold);
+        border-radius:20px; padding:22px; color:#fff; min-width:0;
+      }
+      .next-card{
+        background:#0c1425; border:2px solid #2a3a6e; border-radius:20px; padding:22px; color:#e8edff; min-width:0;
+      }
+      .card-tag{
+        display:inline-block; font-weight:900; letter-spacing:.18em; font-size:.9rem;
+        padding:4px 14px; border-radius:999px; margin-bottom:10px;
+      }
+      .now-card .card-tag{ background:var(--gold); color:#0a0f1e; }
+      .next-card .card-tag{ background:#1c2c52; color:#bcd0ff; border:1px solid #2a3a6e; }
+      .card-title{ font-size:clamp(1.5rem, 4vw, 2.1rem); font-weight:900; line-height:1.15; margin:0 0 6px; overflow-wrap:break-word; }
+      .card-meta{ display:flex; flex-wrap:wrap; gap:8px 18px; font-weight:600; opacity:.92; margin:0 0 12px; }
+      .stage-chip{
+        display:inline-block; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.4);
+        padding:2px 12px; border-radius:999px; font-size:.85rem; font-weight:700;
+      }
+      .next-card .stage-chip{ background:#16264d; border-color:#2a3a6e; }
+      .prog{ height:14px; background:rgba(255,255,255,.25); border-radius:99px; overflow:hidden; margin:14px 0 12px; }
+      .prog > i{ display:block; height:100%; background:var(--gold); border-radius:99px; }
+      .pill-left{
+        display:inline-block; background:#fff; color:#002a7a; font-weight:900;
+        padding:6px 16px; border-radius:999px; font-size:.95rem;
+      }
+      .count-big{
+        font-size:clamp(2.3rem, 7vw, 3.4rem); font-weight:700; line-height:1.05; color:var(--gold);
+        font-variant-numeric:tabular-nums; margin:4px 0;
+      }
+      .count-label{ font-weight:700; color:#bcd0ff; letter-spacing:.06em; }
+      .state-panel{
+        border:2px dashed #2a3a6e; border-radius:20px; padding:28px 22px; text-align:center; color:#e8edff;
+      }
+      .state-panel .big{ font-size:clamp(1.7rem, 5vw, 2.5rem); font-weight:900; margin:0 0 8px; color:#fff; }
+      .state-panel p{ margin:0; color:#bcd0ff; font-weight:500; }
+      .stack{ display:grid; gap:18px; }
+
+      /* ---------- LAYOUT / PANELS ---------- */
+      .wrap{ max-width:1180px; margin:0 auto; padding:26px 20px 10px; }
+      .sample-bar{
+        background:var(--surface); border:3px solid var(--gold); border-radius:18px;
+        padding:18px; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;
+        margin-bottom:26px;
+      }
+      .sample-bar p{ margin:0; font-weight:700; flex:1 1 260px; min-width:0; }
+      .notice{
+        background:var(--surface2); border:2px solid var(--line); border-radius:14px;
+        padding:14px 18px; font-size:.92rem; color:var(--text); margin-bottom:26px; font-weight:500;
+      }
+      section.block{ margin-bottom:38px; }
+      .sec-head{ display:flex; align-items:baseline; gap:14px; margin:0 0 16px; flex-wrap:wrap; }
+      .sec-head h2{ margin:0; font-size:1.55rem; font-weight:900; color:var(--accent-text); }
+      .sec-head .hint{ color:var(--muted); font-size:.9rem; font-weight:500; }
+      .panel{
+        background:var(--surface); border:2px solid var(--line); border-radius:18px; padding:22px;
+      }
+
+      /* filter pills */
+      .pills{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px; }
+      .pill{
+        min-height:56px; padding:8px 24px; border-radius:999px; border:2px solid var(--line);
+        background:var(--surface); color:var(--text); font-weight:800; font-size:1rem;
+      }
+      .pill.active{ background:var(--blue); color:#fff; border-color:var(--gold); }
+
+      /* program rows */
+      .rows{ display:grid; gap:12px; }
+      .row{
+        display:flex; gap:18px; align-items:stretch; background:var(--surface);
+        border:2px solid var(--line); border-radius:16px; padding:16px 18px;
+      }
+      .row.live{ border-color:var(--gold); background:var(--surface2); }
+      .row.done{ opacity:.55; }
+      .row-time{ flex:none; width:132px; color:var(--accent-text); }
+      .row-time .t1{ font-size:1.3rem; font-weight:900; line-height:1.2; font-variant-numeric:tabular-nums; }
+      .row-time .t2{ font-size:.95rem; font-weight:700; color:var(--muted); font-variant-numeric:tabular-nums; }
+      .row-main{ flex:1 1 auto; min-width:0; }
+      .row-title{ font-size:1.2rem; font-weight:900; line-height:1.3; overflow-wrap:break-word; }
+      .row-notes{ color:var(--muted); font-size:.95rem; margin-top:4px; overflow-wrap:break-word; }
+      .row-side{ flex:none; display:flex; flex-direction:column; gap:10px; align-items:flex-end; justify-content:center; }
+      .row-tags{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:8px; }
+      .tag-stage{
+        background:var(--blue); color:#fff; font-size:.85rem; font-weight:800;
+        padding:4px 14px; border-radius:999px;
+      }
+      .st{ font-size:.82rem; font-weight:900; padding:5px 13px; border-radius:999px; letter-spacing:.05em; }
+      .st-live{ background:var(--gold); color:#0a0f1e; }
+      .st-done{ background:#7c869e; color:#fff; }
+      .st-up{ border:2px solid var(--line); color:var(--muted); }
+      .row-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+      .btn-small{ min-height:56px; padding:8px 20px; font-size:.95rem; }
+      @media (max-width:680px){
+        .row{ flex-direction:column; gap:10px; }
+        .row-time{ width:auto; display:flex; gap:12px; align-items:baseline; }
+        .row-side{ align-items:flex-start; }
+        .row-actions{ width:100%; }
+        .row-actions .btn{ flex:1; }
+      }
+      .empty-msg{
+        border:2px dashed var(--line); border-radius:16px; padding:24px; text-align:center;
+        color:var(--muted); font-weight:600; background:var(--surface);
+      }
+
+      /* forms */
+      .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+      .form-grid .full{ grid-column:1 / -1; }
+      @media (max-width:680px){ .form-grid{ grid-template-columns:1fr; } }
+      .field label{ display:block; font-weight:800; margin-bottom:6px; font-size:.95rem; }
+      .field input, .field textarea{
+        width:100%; min-height:56px; padding:12px 14px; border-radius:12px;
+        border:2px solid var(--line); background:var(--surface); color:var(--text); font-size:1rem;
+      }
+      .field textarea{ min-height:84px; resize:vertical; }
+      .field input:focus, .field textarea:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--blue); }
+      .form-actions{ display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+      .form-error{
+        display:none; margin-top:16px; background:#fdecec; color:#8f0016; border:2px solid #e5a3ad;
+        border-radius:12px; padding:12px 16px; font-weight:700;
+      }
+      @media (prefers-color-scheme: dark){ .form-error{ background:#3d0d16; color:#ffb3bc; border-color:#7c2434; } }
+      .form-error.show{ display:block; }
+
+      /* hotline */
+      .emg-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:22px; }
+      @media (max-width:680px){ .emg-grid{ grid-template-columns:1fr; } }
+      .emg{
+        display:flex; align-items:center; gap:18px; border-radius:20px; padding:20px 24px;
+        text-decoration:none; min-height:118px; border:3px solid var(--gold); color:#fff;
+      }
+      .emg .num{ font-size:2.7rem; font-weight:700; line-height:1; font-variant-numeric:tabular-nums; }
+      .emg .lbl{ font-size:1.15rem; font-weight:900; line-height:1.3; }
+      .emg .sub{ font-size:.9rem; font-weight:600; opacity:.85; }
+      .emg-police{ background:linear-gradient(150deg, #0038a8, #002a7a); }
+      .emg-fire{ background:linear-gradient(150deg, #c4001d, #8f0016); }
+      .emg svg{ flex:none; }
+      .contact-phone{ font-weight:900; color:var(--accent-text); font-variant-numeric:tabular-nums; overflow-wrap:break-word; }
+      .contact-role{ color:var(--muted); font-weight:600; }
+
+      footer.site{
+        text-align:center; padding:36px 20px 46px; color:var(--text);
+      }
+      footer.site .f1{ font-size:1.5rem; font-weight:900; margin:0 0 4px; }
+      footer.site .f2{ font-size:1rem; font-weight:600; color:var(--muted); margin:0 0 6px; }
+      footer.site .f3{ font-size:.8rem; color:var(--muted); margin:0; }
+
+      /* ---------- PRINT ---------- */
+      #printSheet{ display:none; }
+      @media print{
+        #app{ display:none !important; }
+        #printSheet{ display:block; color:#000; background:#fff; font-size:12pt; }
+        #printSheet h1{ font-size:22pt; margin:0 0 4pt; color:#002a7a; }
+        #printSheet .p-meta{ font-size:12pt; margin:0 0 14pt; color:#333; }
+        #printSheet table{ width:100%; border-collapse:collapse; }
+        #printSheet th, #printSheet td{ border-bottom:1px solid #bbb; padding:6pt 8pt; text-align:left; vertical-align:top; }
+        #printSheet th{ color:#002a7a; font-size:10.5pt; letter-spacing:.05em; }
+        #printSheet .p-hot{ margin-top:16pt; font-size:11.5pt; }
+        #printSheet .p-hot h2{ font-size:13pt; color:#002a7a; margin:0 0 6pt; }
+        @page{ margin:16mm; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <!-- HERO -->
+      <header class="hero">
+        <div class="hero-inner">
+          <div class="hero-top">
+            <div class="clock-chip"><span class="dot" aria-hidden="true"></span><span data-i18n="clockNow">Now</span><span id="clock">--:--:--</span></div>
+            <div class="hero-actions">
+              <div class="lang-toggle" role="group" aria-label="Language / 言語">
+                <button type="button" id="langEn" class="lang-btn">EN</button>
+                <button type="button" id="langJa" class="lang-btn">日本語</button>
+              </div>
+              <button type="button" id="printBtn" class="btn btn-gold">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                <span data-i18n="printBtn">Print program</span>
+              </button>
+            </div>
+          </div>
+          <span class="sample-badge" id="sampleBadge" data-i18n="sampleBadge">SAMPLE</span>
+          <h1 id="eventName"></h1>
+          <p class="hero-meta">
+            <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2b705" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span id="eventDateLine"></span></span>
+            <span><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#f2b705" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span id="eventVenueLine"></span></span>
+          </p>
+        </div>
+      </header>
+
+      <!-- LIVE BOARD -->
+      <section class="liveband" aria-label="Live board">
+        <div class="live-inner">
+          <div class="live-head" aria-hidden="true">
+            <span class="live-dot"></span>
+            <h2 class="display" data-i18n="liveNow">LIVE NOW</h2>
+            <span class="rule"></span>
+          </div>
+          <div id="liveCards" aria-hidden="true"></div>
+          <p id="liveStatus" class="sr-only" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <main class="wrap">
+        <!-- SAMPLE BAR -->
+        <div class="sample-bar" id="sampleBar">
+          <p data-i18n="sampleBarText">You are looking at a built-in sample festival day. Make it yours:</p>
+          <button type="button" id="clearSampleBtn" class="btn btn-blue" data-i18n="clearSample">Clear sample — start my own event</button>
+        </div>
+
+        <div class="notice" data-i18n="memoryNote">Everything on this page is kept in memory for this visit only — nothing is saved. If you close or reload the page, the event, sessions and contacts are cleared. Print the program if you need a copy.</div>
+
+        <!-- PROGRAM -->
+        <section class="block" aria-labelledby="programH">
+          <div class="sec-head">
+            <h2 id="programH" data-i18n="program">Program</h2>
+            <span class="hint" data-i18n="filterLabel">Filter by stage</span>
+          </div>
+          <div class="pills" id="filterPills" role="group" aria-label="Stage filter"></div>
+          <div class="rows" id="programRows"></div>
+          <div class="empty-msg" id="programEmpty" data-i18n="noSessionsList" style="display:none">No sessions yet. Add your first session with the form below.</div>
+        </section>
+
+        <!-- SESSION FORM -->
+        <section class="block" aria-labelledby="sessionFormH">
+          <div class="sec-head"><h2 id="sessionFormH" data-i18n="addSessionH">Add a session</h2></div>
+          <form class="panel" id="sessionForm" novalidate>
+            <div class="form-grid">
+              <div class="field full">
+                <label for="sTitle" data-i18n="fTitle">Session title</label>
+                <input id="sTitle" type="text" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="sStart" data-i18n="fStart">Start</label>
+                <input id="sStart" type="time" />
+              </div>
+              <div class="field">
+                <label for="sEnd" data-i18n="fEnd">End</label>
+                <input id="sEnd" type="time" />
+              </div>
+              <div class="field full">
+                <label for="sStage" data-i18n="fStage">Stage / Room</label>
+                <input id="sStage" type="text" autocomplete="off" list="stageList" />
+                <datalist id="stageList"></datalist>
+              </div>
+              <div class="field full">
+                <label for="sNotes" data-i18n="fNotes">Notes (optional)</label>
+                <textarea id="sNotes"></textarea>
+              </div>
+            </div>
+            <div class="form-error" id="sessionError" role="alert"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-blue" id="sessionSubmit" data-i18n="addBtn">Add session</button>
+              <button type="button" class="btn btn-outline" id="sessionCancel" data-i18n="cancelBtn" style="display:none">Cancel</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- EVENT SETUP -->
+        <section class="block" aria-labelledby="setupH">
+          <div class="sec-head"><h2 id="setupH" data-i18n="setupH">Event setup</h2></div>
+          <div class="panel">
+            <div class="form-grid">
+              <div class="field full">
+                <label for="eName" data-i18n="fEventName">Event name</label>
+                <input id="eName" type="text" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="eDate" data-i18n="fDate">Date</label>
+                <input id="eDate" type="date" />
+              </div>
+              <div class="field">
+                <label for="eVenue" data-i18n="fVenue">Venue</label>
+                <input id="eVenue" type="text" autocomplete="off" />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- HOTLINE -->
+        <section class="block" aria-labelledby="hotlineH">
+          <div class="sec-head">
+            <h2 id="hotlineH" data-i18n="hotlineH">Hotline</h2>
+            <span class="hint" data-i18n="tapCall">Tap a number to call</span>
+          </div>
+          <div class="emg-grid">
+            <a class="emg emg-police" href="tel:110">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#f2b705" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span><span class="num display">110</span><br /><span class="lbl" data-i18n="police">Police</span> <span class="sub">警察</span></span>
+            </a>
+            <a class="emg emg-fire" href="tel:119">
+              <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.08 4.18 2 2 0 0 1 4.06 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              <span><span class="num display">119</span><br /><span class="lbl" data-i18n="ambulance">Ambulance / Fire</span> <span class="sub">救急・消防</span></span>
+            </a>
+          </div>
+
+          <div class="sec-head"><h2 data-i18n="contactsH" style="font-size:1.3rem">Organizer hotline</h2></div>
+          <div class="rows" id="contactRows" style="margin-bottom:18px"></div>
+          <div class="empty-msg" id="contactEmpty" data-i18n="noContacts" style="display:none">No organizer contacts yet.</div>
+
+          <form class="panel" id="contactForm" novalidate style="margin-top:18px">
+            <div class="sec-head" style="margin-bottom:14px"><h2 id="contactFormH" data-i18n="addContactH" style="font-size:1.2rem">Add a contact</h2></div>
+            <div class="form-grid">
+              <div class="field">
+                <label for="cName" data-i18n="fCName">Name</label>
+                <input id="cName" type="text" autocomplete="off" />
+              </div>
+              <div class="field">
+                <label for="cRole" data-i18n="fCRole">Role</label>
+                <input id="cRole" type="text" autocomplete="off" />
+              </div>
+              <div class="field full">
+                <label for="cPhone" data-i18n="fCPhone">Phone number</label>
+                <input id="cPhone" type="tel" autocomplete="off" />
+              </div>
+            </div>
+            <div class="form-error" id="contactError" role="alert"></div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-blue" id="contactSubmit" data-i18n="addContactBtn">Add contact</button>
+              <button type="button" class="btn btn-outline" id="contactCancel" data-i18n="cancelBtn" style="display:none">Cancel</button>
+            </div>
+          </form>
+        </section>
+      </main>
+
+      <footer class="site">
+        <p class="f1">Created by Nick Santiago</p>
+        <p class="f2">Powered by Muse AI</p>
+        <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</p>
+      </footer>
+    </div>
+
+    <!-- PRINT SHEET (print only) -->
+    <div id="printSheet" aria-hidden="true"></div>
+
+    <script>
+      "use strict";
+      /* ================= i18n ================= */
+      var STR = {
+        en: {
+          clockNow: "Now",
+          sampleBadge: "SAMPLE",
+          sampleBarText: "You are looking at a built-in sample festival day. Make it yours:",
+          clearSample: "Clear sample — start my own event",
+          printBtn: "Print program",
+          liveNow: "LIVE NOW",
+          nowTag: "NOW",
+          nextTag: "NEXT",
+          startsIn: "Starts in",
+          leftSuffix: "left",
+          beforeTitle: "The event starts in",
+          firstUp: "First session",
+          gapTitle: "On a break — up next",
+          finishedTitle: "That's a wrap!",
+          finishedMsg: "Thank you for coming. This event has finished.",
+          emptyLiveTitle: "No sessions yet",
+          emptyLiveMsg: "Add sessions below and this board will light up on its own.",
+          program: "Program",
+          filterLabel: "Filter by stage",
+          allStages: "All Stages",
+          noSessionsList: "No sessions yet. Add your first session with the form below.",
+          addSessionH: "Add a session",
+          editSessionH: "Edit session",
+          fTitle: "Session title",
+          fStart: "Start",
+          fEnd: "End",
+          fStage: "Stage / Room",
+          fNotes: "Notes (optional)",
+          phTitle: "e.g. Opening Ceremony",
+          phStage: "e.g. Main Stage",
+          phNotes: "e.g. Please arrive 10 minutes early",
+          addBtn: "Add session",
+          saveBtn: "Save changes",
+          cancelBtn: "Cancel",
+          editBtn: "Edit",
+          delBtn: "Delete",
+          delSure: "Tap again to delete",
+          stLive: "LIVE",
+          stDone: "Finished",
+          stUp: "Upcoming",
+          setupH: "Event setup",
+          fEventName: "Event name",
+          fDate: "Date",
+          fVenue: "Venue",
+          phEventName: "e.g. Riverside Community Festival",
+          phVenue: "e.g. Riverside Park, Main Grounds",
+          eventNamePh: "Your Event Name",
+          venuePh: "Venue to be announced",
+          datePh: "Date to be announced",
+          hotlineH: "Hotline",
+          tapCall: "Tap a number to call",
+          police: "Police",
+          ambulance: "Ambulance / Fire",
+          contactsH: "Organizer hotline",
+          addContactH: "Add a contact",
+          editContactH: "Edit contact",
+          fCName: "Name",
+          fCRole: "Role",
+          fCPhone: "Phone number",
+          phCName: "e.g. Ana Reyes",
+          phCRole: "e.g. Event Coordinator",
+          phCPhone: "e.g. 090-1234-5678",
+          addContactBtn: "Add contact",
+          noContacts: "No organizer contacts yet.",
+          callBtn: "Call",
+          memoryNote: "Everything on this page is kept in memory for this visit only — nothing is saved. If you close or reload the page, the event, sessions and contacts are cleared. Print the program if you need a copy.",
+          formError: "Please add a title, a stage, and start/end times — with the end after the start.",
+          contactError: "Please add a name and a phone number.",
+          pTime: "Time", pTitle: "Session", pStage: "Stage / Room", pNotes: "Notes",
+          pHotline: "Hotline",
+          srNow: "Now playing", srNext: "Next", srStartsIn: "starts in", srBefore: "The event starts in", srFinished: "The event has finished.", srNone: "No sessions scheduled."
+        },
+        ja: {
+          clockNow: "現在",
+          sampleBadge: "サンプル",
+          sampleBarText: "これは内蔵のサンプル・フェスティバルです。あなたのイベントに変えましょう：",
+          clearSample: "サンプルを消して、自分のイベントを始める",
+          printBtn: "プログラムを印刷",
+          liveNow: "LIVE 開催中",
+          nowTag: "いま",
+          nextTag: "つぎ",
+          startsIn: "開始まで",
+          leftSuffix: "",
+          beforeTitle: "イベント開始まで",
+          firstUp: "最初のセッション",
+          gapTitle: "休憩中 — 次はこちら",
+          finishedTitle: "終了しました",
+          finishedMsg: "ご来場ありがとうございました。このイベントは終了しました。",
+          emptyLiveTitle: "セッションはまだありません",
+          emptyLiveMsg: "下のフォームでセッションを追加すると、このボードが自動で光ります。",
+          program: "プログラム",
+          filterLabel: "ステージで絞り込み",
+          allStages: "すべてのステージ",
+          noSessionsList: "セッションはまだありません。下のフォームから最初のセッションを追加してください。",
+          addSessionH: "セッションを追加",
+          editSessionH: "セッションを編集",
+          fTitle: "セッション名",
+          fStart: "開始",
+          fEnd: "終了",
+          fStage: "ステージ / 会場",
+          fNotes: "メモ（任意）",
+          phTitle: "例：開会式",
+          phStage: "例：メインステージ",
+          phNotes: "例：10分前にお集まりください",
+          addBtn: "セッションを追加",
+          saveBtn: "変更を保存",
+          cancelBtn: "キャンセル",
+          editBtn: "編集",
+          delBtn: "削除",
+          delSure: "もう一度タップで削除",
+          stLive: "開催中",
+          stDone: "終了",
+          stUp: "これから",
+          setupH: "イベント設定",
+          fEventName: "イベント名",
+          fDate: "日付",
+          fVenue: "会場",
+          phEventName: "例：リバーサイド・コミュニティ・フェスティバル",
+          phVenue: "例：リバーサイド公園 メイン広場",
+          eventNamePh: "あなたのイベント名",
+          venuePh: "会場は未定です",
+          datePh: "日付は未定です",
+          hotlineH: "ホットライン",
+          tapCall: "番号をタップすると電話できます",
+          police: "警察",
+          ambulance: "救急・消防",
+          contactsH: "主催者ホットライン",
+          addContactH: "連絡先を追加",
+          editContactH: "連絡先を編集",
+          fCName: "名前",
+          fCRole: "役割",
+          fCPhone: "電話番号",
+          phCName: "例：山田 太郎",
+          phCRole: "例：イベント責任者",
+          phCPhone: "例：090-1234-5678",
+          addContactBtn: "連絡先を追加",
+          noContacts: "主催者の連絡先はまだありません。",
+          callBtn: "電話する",
+          memoryNote: "このページの内容は、この訪問の間だけメモリに保持されます。保存はされません。ページを閉じたり再読み込みすると、イベント・セッション・連絡先は消えます。必要な場合はプログラムを印刷してください。",
+          formError: "セッション名、ステージ、開始・終了時刻を入力してください（終了は開始より後の時刻に）。",
+          contactError: "名前と電話番号を入力してください。",
+          pTime: "時刻", pTitle: "セッション", pStage: "ステージ / 会場", pNotes: "メモ",
+          pHotline: "ホットライン",
+          srNow: "現在開催中", srNext: "次は", srStartsIn: "開始まで", srBefore: "イベント開始まで", srFinished: "イベントは終了しました。", srNone: "予定されているセッションはありません。"
+        }
+      };
+    </script>
+    <script>
+      "use strict";
+      /* ================= state ================= */
+      var nextId = 1;
+      function nid(){ return nextId++; }
+      function pad(n){ return (n < 10 ? "0" : "") + n; }
+      function todayStr(){
+        var d = new Date();
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+      /* minutes-of-day for an offset from now, rounded to 5 min, kept inside today */
+      function sampleTimes(){
+        var now = new Date();
+        var anchor = now.getHours() * 60 + now.getMinutes() - 75;
+        anchor = Math.round(anchor / 5) * 5;
+        if (anchor < 0) anchor = 0;
+        if (anchor + 255 > 1439) anchor = 1439 - 255;
+        function hm(off){ var m = anchor + off; return pad(Math.floor(m / 60)) + ":" + pad(m % 60); }
+        return { hm: hm };
+      }
+      function buildSample(){
+        var t = sampleTimes();
+        return {
+          event: { name: "Riverside Community Festival", date: todayStr(), venue: "Riverside Park, Main Grounds" },
+          sessions: [
+            { id: nid(), start: t.hm(0),   end: t.hm(60),  title: "Opening Ceremony",          stage: "Main Stage", notes: "Welcome remarks and the ribbon cutting." },
+            { id: nid(), start: t.hm(40),  end: t.hm(115), title: "Cultural Dance Showcase",   stage: "Main Stage", notes: "Traditional dances from community groups." },
+            { id: nid(), start: t.hm(55),  end: t.hm(105), title: "Folk Dance Workshop",      stage: "Mini Stage", notes: "Open to everyone — no experience needed." },
+            { id: nid(), start: t.hm(120), end: t.hm(160), title: "Kids' Story Time",         stage: "Mini Stage", notes: "Stories and songs for children, in the shade tent." },
+            { id: nid(), start: t.hm(130), end: t.hm(190), title: "P-Pop Live Concert",       stage: "Main Stage", notes: "The headline live set of the day." },
+            { id: nid(), start: t.hm(205), end: t.hm(250), title: "Grand Finale",             stage: "Main Stage", notes: "All performers on stage for the closing number." }
+          ],
+          contacts: [
+            { id: nid(), name: "Taro Yamada (Sample)",   role: "Event Coordinator", phone: "090-1234-5678" },
+            { id: nid(), name: "Maria Santos (Sample)",  role: "Stage Manager",     phone: "080-1234-5678" }
+          ]
+        };
+      }
+      var sample = buildSample();
+      var state = {
+        lang: "en",
+        isSample: true,
+        event: sample.event,
+        sessions: sample.sessions,
+        contacts: sample.contacts,
+        filter: "ALL",
+        editingSession: null,
+        editingContact: null,
+        pendingDelete: null
+      };
+      function t(key){ return STR[state.lang][key] || STR.en[key] || key; }
+      function esc(s){
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function $(id){ return document.getElementById(id); }
+
+      /* ================= time helpers ================= */
+      function effDate(){ return state.event.date || todayStr(); }
+      function dtOf(hhmm){
+        var p = hhmm.split(":");
+        var d = new Date(effDate() + "T00:00:00");
+        d.setHours(parseInt(p[0], 10), parseInt(p[1], 10), 0, 0);
+        return d;
+      }
+      function sortedSessions(list){
+        return list.slice().sort(function(a, b){
+          var d = dtOf(a.start) - dtOf(b.start);
+          if (d !== 0) return d;
+          return dtOf(a.end) - dtOf(b.end);
+        });
+      }
+      function stages(){
+        var seen = [], out = [];
+        sortedSessions(state.sessions).forEach(function(s){
+          if (seen.indexOf(s.stage) === -1){ seen.push(s.stage); out.push(s.stage); }
+        });
+        return out;
+      }
+      function visibleSessions(){
+        var all = sortedSessions(state.sessions);
+        if (state.filter === "ALL") return all;
+        return all.filter(function(s){ return s.stage === state.filter; });
+      }
+      function fmtDur(ms){
+        if (ms < 0) ms = 0;
+        var sec = Math.floor(ms / 1000);
+        var d = Math.floor(sec / 86400); sec -= d * 86400;
+        var h = Math.floor(sec / 3600); sec -= h * 3600;
+        var m = Math.floor(sec / 60); var s = sec - m * 60;
+        if (state.lang === "ja"){
+          if (d > 0) return d + "日" + h + "時間";
+          if (h > 0) return h + "時間" + m + "分";
+          if (m > 0) return m + "分" + pad(s) + "秒";
+          return s + "秒";
+        }
+        if (d > 0) return d + "d " + h + "h";
+        if (h > 0) return h + "h " + m + "m";
+        if (m > 0) return m + "m " + pad(s) + "s";
+        return s + "s";
+      }
+      function fmtDateLine(){
+        if (!state.event.date) return t("datePh");
+        var d = new Date(state.event.date + "T00:00:00");
+        return d.toLocaleDateString(state.lang === "ja" ? "ja-JP" : "en-US",
+          { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      }
+      function telHref(phone){ return "tel:" + String(phone).replace(/[^0-9+]/g, ""); }
+      /* ================= rendering ================= */
+      function applyLang(){
+        document.documentElement.lang = state.lang === "ja" ? "ja" : "en";
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++){
+          nodes[i].textContent = t(nodes[i].getAttribute("data-i18n"));
+        }
+        $("langEn").classList.toggle("active", state.lang === "en");
+        $("langJa").classList.toggle("active", state.lang === "ja");
+        $("sTitle").placeholder = t("phTitle");
+        $("sStage").placeholder = t("phStage");
+        $("sNotes").placeholder = t("phNotes");
+        $("eName").placeholder = t("phEventName");
+        $("eVenue").placeholder = t("phVenue");
+        $("cName").placeholder = t("phCName");
+        $("cRole").placeholder = t("phCRole");
+        $("cPhone").placeholder = t("phCPhone");
+        $("sessionError").textContent = t("formError");
+        $("contactError").textContent = t("contactError");
+        $("sessionFormH").textContent = state.editingSession ? t("editSessionH") : t("addSessionH");
+        $("sessionSubmit").textContent = state.editingSession ? t("saveBtn") : t("addBtn");
+        $("contactFormH").textContent = state.editingContact ? t("editContactH") : t("addContactH");
+        $("contactSubmit").textContent = state.editingContact ? t("saveBtn") : t("addContactBtn");
+      }
+      function renderHero(){
+        var nameEl = $("eventName");
+        if (state.event.name){
+          nameEl.innerHTML = esc(state.event.name);
+        } else {
+          nameEl.innerHTML = '<span class="placeholder">' + esc(t("eventNamePh")) + "</span>";
+        }
+        $("eventDateLine").textContent = fmtDateLine();
+        $("eventVenueLine").textContent = state.event.venue || t("venuePh");
+        $("sampleBadge").style.display = state.isSample ? "" : "none";
+        $("sampleBar").style.display = state.isSample ? "" : "none";
+      }
+      function sessionStatus(s, now){
+        var st = dtOf(s.start), en = dtOf(s.end);
+        if (now >= st && now < en) return "live";
+        if (now >= en) return "done";
+        return "up";
+      }
+      var lastSrText = "";
+      function setSr(text){
+        if (text !== lastSrText){ lastSrText = text; $("liveStatus").textContent = text; }
+      }
+      function nowCard(s, now){
+        var st = dtOf(s.start), en = dtOf(s.end);
+        var pct = Math.min(100, Math.max(0, Math.round((now - st) / (en - st) * 100)));
+        var left = fmtDur(en - now);
+        var leftText = state.lang === "ja" ? ("残り " + left) : (left + " " + t("leftSuffix"));
+        return '<div class="now-card">' +
+          '<span class="card-tag">' + esc(t("nowTag")) + "</span>" +
+          '<p class="card-title">' + esc(s.title) + "</p>" +
+          '<p class="card-meta"><span>' + esc(s.start) + " – " + esc(s.end) + '</span><span class="stage-chip">' + esc(s.stage) + "</span></p>" +
+          '<div class="prog"><i style="width:' + pct + '%"></i></div>' +
+          '<span class="pill-left">' + esc(leftText) + "</span></div>";
+      }
+      function nextCard(s, now, tag){
+        var cd = fmtDur(dtOf(s.start) - now);
+        return '<div class="next-card">' +
+          '<span class="card-tag">' + esc(tag || t("nextTag")) + "</span>" +
+          '<p class="card-title">' + esc(s.title) + "</p>" +
+          '<p class="card-meta"><span>' + esc(s.start) + " – " + esc(s.end) + '</span><span class="stage-chip">' + esc(s.stage) + "</span></p>" +
+          '<div class="count-label">' + esc(t("startsIn")) + '</div>' +
+          '<div class="count-big display">' + esc(cd) + "</div></div>";
+      }
+      function renderLive(){
+        var now = new Date();
+        var list = visibleSessions();
+        var box = $("liveCards");
+        if (!list.length){
+          box.innerHTML = '<div class="state-panel"><p class="big">' + esc(t("emptyLiveTitle")) + "</p><p>" + esc(t("emptyLiveMsg")) + "</p></div>";
+          setSr(t("srNone"));
+          return;
+        }
+        var running = list.filter(function(s){ return sessionStatus(s, now) === "live"; });
+        var upcoming = list.filter(function(s){ return sessionStatus(s, now) === "up"; });
+        var next = upcoming.length ? upcoming[0] : null;
+        if (running.length){
+          var html = '<div class="stack">';
+          running.forEach(function(s){ html += nowCard(s, now); });
+          html += "</div>";
+          if (next) html += '<div style="height:18px"></div>' + nextCard(next, now);
+          box.innerHTML = html;
+          var sr = running.map(function(s){ return t("srNow") + ": " + s.title; }).join(". ");
+          if (next) sr += ". " + t("srNext") + ": " + next.title + ", " + t("srStartsIn") + " " + fmtDur(dtOf(next.start) - now) + ".";
+          setSr(sr);
+          return;
+        }
+        if (next){
+          var anyDone = list.some(function(s){ return sessionStatus(s, now) === "done"; });
+          if (!anyDone){
+            var cd = fmtDur(dtOf(next.start) - now);
+            box.innerHTML = '<div class="state-panel"><p class="count-label">' + esc(t("beforeTitle")) + '</p>' +
+              '<div class="count-big display">' + esc(cd) + "</div></div>" +
+              '<div style="height:18px"></div>' + nextCard(next, now, t("firstUp"));
+            setSr(t("srBefore") + " " + cd + ". " + t("srNext") + ": " + next.title + ".");
+          } else {
+            box.innerHTML = '<div class="state-panel"><p class="big">' + esc(t("gapTitle")) + "</p></div>" +
+              '<div style="height:18px"></div>' + nextCard(next, now);
+            setSr(t("gapTitle") + ". " + t("srNext") + ": " + next.title + ", " + t("srStartsIn") + " " + fmtDur(dtOf(next.start) - now) + ".");
+          }
+          return;
+        }
+        box.innerHTML = '<div class="state-panel"><p class="big">' + esc(t("finishedTitle")) + "</p><p>" + esc(t("finishedMsg")) + "</p></div>";
+        setSr(t("srFinished"));
+      }
+      function renderFilters(){
+        var st = stages();
+        if (state.filter !== "ALL" && st.indexOf(state.filter) === -1) state.filter = "ALL";
+        var html = '<button type="button" class="pill' + (state.filter === "ALL" ? " active" : "") + '" data-filter="ALL">' + esc(t("allStages")) + "</button>";
+        st.forEach(function(name){
+          html += '<button type="button" class="pill' + (state.filter === name ? " active" : "") + '" data-filter="' + esc(name) + '">' + esc(name) + "</button>";
+        });
+        $("filterPills").innerHTML = html;
+        var dl = $("stageList");
+        dl.innerHTML = st.map(function(name){ return '<option value="' + esc(name) + '"></option>'; }).join("");
+        var pills = $("filterPills").querySelectorAll("[data-filter]");
+        for (var i = 0; i < pills.length; i++){
+          pills[i].addEventListener("click", function(){
+            state.filter = this.getAttribute("data-filter");
+            renderFilters(); renderProgram(); renderLive();
+          });
+        }
+      }
+      var lastProgSig = "";
+      function renderProgram(force){
+        var now = new Date();
+        var list = visibleSessions();
+        var sig = state.lang + "|" + state.filter + "|" + list.map(function(s){
+          return s.id + sessionStatus(s, now);
+        }).join(",");
+        if (!force && sig === lastProgSig) return;
+        lastProgSig = sig;
+        $("programEmpty").style.display = list.length ? "none" : "";
+        $("programRows").innerHTML = list.map(function(s){
+          var st = sessionStatus(s, now);
+          var stLabel = st === "live" ? t("stLive") : (st === "done" ? t("stDone") : t("stUp"));
+          var delLabel = (state.pendingDelete === "s" + s.id) ? t("delSure") : t("delBtn");
+          return '<article class="row ' + st + '">' +
+            '<div class="row-time"><div class="t1">' + esc(s.start) + '</div><div class="t2">– ' + esc(s.end) + "</div></div>" +
+            '<div class="row-main"><div class="row-title">' + esc(s.title) + "</div>" +
+            (s.notes ? '<div class="row-notes">' + esc(s.notes) + "</div>" : "") +
+            '<div class="row-tags"><span class="tag-stage">' + esc(s.stage) + '</span><span class="st st-' + st + '">' + esc(stLabel) + "</span></div></div>" +
+            '<div class="row-side"><div class="row-actions">' +
+            '<button type="button" class="btn btn-outline btn-small" data-edit-session="' + s.id + '">' + esc(t("editBtn")) + "</button>" +
+            '<button type="button" class="btn btn-danger btn-small" data-del-session="' + s.id + '">' + esc(delLabel) + "</button>" +
+            "</div></div></article>";
+        }).join("");
+        bindRowButtons($("programRows"));
+      }
+      function renderContacts(){
+        var list = state.contacts;
+        $("contactEmpty").style.display = list.length ? "none" : "";
+        $("contactRows").innerHTML = list.map(function(c){
+          var delLabel = (state.pendingDelete === "c" + c.id) ? t("delSure") : t("delBtn");
+          return '<article class="row">' +
+            '<div class="row-main"><div class="row-title">' + esc(c.name) + "</div>" +
+            '<div class="row-tags">' + (c.role ? '<span class="contact-role">' + esc(c.role) + "</span>" : "") +
+            '<span class="contact-phone">' + esc(c.phone) + "</span></div></div>" +
+            '<div class="row-side"><div class="row-actions">' +
+            '<a class="btn btn-gold btn-small" href="' + esc(telHref(c.phone)) + '">' + esc(t("callBtn")) + "</a>" +
+            '<button type="button" class="btn btn-outline btn-small" data-edit-contact="' + c.id + '">' + esc(t("editBtn")) + "</button>" +
+            '<button type="button" class="btn btn-danger btn-small" data-del-contact="' + c.id + '">' + esc(delLabel) + "</button>" +
+            "</div></div></article>";
+        }).join("");
+        bindRowButtons($("contactRows"));
+      }
+      function bindRowButtons(container){
+        var i, btns;
+        btns = container.querySelectorAll("[data-edit-session]");
+        for (i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ startEditSession(parseInt(this.getAttribute("data-edit-session"), 10)); });
+        btns = container.querySelectorAll("[data-del-session]");
+        for (i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ deleteSession(parseInt(this.getAttribute("data-del-session"), 10)); });
+        btns = container.querySelectorAll("[data-edit-contact]");
+        for (i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ startEditContact(parseInt(this.getAttribute("data-edit-contact"), 10)); });
+        btns = container.querySelectorAll("[data-del-contact]");
+        for (i = 0; i < btns.length; i++) btns[i].addEventListener("click", function(){ deleteContact(parseInt(this.getAttribute("data-del-contact"), 10)); });
+      }
+      function renderPrint(){
+        var all = sortedSessions(state.sessions);
+        var rows = all.map(function(s){
+          return "<tr><td>" + esc(s.start) + " – " + esc(s.end) + "</td><td><strong>" + esc(s.title) + "</strong></td><td>" + esc(s.stage) + "</td><td>" + esc(s.notes || "") + "</td></tr>";
+        }).join("");
+        var contacts = state.contacts.map(function(c){
+          return esc(c.name) + (c.role ? " (" + esc(c.role) + ")" : "") + ": " + esc(c.phone);
+        }).join("<br />");
+        $("printSheet").innerHTML =
+          "<h1>" + esc(state.event.name || t("eventNamePh")) + "</h1>" +
+          '<p class="p-meta">' + esc(fmtDateLine()) + " · " + esc(state.event.venue || t("venuePh")) + "</p>" +
+          "<table><thead><tr><th>" + esc(t("pTime")) + "</th><th>" + esc(t("pTitle")) + "</th><th>" + esc(t("pStage")) + "</th><th>" + esc(t("pNotes")) + "</th></tr></thead><tbody>" + rows + "</tbody></table>" +
+          '<div class="p-hot"><h2>' + esc(t("pHotline")) + "</h2>" +
+          "110 — " + esc(t("police")) + " (警察)<br />119 — " + esc(t("ambulance")) + " (救急・消防)" +
+          (contacts ? "<br />" + contacts : "") + "</div>";
+      }
+      function renderAll(){
+        applyLang(); renderHero(); renderFilters(); renderProgram(true); renderContacts(); renderPrint(); renderLive();
+      }
+      /* ================= actions ================= */
+      function armDelete(key){
+        if (state.pendingDelete === key){
+          state.pendingDelete = null;
+          return true;
+        }
+        state.pendingDelete = key;
+        setTimeout(function(){
+          if (state.pendingDelete === key){ state.pendingDelete = null; renderProgram(true); renderContacts(); }
+        }, 3500);
+        renderProgram(true); renderContacts();
+        return false;
+      }
+      function startEditSession(id){
+        var s = null;
+        state.sessions.forEach(function(x){ if (x.id === id) s = x; });
+        if (!s) return;
+        state.editingSession = id;
+        state.pendingDelete = null;
+        $("sTitle").value = s.title; $("sStart").value = s.start; $("sEnd").value = s.end;
+        $("sStage").value = s.stage; $("sNotes").value = s.notes || "";
+        $("sessionCancel").style.display = "";
+        $("sessionError").classList.remove("show");
+        applyLang();
+        $("sessionForm").scrollIntoView({ behavior: "smooth", block: "center" });
+        $("sTitle").focus();
+      }
+      function resetSessionForm(){
+        state.editingSession = null;
+        $("sessionForm").reset();
+        $("sessionCancel").style.display = "none";
+        $("sessionError").classList.remove("show");
+        applyLang();
+      }
+      function deleteSession(id){
+        if (!armDelete("s" + id)) return;
+        state.sessions = state.sessions.filter(function(x){ return x.id !== id; });
+        if (state.editingSession === id) resetSessionForm();
+        renderFilters(); renderProgram(true); renderPrint(); renderLive();
+      }
+      function startEditContact(id){
+        var c = null;
+        state.contacts.forEach(function(x){ if (x.id === id) c = x; });
+        if (!c) return;
+        state.editingContact = id;
+        state.pendingDelete = null;
+        $("cName").value = c.name; $("cRole").value = c.role || ""; $("cPhone").value = c.phone;
+        $("contactCancel").style.display = "";
+        $("contactError").classList.remove("show");
+        applyLang(); renderContacts();
+        $("contactForm").scrollIntoView({ behavior: "smooth", block: "center" });
+        $("cName").focus();
+      }
+      function resetContactForm(){
+        state.editingContact = null;
+        $("contactForm").reset();
+        $("contactCancel").style.display = "none";
+        $("contactError").classList.remove("show");
+        applyLang();
+      }
+      function deleteContact(id){
+        if (!armDelete("c" + id)) return;
+        state.contacts = state.contacts.filter(function(x){ return x.id !== id; });
+        if (state.editingContact === id) resetContactForm();
+        renderContacts(); renderPrint();
+      }
+
+      /* ================= wiring ================= */
+      $("sessionForm").addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var title = $("sTitle").value.trim();
+        var start = $("sStart").value;
+        var end = $("sEnd").value;
+        var stage = $("sStage").value.trim();
+        var notes = $("sNotes").value.trim();
+        if (!title || !stage || !start || !end || dtOf(end) <= dtOf(start)){
+          $("sessionError").textContent = t("formError");
+          $("sessionError").classList.add("show");
+          return;
+        }
+        if (state.editingSession){
+          state.sessions.forEach(function(x){
+            if (x.id === state.editingSession){ x.title = title; x.start = start; x.end = end; x.stage = stage; x.notes = notes; }
+          });
+        } else {
+          state.sessions.push({ id: nid(), title: title, start: start, end: end, stage: stage, notes: notes });
+        }
+        resetSessionForm();
+        renderFilters(); renderProgram(true); renderPrint(); renderLive();
+      });
+      $("sessionCancel").addEventListener("click", resetSessionForm);
+      $("contactForm").addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var name = $("cName").value.trim();
+        var role = $("cRole").value.trim();
+        var phone = $("cPhone").value.trim();
+        if (!name || !phone){
+          $("contactError").textContent = t("contactError");
+          $("contactError").classList.add("show");
+          return;
+        }
+        if (state.editingContact){
+          state.contacts.forEach(function(x){
+            if (x.id === state.editingContact){ x.name = name; x.role = role; x.phone = phone; }
+          });
+        } else {
+          state.contacts.push({ id: nid(), name: name, role: role, phone: phone });
+        }
+        resetContactForm();
+        renderContacts(); renderPrint();
+      });
+      $("contactCancel").addEventListener("click", function(){ resetContactForm(); renderContacts(); });
+
+      $("eName").addEventListener("input", function(){ state.event.name = this.value; renderHero(); renderPrint(); });
+      $("eDate").addEventListener("input", function(){ state.event.date = this.value; renderHero(); renderProgram(true); renderPrint(); renderLive(); });
+      $("eVenue").addEventListener("input", function(){ state.event.venue = this.value; renderHero(); renderPrint(); });
+
+      $("clearSampleBtn").addEventListener("click", function(){
+        state.isSample = false;
+        state.event = { name: "", date: todayStr(), venue: "" };
+        state.sessions = [];
+        state.contacts = [];
+        state.filter = "ALL";
+        state.pendingDelete = null;
+        resetSessionForm(); resetContactForm();
+        $("eName").value = ""; $("eDate").value = state.event.date; $("eVenue").value = "";
+        renderAll();
+        $("eName").focus();
+      });
+
+      $("langEn").addEventListener("click", function(){ if (state.lang !== "en"){ state.lang = "en"; renderAll(); } });
+      $("langJa").addEventListener("click", function(){ if (state.lang !== "ja"){ state.lang = "ja"; renderAll(); } });
+      $("printBtn").addEventListener("click", function(){
+        renderPrint();
+        try { window.print(); } catch (e) { /* print is handled by the browser menu where the button is unavailable */ }
+      });
+
+      /* ================= init + clock ================= */
+      $("eName").value = state.event.name;
+      $("eDate").value = state.event.date;
+      $("eVenue").value = state.event.venue;
+      renderAll();
+      function tick(){
+        var now = new Date();
+        $("clock").textContent = now.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        renderLive();
+        renderProgram(false);
+      }
+      tick();
+      setInterval(tick, 1000);
+    </script>
+  </body>
+</html>
