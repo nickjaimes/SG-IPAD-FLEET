@@ -1,0 +1,1430 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only light" />
+    <link rel="icon" href="data:," />
+    <title>SG Daybook</title>
+    <style>
+      :root {
+        color-scheme: only light;
+        --paper: #f6eed8;
+        --paper-deep: #efe3c4;
+        --card: #fffaf0;
+        --ink: #1e2a5a;
+        --ink-soft: #46548c;
+        --ink-faint: #6d78a3;
+        --gold: #b8860b;
+        --gold-bright: #d9a821;
+        --gold-soft: #f3e3ae;
+        --gold-pale: #fbf3d3;
+        --line: #d9c896;
+        --rule: #c9b478;
+        --danger: #a33527;
+        --danger-bg: #fbe9e4;
+        --ok: #2e6b34;
+        --shadow: 0 3px 0 rgba(30, 42, 90, 0.22);
+        --shadow-press: 0 1px 0 rgba(30, 42, 90, 0.22);
+        --radius: 14px;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--paper-deep);
+        color: var(--ink);
+        font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+        font-size: 20px;
+        line-height: 1.5;
+      }
+      .book {
+        position: relative;
+        max-width: 760px;
+        margin: 0 auto;
+        background: var(--paper);
+        min-height: 100vh;
+        padding: 0 20px 48px 44px;
+        box-shadow: 0 0 24px rgba(30, 42, 90, 0.18);
+      }
+      /* Stitched binding down the left edge */
+      .book::before {
+        content: "";
+        position: absolute;
+        top: 0; bottom: 0; left: 0;
+        width: 30px;
+        border-right: 2px dashed var(--rule);
+        background-image: radial-gradient(circle, var(--rule) 3.5px, transparent 4.5px);
+        background-size: 30px 44px;
+        background-position: center 12px;
+        background-repeat: repeat-y;
+        opacity: 0.85;
+      }
+      h1, h2, h3 { font-weight: 700; line-height: 1.2; margin: 0; }
+      p { margin: 0; }
+      button, input, textarea, select { font: inherit; color: inherit; }
+      button { cursor: pointer; }
+
+      /* ---------- HERO ---------- */
+      .hero {
+        text-align: center;
+        padding: 40px 4px 26px;
+        border-bottom: 3px double var(--gold);
+      }
+      .hero .book-emoji { font-size: 52px; line-height: 1; }
+      .hero h1 {
+        font-size: 52px;
+        letter-spacing: 3px;
+        color: var(--ink);
+        margin-top: 10px;
+      }
+      .hero .edition {
+        font-size: 17px;
+        letter-spacing: 4px;
+        text-transform: uppercase;
+        color: var(--gold);
+        margin-top: 4px;
+      }
+      .hero .tagline {
+        font-size: 25px;
+        font-style: italic;
+        color: var(--ink-soft);
+        margin-top: 14px;
+      }
+      .hero .honest {
+        font-size: 20px;
+        margin: 16px auto 0;
+        max-width: 560px;
+        background: var(--gold-pale);
+        border: 1.5px solid var(--gold);
+        border-radius: var(--radius);
+        padding: 14px 18px;
+      }
+
+      /* ---------- SECTIONS ---------- */
+      section { padding: 30px 0 6px; }
+      .sec-head {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        border-bottom: 2.5px solid var(--gold);
+        padding-bottom: 8px;
+        margin-bottom: 18px;
+      }
+      .sec-head h2 { font-size: 30px; letter-spacing: 1px; }
+      .sec-head .sec-emoji { font-size: 30px; }
+      .sub-head { font-size: 23px; margin: 22px 0 10px; color: var(--ink); }
+
+      /* ---------- BUTTONS (chunky, press-in) ---------- */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 56px;
+        padding: 12px 22px;
+        border-radius: var(--radius);
+        border: 2px solid var(--ink);
+        background: var(--ink);
+        color: var(--paper);
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        box-shadow: var(--shadow);
+        text-decoration: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .btn:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
+      .btn.gold { background: var(--gold); border-color: #8a6508; color: #fffdf4; }
+      .btn.ghost {
+        background: var(--card);
+        color: var(--ink);
+        border-color: var(--ink-soft);
+        box-shadow: var(--shadow);
+      }
+      .btn.small { min-height: 48px; padding: 8px 16px; font-size: 19px; }
+      .btn.danger {
+        background: var(--card);
+        color: var(--danger);
+        border-color: var(--danger);
+      }
+      .btn.danger.armed { background: var(--danger); color: #fff; border-color: var(--danger); }
+      .btn.block { width: 100%; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 14px; }
+      .btn-row .btn { flex: 1 1 auto; }
+
+      /* ---------- VOICE DICTATION ---------- */
+      .btn.speak.listening {
+        background: var(--danger);
+        border-color: var(--danger);
+        color: #fff;
+      }
+      .speak-row { margin: -6px 0 16px; }
+      .voice-note { font-size: 19px; color: var(--ink-soft); margin: 8px 0 16px; }
+      .voice-honest { font-size: 18px; font-style: italic; color: var(--ink-faint); margin-top: 14px; }
+
+      /* ---------- FORMS ---------- */
+      label.field { display: block; margin-bottom: 16px; }
+      label.field > span {
+        display: block;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+        color: var(--ink-soft);
+      }
+      input[type="text"], input[type="date"], input[type="time"], textarea {
+        width: 100%;
+        min-height: 56px;
+        padding: 12px 14px;
+        font-size: 21px;
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 10px;
+      }
+      input:focus, textarea:focus {
+        outline: 3px solid var(--gold-bright);
+        outline-offset: 1px;
+        border-color: var(--gold);
+      }
+      textarea { line-height: 1.55; resize: vertical; }
+      .form-card, .panel {
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px;
+      }
+      .status {
+        min-height: 30px;
+        font-size: 20px;
+        font-weight: 700;
+        color: var(--ok);
+        margin-top: 12px;
+      }
+      .status.err { color: var(--danger); }
+
+      /* ---------- TODAY ---------- */
+      .today-panel {
+        background: var(--gold-pale);
+        border: 2.5px solid var(--gold);
+        border-radius: var(--radius);
+        padding: 22px 20px;
+      }
+      .today-date { font-size: 34px; font-weight: 700; line-height: 1.25; }
+      .today-label {
+        font-size: 18px; letter-spacing: 3px; text-transform: uppercase;
+        color: var(--gold); font-weight: 700; margin-bottom: 6px;
+      }
+      .today-block-title { font-size: 22px; font-weight: 700; margin: 20px 0 8px; }
+      .clear-page { font-style: italic; color: var(--ink-soft); font-size: 21px; }
+      .today-diary-first { font-size: 21px; font-style: italic; }
+
+      /* ---------- EVENT / PAGE CARDS ---------- */
+      .ev {
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        margin-bottom: 14px;
+      }
+      .ev.is-today {
+        border-color: var(--gold);
+        background: var(--gold-pale);
+        box-shadow: inset 0 0 0 2px var(--gold-soft);
+      }
+      .ev-top { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+      .ev-date { font-weight: 700; font-size: 20px; color: var(--ink-soft); }
+      .ev.is-today .ev-date { color: var(--gold); }
+      .ev-time { font-weight: 700; font-size: 21px; }
+      .ev-title { font-size: 24px; font-weight: 700; margin-top: 4px; overflow-wrap: break-word; }
+      .ev-meta { font-size: 20px; color: var(--ink-soft); margin-top: 4px; overflow-wrap: break-word; }
+      .ev-notes { font-size: 20px; margin-top: 6px; white-space: pre-wrap; overflow-wrap: break-word; }
+      .today-badge {
+        background: var(--gold); color: #fffdf4; font-size: 16px; font-weight: 700;
+        letter-spacing: 1.5px; padding: 3px 10px; border-radius: 999px;
+      }
+      .empty-note { font-style: italic; color: var(--ink-faint); font-size: 21px; padding: 8px 0; }
+      .earlier-wrap { margin-top: 26px; }
+      .earlier-wrap .ev { opacity: 0.78; }
+      .page-text { white-space: pre-wrap; overflow-wrap: break-word; font-size: 21px; margin-top: 10px; }
+      .page-first { font-size: 21px; margin-top: 4px; overflow-wrap: break-word; }
+      .mood-tag { font-size: 21px; }
+
+      /* ---------- MOOD CHIPS ---------- */
+      .moods { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0 16px; }
+      .mood {
+        min-height: 52px;
+        padding: 10px 16px;
+        font-size: 20px;
+        font-weight: 700;
+        background: var(--card);
+        border: 2px solid var(--line);
+        border-radius: 999px;
+        box-shadow: var(--shadow);
+      }
+      .mood:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
+      .mood.on { background: var(--gold); border-color: #8a6508; color: #fffdf4; }
+
+      /* ---------- PHOTOS ---------- */
+      .photo-thumbs { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 14px; }
+      .photo-thumb { width: calc(33.333% - 8px); max-width: 160px; }
+      .photo-thumb img {
+        display: block; width: 100%; aspect-ratio: 1; object-fit: cover;
+        border: 2px solid var(--line); border-radius: 10px; cursor: pointer;
+      }
+      .photo-rm {
+        width: 100%; margin-top: 6px; min-height: 44px; padding: 6px 8px;
+        font-size: 17px; font-weight: 700; letter-spacing: 0.5px;
+        background: var(--card); color: var(--danger);
+        border: 2px solid var(--danger); border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
+      .photo-rm:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
+      .photo-strip { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+      .photo-mini {
+        width: calc(33.333% - 7px); max-width: 150px; aspect-ratio: 1; object-fit: cover;
+        border: 2px solid var(--line); border-radius: 10px; cursor: pointer;
+      }
+      .photo-full-img {
+        display: block; width: 100%; margin-top: 12px;
+        border: 2px solid var(--line); border-radius: 10px; cursor: pointer;
+      }
+
+      /* ---------- LINKS ---------- */
+      .link-btn {
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+        margin-top: 10px;
+        overflow-wrap: anywhere;
+      }
+      .link-rows { margin-bottom: 14px; }
+      .link-row {
+        display: flex; align-items: center; gap: 12px;
+        background: var(--gold-pale);
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        padding: 10px 12px;
+        margin-bottom: 10px;
+      }
+      .link-row .link-name { flex: 1 1 auto; min-width: 0; font-weight: 700; font-size: 20px; overflow-wrap: anywhere; }
+      .link-row .link-url { display: block; font-weight: 400; font-size: 16px; color: var(--ink-faint); overflow-wrap: anywhere; }
+      .link-rm {
+        flex: 0 0 auto;
+        min-height: 44px; padding: 6px 12px;
+        font-size: 17px; font-weight: 700; letter-spacing: 0.5px;
+        background: var(--card); color: var(--danger);
+        border: 2px solid var(--danger); border-radius: 10px;
+        box-shadow: var(--shadow);
+      }
+      .link-rm:active { transform: translateY(2px); box-shadow: var(--shadow-press); }
+      .lightbox {
+        position: fixed; inset: 0; z-index: 60;
+        background: rgba(10, 14, 34, 0.94);
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 18px; padding: 20px;
+      }
+      .lightbox img { max-width: 100%; max-height: calc(100vh - 150px); border-radius: 10px; }
+
+      /* ---------- SEARCH ---------- */
+      .result-kind {
+        font-size: 16px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+        color: var(--gold);
+      }
+
+      /* ---------- BACKUP ---------- */
+      .backup-text {
+        width: 100%;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .format-note { font-size: 19px; color: var(--ink-soft); margin-top: 10px; }
+
+      footer {
+        margin-top: 44px;
+        border-top: 3px double var(--gold);
+        padding-top: 22px;
+        text-align: center;
+      }
+      footer .line1 { font-size: 22px; font-style: italic; }
+      footer .line2 { font-size: 19px; color: var(--ink-soft); margin-top: 8px; }
+
+      @media (max-width: 480px) {
+        body { font-size: 19px; }
+        .book { padding: 0 14px 40px 38px; }
+        .hero h1 { font-size: 42px; }
+        .today-date { font-size: 29px; }
+        .sec-head h2 { font-size: 26px; }
+        .btn { font-size: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="book">
+
+      <!-- 1) HERO -->
+      <header class="hero">
+        <div class="book-emoji" aria-hidden="true">📖</div>
+        <h1>SG DAYBOOK</h1>
+        <div class="edition">First Edition</div>
+        <p class="tagline">Scheduler and diary, bound in one book.</p>
+        <p class="honest">Your days live only in this phone. Open the book each morning — it cannot ring, but it never forgets.</p>
+      </header>
+
+      <!-- 2) TODAY -->
+      <section aria-labelledby="today-h">
+        <div class="sec-head"><span class="sec-emoji" aria-hidden="true">🌅</span><h2 id="today-h">TODAY</h2></div>
+        <div class="today-panel">
+          <div class="today-label">Today is</div>
+          <div class="today-date" id="todayDate">—</div>
+
+          <div class="today-block-title">📅 On today's page</div>
+          <div id="todayEvents"></div>
+
+          <div class="today-block-title">📖 Today's diary</div>
+          <div id="todayDiary"></div>
+        </div>
+      </section>
+
+      <!-- 3) THE SCHEDULER -->
+      <section aria-labelledby="sched-h">
+        <div class="sec-head"><span class="sec-emoji" aria-hidden="true">📅</span><h2 id="sched-h">THE SCHEDULER</h2></div>
+
+        <div class="form-card">
+          <h3 class="sub-head" id="eventFormTitle" style="margin-top:0">Add an event</h3>
+          <label class="field"><span>Title</span>
+            <input type="text" id="evTitle" placeholder="e.g. Factory shift, Family lunch, Festival day" autocomplete="off" />
+          </label>
+          <div class="speak-row">
+            <button class="btn ghost small speak" id="evTitleSpeak" type="button">🎙️ SPEAK TITLE</button>
+            <p class="voice-note" id="evTitleNote" hidden></p>
+          </div>
+          <label class="field"><span>Date</span>
+            <input type="date" id="evDate" />
+          </label>
+          <label class="field"><span>Time (optional)</span>
+            <input type="time" id="evTime" />
+          </label>
+          <label class="field"><span>Place (optional)</span>
+            <input type="text" id="evPlace" placeholder="e.g. Toshiba Elevator, Kita-Fuchū" autocomplete="off" />
+          </label>
+          <label class="field"><span>Notes (optional)</span>
+            <textarea id="evNotes" rows="3" placeholder="Anything to remember about this day"></textarea>
+          </label>
+          <div class="speak-row">
+            <button class="btn ghost small speak" id="evNotesSpeak" type="button">🎙️ SPEAK NOTES</button>
+            <p class="voice-note" id="evNotesNote" hidden></p>
+          </div>
+          <div class="btn-row">
+            <button class="btn gold" id="evSave" type="button">＋ SAVE EVENT</button>
+            <button class="btn ghost" id="evCancel" type="button" hidden>CANCEL EDIT</button>
+          </div>
+          <div class="status" id="evStatus" aria-live="polite"></div>
+        </div>
+
+        <h3 class="sub-head">Upcoming</h3>
+        <div id="upcomingList"></div>
+
+        <div class="earlier-wrap" id="earlierWrap" hidden>
+          <button class="btn ghost block" id="earlierToggle" type="button" aria-expanded="false">Earlier pages ▾</button>
+          <div id="earlierList" style="margin-top:14px" hidden></div>
+        </div>
+      </section>
+
+      <!-- 4) THE DIARY -->
+      <section aria-labelledby="diary-h">
+        <div class="sec-head"><span class="sec-emoji" aria-hidden="true">📖</span><h2 id="diary-h">THE DIARY</h2></div>
+
+        <div class="form-card">
+          <h3 class="sub-head" id="diaryFormTitle" style="margin-top:0">Write today's page</h3>
+          <label class="field"><span>Date</span>
+            <input type="date" id="diDate" />
+          </label>
+          <span style="display:block;font-size:19px;font-weight:700;letter-spacing:0.5px;margin-bottom:2px;color:var(--ink-soft)">How was the day?</span>
+          <div class="moods" id="diMoods" role="group" aria-label="Mood"></div>
+          <label class="field"><span>Your page</span>
+            <textarea id="diText" rows="7" placeholder="One day, one page — write it your way."></textarea>
+          </label>
+          <div class="photo-thumbs" id="diPhotos" hidden></div>
+          <button class="btn ghost block" id="diPhotoBtn" type="button">📷 ADD A PHOTO</button>
+          <input type="file" id="diPhotoFile" accept="image/*" hidden />
+          <p class="format-note">Photos are downsized automatically to keep your book light. A page can hold up to 3 photos.</p>
+          <div class="status" id="diPhotoStatus" aria-live="polite"></div>
+          <p class="sub-head" style="font-size:21px;margin:20px 0 10px">🔗 ADD A LINK</p>
+          <label class="field"><span>Link address</span>
+            <input type="text" id="diLinkUrl" placeholder="Paste a Google Drive, YouTube, Facebook… address" autocomplete="off" inputmode="url" />
+          </label>
+          <label class="field"><span>Label (optional)</span>
+            <input type="text" id="diLinkLabel" placeholder="Leave empty and the book names it for you" autocomplete="off" />
+          </label>
+          <div class="link-rows" id="diLinks" hidden></div>
+          <button class="btn ghost block" id="diLinkAdd" type="button">🔗 ADD LINK</button>
+          <p class="format-note">Links point to where your photos and videos already live — the Daybook keeps the address, not the file. A link only works while the original stays shared.</p>
+          <div class="status" id="diLinkStatus" aria-live="polite"></div>
+          <div class="btn-row">
+            <button class="btn gold" id="diSave" type="button">✎ SAVE PAGE</button>
+            <button class="btn ghost speak" id="diSpeak" type="button">🎙️ SPEAK</button>
+          </div>
+          <p class="voice-note" id="diNote" hidden></p>
+          <div class="status" id="diStatus" aria-live="polite"></div>
+          <p class="voice-honest">Voice is heard by your phone's speech service to turn it into text — the Daybook itself keeps only the words you save.</p>
+        </div>
+
+        <h3 class="sub-head">The pages</h3>
+        <div id="pagesList"></div>
+      </section>
+
+      <!-- 5) SEARCH -->
+      <section aria-labelledby="search-h">
+        <div class="sec-head"><span class="sec-emoji" aria-hidden="true">🔍</span><h2 id="search-h">SEARCH THE BOOK</h2></div>
+        <label class="field"><span>Find a word anywhere in the book</span>
+          <input type="text" id="searchBox" placeholder="e.g. festival, shift, birthday…" autocomplete="off" />
+        </label>
+        <div id="searchResults"></div>
+      </section>
+
+      <!-- 6) BACKUP & BRING IN -->
+      <section aria-labelledby="backup-h">
+        <div class="sec-head"><span class="sec-emoji" aria-hidden="true">📤</span><h2 id="backup-h">BACKUP &amp; BRING IN</h2></div>
+
+        <div class="form-card">
+          <h3 class="sub-head" style="margin-top:0">📤 Backup my book</h3>
+          <p style="font-size:20px">Turn the whole Daybook — every event and every diary page — into one piece of text you can keep anywhere safe.</p>
+          <div class="btn-row">
+            <button class="btn gold" id="bkMake" type="button">MAKE BACKUP TEXT</button>
+            <button class="btn" id="bkCopy" type="button" hidden>📋 COPY</button>
+          </div>
+          <label class="field" style="margin-top:16px"><span>Your backup text</span>
+            <textarea class="backup-text" id="bkText" rows="10" readonly placeholder="Press MAKE BACKUP TEXT and it appears here."></textarea>
+          </label>
+          <div class="status" id="bkStatus" aria-live="polite"></div>
+          <p class="format-note">Backups with photos are big text — that is normal.</p>
+        </div>
+
+        <div class="form-card" style="margin-top:20px">
+          <h3 class="sub-head" style="margin-top:0">📥 Bring in a backup</h3>
+          <p style="font-size:20px">Paste a backup made by this Daybook and the book rebuilds itself. Pages for a date already written are updated; events already in the book are skipped.</p>
+          <label class="field" style="margin-top:14px"><span>Paste backup text here</span>
+            <textarea class="backup-text" id="inText" rows="8" placeholder="Paste the backup text here…"></textarea>
+          </label>
+          <div class="btn-row">
+            <button class="btn gold" id="inBring" type="button">📥 BRING IN</button>
+          </div>
+          <div class="status" id="inStatus" aria-live="polite"></div>
+          <p class="format-note">The format is plain text: each item is a block starting with [EVENT] or [PAGE], followed by lines like date=, time=, title=, place=, notes=, mood=, text=, photo= and link= (a linklabel= line right after a link= line gives that link its name).</p>
+        </div>
+      </section>
+
+      <!-- 7) FOOTER -->
+      <footer>
+        <p class="line1">A book of days, kept by its owner alone.</p>
+        <p class="line2">Created by Nick Santiago · Founder, QUENNE Initiative</p>
+      </footer>
+    </div>
+
+    <!-- Full-width photo view -->
+    <div class="lightbox" id="lightbox" hidden>
+      <img id="lightboxImg" alt="Photo from this diary page, shown larger" />
+      <button class="btn gold" id="lightboxClose" type="button">✕ CLOSE</button>
+    </div>
+
+    <script>
+      "use strict";
+      var EV_KEY = "sgdb_events_v1";
+      var DI_KEY = "sgdb_diary_v1";
+
+      var MOODS = [
+        { key: "great", emoji: "😀", label: "Great" },
+        { key: "good",  emoji: "🙂", label: "Good" },
+        { key: "soso",  emoji: "😐", label: "So-so" },
+        { key: "hard",  emoji: "😔", label: "Hard" },
+        { key: "tired", emoji: "😴", label: "Tired" }
+      ];
+      function moodOf(key) {
+        for (var i = 0; i < MOODS.length; i++) if (MOODS[i].key === key) return MOODS[i];
+        return null;
+      }
+
+      function $(id) { return document.getElementById(id); }
+      function pad(n) { return (n < 10 ? "0" : "") + n; }
+      function dateStr(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+      function todayStr() { return dateStr(new Date()); }
+      function parseDate(s) {
+        var p = String(s || "").split("-");
+        if (p.length !== 3) return null;
+        var d = new Date(+p[0], +p[1] - 1, +p[2]);
+        return isNaN(d.getTime()) ? null : d;
+      }
+      function fmtDate(s, style) {
+        var d = parseDate(s);
+        if (!d) return s || "";
+        var opts = style === "big"
+          ? { weekday: "long", month: "long", day: "numeric", year: "numeric" }
+          : { weekday: "short", month: "short", day: "numeric", year: "numeric" };
+        return d.toLocaleDateString("en-US", opts);
+      }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+      function firstLine(text) {
+        var lines = String(text || "").split("\n");
+        for (var i = 0; i < lines.length; i++) {
+          var t = lines[i].trim();
+          if (t) return t.length > 110 ? t.slice(0, 110) + "…" : t;
+        }
+        return "(a quiet page)";
+      }
+      function uid() { return "id" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+      /* ---------------- storage ---------------- */
+      function loadJSON(key, fallback) {
+        try {
+          var raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          var v = JSON.parse(raw);
+          return v == null ? fallback : v;
+        } catch (e) { return fallback; }
+      }
+      function saveJSON(key, v) {
+        try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {}
+      }
+      var events = loadJSON(EV_KEY, []);
+      if (!Array.isArray(events)) events = [];
+      var diary = loadJSON(DI_KEY, []);
+      if (!Array.isArray(diary)) diary = [];
+
+      function saveEvents() { saveJSON(EV_KEY, events); }
+      function saveDiary() { saveJSON(DI_KEY, diary); }
+      function diaryEntry(ds) {
+        for (var i = 0; i < diary.length; i++) if (diary[i].date === ds) return diary[i];
+        return null;
+      }
+
+      /* ---------------- sorting ---------------- */
+      function evSort(a, b) {
+        if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+        var ta = a.time || "24:00", tb = b.time || "24:00";
+        if (ta !== tb) return ta < tb ? -1 : 1;
+        return String(a.title).localeCompare(String(b.title));
+      }
+
+      /* ---------------- two-tap delete ---------------- */
+      function armDelete(btn, label) {
+        if (btn.dataset.armed === "1") return true;
+        btn.dataset.armed = "1";
+        btn.classList.add("armed");
+        btn.textContent = "TAP AGAIN TO DELETE";
+        setTimeout(function () {
+          btn.dataset.armed = "";
+          btn.classList.remove("armed");
+          btn.textContent = label;
+        }, 3500);
+        return false;
+      }
+
+      /* ---------------- TODAY panel ---------------- */
+      var todayMood = "";
+      function buildMoodChips(container, getVal, setVal) {
+        container.innerHTML = "";
+        MOODS.forEach(function (m) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "mood" + (getVal() === m.key ? " on" : "");
+          b.textContent = m.emoji + " " + m.label;
+          b.setAttribute("aria-pressed", getVal() === m.key ? "true" : "false");
+          b.addEventListener("click", function () {
+            setVal(getVal() === m.key ? "" : m.key);
+            buildMoodChips(container, getVal, setVal);
+          });
+          container.appendChild(b);
+        });
+      }
+
+      function renderToday() {
+        var t = todayStr();
+        $("todayDate").textContent = fmtDate(t, "big");
+
+        var todays = events.filter(function (e) { return e.date === t; }).sort(evSort);
+        var box = $("todayEvents");
+        if (!todays.length) {
+          box.innerHTML = '<p class="clear-page">Nothing scheduled — a clear page.</p>';
+        } else {
+          box.innerHTML = todays.map(function (e) {
+            return '<div class="ev" style="margin-bottom:10px">' +
+              '<div class="ev-top">' +
+                (e.time ? '<span class="ev-time">' + esc(e.time) + "</span>" : '<span class="ev-time">All day</span>') +
+              "</div>" +
+              '<div class="ev-title">' + esc(e.title) + "</div>" +
+              (e.place ? '<div class="ev-meta">📍 ' + esc(e.place) + "</div>" : "") +
+              (e.notes ? '<div class="ev-notes">' + esc(e.notes) + "</div>" : "") +
+            "</div>";
+          }).join("");
+        }
+
+        var dbox = $("todayDiary");
+        var entry = diaryEntry(t);
+        if (entry) {
+          var m = moodOf(entry.mood);
+          dbox.innerHTML =
+            (m ? '<p class="mood-tag">' + m.emoji + " " + esc(m.label) + "</p>" : "") +
+            '<p class="today-diary-first">“' + esc(firstLine(entry.text)) + '”</p>' +
+            '<div class="btn-row"><button class="btn small" id="todayRead" type="button">READ TODAY’S PAGE</button></div>';
+          $("todayRead").addEventListener("click", function () { openPage(t); });
+        } else {
+          dbox.innerHTML =
+            '<label class="field"><span>How is today going?</span>' +
+            '<textarea id="todayQuick" rows="4" placeholder="A few lines about today…"></textarea></label>' +
+            '<div class="moods" id="todayMoods" role="group" aria-label="Mood for today"></div>' +
+            '<div class="btn-row"><button class="btn gold" id="todaySave" type="button">✎ SAVE TODAY’S PAGE</button>' +
+            '<button class="btn ghost speak" id="todaySpeak" type="button">🎙️ SPEAK</button></div>' +
+            '<p class="voice-note" id="todayNote" hidden></p>' +
+            '<div class="status" id="todayStatus" aria-live="polite"></div>';
+          buildMoodChips($("todayMoods"),
+            function () { return todayMood; },
+            function (v) { todayMood = v; });
+          attachVoice($("todaySpeak"), $("todayQuick"), $("todayNote"));
+          $("todaySave").addEventListener("click", function () {
+            var text = $("todayQuick").value.trim();
+            if (!text && !todayMood) {
+              $("todayStatus").textContent = "Write a line or pick a mood first.";
+              $("todayStatus").classList.add("err");
+              return;
+            }
+            upsertDiary(t, todayMood, text);
+            todayMood = "";
+            renderAll();
+          });
+        }
+      }
+
+      /* ---------------- SCHEDULER ---------------- */
+      var editingId = null;
+      function eventCard(e, isToday) {
+        var card = document.createElement("div");
+        card.className = "ev" + (isToday ? " is-today" : "");
+        var top = '<div class="ev-top"><span class="ev-date">' + esc(fmtDate(e.date)) + "</span>" +
+          (e.time ? '<span class="ev-time">' + esc(e.time) + "</span>" : '<span class="ev-time">All day</span>') +
+          (isToday ? '<span class="today-badge">TODAY</span>' : "") + "</div>";
+        card.innerHTML = top +
+          '<div class="ev-title">' + esc(e.title) + "</div>" +
+          (e.place ? '<div class="ev-meta">📍 ' + esc(e.place) + "</div>" : "") +
+          (e.notes ? '<div class="ev-notes">' + esc(e.notes) + "</div>" : "");
+        var row = document.createElement("div");
+        row.className = "btn-row";
+        var editBtn = document.createElement("button");
+        editBtn.type = "button"; editBtn.className = "btn ghost small"; editBtn.textContent = "EDIT";
+        editBtn.addEventListener("click", function () { startEditEvent(e.id); });
+        var delBtn = document.createElement("button");
+        delBtn.type = "button"; delBtn.className = "btn danger small"; delBtn.textContent = "DELETE";
+        delBtn.addEventListener("click", function () {
+          if (!armDelete(delBtn, "DELETE")) return;
+          events = events.filter(function (x) { return x.id !== e.id; });
+          if (editingId === e.id) cancelEditEvent();
+          saveEvents(); renderAll();
+        });
+        row.appendChild(editBtn); row.appendChild(delBtn);
+        card.appendChild(row);
+        return card;
+      }
+
+      function renderEvents() {
+        var t = todayStr();
+        var upcoming = events.filter(function (e) { return e.date >= t; }).sort(evSort);
+        var earlier = events.filter(function (e) { return e.date < t; }).sort(function (a, b) { return evSort(b, a); });
+        var up = $("upcomingList");
+        up.innerHTML = "";
+        if (!upcoming.length) {
+          up.innerHTML = '<p class="empty-note">No days written ahead yet. Add one above — a shift, a family date, a festival.</p>';
+        } else {
+          upcoming.forEach(function (e) { up.appendChild(eventCard(e, e.date === t)); });
+        }
+        var wrap = $("earlierWrap");
+        if (!earlier.length) {
+          wrap.hidden = true;
+        } else {
+          wrap.hidden = false;
+          $("earlierToggle").innerHTML = "Earlier pages (" + earlier.length + ") ▾";
+          var list = $("earlierList");
+          list.innerHTML = "";
+          earlier.forEach(function (e) { list.appendChild(eventCard(e, false)); });
+        }
+      }
+
+      function startEditEvent(id) {
+        var e = null;
+        events.forEach(function (x) { if (x.id === id) e = x; });
+        if (!e) return;
+        editingId = id;
+        $("evTitle").value = e.title || "";
+        $("evDate").value = e.date || "";
+        $("evTime").value = e.time || "";
+        $("evPlace").value = e.place || "";
+        $("evNotes").value = e.notes || "";
+        $("eventFormTitle").textContent = "Edit this event";
+        $("evSave").textContent = "✓ SAVE CHANGES";
+        $("evCancel").hidden = false;
+        $("evStatus").textContent = "";
+        $("evTitle").focus();
+        window.scrollTo({ top: $("evTitle").getBoundingClientRect().top + window.scrollY - 140, behavior: "smooth" });
+      }
+      function cancelEditEvent() {
+        editingId = null;
+        $("evTitle").value = ""; $("evTime").value = ""; $("evPlace").value = ""; $("evNotes").value = "";
+        $("evDate").value = todayStr();
+        $("eventFormTitle").textContent = "Add an event";
+        $("evSave").textContent = "＋ SAVE EVENT";
+        $("evCancel").hidden = true;
+      }
+
+      $("evSave").addEventListener("click", function () {
+        var title = $("evTitle").value.trim();
+        var d = $("evDate").value;
+        var st = $("evStatus");
+        st.classList.remove("err");
+        if (!title) { st.textContent = "Give the event a title first."; st.classList.add("err"); return; }
+        if (!d || !parseDate(d)) { st.textContent = "Pick a date for the event."; st.classList.add("err"); return; }
+        var rec = {
+          title: title, date: d,
+          time: $("evTime").value || "",
+          place: $("evPlace").value.trim(),
+          notes: $("evNotes").value.trim()
+        };
+        if (editingId) {
+          events.forEach(function (x) { if (x.id === editingId) { rec.id = x.id; Object.assign(x, rec); } });
+          st.textContent = "Event updated.";
+        } else {
+          rec.id = uid();
+          events.push(rec);
+          st.textContent = "Event written into the book.";
+        }
+        saveEvents();
+        var keepMsg = st.textContent;
+        cancelEditEvent();
+        $("evStatus").textContent = keepMsg;
+        renderAll();
+        $("evStatus").textContent = keepMsg;
+      });
+      $("evCancel").addEventListener("click", function () {
+        cancelEditEvent();
+        $("evStatus").textContent = "";
+      });
+      $("earlierToggle").addEventListener("click", function () {
+        var list = $("earlierList");
+        var open = list.hidden;
+        list.hidden = !open;
+        this.setAttribute("aria-expanded", open ? "true" : "false");
+        this.innerHTML = this.innerHTML.replace(open ? "▾" : "▴", open ? "▴" : "▾");
+      });
+
+      /* ---------------- DIARY ---------------- */
+      var diaryMood = "";
+      var editorPhotos = []; // downscaled data URLs for the page being edited (max 3)
+      var editorLinks = []; // {url, label} for the page being edited (max 5)
+      function cloneLinks(links) {
+        return (links || []).map(function (l) { return { url: l.url || "", label: l.label || "" }; });
+      }
+      function upsertDiary(ds, mood, text, photos, links) {
+        var existing = diaryEntry(ds);
+        if (existing) {
+          existing.mood = mood; existing.text = text;
+          if (photos) existing.photos = photos.slice();
+          if (links) existing.links = cloneLinks(links);
+        } else {
+          diary.push({ date: ds, mood: mood, text: text, photos: photos ? photos.slice() : [], links: links ? cloneLinks(links) : [] });
+        }
+        saveDiary();
+      }
+      function loadIntoEditor(entry) {
+        $("diDate").value = entry.date;
+        diaryMood = entry.mood || "";
+        buildMoodChips($("diMoods"), function () { return diaryMood; }, function (v) { diaryMood = v; });
+        $("diText").value = entry.text || "";
+        editorPhotos = (entry.photos || []).slice();
+        renderEditorPhotos();
+        $("diPhotoStatus").textContent = "";
+        editorLinks = cloneLinks(entry.links);
+        renderEditorLinks();
+        $("diLinkUrl").value = "";
+        $("diLinkLabel").value = "";
+        $("diLinkStatus").textContent = "";
+        $("diaryFormTitle").textContent = "Editing the page of " + fmtDate(entry.date);
+      }
+
+      /* ---------------- PHOTOS (downscaled on-device) ---------------- */
+      var MAX_PHOTOS = 3;
+      function downscalePhoto(file, done) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var img = new Image();
+          img.onload = function () {
+            var maxEdge = 1024;
+            var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+            if (!w || !h) { done(null); return; }
+            var scale = Math.min(1, maxEdge / Math.max(w, h));
+            var cw = Math.max(1, Math.round(w * scale));
+            var ch = Math.max(1, Math.round(h * scale));
+            var canvas = document.createElement("canvas");
+            canvas.width = cw; canvas.height = ch;
+            var ctx = canvas.getContext("2d");
+            if (!ctx) { done(null); return; }
+            ctx.drawImage(img, 0, 0, cw, ch);
+            var url = null;
+            try { url = canvas.toDataURL("image/jpeg", 0.8); } catch (e) { url = null; }
+            done(url);
+          };
+          img.onerror = function () { done(null); };
+          img.src = reader.result;
+        };
+        reader.onerror = function () { done(null); };
+        reader.readAsDataURL(file);
+      }
+      function renderEditorPhotos() {
+        var box = $("diPhotos");
+        box.innerHTML = "";
+        box.hidden = editorPhotos.length === 0;
+        editorPhotos.forEach(function (src, i) {
+          var wrap = document.createElement("div");
+          wrap.className = "photo-thumb";
+          var img = document.createElement("img");
+          img.src = src;
+          img.alt = "Photo " + (i + 1) + " attached to this page — tap to see it larger";
+          img.addEventListener("click", function () { openLightbox(src); });
+          var rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "photo-rm";
+          rm.textContent = "✕ REMOVE";
+          rm.setAttribute("aria-label", "Remove photo " + (i + 1));
+          rm.addEventListener("click", function () {
+            editorPhotos.splice(i, 1);
+            renderEditorPhotos();
+            var st = $("diPhotoStatus");
+            st.classList.remove("err");
+            st.textContent = "Photo removed. It leaves the page when you save.";
+          });
+          wrap.appendChild(img);
+          wrap.appendChild(rm);
+          box.appendChild(wrap);
+        });
+      }
+      $("diPhotoBtn").addEventListener("click", function () {
+        var st = $("diPhotoStatus");
+        if (editorPhotos.length >= MAX_PHOTOS) {
+          st.textContent = "This page already holds 3 photos — that is the most one page can carry. Remove one to add another.";
+          st.classList.add("err");
+          return;
+        }
+        st.classList.remove("err");
+        $("diPhotoFile").click();
+      });
+      $("diPhotoFile").addEventListener("change", function () {
+        var file = this.files && this.files[0];
+        this.value = "";
+        if (!file) return;
+        var st = $("diPhotoStatus");
+        st.classList.remove("err");
+        st.textContent = "Shrinking the photo…";
+        downscalePhoto(file, function (url) {
+          if (!url) {
+            st.textContent = "That photo could not be read — please try another one.";
+            st.classList.add("err");
+            return;
+          }
+          if (editorPhotos.length >= MAX_PHOTOS) {
+            st.textContent = "This page already holds 3 photos — that is the most one page can carry.";
+            st.classList.add("err");
+            return;
+          }
+          editorPhotos.push(url);
+          renderEditorPhotos();
+          st.textContent = "Photo added, downsized and ready — it is saved with the page when you press SAVE PAGE.";
+        });
+      });
+
+      /* ---------------- LINKS (addresses kept, files stay where they live) ---------------- */
+      var MAX_LINKS = 5;
+      function hostOf(url) {
+        try { return new URL(url).hostname.replace(/^www\./, "").toLowerCase(); }
+        catch (e) { return ""; }
+      }
+      function isHost(h, domain) { return h === domain || h.slice(-(domain.length + 1)) === "." + domain; }
+      function smartLabel(url) {
+        var h = hostOf(url);
+        if (!h) return "Link";
+        if (h === "drive.google.com") return "Google Drive";
+        if (isHost(h, "facebook.com")) return "Facebook";
+        if (isHost(h, "instagram.com")) return "Instagram";
+        if (isHost(h, "youtube.com") || h === "youtu.be") return "YouTube";
+        if (isHost(h, "tiktok.com")) return "TikTok";
+        if (h === "x.com" || isHost(h, "twitter.com")) return "X";
+        return h;
+      }
+      function displayLabel(link) {
+        var l = (link.label || "").trim();
+        return l || smartLabel(link.url);
+      }
+      function linkMark(link) {
+        var h = hostOf(link.url);
+        if (h === "drive.google.com" || isHost(h, "youtube.com") || h === "youtu.be" || isHost(h, "tiktok.com")) return "▶️";
+        if (isHost(h, "facebook.com")) {
+          var path = "";
+          try { path = new URL(link.url).pathname.toLowerCase(); } catch (e) {}
+          if (/\/(watch|videos?|reel|share\/v)/.test(path)) return "▶️";
+          return "📘";
+        }
+        if (isHost(h, "instagram.com")) return "📷";
+        return "📘";
+      }
+      function normalizeWebUrl(raw) {
+        var s = String(raw || "").trim();
+        if (!s) return null;
+        var u = null;
+        try { u = new URL(s); } catch (e) { u = null; }
+        if (!u && s.indexOf("://") < 0 && /\S+\.\S+/.test(s)) {
+          try { u = new URL("https://" + s); } catch (e) { u = null; }
+          if (u && u.hostname.indexOf(".") < 0) u = null;
+        }
+        if (!u) return null;
+        if (u.protocol !== "http:" && u.protocol !== "https:") return null;
+        return u.href;
+      }
+      function isWebUrl(s) { return normalizeWebUrl(s) !== null; }
+      function renderEditorLinks() {
+        var box = $("diLinks");
+        box.innerHTML = "";
+        box.hidden = editorLinks.length === 0;
+        editorLinks.forEach(function (link, i) {
+          var row = document.createElement("div");
+          row.className = "link-row";
+          var name = document.createElement("span");
+          name.className = "link-name";
+          name.textContent = linkMark(link) + " " + displayLabel(link);
+          var urlLine = document.createElement("span");
+          urlLine.className = "link-url";
+          urlLine.textContent = link.url;
+          name.appendChild(urlLine);
+          var rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "link-rm";
+          rm.textContent = "✕ REMOVE";
+          rm.setAttribute("aria-label", "Remove link " + displayLabel(link));
+          rm.addEventListener("click", function () {
+            editorLinks.splice(i, 1);
+            renderEditorLinks();
+            var st = $("diLinkStatus");
+            st.classList.remove("err");
+            st.textContent = "Link removed. It leaves the page when you save.";
+          });
+          row.appendChild(name);
+          row.appendChild(rm);
+          box.appendChild(row);
+        });
+      }
+      $("diLinkAdd").addEventListener("click", function () {
+        var st = $("diLinkStatus");
+        st.classList.remove("err");
+        if (editorLinks.length >= MAX_LINKS) {
+          st.textContent = "This page already holds 5 links — that is the most one page can carry. Remove one to add another.";
+          st.classList.add("err");
+          return;
+        }
+        var url = normalizeWebUrl($("diLinkUrl").value);
+        if (!url) {
+          st.textContent = "That does not look like a web address — paste the full link, starting with https://";
+          st.classList.add("err");
+          return;
+        }
+        editorLinks.push({ url: url, label: $("diLinkLabel").value.trim() });
+        $("diLinkUrl").value = "";
+        $("diLinkLabel").value = "";
+        renderEditorLinks();
+        st.textContent = "Link added — it is saved with the page when you press SAVE PAGE.";
+      });
+
+      /* ---------------- PHOTO VIEW (tap to see larger) ---------------- */
+      function openLightbox(src) {
+        $("lightboxImg").src = src;
+        $("lightbox").hidden = false;
+      }
+      $("lightboxClose").addEventListener("click", function () { $("lightbox").hidden = true; });
+      $("lightbox").addEventListener("click", function (ev) {
+        if (ev.target === this) this.hidden = true;
+      });
+      function openPage(ds) {
+        var card = document.querySelector('[data-page="' + ds + '"]');
+        if (!card) return;
+        var body = card.querySelector(".page-full");
+        if (body) body.hidden = false;
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+
+      function renderDiary() {
+        var list = $("pagesList");
+        list.innerHTML = "";
+        var sorted = diary.slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+        if (!sorted.length) {
+          list.innerHTML = '<p class="empty-note">No pages written yet. Tonight, write the first one.</p>';
+          return;
+        }
+        sorted.forEach(function (entry) {
+          var m = moodOf(entry.mood);
+          var card = document.createElement("div");
+          card.className = "ev";
+          card.setAttribute("data-page", entry.date);
+          card.innerHTML =
+            '<div class="ev-top"><span class="ev-date">' + esc(fmtDate(entry.date)) + "</span>" +
+            (m ? '<span class="mood-tag">' + m.emoji + " " + esc(m.label) + "</span>" : "") + "</div>" +
+            '<p class="page-first">' + esc(firstLine(entry.text)) + "</p>" +
+            '<div class="page-full" hidden><p class="page-text">' + esc(entry.text) + "</p></div>";
+          var photos = entry.photos || [];
+          if (photos.length) {
+            var strip = document.createElement("div");
+            strip.className = "photo-strip";
+            photos.forEach(function (src, pi) {
+              var im = document.createElement("img");
+              im.className = "photo-mini";
+              im.src = src;
+              im.alt = "Photo " + (pi + 1) + " on this page — tap to see it larger";
+              im.addEventListener("click", function () { openLightbox(src); });
+              strip.appendChild(im);
+            });
+            card.appendChild(strip);
+            var fullBox = card.querySelector(".page-full");
+            photos.forEach(function (src, pi) {
+              var fim = document.createElement("img");
+              fim.className = "photo-full-img";
+              fim.src = src;
+              fim.alt = "Photo " + (pi + 1) + " on this page — tap to see it larger";
+              fim.addEventListener("click", function () { openLightbox(src); });
+              fullBox.appendChild(fim);
+            });
+          }
+          var links = entry.links || [];
+          if (links.length) {
+            var lbox = document.createElement("div");
+            links.forEach(function (lk) {
+              var a = document.createElement("a");
+              a.className = "btn link-btn";
+              a.href = lk.url;
+              a.target = "_blank";
+              a.rel = "noopener noreferrer";
+              a.textContent = linkMark(lk) + " " + displayLabel(lk);
+              lbox.appendChild(a);
+            });
+            card.appendChild(lbox);
+            var fullLinks = lbox.cloneNode(false);
+            links.forEach(function (lk) {
+              var a2 = document.createElement("a");
+              a2.className = "btn link-btn";
+              a2.href = lk.url;
+              a2.target = "_blank";
+              a2.rel = "noopener noreferrer";
+              a2.textContent = linkMark(lk) + " " + displayLabel(lk);
+              fullLinks.appendChild(a2);
+            });
+            card.querySelector(".page-full").appendChild(fullLinks);
+          }
+          var row = document.createElement("div");
+          row.className = "btn-row";
+          var readBtn = document.createElement("button");
+          readBtn.type = "button"; readBtn.className = "btn ghost small"; readBtn.textContent = "READ";
+          var full = card.querySelector(".page-full");
+          readBtn.addEventListener("click", function () {
+            full.hidden = !full.hidden;
+            readBtn.textContent = full.hidden ? "READ" : "CLOSE";
+          });
+          var editBtn = document.createElement("button");
+          editBtn.type = "button"; editBtn.className = "btn ghost small"; editBtn.textContent = "EDIT";
+          editBtn.addEventListener("click", function () {
+            loadIntoEditor(entry);
+            $("diStatus").textContent = "";
+            window.scrollTo({ top: $("diDate").getBoundingClientRect().top + window.scrollY - 140, behavior: "smooth" });
+          });
+          var delBtn = document.createElement("button");
+          delBtn.type = "button"; delBtn.className = "btn danger small"; delBtn.textContent = "DELETE";
+          delBtn.addEventListener("click", function () {
+            if (!armDelete(delBtn, "DELETE")) return;
+            diary = diary.filter(function (x) { return x.date !== entry.date; });
+            saveDiary(); renderAll();
+          });
+          row.appendChild(readBtn); row.appendChild(editBtn); row.appendChild(delBtn);
+          card.appendChild(row);
+          list.appendChild(card);
+        });
+      }
+
+      $("diDate").addEventListener("change", function () {
+        var ds = $("diDate").value;
+        var existing = ds ? diaryEntry(ds) : null;
+        if (existing) {
+          loadIntoEditor(existing);
+          $("diStatus").textContent = "This date already has a page — saving updates it.";
+        } else {
+          editorPhotos = [];
+          renderEditorPhotos();
+          $("diPhotoStatus").textContent = "";
+          editorLinks = [];
+          renderEditorLinks();
+          $("diLinkUrl").value = "";
+          $("diLinkLabel").value = "";
+          $("diLinkStatus").textContent = "";
+          $("diaryFormTitle").textContent = ds === todayStr() ? "Write today's page" : "Write a page";
+          $("diStatus").textContent = "";
+        }
+      });
+      $("diSave").addEventListener("click", function () {
+        var ds = $("diDate").value;
+        var st = $("diStatus");
+        st.classList.remove("err");
+        if (!ds || !parseDate(ds)) { st.textContent = "Pick a date for this page."; st.classList.add("err"); return; }
+        var text = $("diText").value.trim();
+        if (!text && !diaryMood) { st.textContent = "Write something, or pick a mood, before saving."; st.classList.add("err"); return; }
+        var wasUpdate = !!diaryEntry(ds);
+        upsertDiary(ds, diaryMood, text, editorPhotos, editorLinks);
+        renderAll();
+        $("diStatus").textContent = wasUpdate ? "Page updated." : "Page saved in the book.";
+        $("diaryFormTitle").textContent = "Editing the page of " + fmtDate(ds);
+      });
+
+      /* ---------------- SEARCH ---------------- */
+      $("searchBox").addEventListener("input", function () {
+        var q = this.value.trim().toLowerCase();
+        var box = $("searchResults");
+        box.innerHTML = "";
+        if (q.length < 2) {
+          if (q.length === 1) box.innerHTML = '<p class="empty-note">Type at least two letters.</p>';
+          return;
+        }
+        var hits = [];
+        events.slice().sort(evSort).forEach(function (e) {
+          var hay = (e.title + " " + (e.place || "") + " " + (e.notes || "")).toLowerCase();
+          if (hay.indexOf(q) >= 0) hits.push({ kind: "Event", date: e.date, title: e.title, sub: (e.time ? e.time + " · " : "") + (e.place || "") });
+        });
+        diary.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).forEach(function (p) {
+          var m = moodOf(p.mood);
+          var hay = ((p.text || "") + " " + (m ? m.label : "")).toLowerCase();
+          if (hay.indexOf(q) >= 0) hits.push({ kind: "Diary page", date: p.date, title: firstLine(p.text), sub: m ? m.emoji + " " + m.label : "" });
+        });
+        if (!hits.length) {
+          box.innerHTML = '<p class="empty-note">Nothing in the book matches “' + esc(this.value.trim()) + '”.</p>';
+          return;
+        }
+        box.innerHTML = '<p style="font-size:20px;margin-bottom:12px">' + hits.length + (hits.length === 1 ? " match" : " matches") + " found:</p>";
+        hits.forEach(function (h) {
+          var d = document.createElement("div");
+          d.className = "ev";
+          d.innerHTML = '<div class="ev-top"><span class="result-kind">' + esc(h.kind) + '</span><span class="ev-date">' + esc(fmtDate(h.date)) + "</span></div>" +
+            '<div class="ev-title" style="font-size:22px">' + esc(h.title) + "</div>" +
+            (h.sub ? '<div class="ev-meta">' + esc(h.sub) + "</div>" : "");
+          box.appendChild(d);
+        });
+      });
+
+      /* ---------------- BACKUP & IMPORT ---------------- */
+      function encVal(s) {
+        return String(s == null ? "" : s).replace(/\\/g, "\\\\").replace(/\r?\n/g, "\\n");
+      }
+      function decVal(s) {
+        return String(s || "").replace(/\\n/g, "\n").replace(/\\\\/g, "\\");
+      }
+      function buildBackup() {
+        var out = [];
+        out.push("SG DAYBOOK BACKUP v1");
+        out.push("Made: " + fmtDate(todayStr(), "big"));
+        out.push("");
+        events.slice().sort(evSort).forEach(function (e) {
+          out.push("[EVENT]");
+          out.push("date=" + e.date);
+          out.push("time=" + (e.time || ""));
+          out.push("title=" + encVal(e.title));
+          out.push("place=" + encVal(e.place || ""));
+          out.push("notes=" + encVal(e.notes || ""));
+          out.push("");
+        });
+        diary.slice().sort(function (a, b) { return a.date < b.date ? -1 : 1; }).forEach(function (p) {
+          out.push("[PAGE]");
+          out.push("date=" + p.date);
+          out.push("mood=" + (p.mood || ""));
+          out.push("text=" + encVal(p.text || ""));
+          (p.photos || []).forEach(function (src) { out.push("photo=" + encVal(src)); });
+          (p.links || []).forEach(function (lk) {
+            out.push("link=" + encVal(lk.url));
+            if (lk.label) out.push("linklabel=" + encVal(lk.label));
+          });
+          out.push("");
+        });
+        return out.join("\n");
+      }
+      function parseBackup(text) {
+        var lines = String(text || "").split(/\r?\n/);
+        var blocks = [], cur = null;
+        lines.forEach(function (ln) {
+          var t = ln.trim();
+          if (t === "[EVENT]" || t === "[PAGE]") {
+            if (cur) blocks.push(cur);
+            cur = { type: t === "[EVENT]" ? "event" : "page", fields: {}, photos: [], links: [] };
+          } else if (cur && t.indexOf("=") > 0) {
+            var k = t.slice(0, t.indexOf("=")).trim().toLowerCase();
+            var v = t.slice(t.indexOf("=") + 1);
+            if (k === "photo" && cur.type === "page") cur.photos.push(decVal(v));
+            else if (k === "link" && cur.type === "page") cur.links.push({ url: decVal(v), label: "" });
+            else if (k === "linklabel" && cur.type === "page" && cur.links.length) cur.links[cur.links.length - 1].label = decVal(v);
+            else cur.fields[k] = v;
+          }
+        });
+        if (cur) blocks.push(cur);
+        var res = { events: [], pages: [], skipped: 0 };
+        blocks.forEach(function (b) {
+          var f = b.fields;
+          if (b.type === "event") {
+            if (!f.date || !parseDate(f.date) || !decVal(f.title || "").trim()) { res.skipped++; return; }
+            res.events.push({
+              date: f.date, time: (f.time || "").trim(),
+              title: decVal(f.title).trim(), place: decVal(f.place || ""), notes: decVal(f.notes || "")
+            });
+          } else {
+            if (!f.date || !parseDate(f.date)) { res.skipped++; return; }
+            var mk = (f.mood || "").trim().toLowerCase();
+            if (!moodOf(mk)) mk = "";
+            var ph = (b.photos || []).filter(function (s) { return s.indexOf("data:image/") === 0; }).slice(0, MAX_PHOTOS);
+            var lk = (b.links || []).filter(function (l) { return isWebUrl(l.url); }).slice(0, MAX_LINKS)
+              .map(function (l) { return { url: normalizeWebUrl(l.url), label: (l.label || "").trim() }; });
+            res.pages.push({ date: f.date, mood: mk, text: decVal(f.text || ""), photos: ph, links: lk });
+          }
+        });
+        return res;
+      }
+
+      $("bkMake").addEventListener("click", function () {
+        $("bkText").value = buildBackup();
+        $("bkCopy").hidden = false;
+        $("bkStatus").textContent = "Backup ready — " + events.length + " events · " + diary.length + " pages. Copy it and keep it somewhere safe.";
+      });
+      $("bkCopy").addEventListener("click", function () {
+        var ta = $("bkText");
+        var done = function () { $("bkStatus").textContent = "Copied. Keep it somewhere safe — it is the whole book."; };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done, function () {
+            ta.select(); document.execCommand("copy"); done();
+          });
+        } else {
+          ta.select(); document.execCommand("copy"); done();
+        }
+      });
+      $("inBring").addEventListener("click", function () {
+        var st = $("inStatus");
+        st.classList.remove("err");
+        var text = $("inText").value;
+        if (!text.trim()) { st.textContent = "Paste a backup first."; st.classList.add("err"); return; }
+        if (text.indexOf("[EVENT]") < 0 && text.indexOf("[PAGE]") < 0) {
+          st.textContent = "That does not look like a Daybook backup — no [EVENT] or [PAGE] blocks found.";
+          st.classList.add("err"); return;
+        }
+        var res = parseBackup(text);
+        var addedE = 0, addedP = 0, skipped = res.skipped;
+        res.events.forEach(function (ne) {
+          var dup = events.some(function (e) {
+            return e.date === ne.date && (e.time || "") === (ne.time || "") && e.title === ne.title;
+          });
+          if (dup) { skipped++; return; }
+          ne.id = uid(); events.push(ne); addedE++;
+        });
+        res.pages.forEach(function (np) { upsertDiarySilent(np); addedP++; });
+        saveEvents(); saveDiary(); renderAll();
+        st.textContent = "Brought in: " + addedE + " events · " + addedP + " pages · Skipped " + skipped;
+      });
+      function upsertDiarySilent(np) {
+        var existing = diaryEntry(np.date);
+        if (existing) { existing.mood = np.mood; existing.text = np.text; existing.photos = (np.photos || []).slice(); existing.links = cloneLinks(np.links); }
+        else diary.push({ date: np.date, mood: np.mood, text: np.text, photos: (np.photos || []).slice(), links: cloneLinks(np.links) });
+      }
+
+      /* ---------------- VOICE DICTATION ----------------
+         Speech is turned into text by the browser / phone speech service.
+         The Daybook only ever receives the finished words, and only appends
+         them to what is already written in the field. */
+      var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      var VOICE_FALLBACK = "Voice typing is not available in this browser — tap the 🎤 microphone on your keyboard instead.";
+      var stopActiveVoice = null; // stops whichever field is listening now
+      function attachVoice(btn, field, note) {
+        if (!btn || !field) return;
+        var label = btn.textContent;
+        var rec = null, listening = false, base = "", finalText = "";
+        function paint() {
+          if (listening) {
+            btn.textContent = "🔴 LISTENING… TAP TO STOP";
+            btn.classList.add("listening");
+          } else {
+            btn.textContent = label;
+            btn.classList.remove("listening");
+          }
+        }
+        function stop() {
+          if (rec) { try { rec.stop(); } catch (e) {} }
+        }
+        btn.addEventListener("click", function () {
+          if (listening) { stop(); return; }
+          if (!SR) {
+            if (note) { note.textContent = VOICE_FALLBACK; note.hidden = false; }
+            return;
+          }
+          if (stopActiveVoice && stopActiveVoice !== stop) stopActiveVoice();
+          base = field.value || "";
+          finalText = "";
+          rec = new SR();
+          rec.lang = document.documentElement.lang || "en-US";
+          rec.interimResults = true;
+          rec.continuous = true;
+          rec.onresult = function (ev) {
+            var interim = "";
+            for (var i = ev.resultIndex; i < ev.results.length; i++) {
+              var r = ev.results[i];
+              if (r.isFinal) finalText += r[0].transcript;
+              else interim += r[0].transcript;
+            }
+            var spoken = (finalText + interim).replace(/\s+/g, " ").trim();
+            var b = base.replace(/\s+$/, "");
+            field.value = spoken ? (b ? b + " " + spoken : spoken) : base;
+          };
+          rec.onend = function () {
+            listening = false;
+            if (stopActiveVoice === stop) stopActiveVoice = null;
+            paint();
+          };
+          rec.onerror = function (ev2) {
+            listening = false;
+            if (stopActiveVoice === stop) stopActiveVoice = null;
+            paint();
+            if (note && ev2 && (ev2.error === "not-allowed" || ev2.error === "service-not-allowed")) {
+              note.textContent = "The microphone is blocked — allow microphone access for this page, or tap the 🎤 microphone on your keyboard instead.";
+              note.hidden = false;
+            }
+          };
+          try {
+            rec.start();
+            listening = true;
+            stopActiveVoice = stop;
+            paint();
+          } catch (e) {
+            listening = false;
+            paint();
+            if (note) { note.textContent = VOICE_FALLBACK; note.hidden = false; }
+          }
+        });
+      }
+
+      /* ---------------- init ---------------- */
+      function renderAll() { renderToday(); renderEvents(); renderDiary(); }
+      attachVoice($("evTitleSpeak"), $("evTitle"), $("evTitleNote"));
+      attachVoice($("evNotesSpeak"), $("evNotes"), $("evNotesNote"));
+      attachVoice($("diSpeak"), $("diText"), $("diNote"));
+      $("evDate").value = todayStr();
+      $("diDate").value = todayStr();
+      buildMoodChips($("diMoods"), function () { return diaryMood; }, function (v) { diaryMood = v; });
+      renderAll();
+    </script>
+  </body>
+</html>
