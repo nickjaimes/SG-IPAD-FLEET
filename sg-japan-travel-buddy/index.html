@@ -1,0 +1,853 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>SG Japan Travel Buddy</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root{
+        --bg:#fbfaf6; --panel:#ffffff; --panel2:#f1ede1;
+        --ink:#1c2733; --ink-soft:#43536a;
+        --indigo:#274b8f; --indigo-deep:#1b3565; --indigo-soft:#dbe5f5;
+        --verm:#bc3a24; --verm-deep:#93301f; --verm-soft:#fbe9e2;
+        --gold:#a5761f; --gold-soft:#f6ecd4;
+        --line:#ddd5c2; --shadow:rgba(27,53,101,.16);
+        color-scheme: light;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,sans-serif;
+        font-size:19px; line-height:1.55;
+      }
+      h1,h2,h3{ font-family:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif; line-height:1.25; margin:0; }
+      img{ max-width:100%; display:block; }
+      a{ color:var(--indigo); }
+      .wrap{ max-width:1080px; margin:0 auto; padding:0 16px 64px; }
+
+      /* language bar */
+      .langbar{
+        position:sticky; top:0; z-index:50;
+        background:var(--indigo-deep); color:#fff;
+        display:flex; align-items:center; gap:10px;
+        padding:10px 14px; box-shadow:0 2px 10px var(--shadow);
+      }
+      .langbar .brand{ font-family:"Shippori Mincho",serif; font-weight:800; font-size:1.02rem; letter-spacing:.02em; margin-right:auto; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .langbtn{
+        font:inherit; font-weight:900; font-size:1rem; cursor:pointer;
+        border:2px solid rgba(255,255,255,.55); background:transparent; color:#fff;
+        border-radius:12px; padding:10px 14px; min-height:48px;
+      }
+      .langbtn[aria-pressed="true"]{ background:var(--verm); border-color:var(--verm); }
+      .langbtn:active{ transform:translateY(2px); }
+
+      @media (max-width:560px){
+        .brandlong{ display:none; }
+        .langbtn{ padding:10px 11px; }
+        .langbar .brand{ font-size:.95rem; }
+      }
+      /* hero */
+      .hero{ position:relative; margin:0 -16px; }
+      .hero img{ width:100%; height:min(58vh,480px); object-fit:cover; }
+      .hero .veil{
+        position:absolute; inset:auto 0 0 0; padding:56px 20px 22px;
+        background:linear-gradient(to top, rgba(10,18,32,.88) 30%, rgba(10,18,32,0));
+        color:#fff;
+      }
+      .hero h1{ font-size:clamp(2rem,7.2vw,3.4rem); font-weight:800; text-shadow:0 2px 14px rgba(0,0,0,.5); }
+      .hero .jp{ font-size:clamp(1.05rem,3.4vw,1.4rem); font-weight:700; opacity:.92; margin-top:2px; }
+      .hero p{ font-size:clamp(1.02rem,3.6vw,1.25rem); max-width:640px; margin:10px 0 0; }
+      .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+      .chip{
+        background:rgba(255,255,255,.14); border:1.5px solid rgba(255,255,255,.5);
+        border-radius:999px; padding:7px 14px; font-weight:700; font-size:.95rem;
+      }
+
+      /* room nav */
+      .roomnav{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin:22px 0 6px; }
+      @media (min-width:760px){ .roomnav{ grid-template-columns:repeat(3,1fr); } }
+      .roomnav a{
+        display:flex; align-items:center; gap:10px; text-decoration:none;
+        background:var(--panel); color:var(--ink); border:2px solid var(--line);
+        border-radius:16px; padding:14px; min-height:64px;
+        font-weight:900; font-size:1.06rem; line-height:1.3;
+        box-shadow:0 4px 0 var(--line);
+      }
+      .roomnav a:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--line); }
+      .roomnav .ic{ font-size:1.5rem; line-height:1; }
+
+      section{ margin-top:44px; scroll-margin-top:84px; }
+      .sec-head{ display:flex; align-items:baseline; gap:12px; border-bottom:3px solid var(--verm); padding-bottom:8px; margin-bottom:18px; }
+      .sec-head .no{ font-family:"Shippori Mincho",serif; font-weight:800; color:var(--verm); font-size:1.5rem; }
+      .sec-head h2{ font-size:clamp(1.55rem,5.4vw,2.1rem); font-weight:800; }
+      .sec-head .jp{ color:var(--ink-soft); font-weight:700; font-size:1rem; }
+      .lead{ font-size:1.08rem; max-width:720px; }
+
+      /* journey steps */
+      .steps{ display:grid; gap:12px; }
+      @media (min-width:760px){ .steps{ grid-template-columns:1fr 1fr; } }
+      .step{ background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:16px 18px; display:flex; gap:14px; }
+      .step .n{
+        flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+        background:var(--indigo); color:#fff; font-weight:900; font-size:1.3rem;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .step h3{ font-size:1.18rem; margin-bottom:4px; }
+      .step p{ margin:0; color:var(--ink-soft); font-size:1rem; }
+
+      /* place cards */
+      .places{ display:grid; gap:18px; }
+      @media (min-width:680px){ .places{ grid-template-columns:1fr 1fr; } }
+      @media (min-width:1000px){ .places{ grid-template-columns:1fr 1fr 1fr; } }
+      .place{ background:var(--panel); border:2px solid var(--line); border-radius:18px; overflow:hidden; display:flex; flex-direction:column; }
+      .place img{ width:100%; height:190px; object-fit:cover; }
+      .place .body{ padding:16px 18px 18px; display:flex; flex-direction:column; gap:8px; flex:1; }
+      .place h3{ font-size:1.4rem; font-weight:800; }
+      .place .jpname{ color:var(--verm); font-weight:900; font-size:1rem; }
+      .place p{ margin:0; color:var(--ink-soft); font-size:1rem; }
+      .place .meta{ display:flex; flex-wrap:wrap; gap:8px; margin-top:2px; }
+      .tag{ background:var(--indigo-soft); color:var(--indigo-deep); border-radius:999px; padding:5px 12px; font-size:.92rem; font-weight:700; }
+      .tag.gold{ background:var(--gold-soft); color:var(--gold); }
+      .mapbtn{
+        margin-top:auto; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        background:var(--indigo); color:#fff; text-decoration:none; font-weight:900;
+        border-radius:14px; padding:13px 16px; min-height:52px; font-size:1.02rem;
+        box-shadow:0 4px 0 var(--indigo-deep);
+      }
+      .mapbtn:active{ transform:translateY(3px); box-shadow:0 1px 0 var(--indigo-deep); }
+
+      /* info cards */
+      .cards{ display:grid; gap:14px; }
+      @media (min-width:760px){ .cards{ grid-template-columns:1fr 1fr; } }
+      .card{ background:var(--panel); border:2px solid var(--line); border-radius:16px; padding:18px; }
+      .card h3{ font-size:1.22rem; margin-bottom:6px; }
+      .card h3 .ic{ margin-right:8px; }
+      .card p{ margin:0; color:var(--ink-soft); font-size:1.02rem; }
+      .card p + p{ margin-top:8px; }
+      .card .fact{ color:var(--ink); font-weight:700; }
+
+      /* seasons */
+      .seasons{ display:grid; gap:14px; }
+      @media (min-width:680px){ .seasons{ grid-template-columns:1fr 1fr; } }
+      @media (min-width:1000px){ .seasons{ grid-template-columns:repeat(4,1fr); } }
+      .season{ border-radius:16px; padding:18px; border:2px solid var(--line); background:var(--panel); }
+      .season .big{ font-size:2rem; }
+      .season h3{ font-size:1.2rem; margin:6px 0 4px; }
+      .season .when{ font-weight:900; color:var(--verm); font-size:.98rem; }
+      .season p{ margin:6px 0 0; color:var(--ink-soft); font-size:.99rem; }
+
+      /* checklist */
+      .checklist{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+      @media (min-width:760px){ .checklist{ grid-template-columns:1fr 1fr; } }
+      .checklist li{
+        background:var(--panel); border:2px solid var(--line); border-radius:14px;
+        padding:13px 16px 13px 48px; position:relative; font-size:1.02rem;
+      }
+      .checklist li::before{
+        content:"✓"; position:absolute; left:14px; top:50%; transform:translateY(-50%);
+        width:24px; height:24px; border-radius:7px; background:var(--verm); color:#fff;
+        font-weight:900; font-size:.95rem; display:flex; align-items:center; justify-content:center;
+      }
+      .checklist b{ display:block; font-size:1.05rem; }
+      .checklist span{ color:var(--ink-soft); font-size:.97rem; }
+
+      /* desk */
+      .desk{ background:var(--panel); border:2px solid var(--line); border-radius:18px; padding:20px; }
+      .desk label{ display:block; font-weight:900; margin:14px 0 6px; font-size:1.05rem; }
+      .desk label:first-child{ margin-top:0; }
+      .desk select{
+        width:100%; font:inherit; font-size:1.05rem; font-weight:700;
+        padding:12px; min-height:54px; border-radius:12px;
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+      }
+      .bigbtn{
+        font:inherit; font-weight:900; font-size:1.12rem; cursor:pointer; width:100%;
+        border:none; border-radius:14px; padding:15px 18px; min-height:58px; margin-top:18px;
+        background:var(--verm); color:#fff; box-shadow:0 5px 0 var(--verm-deep);
+      }
+      .bigbtn:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--verm-deep); }
+      .bigbtn.indigo{ background:var(--indigo); box-shadow:0 5px 0 var(--indigo-deep); }
+      .bigbtn.indigo:active{ box-shadow:0 1px 0 var(--indigo-deep); }
+      .desk textarea{
+        width:100%; margin-top:16px; font:inherit; font-size:1rem; line-height:1.5;
+        border:2px solid var(--line); border-radius:12px; padding:14px;
+        background:var(--bg); color:var(--ink); min-height:230px; resize:vertical;
+      }
+      .copied{ display:none; margin-top:10px; font-weight:900; color:var(--verm); }
+      .copied.show{ display:block; }
+
+      /* phrases */
+      .phrases{ display:grid; gap:10px; }
+      .phrase{
+        display:flex; align-items:center; gap:14px; width:100%; text-align:left;
+        background:var(--panel); border:2px solid var(--line); border-radius:14px;
+        padding:13px 16px; cursor:pointer; font:inherit; color:var(--ink);
+        box-shadow:0 3px 0 var(--line); min-height:64px;
+      }
+      .phrase:active{ transform:translateY(2px); box-shadow:0 1px 0 var(--line); }
+      .phrase .jp{ font-size:1.28rem; font-weight:900; flex:1; line-height:1.35; }
+      .phrase .jp small{ display:block; font-size:.95rem; font-weight:700; color:var(--indigo); }
+      .phrase .mean{ color:var(--ink-soft); font-size:.99rem; max-width:42%; text-align:right; }
+      .phrase .cp{ flex:0 0 auto; font-size:1.15rem; }
+
+      /* safety */
+      .sosgrid{ display:grid; gap:12px; }
+      @media (min-width:680px){ .sosgrid{ grid-template-columns:1fr 1fr; } }
+      .sos{
+        display:flex; align-items:center; gap:14px; text-decoration:none;
+        border-radius:16px; padding:18px; min-height:76px;
+        background:var(--verm); color:#fff; font-weight:900; font-size:1.25rem;
+        box-shadow:0 5px 0 var(--verm-deep);
+      }
+      .sos:active{ transform:translateY(4px); box-shadow:0 1px 0 var(--verm-deep); }
+      .sos small{ display:block; font-size:.98rem; font-weight:700; opacity:.92; }
+      .sos.blue{ background:var(--indigo); box-shadow:0 5px 0 var(--indigo-deep); }
+      .sos.blue:active{ box-shadow:0 1px 0 var(--indigo-deep); }
+      .note{ background:var(--gold-soft); border:2px solid var(--gold); border-radius:14px; padding:16px 18px; margin-top:14px; }
+      .note p{ margin:0; font-size:1.02rem; }
+
+      footer{ margin-top:52px; border-top:2px solid var(--line); padding-top:18px; color:var(--ink-soft); font-size:.92rem; }
+      footer p{ margin:4px 0; }
+    </style>
+  </head>
+  <body>
+    <div class="langbar">
+      <div class="brand">🇯🇵 <span class="brandlong">SG JAPAN </span>TRAVEL BUDDY</div>
+      <button class="langbtn" data-lang="en" aria-pressed="true">EN</button>
+      <button class="langbtn" data-lang="ja" aria-pressed="false">日本語</button>
+      <button class="langbtn" data-lang="es" aria-pressed="false">ES</button>
+    </div>
+
+    <div class="wrap">
+      <header class="hero">
+        <img src="assets/img-01.jpg" alt="Mount Fuji behind the red Chureito Pagoda, framed by cherry blossoms" />
+        <div class="veil">
+          <h1 data-i18n="hero_title">Japan, made friendly</h1>
+          <div class="jp">日本をもっと身近に</div>
+          <p data-i18n="hero_sub">A travel buddy for first-timers and returning friends — the places to love, the trains that just work, the food to hunt down, and the manners that open doors.</p>
+          <div class="chips">
+            <span class="chip" data-i18n="chip1">🗾 7 destinations</span>
+            <span class="chip" data-i18n="chip2">🚃 Trains made simple</span>
+            <span class="chip" data-i18n="chip3">🗣️ Tap-to-copy phrases</span>
+          </div>
+        </div>
+      </header>
+
+      <nav class="roomnav" aria-label="Rooms">
+        <a href="#path"><span class="ic">🛤️</span><span data-i18n="nav_path">The Journey</span></a>
+        <a href="#places"><span class="ic">🗾</span><span data-i18n="nav_places">Places to Love</span></a>
+        <a href="#trains"><span class="ic">🚃</span><span data-i18n="nav_trains">Getting Around</span></a>
+        <a href="#food"><span class="ic">🍜</span><span data-i18n="nav_food">Eat &amp; Drink</span></a>
+        <a href="#manners"><span class="ic">🙇</span><span data-i18n="nav_manners">Manners</span></a>
+        <a href="#seasons"><span class="ic">🌸</span><span data-i18n="nav_seasons">Four Seasons</span></a>
+        <a href="#pack"><span class="ic">🎒</span><span data-i18n="nav_pack">Pack &amp; Prepare</span></a>
+        <a href="#desk"><span class="ic">🧳</span><span data-i18n="nav_desk">The Trip Desk</span></a>
+        <a href="#words"><span class="ic">🗣️</span><span data-i18n="nav_words">Words for the Road</span></a>
+        <a href="#safe"><span class="ic">🛟</span><span data-i18n="nav_safe">If Things Go Wrong</span></a>
+      </nav>
+
+      <section id="path">
+        <div class="sec-head"><span class="no">一</span><h2 data-i18n="path_h">The Journey</h2><span class="jp">旅の流れ</span></div>
+        <p class="lead" data-i18n="path_lead">Every good Japan trip follows the same gentle rhythm. Here is the shape of it, from touchdown to the flight home.</p>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><div><h3 data-i18n="s1_h">Land &amp; settle</h3><p data-i18n="s1_p">Clear immigration, pick up your IC card and pocket Wi-Fi or eSIM at the airport, and ride the airport train into the city. First evening: a convenience-store feast and an early night.</p></div></div>
+          <div class="step"><div class="n">2</div><div><h3 data-i18n="s2_h">Learn your home base</h3><p data-i18n="s2_p">Walk your neighbourhood. Find your station, your convenience store, your morning coffee. A trip feels easy once the first street feels like yours.</p></div></div>
+          <div class="step"><div class="n">3</div><div><h3 data-i18n="s3_h">One big sight a day</h3><p data-i18n="s3_p">Japan rewards slowness. Pick one headline sight each morning, then let the afternoon wander — side streets, shrines, arcades and snacks find you.</p></div></div>
+          <div class="step"><div class="n">4</div><div><h3 data-i18n="s4_h">Ride the shinkansen</h3><p data-i18n="s4_p">When you change cities, the bullet train is the joy itself. Reserve a seat, buy an ekiben lunch box at the station, and watch Fuji slide past the window.</p></div></div>
+          <div class="step"><div class="n">5</div><div><h3 data-i18n="s5_h">Send the bags ahead</h3><p data-i18n="s5_p">Hotels and convenience stores can forward your luggage to your next hotel or the airport (takuhaibin). Travel hands-free; your suitcase meets you there.</p></div></div>
+          <div class="step"><div class="n">6</div><div><h3 data-i18n="s6_h">Leave room for souvenirs</h3><p data-i18n="s6_p">Station shops and department-store food halls are treasure caves. Pack a foldable bag, keep your passport handy for tax-free shopping, and buy the thing — you will not pass this way again.</p></div></div>
+        </div>
+      </section>
+
+      <section id="places">
+        <div class="sec-head"><span class="no">二</span><h2 data-i18n="places_h">Places to Love</h2><span class="jp">おすすめの場所</span></div>
+        <p class="lead" data-i18n="places_lead">Seven destinations, seven different Japans. Tap a map button to open any place in Google Maps.</p>
+        <div class="places" id="placeGrid"></div>
+      </section>
+
+      <section id="trains">
+        <div class="sec-head"><span class="no">三</span><h2 data-i18n="trains_h">Getting Around</h2><span class="jp">交通</span></div>
+        <div class="cards">
+          <div class="card"><h3><span class="ic">💳</span><span data-i18n="t1_h">The IC card is your key</span></h3><p data-i18n="t1_p">Suica and PASMO cards tap you onto trains, subways and buses, and pay at convenience stores and vending machines. Visitors can pick up a Welcome Suica at the airport — no deposit, valid 28 days. On iPhone, add a Mobile Suica in Apple Wallet before you land.</p></div>
+          <div class="card"><h3><span class="ic">🚅</span><span data-i18n="t2_h">Shinkansen, the bullet train</span></h3><p data-i18n="t2_p">Tokyo to Kyoto takes about 2 hours 15 minutes by Nozomi. Reserve seats at any big station or by app — and sit on the right side from Tokyo for a Mount Fuji view on a clear day.</p><p class="fact" data-i18n="t2_f">Suitcases with total dimensions over 160 cm need a reserved oversized-baggage seat.</p></div>
+          <div class="card"><h3><span class="ic">🎫</span><span data-i18n="t3_h">Japan Rail Pass — do the maths</span></h3><p data-i18n="t3_p">The nationwide JR Pass (7, 14 or 21 days) rose in price in 2023 — the 7-day ordinary pass is ¥50,000. It pays off only with several long shinkansen rides in a short window. Add up your planned trips first, and check the current price before you buy.</p></div>
+          <div class="card"><h3><span class="ic">✈️</span><span data-i18n="t4_h">From the airports</span></h3><p data-i18n="t4_p">Haneda is Tokyo's close-in airport — about 15–30 minutes to the city. From Narita, the Narita Express and Keisei Skyliner reach central Tokyo in about 40–60 minutes; airport buses are slower but drop you at major hotels.</p></div>
+          <div class="card"><h3><span class="ic">🗺️</span><span data-i18n="t5_h">Let the phone navigate</span></h3><p data-i18n="t5_p">Google Maps is superb in Japan: platform numbers, train car positions, exit numbers and walking routes are all there. Follow the exit number it gives you — big stations like Shinjuku and Tokyo are cities underground.</p></div>
+          <div class="card"><h3><span class="ic">🚕</span><span data-i18n="t6_h">Taxis &amp; buses</span></h3><p data-i18n="t6_p">Taxi doors open by themselves — never pull them. In Kyoto, city buses reach the sights better than the subway; board at the back, pay when you get off. Everywhere, queue calmly and let passengers off first.</p></div>
+        </div>
+      </section>
+
+      <section id="food">
+        <div class="sec-head"><span class="no">四</span><h2 data-i18n="food_h">Eat &amp; Drink</h2><span class="jp">食</span></div>
+        <div class="cards">
+          <div class="card"><h3><span class="ic">🍜</span><span data-i18n="f1_h">Order like a local</span></h3><p data-i18n="f1_p">Many ramen and noodle shops sell meal tickets from a machine at the door: put money in, press the picture, hand the ticket to the cook. No Japanese needed — your eyes and appetite do the ordering.</p></div>
+          <div class="card"><h3><span class="ic">🏪</span><span data-i18n="f2_h">The mighty convenience store</span></h3><p data-i18n="f2_p">Konbini are open 24 hours with food travellers dream about: onigiri, egg sandwiches, fried chicken, hot coffee and seasonal desserts. Staff will warm your bento and hand you chopsticks without being asked.</p></div>
+          <div class="card"><h3><span class="ic">🍣</span><span data-i18n="f3_h">Eat the region</span></h3><p data-i18n="f3_p">Every place has its pride: takoyaki and kushikatsu in Osaka, okonomiyaki in Hiroshima, soup curry and seafood in Hokkaido, chanpuru in Okinawa. Ask any local what their town tastes like — they will light up.</p></div>
+          <div class="card"><h3><span class="ic">🍱</span><span data-i18n="f4_h">Depachika &amp; ekiben</span></h3><p data-i18n="f4_p">Department-store basements (depachika) are glittering food halls — perfect for a picnic haul. At stations, ekiben lunch boxes are regional souvenirs you eat on the train. Both are half the fun of travelling here.</p></div>
+        </div>
+      </section>
+
+      <section id="manners">
+        <div class="sec-head"><span class="no">五</span><h2 data-i18n="manners_h">Manners That Matter</h2><span class="jp">マナー</span></div>
+        <p class="lead" data-i18n="manners_lead">Small kindnesses, noticed everywhere. None of these are hard — and locals quietly love visitors who try.</p>
+        <div class="cards">
+          <div class="card"><h3><span class="ic">🤫</span><span data-i18n="m1_h">Quiet on the train</span></h3><p data-i18n="m1_p">Keep voices low, set your phone to silent (manner mode), and take calls on the platform, not the carriage. Eating and drinking is fine on long-distance trains, not on city commutes.</p></div>
+          <div class="card"><h3><span class="ic">🚶</span><span data-i18n="m2_h">Escalator sides</span></h3><p data-i18n="m2_p">Stand on one side so others can pass: on the left in Tokyo and most of Japan, on the right in Osaka and Kansai. When in doubt, copy the person in front of you.</p></div>
+          <div class="card"><h3><span class="ic">👟</span><span data-i18n="m3_h">Shoes off, slippers on</span></h3><p data-i18n="m3_p">At homes, temples, traditional inns and some restaurants, shoes come off at the step. Point your shoes toward the door, and never step on tatami in slippers — socks or bare feet only.</p></div>
+          <div class="card"><h3><span class="ic">♨️</span><span data-i18n="m4_h">Onsen bathing</span></h3><p data-i18n="m4_p">Wash fully at the showers before entering the bath, keep towels out of the water, and leave swimsuits behind — baths are enjoyed naked, split by gender. Some baths still refuse tattoos; cover small ones or look for tattoo-friendly baths.</p></div>
+          <div class="card"><h3><span class="ic">💴</span><span data-i18n="m5_h">No tipping, ever</span></h3><p data-i18n="m5_p">Tipping is not part of life in Japan and can cause confusion. Great service is simply the standard. A smile and a warm “arigatō gozaimasu” is the right thank-you.</p></div>
+          <div class="card"><h3><span class="ic">🗑️</span><span data-i18n="m6_h">Carry your rubbish</span></h3><p data-i18n="m6_p">Public bins are rare, yet streets are spotless — everyone carries their trash home or to the shop that sold the snack. Slip a small bag into your daypack and you are one of the team.</p></div>
+        </div>
+      </section>
+
+      <section id="seasons">
+        <div class="sec-head"><span class="no">六</span><h2 data-i18n="seasons_h">Four Seasons</h2><span class="jp">四季</span></div>
+        <div class="seasons" id="seasonGrid"></div>
+      </section>
+
+      <section id="pack">
+        <div class="sec-head"><span class="no">七</span><h2 data-i18n="pack_h">Pack &amp; Prepare</h2><span class="jp">準備</span></div>
+        <ul class="checklist">
+          <li><b data-i18n="p1_h">Passport &amp; entry form</b><span data-i18n="p1_p">Fill in the Visit Japan Web forms before you fly to sail through immigration and customs with a QR code.</span></li>
+          <li><b data-i18n="p2_h">Cash, some always</b><span data-i18n="p2_p">Cards rule in cities, but small shrines, markets and rural shops are cash-only. 7-Eleven ATMs reliably accept foreign cards.</span></li>
+          <li><b data-i18n="p3_h">Data from day one</b><span data-i18n="p3_p">An eSIM or pocket Wi-Fi keeps maps, translation and train times alive. Order before you fly; pick up or activate at the airport.</span></li>
+          <li><b data-i18n="p4_h">Tax-free shopping</b><span data-i18n="p4_p">Spend ¥5,000 or more in one tax-free shop in a day and show your passport. Japan's tax-free rules changed in late 2026 — the shop counter will guide you through the current steps.</span></li>
+          <li><b data-i18n="p5_h">Coins will multiply</b><span data-i18n="p5_p">¥100 and ¥500 coins run vending machines, lockers and shrine offerings. A small coin pouch saves a hundred pocket digs.</span></li>
+          <li><b data-i18n="p6_h">Medicine &amp; paperwork</b><span data-i18n="p6_p">Some common medicines abroad are restricted in Japan. Check your prescriptions before you fly, and carry travel insurance details on your phone.</span></li>
+        </ul>
+      </section>
+
+      <section id="desk">
+        <div class="sec-head"><span class="no">八</span><h2 data-i18n="desk_h">The Trip Desk</h2><span class="jp">旅の相談所</span></div>
+        <p class="lead" data-i18n="desk_lead">Pick a base, a length and a travelling style — the Desk writes you a day-by-day starter plan. Copy it, keep it in your notes, and bend it as the trip unfolds.</p>
+        <div class="desk">
+          <label for="dBase" data-i18n="desk_base">Your base</label>
+          <select id="dBase">
+            <option value="tokyo" data-i18n="opt_tokyo">Tokyo &amp; day trips</option>
+            <option value="kansai" data-i18n="opt_kansai">Kyoto · Osaka · Nara</option>
+            <option value="both" data-i18n="opt_both">Tokyo + Kansai (the golden route)</option>
+          </select>
+          <label for="dDays" data-i18n="desk_days">Trip length</label>
+          <select id="dDays">
+            <option value="3" class="dayopt" data-n="3">3 days</option>
+            <option value="5" class="dayopt" data-n="5" selected>5 days</option>
+            <option value="7" class="dayopt" data-n="7">7 days</option>
+          </select>
+          <label for="dStyle" data-i18n="desk_style">Travelling style</label>
+          <select id="dStyle">
+            <option value="classic" data-i18n="opt_classic">First-timer classics</option>
+            <option value="food" data-i18n="opt_food">Food lover</option>
+            <option value="nature" data-i18n="opt_nature">Nature &amp; quiet</option>
+            <option value="family" data-i18n="opt_family">Family fun</option>
+            <option value="photo" data-i18n="opt_photo">Photographer's eye</option>
+          </select>
+          <button class="bigbtn" id="deskGo" data-i18n="desk_go">✍️ Write my plan</button>
+          <textarea id="deskOut" readonly aria-label="Your trip plan"></textarea>
+          <button class="bigbtn indigo" id="deskCopy" data-i18n="desk_copy">📋 Copy the plan</button>
+          <div class="copied" id="deskCopied" data-i18n="copied_msg">Copied! Paste it anywhere you keep your trip notes.</div>
+        </div>
+      </section>
+
+      <section id="words">
+        <div class="sec-head"><span class="no">九</span><h2 data-i18n="words_h">Words for the Road</h2><span class="jp">旅の言葉</span></div>
+        <p class="lead" data-i18n="words_lead">Twelve phrases that carry a whole trip. Tap any card to copy the Japanese — paste it into a translation app to hear it spoken.</p>
+        <div class="phrases" id="phraseGrid"></div>
+        <div class="copied" id="phraseCopied" data-i18n="copied_phrase">Copied! Show it, paste it, or let your phone say it.</div>
+      </section>
+
+      <section id="safe">
+        <div class="sec-head"><span class="no">十</span><h2 data-i18n="safe_h">If Things Go Wrong</h2><span class="jp">もしもの時</span></div>
+        <p class="lead" data-i18n="safe_lead">Japan is one of the safest countries on earth — and help is never far. Save these two numbers before you need them.</p>
+        <div class="sosgrid">
+          <a class="sos" href="tel:110">📞 110<small data-i18n="safe_police">Police — crime, accidents, lost &amp; found</small></a>
+          <a class="sos blue" href="tel:119">🚑 119<small data-i18n="safe_fire">Fire &amp; ambulance — free, day and night</small></a>
+        </div>
+        <div class="note">
+          <p data-i18n="safe_quake">🌏 Earthquakes are part of life here. If the ground shakes: drop, cover your head, and wait it out — then follow the staff and the crowd to open ground. For live quake alerts, evacuation maps and SOS tools on your phone, Nick's companion app SAFEWAY GUARDIAN was built for exactly this.</p>
+        </div>
+        <div class="note">
+          <p data-i18n="safe_lost">🧭 Lost something? Retrace to the station or shop — lost property in Japan is famous for coming back. Station lost-and-found desks reunite travellers with wallets and cameras every day. For a lost passport, contact your embassy in Tokyo.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p data-i18n="foot_credits">Photos: Mount Fuji &amp; Chureito Pagoda (Wakacje.pl) · Fushimi Inari, Kyoto (Tuebke blog) · Shibuya, Tokyo (Links International) · Dotonbori, Osaka (Teemu Järvinen) · Nara deer (Travelling Japan) · Itsukushima Shrine, Miyajima (Odyssey Traveller) · Furano lavender, Hokkaido (Hokkaido Tourism) · Kerama Islands, Okinawa (Okinawa Story).</p>
+        <p data-i18n="foot_line">SG Japan Travel Buddy — a QUENNE Initiative travel companion by Nick Santiago. Prices and rules change; check official counters and sites as you go.</p>
+      </footer>
+    </div>
+
+    <script>
+    var PLACES = [
+      { name:"Tokyo", jp:"東京", img:"assets/img-02.jpg", q:"Shibuya City Tokyo",
+        alt:"Shibuya Crossing in Tokyo at night, crowds under neon billboards",
+        desc:{ en:"The capital that never sits still: Shibuya's scramble, Asakusa's old temple streets, Akihabara's arcades — and the best base for Fuji and Nikko day trips.",
+               ja:"眠らない首都。渋谷のスクランブル交差点、浅草の古い寺町、秋葉原のゲームセンター。そして富士山や日光への日帰り旅行の拠点にも最適です。",
+               es:"La capital que nunca se detiene: el cruce de Shibuya, las calles antiguas de Asakusa, las arcadas de Akihabara — y la mejor base para excursiones al monte Fuji y Nikko." },
+        days:{ en:"3–4 days", ja:"3〜4日", es:"3–4 días" }, best:{ en:"Year-round", ja:"通年", es:"Todo el año" } },
+      { name:"Kyoto", jp:"京都", img:"assets/img-03.jpg", q:"Fushimi Inari Taisha Kyoto",
+        alt:"The vermilion torii gate tunnel at Fushimi Inari Shrine, Kyoto",
+        desc:{ en:"A thousand vermilion gates at Fushimi Inari, bamboo groves in Arashiyama, the Golden Pavilion, and geisha-quiet Gion at dusk.",
+               ja:"伏見稲荷の千本鳥居、嵐山の竹林、金閣寺、そして夕暮れに静まり返る祇園。日本の心が息づく街です。",
+               es:"Mil puertas bermellón en Fushimi Inari, bambú en Arashiyama, el Pabellón Dorado y el silencioso Gion al atardecer." },
+        days:{ en:"2–3 days", ja:"2〜3日", es:"2–3 días" }, best:{ en:"Spring & autumn", ja:"春と秋", es:"Primavera y otoño" } },
+      { name:"Osaka", jp:"大阪", img:"assets/img-04.jpg", q:"Dotonbori Osaka",
+        alt:"Dotonbori street in Osaka at night under the great neon gateway sign",
+        desc:{ en:"Japan's kitchen. Dotonbori's neon canal, takoyaki stands on every corner, a mighty castle, and the friendliest crowds in the country.",
+               ja:"日本の台所。道頓堀のネオンと運河、角ごとにあるたこ焼き屋、大阪城、そして日本一フレンドリーな人々。",
+               es:"La cocina de Japón. El canal de neón de Dotonbori, takoyaki en cada esquina, un gran castillo y la gente más amable del país." },
+        days:{ en:"1–2 days", ja:"1〜2日", es:"1–2 días" }, best:{ en:"Year-round", ja:"通年", es:"Todo el año" } },
+      { name:"Nara", jp:"奈良", img:"assets/img-05.jpg", q:"Nara Park Japan",
+        alt:"A sika deer in Nara Park looking back at the camera",
+        desc:{ en:"Deer bow for crackers in the park, and the Great Buddha sits serene in Tōdai-ji, the world's largest wooden building. An easy half-day from Kyoto or Osaka.",
+               ja:"公園では鹿がお辞儀してせんべいをおねだり。東大寺では大仏様が世界最大の木造建築の中で静かに座ります。京都・大阪から気軽な半日旅。",
+               es:"Los ciervos hacen reverencias por galletas en el parque, y el Gran Buda reposa en Todai-ji, el edificio de madera más grande del mundo. Media jornada fácil desde Kioto u Osaka." },
+        days:{ en:"Half–1 day", ja:"半日〜1日", es:"Medio día–1 día" }, best:{ en:"Spring & autumn", ja:"春と秋", es:"Primavera y otoño" } },
+      { name:"Hiroshima & Miyajima", jp:"広島・宮島", img:"assets/img-06.jpg", q:"Itsukushima Shrine Miyajima",
+        alt:"The great floating torii gate of Itsukushima Shrine in the sea at Miyajima",
+        desc:{ en:"A city of peace and memory, then a ferry to Miyajima where the great torii gate floats on the sea at high tide. Try the oysters and the maple-leaf momiji cakes.",
+               ja:"平和と記憶の街・広島からフェリーで宮島へ。満潮時、海に浮かぶ大鳥居が待っています。牡蠣ともみじ饅頭もぜひ。",
+               es:"Una ciudad de paz y memoria, y luego el ferri a Miyajima, donde la gran puerta torii flota sobre el mar con la marea alta. Prueba las ostras y los dulces momiji." },
+        days:{ en:"1 day", ja:"1日", es:"1 día" }, best:{ en:"Year-round", ja:"通年", es:"Todo el año" } },
+      { name:"Hokkaido", jp:"北海道", img:"assets/img-07.jpg", q:"Farm Tomita Furano Hokkaido",
+        alt:"Lavender fields in Furano, Hokkaido, under a blue sky",
+        desc:{ en:"The wild north: Sapporo's snow festival in February, Furano's lavender seas in July, and the freshest seafood bowls in Japan.",
+               ja:"雄大な北の大地。2月は札幌雪まつり、7月は富良野のラベンダーの海。そして日本一新鮮な海鮮丼。",
+               es:"El norte salvaje: el festival de nieve de Sapporo en febrero, los mares de lavanda de Furano en julio y los cuencos de marisco más frescos de Japón." },
+        days:{ en:"3+ days", ja:"3日以上", es:"3+ días" }, best:{ en:"Feb & Jul", ja:"2月と7月", es:"Febrero y julio" } },
+      { name:"Okinawa", jp:"沖縄", img:"assets/img-08.jpg", q:"Kerama Islands Okinawa",
+        alt:"Turquoise sea and white sand on a Kerama island beach, Okinawa",
+        desc:{ en:"Japan's tropical south — turquoise Kerama waters, the great Churaumi Aquarium, and a slow island rhythm all its own.",
+               ja:"日本の南の楽園。慶良間の透き通る海、美ら海水族館、そして島だけのゆったりした時間の流れ。",
+               es:"El sur tropical de Japón: las aguas turquesa de Kerama, el gran acuario Churaumi y un ritmo isleño pausado y propio." },
+        days:{ en:"3+ days", ja:"3日以上", es:"3+ días" }, best:{ en:"Apr–Oct", ja:"4月〜10月", es:"Abril–octubre" } }
+    ];
+
+    var SEASONS = [
+      { icon:"🌸", name:{en:"Spring",ja:"春",es:"Primavera"}, when:{en:"Mar – May",ja:"3月〜5月",es:"Marzo – mayo"},
+        desc:{ en:"Cherry blossoms sweep north from late March — Tokyo and Kyoto usually bloom around the end of March into early April. Book early; the whole country is out picnicking under the trees.",
+               ja:"桜は3月下旬から北上します。東京と京都の見頃は例年3月末〜4月初め。全国民が花見に出る季節、予約はお早めに。",
+               es:"Los cerezos avanzan hacia el norte desde finales de marzo; Tokio y Kioto florecen entre fin de marzo y principios de abril. Reserva pronto: todo el país sale de pícnic." } },
+      { icon:"🎆", name:{en:"Summer",ja:"夏",es:"Verano"}, when:{en:"Jun – Aug",ja:"6月〜8月",es:"Junio – agosto"},
+        desc:{ en:"Rainy season rolls through June–July, then festivals, fireworks and mountain season. Mt Fuji's climbing season runs July to early September. It is humid — carry a small towel and water.",
+               ja:"6〜7月は梅雨、その後は祭りと花火と山の季節。富士登山は7月〜9月初め。蒸し暑いので、小さなタオルと水を忘れずに。",
+               es:"La temporada de lluvias va de junio a julio; luego llegan festivales, fuegos artificiales y la montaña. El Fuji se escala de julio a principios de septiembre. Hace humedad: lleva toalla pequeña y agua." } },
+      { icon:"🍁", name:{en:"Autumn",ja:"秋",es:"Otoño"}, when:{en:"Sep – Nov",ja:"9月〜11月",es:"Septiembre – noviembre"},
+        desc:{ en:"Typhoons pass in September, then the maples turn: Kyoto glows red in late November. Cool air and clear skies — many travellers call this the finest season of all.",
+               ja:"9月は台風の季節、その後もみじが色づきます。京都の紅葉は11月下旬。涼しく澄んだ空気——「一番いい季節」と言う旅人は多いです。",
+               es:"Los tifones pasan en septiembre y luego los arces se tiñen: Kioto brilla rojo a finales de noviembre. Aire fresco y cielos claros; muchos viajeros la llaman la mejor estación." } },
+      { icon:"❄️", name:{en:"Winter",ja:"冬",es:"Invierno"}, when:{en:"Dec – Feb",ja:"12月〜2月",es:"Diciembre – febrero"},
+        desc:{ en:"Snow-country magic in Hokkaido and the Alps, illuminations in the cities, and onsen steam rising into cold air. Also the clearest Mount Fuji views of the whole year.",
+               ja:"北海道や日本アルプスの雪景色、街のイルミネーション、冷たい空気に立つ温泉の湯気。そして一年で一番富士山がよく見える季節です。",
+               es:"Magia de nieve en Hokkaido y los Alpes japoneses, iluminaciones en las ciudades y vapor de onsen en el aire frío. También las vistas más claras del Fuji en todo el año." } }
+    ];
+
+    var PHRASES = [
+      { jp:"こんにちは", ro:"Konnichiwa", m:{en:"Hello", ja:"昼のあいさつ", es:"Hola"} },
+      { jp:"ありがとうございます", ro:"Arigatō gozaimasu", m:{en:"Thank you very much", ja:"丁寧な感謝", es:"Muchas gracias"} },
+      { jp:"すみません", ro:"Sumimasen", m:{en:"Excuse me / sorry", ja:"呼びかけ・謝罪", es:"Perdón / disculpe"} },
+      { jp:"トイレはどこですか？", ro:"Toire wa doko desu ka?", m:{en:"Where is the toilet?", ja:"トイレの場所を聞く", es:"¿Dónde está el baño?"} },
+      { jp:"駅はどこですか？", ro:"Eki wa doko desu ka?", m:{en:"Where is the station?", ja:"駅の場所を聞く", es:"¿Dónde está la estación?"} },
+      { jp:"いくらですか？", ro:"Ikura desu ka?", m:{en:"How much is it?", ja:"値段を聞く", es:"¿Cuánto cuesta?"} },
+      { jp:"これをください", ro:"Kore o kudasai", m:{en:"This one, please", ja:"指さして注文", es:"Este, por favor"} },
+      { jp:"お会計をお願いします", ro:"Okaikei o onegai shimasu", m:{en:"The bill, please", ja:"会計をお願いする", es:"La cuenta, por favor"} },
+      { jp:"英語を話せますか？", ro:"Eigo o hanasemasu ka?", m:{en:"Do you speak English?", ja:"英語が通じるか聞く", es:"¿Habla inglés?"} },
+      { jp:"おいしいです！", ro:"Oishii desu!", m:{en:"It's delicious!", ja:"美味しいの感想", es:"¡Está delicioso!"} },
+      { jp:"写真を撮ってもいいですか？", ro:"Shashin o totte mo ii desu ka?", m:{en:"May I take a photo?", ja:"撮影の許可を聞く", es:"¿Puedo tomar una foto?"} },
+      { jp:"助けてください！", ro:"Tasukete kudasai!", m:{en:"Please help me!", ja:"緊急の助け", es:"¡Ayúdeme, por favor!"} }
+    ];
+
+    var DAYS = {
+      tokyo: {
+        en:["Asakusa at dawn — Sensō-ji temple and Nakamise snacks, before the crowds.",
+            "Shibuya & Harajuku — the crossing, Meiji Shrine's forest, and side-street wandering.",
+            "Day trip to Kamakura — the Great Buddha and a sea breeze.",
+            "Ueno museums in the morning, Akihabara arcades after dark.",
+            "Day trip to Nikko's cedar-forest shrines — or Mt Fuji & Hakone if the sky is clear.",
+            "Shinjuku & Ikebukuro — department-store food halls and a tower view at dusk.",
+            "A slow morning in Yanaka's old streets, then souvenir hunting at Tokyo Station."],
+        ja:["早朝の浅草 — 仲見世のおやつと浅草寺を、混雑の前に。",
+            "渋谷と原宿 — スクランブル交差点、明治神宮の森、路地の散策。",
+            "鎌倉へ日帰り — 大仏様と海の風。",
+            "午前は上野の博物館、夜は秋葉原のゲームセンター。",
+            "日光の杉林の社殿へ日帰り — 晴れれば富士山と箱根も。",
+            "新宿と池袋 — デパ地下めぐりと夕暮れの展望台。",
+            "谷中の古い街並みでゆっくり朝を過ごし、東京駅でお土産探し。"],
+        es:["Asakusa al amanecer: el templo Senso-ji y los dulces de Nakamise, antes de la multitud.",
+            "Shibuya y Harajuku: el cruce, el bosque del santuario Meiji y callejuelas con encanto.",
+            "Excursión a Kamakura: el Gran Buda y la brisa del mar.",
+            "Museos de Ueno por la mañana y arcadas de Akihabara al anochecer.",
+            "Excursión a los santuarios de Nikko entre cedros, o al Fuji y Hakone si el cielo está despejado.",
+            "Shinjuku e Ikebukuro: sótanos gastronómicos y una torre mirador al atardecer.",
+            "Mañana tranquila en las calles antiguas de Yanaka y compras de recuerdos en la estación de Tokio."] },
+      kansai: {
+        en:["Kyoto east side — Fushimi Inari's thousand gates, early.",
+            "Arashiyama — bamboo grove, the river, and temple gardens.",
+            "Kyoto centre — the Golden Pavilion, then grazing through Nishiki Market.",
+            "Nara day trip — the deer park and the Great Buddha at Tōdai-ji.",
+            "Osaka — the castle in the morning, Dotonbori neon and street food at night.",
+            "A slow Kyoto day — Gion at dusk and a quiet tea-house street.",
+            "Osaka flavours — Kuromon Market breakfast, then station souvenir halls."],
+        ja:["京都の東側 — 早朝の伏見稲荷、千本鳥居を歩く。",
+            "嵐山 — 竹林と川、庭園のあるお寺めぐり。",
+            "京都の中心 — 金閣寺、そして錦市場で食べ歩き。",
+            "奈良へ日帰り — 鹿の公園と東大寺の大仏様。",
+            "大阪 — 午前は大阪城、夜は道頓堀のネオンと屋台グルメ。",
+            "ゆっくり京都 — 夕暮れの祇園と静かな茶屋街。",
+            "大阪の味 — 黒門市場で朝ごはん、駅のお土産売り場で締め。"],
+        es:["Este de Kioto: las mil puertas de Fushimi Inari, temprano.",
+            "Arashiyama: el bosque de bambú, el río y los jardines de los templos.",
+            "Centro de Kioto: el Pabellón Dorado y picoteo en el mercado Nishiki.",
+            "Excursión a Nara: el parque de los ciervos y el Gran Buda de Todai-ji.",
+            "Osaka: el castillo por la mañana y el neón y la comida callejera de Dotonbori por la noche.",
+            "Un día lento en Kioto: Gion al atardecer y una calle tranquila de casas de té.",
+            "Sabores de Osaka: desayuno en el mercado Kuromon y tiendas de recuerdos en la estación."] },
+      both: {
+        en:["Tokyo — Asakusa & Sensō-ji, to start the story right.",
+            "Tokyo — Shibuya, Harajuku and Meiji Shrine.",
+            "Tokyo — Ueno museums, or a Fuji day trip if the sky is clear.",
+            "Shinkansen to Kyoto (buy an ekiben!) — Fushimi Inari in the late light.",
+            "Kyoto — Arashiyama bamboo and river; Gion at dusk.",
+            "Nara or Osaka day trip — deer and the Great Buddha, or Dotonbori's food streets.",
+            "Kyoto slow morning — Nishiki Market, then the train or flight home."],
+        ja:["東京 — 浅草と浅草寺から旅の物語を始める。",
+            "東京 — 渋谷、原宿、明治神宮。",
+            "東京 — 上野の博物館、晴れれば富士山へ日帰り。",
+            "新幹線で京都へ（駅弁を忘れずに！）— 夕方の伏見稲荷。",
+            "京都 — 嵐山の竹林と川、夕暮れの祇園。",
+            "奈良か大阪へ日帰り — 鹿と大仏様、または道頓堀の食い倒れ。",
+            "京都でゆっくり朝 — 錦市場、そして帰りの電車か飛行機へ。"],
+        es:["Tokio: Asakusa y Senso-ji, para empezar bien la historia.",
+            "Tokio: Shibuya, Harajuku y el santuario Meiji.",
+            "Tokio: museos de Ueno, o excursión al Fuji si el cielo está despejado.",
+            "Shinkansen a Kioto (¡compra un ekiben!): Fushimi Inari con la luz de la tarde.",
+            "Kioto: bambú y río en Arashiyama; Gion al atardecer.",
+            "Excursión a Nara u Osaka: ciervos y el Gran Buda, o las calles de comida de Dotonbori.",
+            "Mañana lenta en Kioto: mercado Nishiki y el tren o vuelo de regreso."] }
+    };
+
+    var STR = {
+    en: {
+      hero_title:"Japan, made friendly",
+      hero_sub:"A travel buddy for first-timers and returning friends — the places to love, the trains that just work, the food to hunt down, and the manners that open doors.",
+      chip1:"🗾 7 destinations", chip2:"🚃 Trains made simple", chip3:"🗣️ Tap-to-copy phrases",
+      nav_path:"The Journey", nav_places:"Places to Love", nav_trains:"Getting Around", nav_food:"Eat & Drink",
+      nav_manners:"Manners", nav_seasons:"Four Seasons", nav_pack:"Pack & Prepare", nav_desk:"The Trip Desk",
+      nav_words:"Words for the Road", nav_safe:"If Things Go Wrong",
+      path_h:"The Journey",
+      path_lead:"Every good Japan trip follows the same gentle rhythm. Here is the shape of it, from touchdown to the flight home.",
+      s1_h:"Land & settle", s1_p:"Clear immigration, pick up your IC card and pocket Wi-Fi or eSIM at the airport, and ride the airport train into the city. First evening: a convenience-store feast and an early night.",
+      s2_h:"Learn your home base", s2_p:"Walk your neighbourhood. Find your station, your convenience store, your morning coffee. A trip feels easy once the first street feels like yours.",
+      s3_h:"One big sight a day", s3_p:"Japan rewards slowness. Pick one headline sight each morning, then let the afternoon wander — side streets, shrines, arcades and snacks find you.",
+      s4_h:"Ride the shinkansen", s4_p:"When you change cities, the bullet train is the joy itself. Reserve a seat, buy an ekiben lunch box at the station, and watch Fuji slide past the window.",
+      s5_h:"Send the bags ahead", s5_p:"Hotels and convenience stores can forward your luggage to your next hotel or the airport (takuhaibin). Travel hands-free; your suitcase meets you there.",
+      s6_h:"Leave room for souvenirs", s6_p:"Station shops and department-store food halls are treasure caves. Pack a foldable bag, keep your passport handy for tax-free shopping, and buy the thing — you will not pass this way again.",
+      places_h:"Places to Love", places_lead:"Seven destinations, seven different Japans. Tap a map button to open any place in Google Maps.",
+      map_open:"🗺️ Open in Maps", best_label:"Best: ",
+      trains_h:"Getting Around",
+      t1_h:"The IC card is your key", t1_p:"Suica and PASMO cards tap you onto trains, subways and buses, and pay at convenience stores and vending machines. Visitors can pick up a Welcome Suica at the airport — no deposit, valid 28 days. On iPhone, add a Mobile Suica in Apple Wallet before you land.",
+      t2_h:"Shinkansen, the bullet train", t2_p:"Tokyo to Kyoto takes about 2 hours 15 minutes by Nozomi. Reserve seats at any big station or by app — and sit on the right side from Tokyo for a Mount Fuji view on a clear day.",
+      t2_f:"Suitcases with total dimensions over 160 cm need a reserved oversized-baggage seat.",
+      t3_h:"Japan Rail Pass — do the maths", t3_p:"The nationwide JR Pass (7, 14 or 21 days) rose in price in 2023 — the 7-day ordinary pass is ¥50,000. It pays off only with several long shinkansen rides in a short window. Add up your planned trips first, and check the current price before you buy.",
+      t4_h:"From the airports", t4_p:"Haneda is Tokyo's close-in airport — about 15–30 minutes to the city. From Narita, the Narita Express and Keisei Skyliner reach central Tokyo in about 40–60 minutes; airport buses are slower but drop you at major hotels.",
+      t5_h:"Let the phone navigate", t5_p:"Google Maps is superb in Japan: platform numbers, train car positions, exit numbers and walking routes are all there. Follow the exit number it gives you — big stations like Shinjuku and Tokyo are cities underground.",
+      t6_h:"Taxis & buses", t6_p:"Taxi doors open by themselves — never pull them. In Kyoto, city buses reach the sights better than the subway; board at the back, pay when you get off. Everywhere, queue calmly and let passengers off first.",
+      food_h:"Eat & Drink",
+      f1_h:"Order like a local", f1_p:"Many ramen and noodle shops sell meal tickets from a machine at the door: put money in, press the picture, hand the ticket to the cook. No Japanese needed — your eyes and appetite do the ordering.",
+      f2_h:"The mighty convenience store", f2_p:"Konbini are open 24 hours with food travellers dream about: onigiri, egg sandwiches, fried chicken, hot coffee and seasonal desserts. Staff will warm your bento and hand you chopsticks without being asked.",
+      f3_h:"Eat the region", f3_p:"Every place has its pride: takoyaki and kushikatsu in Osaka, okonomiyaki in Hiroshima, soup curry and seafood in Hokkaido, chanpuru in Okinawa. Ask any local what their town tastes like — they will light up.",
+      f4_h:"Depachika & ekiben", f4_p:"Department-store basements (depachika) are glittering food halls — perfect for a picnic haul. At stations, ekiben lunch boxes are regional souvenirs you eat on the train. Both are half the fun of travelling here.",
+      manners_h:"Manners That Matter", manners_lead:"Small kindnesses, noticed everywhere. None of these are hard — and locals quietly love visitors who try.",
+      m1_h:"Quiet on the train", m1_p:"Keep voices low, set your phone to silent (manner mode), and take calls on the platform, not the carriage. Eating and drinking is fine on long-distance trains, not on city commutes.",
+      m2_h:"Escalator sides", m2_p:"Stand on one side so others can pass: on the left in Tokyo and most of Japan, on the right in Osaka and Kansai. When in doubt, copy the person in front of you.",
+      m3_h:"Shoes off, slippers on", m3_p:"At homes, temples, traditional inns and some restaurants, shoes come off at the step. Point your shoes toward the door, and never step on tatami in slippers — socks or bare feet only.",
+      m4_h:"Onsen bathing", m4_p:"Wash fully at the showers before entering the bath, keep towels out of the water, and leave swimsuits behind — baths are enjoyed naked, split by gender. Some baths still refuse tattoos; cover small ones or look for tattoo-friendly baths.",
+      m5_h:"No tipping, ever", m5_p:"Tipping is not part of life in Japan and can cause confusion. Great service is simply the standard. A smile and a warm “arigatō gozaimasu” is the right thank-you.",
+      m6_h:"Carry your rubbish", m6_p:"Public bins are rare, yet streets are spotless — everyone carries their trash home or to the shop that sold the snack. Slip a small bag into your daypack and you are one of the team.",
+      seasons_h:"Four Seasons",
+      pack_h:"Pack & Prepare",
+      p1_h:"Passport & entry form", p1_p:"Fill in the Visit Japan Web forms before you fly to sail through immigration and customs with a QR code.",
+      p2_h:"Cash, some always", p2_p:"Cards rule in cities, but small shrines, markets and rural shops are cash-only. 7-Eleven ATMs reliably accept foreign cards.",
+      p3_h:"Data from day one", p3_p:"An eSIM or pocket Wi-Fi keeps maps, translation and train times alive. Order before you fly; pick up or activate at the airport.",
+      p4_h:"Tax-free shopping", p4_p:"Spend ¥5,000 or more in one tax-free shop in a day and show your passport. Japan's tax-free rules changed in late 2026 — the shop counter will guide you through the current steps.",
+      p5_h:"Coins will multiply", p5_p:"¥100 and ¥500 coins run vending machines, lockers and shrine offerings. A small coin pouch saves a hundred pocket digs.",
+      p6_h:"Medicine & paperwork", p6_p:"Some common medicines abroad are restricted in Japan. Check your prescriptions before you fly, and carry travel insurance details on your phone.",
+      desk_h:"The Trip Desk", desk_lead:"Pick a base, a length and a travelling style — the Desk writes you a day-by-day starter plan. Copy it, keep it in your notes, and bend it as the trip unfolds.",
+      desk_base:"Your base", opt_tokyo:"Tokyo & day trips", opt_kansai:"Kyoto · Osaka · Nara", opt_both:"Tokyo + Kansai (the golden route)",
+      desk_days:"Trip length", days_word:"days",
+      desk_style:"Travelling style", opt_classic:"First-timer classics", opt_food:"Food lover", opt_nature:"Nature & quiet", opt_family:"Family fun", opt_photo:"Photographer's eye",
+      desk_go:"✍️ Write my plan", desk_copy:"📋 Copy the plan",
+      copied_msg:"Copied! Paste it anywhere you keep your trip notes.", copied_phrase:"Copied! Show it, paste it, or let your phone say it.",
+      plan_bases:{ tokyo:"Tokyo & day trips", kansai:"Kyoto · Osaka · Nara", both:"Tokyo + Kansai — the golden route" },
+      plan_title:"MY JAPAN PLAN — ", day_word:"Day",
+      plan_focus:{ classic:"Style: first-timer classics — the sights everyone falls for first.",
+                   food:"Style: food lover — arrive hungry; markets and food halls are sights too.",
+                   nature:"Style: nature & quiet — start early, walk far, and let gardens and forests set the pace.",
+                   family:"Style: family fun — short hops, big wonders, snack breaks often.",
+                   photo:"Style: photographer's eye — dawn and dusk are your appointments; midday is for scouting." },
+      plan_foot:"Buddy's rule: one big sight a day is enough — Japan fills the rest by itself.",
+      words_h:"Words for the Road", words_lead:"Twelve phrases that carry a whole trip. Tap any card to copy the Japanese — paste it into a translation app to hear it spoken.",
+      safe_h:"If Things Go Wrong", safe_lead:"Japan is one of the safest countries on earth — and help is never far. Save these two numbers before you need them.",
+      safe_police:"Police — crime, accidents, lost & found", safe_fire:"Fire & ambulance — free, day and night",
+      safe_quake:"🌏 Earthquakes are part of life here. If the ground shakes: drop, cover your head, and wait it out — then follow the staff and the crowd to open ground. For live quake alerts, evacuation maps and SOS tools on your phone, Nick's companion app SAFEWAY GUARDIAN was built for exactly this.",
+      safe_lost:"🧭 Lost something? Retrace to the station or shop — lost property in Japan is famous for coming back. Station lost-and-found desks reunite travellers with wallets and cameras every day. For a lost passport, contact your embassy in Tokyo.",
+      foot_credits:"Photos: Mount Fuji & Chureito Pagoda (Wakacje.pl) · Fushimi Inari, Kyoto (Tuebke blog) · Shibuya, Tokyo (Links International) · Dotonbori, Osaka (Teemu Järvinen) · Nara deer (Travelling Japan) · Itsukushima Shrine, Miyajima (Odyssey Traveller) · Furano lavender, Hokkaido (Hokkaido Tourism) · Kerama Islands, Okinawa (Okinawa Story).",
+      foot_line:"SG Japan Travel Buddy — a QUENNE Initiative travel companion by Nick Santiago. Prices and rules change; check official counters and sites as you go."
+    },
+    ja: {
+      hero_title:"日本をもっと身近に",
+      hero_sub:"初めての人も、リピーターも。愛すべき場所、迷わない電車、探し回りたいグルメ、そして扉を開くマナーまで——旅の相棒です。",
+      chip1:"🗾 7つの旅先", chip2:"🚃 電車をシンプルに", chip3:"🗣️ タップでコピーのフレーズ",
+      nav_path:"旅の流れ", nav_places:"おすすめの場所", nav_trains:"交通", nav_food:"食",
+      nav_manners:"マナー", nav_seasons:"四季", nav_pack:"準備", nav_desk:"旅の相談所",
+      nav_words:"旅の言葉", nav_safe:"もしもの時",
+      path_h:"旅の流れ",
+      path_lead:"良い日本の旅には、みんな同じ穏やかなリズムがあります。到着から帰りの飛行機まで、その流れをご紹介します。",
+      s1_h:"到着して落ち着く", s1_p:"入国審査を済ませ、空港でICカードとポケットWi-Fi（またはeSIM）を受け取り、空港特急で市内へ。初日の夜はコンビニごちそうと早めの就寝で。",
+      s2_h:"拠点を覚える", s2_p:"宿の周りを歩いてみましょう。駅、コンビニ、朝のコーヒーの場所。最初の通りが「自分の街」になれば、旅はぐっと楽になります。",
+      s3_h:"1日1つの大きな見どころ", s3_p:"日本はゆっくり旅する人を喜ばせます。午前中に大きな見どころを1つ決め、午後は自由に——路地、神社、ゲームセンター、おやつが向こうからやって来ます。",
+      s4_h:"新幹線に乗る", s4_p:"都市を移るとき、新幹線そのものが楽しみです。座席を予約し、駅で駅弁を買い、車窓を流れる富士山を眺めましょう。",
+      s5_h:"荷物は先に送る", s5_p:"ホテルやコンビニから、次のホテルや空港へ荷物を送れます（宅配便）。手ぶらで旅すれば、スーツケースが先に待っています。",
+      s6_h:"お土産の余白を残す", s6_p:"駅のお店とデパ地下は宝の洞窟。折りたたみバッグを持ち、免税にはパスポートを忘れずに。そして「これだ」と思ったら買うこと——二度と通らない道ですから。",
+      places_h:"おすすめの場所", places_lead:"7つの旅先、7つの違う日本。地図ボタンをタップするとGoogleマップで開きます。",
+      map_open:"🗺️ 地図で開く", best_label:"おすすめ時期：",
+      trains_h:"交通",
+      t1_h:"ICカードが鍵", t1_p:"SuicaやPASMOをタッチするだけで電車・地下鉄・バスに乗れ、コンビニや自販機でも払えます。訪日客向けのWelcome Suicaは空港で買えて、デポジットなし・28日間有効。iPhoneなら到着前にApple WalletへモバイルSuicaを。",
+      t2_h:"新幹線", t2_p:"東京〜京都は「のぞみ」で約2時間15分。大きな駅やアプリで座席予約を。東京発なら、晴れた日は右側の席から富士山が見えます。",
+      t2_f:"三辺合計160cmを超えるスーツケースは、特大荷物スペース付き座席の予約が必要です。",
+      t3_h:"ジャパンレールパスは計算してから", t3_p:"全国版JRパス（7・14・21日）は2023年に値上がりし、7日間普通車用は50,000円。短期間に長距離を何本も乗るときだけ元が取れます。まず予定の乗車を合計し、購入前に最新価格を確認しましょう。",
+      t4_h:"空港から", t4_p:"羽田空港は都心に近く、市内まで約15〜30分。成田からは成田エクスプレスやスカイライナーで都心まで約40〜60分。空港バスは遅めですが主要ホテルまで直行します。",
+      t5_h:"スマホに案内させる", t5_p:"日本のGoogleマップは優秀です：ホームの番号、乗車位置、出口番号、徒歩ルートまで全部出ます。表示された出口番号に従いましょう——新宿駅や東京駅は地下の街です。",
+      t6_h:"タクシーとバス", t6_p:"タクシーのドアは自動で開きます——引かないでください。京都では市バスが観光に便利：後ろから乗り、降りるときに支払います。どこでも静かに並び、降りる人を先に。",
+      food_h:"食",
+      f1_h:"地元流の注文", f1_p:"ラーメンや麺類の店は入口の券売機が定番：お金を入れ、写真のボタンを押し、食券を渡すだけ。日本語は不要——目と食欲が注文してくれます。",
+      f2_h:"最強のコンビニ", f2_p:"コンビニは24時間、旅人の夢のような品揃え：おにぎり、たまごサンド、フライドチキン、熱いコーヒー、季節のデザート。お弁当は温めて、お箸も言わずとも付いてきます。",
+      f3_h:"地域を食べる", f3_p:"土地ごとに誇りがあります：大阪のたこ焼きと串カツ、広島のお好み焼き、北海道のスープカレーと海鮮、沖縄のチャンプルー。地元の人に「この街の味は？」と聞けば、目が輝きます。",
+      f4_h:"デパ地下と駅弁", f4_p:"デパートの地下（デパ地下）は輝く食品フロア——ピクニックの買い出しに最適。駅の駅弁は、電車の中で食べる土地のお土産。どちらも旅の楽しみの半分です。",
+      manners_h:"大切なマナー", manners_lead:"どこでも気づかれる、小さな心づかい。どれも難しくありません——挑戦する訪日客を、地元の人は静かに喜びます。",
+      m1_h:"電車内は静かに", m1_p:"声は小さく、スマホはマナーモード、通話はホームで。飲食は長距離列車ではOKですが、市内の通勤電車では控えましょう。",
+      m2_h:"エスカレーターの片側", m2_p:"他の人が通れるよう片側に寄ります：東京と日本の大部分は左側、大阪・関西は右側。迷ったら、前の人をまねましょう。",
+      m3_h:"靴を脱いで、スリッパへ", m3_p:"家、お寺、旅館、一部の飲食店では入口で靴を脱ぎます。靴はつま先を出口に向けて。畳の上はスリッパ禁止——靴下か素足で。",
+      m4_h:"温泉の入り方", m4_p:"湯船の前にシャワーで全身を洗い、タオルはお湯に入れず、水着はなし——男女別の裸のお付き合いです。入れ墨をお断りの浴場もまだあります；小さなものはカバーするか、タトゥーOKの浴場を探しましょう。",
+      m5_h:"チップは絶対なし", m5_p:"日本にチップの習慣はなく、渡すと混乱させます。良いサービスが当たり前の国。笑顔と「ありがとうございます」が正しいお礼です。",
+      m6_h:"ゴミは持ち帰る", m6_p:"公共のゴミ箱は少ないのに、街は清潔——みんなゴミを持ち帰るか、買ったお店で捨てるからです。小さな袋をデイパックに入れれば、あなたもチームの一員。",
+      seasons_h:"四季",
+      pack_h:"準備",
+      p1_h:"パスポートと入国手続き", p1_p:"出発前にVisit Japan Webを入力しておくと、QRコードで入国審査と税関をスムーズに通れます。",
+      p2_h:"現金は少し常に", p2_p:"都市ではカードが主流でも、小さな神社、市場、田舎のお店は現金のみ。セブンイレブンのATMは海外カードが安定して使えます。",
+      p3_h:"初日からデータ通信", p3_p:"eSIMかポケットWi-Fiがあれば、地図・翻訳・電車時刻が生き続けます。出発前に注文し、空港で受け取り・開通を。",
+      p4_h:"免税ショッピング", p4_p:"免税店で1日5,000円以上買い、パスポートを見せましょう。日本の免税制度は2026年末に変わりました——現在の手順はお店のカウンターが案内してくれます。",
+      p5_h:"小銭は増える", p5_p:"100円玉と500円玉は自販機、ロッカー、お賽銭の主役。小さなコインケースで、ポケット探しが激減します。",
+      p6_h:"薬と書類", p6_p:"海外で普通の薬でも、日本では制限されるものがあります。処方薬は出発前に確認し、旅行保険の情報はスマホに入れておきましょう。",
+      desk_h:"旅の相談所", desk_lead:"拠点、長さ、旅のスタイルを選ぶと、相談所が日ごとのスタータープランを書いてくれます。コピーしてメモに貼り、旅の途中で自由に曲げてください。",
+      desk_base:"拠点", opt_tokyo:"東京と日帰り旅", opt_kansai:"京都・大阪・奈良", opt_both:"東京＋関西（ゴールデンルート）",
+      desk_days:"旅の長さ", days_word:"日間",
+      desk_style:"旅のスタイル", opt_classic:"初めての定番", opt_food:"グルメ派", opt_nature:"自然と静けさ", opt_family:"家族で楽しく", opt_photo:"写真家の目",
+      desk_go:"✍️ プランを書く", desk_copy:"📋 プランをコピー",
+      copied_msg:"コピーしました！旅のメモに貼ってください。", copied_phrase:"コピーしました！見せる・貼る・スマホに読ませる、どれでもOK。",
+      plan_bases:{ tokyo:"東京と日帰り旅", kansai:"京都・大阪・奈良", both:"東京＋関西 — ゴールデンルート" },
+      plan_title:"私の日本プラン — ", day_word:"日目",
+      plan_focus:{ classic:"スタイル：初めての定番 —— みんなが最初に恋する名所たち。",
+                   food:"スタイル：グルメ派 —— 空腹で到着を。市場もデパ地下も立派な観光地です。",
+                   nature:"スタイル：自然と静けさ —— 早起きして、よく歩いて、庭と森にペースを任せる。",
+                   family:"スタイル：家族で楽しく —— 移動は短く、驚きは大きく、おやつ休憩は多めに。",
+                   photo:"スタイル：写真家の目 —— 朝と夕方が約束の時間。昼はロケハンに。" },
+      plan_foot:"相棒のルール：大きな見どころは1日1つで十分 —— 残りは日本が勝手に埋めてくれます。",
+      words_h:"旅の言葉", words_lead:"旅全体を運ぶ12のフレーズ。カードをタップすると日本語をコピーできます——翻訳アプリに貼れば音声で聞けます。",
+      safe_h:"もしもの時", safe_lead:"日本は世界でも有数の安全な国——そして助けは決して遠くありません。必要になる前に、この2つの番号を保存しておきましょう。",
+      safe_police:"警察 — 犯罪・事故・落とし物", safe_fire:"消防・救急 — 無料、昼も夜も",
+      safe_quake:"🌏 地震はこの国の日常の一部です。揺れたら：姿勢を低くし、頭を守り、揺れが収まるまで待つ——その後、スタッフと人の流れに従って開けた場所へ。ライブ地震速報、避難マップ、SOSツールがスマホに欲しいなら、ニックの相棒アプリ SAFEWAY GUARDIAN がまさにそのために作られました。",
+      safe_lost:"🧭 落とし物をしたら？駅かお店に引き返しましょう——日本の落とし物は、戻ってくることで有名です。駅の遺失物窓口は毎日、財布やカメラと持ち主を再会させています。パスポートをなくしたら、東京の大使館へ連絡を。",
+      foot_credits:"写真：富士山と忠霊塔（Wakacje.pl）・伏見稲荷、京都（Tuebke blog）・渋谷、東京（Links International）・道頓堀、大阪（Teemu Järvinen）・奈良の鹿（Travelling Japan）・厳島神社、宮島（Odyssey Traveller）・富良野のラベンダー、北海道（北海道観光振興機構）・慶良間諸島、沖縄（沖縄観光コンベンションビューロー）",
+      foot_line:"SG Japan Travel Buddy —— Nick SantiagoによるQUENNE Initiativeの旅の相棒。価格やルールは変わります。旅の途中で公式カウンターやサイトを確認してください。"
+    }
+    };
+
+    STR.es = {
+      hero_title:"Japón, hecho cercano",
+      hero_sub:"Un compañero de viaje para quienes vienen por primera vez y para los amigos que regresan: los lugares que enamoran, los trenes que simplemente funcionan, la comida que hay que buscar y los modales que abren puertas.",
+      chip1:"🗾 7 destinos", chip2:"🚃 Trenes sin complicaciones", chip3:"🗣️ Frases con un toque",
+      nav_path:"El viaje", nav_places:"Lugares que enamoran", nav_trains:"Cómo moverse", nav_food:"Comer y beber",
+      nav_manners:"Modales", nav_seasons:"Cuatro estaciones", nav_pack:"Preparar", nav_desk:"El planificador",
+      nav_words:"Palabras para el camino", nav_safe:"Si algo sale mal",
+      path_h:"El viaje",
+      path_lead:"Todo buen viaje a Japón sigue el mismo ritmo tranquilo. Esta es su forma, desde el aterrizaje hasta el vuelo de vuelta.",
+      s1_h:"Aterriza y acomódate", s1_p:"Pasa migración, recoge tu tarjeta IC y tu Wi-Fi de bolsillo o eSIM en el aeropuerto, y entra a la ciudad en el tren del aeropuerto. Primera noche: festín de tienda de conveniencia y a dormir temprano.",
+      s2_h:"Aprende tu base", s2_p:"Camina tu barrio. Encuentra tu estación, tu tienda de conveniencia, tu café de la mañana. Un viaje se siente fácil cuando la primera calle ya se siente tuya.",
+      s3_h:"Un gran lugar por día", s3_p:"Japón premia la calma. Elige un lugar principal cada mañana y deja que la tarde vague: las callejuelas, los santuarios, las arcadas y los antojos te encuentran solos.",
+      s4_h:"Viaja en shinkansen", s4_p:"Al cambiar de ciudad, el tren bala es la alegría misma. Reserva asiento, compra un ekiben en la estación y mira el Fuji pasar por la ventana.",
+      s5_h:"Envía las maletas por delante", s5_p:"Los hoteles y las tiendas de conveniencia pueden enviar tu equipaje a tu próximo hotel o al aeropuerto (takuhaibin). Viaja con las manos libres; tu maleta te espera allí.",
+      s6_h:"Deja espacio para recuerdos", s6_p:"Las tiendas de las estaciones y los sótanos gastronómicos de los grandes almacenes son cuevas del tesoro. Lleva una bolsa plegable, el pasaporte a mano para las compras libres de impuestos, y compra eso que te gustó: no volverás a pasar por aquí.",
+      places_h:"Lugares que enamoran", places_lead:"Siete destinos, siete Japones distintos. Toca un botón de mapa para abrir cualquier lugar en Google Maps.",
+      map_open:"🗺️ Abrir en Maps", best_label:"Mejor época: ",
+      trains_h:"Cómo moverse",
+      t1_h:"La tarjeta IC es tu llave", t1_p:"Suica y PASMO te suben a trenes, metros y autobuses con un toque, y pagan en tiendas de conveniencia y máquinas expendedoras. Los visitantes pueden comprar una Welcome Suica en el aeropuerto: sin depósito, válida 28 días. En iPhone, añade una Mobile Suica en Apple Wallet antes de aterrizar.",
+      t2_h:"Shinkansen, el tren bala", t2_p:"De Tokio a Kioto se tarda unas 2 horas 15 minutos en Nozomi. Reserva asientos en cualquier estación grande o por la app, y siéntate a la derecha saliendo de Tokio para ver el monte Fuji en un día despejado.",
+      t2_f:"Las maletas cuyas dimensiones totales superen 160 cm necesitan un asiento reservado con espacio para equipaje grande.",
+      t3_h:"Japan Rail Pass: haz las cuentas", t3_p:"El JR Pass nacional (7, 14 o 21 días) subió de precio en 2023: el pase ordinario de 7 días cuesta ¥50.000. Solo compensa con varios viajes largos en shinkansen en poco tiempo. Suma primero tus trayectos previstos y verifica el precio actual antes de comprar.",
+      t4_h:"Desde los aeropuertos", t4_p:"Haneda es el aeropuerto cercano de Tokio: unos 15–30 minutos a la ciudad. Desde Narita, el Narita Express y el Keisei Skyliner llegan al centro en unos 40–60 minutos; los autobuses son más lentos pero te dejan en los hoteles principales.",
+      t5_h:"Deja que el teléfono navegue", t5_p:"Google Maps es soberbio en Japón: números de andén, posición del vagón, números de salida y rutas a pie, todo está ahí. Sigue el número de salida que te dé: estaciones como Shinjuku y Tokio son ciudades bajo tierra.",
+      t6_h:"Taxis y autobuses", t6_p:"Las puertas de los taxis se abren solas: nunca tires de ellas. En Kioto, los autobuses urbanos llegan mejor a los lugares de interés que el metro; se sube por atrás y se paga al bajar. En todas partes, haz fila con calma y deja bajar primero.",
+      food_h:"Comer y beber",
+      f1_h:"Pide como un local", f1_p:"Muchas tiendas de ramen y fideos venden boletos en una máquina en la puerta: mete el dinero, pulsa la foto y entrega el boleto al cocinero. No necesitas japonés: tus ojos y tu apetito piden por ti.",
+      f2_h:"La poderosa tienda de conveniencia", f2_p:"Los konbini abren 24 horas con comida de ensueño: onigiri, sándwiches de huevo, pollo frito, café caliente y postres de temporada. El personal calienta tu bento y te da palillos sin que lo pidas.",
+      f3_h:"Come la región", f3_p:"Cada lugar tiene su orgullo: takoyaki y kushikatsu en Osaka, okonomiyaki en Hiroshima, curry en sopa y marisco en Hokkaido, chanpuru en Okinawa. Pregunta a cualquier local a qué sabe su pueblo: se le iluminará la cara.",
+      f4_h:"Depachika y ekiben", f4_p:"Los sótanos de los grandes almacenes (depachika) son salones de comida brillantes, perfectos para armar un pícnic. En las estaciones, los ekiben son recuerdos regionales que se comen en el tren. Ambos son la mitad de la diversión de viajar aquí.",
+      manners_h:"Modales que importan", manners_lead:"Pequeñas amabilidades que se notan en todas partes. Ninguna es difícil, y los locales aprecian en silencio a los visitantes que lo intentan.",
+      m1_h:"Silencio en el tren", m1_p:"Habla bajo, pon el teléfono en silencio (modo modales) y atiende las llamadas en el andén, no en el vagón. Comer y beber está bien en trenes de larga distancia, no en los urbanos.",
+      m2_h:"Lados de la escalera mecánica", m2_p:"Párate a un lado para dejar pasar: a la izquierda en Tokio y casi todo Japón, a la derecha en Osaka y Kansai. Ante la duda, copia a la persona de delante.",
+      m3_h:"Zapatos fuera, zapatillas puestas", m3_p:"En casas, templos, posadas tradicionales y algunos restaurantes, los zapatos se dejan en el escalón. Apúntalos hacia la puerta, y nunca pises el tatami con zapatillas: solo calcetines o pies descalzos.",
+      m4_h:"El baño en el onsen", m4_p:"Lávate por completo en las duchas antes de entrar, mantén la toalla fuera del agua y deja el bañador: los baños se disfrutan desnudo, separados por género. Algunos baños aún rechazan tatuajes; cubre los pequeños o busca baños que los acepten.",
+      m5_h:"Nunca propinas", m5_p:"La propina no forma parte de la vida en Japón y puede causar confusión. El gran servicio es simplemente lo normal. Una sonrisa y un cálido «arigatō gozaimasu» es el agradecimiento correcto.",
+      m6_h:"Llévate tu basura", m6_p:"Las papeleras públicas son raras y aun así las calles están impecables: cada quien se lleva su basura a casa o a la tienda que vendió el antojo. Mete una bolsita en tu mochila y ya eres del equipo.",
+      seasons_h:"Cuatro estaciones",
+      pack_h:"Preparar la maleta",
+      p1_h:"Pasaporte y formulario de entrada", p1_p:"Completa los formularios de Visit Japan Web antes de volar para pasar migración y aduanas con un código QR.",
+      p2_h:"Efectivo, siempre algo", p2_p:"Las tarjetas mandan en las ciudades, pero los santuarios pequeños, los mercados y las tiendas rurales solo aceptan efectivo. Los cajeros de 7-Eleven aceptan tarjetas extranjeras con fiabilidad.",
+      p3_h:"Datos desde el primer día", p3_p:"Una eSIM o un Wi-Fi de bolsillo mantienen vivos los mapas, la traducción y los horarios de trenes. Pídelo antes de volar; recógelo o actívalo en el aeropuerto.",
+      p4_h:"Compras libres de impuestos", p4_p:"Gasta ¥5.000 o más en una tienda libre de impuestos en un día y muestra tu pasaporte. Las reglas de Japón cambiaron a finales de 2026: el mostrador de la tienda te guiará con los pasos actuales.",
+      p5_h:"Las monedas se multiplican", p5_p:"Las monedas de ¥100 y ¥500 mueven máquinas expendedoras, casilleros y ofrendas en santuarios. Un monedero pequeño te ahorra cien búsquedas en el bolsillo.",
+      p6_h:"Medicinas y papeles", p6_p:"Algunas medicinas comunes en el extranjero están restringidas en Japón. Revisa tus recetas antes de volar y lleva los datos de tu seguro de viaje en el teléfono.",
+      desk_h:"El planificador", desk_lead:"Elige una base, una duración y un estilo de viaje: el planificador te escribe un plan inicial día por día. Cópialo, guárdalo en tus notas y adáptalo sobre la marcha.",
+      desk_base:"Tu base", opt_tokyo:"Tokio y excursiones", opt_kansai:"Kioto · Osaka · Nara", opt_both:"Tokio + Kansai (la ruta dorada)",
+      desk_days:"Duración del viaje", days_word:"días",
+      desk_style:"Estilo de viaje", opt_classic:"Clásicos para primerizos", opt_food:"Amante de la comida", opt_nature:"Naturaleza y calma", opt_family:"Diversión en familia", opt_photo:"Ojo de fotógrafo",
+      desk_go:"✍️ Escribir mi plan", desk_copy:"📋 Copiar el plan",
+      copied_msg:"¡Copiado! Pégalo donde guardes las notas de tu viaje.", copied_phrase:"¡Copiado! Muéstralo, pégalo o deja que tu teléfono lo diga.",
+      plan_bases:{ tokyo:"Tokio y excursiones", kansai:"Kioto · Osaka · Nara", both:"Tokio + Kansai — la ruta dorada" },
+      plan_title:"MI PLAN DE JAPÓN — ", day_word:"Día",
+      plan_focus:{ classic:"Estilo: clásicos para primerizos — los lugares de los que todos se enamoran primero.",
+                   food:"Estilo: amante de la comida — llega con hambre; los mercados y sótanos gastronómicos también son lugares de interés.",
+                   nature:"Estilo: naturaleza y calma — empieza temprano, camina mucho y deja que jardines y bosques marquen el ritmo.",
+                   family:"Estilo: diversión en familia — trayectos cortos, grandes maravillas y pausas para antojos a menudo.",
+                   photo:"Estilo: ojo de fotógrafo — el amanecer y el atardecer son tus citas; el mediodía es para explorar." },
+      plan_foot:"Regla del compañero: un gran lugar por día basta — Japón llena el resto por sí solo.",
+      words_h:"Palabras para el camino", words_lead:"Doce frases que cargan un viaje entero. Toca cualquier tarjeta para copiar el japonés: pégalo en una app de traducción para escucharlo.",
+      safe_h:"Si algo sale mal", safe_lead:"Japón es uno de los países más seguros del mundo, y la ayuda nunca está lejos. Guarda estos dos números antes de necesitarlos.",
+      safe_police:"Policía: delitos, accidentes, objetos perdidos", safe_fire:"Bomberos y ambulancia: gratis, día y noche",
+      safe_quake:"🌏 Los terremotos son parte de la vida aquí. Si el suelo tiembla: agáchate, cúbrete la cabeza y espera a que pase; luego sigue al personal y a la multitud hacia un espacio abierto. Para alertas sísmicas en vivo, mapas de evacuación y herramientas SOS en tu teléfono, la app compañera de Nick, SAFEWAY GUARDIAN, fue creada exactamente para esto.",
+      safe_lost:"🧭 ¿Perdiste algo? Vuelve sobre tus pasos hasta la estación o la tienda: los objetos perdidos en Japón son famosos por regresar. Las oficinas de objetos perdidos de las estaciones reúnen cada día a viajeros con sus carteras y cámaras. Si pierdes el pasaporte, contacta a tu embajada en Tokio.",
+      foot_credits:"Fotos: monte Fuji y pagoda Chureito (Wakacje.pl) · Fushimi Inari, Kioto (blog Tuebke) · Shibuya, Tokio (Links International) · Dotonbori, Osaka (Teemu Järvinen) · Ciervo de Nara (Travelling Japan) · Santuario Itsukushima, Miyajima (Odyssey Traveller) · Lavanda de Furano, Hokkaido (Turismo de Hokkaido) · Islas Kerama, Okinawa (Okinawa Story).",
+      foot_line:"SG Japan Travel Buddy — un compañero de viaje de QUENNE Initiative, por Nick Santiago. Los precios y las reglas cambian; verifica en mostradores y sitios oficiales sobre la marcha."
+    };
+
+    var lang = "en";
+
+    function mapsUrl(q){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
+
+    function renderPlaces(){
+      var L = STR[lang], html = "";
+      PLACES.forEach(function(p){
+        html += '<article class="place"><img src="' + p.img + '" alt="' + p.alt + '" loading="lazy" />'
+          + '<div class="body"><h3>' + p.name + ' <span class="jpname">' + p.jp + '</span></h3>'
+          + '<p>' + p.desc[lang] + '</p>'
+          + '<div class="meta"><span class="tag">🗓️ ' + p.days[lang] + '</span>'
+          + '<span class="tag gold">' + L.best_label + p.best[lang] + '</span></div>'
+          + '<a class="mapbtn" target="_blank" rel="noopener" href="' + mapsUrl(p.q) + '">' + L.map_open + '</a>'
+          + '</div></article>';
+      });
+      document.getElementById("placeGrid").innerHTML = html;
+    }
+
+    function renderSeasons(){
+      var html = "";
+      SEASONS.forEach(function(s){
+        html += '<div class="season"><div class="big">' + s.icon + '</div><h3>' + s.name[lang] + '</h3>'
+          + '<div class="when">' + s.when[lang] + '</div><p>' + s.desc[lang] + '</p></div>';
+      });
+      document.getElementById("seasonGrid").innerHTML = html;
+    }
+
+    function renderPhrases(){
+      var html = "";
+      PHRASES.forEach(function(p, i){
+        html += '<button class="phrase" data-phrase="' + i + '"><span class="jp">' + p.jp + '<small>' + p.ro + '</small></span>'
+          + '<span class="mean">' + p.m[lang] + '</span><span class="cp">📋</span></button>';
+      });
+      document.getElementById("phraseGrid").innerHTML = html;
+      var btns = document.querySelectorAll(".phrase");
+      for (var i = 0; i < btns.length; i++){
+        btns[i].addEventListener("click", function(){
+          copyText(PHRASES[+this.getAttribute("data-phrase")].jp, "phraseCopied");
+        });
+      }
+    }
+
+    function copyText(text, msgId){
+      function done(){
+        var el = document.getElementById(msgId);
+        el.classList.add("show");
+        setTimeout(function(){ el.classList.remove("show"); }, 2600);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+      } else { fallback(); }
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch(e){}
+        document.body.removeChild(ta); done();
+      }
+    }
+
+    function buildPlan(){
+      var L = STR[lang];
+      var base = document.getElementById("dBase").value;
+      var days = +document.getElementById("dDays").value;
+      var style = document.getElementById("dStyle").value;
+      var lines = [L.plan_title + L.plan_bases[base].toUpperCase(), L.plan_focus[style], ""];
+      var dl = DAYS[base][lang];
+      for (var i = 0; i < days; i++){
+        var label = (lang === "ja") ? (i + 1) + L.day_word : L.day_word + " " + (i + 1);
+        lines.push(label + " — " + dl[i]);
+      }
+      lines.push("", L.plan_foot);
+      document.getElementById("deskOut").value = lines.join("\n");
+    }
+
+    function setLang(next){
+      lang = next;
+      document.documentElement.lang = (next === "ja") ? "ja" : (next === "es") ? "es" : "en";
+      var L = STR[lang];
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++){
+        var key = nodes[i].getAttribute("data-i18n");
+        if (L[key] !== undefined) nodes[i].innerHTML = L[key];
+      }
+      var dayOpts = document.querySelectorAll(".dayopt");
+      for (var d = 0; d < dayOpts.length; d++){
+        var n = dayOpts[d].getAttribute("data-n");
+        dayOpts[d].textContent = (lang === "ja") ? n + L.days_word : n + " " + L.days_word;
+      }
+      var btns = document.querySelectorAll(".langbtn");
+      for (var j = 0; j < btns.length; j++){
+        btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-lang") === lang ? "true" : "false");
+      }
+      renderPlaces(); renderSeasons(); renderPhrases(); buildPlan();
+    }
+
+    var langBtns = document.querySelectorAll(".langbtn");
+    for (var b = 0; b < langBtns.length; b++){
+      langBtns[b].addEventListener("click", function(){ setLang(this.getAttribute("data-lang")); });
+    }
+    document.getElementById("deskGo").addEventListener("click", buildPlan);
+    document.getElementById("deskCopy").addEventListener("click", function(){
+      copyText(document.getElementById("deskOut").value, "deskCopied");
+    });
+    ["dBase","dDays","dStyle"].forEach(function(id){
+      document.getElementById(id).addEventListener("change", buildPlan);
+    });
+
+    setLang("en");
+    </script>
+  </body>
+</html>
