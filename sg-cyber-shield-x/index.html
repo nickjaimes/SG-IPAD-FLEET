@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG CYBER SHIELD X — Third Edition · FORTRESS</title>
+    <style>
+      :root{
+        color-scheme: dark;
+        --bg:#04090d;
+        --bg2:#07131a;
+        --panel:#0a1a23;
+        --panel2:#0d2230;
+        --line:#1d3d4d;
+        --cyan:#22d3ee;
+        --cyan-dim:#0e7490;
+        --teal:#2dd4bf;
+        --silver:#c9d6dd;
+        --text:#f2fafc;
+        --muted:#a8c3cd;
+        --danger:#ff6b6b;
+        --danger-bg:#2a1215;
+        --ok:#34d399;
+        --ok-bg:#0c241c;
+        --amber:#fbbf24;
+        --amber-bg:#241b06;
+        --radius:18px;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:
+          radial-gradient(900px 500px at 50% -120px, rgba(34,211,238,.14), transparent 60%),
+          linear-gradient(180deg, var(--bg2), var(--bg) 340px);
+        color:var(--text);
+        font-family:"Segoe UI", system-ui, -apple-system, "Hiragino Sans", "Noto Sans JP", sans-serif;
+        font-size:20px;
+        line-height:1.55;
+        -webkit-text-size-adjust:100%;
+      }
+      main{ max-width:880px; margin:0 auto; padding:0 16px 64px; }
+      h1,h2,h3{ line-height:1.15; margin:0; }
+      p{ margin:0; }
+      a{ color:var(--cyan); }
+
+      /* ---------- chunky buttons ---------- */
+      .btn{
+        display:flex; align-items:center; justify-content:center; gap:10px;
+        width:100%; min-height:64px; padding:14px 18px;
+        font:inherit; font-size:21px; font-weight:800; letter-spacing:.02em;
+        color:#03222b; background:linear-gradient(180deg,#67e8f9,var(--cyan));
+        border:2px solid #a5f3fc; border-radius:16px; cursor:pointer;
+        box-shadow:0 6px 0 #0b5568, 0 10px 22px rgba(34,211,238,.22);
+        text-decoration:none; text-align:center;
+        transition:transform .05s ease, box-shadow .05s ease;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .btn:active{ transform:translateY(5px); box-shadow:0 1px 0 #0b5568, 0 4px 10px rgba(34,211,238,.18); }
+      .btn.ghost{
+        background:var(--panel2); color:var(--cyan);
+        border-color:var(--cyan-dim);
+        box-shadow:0 6px 0 #06222c, 0 8px 18px rgba(0,0,0,.35);
+      }
+      .btn.ghost:active{ box-shadow:0 1px 0 #06222c, 0 3px 8px rgba(0,0,0,.3); }
+      .btn.danger{
+        background:var(--danger-bg); color:#ffb4b4; border-color:#7f2d2d;
+        box-shadow:0 6px 0 #3d0d0d, 0 8px 18px rgba(0,0,0,.35);
+      }
+      .btn.danger:active{ box-shadow:0 1px 0 #3d0d0d; }
+      .btn.small{ min-height:52px; font-size:18px; width:auto; padding:10px 20px; }
+      button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){ min-height:2rem; }
+
+      /* ---------- hero ---------- */
+      .hero{ text-align:center; padding:28px 0 8px; }
+      .hero-poster{
+        width:min(400px, 88vw); height:auto; display:block; margin:0 auto;
+        border-radius:20px; border:2px solid var(--line);
+        box-shadow:0 0 0 1px rgba(34,211,238,.25), 0 18px 50px rgba(0,0,0,.6), 0 0 60px rgba(34,211,238,.18);
+      }
+      .hero h1{
+        margin-top:26px;
+        font-size:clamp(38px, 9vw, 62px); font-weight:900; letter-spacing:.01em;
+      }
+      .hero h1 .x{ color:var(--cyan); text-shadow:0 0 22px rgba(34,211,238,.65); }
+      .hero .tagline{
+        margin-top:8px; font-size:clamp(19px,4.6vw,25px); font-weight:800;
+        letter-spacing:.14em; color:var(--silver);
+      }
+      .stat-strip{
+        margin:22px auto 0; max-width:760px;
+        display:flex; flex-wrap:wrap; gap:10px; justify-content:center;
+      }
+      .stat-strip span{
+        background:var(--panel); border:1.5px solid var(--line); border-radius:999px;
+        padding:10px 18px; font-size:18px; font-weight:700; color:var(--cyan);
+      }
+      .status-line{
+        margin:22px auto 0; display:inline-flex; align-items:center; gap:12px;
+        font-size:22px; font-weight:900; letter-spacing:.12em; color:var(--ok);
+        background:var(--ok-bg); border:2px solid #14532d; border-radius:14px; padding:12px 22px;
+      }
+      .status-dot{ width:16px; height:16px; border-radius:50%; background:var(--ok); box-shadow:0 0 14px var(--ok); animation:pulse 2.2s infinite; }
+      @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.45} }
+      @media (prefers-reduced-motion: reduce){ .status-dot{ animation:none; } html{ scroll-behavior:auto; } }
+      .founding{
+        margin:20px auto 0; max-width:680px; font-size:21px; color:var(--muted); font-style:italic;
+      }
+      .founding strong{ color:var(--silver); font-style:normal; }
+
+      /* ---------- sections ---------- */
+      section{ margin-top:52px; }
+      .sec-head{ display:flex; align-items:flex-start; gap:14px; margin-bottom:8px; }
+      .sec-head .ico{ font-size:38px; line-height:1.1; }
+      .sec-head h2{ font-size:clamp(27px,6vw,36px); font-weight:900; letter-spacing:.01em; }
+      .sec-sub{ color:var(--muted); font-size:20px; margin:6px 0 20px; }
+      .card{
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1.5px solid var(--line); border-radius:var(--radius);
+        padding:22px; margin-bottom:18px;
+      }
+      .honest{
+        display:flex; gap:10px; align-items:flex-start;
+        background:rgba(34,211,238,.07); border:1.5px dashed var(--cyan-dim);
+        border-radius:14px; padding:14px 16px; font-size:19px; color:var(--silver);
+        margin:16px 0;
+      }
+
+      /* ---------- forms ---------- */
+      label.flabel{ display:block; font-weight:800; font-size:20px; margin:18px 0 8px; }
+      label.flabel:first-child{ margin-top:0; }
+      input[type="text"], input[type="password"], input[type="datetime-local"], textarea, select{
+        width:100%; font:inherit; font-size:20px; color:var(--text);
+        background:#05131b; border:2px solid var(--line); border-radius:12px;
+        padding:14px 16px; min-height:56px;
+      }
+      textarea{ min-height:110px; resize:vertical; line-height:1.5; }
+      input:focus, textarea:focus, select:focus{ outline:3px solid rgba(34,211,238,.55); outline-offset:1px; border-color:var(--cyan); }
+      .chips{ display:flex; flex-wrap:wrap; gap:10px; }
+      .chip{
+        font:inherit; font-size:19px; font-weight:700; cursor:pointer;
+        background:#05131b; color:var(--silver);
+        border:2px solid var(--line); border-radius:999px;
+        padding:12px 18px; min-height:52px;
+        box-shadow:0 4px 0 #03141b;
+        transition:transform .05s ease, box-shadow .05s ease;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .chip:active{ transform:translateY(3px); box-shadow:0 1px 0 #03141b; }
+      .chip.on{
+        background:rgba(34,211,238,.16); color:#a5f3fc; border-color:var(--cyan);
+        box-shadow:0 4px 0 #0b5568;
+      }
+      .form-msg{ min-height:30px; font-weight:700; color:var(--ok); margin-top:12px; font-size:19px; }
+
+      /* ---------- timeline ---------- */
+      .timeline{ list-style:none; margin:6px 0 0; padding:0; }
+      .t-item{
+        position:relative; background:var(--panel); border:1.5px solid var(--line);
+        border-radius:var(--radius); padding:20px; margin-bottom:16px;
+      }
+      .t-top{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; }
+      .t-ico{ font-size:30px; }
+      .t-type{ font-weight:900; font-size:21px; }
+      .t-acct{ font-weight:800; color:var(--cyan); font-size:20px; }
+      .t-time{ color:var(--muted); font-size:18px; width:100%; }
+      .t-text{ margin-top:8px; font-size:20px; }
+      .badge{
+        margin-left:auto; font-size:16px; font-weight:900; letter-spacing:.08em;
+        padding:7px 14px; border-radius:999px; border:2px solid;
+      }
+      .badge.open{ color:var(--amber); border-color:#92600a; background:var(--amber-bg); }
+      .badge.secured{ color:var(--ok); border-color:#14532d; background:var(--ok-bg); }
+      .t-actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+      .t-actions .btn{ flex:1 1 200px; }
+      .empty-note{ color:var(--muted); font-size:20px; padding:10px 2px; }
+
+      /* ---------- interpreter ---------- */
+      .interp-grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+      @media (min-width:640px){ .interp-grid{ grid-template-columns:1fr 1fr; } }
+      .interp-card{
+        font:inherit; text-align:left; cursor:pointer; width:100%;
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:2px solid var(--line); border-radius:var(--radius);
+        padding:20px; color:var(--text);
+        box-shadow:0 5px 0 #03141b;
+        transition:transform .05s ease, box-shadow .05s ease;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .interp-card:active{ transform:translateY(4px); box-shadow:0 1px 0 #03141b; }
+      .interp-card .ic-ico{ font-size:32px; display:block; margin-bottom:8px; }
+      .interp-card .ic-name{ font-size:22px; font-weight:900; display:block; }
+      .interp-card .ic-hint{ font-size:18px; color:var(--muted); display:block; margin-top:4px; }
+      .interp-detail{ display:none; }
+      .interp-detail.show{ display:block; }
+      .interp-detail h3{
+        font-size:18px; letter-spacing:.12em; color:var(--cyan); margin:20px 0 6px; font-weight:900;
+      }
+      .interp-detail h3:first-child{ margin-top:4px; }
+      .interp-detail p{ font-size:20px; }
+      .serious{
+        display:inline-block; font-weight:900; font-size:17px; letter-spacing:.06em;
+        padding:6px 14px; border-radius:999px; border:2px solid; margin-bottom:4px;
+      }
+      .serious.high{ color:#ffb4b4; border-color:#7f2d2d; background:var(--danger-bg); }
+      .serious.med{ color:var(--amber); border-color:#92600a; background:var(--amber-bg); }
+      .serious.low{ color:var(--ok); border-color:#14532d; background:var(--ok-bg); }
+
+      /* ---------- password check ---------- */
+      .verdict{
+        margin-top:18px; border-radius:16px; padding:20px; text-align:center;
+        border:2px solid var(--line); background:#05131b; display:none;
+      }
+      .verdict.show{ display:block; }
+      .verdict .v-word{ font-size:clamp(32px,8vw,44px); font-weight:900; letter-spacing:.04em; }
+      .verdict .v-time{ font-size:21px; margin-top:6px; }
+      .verdict .v-tips{ font-size:19px; color:var(--silver); margin-top:10px; text-align:left; }
+      .verdict .v-tips li{ margin:6px 0; }
+      .meter{ height:20px; border-radius:999px; background:#0a202c; border:1.5px solid var(--line); overflow:hidden; margin-top:14px; }
+      .meter > div{ height:100%; width:0%; transition:width .25s ease; }
+      .linkouts{ display:grid; gap:14px; margin-top:6px; }
+      @media (min-width:640px){ .linkouts{ grid-template-columns:1fr 1fr; } }
+
+      /* ---------- checklists ---------- */
+      .progress-wrap{ display:flex; align-items:center; gap:14px; margin:4px 0 18px; }
+      .progress-bar{ flex:1; height:22px; border-radius:999px; background:#0a202c; border:1.5px solid var(--line); overflow:hidden; }
+      .progress-bar > div{ height:100%; width:0%; background:linear-gradient(90deg, var(--cyan-dim), var(--cyan)); transition:width .3s ease; }
+      .progress-num{ font-weight:900; font-size:21px; color:var(--cyan); white-space:nowrap; }
+      .check-list{ list-style:none; margin:0; padding:0; }
+      .check-item{ border-bottom:1.5px solid var(--line); }
+      .check-item:last-child{ border-bottom:none; }
+      .check-item label{
+        display:flex; gap:16px; align-items:flex-start; cursor:pointer;
+        padding:18px 6px; min-height:64px;
+      }
+      .check-item input[type="checkbox"]{
+        appearance:none; -webkit-appearance:none; flex:0 0 auto;
+        width:38px; height:38px; margin-top:2px; border-radius:10px;
+        border:3px solid var(--cyan-dim); background:#05131b; cursor:pointer; position:relative;
+      }
+      .check-item input[type="checkbox"]:checked{ background:var(--cyan); border-color:var(--cyan); }
+      .check-item input[type="checkbox"]:checked::after{
+        content:"✓"; position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        font-size:26px; font-weight:900; color:#03222b;
+      }
+      .check-item .ci-text{ font-size:20px; font-weight:600; }
+      .check-item .ci-text small{ display:block; color:var(--muted); font-size:18px; font-weight:500; margin-top:3px; }
+      .check-item.done .ci-text{ color:var(--muted); }
+      .step-links{ display:flex; flex-wrap:wrap; gap:10px; padding:0 6px 18px 60px; }
+      .step-links .btn{ flex:1 1 180px; }
+      .golden{
+        font-size:clamp(21px,5.4vw,26px); font-weight:900; text-align:center;
+        background:linear-gradient(180deg, rgba(34,211,238,.14), rgba(34,211,238,.05));
+        border:2px solid var(--cyan-dim); border-radius:var(--radius);
+        padding:22px; margin-top:20px; line-height:1.45;
+      }
+      .golden .you{ color:var(--cyan); }
+      .reset-row{ margin-top:16px; display:flex; justify-content:flex-end; }
+      .attrib{ color:var(--muted); font-size:17px; margin-top:14px; }
+
+      /* ---------- second edition: score, nav, scam shield, lockdown ---------- */
+      .score-card{
+        margin:24px auto 0; max-width:760px; text-align:left;
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:2px solid var(--cyan-dim); border-radius:var(--radius); padding:20px 22px;
+      }
+      .score-top{ display:flex; align-items:baseline; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+      .score-label{ font-size:19px; font-weight:900; letter-spacing:.1em; color:var(--silver); }
+      .score-num{ font-size:42px; font-weight:900; color:var(--cyan); line-height:1; }
+      .score-word{ font-size:20px; font-weight:800; color:var(--text); margin-top:6px; }
+      .score-note{ font-size:18px; color:var(--muted); margin-top:6px; }
+      .quick-nav{
+        margin:22px auto 0; max-width:820px;
+        display:grid; grid-template-columns:1fr 1fr; gap:12px;
+      }
+      @media (min-width:640px){ .quick-nav{ grid-template-columns:1fr 1fr 1fr 1fr; } }
+      .quick-nav a{
+        display:flex; align-items:center; justify-content:center; gap:8px;
+        min-height:60px; padding:12px 10px; text-align:center;
+        font-size:18px; font-weight:800; color:var(--cyan); text-decoration:none;
+        background:var(--panel); border:2px solid var(--line); border-radius:14px;
+        box-shadow:0 5px 0 #03141b;
+      }
+      .quick-nav a:active{ transform:translateY(4px); box-shadow:0 1px 0 #03141b; }
+      .risk-verdict{ margin-top:18px; border-radius:16px; padding:20px; border:2px solid var(--line); background:#05131b; display:none; }
+      .risk-verdict.show{ display:block; }
+      .risk-verdict .r-word{ font-size:clamp(30px,7.5vw,42px); font-weight:900; letter-spacing:.03em; text-align:center; }
+      .risk-verdict .r-why{ margin:14px 0 0; padding-left:22px; font-size:19px; }
+      .risk-verdict .r-why li{ margin:7px 0; }
+      .risk-verdict .r-next{ font-size:19px; color:var(--silver); margin-top:12px; }
+      .link-report{ margin-top:14px; border-top:1.5px solid var(--line); padding-top:12px; font-size:19px; }
+      .link-report code{ word-break:break-all; color:#a5f3fc; font-size:18px; }
+      .lockdown-card{
+        border:2.5px solid #7f2d2d; border-radius:var(--radius);
+        background:linear-gradient(180deg, #2a1215, #180a0c); padding:22px; margin-bottom:18px;
+      }
+      .lockdown-steps{ list-style:none; margin:16px 0 0; padding:0; counter-reset:lock; }
+      .lockdown-steps li{
+        display:flex; gap:16px; align-items:flex-start; padding:16px 4px;
+        border-bottom:1.5px solid rgba(255,107,107,.25); font-size:20px; font-weight:600;
+      }
+      .lockdown-steps li:last-child{ border-bottom:none; }
+      .lockdown-steps .n{
+        flex:0 0 auto; width:46px; height:46px; border-radius:50%;
+        background:var(--danger); color:#1a0505; font-weight:900; font-size:24px;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .lockdown-steps small{ display:block; color:#f3c1c1; font-size:18px; font-weight:500; margin-top:3px; }
+
+      /* ---------- third edition (FORTRESS): radar & family cards ---------- */
+      .radar-grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+      @media (min-width:640px){ .radar-grid{ grid-template-columns:1fr 1fr; } }
+      .radar-card{
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1.5px solid var(--line); border-radius:var(--radius); padding:20px;
+      }
+      .radar-card .rc-top{ display:flex; align-items:center; gap:12px; }
+      .radar-card .rc-ico{ font-size:32px; line-height:1.1; }
+      .radar-card .rc-name{ font-size:22px; font-weight:900; }
+      .radar-card h3{ font-size:16px; letter-spacing:.12em; color:var(--cyan); margin:16px 0 4px; font-weight:900; }
+      .radar-card p{ font-size:19px; }
+      .radar-card .rc-defence{ font-weight:700; color:var(--silver); }
+      .fam-card h3{ font-size:22px; font-weight:900; margin-bottom:8px; }
+      .fam-card p{ font-size:20px; }
+      .fam-card p + p{ margin-top:8px; }
+
+      /* ---------- Feedback ---------- */
+      .feedback .sec-head{ border-bottom:2px solid var(--line); padding-bottom:10px; }
+      .feedback{
+        background:var(--panel); border:1px solid var(--line);
+        border-top:5px solid var(--cyan); border-radius:var(--radius);
+        padding:22px;
+      }
+      .fb-invite{ margin:14px 0 0; font-size:19px; color:var(--muted); overflow-wrap:anywhere; }
+      .fb-label{ margin:20px 0 10px; font-size:19px; font-weight:800; color:var(--cyan); }
+      .fb-stars{ display:flex; flex-wrap:wrap; gap:10px; }
+      .fb-star{
+        min-width:54px; min-height:54px; padding:4px 8px;
+        font-size:32px; line-height:1; color:var(--muted);
+        background:var(--panel2); border:2px solid var(--line); border-radius:10px; cursor:pointer;
+      }
+      .fb-star.on{ color:var(--cyan); border-color:var(--cyan); }
+      .fb-star:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-thanks{ margin:12px 0 0; font-size:19px; font-weight:800; color:var(--cyan); }
+      .fb-thanks[hidden]{ display:none; }
+      .fb-chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .fb-chip{
+        min-height:54px; padding:10px 22px; border-radius:999px;
+        border:2px solid var(--line); background:var(--panel2); color:var(--text);
+        font-size:18px; font-weight:700; cursor:pointer; max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-chip[aria-pressed="true"]{ background:var(--cyan); color:#04090d; border-color:var(--cyan); }
+      .fb-chip:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-message{
+        display:block; width:100%; margin-top:18px; min-height:120px;
+        padding:12px 16px; font:inherit; font-size:19px; line-height:1.55;
+        color:var(--text); background:var(--bg2); border:2px solid var(--line); border-radius:10px;
+        resize:vertical;
+      }
+      .fb-message::placeholder{ color:var(--muted); }
+      .fb-message:focus{ outline:3px solid var(--cyan); outline-offset:1px; border-color:var(--cyan); }
+      .fb-send{
+        display:inline-flex; align-items:center; min-height:60px; margin-top:16px;
+        padding:12px 28px; background:var(--cyan); color:#04090d; border:0; border-radius:10px;
+        font-size:21px; font-weight:900; letter-spacing:.03em; cursor:pointer;
+        max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-send:hover{ background:var(--cyan); }
+      .fb-send:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-honest{ margin:14px 0 0; font-size:16.5px; color:var(--muted); overflow-wrap:anywhere; }
+      .fb-direct{ margin:8px 0 0; font-size:18px; font-weight:700; color:var(--cyan); overflow-wrap:anywhere; }
+
+      @media (max-width:480px){
+        .feedback{ padding:16px; }
+        .fb-send{ width:100%; justify-content:center; }
+      }
+
+      /* ---------- footer ---------- */
+      footer{
+        margin-top:60px; border-top:1.5px solid var(--line); padding-top:26px;
+        text-align:center; color:var(--muted); font-size:18px;
+      }
+      footer .privacy{ font-size:20px; color:var(--silver); font-weight:700; }
+      footer p{ margin:10px 0; }
+      footer .credit{ color:var(--cyan); font-weight:800; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <img class="hero-poster" src="assets/img-01.jpg" alt="SG CYBER SHIELD X official poster — a glowing cyan shield with an X, AI-Assisted Hybrid Cyber Defense" />
+        <h1>SG CYBER SHIELD <span class="x">X</span></h1>
+        <p class="tagline">AI-ASSISTED HYBRID CYBER DEFENSE</p>
+        <div class="stat-strip">
+          <span>Unified incident visibility</span>
+          <span>Evidence-backed AI analysis</span>
+          <span>Human-approved containment</span>
+        </div>
+        <div>
+          <span class="status-line"><span class="status-dot" aria-hidden="true"></span>STATUS: SHIELD ACTIVE</span>
+        </div>
+        <p class="founding"><strong>Born on Nov 30, 2026</strong> — the night a stranger tried my password, and lost.</p>
+
+        <div class="score-card" aria-labelledby="score-label">
+          <div class="score-top">
+            <span class="score-label" id="score-label">🛡️ YOUR SHIELD SCORE</span>
+            <span class="score-num" id="shield-score-num">—</span>
+          </div>
+          <div class="progress-bar" style="margin-top:14px;"><div id="shield-score-fill"></div></div>
+          <p class="score-word" id="shield-score-word">Complete your Security Baseline below to raise your shield.</p>
+          <p class="score-note">Counted on this phone from your 12 Baseline habits. Nothing is uploaded.</p>
+        </div>
+
+        <nav class="quick-nav" aria-label="Jump to a shield room">
+          <a href="#timeline">🚨 Timeline</a>
+          <a href="#interpreter">🔍 Interpreter</a>
+          <a href="#scam">🧪 Scam Shield</a>
+          <a href="#radar">🎯 Threat Radar</a>
+          <a href="#password">🔑 Password</a>
+          <a href="#desk">🛡️ Shield Desk</a>
+          <a href="#lockdown">🔴 Lockdown</a>
+          <a href="#drill">🚨 Intruder Drill</a>
+          <a href="#containment">✅ Containment</a>
+          <a href="#baseline">🔐 Baseline</a>
+          <a href="#wifi">📶 Wi-Fi Fortress</a>
+          <a href="#weekly">🗓️ Weekly</a>
+          <a href="#family">👨‍👩‍👧 Family Shield</a>
+        </nav>
+      </header>
+
+      <!-- ================= 1. INCIDENT TIMELINE ================= -->
+      <section id="timeline" aria-labelledby="h-timeline">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🚨</span><h2 id="h-timeline">INCIDENT TIMELINE</h2></div>
+        <p class="sec-sub">Every alert you receive, in one place — one incident, connected evidence. When something looks wrong, log it here first.</p>
+
+        <div class="card">
+          <form id="incident-form" autocomplete="off">
+            <span class="flabel" id="type-label">What kind of alert?</span>
+            <div class="chips" role="group" aria-labelledby="type-label" id="type-chips">
+              <button type="button" class="chip" data-type="Email Alert" data-icon="📧">📧 Email Alert</button>
+              <button type="button" class="chip on" data-type="Unusual Sign-In" data-icon="🔑">🔑 Unusual Sign-In</button>
+              <button type="button" class="chip" data-type="Device Alert" data-icon="📱">📱 Device Alert</button>
+              <button type="button" class="chip" data-type="Password Warning" data-icon="⚠️">⚠️ Password Warning</button>
+              <button type="button" class="chip" data-type="Something Else" data-icon="❓">❓ Something Else</button>
+            </div>
+
+            <label class="flabel" for="f-account">Which account?</label>
+            <input type="text" id="f-account" placeholder="e.g. Google" maxlength="60" />
+
+            <label class="flabel" for="f-what">What happened?</label>
+            <textarea id="f-what" placeholder="Write it in your own words — what the alert said, and anything you noticed." maxlength="600"></textarea>
+
+            <label class="flabel" for="f-when">When did it happen?</label>
+            <input type="datetime-local" id="f-when" />
+
+            <div style="margin-top:22px">
+              <button type="submit" class="btn">＋ ADD TO TIMELINE</button>
+            </div>
+            <p class="form-msg" id="form-msg" role="status"></p>
+          </form>
+        </div>
+
+        <ul class="timeline" id="timeline-list"></ul>
+        <p class="empty-note" id="timeline-empty" hidden>No alerts logged yet. When one arrives, it goes here — calm, dated, in order.</p>
+
+        <div class="honest"><span aria-hidden="true">🔒</span><span>Your timeline lives on this phone only. Nothing is uploaded, ever.</span></div>
+      </section>
+
+      <!-- ================= 2. ALERT INTERPRETER ================= -->
+      <section id="interpreter" aria-labelledby="h-interp">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🔍</span><h2 id="h-interp">ALERT INTERPRETER</h2></div>
+        <p class="sec-sub">An alert lands and your heart jumps. Tap its kind below — plain words: what it means, how serious it is, and what to check now.</p>
+        <div class="interp-grid" id="interp-grid"></div>
+        <div class="card interp-detail" id="interp-detail" aria-live="polite"></div>
+      </section>
+
+      <!-- ================= 2B. SCAM SHIELD (Second Edition) ================= -->
+      <section id="scam" aria-labelledby="h-scam">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🧪</span><h2 id="h-scam">SCAM SHIELD</h2></div>
+        <p class="sec-sub">New in the Second Edition. Got a message, email, or link that feels wrong? Paste it here. The Shield reads it on this phone and points at every red flag — before you tap anything.</p>
+
+        <div class="card">
+          <label class="flabel" for="s-text">Paste the suspicious message — and any link inside it</label>
+          <textarea id="s-text" placeholder="Paste the whole message here: the email, the SMS, the chat message, the link — everything, exactly as it arrived." maxlength="3000" style="min-height:150px"></textarea>
+          <div style="margin-top:20px">
+            <button type="button" class="btn" id="s-scan">🧪 SCAN FOR RED FLAGS</button>
+          </div>
+          <p class="form-msg" id="s-msg" role="status"></p>
+
+          <div class="risk-verdict" id="s-verdict" aria-live="polite">
+            <div class="r-word" id="s-word">—</div>
+            <ul class="r-why" id="s-why"></ul>
+            <div id="s-links"></div>
+            <p class="r-next" id="s-next"></p>
+            <div class="t-actions">
+              <button type="button" class="btn ghost small" id="s-todesk">🛡️ SEND TO SHIELD DESK</button>
+              <button type="button" class="btn ghost small" id="s-tolog">🚨 LOG IN TIMELINE</button>
+            </div>
+          </div>
+
+          <div class="honest"><span aria-hidden="true">🔒</span><span><strong>100% on this phone.</strong> The scan reads the words and links right here. Nothing you paste is sent anywhere. A clean scan is not a guarantee — when in doubt, open the official app yourself, never the link.</span></div>
+        </div>
+      </section>
+
+      <!-- ================= 2C. THREAT RADAR (Third Edition · FORTRESS) ================= -->
+      <section id="radar" aria-labelledby="h-radar">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🎯</span><h2 id="h-radar">THREAT RADAR</h2></div>
+        <p class="sec-sub">New in the Third Edition — FORTRESS. The intruders ordinary people actually meet, in plain words: how each one arrives, the warning signs, and the one-line defence that stops it.</p>
+
+        <div class="radar-grid">
+          <div class="radar-card">
+            <div class="rc-top"><span class="rc-ico" aria-hidden="true">🎣</span><span class="rc-name">Phishing &amp; Smishing</span></div>
+            <h3>HOW IT ARRIVES</h3>
+            <p>A fake email (phishing) or text message (smishing) pretending to be a bank, a service, or a company you trust, with a link to a look-alike sign-in page.</p>
+            <h3>WARNING SIGNS</h3>
+            <p>Urgency (“act now”), a greeting that doesn't use your name, and a sender or link address that is almost — but not quite — the real one.</p>
+            <h3>YOUR DEFENCE</h3>
+            <p class="rc-defence">Never sign in from a message link — open the official app or site yourself, every time.</p>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-top"><span class="rc-ico" aria-hidden="true">📦</span><span class="rc-name">Fake Delivery &amp; Bank Messages</span></div>
+            <h3>HOW IT ARRIVES</h3>
+            <p>A short message: “your parcel is held — pay a small fee,” or “your card is suspended — tap to verify.” The small amount is the bait; the fake page behind it wants your card details.</p>
+            <h3>WARNING SIGNS</h3>
+            <p>No parcel you were expecting, no paper slip in your mailbox, and a link that asks for full card numbers for a tiny fee.</p>
+            <h3>YOUR DEFENCE</h3>
+            <p class="rc-defence">Check inside the courier's or bank's official app — and call only the number printed on the back of your card.</p>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-top"><span class="rc-ico" aria-hidden="true">🔒</span><span class="rc-name">Ransomware</span></div>
+            <h3>HOW IT ARRIVES</h3>
+            <p>A harmful attachment, a fake “update,” or a poisoned download quietly locks your files — then a note demands payment to unlock them.</p>
+            <h3>WARNING SIGNS</h3>
+            <p>Files that suddenly won't open, file names changed or ending in strange letters, and a ransom note on the screen.</p>
+            <h3>YOUR DEFENCE</h3>
+            <p class="rc-defence">Keep your files backed up in a second place and updates switched on — a good backup makes the ransom worthless.</p>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-top"><span class="rc-ico" aria-hidden="true">📶</span><span class="rc-name">Wi-Fi Snooping</span></div>
+            <h3>HOW IT ARRIVES</h3>
+            <p>Free public Wi-Fi — or a fake hotspot using a name like the café's — where a stranger can watch what unprotected connections send.</p>
+            <h3>WARNING SIGNS</h3>
+            <p>The network needs no password, or its “sign-in” page asks for bank or email details no hotspot should ever need.</p>
+            <h3>YOUR DEFENCE</h3>
+            <p class="rc-defence">No banking or shopping on public Wi-Fi — wait for home, or use your phone's own connection.</p>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-top"><span class="rc-ico" aria-hidden="true">📱</span><span class="rc-name">SIM-Swap</span></div>
+            <h3>HOW IT ARRIVES</h3>
+            <p>A criminal convinces your phone company that they are you, and moves your number to a SIM they hold — so your calls and sign-in codes go to them.</p>
+            <h3>WARNING SIGNS</h3>
+            <p>Your phone suddenly loses all signal for no reason, and codes or calls stop reaching you.</p>
+            <h3>YOUR DEFENCE</h3>
+            <p class="rc-defence">Put a PIN or lock on your mobile account, and use app-based 2-Step instead of text codes where you can.</p>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-top"><span class="rc-ico" aria-hidden="true">🔳</span><span class="rc-name">QR-Code Scams</span></div>
+            <h3>HOW IT ARRIVES</h3>
+            <p>A sticker placed over a real QR code — parking meters, menus, posters — or a QR code inside a message, leading to a fake payment or sign-in page.</p>
+            <h3>WARNING SIGNS</h3>
+            <p>The code is a sticker stuck over another code, or the page it opens asks for far more than the code promised.</p>
+            <h3>YOUR DEFENCE</h3>
+            <p class="rc-defence">After scanning, read the address it opened before typing anything — and never pay through a page you didn't expect.</p>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-top"><span class="rc-ico" aria-hidden="true">🛠️</span><span class="rc-name">Fake Support Calls</span></div>
+            <h3>HOW IT ARRIVES</h3>
+            <p>A phone call, or a loud pop-up with a number to call, claiming to be your bank, Microsoft, or “security support” — your device is “infected,” they say.</p>
+            <h3>WARNING SIGNS</h3>
+            <p>They ask you to install software, let them control your screen, read out a code, or pay in gift cards.</p>
+            <h3>YOUR DEFENCE</h3>
+            <p class="rc-defence">Hang up and close the page — real companies never call like this, ever.</p>
+          </div>
+
+          <div class="radar-card">
+            <div class="rc-top"><span class="rc-ico" aria-hidden="true">🕵️</span><span class="rc-name">Account Takeover</span></div>
+            <h3>HOW IT ARRIVES</h3>
+            <p>A password leaked from one site — or an easy one, guessed — is tried automatically across your email, bank, and social accounts.</p>
+            <h3>WARNING SIGNS</h3>
+            <p>Sign-ins you don't recognise, settings or recovery details changed, messages sent that you never wrote.</p>
+            <h3>YOUR DEFENCE</h3>
+            <p class="rc-defence">A different password for every account, held in a password manager, with 2-Step on — one leak then opens nothing else.</p>
+          </div>
+        </div>
+
+        <div class="honest"><span aria-hidden="true">🎯</span><span><strong>Honest note:</strong> this radar shows <strong>patterns to recognise</strong>, gathered from public security guidance — police, banks, and security agencies. It is <strong>not a live feed</strong>. The intruders change costumes, but their tricks stay the same — learn the tricks and the costumes stop mattering.</span></div>
+      </section>
+
+      <!-- ================= 3. PASSWORD CHECK ================= -->
+      <section id="password" aria-labelledby="h-pass">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🔑</span><h2 id="h-pass">PASSWORD CHECK</h2></div>
+        <p class="sec-sub">Type a password and get an honest verdict — how strong it is, and how long a computer would take to crack it.</p>
+
+        <div class="card">
+          <label class="flabel" for="pw-input">Password to test</label>
+          <input type="password" id="pw-input" placeholder="Type it here — it never leaves this phone" autocomplete="off" autocapitalize="off" spellcheck="false" />
+          <label style="display:flex; gap:12px; align-items:center; padding:14px 2px 0; cursor:pointer; min-height:48px;">
+            <input type="checkbox" id="pw-show" style="width:30px; height:30px; accent-color:#22d3ee;" />
+            <span style="font-size:19px; font-weight:700;">Show the password while I check it</span>
+          </label>
+          <div class="meter" aria-hidden="true"><div id="pw-meter-fill"></div></div>
+          <div class="verdict" id="pw-verdict">
+            <div class="v-word" id="pw-word">—</div>
+            <p class="v-time" id="pw-time"></p>
+            <ul class="v-tips" id="pw-tips"></ul>
+          </div>
+          <div class="honest"><span aria-hidden="true">🛡️</span><span><strong>100% on this phone.</strong> The password you type is checked right here, on-device. It is <strong>never sent anywhere</strong> — not to Muse, not to any server.</span></div>
+        </div>
+
+        <p class="sec-sub" style="margin-top:22px;">Two deeper checks, on their official sites:</p>
+        <div class="linkouts">
+          <a class="btn ghost" href="https://haveibeenpwned.com/Passwords" target="_blank" rel="noopener noreferrer">Check if a password ever leaked — Have I Been Pwned ↗</a>
+          <a class="btn ghost" href="https://xposedornot.com/" target="_blank" rel="noopener noreferrer">Check if your email was in a breach — XposedOrNot ↗</a>
+        </div>
+        <div class="honest"><span aria-hidden="true">ℹ️</span><span>These checks run on their official sites. This page sends nothing.</span></div>
+      </section>
+
+      <!-- ================= 4. THE SHIELD DESK ================= -->
+      <section id="desk" aria-labelledby="h-desk">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🛡️</span><h2 id="h-desk">THE SHIELD DESK</h2></div>
+        <p class="sec-sub">Got an alert you can't read? Fill this in, and the Desk writes one clean incident report. Paste it to Muse in chat — you get an evidence-backed analysis and the exact containment steps, in order.</p>
+
+        <div class="card">
+          <form id="desk-form" autocomplete="off">
+            <label class="flabel" for="d-account">Which account is it about?</label>
+            <input type="text" id="d-account" placeholder="e.g. Google, Apple, Microsoft, Facebook" maxlength="60" />
+
+            <label class="flabel" for="d-alert">Paste or describe the alert</label>
+            <textarea id="d-alert" placeholder="Paste the alert text here, or describe what it said in your own words." maxlength="1200" style="min-height:130px"></textarea>
+
+            <label class="flabel" for="d-did">What have you already done?</label>
+            <textarea id="d-did" placeholder="e.g. Nothing yet — I just saw it. / I changed the password already." maxlength="600"></textarea>
+
+            <div style="margin-top:22px">
+              <button type="submit" class="btn">🧾 COMPOSE MY INCIDENT REPORT</button>
+            </div>
+          </form>
+          <p class="form-msg" id="desk-msg" role="status"></p>
+
+          <div id="desk-output" hidden>
+            <label class="flabel" for="d-report" style="margin-top:24px;">Your incident report — tap to select all</label>
+            <textarea id="d-report" readonly rows="10"></textarea>
+            <div style="margin-top:14px">
+              <button type="button" class="btn" id="d-copy">📋 COPY MY REPORT</button>
+            </div>
+            <div class="honest"><span aria-hidden="true">✋</span><span>Paste this to Muse in chat — you get an evidence-backed analysis and the exact containment steps, in order. <strong>Nothing is done to your accounts without your approval.</strong></span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 4B. LOCKDOWN MODE (Second Edition) ================= -->
+      <section id="lockdown" aria-labelledby="h-lock">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🔴</span><h2 id="h-lock">LOCKDOWN MODE</h2></div>
+        <p class="sec-sub">New in the Second Edition. For the worst moment: someone is inside your account <em>right now</em> — messages you didn't send, settings changed, a device you don't know. Don't read the whole page. Work these five steps, in order, on a device you trust.</p>
+
+        <div class="lockdown-card">
+          <ol class="lockdown-steps">
+            <li><span class="n" aria-hidden="true">1</span><span>Change the password from a trusted device<small>Use your own phone or computer — never a borrowed one, never a link from a message. Make it long and brand new.</small></span></li>
+            <li><span class="n" aria-hidden="true">2</span><span>Sign out every other session<small>In the account's security settings, sign out all devices. The intruder is thrown out the moment you do.</small></span></li>
+            <li><span class="n" aria-hidden="true">3</span><span>Turn on 2-Step Verification<small>So the old password alone can never open the door again.</small></span></li>
+            <li><span class="n" aria-hidden="true">4</span><span>Check the back doors<small>Recovery email, recovery phone, forwarding rules, and connected apps. Anything you don't recognise comes out.</small></span></li>
+            <li><span class="n" aria-hidden="true">5</span><span>Warn your people, then log it<small>Tell family and contacts the account was hit — scammers use a taken account to reach them next. Then log it in the Timeline above and take it to the Shield Desk.</small></span></li>
+          </ol>
+          <div class="linkouts" style="margin-top:18px;">
+            <a class="btn ghost" href="https://myaccount.google.com/security" target="_blank" rel="noopener noreferrer">Google account recovery &amp; security ↗</a>
+            <a class="btn ghost" href="https://appleid.apple.com" target="_blank" rel="noopener noreferrer">Apple ID — manage &amp; recover ↗</a>
+            <a class="btn ghost" href="https://account.live.com/proofs/manage" target="_blank" rel="noopener noreferrer">Microsoft — security &amp; recovery ↗</a>
+            <a class="btn ghost" href="https://www.facebook.com/hacked" target="_blank" rel="noopener noreferrer">Facebook — account was hacked ↗</a>
+          </div>
+        </div>
+        <div class="honest"><span aria-hidden="true">✋</span><span>Lockdown opens only official pages. You sign in, you tap, you decide — the Shield never touches your accounts for you.</span></div>
+      </section>
+
+      <!-- ================= 4C. INTRUDER DRILL (Third Edition · FORTRESS) ================= -->
+      <section id="drill" aria-labelledby="h-drill">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🚨</span><h2 id="h-drill">INTRUDER DRILL</h2></div>
+        <p class="sec-sub">New in the Third Edition — FORTRESS. <strong>If you think you've been hacked: the first 10 minutes.</strong> Stay calm and work down the list, in order, ticking each step as you finish it. Slow and in order beats fast and panicked — every time.</p>
+
+        <div class="card">
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="drill-fill"></div></div>
+            <span class="progress-num" id="drill-num">0 / 10</span>
+          </div>
+          <ul class="check-list" id="drill-list"></ul>
+          <div class="reset-row">
+            <button type="button" class="btn danger small" id="drill-reset">↺ RESET DRILL</button>
+          </div>
+        </div>
+
+        <div class="golden">You don't need to be an expert. You need the first 10 minutes — <span class="you">calm, in order, one step at a time.</span></div>
+      </section>
+
+      <!-- ================= 5. HUMAN-APPROVED CONTAINMENT ================= -->
+      <section id="containment" aria-labelledby="h-contain">
+        <div class="sec-head"><span class="ico" aria-hidden="true">✅</span><h2 id="h-contain">HUMAN-APPROVED CONTAINMENT</h2></div>
+        <p class="sec-sub">When an incident is real, work down this list — in order. Every step is yours: you read it, you approve it, you tap it yourself on the official site.</p>
+
+        <div class="card">
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="contain-fill"></div></div>
+            <span class="progress-num" id="contain-num">0 / 6</span>
+          </div>
+          <ul class="check-list" id="contain-list"></ul>
+          <div class="reset-row">
+            <button type="button" class="btn danger small" id="contain-reset">↺ RESET — NEW INCIDENT</button>
+          </div>
+        </div>
+
+        <div class="golden">Nothing here touches your accounts automatically.<br />You approve. You tap. <span class="you">YOU are the containment.</span></div>
+      </section>
+
+      <!-- ================= 6. SECURITY BASELINE ================= -->
+      <section id="baseline" aria-labelledby="h-base">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🔐</span><h2 id="h-base">SECURITY BASELINE</h2></div>
+        <p class="sec-sub">The quiet habits that stop most attacks before they start. Tick each one as you set it up — no rush, one at a time.</p>
+
+        <div class="card">
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="base-fill"></div></div>
+            <span class="progress-num" id="base-num">0 / 12</span>
+          </div>
+          <ul class="check-list" id="base-list"></ul>
+          <div class="reset-row">
+            <button type="button" class="btn danger small" id="base-reset">↺ RESET BASELINE</button>
+          </div>
+          <p class="attrib">Adapted from the Personal Security Checklist by Lissy93 (MIT) — github.com/Lissy93/personal-security-checklist</p>
+        </div>
+
+        <a class="btn ghost" href="https://2fa.directory/" target="_blank" rel="noopener noreferrer">Does this service offer 2-Step? — 2FA Directory ↗</a>
+      </section>
+
+      <!-- ================= 6B. WI-FI FORTRESS (Third Edition · FORTRESS) ================= -->
+      <section id="wifi" aria-labelledby="h-wifi">
+        <div class="sec-head"><span class="ico" aria-hidden="true">📶</span><h2 id="h-wifi">WI-FI FORTRESS</h2></div>
+        <p class="sec-sub">New in the Third Edition — FORTRESS. Your home Wi-Fi is the wall around everything in the house. Harden it once, step by step — each step says why it matters. Most of these live in your router's app or its settings page.</p>
+
+        <div class="card">
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="wifi-fill"></div></div>
+            <span class="progress-num" id="wifi-num">0 / 7</span>
+          </div>
+          <ul class="check-list" id="wifi-list"></ul>
+          <div class="reset-row">
+            <button type="button" class="btn danger small" id="wifi-reset">↺ RESET WI-FI FORTRESS</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 7. WEEKLY SHIELD CHECK-UP (Second Edition) ================= -->
+      <section id="weekly" aria-labelledby="h-weekly">
+        <div class="sec-head"><span class="ico" aria-hidden="true">🗓️</span><h2 id="h-weekly">WEEKLY SHIELD CHECK-UP</h2></div>
+        <p class="sec-sub">New in the Second Edition. Five quiet minutes, once a week — Sunday coffee is a good time. Tick each one off, then reset for next week.</p>
+
+        <div class="card">
+          <div class="progress-wrap">
+            <div class="progress-bar"><div id="weekly-fill"></div></div>
+            <span class="progress-num" id="weekly-num">0 / 5</span>
+          </div>
+          <ul class="check-list" id="weekly-list"></ul>
+          <div class="reset-row">
+            <button type="button" class="btn danger small" id="weekly-reset">↺ RESET FOR NEXT WEEK</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 8. FAMILY SHIELD (Third Edition · FORTRESS) ================= -->
+      <section id="family" aria-labelledby="h-family">
+        <div class="sec-head"><span class="ico" aria-hidden="true">👨‍👩‍👧</span><h2 id="h-family">FAMILY SHIELD</h2></div>
+        <p class="sec-sub">New in the Third Edition — FORTRESS. A shield around one person is good. A shield around the whole household is a fortress — because intruders aim at whoever they think is the softest door.</p>
+
+        <div class="card fam-card">
+          <h3>🔑 One password habit for the whole house</h3>
+          <p>Everyone in the family uses a <strong>password manager</strong>, and everyone has <strong>2-Step Verification</strong> on — email first, then banking, then social. Nobody's password is a birthday, a pet, or the same one used everywhere else.</p>
+          <p>Set it up together, one person at a time. The strongest lock in the house protects no one if the weakest account still uses “123456”.</p>
+        </div>
+
+        <div class="card fam-card">
+          <h3>✋ The Pause-and-Verify rule</h3>
+          <p>Any message that asks for <strong>money, gift cards, or a code</strong> — from anyone, even family — gets the same treatment: <strong>pause, then verify</strong> by calling that person's real number, the one you already have saved.</p>
+          <p>“Don't tell anyone” is the loudest alarm bell of all. In this family, urgent money messages are always checked out loud, together.</p>
+        </div>
+
+        <div class="card fam-card">
+          <h3>👵 Elders — protected with respect</h3>
+          <p>Walk through the Threat Radar above <em>before</em> a scam arrives, so the tricks are familiar when they come. Agree on a <strong>family code word</strong>: a real emergency call from family will know it; a scammer never will.</p>
+          <p>And one promise worth saying out loud: no real emergency — not a hospital, not the police, not a grandchild in trouble — is ever paid for with gift cards.</p>
+        </div>
+
+        <div class="card fam-card">
+          <h3>🧒 Kids — safe, and never afraid to tell</h3>
+          <p>Kids get their own accounts and their own passwords, never shared — not even with best friends. Games and chats stay in shared rooms while they're young, and location sharing stays inside the family.</p>
+          <p>The rule that matters most: <strong>any strange message goes straight to an adult — no blame, no punishment for telling.</strong> A child who reports fast is the shield working, not a child in trouble.</p>
+        </div>
+
+        <div class="card fam-card">
+          <h3>🗓️ The monthly 10-minute family shield check</h3>
+          <p>Once a month — first Sunday coffee works — gather for ten minutes:</p>
+          <p>① Install any waiting updates on everyone's phones. ② Look at the signed-in devices on the main accounts. ③ Practise spotting one scam message together, from the Threat Radar. ④ Confirm everyone's recovery phone number is still current.</p>
+          <p>Ten minutes a month, and the whole house stays hard to rob.</p>
+        </div>
+
+        <div class="golden">One family rule beats ten lectures:<br /><span class="you">PAUSE AND VERIFY.</span></div>
+      </section>
+
+      <!-- ================= FOOTER ================= -->
+      <!-- ===== Feedback ===== -->
+      <section class="feedback" aria-labelledby="feedback-title">
+        <div class="sec-head">
+          <h2 id="feedback-title" data-en="💬 Your Voice — Feedback" data-ja="💬 あなたの声 — フィードバック">💬 Your Voice — Feedback</h2>
+        </div>
+        <p class="fb-invite" data-en="This shield grows stronger by its visitors' voices. Every message is read by the founder, Nick Santiago." data-ja="このシールドは、訪れる皆さんの声で強くなります。すべてのメッセージは創設者ニック・サンティアゴが読みます。">This shield grows stronger by its visitors' voices. Every message is read by the founder, Nick Santiago.</p>
+        <p class="fb-label" id="fb-star-label" data-en="Tap a star to rate" data-ja="星をタップして評価してください">Tap a star to rate</p>
+        <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+          <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+          <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+          <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+          <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+          <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+        </div>
+        <p class="fb-thanks" id="fb-thanks" hidden data-en="Thank you for your rating!" data-ja="評価ありがとうございます！">Thank you for your rating!</p>
+        <div class="fb-chips" role="group" aria-label="Topic / トピック">
+          <button type="button" class="fb-chip" data-topic="love" aria-pressed="false" data-en="I love it" data-ja="大好きです">I love it</button>
+          <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false" data-en="An idea for you" data-ja="アイデアがあります">An idea for you</button>
+          <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false" data-en="I found a bug" data-ja="バグを見つけました">I found a bug</button>
+        </div>
+        <textarea class="fb-message" id="fb-message" rows="5"
+          data-en-ph="Write your message here…"
+          data-ja-ph="ここにメッセージを書いてください…"
+          placeholder="Write your message here…"
+          aria-label="Feedback message / フィードバックのメッセージ"></textarea>
+        <button type="button" class="fb-send" id="fb-send" data-en="📩 SEND FEEDBACK" data-ja="📩 フィードバックを送る">📩 SEND FEEDBACK</button>
+        <p class="fb-honest" data-en="The button opens your mail app — nothing is sent until you press send there." data-ja="ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。">The button opens your mail app — nothing is sent until you press send there.</p>
+        <p class="fb-direct" data-en="Or write to us directly: safewayguardian@gmail.com" data-ja="または直接こちらへ：safewayguardian@gmail.com">Or write to us directly: safewayguardian@gmail.com</p>
+      </section>
+
+      <footer>
+        <p class="privacy">🔒 Everything on this page stays on this phone. No account, no sign-up, nothing uploaded.</p>
+        <p>SG CYBER SHIELD X — Third Edition · FORTRESS</p>
+        <p>Created by <span class="credit">Nick Santiago</span></p>
+        <p>Third Edition (FORTRESS) adds: Threat Radar · Intruder Drill · Wi-Fi Fortress · Family Shield.</p>
+        <p>Second Edition adds: Shield Score · Scam Shield red-flag scan · Lockdown Mode · 4 new alert guides · Weekly Shield Check-Up.</p>
+        <p>Built with free open-source ingredients: zxcvbn password science · Pwned Passwords · XposedOrNot · 2FA Directory · Personal Security Checklist (MIT).</p>
+      </footer>
+    </main>
+
+    <script>
+    (function(){
+      "use strict";
+      var $ = function(id){ return document.getElementById(id); };
+      var store = {
+        get: function(k, fallback){
+          try { var v = localStorage.getItem(k); return v === null ? fallback : JSON.parse(v); }
+          catch(e){ return fallback; }
+        },
+        set: function(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+      };
+      function esc(s){
+        return String(s == null ? "" : s)
+          .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+          .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+      }
+      function fmtWhen(iso){
+        var d = new Date(iso);
+        if (isNaN(d.getTime())) return iso;
+        return d.toLocaleString(undefined, { month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit" });
+      }
+      function nowLocalValue(){
+        var d = new Date(), p = function(n){ return (n<10?"0":"")+n; };
+        return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+"T"+p(d.getHours())+":"+p(d.getMinutes());
+      }
+
+      /* ============ 1. INCIDENT TIMELINE ============ */
+      var INC_KEY = "sgx_incidents_v1";
+      var FOUNDING = {
+        id: "founding-2026-11-30",
+        type: "Unusual Sign-In", icon: "🔑", account: "Google",
+        when: "2026-11-30T21:24",
+        text: "Google blocked a sign-in attempt that used my password. I changed my password the same night.",
+        status: "SECURED"
+      };
+      var incidents = store.get(INC_KEY, null);
+      if (!Array.isArray(incidents)) { incidents = [FOUNDING]; store.set(INC_KEY, incidents); }
+
+      var selectedType = { type:"Unusual Sign-In", icon:"🔑" };
+      var chips = document.querySelectorAll("#type-chips .chip");
+      chips.forEach(function(ch){
+        ch.addEventListener("click", function(){
+          chips.forEach(function(c){ c.classList.remove("on"); });
+          ch.classList.add("on");
+          selectedType = { type: ch.getAttribute("data-type"), icon: ch.getAttribute("data-icon") };
+        });
+      });
+
+      var whenInput = $("f-when");
+      whenInput.value = nowLocalValue();
+
+      function renderTimeline(){
+        var list = $("timeline-list");
+        list.innerHTML = "";
+        $("timeline-empty").hidden = incidents.length > 0;
+        var sorted = incidents.slice().sort(function(a,b){ return String(b.when).localeCompare(String(a.when)); });
+        sorted.forEach(function(it){
+          var li = document.createElement("li");
+          li.className = "t-item";
+          var secured = it.status === "SECURED";
+          li.innerHTML =
+            '<div class="t-top">' +
+              '<span class="t-ico" aria-hidden="true">' + esc(it.icon) + '</span>' +
+              '<span class="t-type">' + esc(it.type) + '</span>' +
+              '<span class="t-acct">' + esc(it.account || "—") + '</span>' +
+              '<span class="badge ' + (secured ? "secured" : "open") + '">' + (secured ? "✓ SECURED" : "● OPEN") + '</span>' +
+              '<span class="t-time">' + esc(fmtWhen(it.when)) + '</span>' +
+            '</div>' +
+            '<p class="t-text">' + esc(it.text) + '</p>' +
+            '<div class="t-actions">' +
+              '<button type="button" class="btn ghost small" data-act="toggle">' + (secured ? "↩ REOPEN" : "✓ MARK SECURED") + '</button>' +
+              '<button type="button" class="btn danger small" data-act="del">🗑 DELETE</button>' +
+            '</div>';
+          li.querySelector('[data-act="toggle"]').addEventListener("click", function(){
+            it.status = secured ? "OPEN" : "SECURED";
+            store.set(INC_KEY, incidents);
+            renderTimeline();
+          });
+          li.querySelector('[data-act="del"]').addEventListener("click", function(){
+            incidents = incidents.filter(function(x){ return x.id !== it.id; });
+            store.set(INC_KEY, incidents);
+            renderTimeline();
+          });
+          list.appendChild(li);
+        });
+      }
+      renderTimeline();
+
+      $("incident-form").addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var account = $("f-account").value.trim();
+        var what = $("f-what").value.trim();
+        var when = whenInput.value || nowLocalValue();
+        if (!what) {
+          $("form-msg").style.color = "var(--amber)";
+          $("form-msg").textContent = "Write what happened first — even one short line is enough.";
+          $("f-what").focus();
+          return;
+        }
+        incidents.push({
+          id: "inc-" + Date.now(),
+          type: selectedType.type, icon: selectedType.icon,
+          account: account || "—", when: when, text: what, status: "OPEN"
+        });
+        store.set(INC_KEY, incidents);
+        renderTimeline();
+        $("f-account").value = ""; $("f-what").value = ""; whenInput.value = nowLocalValue();
+        $("form-msg").style.color = "var(--ok)";
+        $("form-msg").textContent = "✓ Logged. Now check the Alert Interpreter below, or take it to the Shield Desk.";
+        document.getElementById("timeline-list").scrollIntoView({ behavior:"smooth", block:"start" });
+      });
+
+      /* ============ 2. ALERT INTERPRETER ============ */
+      var ALERTS = [
+        {
+          icon:"🔑", name:"Unusual Sign-In", hint:"“A sign-in from a place or device we don't recognise.”",
+          serious:"ACT TODAY", level:"high",
+          means:"The service saw someone sign in — or try to — from a new device, a new city, or a new network. It may be an attacker who has your password. It may also be you: a new phone, travel, or a VPN can look “unusual.”",
+          check:"Ask yourself: was that me, at that time, in that place? If anything doesn't match, treat it as real — go to Human-Approved Containment below and work the steps in order: change the password, review sessions, turn on 2-Step."
+        },
+        {
+          icon:"⚠️", name:"Password Warning", hint:"“Your password appeared in a data leak” or “is weak / reused.”",
+          serious:"ACT TODAY", level:"high",
+          means:"Your password was found in a leaked list from some other site's breach, or it is too easy to guess, or you use the same one in several places. Attackers try leaked passwords on email and bank accounts first — automatically, in bulk.",
+          check:"Change that password now, and anywhere else you used the same one. Make the new one long and unique. The Password Check below gives you an honest verdict before you commit to it."
+        },
+        {
+          icon:"📱", name:"Device Alert", hint:"“A new device was added” or “signed in on a new device.”",
+          serious:"CHECK NOW", level:"med",
+          means:"A new phone, tablet, computer, or browser was trusted on your account. If you just set up a new device, this is expected. If you didn't, someone may be inside your account right now.",
+          check:"Open the service's official app or site yourself — never a link from a message — and look at the signed-in devices list. Remove anything you don't recognise, then change the password."
+        },
+        {
+          icon:"📧", name:"Suspicious Email", hint:"Urgent mail asking you to sign in, pay, or “verify” something.",
+          serious:"STOP & CHECK", level:"med",
+          means:"Most account theft starts with a fake email that looks real. The tricks are always the same: urgency (“your account closes today”), a link to a look-alike sign-in page, or an attachment you didn't expect.",
+          check:"Don't tap the link. Open the real app or type the official address yourself and check there — a real problem will be waiting inside the real account. A message that exists only in email is almost always the trap."
+        },
+        {
+          icon:"🔢", name:"A Code You Didn't Request", hint:"A sign-in or reset code arrives — but you asked for nothing.",
+          serious:"STOP & CHECK", level:"high",
+          means:"Someone is trying to sign in or reset your password right now, and the service sent the code to you because you're the real owner. The code itself is proof the shield is working — as long as it stays with you.",
+          check:"Never share the code with anyone, for any reason — no real company will ever ask. If codes keep coming, someone knows your password: change it and turn on 2-Step. If a “support” person contacts you about it, that is the attack."
+        },
+        {
+          icon:"🛟", name:"Account Recovery Message", hint:"“Your recovery email / phone was changed” or a reset you didn't start.",
+          serious:"ACT TODAY", level:"high",
+          means:"Recovery settings are the back door to your account. If they were changed and it wasn't you, an attacker may be preparing to lock you out and take the account fully.",
+          check:"Go to the official site yourself, sign in, and check that the recovery email and phone number are yours and current. Change the password, review signed-in devices, and confirm 2-Step is on."
+        },
+        {
+          icon:"💳", name:"Payment or Bank Alert", hint:"“Payment failed”, “card suspended”, or a charge you don't know.",
+          serious:"CHECK NOW", level:"med",
+          means:"Banks and card companies do send real alerts — and scammers copy them perfectly, because money panic makes people tap fast. The message itself proves nothing either way; only your real account can tell you the truth.",
+          check:"Never tap the message's link or call its number. Open your bank's official app, or call the number printed on the back of your card. A real charge or block will be visible there; a fake one exists only in the message."
+        },
+        {
+          icon:"📦", name:"Delivery Scam", hint:"“Your parcel is held — pay a small fee” from a courier you may not have used.",
+          serious:"STOP & CHECK", level:"med",
+          means:"One of the most common scams in Japan: a short message claiming a delivery failed or a small redelivery fee is due, leading to a fake courier page that steals card details. Real couriers leave a paper slip in your mailbox and never ask for card payment by SMS link.",
+          check:"Look for the paper delivery slip first. Then check the tracking number inside the courier's official app or site, typed by you. No slip and no order you remember means it is the scam — delete it."
+        },
+        {
+          icon:"👥", name:"A Friend in Trouble", hint:"A familiar account begs for money, gift cards, or a code — fast and in secret.",
+          serious:"STOP & CHECK", level:"high",
+          means:"When a social or chat account is taken over, the thief messages everyone in it: a sudden emergency, money needed now, and “don't tell anyone.” The writing often feels slightly off, because it isn't your friend writing it.",
+          check:"Contact that person a different way — a voice call to their real number. Ask something only they would know. Never send money, gift cards, or codes on the strength of a chat message alone."
+        },
+        {
+          icon:"🛠️", name:"Fake Support Call or Pop-Up", hint:"“Your computer is infected — call this number” or a caller claiming to be support.",
+          serious:"ACT TODAY", level:"high",
+          means:"Real companies never pop up a phone number, never call you about a virus, and never ask to control your computer or be paid in gift cards. A loud warning screen is just a web page trying to frighten you into calling.",
+          check:"Close the page — if it won't close, restart the device. Never call the number and never install anything a caller asks for. If you already paid or allowed access, tell your bank, change passwords from a clean device, and go to Lockdown Mode above."
+        }
+      ];
+      var grid = $("interp-grid"), detail = $("interp-detail");
+      ALERTS.forEach(function(a, i){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "interp-card";
+        b.innerHTML = '<span class="ic-ico" aria-hidden="true">' + a.icon + '</span>' +
+          '<span class="ic-name">' + esc(a.name) + '</span>' +
+          '<span class="ic-hint">' + esc(a.hint) + '</span>';
+        b.addEventListener("click", function(){
+          detail.innerHTML =
+            '<h3>WHAT IT MEANS</h3><p>' + esc(a.means) + '</p>' +
+            '<h3>HOW SERIOUS</h3><p><span class="serious ' + a.level + '">' + esc(a.serious) + '</span></p>' +
+            '<h3>CHECK NOW</h3><p>' + esc(a.check) + '</p>';
+          detail.classList.add("show");
+          detail.scrollIntoView({ behavior:"smooth", block:"nearest" });
+        });
+        grid.appendChild(b);
+      });
+
+      /* ============ 2B. SCAM SHIELD (100% on-device) ============ */
+      var lastScamText = "";
+      function scamLinks(text){
+        var found = [], m, re = /(https?:\/\/[^\s"'<>]+|www\.[^\s"'<>]+)/gi;
+        while ((m = re.exec(text)) !== null) { found.push(m[0].replace(/[).,;!?]+$/, "")); }
+        return found;
+      }
+      function linkReport(url){
+        var notes = [], host = "";
+        try {
+          var u = new URL(url.indexOf("http") === 0 ? url : "https://" + url);
+          host = u.hostname.toLowerCase();
+          if (u.protocol === "http:") notes.push("Uses plain http — no encryption. Real banks and sign-in pages use https.");
+          if (/^\d{1,3}(\.\d{1,3}){3}$/.test(host)) notes.push("The address is a raw number (IP address), not a company name — a classic fake-page sign.");
+          if (host.indexOf("xn--") >= 0) notes.push("Contains punycode (xn--) — often used to imitate real brand names with look-alike letters.");
+          if (/@/.test(url)) notes.push("Contains an @ sign, which can hide the real destination of a link.");
+          if (host.split(".").length >= 4) notes.push("A very long, stacked address — real companies keep theirs short and plain.");
+          if (/(bit\.ly|tinyurl\.com|t\.co|goo\.gl|rebrand\.ly|cutt\.ly|shorturl|rb\.gy)/.test(host)) notes.push("A shortened link — it hides where it really goes until you tap it.");
+          if (/\.(zip|mov|top|xyz|click|work|support|live)$/.test(host)) notes.push("Ends in an unusual suffix (." + host.split(".").pop() + ") that big companies rarely use for sign-in pages.");
+          var brands = { google:"google.com", apple:"apple.com", microsoft:"microsoft.com", amazon:"amazon.co.jp", paypal:"paypal.com", facebook:"facebook.com", instagram:"instagram.com", line:"line.me" };
+          for (var b in brands) {
+            if (host.indexOf(b) >= 0 && host !== brands[b] && host.slice(-(brands[b].length + 1)) !== "." + brands[b]) {
+              notes.push("The address mentions “" + b + "” but is NOT the official " + brands[b] + " — impersonation pattern.");
+            }
+          }
+        } catch(e){ notes.push("This link could not be read as a normal web address — treat it as unsafe."); }
+        return { host: host, notes: notes };
+      }
+      function runScamScan(){
+        var text = $("s-text").value.trim();
+        var msg = $("s-msg"), box = $("s-verdict");
+        if (text.length < 8) {
+          msg.style.color = "var(--amber)";
+          msg.textContent = "Paste the message first — the whole thing, including any link.";
+          box.classList.remove("show"); $("s-text").focus(); return;
+        }
+        msg.textContent = ""; lastScamText = text;
+        var low = text.toLowerCase(), flags = [], score = 0;
+        function hit(list, label, pts){ for (var i = 0; i < list.length; i++) { if (low.indexOf(list[i]) >= 0) { flags.push(label); score += pts; return; } } }
+        hit(["urgent","immediately","right now","within 24 hours","act now","expires today","final warning","至急","今すぐ","24時間以内"], "⏰ Urgency pressure — it rushes you so you don't stop to think.", 2);
+        hit(["account will be closed","account has been suspended","account is locked","locked out","suspended","利用停止","アカウント停止"], "🚫 A threat that your account will be closed, suspended, or locked.", 2);
+        hit(["verify your account","confirm your identity","update your payment","sign in to continue","パスワードを入力","ログインしてください"], "🔑 It asks you to sign in or “verify” through the message — the core of nearly every phishing trap.", 2);
+        hit(["you have won","you won","prize","lottery","refund is waiting","cashback","当選","還付金"], "🎁 A prize, win, or refund you never entered or expected.", 2);
+        hit(["gift card","itunes card","steam card","crypto","bitcoin","wire transfer","send money","ギフトカード"], "💸 It steers you to gift cards, crypto, or a wire transfer — payments real companies never demand and no one can undo.", 3);
+        hit(["don't tell","do not tell","keep this secret","between us","内緒","誰にも言わないで"], "🤫 It asks for secrecy — so nobody who knows you can warn you.", 3);
+        hit(["share the code","send me the code","verification code","認証コード","確認コードを教えて"], "🔢 It asks for a sign-in or verification code. No real company ever asks for yours.", 3);
+        hit(["payment failed","card declined","unpaid fee","delivery fee","redelivery","支払い失敗","配送料","再配達"], "💳 A small “failed payment” or delivery fee — the small amount is the bait; the fake page behind it wants your card.", 2);
+        hit(["call this number","call us now","ウイルスに感染","virus detected","your computer is infected"], "🛠️ It pushes you to call a number or believe your device is infected — fake-support pattern.", 2);
+        hit(["dear customer","dear user","お客様各位"], "👤 A generic greeting — your real bank and services know your name.", 1);
+        var links = scamLinks(text), allLinkNotes = [];
+        links.forEach(function(u){
+          var r = linkReport(u);
+          r.notes.forEach(function(n){ allLinkNotes.push("🔗 " + n); score += 2; });
+          if (links.length) { /* link presence in a pressuring message adds weight */ }
+        });
+        if (links.length && score >= 2) { flags.push("🔗 The message carries a link and pressures you to use it — the exact combination phishing runs on."); score += 1; }
+        var word, color, next;
+        if (score >= 5) { word = "⛔ HIGH DANGER"; color = "#ff6b6b"; next = "Do NOT tap the link, do NOT reply, do NOT call any number in it. Open the official app or site yourself and check there. If you already tapped and entered anything, go straight to Lockdown Mode below."; }
+        else if (score >= 2) { word = "⚠️ WATCH OUT"; color = "#fbbf24"; next = "Treat this as unproven. Don't use its link or number. Check inside the official app, or call the number on your card or the service's real site. A real problem will be waiting there too."; }
+        else { word = "🟢 NO RED FLAGS FOUND"; color = "#34d399"; next = "This scan found no known danger signs in the words or links. That is not a guarantee — if the message still feels wrong, check inside the official app yourself rather than through the message."; }
+        $("s-word").textContent = word; $("s-word").style.color = color;
+        var ul = $("s-why"); ul.innerHTML = "";
+        var shown = flags.concat(allLinkNotes);
+        if (!shown.length) { var li0 = document.createElement("li"); li0.textContent = "No urgency, threats, secrecy, code requests, or link tricks were found in what you pasted."; ul.appendChild(li0); }
+        shown.forEach(function(f){ var li = document.createElement("li"); li.textContent = f; ul.appendChild(li); });
+        var lbox = $("s-links"); lbox.innerHTML = "";
+        links.forEach(function(u){
+          var r = linkReport(u);
+          var div = document.createElement("div"); div.className = "link-report";
+          div.innerHTML = "Link found: <code>" + esc(u) + "</code>" + (r.host ? "<br />Real destination host: <code>" + esc(r.host) + "</code>" : "");
+          lbox.appendChild(div);
+        });
+        $("s-next").textContent = next;
+        box.classList.add("show");
+        box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+      }
+      $("s-scan").addEventListener("click", runScamScan);
+      $("s-todesk").addEventListener("click", function(){
+        if (!lastScamText) return;
+        $("d-alert").value = lastScamText.slice(0, 1200);
+        document.getElementById("desk").scrollIntoView({ behavior:"smooth", block:"start" });
+      });
+      $("s-tolog").addEventListener("click", function(){
+        if (!lastScamText) return;
+        incidents.push({ id:"inc-" + Date.now(), type:"Suspicious Email", icon:"📧", account:"—", when: nowLocalValue(), text:"Scam Shield scan: " + lastScamText.slice(0, 400), status:"OPEN" });
+        store.set(INC_KEY, incidents); renderTimeline();
+        document.getElementById("timeline").scrollIntoView({ behavior:"smooth", block:"start" });
+      });
+
+      /* ============ 3. PASSWORD CHECK (100% on-device) ============ */
+      var COMMON = ["password","123456","123456789","12345","12345678","qwerty","1234567","111111","1234567890","123123","abc123","1234","password1","iloveyou","1q2w3e4r","000000","qwerty123","zaq12wsx","dragon","sunshine","princess","letmein","654321","monkey","27653","1qaz2wsx","123321","qwertyuiop","superman","asdfghjkl","admin","welcome","login","football","baseball","starwars","shadow","master","hello","freedom","whatever","trustno1","ninja","mustang","charlie","jordan","michael","computer","internet","tokyo","japan","philippines","manila","santiago"];
+      function humanTime(seconds){
+        if (!isFinite(seconds) || seconds > 3.15e18) return "longer than the age of the universe";
+        if (seconds < 1) return "instantly — less than a second";
+        if (seconds < 60) return "about " + Math.round(seconds) + " seconds";
+        if (seconds < 3600) return "about " + Math.round(seconds/60) + " minutes";
+        if (seconds < 86400) return "about " + Math.round(seconds/3600) + " hours";
+        if (seconds < 31557600) return "about " + Math.round(seconds/86400) + " days";
+        if (seconds < 31557600*100) return "about " + Math.round(seconds/31557600) + " years";
+        if (seconds < 31557600*1000) return "about " + Math.round(seconds/31557600) + " years";
+        if (seconds < 31557600*1e6) return "thousands of years";
+        if (seconds < 31557600*1e9) return "millions of years";
+        return "billions of years";
+      }
+      function scorePassword(pw){
+        var tips = [];
+        if (!pw) return null;
+        var lower = /[a-z]/.test(pw), upper = /[A-Z]/.test(pw),
+            digit = /[0-9]/.test(pw), symbol = /[^A-Za-z0-9]/.test(pw), space = /\s/.test(pw);
+        var pool = (lower?26:0) + (upper?26:0) + (digit?10:0) + (symbol?33:0) + (space?1:0);
+        if (pool === 0) pool = 10;
+        var guesses = Math.pow(pool, pw.length) / 2;
+        var seconds = guesses / 1e10; /* fast offline attack: 10 billion guesses/sec */
+        var score = 0;
+        if (pw.length >= 8) score++;
+        if (pw.length >= 12) score++;
+        if (pw.length >= 16) score++;
+        if ((lower&&upper) || (digit&&(lower||upper)) || symbol) score++;
+        var low = pw.toLowerCase();
+        var isCommon = COMMON.indexOf(low) >= 0;
+        var hasSeq = /(0123|1234|2345|3456|4567|5678|6789|abcd|bcde|cdef|qwer|wert|asdf|zxcv)/.test(low);
+        var hasRepeat = /(.)\1\1/.test(pw);
+        var hasYear = /(19|20)\d\d/.test(pw);
+        if (isCommon) { score = 0; seconds = 0.001; tips.push("This is one of the most common passwords on Earth — attackers try it in the first second."); }
+        if (hasSeq) { score = Math.max(0, score-1); tips.push("Keyboard runs and counting sequences (1234, qwerty, abcd) are guessed early — avoid them."); }
+        if (hasRepeat) { score = Math.max(0, score-1); tips.push("Repeated characters (aaa, 111) add almost no strength."); }
+        if (hasYear) { tips.push("Years and dates are easy to guess — attackers try them early."); }
+        if (pw.length < 12) tips.push("Length beats tricks: aim for 14+ characters. Every extra character multiplies the crack time.");
+        if (!symbol && !space) tips.push("A phrase of 4–5 random words — like “correct horse battery staple” — is both stronger and easier to remember than symbols and tricks.");
+        if (!(lower&&upper)) tips.push("Mixing lower and UPPER case adds strength.");
+        if (!digit) tips.push("Adding a number or two helps — but length helps far more.");
+        tips.push("Use a different password for every important account — a password manager remembers them so you don't have to.");
+        score = Math.min(4, Math.max(0, score));
+        var words = ["VERY WEAK","WEAK","FAIR","STRONG","FORTRESS"];
+        var colors = ["#ff6b6b","#fb923c","#fbbf24","#34d399","#22d3ee"];
+        return { score: score, word: words[score], color: colors[score], seconds: seconds, tips: tips.slice(0,4) };
+      }
+      var pwInput = $("pw-input");
+      function runPwCheck(){
+        var r = scorePassword(pwInput.value);
+        var box = $("pw-verdict"), fill = $("pw-meter-fill");
+        if (!r) { box.classList.remove("show"); fill.style.width = "0%"; return; }
+        box.classList.add("show");
+        var w = $("pw-word"); w.textContent = r.word; w.style.color = r.color;
+        fill.style.width = ((r.score+1)*20) + "%"; fill.style.background = r.color;
+        $("pw-time").textContent = "A fast computer guessing 10 billion times a second would need " + humanTime(r.seconds) + " to crack it.";
+        var ul = $("pw-tips"); ul.innerHTML = "";
+        r.tips.forEach(function(t){ var li = document.createElement("li"); li.textContent = t; ul.appendChild(li); });
+      }
+      pwInput.addEventListener("input", runPwCheck);
+      $("pw-show").addEventListener("change", function(){ pwInput.type = this.checked ? "text" : "password"; pwInput.focus(); });
+
+      /* ============ 4. THE SHIELD DESK ============ */
+      $("desk-form").addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var account = $("d-account").value.trim();
+        var alertText = $("d-alert").value.trim();
+        var did = $("d-did").value.trim();
+        var msg = $("desk-msg");
+        if (!alertText) {
+          msg.style.color = "var(--amber)";
+          msg.textContent = "Paste or describe the alert first — that is the evidence everything else is built on.";
+          $("d-alert").focus();
+          return;
+        }
+        var now = new Date();
+        var lines = [
+          "🛡️ SG CYBER SHIELD X — INCIDENT REPORT",
+          "Date & time: " + now.toLocaleString(undefined, { month:"short", day:"numeric", year:"numeric", hour:"numeric", minute:"2-digit" }),
+          "Account: " + (account || "(not stated)"),
+          "",
+          "THE ALERT / WHAT HAPPENED:",
+          alertText,
+          "",
+          "WHAT I HAVE ALREADY DONE:",
+          did || "Nothing yet — I came to the Shield first.",
+          "",
+          "MY TIMELINE (from SG CYBER SHIELD X, this phone):"
+        ];
+        if (incidents.length === 0) lines.push("(no entries logged)");
+        incidents.slice().sort(function(a,b){ return String(b.when).localeCompare(String(a.when)); }).forEach(function(it){
+          lines.push("• [" + it.status + "] " + it.icon + " " + it.type + " · " + it.account + " · " + fmtWhen(it.when) + " — " + it.text);
+        });
+        lines.push("");
+        lines.push("Please give me: (1) an evidence-backed analysis of what this most likely is, (2) how serious it is, and (3) the exact containment steps, in order. I approve and tap every step myself — nothing is done to my accounts without my approval.");
+        $("d-report").value = lines.join("\n");
+        $("desk-output").hidden = false;
+        msg.textContent = "";
+        $("desk-output").scrollIntoView({ behavior:"smooth", block:"start" });
+      });
+      $("d-report").addEventListener("click", function(){ this.select(); });
+      $("d-copy").addEventListener("click", function(){
+        var ta = $("d-report"), msg = $("desk-msg");
+        function done(){ msg.style.color = "var(--ok)"; msg.textContent = "✓ Copied. Now paste it to Muse in chat."; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done, function(){ ta.select(); try { document.execCommand("copy"); done(); } catch(e){ msg.textContent = "Tap the report box to select all, then copy it by hand."; } });
+        } else {
+          ta.select(); try { document.execCommand("copy"); done(); } catch(e){ msg.textContent = "Tap the report box to select all, then copy it by hand."; }
+        }
+      });
+
+      /* ============ SHIELD SCORE (Second Edition) ============ */
+      function updateShieldScore(){
+        var fill = $("shield-score-fill"), num = $("shield-score-num"), word = $("shield-score-word");
+        if (!fill || !num || !word) return;
+        var base = store.get("sgx_baseline_v1", null);
+        var total = 12, done = 0;
+        if (Array.isArray(base)) { total = base.length || 12; done = base.filter(Boolean).length; }
+        var pct = Math.round(done / total * 100);
+        fill.style.width = pct + "%";
+        num.textContent = pct + "%";
+        word.textContent =
+          pct === 100 ? "🏆 Full shield — every Baseline habit is in place. Keep it with the Weekly Check-Up." :
+          pct >= 75 ? "Strong shield — only a few habits left to close the gaps." :
+          pct >= 40 ? "Shield rising — each ticked habit below is a door closed to attackers." :
+          "Complete your Security Baseline below to raise your shield — one habit at a time.";
+      }
+      updateShieldScore();
+
+      /* ============ checklists (shared builder) ============ */
+      function buildChecklist(opts){
+        var state = store.get(opts.key, null);
+        if (!Array.isArray(state) || state.length !== opts.items.length) {
+          state = opts.items.map(function(){ return false; });
+          store.set(opts.key, state);
+        }
+        var listEl = $(opts.listId);
+        function render(){
+          listEl.innerHTML = "";
+          opts.items.forEach(function(item, i){
+            var li = document.createElement("li");
+            li.className = "check-item" + (state[i] ? " done" : "");
+            var id = opts.listId + "-" + i;
+            var html = '<label for="' + id + '"><input type="checkbox" id="' + id + '"' + (state[i] ? " checked" : "") + ' />' +
+              '<span class="ci-text">' + esc(item.text) + (item.small ? "<small>" + esc(item.small) + "</small>" : "") + '</span></label>';
+            if (item.links && item.links.length) {
+              html += '<div class="step-links">' + item.links.map(function(l){
+                return '<a class="btn ghost small" href="' + l.url + '" target="_blank" rel="noopener noreferrer">' + esc(l.label) + ' ↗</a>';
+              }).join("") + '</div>';
+            }
+            li.innerHTML = html;
+            li.querySelector("input").addEventListener("change", function(){
+              state[i] = this.checked;
+              store.set(opts.key, state);
+              render();
+            });
+            listEl.appendChild(li);
+          });
+          var done = state.filter(Boolean).length;
+          $(opts.fillId).style.width = (done / opts.items.length * 100) + "%";
+          $(opts.numId).textContent = done + " / " + opts.items.length;
+          if (opts.listId === "base-list") updateShieldScore();
+        }
+        render();
+        $(opts.resetId).addEventListener("click", function(){
+          state = opts.items.map(function(){ return false; });
+          store.set(opts.key, state);
+          render();
+        });
+      }
+
+      /* ============ 5. CONTAINMENT ============ */
+      buildChecklist({
+        key: "sgx_containment_v1", listId: "contain-list", fillId: "contain-fill", numId: "contain-num", resetId: "contain-reset",
+        items: [
+          { text: "1 · Change the password", small: "Make it long, brand new, and used nowhere else. Start with the account in the alert.",
+            links: [
+              { label: "Google password", url: "https://myaccount.google.com/signinoptions/password" },
+              { label: "Apple ID", url: "https://appleid.apple.com" },
+              { label: "Microsoft account", url: "https://account.microsoft.com/services" }
+            ]},
+          { text: "2 · Sign out of all devices & review sessions", small: "Kick every signed-in device out, then sign back in only on yours.",
+            links: [ { label: "Google Security — your devices", url: "https://myaccount.google.com/security" } ]},
+          { text: "3 · Turn on 2-Step Verification", small: "Even with your password, a thief then still can't get in without your phone.",
+            links: [ { label: "Google 2-Step Verification", url: "https://myaccount.google.com/sign-in-options/two-step-verification" } ]},
+          { text: "4 · Check recovery email & phone", small: "They must be yours and current — they are the back door to the account." },
+          { text: "5 · Review recent activity", small: "Look for sign-ins, messages, purchases, or changes you don't recognise." },
+          { text: "6 · Tell Muse the outcome", small: "Then mark the incident SECURED in the timeline above. Case closed — by you." }
+        ]
+      });
+
+      /* ============ 6. SECURITY BASELINE ============ */
+      buildChecklist({
+        key: "sgx_baseline_v1", listId: "base-list", fillId: "base-fill", numId: "base-num", resetId: "base-reset",
+        items: [
+          { text: "A different password for every important account", small: "One leak must never open every door." },
+          { text: "A password manager holds them", small: "So every password can be long, unique — and never memorised by you." },
+          { text: "2-Step ON — email first, then banking, then social", small: "Email first, because email resets everything else." },
+          { text: "Recovery email and phone are current", small: "Check them today; an old number can lock you out — or let a stranger in." },
+          { text: "Phone and computer have strong passcodes", small: "A long PIN or passphrase, not a birthday." },
+          { text: "Updates install promptly", small: "Updates are where security holes get closed. Don't postpone them." },
+          { text: "Important files are backed up", small: "Photos and documents live in two places, so no single failure takes them." },
+          { text: "Never tap sign-in links inside emails", small: "Go to the official app or site yourself, every time. No exceptions for “urgent” mail." },
+          { text: "A code you didn't request means STOP and check", small: "Never share a code with anyone. Ever." },
+          { text: "Public Wi-Fi — no banking", small: "Wait for home, or use your phone's own connection." },
+          { text: "Family knows how to reach you if an account is locked", small: "A second way to reach you, agreed before you ever need it." },
+          { text: "Review signed-in devices every few months", small: "Remove anything you don't recognise, the day you see it." }
+        ]
+      });
+
+      /* ============ 7B. INTRUDER DRILL (Third Edition · FORTRESS) ============ */
+      buildChecklist({
+        key: "sgx_drill_v1", listId: "drill-list", fillId: "drill-fill", numId: "drill-num", resetId: "drill-reset",
+        items: [
+          { text: "1 · Stop — and don't tap anything else", small: "Breathe first. Don't tap links, don't reply, don't “fix” anything inside the suspicious message or app. Panic is the intruder's best tool." },
+          { text: "2 · Disconnect the device", small: "If something feels actively wrong — files changing, the device behaving by itself — turn on Airplane Mode, or unplug the network cable. This cuts the intruder's line." },
+          { text: "3 · From a CLEAN device, change the password", small: "Use a different phone or computer you trust — never the device you suspect. Email account first, because email resets everything else; then the account that was hit. Long and brand new." },
+          { text: "4 · Turn on 2-Step Verification", small: "On the account you just rescued, so the stolen password alone can never open the door again." },
+          { text: "5 · Call the bank's REAL number", small: "The number printed on the back of your card, or typed from the bank's official site — never a number from a message. Say plainly: “I think my account has been hacked.”" },
+          { text: "6 · Freeze your cards", small: "In the bank's official app, or on that same call. A frozen card stops the money while you work." },
+          { text: "7 · Warn your contacts", small: "A taken account is used to scam your family next, pretending to be you. One short message — “my account was hacked, ignore money requests” — stops it." },
+          { text: "8 · Save the evidence", small: "Screenshots of the alerts, messages, and anything strange, with the times. Don't delete anything — evidence first, tidying later." },
+          { text: "9 · Report it", small: "Through the service's official help or report page. If money was taken, report it to your local police as well — your screenshots are the evidence they need." },
+          { text: "10 · Log it, then take it to the Shield Desk", small: "Add it to the Timeline at the top of this page, then compose the incident report at the Shield Desk. The first 10 minutes are done — the rest is paperwork." }
+        ]
+      });
+
+      /* ============ 6C. WI-FI FORTRESS (Third Edition · FORTRESS) ============ */
+      buildChecklist({
+        key: "sgx_wifi_v1", listId: "wifi-list", fillId: "wifi-fill", numId: "wifi-num", resetId: "wifi-reset",
+        items: [
+          { text: "Change the router's admin password", small: "This is the password that controls the router itself. Factory defaults are printed in manuals anyone can read online — change it to something long and your own." },
+          { text: "Use WPA3 — or WPA2 if older devices need it", small: "This is the lock on your Wi-Fi door. Never leave the network “open”, and never on the old WEP setting — WEP can be broken in minutes." },
+          { text: "Set a long Wi-Fi password", small: "A phrase of several words beats a short clever password. Not your name, address, or a birthday — those are the first guesses." },
+          { text: "Update the router's firmware", small: "Firmware is the router's own software, and updates close known holes in the wall. Check the router's app or settings page every few months." },
+          { text: "Turn OFF WPS", small: "WPS is the push-button / PIN shortcut for joining the network — and a known weak door attackers push on. Typing the password once per device is safer." },
+          { text: "Rename the network (the SSID)", small: "Don't broadcast your family name, your address, or the router's brand and model — that tells an intruder exactly what they're attacking." },
+          { text: "Put visitors and smart devices on the Guest Network", small: "Guests, TVs, cameras, and smart plugs live in their own separate room of the house — if one is ever compromised, it can't reach your computers and files." }
+        ]
+      });
+
+      /* ============ 7. WEEKLY SHIELD CHECK-UP ============ */
+      buildChecklist({
+        key: "sgx_weekly_v1", listId: "weekly-list", fillId: "weekly-fill", numId: "weekly-num", resetId: "weekly-reset",
+        items: [
+          { text: "Read this week's alerts with fresh eyes", small: "Anything in the Timeline still marked OPEN gets finished or taken to the Shield Desk today." },
+          { text: "Look at signed-in devices on your main account", small: "Phone, computer, and nothing you don't recognise." },
+          { text: "Install waiting updates", small: "Phone and computer. Updates close the holes attackers walk through." },
+          { text: "Run one suspicious message through the Scam Shield", small: "Even an old one — practice on a quiet day makes the real day calm." },
+          { text: "Check that your backup is alive", small: "Photos and important files, in their second home, up to date." }
+        ]
+      });
+      updateShieldScore();
+
+      /* ---------- Feedback (in-memory only, nothing is saved) ---------- */
+      var fbRating = 0;
+      var fbTopic = "";
+      var FB_TOPICS = {
+        love: { en: "I love it", ja: "大好きです" },
+        idea: { en: "An idea for you", ja: "アイデアがあります" },
+        bug:  { en: "I found a bug", ja: "バグを見つけました" }
+      };
+      var fbMessage = document.getElementById("fb-message");
+
+      document.querySelectorAll(".fb-star").forEach(function(star){
+        star.addEventListener("click", function(){
+          fbRating = parseInt(star.getAttribute("data-star"), 10);
+          document.querySelectorAll(".fb-star").forEach(function(s){
+            s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+          });
+          document.getElementById("fb-thanks").hidden = false;
+        });
+      });
+
+      document.querySelectorAll(".fb-chip").forEach(function(chip){
+        chip.addEventListener("click", function(){
+          fbTopic = chip.getAttribute("data-topic");
+          document.querySelectorAll(".fb-chip").forEach(function(c){
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          if(!fbMessage.value){
+            fbMessage.value = FB_TOPICS[fbTopic]["en"] + " — ";
+            fbMessage.focus();
+          }
+        });
+      });
+
+      document.getElementById("fb-send").addEventListener("click", function(){
+        var subject = "SG CYBER SHIELD X — Feedback";
+        if(fbRating > 0){ subject += " (★" + fbRating + ")"; }
+        var msg = fbMessage.value;
+        var parts = [];
+        if(fbTopic){
+          var topicText = FB_TOPICS[fbTopic]["en"];
+          var prefix = topicText + " — ";
+          if(msg.indexOf(prefix) === 0){ msg = msg.slice(prefix.length); }
+          parts.push(topicText);
+        }
+        if(msg){ parts.push(msg); }
+        window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+      });
+
+    })();
+    </script>
+  </body>
+</html>
