@@ -1,0 +1,1062 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="only light" />
+<link rel="icon" href="data:," />
+<title>SG Ledger</title>
+<style>
+  :root{
+    color-scheme: only light;
+    --green:#0c3a2b;
+    --green-deep:#072a1f;
+    --green-soft:#14503c;
+    --cream:#f8f2de;
+    --cream-2:#f1e8cd;
+    --paper:#fffdf4;
+    --ink:#1d2b23;
+    --ink-soft:#4a5a4f;
+    --gold:#c39a2b;
+    --gold-bright:#e3bc4a;
+    --red:#b3352b;
+    --red-soft:#fbe9e6;
+    --in-green:#177245;
+    --in-soft:#e4f2e8;
+    --line:#d8cda3;
+    --shadow:0 6px 0 rgba(4,26,18,.85);
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--green-deep);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Hiragino Sans","Noto Sans JP",sans-serif;
+    font-size:20px;
+    line-height:1.45;
+  }
+  .book{
+    max-width:760px;
+    margin:0 auto;
+    background:var(--cream);
+    min-height:100vh;
+    border-left:6px solid var(--gold);
+    border-right:6px solid var(--gold);
+    box-shadow:0 0 40px rgba(0,0,0,.5);
+  }
+  @media (max-width:560px){
+    .book{ border-left-width:3px; border-right-width:3px; }
+  }
+
+  /* ---------- HERO ---------- */
+  header{
+    background:linear-gradient(180deg,var(--green) 0%,var(--green-deep) 100%);
+    color:var(--cream);
+    padding:34px 22px 28px;
+    text-align:center;
+    border-bottom:5px double var(--gold);
+  }
+  .hero-mark{ font-size:52px; line-height:1; }
+  h1{
+    margin:8px 0 4px;
+    font-family:Georgia,"Times New Roman","Hiragino Mincho ProN",serif;
+    font-size:46px;
+    letter-spacing:.06em;
+    color:var(--gold-bright);
+  }
+  .edition{
+    margin:2px 0 0;
+    font-size:17px;
+    letter-spacing:.35em;
+    color:var(--gold);
+    font-weight:700;
+  }
+  .tagline{
+    font-family:Georgia,"Times New Roman",serif;
+    font-style:italic;
+    font-size:23px;
+    margin:4px 0 14px;
+    color:var(--cream);
+  }
+  .honest{
+    font-size:19px;
+    background:rgba(255,255,255,.08);
+    border:1px solid var(--gold);
+    border-radius:10px;
+    padding:12px 14px;
+    margin:0 auto;
+    max-width:560px;
+  }
+
+  main{ padding:20px 16px 8px; }
+  section{ margin-bottom:34px; }
+  h2{
+    font-family:Georgia,"Times New Roman",serif;
+    font-size:28px;
+    color:var(--green);
+    margin:0 0 6px;
+    border-bottom:3px solid var(--gold);
+    padding-bottom:6px;
+  }
+  .sub{ color:var(--ink-soft); font-size:18px; margin:0 0 14px; }
+
+  /* ---------- BUTTONS & CHIPS ---------- */
+  button{
+    font:inherit;
+    cursor:pointer;
+    border:none;
+    border-radius:12px;
+    min-height:52px;
+    padding:12px 18px;
+    font-weight:700;
+  }
+  .btn-press{
+    box-shadow:var(--shadow);
+    transition:transform .05s ease, box-shadow .05s ease;
+  }
+  .btn-press:active{
+    transform:translateY(5px);
+    box-shadow:0 1px 0 rgba(4,26,18,.85);
+  }
+  .btn-save{
+    width:100%;
+    background:var(--green);
+    color:var(--cream);
+    font-size:24px;
+    letter-spacing:.04em;
+    margin-top:16px;
+  }
+  .btn-gold{
+    background:var(--gold);
+    color:#241a02;
+    width:100%;
+    font-size:22px;
+  }
+  .btn-ghost{
+    background:var(--paper);
+    color:var(--green);
+    border:2px solid var(--green);
+    box-shadow:0 4px 0 rgba(4,26,18,.6);
+  }
+  .btn-ghost:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(4,26,18,.6); }
+
+  .chips{ display:flex; flex-wrap:wrap; gap:10px; }
+  .chip{
+    background:var(--paper);
+    color:var(--ink);
+    border:2px solid var(--line);
+    border-radius:999px;
+    padding:12px 16px;
+    min-height:52px;
+    font-size:19px;
+    font-weight:600;
+    box-shadow:0 3px 0 rgba(120,100,40,.35);
+  }
+  .chip:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(120,100,40,.35); }
+  .chip[aria-pressed="true"]{
+    background:var(--green);
+    color:var(--cream);
+    border-color:var(--green);
+  }
+  .dir-chips{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:16px; }
+  .dir-chip{
+    font-size:26px;
+    padding:16px 10px;
+    min-height:64px;
+    border-radius:14px;
+  }
+  .dir-chip.in[aria-pressed="true"]{ background:var(--in-green); border-color:var(--in-green); color:#fff; }
+  .dir-chip.out[aria-pressed="true"]{ background:var(--red); border-color:var(--red); color:#fff; }
+
+  /* ---------- FORM ---------- */
+  .card{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:18px 16px;
+    box-shadow:0 2px 8px rgba(60,50,10,.12);
+  }
+  label.field-label{
+    display:block;
+    font-weight:700;
+    color:var(--green);
+    font-size:19px;
+    margin:16px 0 8px;
+    letter-spacing:.03em;
+  }
+  label.field-label:first-child{ margin-top:0; }
+  input[type="number"], input[type="date"], input[type="text"], textarea{
+    font:inherit;
+    width:100%;
+    padding:14px;
+    border:2px solid var(--line);
+    border-radius:10px;
+    background:#fff;
+    color:var(--ink);
+    min-height:56px;
+  }
+  input[type="number"]{ font-size:30px; font-weight:700; }
+  textarea{ min-height:110px; resize:vertical; font-size:19px; }
+  textarea.output{ background:var(--cream); font-size:18px; line-height:1.55; }
+  .yen-wrap{ position:relative; }
+  .yen-wrap span{
+    position:absolute; left:14px; top:50%; transform:translateY(-50%);
+    font-size:30px; font-weight:700; color:var(--ink-soft); pointer-events:none;
+  }
+  .yen-wrap input{ padding-left:44px; }
+  .msg{
+    display:none;
+    margin-top:14px;
+    padding:12px 14px;
+    border-radius:10px;
+    font-weight:700;
+    font-size:19px;
+  }
+  .msg.show{ display:block; }
+  .msg.err{ background:var(--red-soft); color:var(--red); border:2px solid var(--red); }
+  .msg.ok{ background:var(--in-soft); color:var(--in-green); border:2px solid var(--in-green); }
+  .editing-note{
+    display:none;
+    background:#fdf3d0;
+    border:2px solid var(--gold);
+    border-radius:10px;
+    padding:10px 14px;
+    font-weight:700;
+    margin-bottom:6px;
+  }
+  .editing-note.show{ display:block; }
+  .cancel-edit{
+    width:100%; margin-top:10px; display:none;
+  }
+  .cancel-edit.show{ display:block; }
+
+  /* ---------- MONTH CARD ---------- */
+  .month-nav{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin-bottom:14px;
+  }
+  .month-nav .mname{
+    font-family:Georgia,serif;
+    font-size:26px; font-weight:700; color:var(--green);
+    text-align:center; flex:1;
+  }
+  .step-btn{
+    background:var(--green); color:var(--cream);
+    font-size:26px; min-width:64px; min-height:56px;
+    box-shadow:0 4px 0 rgba(4,26,18,.8);
+  }
+  .step-btn:active{ transform:translateY(3px); box-shadow:0 1px 0 rgba(4,26,18,.8); }
+  .month-card{
+    background:var(--green);
+    color:var(--cream);
+    border-radius:16px;
+    padding:20px 18px;
+    border:2px solid var(--gold);
+  }
+  .totals{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tot-box{
+    background:rgba(255,255,255,.07);
+    border:1px solid rgba(227,188,74,.5);
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+  }
+  .tot-box .t-label{ font-size:17px; letter-spacing:.08em; font-weight:700; opacity:.9; }
+  .tot-box .t-value{ font-size:30px; font-weight:800; margin-top:2px; word-break:break-all; }
+  .tot-box.in .t-value{ color:#8fe3ae; }
+  .tot-box.out .t-value{ color:#ffb3ab; }
+  .balance-box{
+    margin-top:14px;
+    background:var(--cream);
+    color:var(--green-deep);
+    border-radius:12px;
+    padding:14px;
+    text-align:center;
+  }
+  .balance-box .t-label{ font-size:18px; letter-spacing:.1em; font-weight:800; }
+  .balance-box .t-value{ font-size:44px; font-weight:900; line-height:1.15; word-break:break-all; }
+  .balance-box.neg .t-value{ color:var(--red); }
+  .cat-totals{ margin-top:16px; }
+  .cat-totals h3{
+    margin:0 0 8px; font-size:19px; letter-spacing:.05em; color:var(--gold-bright);
+  }
+  .cat-row{
+    display:flex; justify-content:space-between; gap:12px;
+    padding:9px 2px;
+    border-bottom:1px dashed rgba(248,242,222,.35);
+    font-size:20px;
+  }
+  .cat-row .amt{ font-weight:800; white-space:nowrap; }
+  .cat-none{ font-size:19px; opacity:.85; padding:6px 2px; }
+
+  /* ---------- THE BOOK ---------- */
+  .month-group{ margin-bottom:20px; }
+  .month-group h3{
+    font-family:Georgia,serif;
+    font-size:22px; color:var(--green);
+    margin:0 0 8px;
+  }
+  .entry{
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-left:8px solid var(--in-green);
+    border-radius:10px;
+    padding:12px 14px;
+    margin-bottom:10px;
+  }
+  .entry.is-out{ border-left-color:var(--red); }
+  .entry-top{
+    display:flex; justify-content:space-between; align-items:baseline; gap:12px;
+  }
+  .entry-amt{ font-size:26px; font-weight:800; white-space:nowrap; }
+  .entry.is-in .entry-amt{ color:var(--in-green); }
+  .entry.is-out .entry-amt{ color:var(--red); }
+  .entry-meta{ font-size:18px; color:var(--ink-soft); }
+  .entry-cat{ font-size:20px; font-weight:700; color:var(--ink); }
+  .entry-note{ font-size:19px; margin-top:2px; }
+  .entry-actions{ display:flex; gap:10px; margin-top:10px; }
+  .entry-actions button{
+    flex:1; min-height:48px; font-size:18px;
+    border-radius:10px;
+  }
+  .btn-edit{
+    background:var(--cream-2); color:var(--green);
+    border:2px solid var(--green);
+    box-shadow:0 3px 0 rgba(4,26,18,.55);
+  }
+  .btn-edit:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(4,26,18,.55); }
+  .btn-del{
+    background:#fff; color:var(--red);
+    border:2px solid var(--red);
+    box-shadow:0 3px 0 rgba(120,20,10,.45);
+  }
+  .btn-del:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(120,20,10,.45); }
+  .btn-del.armed{ background:var(--red); color:#fff; }
+  .empty-book{
+    text-align:center; padding:26px 14px; color:var(--ink-soft); font-size:20px;
+  }
+
+  /* ---------- TOGGLES ---------- */
+  .scope-toggle{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px; }
+  .scope-toggle .chip{ text-align:center; border-radius:12px; }
+  .hand-line{
+    margin-top:12px; font-size:19px; font-weight:700; color:var(--green);
+    text-align:center;
+  }
+  .btn-row{ margin-top:12px; }
+  .btn-copy{
+    width:100%;
+    background:var(--green); color:var(--cream);
+    font-size:21px;
+  }
+
+  footer{
+    text-align:center;
+    padding:30px 20px 40px;
+    border-top:5px double var(--gold);
+    background:var(--green-deep);
+    color:var(--cream);
+  }
+  footer .motto{
+    font-family:Georgia,serif; font-style:italic;
+    font-size:25px; color:var(--gold-bright); margin:0 0 8px;
+  }
+  footer .byline{ font-size:18px; margin:0; opacity:.92; }
+</style>
+</head>
+<body>
+<div class="book">
+
+  <header>
+    <div class="hero-mark" aria-hidden="true">📒</div>
+    <h1>SG LEDGER</h1>
+    <p class="edition">— FIRST EDITION —</p>
+    <p class="tagline">Every yen written down. Nothing hides.</p>
+    <p class="honest">Your money book lives only in this phone. The Ledger records and adds — your 税理士 signs.</p>
+  </header>
+
+  <main>
+
+    <!-- ============ WRITE IN THE BOOK ============ -->
+    <section id="write">
+      <h2>✍️ Write in the Book</h2>
+      <p class="sub">Write each yen as it moves. The book does the arithmetic — you never have to.</p>
+      <div class="card">
+        <div class="editing-note" id="editingNote">✏️ Editing an entry — change it, then tap SAVE ENTRY.</div>
+
+        <div class="dir-chips" role="group" aria-label="Money in or out">
+          <button type="button" class="chip dir-chip in" id="dirIn" aria-pressed="true">⬇️ IN</button>
+          <button type="button" class="chip dir-chip out" id="dirOut" aria-pressed="false">⬆️ OUT</button>
+        </div>
+
+        <label class="field-label" for="amount">AMOUNT (yen)</label>
+        <div class="yen-wrap">
+          <span aria-hidden="true">¥</span>
+          <input type="number" id="amount" inputmode="numeric" min="0" step="1" placeholder="0" />
+        </div>
+
+        <label class="field-label">CATEGORY</label>
+        <div class="chips" id="catChips" role="group" aria-label="Category"></div>
+
+        <label class="field-label" for="date">DATE</label>
+        <input type="date" id="date" />
+
+        <label class="field-label" for="note">NOTE (optional)</label>
+        <input type="text" id="note" placeholder="What was it for?" maxlength="120" />
+
+        <button type="button" class="btn-press btn-save" id="saveBtn">💾 SAVE ENTRY</button>
+        <button type="button" class="btn-ghost cancel-edit" id="cancelEditBtn">Cancel editing</button>
+        <div class="msg" id="formMsg" role="status"></div>
+      </div>
+    </section>
+
+    <!-- ============ THE MONTH ============ -->
+    <section id="month">
+      <h2>📊 The Month</h2>
+      <div class="month-nav">
+        <button type="button" class="step-btn" id="prevMonth" aria-label="Previous month">◀</button>
+        <div class="mname" id="monthName">—</div>
+        <button type="button" class="step-btn" id="nextMonth" aria-label="Next month">▶</button>
+      </div>
+      <div class="month-card">
+        <div class="totals">
+          <div class="tot-box in">
+            <div class="t-label">MONEY IN</div>
+            <div class="t-value" id="totalIn" data-value="0">¥0</div>
+          </div>
+          <div class="tot-box out">
+            <div class="t-label">MONEY OUT</div>
+            <div class="t-value" id="totalOut" data-value="0">¥0</div>
+          </div>
+        </div>
+        <div class="balance-box" id="balanceBox">
+          <div class="t-label">BALANCE</div>
+          <div class="t-value" id="totalBalance" data-value="0">¥0</div>
+        </div>
+        <div class="cat-totals">
+          <h3>WHERE THE MONEY OUT WENT</h3>
+          <div id="catTotals"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ THE BOOK ============ -->
+    <section id="book">
+      <h2>📖 The Book</h2>
+      <p class="sub">Every entry, newest first. Kept only in this phone.</p>
+      <div id="entriesList"></div>
+    </section>
+
+    <!-- ============ TAX-TIME SUMMARY ============ -->
+    <section id="summary">
+      <h2>🧾 Tax-Time Summary</h2>
+      <p class="sub">A clean page of totals, written for your 税理士.</p>
+      <div class="scope-toggle" role="group" aria-label="Summary period">
+        <button type="button" class="chip" id="scopeMonth" aria-pressed="true">📅 This Month</button>
+        <button type="button" class="chip" id="scopeYear" aria-pressed="false">🗓️ Whole Year</button>
+      </div>
+      <button type="button" class="btn-press btn-gold" id="composeSummaryBtn">🧾 COMPOSE MY SUMMARY</button>
+      <div style="height:12px"></div>
+      <textarea class="output" id="summaryOut" readonly placeholder="Your summary will appear here. Tap it to select all, then COPY."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-press btn-copy" id="copySummaryBtn">📋 COPY SUMMARY</button>
+      </div>
+      <p class="hand-line">Hand this to your 税理士 — the book is ready when the questions come.</p>
+      <div class="msg" id="summaryMsg" role="status"></div>
+    </section>
+
+    <!-- ============ THE BOOKS DESK ============ -->
+    <section id="desk">
+      <h2>🖥️ The Books Desk</h2>
+      <p class="sub">Ask Muse about your books. Pick a kind, write your question, copy the finished request.</p>
+      <div class="chips" id="deskChips" role="group" aria-label="Kind of question" style="margin-bottom:6px"></div>
+      <label class="field-label" for="deskQuestion">YOUR QUESTION</label>
+      <textarea id="deskQuestion" placeholder="e.g. My receipts are in a shoebox — where do I start?"></textarea>
+      <button type="button" class="btn-press btn-save" id="composeDeskBtn">✉️ COMPOSE MY QUESTION</button>
+      <div style="height:12px"></div>
+      <textarea class="output" id="deskOut" readonly placeholder="Your composed question will appear here. Tap it to select all, then COPY."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-press btn-copy" id="copyDeskBtn">📋 COPY QUESTION</button>
+      </div>
+      <div class="msg" id="deskMsg" role="status"></div>
+    </section>
+
+    <!-- ============ BACKUP & BRING IN ============ -->
+    <section id="backup">
+      <h2>📤 Backup &amp; 📥 Bring In</h2>
+      <p class="sub">Your book as plain lines — copy them somewhere safe, or paste lines back to restore.</p>
+      <button type="button" class="btn-press btn-gold" id="makeBackupBtn">📤 MAKE BACKUP</button>
+      <div style="height:12px"></div>
+      <textarea class="output" id="backupOut" readonly placeholder="Backup lines will appear here: date | IN/OUT | amount | category | note"></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-press btn-copy" id="copyBackupBtn">📋 COPY BACKUP</button>
+      </div>
+
+      <label class="field-label" for="importIn" style="margin-top:22px">PASTE LINES TO BRING IN</label>
+      <textarea id="importIn" placeholder="Paste backup lines here, one entry per line."></textarea>
+      <button type="button" class="btn-press btn-save" id="importBtn">📥 BRING IN</button>
+      <div class="msg" id="importMsg" role="status"></div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p class="motto">A clean book is a quiet mind.</p>
+    <p class="byline">Created by Nick Santiago · Founder, QUENNE Initiative</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var KEY = "sgl_entries_v1";
+
+  var CATEGORIES = [
+    { name:"Work & Sales",    emoji:"💼" },
+    { name:"Food",            emoji:"🍚" },
+    { name:"Transport",       emoji:"🚃" },
+    { name:"Home & Bills",    emoji:"🏠" },
+    { name:"Gear & Materials",emoji:"📷" },
+    { name:"Health",          emoji:"💊" },
+    { name:"Family",          emoji:"🎁" },
+    { name:"Other",           emoji:"✨" }
+  ];
+  var CAT_NAMES = CATEGORIES.map(function(c){ return c.name; });
+  function catEmoji(name){
+    for (var i=0;i<CATEGORIES.length;i++) if (CATEGORIES[i].name===name) return CATEGORIES[i].emoji;
+    return "✨";
+  }
+
+  var DESK_KINDS = [
+    { name:"Fix My Records",  emoji:"📒" },
+    { name:"Tax-Time Prep",   emoji:"🧾" },
+    { name:"Look At My Budget", emoji:"👀" },
+    { name:"Price A Job",     emoji:"🏷️" }
+  ];
+  var DESK_RULE = "General guidance only — never speak as a licensed accountant, and say plainly when a 税理士 must be asked. Never invent a tax rule, a rate, or a deduction.";
+
+  var MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+  /* ---------- state ---------- */
+  var entries = load();
+  var formDir = "IN";
+  var formCat = "Work & Sales";
+  var editingId = null;
+  var armedDeleteId = null;
+  var armedTimer = null;
+  var summaryScope = "month";
+  var deskKind = DESK_KINDS[0].name;
+
+  var now = new Date();
+  var viewY = now.getFullYear();
+  var viewM = now.getMonth(); // 0-based
+
+  /* ---------- storage ---------- */
+  function load(){
+    try{
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return [];
+      var arr = JSON.parse(raw);
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function(e){
+        return e && (e.dir==="IN"||e.dir==="OUT") && isFinite(e.amount) && typeof e.date==="string";
+      });
+    }catch(err){ return []; }
+  }
+  function save(){
+    try{ localStorage.setItem(KEY, JSON.stringify(entries)); }catch(err){}
+  }
+  function uid(){
+    var n = 0;
+    try{ n = parseInt(localStorage.getItem("sgl_seq_v1") || "0", 10) || 0; }catch(err){}
+    n++;
+    try{ localStorage.setItem("sgl_seq_v1", String(n)); }catch(err){}
+    return "e" + n.toString(36) + "-" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+  }
+
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function fmt(n){
+    var neg = n < 0;
+    var s = Math.abs(Math.round(n)).toLocaleString("en-US");
+    return (neg ? "-¥" : "¥") + s;
+  }
+  function pad(n){ return (n<10?"0":"") + n; }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad(d.getMonth()+1) + "-" + pad(d.getDate());
+  }
+  function monthKey(dateStr){ return dateStr.slice(0,7); } // YYYY-MM
+  function monthLabel(key){
+    var y = parseInt(key.slice(0,4),10), m = parseInt(key.slice(5,7),10);
+    return MONTHS[m-1] + " " + y;
+  }
+  function showMsg(el, text, ok){
+    el.textContent = text;
+    el.className = "msg show " + (ok ? "ok" : "err");
+    clearTimeout(el._t);
+    el._t = setTimeout(function(){ el.className = "msg"; }, 5000);
+  }
+  function copyText(text, msgEl, okText){
+    function done(){ showMsg(msgEl, okText, true); }
+    function fallback(){
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ showMsg(msgEl, "Copy did not work — tap the text, select all, and copy by hand.", false); }
+      document.body.removeChild(ta);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else { fallback(); }
+  }
+  function selectAllOnTap(el){
+    el.addEventListener("click", function(){ el.select(); });
+  }
+
+  /* ---------- form: direction ---------- */
+  function setDir(d){
+    formDir = d;
+    $("dirIn").setAttribute("aria-pressed", d==="IN" ? "true" : "false");
+    $("dirOut").setAttribute("aria-pressed", d==="OUT" ? "true" : "false");
+  }
+  $("dirIn").addEventListener("click", function(){ setDir("IN"); });
+  $("dirOut").addEventListener("click", function(){ setDir("OUT"); });
+
+  /* ---------- form: category chips ---------- */
+  var catChipsEl = $("catChips");
+  CATEGORIES.forEach(function(c){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = c.emoji + " " + c.name;
+    b.setAttribute("aria-pressed", c.name===formCat ? "true" : "false");
+    b.setAttribute("data-cat", c.name);
+    b.addEventListener("click", function(){
+      formCat = c.name;
+      refreshCatChips();
+    });
+    catChipsEl.appendChild(b);
+  });
+  function refreshCatChips(){
+    var kids = catChipsEl.children;
+    for (var i=0;i<kids.length;i++){
+      kids[i].setAttribute("aria-pressed", kids[i].getAttribute("data-cat")===formCat ? "true" : "false");
+    }
+  }
+
+  /* ---------- save / edit ---------- */
+  function resetForm(){
+    editingId = null;
+    $("amount").value = "";
+    $("note").value = "";
+    $("date").value = todayStr();
+    setDir("IN");
+    formCat = "Work & Sales";
+    refreshCatChips();
+    $("editingNote").className = "editing-note";
+    $("cancelEditBtn").className = "btn-ghost cancel-edit";
+    $("saveBtn").textContent = "💾 SAVE ENTRY";
+  }
+  $("cancelEditBtn").addEventListener("click", resetForm);
+
+  $("saveBtn").addEventListener("click", function(){
+    var amtRaw = $("amount").value;
+    var amt = Math.round(Number(amtRaw));
+    var date = $("date").value;
+    var note = $("note").value.trim();
+    if (amtRaw === "" || !isFinite(amt) || amt <= 0){
+      showMsg($("formMsg"), "Please write the AMOUNT first — how many yen?", false);
+      $("amount").focus();
+      return;
+    }
+    if (!date){
+      showMsg($("formMsg"), "Please pick a DATE for this entry.", false);
+      return;
+    }
+    if (editingId){
+      for (var i=0;i<entries.length;i++){
+        if (entries[i].id === editingId){
+          entries[i].dir = formDir;
+          entries[i].amount = amt;
+          entries[i].category = formCat;
+          entries[i].date = date;
+          entries[i].note = note;
+          break;
+        }
+      }
+      save();
+      var wasId = editingId;
+      resetForm();
+      syncViewToDate(date);
+      renderAll();
+      showMsg($("formMsg"), "✏️ Entry updated — the totals moved with it.", true);
+      void wasId;
+    } else {
+      entries.push({
+        id: uid(),
+        dir: formDir,
+        amount: amt,
+        category: formCat,
+        date: date,
+        note: note
+      });
+      save();
+      syncViewToDate(date);
+      resetForm();
+      renderAll();
+      showMsg($("formMsg"), "📒 Written in the book. The totals are already added.", true);
+    }
+  });
+
+  function syncViewToDate(dateStr){
+    viewY = parseInt(dateStr.slice(0,4),10);
+    viewM = parseInt(dateStr.slice(5,7),10) - 1;
+  }
+
+  function startEdit(id){
+    var e = null;
+    for (var i=0;i<entries.length;i++){ if (entries[i].id===id){ e = entries[i]; break; } }
+    if (!e) return;
+    editingId = id;
+    setDir(e.dir);
+    formCat = CAT_NAMES.indexOf(e.category) >= 0 ? e.category : "Other";
+    refreshCatChips();
+    $("amount").value = e.amount;
+    $("date").value = e.date;
+    $("note").value = e.note || "";
+    $("editingNote").className = "editing-note show";
+    $("cancelEditBtn").className = "btn-ghost cancel-edit show";
+    $("saveBtn").textContent = "💾 SAVE THE CHANGE";
+    document.getElementById("write").scrollIntoView({ behavior:"smooth", block:"start" });
+    $("amount").focus();
+  }
+
+  function armOrDelete(id, btn){
+    if (armedDeleteId === id){
+      entries = entries.filter(function(e){ return e.id !== id; });
+      if (editingId === id) resetForm();
+      armedDeleteId = null;
+      clearTimeout(armedTimer);
+      save();
+      renderAll();
+      return;
+    }
+    armedDeleteId = id;
+    renderBook();
+    clearTimeout(armedTimer);
+    armedTimer = setTimeout(function(){
+      armedDeleteId = null;
+      renderBook();
+    }, 3500);
+  }
+
+  /* ---------- month view ---------- */
+  $("prevMonth").addEventListener("click", function(){
+    viewM--; if (viewM < 0){ viewM = 11; viewY--; }
+    renderMonth();
+  });
+  $("nextMonth").addEventListener("click", function(){
+    viewM++; if (viewM > 11){ viewM = 0; viewY++; }
+    renderMonth();
+  });
+
+  function monthEntries(y, m){
+    var key = y + "-" + pad(m+1);
+    return entries.filter(function(e){ return monthKey(e.date) === key; });
+  }
+  function totalsFor(list){
+    var tin = 0, tout = 0, byCat = {};
+    list.forEach(function(e){
+      if (e.dir === "IN") tin += e.amount;
+      else { tout += e.amount; byCat[e.category] = (byCat[e.category]||0) + e.amount; }
+    });
+    return { in: tin, out: tout, balance: tin - tout, byCat: byCat, count: list.length };
+  }
+
+  function renderMonth(){
+    $("monthName").textContent = MONTHS[viewM] + " " + viewY;
+    var t = totalsFor(monthEntries(viewY, viewM));
+    $("totalIn").textContent = fmt(t.in);
+    $("totalIn").setAttribute("data-value", t.in);
+    $("totalOut").textContent = fmt(t.out);
+    $("totalOut").setAttribute("data-value", t.out);
+    $("totalBalance").textContent = fmt(t.balance);
+    $("totalBalance").setAttribute("data-value", t.balance);
+    $("balanceBox").className = "balance-box" + (t.balance < 0 ? " neg" : "");
+
+    var box = $("catTotals");
+    box.innerHTML = "";
+    var names = Object.keys(t.byCat).sort(function(a,b){ return t.byCat[b]-t.byCat[a]; });
+    if (!names.length){
+      var p = document.createElement("div");
+      p.className = "cat-none";
+      p.textContent = "No money out written this month yet.";
+      box.appendChild(p);
+    } else {
+      names.forEach(function(name){
+        var row = document.createElement("div");
+        row.className = "cat-row";
+        var left = document.createElement("span");
+        left.textContent = catEmoji(name) + " " + name;
+        var right = document.createElement("span");
+        right.className = "amt";
+        right.textContent = fmt(t.byCat[name]);
+        right.setAttribute("data-cat", name);
+        right.setAttribute("data-value", t.byCat[name]);
+        row.appendChild(left);
+        row.appendChild(right);
+        box.appendChild(row);
+      });
+    }
+  }
+
+  /* ---------- the book list ---------- */
+  function renderBook(){
+    var list = $("entriesList");
+    list.innerHTML = "";
+    if (!entries.length){
+      var empty = document.createElement("div");
+      empty.className = "empty-book card";
+      empty.textContent = "The book is empty. Write your first entry above — the first line of a clean book.";
+      list.appendChild(empty);
+      return;
+    }
+    var sorted = entries.slice().sort(function(a,b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return a.id < b.id ? 1 : -1;
+    });
+    var groups = {}, order = [];
+    sorted.forEach(function(e){
+      var k = monthKey(e.date);
+      if (!groups[k]){ groups[k] = []; order.push(k); }
+      groups[k].push(e);
+    });
+    order.forEach(function(k){
+      var g = document.createElement("div");
+      g.className = "month-group";
+      var h = document.createElement("h3");
+      h.textContent = monthLabel(k);
+      g.appendChild(h);
+      groups[k].forEach(function(e){
+        var card = document.createElement("div");
+        card.className = "entry " + (e.dir==="IN" ? "is-in" : "is-out");
+
+        var top = document.createElement("div");
+        top.className = "entry-top";
+        var cat = document.createElement("span");
+        cat.className = "entry-cat";
+        cat.textContent = (e.dir==="IN" ? "⬇️ IN · " : "⬆️ OUT · ") + catEmoji(e.category) + " " + e.category;
+        var amt = document.createElement("span");
+        amt.className = "entry-amt";
+        amt.textContent = (e.dir==="IN" ? "+" : "−") + fmt(e.amount);
+        top.appendChild(cat);
+        top.appendChild(amt);
+        card.appendChild(top);
+
+        var meta = document.createElement("div");
+        meta.className = "entry-meta";
+        meta.textContent = e.date;
+        card.appendChild(meta);
+
+        if (e.note){
+          var note = document.createElement("div");
+          note.className = "entry-note";
+          note.textContent = e.note;
+          card.appendChild(note);
+        }
+
+        var actions = document.createElement("div");
+        actions.className = "entry-actions";
+        var editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "btn-edit";
+        editBtn.textContent = "✏️ EDIT";
+        editBtn.addEventListener("click", function(){ startEdit(e.id); });
+        var delBtn = document.createElement("button");
+        delBtn.type = "button";
+        delBtn.className = "btn-del" + (armedDeleteId===e.id ? " armed" : "");
+        delBtn.textContent = armedDeleteId===e.id ? "⚠️ TAP AGAIN TO DELETE" : "🗑️ DELETE";
+        delBtn.addEventListener("click", function(){ armOrDelete(e.id, delBtn); });
+        actions.appendChild(editBtn);
+        actions.appendChild(delBtn);
+        card.appendChild(actions);
+
+        g.appendChild(card);
+      });
+      list.appendChild(g);
+    });
+  }
+
+  function renderAll(){
+    renderMonth();
+    renderBook();
+  }
+
+  /* ---------- tax-time summary ---------- */
+  $("scopeMonth").addEventListener("click", function(){
+    summaryScope = "month";
+    $("scopeMonth").setAttribute("aria-pressed","true");
+    $("scopeYear").setAttribute("aria-pressed","false");
+  });
+  $("scopeYear").addEventListener("click", function(){
+    summaryScope = "year";
+    $("scopeMonth").setAttribute("aria-pressed","false");
+    $("scopeYear").setAttribute("aria-pressed","true");
+  });
+
+  $("composeSummaryBtn").addEventListener("click", function(){
+    var list, period;
+    if (summaryScope === "month"){
+      list = monthEntries(viewY, viewM);
+      period = MONTHS[viewM] + " " + viewY;
+    } else {
+      list = entries.filter(function(e){ return parseInt(e.date.slice(0,4),10) === viewY; });
+      period = "Year " + viewY;
+    }
+    var t = totalsFor(list);
+    var lines = [];
+    lines.push("SG LEDGER — TAX-TIME SUMMARY");
+    lines.push("Period: " + period);
+    lines.push("Money in: " + fmt(t.in));
+    lines.push("Money out: " + fmt(t.out));
+    lines.push("Balance: " + fmt(t.balance));
+    lines.push("Entries: " + t.count);
+    lines.push("");
+    lines.push("Money out by category:");
+    var names = Object.keys(t.byCat).sort(function(a,b){ return t.byCat[b]-t.byCat[a]; });
+    if (!names.length) lines.push("• (no money out in this period)");
+    names.forEach(function(n){ lines.push("• " + n + ": " + fmt(t.byCat[n])); });
+    lines.push("");
+    lines.push("Hand this to your 税理士 — the book is ready when the questions come.");
+    $("summaryOut").value = lines.join("\n");
+    showMsg($("summaryMsg"), "🧾 Summary composed. Tap the text to select it, then COPY.", true);
+  });
+  $("copySummaryBtn").addEventListener("click", function(){
+    var v = $("summaryOut").value;
+    if (!v){ showMsg($("summaryMsg"), "Compose the summary first, then copy it.", false); return; }
+    copyText(v, $("summaryMsg"), "📋 Summary copied — ready to hand to your 税理士.");
+  });
+  selectAllOnTap($("summaryOut"));
+
+  /* ---------- the books desk ---------- */
+  var deskChipsEl = $("deskChips");
+  DESK_KINDS.forEach(function(k){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.textContent = k.emoji + " " + k.name;
+    b.setAttribute("aria-pressed", k.name===deskKind ? "true" : "false");
+    b.setAttribute("data-kind", k.name);
+    b.addEventListener("click", function(){
+      deskKind = k.name;
+      var kids = deskChipsEl.children;
+      for (var i=0;i<kids.length;i++){
+        kids[i].setAttribute("aria-pressed", kids[i].getAttribute("data-kind")===deskKind ? "true" : "false");
+      }
+    });
+    deskChipsEl.appendChild(b);
+  });
+
+  $("composeDeskBtn").addEventListener("click", function(){
+    var q = $("deskQuestion").value.trim();
+    if (!q){
+      showMsg($("deskMsg"), "Write your question first — anything about your books.", false);
+      $("deskQuestion").focus();
+      return;
+    }
+    var t = totalsFor(monthEntries(viewY, viewM));
+    var lines = [];
+    lines.push("A question from my SG LEDGER — " + deskKind + ":");
+    lines.push("");
+    lines.push(q);
+    lines.push("");
+    lines.push("For context, my book for " + MONTHS[viewM] + " " + viewY + ": money in " + fmt(t.in) + ", money out " + fmt(t.out) + ", balance " + fmt(t.balance) + ", across " + entries.length + " entries in total.");
+    lines.push("");
+    lines.push(DESK_RULE);
+    $("deskOut").value = lines.join("\n");
+    showMsg($("deskMsg"), "✉️ Question composed. Tap the text to select it, then COPY and paste it to Muse.", true);
+  });
+  $("copyDeskBtn").addEventListener("click", function(){
+    var v = $("deskOut").value;
+    if (!v){ showMsg($("deskMsg"), "Compose the question first, then copy it.", false); return; }
+    copyText(v, $("deskMsg"), "📋 Question copied — paste it to Muse.");
+  });
+  selectAllOnTap($("deskOut"));
+
+  /* ---------- backup & bring in ---------- */
+  function entryLine(e){
+    return e.date + " | " + e.dir + " | " + e.amount + " | " + e.category + " | " + (e.note || "");
+  }
+  function entryKey(e){
+    return e.date + "|" + e.dir + "|" + e.amount + "|" + e.category + "|" + (e.note || "");
+  }
+
+  $("makeBackupBtn").addEventListener("click", function(){
+    if (!entries.length){
+      $("backupOut").value = "";
+      showMsg($("importMsg"), "The book is empty — nothing to back up yet.", false);
+      return;
+    }
+    var sorted = entries.slice().sort(function(a,b){
+      if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+      return a.id < b.id ? -1 : 1;
+    });
+    $("backupOut").value = sorted.map(entryLine).join("\n");
+    showMsg($("importMsg"), "📤 Backup ready — " + entries.length + " entries. Copy it somewhere safe.", true);
+  });
+  $("copyBackupBtn").addEventListener("click", function(){
+    var v = $("backupOut").value;
+    if (!v){ showMsg($("importMsg"), "Make the backup first, then copy it.", false); return; }
+    copyText(v, $("importMsg"), "📋 Backup copied.");
+  });
+  selectAllOnTap($("backupOut"));
+
+  $("importBtn").addEventListener("click", function(){
+    var raw = $("importIn").value;
+    if (!raw.trim()){
+      showMsg($("importMsg"), "Paste some backup lines first.", false);
+      return;
+    }
+    var seen = {};
+    entries.forEach(function(e){ seen[entryKey(e)] = true; });
+    var brought = 0, skipped = 0;
+    raw.split(/\r?\n/).forEach(function(line){
+      line = line.trim();
+      if (!line) return;
+      var parts = line.split("|").map(function(s){ return s.trim(); });
+      if (parts.length < 4){ skipped++; return; }
+      var date = parts[0], dir = parts[1].toUpperCase(), amt = Math.round(Number(parts[2]));
+      var cat = parts[3];
+      var note = parts.slice(4).join(" | ").trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)){ skipped++; return; }
+      if (dir !== "IN" && dir !== "OUT"){ skipped++; return; }
+      if (!isFinite(amt) || amt <= 0){ skipped++; return; }
+      if (CAT_NAMES.indexOf(cat) < 0) cat = "Other";
+      var e = { id: uid(), dir: dir, amount: amt, category: cat, date: date, note: note };
+      var k = entryKey(e);
+      if (seen[k]){ skipped++; return; }
+      seen[k] = true;
+      entries.push(e);
+      brought++;
+    });
+    save();
+    renderAll();
+    $("importIn").value = "";
+    showMsg($("importMsg"), "Brought in: " + brought + " · Skipped " + skipped, brought > 0);
+  });
+
+  /* ---------- init ---------- */
+  $("date").value = todayStr();
+  setDir("IN");
+  renderAll();
+})();
+</script>
+</body>
+</html>
