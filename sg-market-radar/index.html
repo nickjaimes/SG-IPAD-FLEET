@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG Market Radar</title>
+    <style>
+      :root {
+        --bg: #04120c;
+        --bg2: #071a10;
+        --panel: #0a2417;
+        --panel2: #0d2c1c;
+        --line: #1d4d33;
+        --green: #3dff8f;
+        --green-dim: #1fbf6b;
+        --green-soft: #b9ffd6;
+        --ink: #eafff2;
+        --muted: #9fd8b8;
+        --amber: #ffb02e;
+        --amber-ink: #1a0f00;
+        --red: #ff5d5d;
+        --radius: 18px;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, system-ui, -apple-system, sans-serif;
+        font-size: 19px;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 16px 56px; }
+
+      /* ---------- LANGUAGE TOGGLE ---------- */
+      .lang-toggle {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 22px;
+      }
+      .lang-btn {
+        appearance: none;
+        font: inherit;
+        font-size: 21px;
+        font-weight: 900;
+        letter-spacing: .04em;
+        min-height: 60px;
+        min-width: 148px;
+        padding: 12px 26px;
+        border-radius: 999px;
+        cursor: pointer;
+        color: var(--green-soft);
+        background: #06281a;
+        border: 2.5px solid var(--green-dim);
+        box-shadow: 0 5px 0 #02150c;
+        transition: transform .05s ease, box-shadow .05s ease;
+      }
+      .lang-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #02150c; }
+      .lang-btn[aria-pressed="true"] {
+        background: var(--green);
+        color: #03240f;
+        border-color: var(--green);
+        box-shadow: 0 5px 0 #0d5c31, 0 0 18px rgba(61,255,143,.45);
+      }
+      .lang-btn[aria-pressed="true"]:active { box-shadow: 0 1px 0 #0d5c31; }
+
+      /* ---------- HERO ---------- */
+      .hero {
+        position: relative;
+        overflow: hidden;
+        background: radial-gradient(ellipse at 50% -20%, #0d3320 0%, var(--bg2) 55%, var(--bg) 100%);
+        border-bottom: 2px solid var(--line);
+        padding: 34px 16px 30px;
+        text-align: center;
+      }
+      .radar-scope {
+        width: 168px; height: 168px;
+        margin: 0 auto 18px;
+        border-radius: 50%;
+        border: 3px solid var(--green-dim);
+        position: relative;
+        background:
+          radial-gradient(circle, transparent 31%, rgba(61,255,143,.28) 32%, transparent 33%),
+          radial-gradient(circle, transparent 64%, rgba(61,255,143,.28) 65%, transparent 66%),
+          linear-gradient(rgba(61,255,143,.22) 1px, transparent 1px) center/100% 100%,
+          radial-gradient(circle at center, #06251a 0%, #04170f 100%);
+        box-shadow: 0 0 34px rgba(61,255,143,.25), inset 0 0 30px rgba(61,255,143,.12);
+      }
+      .radar-scope::before, .radar-scope::after {
+        content: ""; position: absolute; inset: 0; border-radius: 50%;
+      }
+      .radar-scope::before {
+        background:
+          linear-gradient(90deg, transparent calc(50% - 1px), rgba(61,255,143,.30) calc(50% - 1px), rgba(61,255,143,.30) calc(50% + 1px), transparent calc(50% + 1px)),
+          linear-gradient(0deg, transparent calc(50% - 1px), rgba(61,255,143,.30) calc(50% - 1px), rgba(61,255,143,.30) calc(50% + 1px), transparent calc(50% + 1px));
+      }
+      .sweep {
+        position: absolute; inset: 0; border-radius: 50%;
+        background: conic-gradient(from 0deg, rgba(61,255,143,.55), rgba(61,255,143,.06) 70deg, transparent 90deg);
+        animation: sweep 5s linear infinite;
+      }
+      @keyframes sweep { to { transform: rotate(360deg); } }
+      @media (prefers-reduced-motion: reduce) { .sweep { animation: none; } }
+      .blip { position: absolute; width: 10px; height: 10px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+      .blip.b1 { top: 34px; left: 108px; }
+      .blip.b2 { top: 106px; left: 48px; background: var(--amber); box-shadow: 0 0 10px var(--amber); }
+      .blip.b3 { top: 78px; left: 122px; width: 7px; height: 7px; }
+
+      .hero h1 {
+        margin: 0 0 6px;
+        font-size: clamp(38px, 9vw, 58px);
+        letter-spacing: .04em;
+        font-weight: 900;
+        color: var(--green);
+        text-shadow: 0 0 22px rgba(61,255,143,.45);
+      }
+      .hero .edition {
+        display: inline-block;
+        font-size: 15px; font-weight: 700; letter-spacing: .22em;
+        color: var(--green-soft);
+        border: 1.5px solid var(--green-dim);
+        border-radius: 999px;
+        padding: 4px 16px;
+        margin-bottom: 14px;
+      }
+      .hero .tagline { font-size: clamp(22px, 5.4vw, 28px); font-weight: 700; margin: 4px 0 18px; }
+      .honest-line {
+        max-width: 640px; margin: 0 auto;
+        background: rgba(255,176,46,.10);
+        border: 2px solid var(--amber);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        font-size: clamp(20px, 5vw, 25px);
+        font-weight: 800;
+        line-height: 1.45;
+      }
+      .honest-line .amber { color: var(--amber); }
+
+      /* ---------- SECTIONS ---------- */
+      section { margin-top: 44px; }
+      .sec-head {
+        display: flex; align-items: center; gap: 12px;
+        margin: 0 0 6px;
+      }
+      .sec-head h2 {
+        margin: 0;
+        font-size: clamp(26px, 6.4vw, 34px);
+        font-weight: 900;
+        color: var(--green);
+        letter-spacing: .02em;
+      }
+      .sec-sub { color: var(--muted); font-size: 19px; margin: 0 0 20px; }
+
+      /* ---------- PRODUCT CARDS ---------- */
+      .card {
+        background: var(--panel);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        padding: 20px;
+        margin-bottom: 18px;
+      }
+      .card h3 { margin: 0 0 12px; font-size: clamp(24px, 5.8vw, 29px); font-weight: 900; }
+      .row { margin: 0 0 10px; }
+      .row:last-child { margin-bottom: 0; }
+      .lbl {
+        display: inline-block;
+        font-size: 14px; font-weight: 800; letter-spacing: .14em;
+        color: var(--bg);
+        background: var(--green-dim);
+        border-radius: 6px;
+        padding: 2px 10px;
+        margin-bottom: 4px;
+      }
+      .lbl.where { background: var(--green); }
+      .risk {
+        display: inline-block;
+        font-weight: 900;
+        font-size: 20px;
+        border-radius: 8px;
+        padding: 2px 12px;
+        margin-right: 8px;
+        vertical-align: middle;
+      }
+      .risk.low { background: #14532d; color: #7dffb0; border: 1.5px solid var(--green-dim); }
+      .risk.med { background: #4a3405; color: var(--amber); border: 1.5px solid var(--amber); }
+      .risk.high { background: #571414; color: #ff9d9d; border: 1.5px solid var(--red); }
+      .risk.why { font-size: 18px; color: var(--muted); }
+
+      /* ---------- COMPASS ---------- */
+      .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
+      .steps li {
+        background: var(--panel);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 18px 18px 84px;
+        margin-bottom: 14px;
+        position: relative;
+        font-size: 20px;
+      }
+      .steps li::before {
+        counter-increment: step;
+        content: counter(step);
+        position: absolute; left: 16px; top: 14px;
+        width: 52px; height: 52px;
+        border-radius: 50%;
+        background: var(--green);
+        color: #03240f;
+        font-size: 28px; font-weight: 900;
+        display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 4px 0 #0d5c31;
+      }
+      .steps b { color: var(--green-soft); }
+      .order-words { font-size: 21px; }
+      .why-card {
+        background: var(--panel2);
+        border: 2px dashed var(--green-dim);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+        font-size: 21px;
+      }
+      .why-card h3 { margin: 0 0 6px; font-size: 23px; color: var(--green); }
+      .why-card p { margin: 0; }
+
+      /* ---------- RADAR DESK ---------- */
+      .desk {
+        background: linear-gradient(180deg, var(--panel2), var(--panel));
+        border: 2.5px solid var(--green-dim);
+        border-radius: 22px;
+        padding: 22px 20px;
+        box-shadow: 0 0 26px rgba(61,255,143,.12);
+      }
+      .chip-group { margin-bottom: 22px; }
+      .chip-group > p {
+        margin: 0 0 10px;
+        font-size: 20px; font-weight: 800; color: var(--green-soft);
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+      .chip {
+        appearance: none;
+        font: inherit;
+        font-size: 19px; font-weight: 700;
+        color: var(--ink);
+        background: #06281a;
+        border: 2px solid var(--line);
+        border-radius: 999px;
+        padding: 12px 18px;
+        min-height: 52px;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #02150c;
+        transition: transform .05s ease, box-shadow .05s ease;
+      }
+      .chip:active { transform: translateY(3px); box-shadow: 0 1px 0 #02150c; }
+      .chip[aria-pressed="true"] {
+        background: var(--green);
+        color: #03240f;
+        border-color: var(--green);
+        box-shadow: 0 4px 0 #0d5c31, 0 0 16px rgba(61,255,143,.45);
+      }
+      .chip[aria-pressed="true"]:active { box-shadow: 0 1px 0 #0d5c31; }
+      label.field { display: block; margin-bottom: 20px; }
+      label.field span { display: block; font-size: 20px; font-weight: 800; color: var(--green-soft); margin-bottom: 8px; }
+      input[type="text"], textarea {
+        width: 100%;
+        font: inherit; font-size: 19px;
+        color: var(--ink);
+        background: #04170f;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        padding: 14px;
+        min-height: 52px;
+      }
+      textarea { min-height: 92px; resize: vertical; }
+      input[type="text"]:focus, textarea:focus { outline: 3px solid var(--green-dim); outline-offset: 1px; }
+
+      .btn {
+        appearance: none;
+        font: inherit;
+        width: 100%;
+        min-height: 68px;
+        font-size: clamp(20px, 5.2vw, 24px);
+        font-weight: 900;
+        border-radius: 16px;
+        border: none;
+        cursor: pointer;
+        padding: 14px 16px;
+      }
+      .btn-scan {
+        background: var(--green);
+        color: #03240f;
+        box-shadow: 0 7px 0 #0d5c31, 0 0 24px rgba(61,255,143,.35);
+      }
+      .btn-scan:active { transform: translateY(5px); box-shadow: 0 2px 0 #0d5c31; }
+      .btn-ghost {
+        background: transparent;
+        color: var(--green);
+        border: 2.5px solid var(--green-dim);
+        box-shadow: 0 5px 0 #0a2e1c;
+        margin-top: 12px;
+      }
+      .btn-ghost:active { transform: translateY(4px); box-shadow: 0 1px 0 #0a2e1c; }
+      .btn-amber {
+        background: var(--amber);
+        color: var(--amber-ink);
+        box-shadow: 0 6px 0 #8a5a05;
+        margin-top: 12px;
+      }
+      .btn-amber:active { transform: translateY(4px); box-shadow: 0 2px 0 #8a5a05; }
+
+      .output-box { margin-top: 24px; display: none; }
+      .output-box.show { display: block; }
+      .output-box h3 { margin: 0 0 8px; font-size: 23px; color: var(--green); }
+      .output-box p.hint { margin: 0 0 10px; color: var(--muted); font-size: 18px; }
+      #requestText {
+        width: 100%;
+        min-height: 300px;
+        font-size: 18px;
+        line-height: 1.6;
+        background: #020d07;
+        border: 2px solid var(--green-dim);
+        border-radius: 14px;
+        color: var(--green-soft);
+        padding: 16px;
+      }
+      .toast {
+        display: none;
+        margin-top: 12px;
+        background: #14532d;
+        border: 2px solid var(--green);
+        color: var(--green-soft);
+        border-radius: 12px;
+        padding: 12px 16px;
+        font-size: 19px; font-weight: 700;
+        text-align: center;
+      }
+      .toast.show { display: block; }
+
+      /* ---------- MY SCANS ---------- */
+      .scan-item {
+        background: var(--panel);
+        border: 2px solid var(--line);
+        border-radius: var(--radius);
+        padding: 16px 18px;
+        margin-bottom: 14px;
+      }
+      .scan-item .meta { font-size: 17px; color: var(--muted); margin: 0 0 4px; }
+      .scan-item .title { font-size: 21px; font-weight: 800; margin: 0 0 12px; }
+      .scan-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+      .scan-actions button {
+        flex: 1 1 130px;
+        min-height: 56px;
+        font: inherit; font-size: 19px; font-weight: 800;
+        border-radius: 12px; cursor: pointer;
+      }
+      .open-btn { background: var(--green); color: #03240f; border: none; box-shadow: 0 5px 0 #0d5c31; }
+      .open-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #0d5c31; }
+      .del-btn { background: transparent; color: #ff9d9d; border: 2.5px solid var(--red); box-shadow: 0 5px 0 #4d0d0d; }
+      .del-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #4d0d0d; }
+      .empty-note { color: var(--muted); font-size: 19px; background: var(--panel); border: 2px dashed var(--line); border-radius: var(--radius); padding: 18px; }
+
+      /* ---------- HONEST SKY ---------- */
+      .honest {
+        background: rgba(255,176,46,.07);
+        border: 2.5px solid var(--amber);
+        border-radius: 22px;
+        padding: 22px 20px;
+      }
+      .honest h2 { color: var(--amber); margin-top: 0; }
+      .honest ul { list-style: none; margin: 0; padding: 0; }
+      .honest li {
+        font-size: clamp(20px, 5.2vw, 24px);
+        font-weight: 700;
+        padding: 12px 0 12px 44px;
+        position: relative;
+        border-bottom: 1.5px solid rgba(255,176,46,.25);
+      }
+      .honest li:last-child { border-bottom: none; }
+      .honest li::before { content: "⚠️"; position: absolute; left: 0; top: 12px; font-size: 24px; }
+
+      footer {
+        margin-top: 48px;
+        text-align: center;
+        border-top: 2px solid var(--line);
+        padding-top: 24px;
+      }
+      footer .f1 { font-size: 21px; font-weight: 800; color: var(--amber); margin: 0 0 8px; }
+      footer .f2 { font-size: 18px; color: var(--muted); margin: 0; }
+
+      @media (min-width: 700px) {
+        .steps li { padding-left: 92px; }
+        .card { padding: 24px 26px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- HERO -->
+    <header class="hero">
+      <div class="lang-toggle" role="group" aria-label="Language / 言語 / Idioma">
+        <button type="button" class="lang-btn" id="langEn" aria-pressed="true">ENGLISH</button>
+        <button type="button" class="lang-btn" id="langJa" aria-pressed="false">日本語</button>
+        <button type="button" class="lang-btn" id="langEs" aria-pressed="false">ESPAÑOL</button>
+      </div>
+      <div class="radar-scope" aria-hidden="true">
+        <div class="sweep"></div>
+        <span class="blip b1"></span>
+        <span class="blip b2"></span>
+        <span class="blip b3"></span>
+      </div>
+      <h1>SG MARKET RADAR</h1>
+      <div><span class="edition" data-t="edition">FIRST EDITION</span></div>
+      <p class="tagline" data-t="tagline">See the whole market from above.</p>
+      <p class="honest-line" data-t="honestLine">This radar <span class="amber">never buys or sells</span>. It shows you the sky — you trade at your own broker.</p>
+    </header>
+
+    <div class="wrap">
+
+      <!-- THE SKY — PRODUCT MAP -->
+      <section aria-labelledby="sky-h">
+        <div class="sec-head"><h2 id="sky-h" data-t="skyH">🗺️ THE SKY — THE PRODUCT MAP</h2></div>
+        <p class="sec-sub" data-t="skySub">Every kind of product in the sky, in plain words: what it is, who it suits, how risky it is, and where people actually trade it.</p>
+
+        <article class="card">
+          <h3 data-t="c1Title">🇯🇵 Japanese Stocks</h3>
+          <p class="row"><span class="lbl" data-t="lblWhat">WHAT IT IS</span><br><span data-t="c1What">Small pieces of Japanese companies — Toyota, Sony and thousands more. When the company grows, your piece can grow too.</span></p>
+          <p class="row"><span class="lbl" data-t="lblSuits">WHO IT SUITS</span><br><span data-t="c1Suits">Learners who want familiar names they see every day.</span></p>
+          <p class="row"><span class="risk med" data-t="c1Risk">RISK · MEDIUM-HIGH</span><span class="risk why" data-t="c1RiskWhy">One single company can fall hard, all on its own.</span></p>
+          <p class="row"><span class="lbl where" data-t="lblWhere">WHERE IT IS TRADED</span><br><span data-t="c1Where">At SBI Securities, Rakuten Securities, Monex or Matsui — your order goes to the Tokyo Stock Exchange. Note: Japanese stocks are usually bought in units of 100 shares.</span></p>
+        </article>
+
+        <article class="card">
+          <h3 data-t="c2Title">🇺🇸 US Stocks</h3>
+          <p class="row"><span class="lbl" data-t="lblWhat">WHAT IT IS</span><br><span data-t="c2What">Small pieces of American companies — Apple, Microsoft and many others. Many of them let you start with just 1 share.</span></p>
+          <p class="row"><span class="lbl" data-t="lblSuits">WHO IT SUITS</span><br><span data-t="c2Suits">Growers who are comfortable watching the dollar–yen rate move as well.</span></p>
+          <p class="row"><span class="risk med" data-t="c2Risk">RISK · MEDIUM-HIGH</span><span class="risk why" data-t="c2RiskWhy">The company moves AND the currency moves — two weathers at once.</span></p>
+          <p class="row"><span class="lbl where" data-t="lblWhere">WHERE IT IS TRADED</span><br><span data-t="c2Where">The same Japanese brokers — SBI Securities, Rakuten Securities, Monex and Matsui offer US stocks inside the same account.</span></p>
+        </article>
+
+        <article class="card">
+          <h3 data-t="c3Title">📦 ETFs</h3>
+          <p class="row"><span class="lbl" data-t="lblWhat">WHAT IT IS</span><br><span data-t="c3What">One purchase that holds many companies at once — a whole basket in a single trade. If one company falls, the others cushion it.</span></p>
+          <p class="row"><span class="lbl" data-t="lblSuits">WHO IT SUITS</span><br><span data-t="c3Suits">Beginners who want their risk spread out from day one.</span></p>
+          <p class="row"><span class="risk med" data-t="c3Risk">RISK · MEDIUM</span><span class="risk why" data-t="c3RiskWhy">Spread across many companies, but the whole basket still rises and falls with the market.</span></p>
+          <p class="row"><span class="lbl where" data-t="lblWhere">WHERE IT IS TRADED</span><br><span data-t="c3Where">Traded like a stock, at the same brokers — SBI, Rakuten, Monex, Matsui.</span></p>
+        </article>
+
+        <article class="card">
+          <h3 data-t="c4Title">🌱 Index Funds &amp; NISA <span style="font-size:.72em;">(つみたて投資枠)</span></h3>
+          <p class="row"><span class="lbl" data-t="lblWhat">WHAT IT IS</span><br><span data-t="c4What">Automatic monthly investing into a fund that follows a whole market. Inside a NISA account, the profit is tax-free.</span></p>
+          <p class="row"><span class="lbl" data-t="lblSuits">WHO IT SUITS</span><br><span data-t="c4Suits">Patient first-timers most of all — set it, and let time do the heavy work.</span></p>
+          <p class="row"><span class="risk low" data-t="c4Risk">RISK · LOW-MEDIUM</span><span class="risk why" data-t="c4RiskWhy">The whole market still dips sometimes — patience is the price.</span></p>
+          <p class="row"><span class="lbl where" data-t="lblWhere">WHERE IT IS TRADED</span><br><span data-t="c4Where">Opened at the same brokers — SBI, Rakuten, Monex, Matsui. Open the NISA account there, then choose the fund.</span></p>
+        </article>
+
+        <article class="card">
+          <h3 data-t="c5Title">🏢 REITs</h3>
+          <p class="row"><span class="lbl" data-t="lblWhat">WHAT IT IS</span><br><span data-t="c5What">Rent-earning buildings — offices, malls, apartments — packed into stock form. The rent comes back to you as dividends.</span></p>
+          <p class="row"><span class="lbl" data-t="lblSuits">WHO IT SUITS</span><br><span data-t="c5Suits">Income seekers who like the idea of rent without owning a building.</span></p>
+          <p class="row"><span class="risk med" data-t="c5Risk">RISK · MEDIUM</span><span class="risk why" data-t="c5RiskWhy">Property values and rents move with the economy.</span></p>
+          <p class="row"><span class="lbl where" data-t="lblWhere">WHERE IT IS TRADED</span><br><span data-t="c5Where">Traded like stocks, at the same brokers — SBI, Rakuten, Monex, Matsui.</span></p>
+        </article>
+
+        <article class="card">
+          <h3 data-t="c6Title">🥇 Gold</h3>
+          <p class="row"><span class="lbl" data-t="lblWhat">WHAT IT IS</span><br><span data-t="c6What">The old shelter. People have trusted gold for thousands of years, especially when the world feels stormy.</span></p>
+          <p class="row"><span class="lbl" data-t="lblSuits">WHO IT SUITS</span><br><span data-t="c6Suits">Cautious savers, as a small slice beside other things — not the whole meal.</span></p>
+          <p class="row"><span class="risk low" data-t="c6Risk">RISK · LOW-MEDIUM</span><span class="risk why" data-t="c6RiskWhy">Moves slowly — and pays no dividends while you hold it.</span></p>
+          <p class="row"><span class="lbl where" data-t="lblWhere">WHERE IT IS TRADED</span><br><span data-t="c6Where">Gold funds and gold ETFs at the same brokers, or physical gold at gold dealers.</span></p>
+        </article>
+
+        <article class="card">
+          <h3 data-t="c7Title">₿ Crypto</h3>
+          <p class="row"><span class="lbl" data-t="lblWhat">WHAT IT IS</span><br><span data-t="c7What">Digital coins like Bitcoin — the wild weather of the market. Prices can jump or crash in a single day.</span></p>
+          <p class="row"><span class="lbl" data-t="lblSuits">WHO IT SUITS</span><br><span data-t="c7Suits">Only those who can watch it fall hard without panic.</span></p>
+          <p class="row"><span class="risk high" data-t="c7Risk">RISK · VERY HIGH</span><span class="risk why" data-t="c7RiskWhy">The wildest swings of all — big gains and big losses, both fast.</span></p>
+          <p class="row"><span class="lbl where" data-t="lblWhere">WHERE IT IS TRADED</span><br><span data-t="c7Where">Only at licensed Japanese exchanges — bitFlyer, Coincheck, GMO Coin. Never unlicensed sites.</span></p>
+        </article>
+      </section>
+
+      <!-- THE BEGINNER'S COMPASS -->
+      <section aria-labelledby="compass-h">
+        <div class="sec-head"><h2 id="compass-h" data-t="compassH">🧭 THE BEGINNER'S COMPASS</h2></div>
+        <p class="sec-sub" data-t="compassSub">How buying and selling actually works — the part nobody explains. Six plain steps.</p>
+        <ol class="steps">
+          <li data-t="step1"><b>Watching sites are windows, not shops.</b> Yahoo Finance and news apps show prices — but there is no buy button, because they do not sell anything.</li>
+          <li data-t="step2"><b>Open a free securities account.</b> At a broker like SBI or Rakuten. You need your My Number card and an ID. Open a <b>NISA</b> account too, so profits can be tax-free.</li>
+          <li data-t="step3"><b>Put money in.</b> Transfer money from your bank into the securities account. Nothing can be bought until the money is there.</li>
+          <li data-t="step4"><b>Search the company or fund.</b> By its name, or by its number code. Check what it is before you touch any button.</li>
+          <li data-t="step5"><span class="order-words"><b>Choose the order:</b><br>成行 <b>MARKET</b> = buy now, at the current price.<br>指値 <b>LIMIT</b> = buy only at your price — if the price never reaches it, nothing happens.</span></li>
+          <li data-t="step6"><b>Tap 買い BUY / 売り SELL and confirm.</b> Your broker sends the order to the exchange — where your buy meets a stranger's sell. That meeting is the trade.</li>
+        </ol>
+        <div class="why-card">
+          <h3 data-t="whyH">💡 Why prices move</h3>
+          <p data-t="whyP">Many buyers → price rises. Many sellers → price falls. That is the whole engine: people wanting in, and people wanting out.</p>
+        </div>
+      </section>
+
+      <!-- THE RADAR DESK -->
+      <section aria-labelledby="desk-h">
+        <div class="sec-head"><h2 id="desk-h" data-t="deskH">📡 THE RADAR DESK</h2></div>
+        <p class="sec-sub" data-t="deskSub">Tell the radar your goal, your budget and your courage. It composes ONE clear request — copy it, and hand it to Muse. This page sends nothing anywhere.</p>
+
+        <div class="desk">
+          <div class="chip-group" role="group" aria-label="Your goal">
+            <p data-t="goalLbl">🎯 YOUR GOAL</p>
+            <div class="chips" id="goalChips">
+              <button type="button" class="chip" data-group="goal" data-chipkey="chipGoal0" aria-pressed="false" data-t="chipGoal0">🌱 Grow slowly</button>
+              <button type="button" class="chip" data-group="goal" data-chipkey="chipGoal1" aria-pressed="false" data-t="chipGoal1">💰 Income from dividends</button>
+              <button type="button" class="chip" data-group="goal" data-chipkey="chipGoal2" aria-pressed="false" data-t="chipGoal2">🎓 Learn with a small amount</button>
+              <button type="button" class="chip" data-group="goal" data-chipkey="chipGoal3" aria-pressed="false" data-t="chipGoal3">🏖️ Long-term for retirement</button>
+            </div>
+          </div>
+
+          <div class="chip-group" role="group" aria-label="Your monthly budget">
+            <p data-t="budgetLbl">💴 YOUR BUDGET (per month)</p>
+            <div class="chips" id="budgetChips">
+              <button type="button" class="chip" data-group="budget" data-chipkey="chipBudget0" aria-pressed="false" data-t="chipBudget0">Under ¥10,000 a month</button>
+              <button type="button" class="chip" data-group="budget" data-chipkey="chipBudget1" aria-pressed="false" data-t="chipBudget1">¥10,000–¥50,000</button>
+              <button type="button" class="chip" data-group="budget" data-chipkey="chipBudget2" aria-pressed="false" data-t="chipBudget2">¥50,000–¥100,000</button>
+              <button type="button" class="chip" data-group="budget" data-chipkey="chipBudget3" aria-pressed="false" data-t="chipBudget3">Over ¥100,000</button>
+            </div>
+          </div>
+
+          <div class="chip-group" role="group" aria-label="Your courage level">
+            <p data-t="courageLbl">🧡 YOUR COURAGE</p>
+            <div class="chips" id="courageChips">
+              <button type="button" class="chip" data-group="courage" data-chipkey="chipCourage0" aria-pressed="false" data-t="chipCourage0">🕊️ Careful</button>
+              <button type="button" class="chip" data-group="courage" data-chipkey="chipCourage1" aria-pressed="false" data-t="chipCourage1">⚖️ Balanced</button>
+              <button type="button" class="chip" data-group="courage" data-chipkey="chipCourage2" aria-pressed="false" data-t="chipCourage2">🦁 Brave</button>
+            </div>
+          </div>
+
+          <label class="field">
+            <span data-t="interestLbl">🔎 PRODUCTS YOU ARE CURIOUS ABOUT (optional)</span>
+            <input type="text" id="interestField" data-tph="interestPh" placeholder="e.g. ETFs, gold, US stocks…" autocomplete="off" />
+          </label>
+
+          <label class="field">
+            <span data-t="notesLbl">📝 ANYTHING ELSE? (optional)</span>
+            <textarea id="notesField" data-tph="notesPh" placeholder="e.g. I am a complete beginner. I live in Japan. I want to understand NISA first…"></textarea>
+          </label>
+
+          <button type="button" class="btn btn-scan" id="scanBtn" data-t="scanBtn">📡 SCAN THE MARKET — COMPOSE MY REQUEST</button>
+
+          <div class="output-box" id="outputBox">
+            <h3 data-t="outH">📋 YOUR REQUEST — READY TO COPY</h3>
+            <p class="hint" data-t="outHint">Tap the text to select it all, then tap COPY and paste it to Muse.</p>
+            <textarea id="requestText" readonly aria-label="Your composed market scan request"></textarea>
+            <button type="button" class="btn btn-ghost" id="copyBtn" data-t="copyBtn">📋 COPY MY REQUEST</button>
+            <button type="button" class="btn btn-amber" id="saveBtn" data-t="saveBtn">💾 SAVE THIS SCAN TO MY SCANS</button>
+            <div class="toast" id="toast" role="status"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MY SCANS -->
+      <section aria-labelledby="scans-h">
+        <div class="sec-head"><h2 id="scans-h" data-t="scansH">📚 MY SCANS</h2></div>
+        <p class="sec-sub" data-t="scansSub">Your saved scan requests, kept only on this device. Re-open one any time, or delete it.</p>
+        <div id="scanList"></div>
+      </section>
+
+      <!-- THE HONEST SKY -->
+      <section class="honest" aria-labelledby="honest-h">
+        <div class="sec-head"><h2 id="honest-h" data-t="honestH">⚠️ THE HONEST SKY</h2></div>
+        <ul>
+          <li data-t="honest1">Prices fall as well as rise. Every product on this page can lose value.</li>
+          <li data-t="honest2">Only invest money you can afford to lose. Rent money and food money never go to the market.</li>
+          <li data-t="honest3">Anyone promising “guaranteed profit” is lying — run.</li>
+          <li data-t="honest4">For advice about YOUR money, a licensed adviser is the right door.</li>
+          <li data-t="honest5">This app teaches and guides. It does not advise.</li>
+        </ul>
+      </section>
+
+      <footer>
+        <p class="f1" data-t="foot1">Education and guidance only — not financial advice.</p>
+        <p class="f2" data-t="foot2">Created by Nick Santiago · Founder, QUENNE Initiative</p>
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var STORAGE_KEY = "sgmr_scans_v1";
+        var LANG_KEY = "sgmr_lang_v1";
+
+        var T = {
+          en: {
+            edition: "FIRST EDITION",
+            tagline: "See the whole market from above.",
+            honestLine: 'This radar <span class="amber">never buys or sells</span>. It shows you the sky — you trade at your own broker.',
+            skyH: "🗺️ THE SKY — THE PRODUCT MAP",
+            skySub: "Every kind of product in the sky, in plain words: what it is, who it suits, how risky it is, and where people actually trade it.",
+            lblWhat: "WHAT IT IS",
+            lblSuits: "WHO IT SUITS",
+            lblWhere: "WHERE IT IS TRADED",
+            c1Title: "🇯🇵 Japanese Stocks",
+            c1What: "Small pieces of Japanese companies — Toyota, Sony and thousands more. When the company grows, your piece can grow too.",
+            c1Suits: "Learners who want familiar names they see every day.",
+            c1Risk: "RISK · MEDIUM-HIGH",
+            c1RiskWhy: "One single company can fall hard, all on its own.",
+            c1Where: "At SBI Securities, Rakuten Securities, Monex or Matsui — your order goes to the Tokyo Stock Exchange. Note: Japanese stocks are usually bought in units of 100 shares.",
+            c2Title: "🇺🇸 US Stocks",
+            c2What: "Small pieces of American companies — Apple, Microsoft and many others. Many of them let you start with just 1 share.",
+            c2Suits: "Growers who are comfortable watching the dollar–yen rate move as well.",
+            c2Risk: "RISK · MEDIUM-HIGH",
+            c2RiskWhy: "The company moves AND the currency moves — two weathers at once.",
+            c2Where: "The same Japanese brokers — SBI Securities, Rakuten Securities, Monex and Matsui offer US stocks inside the same account.",
+            c3Title: "📦 ETFs",
+            c3What: "One purchase that holds many companies at once — a whole basket in a single trade. If one company falls, the others cushion it.",
+            c3Suits: "Beginners who want their risk spread out from day one.",
+            c3Risk: "RISK · MEDIUM",
+            c3RiskWhy: "Spread across many companies, but the whole basket still rises and falls with the market.",
+            c3Where: "Traded like a stock, at the same brokers — SBI, Rakuten, Monex, Matsui.",
+            c4Title: '🌱 Index Funds &amp; NISA <span style="font-size:.72em;">(つみたて投資枠)</span>',
+            c4What: "Automatic monthly investing into a fund that follows a whole market. Inside a NISA account, the profit is tax-free.",
+            c4Suits: "Patient first-timers most of all — set it, and let time do the heavy work.",
+            c4Risk: "RISK · LOW-MEDIUM",
+            c4RiskWhy: "The whole market still dips sometimes — patience is the price.",
+            c4Where: "Opened at the same brokers — SBI, Rakuten, Monex, Matsui. Open the NISA account there, then choose the fund.",
+            c5Title: "🏢 REITs",
+            c5What: "Rent-earning buildings — offices, malls, apartments — packed into stock form. The rent comes back to you as dividends.",
+            c5Suits: "Income seekers who like the idea of rent without owning a building.",
+            c5Risk: "RISK · MEDIUM",
+            c5RiskWhy: "Property values and rents move with the economy.",
+            c5Where: "Traded like stocks, at the same brokers — SBI, Rakuten, Monex, Matsui.",
+            c6Title: "🥇 Gold",
+            c6What: "The old shelter. People have trusted gold for thousands of years, especially when the world feels stormy.",
+            c6Suits: "Cautious savers, as a small slice beside other things — not the whole meal.",
+            c6Risk: "RISK · LOW-MEDIUM",
+            c6RiskWhy: "Moves slowly — and pays no dividends while you hold it.",
+            c6Where: "Gold funds and gold ETFs at the same brokers, or physical gold at gold dealers.",
+            c7Title: "₿ Crypto",
+            c7What: "Digital coins like Bitcoin — the wild weather of the market. Prices can jump or crash in a single day.",
+            c7Suits: "Only those who can watch it fall hard without panic.",
+            c7Risk: "RISK · VERY HIGH",
+            c7RiskWhy: "The wildest swings of all — big gains and big losses, both fast.",
+            c7Where: "Only at licensed Japanese exchanges — bitFlyer, Coincheck, GMO Coin. Never unlicensed sites.",
+            compassH: "🧭 THE BEGINNER'S COMPASS",
+            compassSub: "How buying and selling actually works — the part nobody explains. Six plain steps.",
+            step1: "<b>Watching sites are windows, not shops.</b> Yahoo Finance and news apps show prices — but there is no buy button, because they do not sell anything.",
+            step2: "<b>Open a free securities account.</b> At a broker like SBI or Rakuten. You need your My Number card and an ID. Open a <b>NISA</b> account too, so profits can be tax-free.",
+            step3: "<b>Put money in.</b> Transfer money from your bank into the securities account. Nothing can be bought until the money is there.",
+            step4: "<b>Search the company or fund.</b> By its name, or by its number code. Check what it is before you touch any button.",
+            step5: '<span class="order-words"><b>Choose the order:</b><br>成行 <b>MARKET</b> = buy now, at the current price.<br>指値 <b>LIMIT</b> = buy only at your price — if the price never reaches it, nothing happens.</span>',
+            step6: "<b>Tap 買い BUY / 売り SELL and confirm.</b> Your broker sends the order to the exchange — where your buy meets a stranger's sell. That meeting is the trade.",
+            whyH: "💡 Why prices move",
+            whyP: "Many buyers → price rises. Many sellers → price falls. That is the whole engine: people wanting in, and people wanting out.",
+            deskH: "📡 THE RADAR DESK",
+            deskSub: "Tell the radar your goal, your budget and your courage. It composes ONE clear request — copy it, and hand it to Muse. This page sends nothing anywhere.",
+            goalLbl: "🎯 YOUR GOAL",
+            budgetLbl: "💴 YOUR BUDGET (per month)",
+            courageLbl: "🧡 YOUR COURAGE",
+            chipGoal0: "🌱 Grow slowly",
+            chipGoal1: "💰 Income from dividends",
+            chipGoal2: "🎓 Learn with a small amount",
+            chipGoal3: "🏖️ Long-term for retirement",
+            chipBudget0: "Under ¥10,000 a month",
+            chipBudget1: "¥10,000–¥50,000",
+            chipBudget2: "¥50,000–¥100,000",
+            chipBudget3: "Over ¥100,000",
+            chipCourage0: "🕊️ Careful",
+            chipCourage1: "⚖️ Balanced",
+            chipCourage2: "🦁 Brave",
+            interestLbl: "🔎 PRODUCTS YOU ARE CURIOUS ABOUT (optional)",
+            interestPh: "e.g. ETFs, gold, US stocks…",
+            notesLbl: "📝 ANYTHING ELSE? (optional)",
+            notesPh: "e.g. I am a complete beginner. I live in Japan. I want to understand NISA first…",
+            scanBtn: "📡 SCAN THE MARKET — COMPOSE MY REQUEST",
+            outH: "📋 YOUR REQUEST — READY TO COPY",
+            outHint: "Tap the text to select it all, then tap COPY and paste it to Muse.",
+            copyBtn: "📋 COPY MY REQUEST",
+            saveBtn: "💾 SAVE THIS SCAN TO MY SCANS",
+            scansH: "📚 MY SCANS",
+            scansSub: "Your saved scan requests, kept only on this device. Re-open one any time, or delete it.",
+            honestH: "⚠️ THE HONEST SKY",
+            honest1: "Prices fall as well as rise. Every product on this page can lose value.",
+            honest2: "Only invest money you can afford to lose. Rent money and food money never go to the market.",
+            honest3: "Anyone promising “guaranteed profit” is lying — run.",
+            honest4: "For advice about YOUR money, a licensed adviser is the right door.",
+            honest5: "This app teaches and guides. It does not advise.",
+            emptyNote: "No saved scans yet. Compose one at the Radar Desk above, then tap SAVE THIS SCAN.",
+            reopenBtn: "📂 RE-OPEN",
+            deleteBtn: "🗑️ DELETE",
+            scanFallbackTitle: "Market scan",
+            toastCopied: "✅ Copied! Now paste it to Muse.",
+            toastCopyFallback: "Tap the text, then copy it with your phone's copy button.",
+            toastReopened: "📂 Scan re-opened above — ready to copy.",
+            toastDeleted: "🗑️ Scan deleted.",
+            toastSaved: "💾 Saved to MY SCANS — find it below.",
+            foot1: "Education and guidance only — not financial advice.",
+            foot2: "Created by Nick Santiago · Founder, QUENNE Initiative",
+            compTitle: "📡 SG MARKET RADAR — MARKET SCAN REQUEST",
+            compIntro: "Please act as my market guide and survey the market for me. I am learning — explain everything in plain, simple words.",
+            compGoal: "MY GOAL: ",
+            compBudget: "MY BUDGET: ",
+            compCourage: "MY COURAGE LEVEL: ",
+            compInterest: "PRODUCTS I AM CURIOUS ABOUT: ",
+            compNotes: "MY NOTES: ",
+            compDoThis: "PLEASE DO THIS:",
+            compSteps: [
+              "1. Survey current market information from named, dated sources — say which source and which date for every fact.",
+              "2. Suggest the products that best fit my goal, budget and courage level, with a plain reason for each suggestion.",
+              "3. State each suggestion's risks plainly — how it can fall, and how much it can move.",
+              "4. Say where each suggested product is actually traded (which broker or exchange), and how a beginner in Japan would buy it there.",
+              "5. If something does NOT suit me, say so plainly and say why."
+            ],
+            compRule: "THE RULE: Education only. Never promise profit, never invent prices — use real sources and name them. Say clearly this is not personal financial advice.",
+            compNotChosenGoal: "(not chosen yet — please ask me, or suggest for a general beginner)",
+            compNotChosen: "(not chosen yet)"
+          },
+          ja: {
+            edition: "初版",
+            tagline: "空から、市場全体を見よう。",
+            honestLine: 'このレーダーは<span class="amber">売買しません</span>。空全体を見せます — 取引はご自身の証券会社で行ってください。',
+            skyH: "🗺️ 空 — 商品マップ",
+            skySub: "空にあるすべての商品を、やさしい言葉で：それは何か、誰に向いているか、どれくらい危ないか、そして実際にどこで取引されているか。",
+            lblWhat: "これは何？",
+            lblSuits: "向いている人",
+            lblWhere: "取引する場所",
+            c1Title: "🇯🇵 日本の株",
+            c1What: "日本の会社の小さな株です — トヨタ、ソニーなど、何千社もあります。会社が成長すれば、あなたの株も成長する可能性があります。",
+            c1Suits: "毎日目にする、身近な会社から始めたい学習者。",
+            c1Risk: "リスク · 中〜高",
+            c1RiskWhy: "1社だけだと、その会社が大きく下がることがあります。",
+            c1Where: "SBI Securities、Rakuten Securities、Monex、Matsui で取引します — 注文は東京証券取引所に行きます。日本の株は通常、100株単位で買います。",
+            c2Title: "🇺🇸 アメリカの株",
+            c2What: "Apple、Microsoft など、アメリカの会社の株です。1株から始められるものも多いです。",
+            c2Suits: "ドルと円の動きも見ていられる方。",
+            c2Risk: "リスク · 中〜高",
+            c2RiskWhy: "会社も為替も動きます — 2つの天気が同時に来ます。",
+            c2Where: "同じ日本の証券会社です — SBI Securities、Rakuten Securities、Monex、Matsui では、同じ口座でアメリカ株も買えます。",
+            c3Title: "📦 ETF（上場投資信託）",
+            c3What: "1回の購入で、多くの会社をまとめて持てる「バスケット」です。1社が下がっても、ほかの会社が支えてくれます。",
+            c3Suits: "最初からリスクを分散したい初心者。",
+            c3Risk: "リスク · 中",
+            c3RiskWhy: "多くの会社に分散していますが、バスケット全体は市場と一緒に上下します。",
+            c3Where: "株と同じように、同じ証券会社 — SBI、Rakuten、Monex、Matsui で取引します。",
+            c4Title: '🌱 インデックスファンドとNISA <span style="font-size:.72em;">(つみたて投資枠)</span>',
+            c4What: "市場全体に連動するファンドへの、毎月の自動投資です。NISA口座の中では、利益が非課税になります。",
+            c4Suits: "とくに、忍耐強い初心者 — 設定したら、あとは時間が働いてくれます。",
+            c4Risk: "リスク · 低〜中",
+            c4RiskWhy: "市場全体が下がることもあります — 忍耐が必要です。",
+            c4Where: "同じ証券会社 — SBI、Rakuten、Monex、Matsui で開設します。まずNISA口座を開いて、次にファンドを選びます。",
+            c5Title: "🏢 REIT（不動産投資信託）",
+            c5What: "オフィス、モール、マンションなど、家賃収入のある建物を株の形にしたものです。家賃が配当として戻ってきます。",
+            c5Suits: "建物を買わずに、家賃収入の考え方が好きな方。",
+            c5Risk: "リスク · 中",
+            c5RiskWhy: "不動産の価値と家賃は、景気で動きます。",
+            c5Where: "株と同じように、同じ証券会社 — SBI、Rakuten、Monex、Matsui で取引します。",
+            c6Title: "🥇 金（ゴールド）",
+            c6What: "昔からの避難先です。世界が不安定なとき、何千年も信頼されてきました。",
+            c6Suits: "慎重な貯蓄者 — ほかの資産の横に小さく持つのがおすすめです。全部ではありません。",
+            c6Risk: "リスク · 低〜中",
+            c6RiskWhy: "ゆっくり動きます — 保有している間、配当はありません。",
+            c6Where: "同じ証券会社の金ファンドや金ETF、または金販売店で実物の金が買えます。",
+            c7Title: "₿ 暗号資産（仮想通貨）",
+            c7What: "Bitcoin のようなデジタルコイン — 市場の荒れた天気です。1日で大きく上がったり、下がったりします。",
+            c7Suits: "大きく下がっても、慌てずに見ていられる人だけ。",
+            c7Risk: "リスク · とても高い",
+            c7RiskWhy: "いちばん激しい動きです — 大きな利益も、大きな損失も、どちらも速いです。",
+            c7Where: "日本の認可を受けた取引所だけ — bitFlyer、Coincheck、GMO Coin。無認可のサイトは絶対に使わないでください。",
+            compassH: "🧭 初心者コンパス",
+            compassSub: "買い方・売り方の仕組み — 誰も教えてくれない部分を、やさしい6ステップで。",
+            step1: "<b>見るサイトは窓であって、お店ではありません。</b> Yahoo Finance やニュースアプリは価格を見せますが、買うボタンはありません — 何も売っていないからです。",
+            step2: "<b>無料の証券口座を開く。</b> SBI や Rakuten のような証券会社で。マイナンバーカードと身分証が必要です。<b>NISA</b>口座も一緒に開くと、利益が非課税になります。",
+            step3: "<b>お金を入れる。</b> 銀行から証券口座にお金を移します。お金が入るまでは、何も買えません。",
+            step4: "<b>会社やファンドを探す。</b> 名前か、番号コードで探します。ボタンを押す前に、それが何か確認してください。",
+            step5: '<span class="order-words"><b>注文を選ぶ：</b><br>成行 <b>MARKET</b> = 今の価格で、すぐ買う。<br>指値 <b>LIMIT</b> = 自分の価格でのみ買う — その価格にならなければ、何も起きません。</span>',
+            step6: "<b>買い BUY / 売り SELL をタップして確認する。</b> 証券会社が取引所に注文を送ります — あなたの買いと、見知らぬ人の売りが出会います。その出会いが取引です。",
+            whyH: "💡 なぜ価格が動くのか",
+            whyP: "買いたい人が多い → 価格が上がる。売りたい人が多い → 価格が下がる。それがエンジンのすべてです：入りたい人と、出たい人。",
+            deskH: "📡 レーダーデスク",
+            deskSub: "目標、予算、勇気をレーダーに伝えてください。1つの明確なリクエストを作成します — コピーして、Muse に渡してください。このページは何も送信しません。",
+            goalLbl: "🎯 あなたの目標",
+            budgetLbl: "💴 あなたの予算（毎月）",
+            courageLbl: "🧡 あなたの勇気レベル",
+            chipGoal0: "🌱 ゆっくり育てる",
+            chipGoal1: "💰 配当で収入を得る",
+            chipGoal2: "🎓 少額で学ぶ",
+            chipGoal3: "🏖️ 老後のために長期で",
+            chipBudget0: "月1万円未満",
+            chipBudget1: "¥10,000–¥50,000",
+            chipBudget2: "¥50,000–¥100,000",
+            chipBudget3: "¥100,000超",
+            chipCourage0: "🕊️ 慎重",
+            chipCourage1: "⚖️ バランス型",
+            chipCourage2: "🦁 勇敢",
+            interestLbl: "🔎 気になる商品（任意）",
+            interestPh: "例：ETF、金、アメリカ株…",
+            notesLbl: "📝 その他（任意）",
+            notesPh: "例：完全な初心者です。日本に住んでいます。まずNISAを理解したい…",
+            scanBtn: "📡 市場をスキャン — リクエストを作成",
+            outH: "📋 あなたのリクエスト — コピーできます",
+            outHint: "テキストをタップして全選択し、コピーをタップして Muse に貼り付けてください。",
+            copyBtn: "📋 リクエストをコピー",
+            saveBtn: "💾 このスキャンをマイ・スキャンに保存",
+            scansH: "📚 マイ・スキャン",
+            scansSub: "保存したスキャンリクエストは、この端末だけに保存されます。いつでも開き直したり、削除できます。",
+            honestH: "⚠️ 正直な空",
+            honest1: "価格は上がるだけでなく、下がります。このページのすべての商品は、価値が下がる可能性があります。",
+            honest2: "なくしても大丈夫なお金だけを投資してください。家賃や食費は、絶対に市場に出さないでください。",
+            honest3: "「必ず儲かる」と言う人は嘘をついています — 逃げてください。",
+            honest4: "あなたのお金についてのアドバイスは、資格のあるアドバイザーが正しい窓口です。",
+            honest5: "このアプリは教育と案内だけです。助言はしません。",
+            emptyNote: "まだ保存したスキャンはありません。上のレーダーデスクで作成して、「このスキャンを保存」をタップしてください。",
+            reopenBtn: "📂 開く",
+            deleteBtn: "🗑️ 削除",
+            scanFallbackTitle: "市場スキャン",
+            toastCopied: "✅ コピーしました！Muse に貼り付けてください。",
+            toastCopyFallback: "テキストをタップして、スマホのコピーボタンでコピーしてください。",
+            toastReopened: "📂 上にスキャンを開きました — コピーできます。",
+            toastDeleted: "🗑️ スキャンを削除しました。",
+            toastSaved: "💾 マイ・スキャンに保存しました — 下にあります。",
+            foot1: "教育と案内のみ — 投資助言ではありません。",
+            foot2: "作成：Nick Santiago · QUENNE Initiative 創設者",
+            compTitle: "📡 SG MARKET RADAR — 市場スキャン・リクエスト",
+            compIntro: "私の市場ガイドとして、市場を調べてください。私は学習中です — すべてをやさしく、簡単な言葉で説明してください。",
+            compGoal: "私の目標：",
+            compBudget: "私の予算：",
+            compCourage: "私の勇気レベル：",
+            compInterest: "気になる商品：",
+            compNotes: "私のメモ：",
+            compDoThis: "お願いしたいこと：",
+            compSteps: [
+              "1. 名前と日付のある情報源から、現在の市場情報を調べてください — すべての事実に、出典と日付を明記してください。",
+              "2. 私の目標、予算、勇気レベルに最適な商品を提案し、それぞれにやさしい理由を付けてください。",
+              "3. 各提案のリスクを正直に述べてください — どう下がるか、どれくらい動くか。",
+              "4. 各提案商品が実際にどこで取引されているか（どの証券会社や取引所か）、日本在住の初心者がそこでどう買うかを教えてください。",
+              "5. 私に合わないものがあれば、正直にそう言って、理由を教えてください。"
+            ],
+            compRule: "ルール：教育のみです。利益を約束しないでください。価格をでっち上げないでください — 実在の情報源を使い、名前を明記してください。これは個別の投資助言ではないことを、明確にしてください。",
+            compNotChosenGoal: "（まだ選んでいません — 聞いてください、または一般的な初心者向けに提案してください）",
+            compNotChosen: "（まだ選んでいません）"
+          },
+          es: {
+            edition: "PRIMERA EDICIÓN",
+            tagline: "Mira todo el mercado desde arriba.",
+            honestLine: 'Este radar <span class="amber">nunca compra ni vende</span>. Te muestra el cielo — tú operas con tu propio bróker.',
+            skyH: "🗺️ EL CIELO — EL MAPA DE PRODUCTOS",
+            skySub: "Cada tipo de producto en el cielo, en palabras sencillas: qué es, para quién es, cuánto riesgo tiene y dónde se negocia de verdad.",
+            lblWhat: "QUÉ ES",
+            lblSuits: "PARA QUIÉN ES",
+            lblWhere: "DÓNDE SE NEGOCIA",
+            c1Title: "🇯🇵 Acciones japonesas",
+            c1What: "Pequeñas partes de empresas japonesas — Toyota, Sony y miles más. Cuando la empresa crece, tu parte también puede crecer.",
+            c1Suits: "Quienes aprenden y quieren nombres conocidos que ven todos los días.",
+            c1Risk: "RIESGO · MEDIO-ALTO",
+            c1RiskWhy: "Una sola empresa puede caer con fuerza, por sí sola.",
+            c1Where: "En SBI Securities, Rakuten Securities, Monex o Matsui — tu orden va a la Bolsa de Tokio. Nota: las acciones japonesas suelen comprarse en lotes de 100 acciones.",
+            c2Title: "🇺🇸 Acciones de EE. UU.",
+            c2What: "Pequeñas partes de empresas estadounidenses — Apple, Microsoft y muchas más. Muchas permiten empezar con solo 1 acción.",
+            c2Suits: "Quienes quieren crecer y no les incomoda seguir también el tipo de cambio dólar–yen.",
+            c2Risk: "RIESGO · MEDIO-ALTO",
+            c2RiskWhy: "La empresa se mueve Y la moneda se mueve — dos climas a la vez.",
+            c2Where: "Los mismos brókers japoneses — SBI Securities, Rakuten Securities, Monex y Matsui ofrecen acciones de EE. UU. dentro de la misma cuenta.",
+            c3Title: "📦 ETF",
+            c3What: "Una sola compra que contiene muchas empresas a la vez — una cesta completa en una sola operación. Si una empresa cae, las demás amortiguan el golpe.",
+            c3Suits: "Principiantes que quieren repartir su riesgo desde el primer día.",
+            c3Risk: "RIESGO · MEDIO",
+            c3RiskWhy: "Repartido entre muchas empresas, pero la cesta entera sube y baja con el mercado.",
+            c3Where: "Se negocia como una acción, en los mismos brókers — SBI, Rakuten, Monex, Matsui.",
+            c4Title: '🌱 Fondos indexados y NISA <span style="font-size:.72em;">(つみたて投資枠)</span>',
+            c4What: "Inversión mensual automática en un fondo que sigue a todo un mercado. Dentro de una cuenta NISA — la cuenta de inversión libre de impuestos de Japón — las ganancias no pagan impuestos.",
+            c4Suits: "Sobre todo para quienes empiezan con paciencia — lo configuras una vez y dejas que el tiempo haga el trabajo pesado.",
+            c4Risk: "RIESGO · BAJO-MEDIO",
+            c4RiskWhy: "El mercado entero también baja a veces — la paciencia es el precio.",
+            c4Where: "Se abre en los mismos brókers — SBI, Rakuten, Monex, Matsui. Abre allí la cuenta NISA y luego elige el fondo.",
+            c5Title: "🏢 REIT",
+            c5What: "Edificios que generan alquiler — oficinas, centros comerciales, apartamentos — empaquetados en forma de acción. El alquiler vuelve a ti como dividendos.",
+            c5Suits: "Quienes buscan ingresos y les gusta la idea del alquiler sin tener un edificio.",
+            c5Risk: "RIESGO · MEDIO",
+            c5RiskWhy: "El valor de las propiedades y los alquileres se mueven con la economía.",
+            c5Where: "Se negocian como acciones, en los mismos brókers — SBI, Rakuten, Monex, Matsui.",
+            c6Title: "🥇 Oro",
+            c6What: "El refugio de siempre. La gente ha confiado en el oro durante miles de años, sobre todo cuando el mundo se siente tormentoso.",
+            c6Suits: "Ahorradores prudentes, como una porción pequeña junto a otras cosas — no como plato único.",
+            c6Risk: "RIESGO · BAJO-MEDIO",
+            c6RiskWhy: "Se mueve despacio — y no paga dividendos mientras lo tienes.",
+            c6Where: "Fondos de oro y ETF de oro en los mismos brókers, u oro físico en tiendas de oro.",
+            c7Title: "₿ Criptomonedas",
+            c7What: "Monedas digitales como Bitcoin — el clima salvaje del mercado. Los precios pueden dispararse o desplomarse en un solo día.",
+            c7Suits: "Solo para quienes pueden verlo caer con fuerza sin entrar en pánico.",
+            c7Risk: "RIESGO · MUY ALTO",
+            c7RiskWhy: "Los movimientos más salvajes de todos — grandes ganancias y grandes pérdidas, ambas rápidas.",
+            c7Where: "Solo en casas de cambio japonesas con licencia — bitFlyer, Coincheck, GMO Coin. Nunca en sitios sin licencia.",
+            compassH: "🧭 LA BRÚJULA DEL PRINCIPIANTE",
+            compassSub: "Cómo funcionan de verdad la compra y la venta — la parte que nadie explica. Seis pasos sencillos.",
+            step1: "<b>Los sitios para mirar son ventanas, no tiendas.</b> Yahoo Finance y las aplicaciones de noticias muestran precios — pero no hay botón de compra, porque no venden nada.",
+            step2: "<b>Abre una cuenta de valores gratuita.</b> En un bróker como SBI o Rakuten. Necesitas tu tarjeta My Number y una identificación. Abre también una cuenta <b>NISA</b>, para que las ganancias puedan estar libres de impuestos.",
+            step3: "<b>Ingresa dinero.</b> Transfiere dinero desde tu banco a la cuenta de valores. No se puede comprar nada hasta que el dinero esté allí.",
+            step4: "<b>Busca la empresa o el fondo.</b> Por su nombre o por su código numérico. Comprueba qué es antes de tocar cualquier botón.",
+            step5: '<span class="order-words"><b>Elige la orden:</b><br>成行 <b>A MERCADO</b> = comprar ahora, al precio actual.<br>指値 <b>LÍMITE</b> = comprar solo a tu precio — si el precio nunca llega, no pasa nada.</span>',
+            step6: "<b>Toca 買い COMPRAR / 売り VENDER y confirma.</b> Tu bróker envía la orden a la bolsa — donde tu compra se encuentra con la venta de un desconocido. Ese encuentro es la operación.",
+            whyH: "💡 Por qué se mueven los precios",
+            whyP: "Muchos compradores → el precio sube. Muchos vendedores → el precio baja. Ese es todo el motor: gente que quiere entrar y gente que quiere salir.",
+            deskH: "📡 EL ESCRITORIO DEL RADAR",
+            deskSub: "Cuéntale al radar tu objetivo, tu presupuesto y tu valentía. Compone UNA solicitud clara — cópiala y entrégasela a Muse. Esta página no envía nada a ningún sitio.",
+            goalLbl: "🎯 TU OBJETIVO",
+            budgetLbl: "💴 TU PRESUPUESTO (al mes)",
+            courageLbl: "🧡 TU VALENTÍA",
+            chipGoal0: "🌱 Crecer despacio",
+            chipGoal1: "💰 Ingresos por dividendos",
+            chipGoal2: "🎓 Aprender con una cantidad pequeña",
+            chipGoal3: "🏖️ A largo plazo para la jubilación",
+            chipBudget0: "Menos de ¥10,000 al mes",
+            chipBudget1: "¥10,000–¥50,000",
+            chipBudget2: "¥50,000–¥100,000",
+            chipBudget3: "Más de ¥100,000",
+            chipCourage0: "🕊️ Prudente",
+            chipCourage1: "⚖️ Equilibrado",
+            chipCourage2: "🦁 Valiente",
+            interestLbl: "🔎 PRODUCTOS QUE TE INTERESAN (opcional)",
+            interestPh: "p. ej. ETF, oro, acciones de EE. UU.…",
+            notesLbl: "📝 ¿ALGO MÁS? (opcional)",
+            notesPh: "p. ej. Soy un principiante total. Vivo en Japón. Primero quiero entender NISA…",
+            scanBtn: "📡 ESCANEAR EL MERCADO — COMPONER MI SOLICITUD",
+            outH: "📋 TU SOLICITUD — LISTA PARA COPIAR",
+            outHint: "Toca el texto para seleccionarlo todo, luego toca COPIAR y pégalo en Muse.",
+            copyBtn: "📋 COPIAR MI SOLICITUD",
+            saveBtn: "💾 GUARDAR ESTE ESCANEO EN MIS ESCANEOS",
+            scansH: "📚 MIS ESCANEOS",
+            scansSub: "Tus solicitudes de escaneo guardadas, solo en este dispositivo. Vuelve a abrir una cuando quieras, o bórrala.",
+            honestH: "⚠️ EL CIELO HONESTO",
+            honest1: "Los precios bajan además de subir. Todos los productos de esta página pueden perder valor.",
+            honest2: "Invierte solo dinero que puedas permitirte perder. El dinero del alquiler y de la comida nunca va al mercado.",
+            honest3: "Quien prometa «ganancias garantizadas» miente — huye.",
+            honest4: "Para consejos sobre TU dinero, un asesor con licencia es la puerta correcta.",
+            honest5: "Esta aplicación enseña y guía. No asesora.",
+            emptyNote: "Todavía no hay escaneos guardados. Compón uno en el Escritorio del Radar, arriba, y toca GUARDAR ESTE ESCANEO.",
+            reopenBtn: "📂 VOLVER A ABRIR",
+            deleteBtn: "🗑️ BORRAR",
+            scanFallbackTitle: "Escaneo del mercado",
+            toastCopied: "✅ ¡Copiado! Ahora pégalo en Muse.",
+            toastCopyFallback: "Toca el texto y cópialo con el botón de copiar de tu teléfono.",
+            toastReopened: "📂 Escaneo abierto arriba — listo para copiar.",
+            toastDeleted: "🗑️ Escaneo borrado.",
+            toastSaved: "💾 Guardado en MIS ESCANEOS — lo encontrarás abajo.",
+            foot1: "Solo educación y orientación — no es asesoramiento financiero.",
+            foot2: "Creado por Nick Santiago · Fundador, QUENNE Initiative",
+            compTitle: "📡 SG MARKET RADAR — SOLICITUD DE ESCANEO DEL MERCADO",
+            compIntro: "Actúa como mi guía del mercado y examina el mercado por mí. Estoy aprendiendo — explícame todo con palabras sencillas y claras.",
+            compGoal: "MI OBJETIVO: ",
+            compBudget: "MI PRESUPUESTO: ",
+            compCourage: "MI NIVEL DE VALENTÍA: ",
+            compInterest: "PRODUCTOS QUE ME INTERESAN: ",
+            compNotes: "MIS NOTAS: ",
+            compDoThis: "POR FAVOR HAZ ESTO:",
+            compSteps: [
+              "1. Examina la información actual del mercado desde fuentes con nombre y fecha — di qué fuente y qué fecha para cada dato.",
+              "2. Sugiere los productos que mejor encajen con mi objetivo, presupuesto y nivel de valentía, con una razón sencilla para cada sugerencia.",
+              "3. Di los riesgos de cada sugerencia con claridad — cómo puede caer y cuánto puede moverse.",
+              "4. Di dónde se negocia de verdad cada producto sugerido (qué bróker o bolsa), y cómo lo compraría allí un principiante en Japón.",
+              "5. Si algo NO me conviene, dilo con claridad y explica por qué."
+            ],
+            compRule: "LA REGLA: Solo educación. Nunca prometas ganancias, nunca inventes precios — usa fuentes reales y nómbralas. Di claramente que esto no es asesoramiento financiero personal.",
+            compNotChosenGoal: "(aún no elegido — pregúntame, o sugiere para un principiante en general)",
+            compNotChosen: "(aún no elegido)"
+          }
+        };
+
+        /* ----- Language ----- */
+        var lang = "en";
+        try {
+          var savedLang = localStorage.getItem(LANG_KEY);
+          if (savedLang === "ja" || savedLang === "en" || savedLang === "es") lang = savedLang;
+        } catch (e) {}
+
+        var langEnBtn = document.getElementById("langEn");
+        var langJaBtn = document.getElementById("langJa");
+        var langEsBtn = document.getElementById("langEs");
+
+        function applyLang(newLang) {
+          lang = newLang;
+          var dict = T[lang];
+          document.documentElement.setAttribute("lang", lang);
+          document.querySelectorAll("[data-t]").forEach(function (el) {
+            var key = el.getAttribute("data-t");
+            if (dict[key] != null) el.innerHTML = dict[key];
+          });
+          document.querySelectorAll("[data-tph]").forEach(function (el) {
+            var key = el.getAttribute("data-tph");
+            if (dict[key] != null) el.setAttribute("placeholder", dict[key]);
+          });
+          langEnBtn.setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+          langJaBtn.setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+          langEsBtn.setAttribute("aria-pressed", lang === "es" ? "true" : "false");
+          try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+          renderScans();
+        }
+
+        langEnBtn.addEventListener("click", function () { applyLang("en"); });
+        langJaBtn.addEventListener("click", function () { applyLang("ja"); });
+        langEsBtn.addEventListener("click", function () { applyLang("es"); });
+
+        /* ----- Chips: one selection per group, stored as language-neutral keys ----- */
+        var selection = { goal: "", budget: "", courage: "" };
+        var chips = document.querySelectorAll(".chip");
+        chips.forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            var group = chip.getAttribute("data-group");
+            document.querySelectorAll('.chip[data-group="' + group + '"]').forEach(function (c) {
+              c.setAttribute("aria-pressed", "false");
+            });
+            chip.setAttribute("aria-pressed", "true");
+            selection[group] = chip.getAttribute("data-chipkey");
+          });
+        });
+
+        var interestField = document.getElementById("interestField");
+        var notesField = document.getElementById("notesField");
+        var outputBox = document.getElementById("outputBox");
+        var requestText = document.getElementById("requestText");
+        var toast = document.getElementById("toast");
+        var toastTimer = null;
+
+        function showToast(msg) {
+          toast.textContent = msg;
+          toast.classList.add("show");
+          if (toastTimer) clearTimeout(toastTimer);
+          toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3200);
+        }
+
+        /* ----- Compose the request, in the current language ----- */
+        function chipText(key) {
+          return key ? (T[lang][key] || "") : "";
+        }
+        function compose() {
+          var d = T[lang];
+          var goal = chipText(selection.goal) || d.compNotChosenGoal;
+          var budget = chipText(selection.budget) || d.compNotChosen;
+          var courage = chipText(selection.courage) || d.compNotChosen;
+          var interest = interestField.value.trim();
+          var notes = notesField.value.trim();
+
+          var lines = [];
+          lines.push(d.compTitle);
+          lines.push("");
+          lines.push(d.compIntro);
+          lines.push("");
+          lines.push(d.compGoal + goal);
+          lines.push(d.compBudget + budget);
+          lines.push(d.compCourage + courage);
+          if (interest) lines.push(d.compInterest + interest);
+          if (notes) lines.push(d.compNotes + notes);
+          lines.push("");
+          lines.push(d.compDoThis);
+          d.compSteps.forEach(function (s) { lines.push(s); });
+          lines.push("");
+          lines.push(d.compRule);
+          return lines.join("\n");
+        }
+
+        document.getElementById("scanBtn").addEventListener("click", function () {
+          requestText.value = compose();
+          outputBox.classList.add("show");
+          outputBox.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        /* Tap the text to select it all */
+        requestText.addEventListener("click", function () { requestText.select(); });
+        requestText.addEventListener("focus", function () { requestText.select(); });
+
+        /* ----- Copy ----- */
+        document.getElementById("copyBtn").addEventListener("click", function () {
+          var text = requestText.value;
+          function done() { showToast(T[lang].toastCopied); }
+          function fallback() {
+            requestText.select();
+            try {
+              document.execCommand("copy");
+              done();
+            } catch (e) {
+              showToast(T[lang].toastCopyFallback);
+            }
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(done, fallback);
+          } else {
+            fallback();
+          }
+        });
+
+        /* ----- My Scans (on-device) ----- */
+        function loadScans() {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr : [];
+          } catch (e) { return []; }
+        }
+        function storeScans(arr) {
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); } catch (e) {}
+        }
+
+        var scanList = document.getElementById("scanList");
+
+        /* A saved value may be a chip key (new saves) or plain text (older saves) — show both as saved */
+        function scanPartText(value) {
+          if (!value) return "";
+          if (T.en[value] != null || T.ja[value] != null || T.es[value] != null) return T[lang][value] || value;
+          return value;
+        }
+        function scanTitle(scan) {
+          var parts = [];
+          var g = scanPartText(scan.goal);
+          var b = scanPartText(scan.budget);
+          if (g) parts.push(g);
+          if (b) parts.push(b);
+          return parts.length ? parts.join(" · ") : T[lang].scanFallbackTitle;
+        }
+
+        function renderScans() {
+          var scans = loadScans();
+          scanList.innerHTML = "";
+          if (!scans.length) {
+            var empty = document.createElement("p");
+            empty.className = "empty-note";
+            empty.textContent = T[lang].emptyNote;
+            scanList.appendChild(empty);
+            return;
+          }
+          scans.forEach(function (scan) {
+            var item = document.createElement("div");
+            item.className = "scan-item";
+
+            var meta = document.createElement("p");
+            meta.className = "meta";
+            meta.textContent = "🕒 " + scan.when;
+            var title = document.createElement("p");
+            title.className = "title";
+            title.textContent = scanTitle(scan);
+
+            var actions = document.createElement("div");
+            actions.className = "scan-actions";
+
+            var openBtn = document.createElement("button");
+            openBtn.type = "button";
+            openBtn.className = "open-btn";
+            openBtn.textContent = T[lang].reopenBtn;
+            openBtn.addEventListener("click", function () {
+              requestText.value = scan.text;
+              outputBox.classList.add("show");
+              outputBox.scrollIntoView({ behavior: "smooth", block: "start" });
+              showToast(T[lang].toastReopened);
+            });
+
+            var delBtn = document.createElement("button");
+            delBtn.type = "button";
+            delBtn.className = "del-btn";
+            delBtn.textContent = T[lang].deleteBtn;
+            delBtn.addEventListener("click", function () {
+              var all = loadScans().filter(function (s) { return s.id !== scan.id; });
+              storeScans(all);
+              renderScans();
+              showToast(T[lang].toastDeleted);
+            });
+
+            actions.appendChild(openBtn);
+            actions.appendChild(delBtn);
+            item.appendChild(meta);
+            item.appendChild(title);
+            item.appendChild(actions);
+            scanList.appendChild(item);
+          });
+        }
+
+        document.getElementById("saveBtn").addEventListener("click", function () {
+          if (!requestText.value) return;
+          var now = new Date();
+          var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+          var when = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate()) +
+                     " " + pad(now.getHours()) + ":" + pad(now.getMinutes());
+          var scans = loadScans();
+          scans.unshift({
+            id: "s" + now.getTime(),
+            when: when,
+            goal: selection.goal,
+            budget: selection.budget,
+            courage: selection.courage,
+            text: requestText.value
+          });
+          storeScans(scans);
+          renderScans();
+          showToast(T[lang].toastSaved);
+        });
+
+        /* ----- First render in the remembered language ----- */
+        applyLang(lang);
+      })();
+    </script>
+  </body>
+</html>
