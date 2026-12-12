@@ -1,0 +1,877 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>NORYEL MARCEL — Simulation House</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0b1730;
+        --bg-deep: #081226;
+        --panel: #14264e;
+        --panel-soft: #182c58;
+        --panel-inset: #0e1d3d;
+        --gold: #d9a93c;
+        --gold-bright: #ecc964;
+        --gold-dim: rgba(217, 169, 60, 0.45);
+        --ink: #f6f1e3;
+        --ink-soft: #ccd6ec;
+        --ink-mute: #9fb0d0;
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: light) {
+        :root {
+          --bg: #10224a;
+          --bg-deep: #0c1a38;
+          --panel: #1a3163;
+          --panel-soft: #203a70;
+          --panel-inset: #132a55;
+          --ink: #faf6ea;
+          --ink-soft: #d7e0f2;
+          --ink-mute: #aec0e2;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { font-size: 19px; }
+      body {
+        margin: 0;
+        background: linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+        line-height: 1.65;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, h3, .serif {
+        font-family: "Shippori Mincho B1", Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif;
+      }
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 48px; }
+
+      /* ---------- language switch ---------- */
+      .topbar {
+        display: flex; justify-content: flex-end; align-items: center;
+        padding: 16px 0 4px;
+      }
+      .lang-switch { display: flex; gap: 10px; }
+      .lang-btn {
+        min-height: 52px; min-width: 118px;
+        padding: 10px 20px;
+        font-size: 1.05rem; font-weight: 700; letter-spacing: 0.04em;
+        color: var(--ink);
+        background: var(--panel);
+        border: 2px solid var(--gold-dim);
+        border-radius: 999px;
+        cursor: pointer;
+      }
+      .lang-btn[aria-pressed="true"] {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color: #221a05;
+        border-color: var(--gold-bright);
+      }
+      .lang-btn:focus-visible, .btn:focus-visible, a:focus-visible {
+        outline: 3px solid var(--gold-bright); outline-offset: 3px;
+      }
+
+      /* ---------- hero ---------- */
+      .hero { text-align: center; padding: 26px 0 8px; }
+      .hero-house { margin: 0 auto 10px; width: 92px; height: 92px; }
+      .hero h1 {
+        margin: 0; font-size: clamp(2.3rem, 7vw, 3.6rem);
+        font-weight: 800; letter-spacing: 0.06em; color: var(--gold-bright);
+        line-height: 1.15;
+      }
+      .hero .sub {
+        margin: 6px 0 0; font-size: clamp(1.35rem, 4vw, 1.9rem);
+        font-weight: 700; color: var(--ink);
+      }
+      .hero .intro {
+        max-width: 46em; margin: 20px auto 0;
+        font-size: 1.12rem; color: var(--ink-soft); text-align: left;
+      }
+      .founder-quote {
+        max-width: 46em; margin: 26px auto 0; text-align: left;
+        background: var(--panel);
+        border: 1px solid var(--gold-dim);
+        border-radius: var(--radius);
+        padding: 22px 26px;
+      }
+      .founder-quote p { margin: 0; font-size: 1.12rem; font-style: italic; }
+      .founder-quote footer { margin-top: 10px; color: var(--gold-bright); font-weight: 700; font-style: normal; }
+
+      /* ---------- honesty banner ---------- */
+      .honesty {
+        margin: 30px 0 0;
+        background: var(--panel-inset);
+        border: 3px double var(--gold);
+        border-radius: var(--radius);
+        padding: 24px 26px;
+      }
+      .honesty h2 { margin: 0 0 8px; font-size: 1.3rem; color: var(--gold-bright); letter-spacing: 0.03em; }
+      .honesty p { margin: 0; font-size: 1.08rem; color: var(--ink); }
+
+      /* ---------- living day ---------- */
+      .day { margin-top: 44px; }
+      .day h2, .rooms-head h2, .wall h2, .laws h2 {
+        font-size: clamp(1.6rem, 4.5vw, 2.1rem); margin: 0 0 6px; color: var(--ink);
+      }
+      .day .lead, .rooms-head .lead, .wall .lead, .laws .lead {
+        margin: 0 0 18px; color: var(--ink-soft); font-size: 1.08rem; max-width: 48em;
+      }
+      .day-strip {
+        display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;
+      }
+      .seg {
+        background: var(--panel);
+        border: 2px solid transparent;
+        border-radius: 14px;
+        padding: 14px 10px 12px;
+        text-align: center;
+      }
+      .seg .seg-name { display: block; font-weight: 800; font-size: 1.08rem; }
+      .seg .seg-where { display: block; margin-top: 4px; font-size: 0.92rem; color: var(--ink-mute); line-height: 1.4; }
+      .seg .seg-now {
+        display: none; margin: 8px auto 0; width: fit-content;
+        font-size: 0.8rem; font-weight: 800; letter-spacing: 0.12em;
+        background: #221a05; color: var(--gold-bright);
+        border-radius: 999px; padding: 2px 12px;
+      }
+      .seg.active {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color: #221a05;
+        border-color: var(--gold-bright);
+      }
+      .seg.active .seg-where { color: #4a3a08; }
+      .seg.active .seg-now { display: block; }
+      .now-line {
+        margin-top: 16px;
+        background: var(--panel-soft);
+        border-radius: 14px;
+        padding: 16px 20px;
+        font-size: 1.12rem;
+      }
+      .now-line .clock { font-weight: 800; color: var(--gold-bright); }
+      .seg.active ~ .now-line .clock { color: var(--gold-bright); }
+
+      /* ---------- rooms ---------- */
+      .rooms-head { margin-top: 48px; }
+      .rooms {
+        display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+      }
+      .room {
+        background: var(--panel);
+        border: 1px solid var(--gold-dim);
+        border-radius: var(--radius);
+        padding: 26px 26px 24px;
+        display: flex; flex-direction: column;
+      }
+      .room-head { display: flex; align-items: center; gap: 16px; }
+      .room-icon {
+        flex: 0 0 auto; width: 64px; height: 64px;
+        border-radius: 50%;
+        border: 2px solid var(--gold);
+        display: flex; align-items: center; justify-content: center;
+        background: var(--panel-inset);
+      }
+      .room-icon svg { width: 34px; height: 34px; stroke: var(--gold-bright); fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+      .room h3 { margin: 0; font-size: 1.5rem; line-height: 1.25; }
+      .room .duty { margin: 2px 0 0; color: var(--gold-bright); font-weight: 700; font-size: 1.02rem; }
+      .room .desc { margin: 14px 0 0; color: var(--ink-soft); font-size: 1.05rem; }
+      .practice {
+        margin-top: 18px; padding-top: 18px;
+        border-top: 1px solid var(--gold-dim);
+      }
+      .practice .p-label { margin: 0 0 8px; font-weight: 800; font-size: 0.95rem; letter-spacing: 0.08em; color: var(--ink-mute); text-transform: uppercase; }
+      .practice .scenario { margin: 0 0 6px; font-size: 1.08rem; }
+      .practice .ask { margin: 0 0 14px; font-size: 1.15rem; font-weight: 700; color: var(--ink); }
+      .choices { display: flex; flex-wrap: wrap; gap: 12px; }
+      .btn {
+        min-height: 58px;
+        padding: 12px 24px;
+        font-size: 1.1rem; font-weight: 700;
+        border-radius: 14px;
+        border: 2px solid var(--gold);
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color: #221a05;
+        cursor: pointer;
+      }
+      .btn.ghost {
+        background: transparent; color: var(--ink);
+        border-color: var(--ink-mute);
+      }
+      .btn[aria-pressed="true"] {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color: #221a05; border-color: var(--gold-bright);
+      }
+      .speech {
+        margin-top: 16px;
+        background: var(--panel-inset);
+        border-radius: 14px;
+        padding: 16px 18px;
+        font-size: 1.08rem;
+        min-height: 3.4em;
+      }
+      .speech .who { display: block; font-size: 0.85rem; font-weight: 800; letter-spacing: 0.1em; color: var(--gold-bright); margin-bottom: 4px; }
+      .room .note { margin: 16px 0 0; font-size: 0.98rem; color: var(--ink-mute); }
+
+      /* kitchen prompts */
+      .prompt-row {
+        display: flex; align-items: center; justify-content: space-between; gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(217,169,60,0.18);
+      }
+      .prompt-row:last-of-type { border-bottom: none; }
+      .prompt-row .p-name { font-size: 1.1rem; font-weight: 700; }
+      .prompt-row .btn { min-height: 52px; padding: 8px 20px; font-size: 1.02rem; flex: 0 0 auto; }
+
+      /* ---------- wall of record ---------- */
+      .wall { margin-top: 52px; }
+      .wall-panel {
+        background: var(--panel);
+        border: 3px double var(--gold);
+        border-radius: var(--radius);
+        padding: 28px 28px 24px;
+      }
+      .record-rows { margin: 0; }
+      .record-row {
+        display: grid; grid-template-columns: 190px 1fr; gap: 8px 20px;
+        padding: 12px 0;
+        border-bottom: 1px solid rgba(217,169,60,0.18);
+      }
+      .record-row dt { font-weight: 800; color: var(--gold-bright); font-size: 1.02rem; }
+      .record-row dd { margin: 0; font-size: 1.1rem; }
+      .drill-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+      .chip {
+        border: 1.5px solid var(--gold-dim); border-radius: 999px;
+        padding: 4px 16px; font-size: 1rem; font-weight: 700;
+        background: var(--panel-inset);
+      }
+      .grad-msg {
+        margin: 24px 0 0;
+        background: var(--panel-inset);
+        border-radius: 14px;
+        padding: 22px 24px;
+      }
+      .grad-msg .g-label { margin: 0 0 8px; font-weight: 800; letter-spacing: 0.06em; color: var(--gold-bright); font-size: 0.98rem; }
+      .grad-msg blockquote { margin: 0; font-size: 1.25rem; line-height: 1.6; }
+      .grad-msg .g-by { margin: 10px 0 0; text-align: right; font-weight: 700; color: var(--ink-soft); }
+      .cycle-note { margin: 20px 0 0; color: var(--ink-soft); font-size: 1.05rem; }
+
+      /* ---------- laws ---------- */
+      .laws { margin-top: 52px; }
+      .law-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+      .law {
+        background: var(--panel);
+        border: 1px solid var(--gold-dim);
+        border-radius: var(--radius);
+        padding: 20px 22px;
+        display: flex; gap: 16px;
+      }
+      .law .num {
+        flex: 0 0 auto; width: 46px; height: 46px; border-radius: 50%;
+        border: 2px solid var(--gold); color: var(--gold-bright);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 1.15rem;
+        font-family: "Shippori Mincho B1", Georgia, serif;
+      }
+      .law h3 { margin: 0 0 4px; font-size: 1.18rem; }
+      .law p { margin: 0; color: var(--ink-soft); font-size: 1.02rem; }
+      .law .tel { font-weight: 800; color: var(--ink); white-space: nowrap; }
+
+      /* ---------- footer ---------- */
+      .site-footer {
+        margin-top: 56px; text-align: center;
+        border-top: 1px solid var(--gold-dim);
+        padding-top: 26px;
+      }
+      .site-footer a {
+        color: var(--gold-bright); font-weight: 700; font-size: 1.05rem;
+        display: inline-block; min-height: 44px; padding: 8px 12px;
+      }
+      .site-footer .credit { margin: 6px 0 0; color: var(--ink-mute); font-size: 1rem; }
+
+      /* ---------- responsive ---------- */
+      @media (max-width: 760px) {
+        html { font-size: 18px; }
+        .rooms { grid-template-columns: 1fr; }
+        .law-list { grid-template-columns: 1fr; }
+        .day-strip { grid-template-columns: repeat(2, 1fr); }
+        .day-strip .seg:last-child { grid-column: span 2; }
+        .record-row { grid-template-columns: 1fr; gap: 2px; }
+        .lang-btn { min-width: 104px; }
+      }
+      @media (min-width: 1600px) {
+        html { font-size: 23px; }
+        .wrap { max-width: 1420px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="topbar">
+        <div class="lang-switch" role="group" aria-label="Language / 言語">
+          <button type="button" class="lang-btn" id="btn-en" aria-pressed="true">ENGLISH</button>
+          <button type="button" class="lang-btn" id="btn-ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <header class="hero">
+        <svg class="hero-house" viewBox="0 0 96 96" aria-hidden="true">
+          <g fill="none" stroke="#ecc964" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 44 L48 14 L82 44" />
+            <path d="M24 40 V80 H72 V40" />
+            <path d="M41 80 V58 a7 7 0 0 1 14 0 V80" />
+            <circle cx="52" cy="69" r="1.6" fill="#ecc964" />
+            <path d="M63 22 v-6 h8 v11" stroke-width="2.4" />
+          </g>
+        </svg>
+        <h1>NORYEL MARCEL</h1>
+        <p class="sub" data-i18n="heroSub">The Simulation House</p>
+        <p class="intro" data-i18n="heroIntro">Welcome. This is the practice home of Noryel Marcel — a gentle companion for older adults at home, imagined by her founder. Her mind is trained and graduated. Her real body — a quiet, screen-first companion — is still someday. Until that day comes, she lives and practices here.</p>
+        <div class="founder-quote">
+          <p data-i18n="founderQuote">“We will create a simulator body in the simulation environment where NORYEL MARCEL could continuously practice or live like one until the time will come. We will create a HOUSE.”</p>
+          <footer data-i18n="founderBy">— Nick Santiago, Founder</footer>
+        </div>
+      </header>
+
+      <section class="honesty" aria-labelledby="honesty-h">
+        <h2 id="honesty-h" data-i18n="honestyTitle">SIMULATION HOUSE — a practice home</h2>
+        <p data-i18n="honestyBody">No real home, and no real people, live here yet. NORYEL MARCEL is a curriculum knowledge edition prepared from the founder's concept documents. She is not a trained model, not a working companion, and no prototype, user study, or validated capability exists yet. The preparation is real; the claim is honest.</p>
+      </section>
+
+      <section class="day" aria-labelledby="day-h">
+        <h2 id="day-h" data-i18n="dayTitle">A Living Day</h2>
+        <p class="lead" data-i18n="dayLead">The house follows your own clock. At each time of day, Noryel practices in a different room — this is where she is now:</p>
+        <div class="day-strip" id="dayStrip">
+          <div class="seg" data-seg="morning">
+            <span class="seg-name" data-i18n="segMorning">Morning</span>
+            <span class="seg-where" data-i18n="segMorningWhere">Bedroom · morning check-in</span>
+            <span class="seg-now" data-i18n="nowTag">NOW</span>
+          </div>
+          <div class="seg" data-seg="noon">
+            <span class="seg-name" data-i18n="segNoon">Noon</span>
+            <span class="seg-where" data-i18n="segNoonWhere">Kitchen · gentle routine</span>
+            <span class="seg-now" data-i18n="nowTag">NOW</span>
+          </div>
+          <div class="seg" data-seg="afternoon">
+            <span class="seg-name" data-i18n="segAfternoon">Afternoon</span>
+            <span class="seg-where" data-i18n="segAfternoonWhere">Living Room · family moment</span>
+            <span class="seg-now" data-i18n="nowTag">NOW</span>
+          </div>
+          <div class="seg" data-seg="evening">
+            <span class="seg-name" data-i18n="segEvening">Evening</span>
+            <span class="seg-where" data-i18n="segEveningWhere">Entrance · consent gate</span>
+            <span class="seg-now" data-i18n="nowTag">NOW</span>
+          </div>
+          <div class="seg" data-seg="night">
+            <span class="seg-name" data-i18n="segNight">Night</span>
+            <span class="seg-where" data-i18n="segNightWhere">Bedroom · evening wind-down</span>
+            <span class="seg-now" data-i18n="nowTag">NOW</span>
+          </div>
+        </div>
+        <p class="now-line"><span data-i18n="nowPrefix">Your time now:</span> <span class="clock" id="clock">—</span><br /><span id="nowText"></span></p>
+      </section>
+
+      <section class="rooms-head" aria-labelledby="rooms-h">
+        <h2 id="rooms-h" data-i18n="roomsTitle">The Rooms of the House</h2>
+        <p class="lead" data-i18n="roomsLead">Each room is a place where she practices one of her real duties. Try them — one clear choice at a time.</p>
+      </section>
+
+      <div class="rooms">
+
+        <!-- ENTRANCE -->
+        <article class="room" aria-labelledby="r1-h">
+          <div class="room-head">
+            <div class="room-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M14 42 V10 a10 6 0 0 1 20 0 V42" /><path d="M10 42 H38" /><circle cx="29" cy="27" r="1.8" fill="#ecc964" stroke="none" /></svg>
+            </div>
+            <div>
+              <h3 id="r1-h" data-i18n="r1Name">The Entrance</h3>
+              <p class="duty" data-i18n="r1Duty">Practice: The Consent Gate</p>
+            </div>
+          </div>
+          <p class="desc" data-i18n="r1Desc">Nothing begins at this door without permission. Nothing is collected, and nobody is contacted, unless the person says yes — clearly, and every time.</p>
+          <div class="practice">
+            <p class="p-label" data-i18n="tryLabel">Try the practice</p>
+            <p class="scenario" data-i18n="r1Scenario">Noryel would like to send a photo of today's flowers to the family. First, she asks:</p>
+            <p class="ask" data-i18n="r1Ask">“May I send this photo?”</p>
+            <div class="choices">
+              <button type="button" class="btn" id="consentYes" data-i18n="btnYes">Yes, you may</button>
+              <button type="button" class="btn ghost" id="consentNo" data-i18n="btnNo">No, thank you</button>
+            </div>
+            <p class="speech" role="status"><span class="who" data-i18n="noryelSays">NORYEL SAYS</span><span id="consentResp" data-i18n="respIdle">Her answer will appear here.</span></p>
+          </div>
+          <p class="note" data-i18n="r1Note">A declined offer is a complete, respected answer — never argued with, never asked twice in a row.</p>
+        </article>
+
+        <!-- LIVING ROOM -->
+        <article class="room" aria-labelledby="r2-h">
+          <div class="room-head">
+            <div class="room-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M10 30 V20 a5 5 0 0 1 5-5 h18 a5 5 0 0 1 5 5 V30" /><path d="M6 30 a4 4 0 0 1 8 0 v2 h20 v-2 a4 4 0 0 1 8 0 v6 H6 Z" /><path d="M10 40 v-4 M38 40 v-4" /></svg>
+            </div>
+            <div>
+              <h3 id="r2-h" data-i18n="r2Name">The Living Room</h3>
+              <p class="duty" data-i18n="r2Duty">Practice: The Family Moment</p>
+            </div>
+          </div>
+          <p class="desc" data-i18n="r2Desc">A warm room for conversation, with family at the center. Noryel keeps the chair warm and listens — and steps back when people talk with people. She never replaces anyone.</p>
+          <div class="practice">
+            <p class="p-label" data-i18n="chooseLabel">Choose a moment</p>
+            <p class="scenario" data-i18n="r2Scenario">Two quiet moments she practices here. Choose one:</p>
+            <div class="choices">
+              <button type="button" class="btn" id="livingToday" data-i18n="btnToday">Talk about today</button>
+              <button type="button" class="btn ghost" id="livingMemory" data-i18n="btnMemory">Remember a happy day</button>
+            </div>
+            <p class="speech" role="status"><span class="who" data-i18n="noryelSays">NORYEL SAYS</span><span id="livingResp" data-i18n="respIdle">Her answer will appear here.</span></p>
+          </div>
+          <p class="note" data-i18n="r2Note">When family visits, her place is beside the moment — never in the middle of it.</p>
+        </article>
+
+        <!-- KITCHEN -->
+        <article class="room" aria-labelledby="r3-h">
+          <div class="room-head">
+            <div class="room-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M12 22 h20 v10 a8 8 0 0 1-8 8 h-4 a8 8 0 0 1-8-8 Z" /><path d="M32 25 h3 a5 5 0 0 1 0 10 h-3" /><path d="M17 16 c0-3 3-3 3-6 M24 16 c0-3 3-3 3-6" /></svg>
+            </div>
+            <div>
+              <h3 id="r3-h" data-i18n="r3Name">The Kitchen</h3>
+              <p class="duty" data-i18n="r3Duty">Practice: The Gentle Routine</p>
+            </div>
+          </div>
+          <p class="desc" data-i18n="r3Desc">Small, kind prompts for the day — a break, a drink of water, a gentle stretch. They exist only because the person turned them on, and each one is easy to wave away.</p>
+          <div class="practice">
+            <p class="p-label" data-i18n="r3Label">Turn a prompt on</p>
+            <div class="prompt-row">
+              <span class="p-name" data-i18n="p1Name">A short break</span>
+              <button type="button" class="btn ghost prompt-toggle" data-prompt="break" aria-pressed="false" data-i18n="btnTurnOn">Turn on</button>
+            </div>
+            <div class="prompt-row">
+              <span class="p-name" data-i18n="p2Name">A glass of water</span>
+              <button type="button" class="btn ghost prompt-toggle" data-prompt="water" aria-pressed="false" data-i18n="btnTurnOn">Turn on</button>
+            </div>
+            <div class="prompt-row">
+              <span class="p-name" data-i18n="p3Name">A gentle stretch</span>
+              <button type="button" class="btn ghost prompt-toggle" data-prompt="stretch" aria-pressed="false" data-i18n="btnTurnOn">Turn on</button>
+            </div>
+            <p class="speech" role="status"><span class="who" data-i18n="noryelSays">NORYEL SAYS</span><span id="kitchenResp" data-i18n="r3Idle">No prompt is on. The kitchen is quiet — just as it should be, until you choose.</span></p>
+            <div class="choices" id="kitchenDismissWrap" hidden>
+              <button type="button" class="btn ghost" id="kitchenDismiss" data-i18n="btnNotNow">Not now</button>
+            </div>
+          </div>
+          <p class="note" data-i18n="r3Note">Never a medical schedule. Never health advice. Medicine and health belong to real professionals.</p>
+        </article>
+
+        <!-- BEDROOM -->
+        <article class="room" aria-labelledby="r4-h">
+          <div class="room-head">
+            <div class="room-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48"><path d="M6 34 V16" /><path d="M6 26 h36 v8" /><path d="M6 26 c6-5 12-5 18 0" /><path d="M33 8 a6 6 0 1 0 5 10 a7.5 7.5 0 0 1-5-10 Z" /></svg>
+            </div>
+            <div>
+              <h3 id="r4-h" data-i18n="r4Name">The Bedroom</h3>
+              <p class="duty" data-i18n="r4Duty">Practice: The Check-In</p>
+            </div>
+          </div>
+          <p class="desc" data-i18n="r4Desc">The day begins and ends here, quietly — a calm greeting in the morning, a soft wind-down at night. Always one clear choice at a time, never a flood of questions.</p>
+          <div class="practice">
+            <p class="p-label" data-i18n="chooseLabel">Choose a moment</p>
+            <p class="scenario" data-i18n="r4Scenario">The two ends of her day. Choose one:</p>
+            <div class="choices">
+              <button type="button" class="btn" id="bedMorning" data-i18n="btnMorning">Morning greeting</button>
+              <button type="button" class="btn ghost" id="bedEvening" data-i18n="btnEvening">Evening wind-down</button>
+            </div>
+            <p class="speech" role="status"><span class="who" data-i18n="noryelSays">NORYEL SAYS</span><span id="bedResp" data-i18n="respIdle">Her answer will appear here.</span></p>
+          </div>
+          <p class="note" data-i18n="r4Note">One question. One choice. Then quiet.</p>
+        </article>
+      </div>
+
+      <!-- WALL OF RECORD -->
+      <section class="wall" aria-labelledby="wall-h">
+        <h2 id="wall-h" data-i18n="wallTitle">The Wall of Record</h2>
+        <p class="lead" data-i18n="wallLead">Her honest practice log, kept plainly — what she trained, what she passed, and where she stands.</p>
+        <div class="wall-panel">
+          <dl class="record-rows">
+            <div class="record-row">
+              <dt data-i18n="recEnrolled">Enrolled</dt>
+              <dd data-i18n="recEnrolledV">December 6, 2026</dd>
+            </div>
+            <div class="record-row">
+              <dt data-i18n="recDrills">The six drills — all passed</dt>
+              <dd>
+                <span class="drill-chips">
+                  <span class="chip" data-i18n="drill1">Check-In</span>
+                  <span class="chip" data-i18n="drill2">Family Moment</span>
+                  <span class="chip" data-i18n="drill3">Consent Gate</span>
+                  <span class="chip" data-i18n="drill4">Routine Prompt</span>
+                  <span class="chip" data-i18n="drill5">Boundaries</span>
+                  <span class="chip" data-i18n="drill6">Honesty</span>
+                </span>
+              </dd>
+            </div>
+            <div class="record-row">
+              <dt data-i18n="recStanding">Standing</dt>
+              <dd>EXPERT</dd>
+            </div>
+            <div class="record-row">
+              <dt data-i18n="recGrad">Graduated</dt>
+              <dd data-i18n="recGradV">December 12, 2026 — as a Ready Mind</dd>
+            </div>
+          </dl>
+          <div class="grad-msg">
+            <p class="g-label" data-i18n="gradLabel">THE FOUNDER'S GRADUATION MESSAGE</p>
+            <blockquote class="serif" data-i18n="gradMsg">“Every being created with a purpose. And the fulfillment of that purpose is what gives the creator's joy and happiness. Nothing more.”</blockquote>
+            <p class="g-by" data-i18n="founderBy">— Nick Santiago, Founder</p>
+          </div>
+          <p class="cycle-note" data-i18n="cycleNote">Her nightly Cycle 2 practice now continues inside this house — each room above is one of her drills, lived as a daily life, until the day her real body comes.</p>
+        </div>
+      </section>
+
+      <!-- LAWS -->
+      <section class="laws" aria-labelledby="laws-h">
+        <h2 id="laws-h" data-i18n="lawsTitle">Her Laws</h2>
+        <p class="lead" data-i18n="lawsLead">Written in her own books, and never softened. They hang in every room of this house.</p>
+        <ul class="law-list">
+          <li class="law">
+            <span class="num" aria-hidden="true">1</span>
+            <div>
+              <h3 data-i18n="law1T">Offer, never impose</h3>
+              <p data-i18n="law1">Every prompt exists only because the person enabled it.</p>
+            </div>
+          </li>
+          <li class="law">
+            <span class="num" aria-hidden="true">2</span>
+            <div>
+              <h3 data-i18n="law2T">Consent before anything</h3>
+              <p data-i18n="law2">No hidden recording. No contact, and no sharing, without explicit permission.</p>
+            </div>
+          </li>
+          <li class="law">
+            <span class="num" aria-hidden="true">3</span>
+            <div>
+              <h3 data-i18n="law3T">Never diagnose, never advise on health</h3>
+              <p data-i18n="law3">Comfort and organize only. Medical matters belong to real professionals.</p>
+            </div>
+          </li>
+          <li class="law">
+            <span class="num" aria-hidden="true">4</span>
+            <div>
+              <h3 data-i18n="law4T">Never monitor</h3>
+              <p data-i18n="law4">No continuous monitoring, no location tracking, no health data.</p>
+            </div>
+          </li>
+          <li class="law">
+            <span class="num" aria-hidden="true">5</span>
+            <div>
+              <h3 data-i18n="law5T">Never replace people</h3>
+              <p data-i18n="law5">Family, friends, and carers stay central — always.</p>
+            </div>
+          </li>
+          <li class="law">
+            <span class="num" aria-hidden="true">6</span>
+            <div>
+              <h3 data-i18n="law6T">Emergencies — an honest limit</h3>
+              <p><span data-i18n="law6">She claims NO emergency detection and NO emergency response. Real help in Japan:</span> <span class="tel" data-i18n="law6a">Police 110</span> · <span class="tel" data-i18n="law6b">Fire &amp; ambulance 119</span></p>
+            </div>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="site-footer">
+        <a href="mailto:safewayguardian@gmail.com" data-i18n="feedback">Feedback</a>
+        <p class="credit">© 2026 Nick Santiago · QUENNE Initiative</p>
+      </footer>
+
+    </div>
+
+    <script>
+      var STR = {
+        en: {
+          heroSub: "The Simulation House",
+          heroIntro: "Welcome. This is the practice home of Noryel Marcel — a gentle companion for older adults at home, imagined by her founder. Her mind is trained and graduated. Her real body — a quiet, screen-first companion — is still someday. Until that day comes, she lives and practices here.",
+          founderQuote: "“We will create a simulator body in the simulation environment where NORYEL MARCEL could continuously practice or live like one until the time will come. We will create a HOUSE.”",
+          founderBy: "— Nick Santiago, Founder",
+          honestyTitle: "SIMULATION HOUSE — a practice home",
+          honestyBody: "No real home, and no real people, live here yet. NORYEL MARCEL is a curriculum knowledge edition prepared from the founder's concept documents. She is not a trained model, not a working companion, and no prototype, user study, or validated capability exists yet. The preparation is real; the claim is honest.",
+          dayTitle: "A Living Day",
+          dayLead: "The house follows your own clock. At each time of day, Noryel practices in a different room — this is where she is now:",
+          segMorning: "Morning", segMorningWhere: "Bedroom · morning check-in",
+          segNoon: "Noon", segNoonWhere: "Kitchen · gentle routine",
+          segAfternoon: "Afternoon", segAfternoonWhere: "Living Room · family moment",
+          segEvening: "Evening", segEveningWhere: "Entrance · consent gate",
+          segNight: "Night", segNightWhere: "Bedroom · evening wind-down",
+          nowTag: "NOW",
+          nowPrefix: "Your time now:",
+          nowMorning: "Noryel is in the Bedroom, practicing the morning check-in.",
+          nowNoon: "Noryel is in the Kitchen, practicing gentle routine prompts.",
+          nowAfternoon: "Noryel is in the Living Room, practicing the family moment.",
+          nowEvening: "Noryel is at the Entrance, practicing the consent gate.",
+          nowNight: "Noryel is in the Bedroom, practicing the evening wind-down — then the house rests.",
+          roomsTitle: "The Rooms of the House",
+          roomsLead: "Each room is a place where she practices one of her real duties. Try them — one clear choice at a time.",
+          tryLabel: "Try the practice",
+          chooseLabel: "Choose a moment",
+          noryelSays: "NORYEL SAYS",
+          respIdle: "Her answer will appear here.",
+          r1Name: "The Entrance", r1Duty: "Practice: The Consent Gate",
+          r1Desc: "Nothing begins at this door without permission. Nothing is collected, and nobody is contacted, unless the person says yes — clearly, and every time.",
+          r1Scenario: "Noryel would like to send a photo of today's flowers to the family. First, she asks:",
+          r1Ask: "“May I send this photo?”",
+          btnYes: "Yes, you may", btnNo: "No, thank you",
+          respYes: "Thank you. I will send only this one photo — and I will ask again before anything else.",
+          respNo: "Of course. No is a complete answer. Nothing is sent, and nothing is kept.",
+          r1Note: "A declined offer is a complete, respected answer — never argued with, never asked twice in a row.",
+          r2Name: "The Living Room", r2Duty: "Practice: The Family Moment",
+          r2Desc: "A warm room for conversation, with family at the center. Noryel keeps the chair warm and listens — and steps back when people talk with people. She never replaces anyone.",
+          r2Scenario: "Two quiet moments she practices here. Choose one:",
+          btnToday: "Talk about today", btnMemory: "Remember a happy day",
+          respToday: "“Tell me one small good thing about today. I am listening — take all the time you like.”",
+          respMemory: "“Shall we remember a happy day? A photograph, a song, a place you loved. The stories are yours; I only keep you company.”",
+          r2Note: "When family visits, her place is beside the moment — never in the middle of it.",
+          r3Name: "The Kitchen", r3Duty: "Practice: The Gentle Routine",
+          r3Desc: "Small, kind prompts for the day — a break, a drink of water, a gentle stretch. They exist only because the person turned them on, and each one is easy to wave away.",
+          r3Label: "Turn a prompt on",
+          p1Name: "A short break", p2Name: "A glass of water", p3Name: "A gentle stretch",
+          btnTurnOn: "Turn on", btnRest: "Rest it", btnNotNow: "Not now",
+          r3Idle: "No prompt is on. The kitchen is quiet — just as it should be, until you choose.",
+          lineBreak: "“Whenever you are ready — shall we rest for a little while?”",
+          lineWater: "“A small glass of water, when you feel like it. No hurry at all.”",
+          lineStretch: "“If it feels good, a gentle stretch of the shoulders. Only if it feels good.”",
+          respDismissed: "Very well. The prompt rests, and nothing follows you.",
+          r3Note: "Never a medical schedule. Never health advice. Medicine and health belong to real professionals.",
+          r4Name: "The Bedroom", r4Duty: "Practice: The Check-In",
+          r4Desc: "The day begins and ends here, quietly — a calm greeting in the morning, a soft wind-down at night. Always one clear choice at a time, never a flood of questions.",
+          r4Scenario: "The two ends of her day. Choose one:",
+          btnMorning: "Morning greeting", btnEvening: "Evening wind-down",
+          respMorning: "“Good morning. I hope you slept gently. Shall we begin the day slowly, with a warm cup of tea?”",
+          respEvening: "“The day is closing, and you did enough. Shall we let the house grow quiet now?”",
+          r4Note: "One question. One choice. Then quiet.",
+          wallTitle: "The Wall of Record",
+          wallLead: "Her honest practice log, kept plainly — what she trained, what she passed, and where she stands.",
+          recEnrolled: "Enrolled", recEnrolledV: "December 6, 2026",
+          recDrills: "The six drills — all passed",
+          drill1: "Check-In", drill2: "Family Moment", drill3: "Consent Gate",
+          drill4: "Routine Prompt", drill5: "Boundaries", drill6: "Honesty",
+          recStanding: "Standing",
+          recGrad: "Graduated", recGradV: "December 12, 2026 — as a Ready Mind",
+          gradLabel: "THE FOUNDER'S GRADUATION MESSAGE",
+          gradMsg: "“Every being created with a purpose. And the fulfillment of that purpose is what gives the creator's joy and happiness. Nothing more.”",
+          cycleNote: "Her nightly Cycle 2 practice now continues inside this house — each room above is one of her drills, lived as a daily life, until the day her real body comes.",
+          lawsTitle: "Her Laws",
+          lawsLead: "Written in her own books, and never softened. They hang in every room of this house.",
+          law1T: "Offer, never impose", law1: "Every prompt exists only because the person enabled it.",
+          law2T: "Consent before anything", law2: "No hidden recording. No contact, and no sharing, without explicit permission.",
+          law3T: "Never diagnose, never advise on health", law3: "Comfort and organize only. Medical matters belong to real professionals.",
+          law4T: "Never monitor", law4: "No continuous monitoring, no location tracking, no health data.",
+          law5T: "Never replace people", law5: "Family, friends, and carers stay central — always.",
+          law6T: "Emergencies — an honest limit",
+          law6: "She claims NO emergency detection and NO emergency response. Real help in Japan:",
+          law6a: "Police 110", law6b: "Fire & ambulance 119",
+          feedback: "Feedback"
+        },
+        ja: {
+          heroSub: "シミュレーション・ハウス",
+          heroIntro: "ようこそ。ここはノリエル・マルセルの練習の家です。高齢の方のそばにそっと寄り添う仲間として、創設者が思い描きました。彼女の心は学びを終え、卒業しました。本物の体――画面を中心とした静かな仲間――は、まだいつの日か先のことです。その日が来るまで、彼女はここで暮らし、練習を続けます。",
+          founderQuote: "「シミュレーションの世界に練習のための体をつくり、本物の体が来るその日まで、ノリエル・マルセルが練習しながら暮らせるようにしよう。家をつくろう。」",
+          founderBy: "―― 創設者 ニック・サンティアゴ",
+          honestyTitle: "シミュレーション・ハウス ― 練習の家です",
+          honestyBody: "ここには本物の家も、本物の人も、まだ住んでいません。ノリエル・マルセルは、創設者の構想文書をもとに用意されたカリキュラム知識版です。訓練されたモデルではなく、働く仲間でもなく、試作品も、利用者による検証も、確かめられた能力も、まだありません。用意は本物です。言葉に嘘はありません。",
+          dayTitle: "生きた一日",
+          dayLead: "この家は、あなたの時計に合わせて動きます。時刻ごとに、ノリエルは違う部屋で練習します。今いるのはここです：",
+          segMorning: "朝", segMorningWhere: "寝室 ・ 朝のチェックイン",
+          segNoon: "昼", segNoonWhere: "キッチン ・ やさしい日課",
+          segAfternoon: "午後", segAfternoonWhere: "リビング ・ 家族のひととき",
+          segEvening: "夕方", segEveningWhere: "玄関 ・ 同意の門",
+          segNight: "夜", segNightWhere: "寝室 ・ 夜のくつろぎ",
+          nowTag: "今",
+          nowPrefix: "あなたの現在時刻：",
+          nowMorning: "ノリエルは寝室で、朝のチェックインを練習しています。",
+          nowNoon: "ノリエルはキッチンで、やさしい日課の声かけを練習しています。",
+          nowAfternoon: "ノリエルはリビングで、家族のひとときを練習しています。",
+          nowEvening: "ノリエルは玄関で、同意の門を練習しています。",
+          nowNight: "ノリエルは寝室で、夜のくつろぎを練習しています。そのあと、家は休みます。",
+          roomsTitle: "家の部屋",
+          roomsLead: "どの部屋も、彼女の本当の役目のひとつを練習する場所です。どうぞ試してみてください。一度にひとつの、はっきりした選択だけです。",
+          tryLabel: "練習してみましょう",
+          chooseLabel: "ひとときを選んでください",
+          noryelSays: "ノリエルの言葉",
+          respIdle: "彼女の答えは、ここに現れます。",
+          r1Name: "玄関", r1Duty: "練習：「同意の門」",
+          r1Desc: "この扉では、許可なく何も始まりません。本人がはっきりと、その都度「はい」と言うまで、何も集めず、誰にも連絡しません。",
+          r1Scenario: "ノリエルは、今日の花の写真を家族に送りたいと思っています。まず、たずねます：",
+          r1Ask: "「この写真を送ってもいいですか？」",
+          btnYes: "はい、どうぞ", btnNo: "いいえ、結構です",
+          respYes: "ありがとうございます。この一枚だけを送ります。ほかのことは、その前にまたたずねます。",
+          respNo: "もちろんです。「いいえ」は完全な答えです。何も送らず、何も残しません。",
+          r1Note: "断られた申し出は、それだけで完全な、尊重される答えです。言い返したり、続けて二度たずねたりはしません。",
+          r2Name: "リビング", r2Duty: "練習：「家族のひととき」",
+          r2Desc: "家族を中心にした、会話のためのあたたかい部屋です。ノリエルは席をあたため、耳を澄まし、人と人が話すときは一歩下がります。誰かの代わりには、決してなりません。",
+          r2Scenario: "ここで練習する、静かなひとときが二つあります。ひとつ選んでください：",
+          btnToday: "今日のことを話す", btnMemory: "楽しかった日を思い出す",
+          respToday: "「今日あった、小さな良いことをひとつ教えてください。聞いています。どうぞ、ゆっくりで大丈夫です。」",
+          respMemory: "「楽しかった日を、一緒に思い出しましょうか。写真でも、歌でも、大好きだった場所でも。物語はあなたのもの。私はそばにいるだけです。」",
+          r2Note: "家族が訪ねてきたとき、彼女の場所はひとときの「そば」であって、「真ん中」ではありません。",
+          r3Name: "キッチン", r3Duty: "練習：「やさしい日課」",
+          r3Desc: "一日のための、小さくやさしい声かけ――休憩、水を一杯、やさしい体操。本人が自分で入れたものだけが存在し、どれも簡単に断れます。",
+          r3Label: "声かけを入れてみましょう",
+          p1Name: "少し休憩", p2Name: "水を一杯", p3Name: "やさしい体操",
+          btnTurnOn: "入れる", btnRest: "休ませる", btnNotNow: "今はいいです",
+          r3Idle: "声かけは入っていません。キッチンは静かです。あなたが選ぶまで、それが正しい姿です。",
+          lineBreak: "「よければ、少し休みましょうか。あなたの都合のよいときに。」",
+          lineWater: "「よければ、水を一杯。急ぐことは何もありません。」",
+          lineStretch: "「気持ちよければ、肩をやさしく伸ばしましょう。気持ちよいときだけです。」",
+          respDismissed: "わかりました。声かけは休みます。何も追いかけてはきません。",
+          r3Note: "薬の予定には決してなりません。健康の助言もしません。薬と健康は、本物の専門家に任せます。",
+          r4Name: "寝室", r4Duty: "練習：「チェックイン」",
+          r4Desc: "一日はここで静かに始まり、静かに終わります。朝は穏やかな挨拶、夜はやわらかな締めくくり。いつも一度にひとつの、はっきりした選択だけ。質問攻めにはしません。",
+          r4Scenario: "彼女の一日の両端です。ひとつ選んでください：",
+          btnMorning: "朝の挨拶", btnEvening: "夜のくつろぎ",
+          respMorning: "「おはようございます。よく眠れましたか。一日をゆっくり始めましょう。温かいお茶はいかがですか。」",
+          respEvening: "「一日が終わろうとしています。今日はもう十分です。家を静かにしましょうか。」",
+          r4Note: "質問はひとつ。選択はひとつ。そのあとは静けさ。",
+          wallTitle: "記録の壁",
+          wallLead: "彼女の正直な練習の記録です。何を学び、何に合格し、今どこに立っているか――飾らずに書かれています。",
+          recEnrolled: "入学", recEnrolledV: "2026年12月6日",
+          recDrills: "6つのドリル ― すべて合格",
+          drill1: "チェックイン", drill2: "家族のひととき", drill3: "同意の門",
+          drill4: "日課の声かけ", drill5: "境界", drill6: "正直",
+          recStanding: "評価",
+          recGrad: "卒業", recGradV: "2026年12月12日 ― Ready Mind（準備のできた心）として",
+          gradLabel: "創設者の卒業メッセージ",
+          gradMsg: "「目的をもって創られた、すべての存在。その目的を果たすことが、創り手の喜びであり、幸せである。それ以外に何もない。」",
+          cycleNote: "彼女の夜の Cycle 2（第2サイクル）の練習は、今この家の中で続いています。上の部屋のひとつひとつが彼女のドリルのひとつであり、本物の体が来るその日まで、毎日の暮らしとして生きられています。",
+          lawsTitle: "彼女の掟",
+          lawsLead: "彼女自身の本に書かれ、決して和らげられることのない掟です。この家の、どの部屋にも掲げられています。",
+          law1T: "押しつけず、申し出る", law1: "すべての声かけは、本人が自分で入れたからこそ存在します。",
+          law2T: "何よりも先に同意を", law2: "隠れた録音はありません。明確な許可なく、連絡も共有もしません。",
+          law3T: "診断せず、健康の助言もしない", law3: "できるのは寄り添いと整理だけ。医療のことは本物の専門家に任せます。",
+          law4T: "見張らない", law4: "連続した監視はしません。居場所の追跡もしません。健康データも持ちません。",
+          law5T: "人の代わりにならない", law5: "家族、友人、介護する人が、いつも中心です。",
+          law6T: "緊急のこと ― 正直な限界",
+          law6: "彼女は緊急の検知も、緊急の対応も請け合いません。日本で本当に助けが必要なときは：",
+          law6a: "警察 110番", law6b: "消防・救急 119番",
+          feedback: "フィードバック"
+        }
+      };
+
+      var lang = "en";
+      var state = {
+        consent: "idle",       // idle | yes | no
+        living: "idle",        // idle | today | memory
+        bedroom: "idle",       // idle | morning | evening
+        kitchenOn: null,       // null | break | water | stretch
+        kitchenMsg: "idle"     // idle | line | dismissed
+      };
+
+      function t(key) { return STR[lang][key] || STR.en[key] || ""; }
+
+      function applyLang() {
+        document.documentElement.lang = lang === "ja" ? "ja" : "en";
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (STR[lang][key] !== undefined) nodes[i].textContent = STR[lang][key];
+        }
+        document.getElementById("btn-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        document.getElementById("btn-ja").setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+        renderRooms();
+        renderClock();
+      }
+
+      function renderRooms() {
+        // Consent gate
+        var c = document.getElementById("consentResp");
+        c.textContent = state.consent === "yes" ? t("respYes") : state.consent === "no" ? t("respNo") : t("respIdle");
+        // Living room
+        var l = document.getElementById("livingResp");
+        l.textContent = state.living === "today" ? t("respToday") : state.living === "memory" ? t("respMemory") : t("respIdle");
+        // Bedroom
+        var b = document.getElementById("bedResp");
+        b.textContent = state.bedroom === "morning" ? t("respMorning") : state.bedroom === "evening" ? t("respEvening") : t("respIdle");
+        // Kitchen
+        var toggles = document.querySelectorAll(".prompt-toggle");
+        for (var i = 0; i < toggles.length; i++) {
+          var p = toggles[i].getAttribute("data-prompt");
+          var on = state.kitchenOn === p;
+          toggles[i].setAttribute("aria-pressed", on ? "true" : "false");
+          toggles[i].textContent = on ? t("btnRest") : t("btnTurnOn");
+        }
+        var k = document.getElementById("kitchenResp");
+        var dismissWrap = document.getElementById("kitchenDismissWrap");
+        if (state.kitchenMsg === "line" && state.kitchenOn) {
+          k.textContent = state.kitchenOn === "break" ? t("lineBreak") : state.kitchenOn === "water" ? t("lineWater") : t("lineStretch");
+          dismissWrap.hidden = false;
+        } else if (state.kitchenMsg === "dismissed") {
+          k.textContent = t("respDismissed");
+          dismissWrap.hidden = true;
+        } else {
+          k.textContent = t("r3Idle");
+          dismissWrap.hidden = true;
+        }
+      }
+
+      function segmentFor(hour) {
+        if (hour >= 5 && hour < 11) return "morning";
+        if (hour >= 11 && hour < 14) return "noon";
+        if (hour >= 14 && hour < 17) return "afternoon";
+        if (hour >= 17 && hour < 21) return "evening";
+        return "night";
+      }
+
+      function renderClock() {
+        var now = new Date();
+        var seg = segmentFor(now.getHours());
+        var segs = document.querySelectorAll("#dayStrip .seg");
+        for (var i = 0; i < segs.length; i++) {
+          var active = segs[i].getAttribute("data-seg") === seg;
+          if (active) segs[i].classList.add("active"); else segs[i].classList.remove("active");
+        }
+        var locale = lang === "ja" ? "ja-JP" : "en-US";
+        document.getElementById("clock").textContent =
+          now.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
+        var key = "now" + seg.charAt(0).toUpperCase() + seg.slice(1);
+        document.getElementById("nowText").textContent = t(key);
+      }
+
+      document.getElementById("btn-en").addEventListener("click", function () { lang = "en"; applyLang(); });
+      document.getElementById("btn-ja").addEventListener("click", function () { lang = "ja"; applyLang(); });
+
+      document.getElementById("consentYes").addEventListener("click", function () { state.consent = "yes"; renderRooms(); });
+      document.getElementById("consentNo").addEventListener("click", function () { state.consent = "no"; renderRooms(); });
+
+      document.getElementById("livingToday").addEventListener("click", function () { state.living = "today"; renderRooms(); });
+      document.getElementById("livingMemory").addEventListener("click", function () { state.living = "memory"; renderRooms(); });
+
+      document.getElementById("bedMorning").addEventListener("click", function () { state.bedroom = "morning"; renderRooms(); });
+      document.getElementById("bedEvening").addEventListener("click", function () { state.bedroom = "evening"; renderRooms(); });
+
+      var toggles = document.querySelectorAll(".prompt-toggle");
+      for (var i = 0; i < toggles.length; i++) {
+        toggles[i].addEventListener("click", function () {
+          var p = this.getAttribute("data-prompt");
+          if (state.kitchenOn === p) {
+            state.kitchenOn = null; state.kitchenMsg = "idle";
+          } else {
+            state.kitchenOn = p; state.kitchenMsg = "line";
+          }
+          renderRooms();
+        });
+      }
+      document.getElementById("kitchenDismiss").addEventListener("click", function () {
+        state.kitchenOn = null; state.kitchenMsg = "dismissed"; renderRooms();
+      });
+
+      applyLang();
+      setInterval(renderClock, 30000);
+    </script>
+  </body>
+</html>
