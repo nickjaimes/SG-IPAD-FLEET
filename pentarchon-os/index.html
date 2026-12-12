@@ -1,0 +1,1901 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>PENTARCHON-OS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --navy-0: #060d1f;
+        --navy-1: #0a142e;
+        --navy-2: #101d3f;
+        --navy-3: #16264f;
+        --gold: #e9bc45;
+        --gold-bright: #ffd968;
+        --gold-dim: #b98f2e;
+        --ink: #f4f1e6;
+        --ink-soft: #c9d2e8;
+        --ink-faint: #93a1c4;
+        --line: rgba(233, 188, 69, 0.35);
+        --earth: #c98a4b;
+        --water: #4fa3d8;
+        --fire: #e0643c;
+        --air: #9fd8c9;
+        --quint: #e9bc45;
+        --quantum: #b48ce0;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 500px at 50% -120px, #1a2c5c 0%, rgba(26,44,92,0) 60%),
+          linear-gradient(180deg, var(--navy-1) 0%, var(--navy-0) 100%);
+        background-color: var(--navy-0);
+        color: var(--ink);
+        font-family: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+        font-size: 19px;
+        line-height: 1.55;
+        overflow-x: hidden;
+      }
+      h1, h2, h3, .serif { font-family: "Playfair Display", Georgia, serif; }
+      a { color: var(--gold-bright); }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+      /* ---------- top gate pill ---------- */
+      .gatebar { display: flex; justify-content: center; padding: 18px 16px 4px; }
+      .gate-pill {
+        display: inline-flex; align-items: center; gap: 10px;
+        min-height: 48px; padding: 10px 26px;
+        border: 2px solid var(--gold); border-radius: 999px;
+        background: linear-gradient(180deg, var(--navy-3), var(--navy-2));
+        color: var(--gold-bright); text-decoration: none;
+        font-weight: 700; font-size: 1.05rem; letter-spacing: 0.14em;
+        box-shadow: 0 6px 0 #3d2c05, 0 12px 22px rgba(0,0,0,0.55), 0 0 18px rgba(233,188,69,0.25);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+      .gate-pill:active {
+        transform: translateY(5px);
+        box-shadow: 0 1px 0 #3d2c05, 0 4px 10px rgba(0,0,0,0.5), 0 0 10px rgba(233,188,69,0.2);
+      }
+
+      /* ---------- desktop ---------- */
+      .desktop { text-align: center; padding: 34px 0 10px; }
+      .diamond { color: var(--gold); font-size: 1.1rem; letter-spacing: 0.6em; margin-left: 0.6em; }
+      .desktop h1 {
+        margin: 10px 0 4px; font-size: clamp(2.3rem, 7vw, 3.6rem);
+        font-weight: 800; letter-spacing: 0.06em; color: var(--ink);
+      }
+      .desktop h1 .gold { color: var(--gold); }
+      .desktop .sub { color: var(--ink-soft); font-size: clamp(1.05rem, 3vw, 1.3rem); margin: 4px 0 0; }
+      .clock { margin-top: 14px; font-size: clamp(1.15rem, 3.4vw, 1.5rem); color: var(--ink-faint); letter-spacing: 0.04em; }
+      .clock .time { color: var(--gold-bright); font-weight: 700; }
+      .balance-panel {
+        margin: 30px auto 0; max-width: 880px; text-align: left;
+        background: linear-gradient(180deg, rgba(22,38,79,0.85), rgba(10,20,46,0.9));
+        border: 1px solid var(--line); border-radius: 14px; padding: 24px 26px 10px;
+        box-shadow: 0 14px 34px rgba(0,0,0,0.45);
+      }
+      .balance-panel h2 { margin: 0 0 6px; font-size: 1.35rem; color: var(--gold); letter-spacing: 0.05em; text-align: center; }
+      .gauge { display: grid; grid-template-columns: 168px minmax(0,1fr) 56px; align-items: center; gap: 14px; padding: 9px 0; }
+      .gauge .gname { font-weight: 700; letter-spacing: 0.1em; font-size: 1rem; }
+      .gauge .track { height: 18px; border-radius: 9px; background: #0a1128; border: 1px solid rgba(255,255,255,0.14); overflow: hidden; }
+      .gauge .fill { height: 100%; border-radius: 9px; width: 0%; transition: width 1.4s cubic-bezier(0.22, 0.9, 0.3, 1); }
+      .gauge .gval { font-weight: 700; color: var(--ink-soft); text-align: right; font-variant-numeric: tabular-nums; }
+      .door-line {
+        margin: 30px auto 6px; display: inline-block;
+        border: 2px solid var(--gold); border-radius: 10px;
+        padding: 12px 30px; font-weight: 700; letter-spacing: 0.22em; font-size: 1.15rem;
+        color: var(--gold-bright); background: rgba(233,188,69,0.07);
+        box-shadow: 0 0 22px rgba(233,188,69,0.18);
+      }
+
+      /* ---------- sections ---------- */
+      section { padding: 52px 0 8px; }
+      .room-head { text-align: center; margin-bottom: 26px; }
+      .room-head h2 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.4rem); color: var(--ink); letter-spacing: 0.03em; }
+      .room-head h2 .gold { color: var(--gold); }
+      .room-head p { color: var(--ink-soft); max-width: 760px; margin: 10px auto 0; font-size: 1.1rem; }
+      .rule { width: 120px; height: 2px; background: var(--gold); margin: 14px auto 0; opacity: 0.8; }
+
+      /* ---------- collapsible sections (tap the title to open) ---------- */
+      .fold .room-head { margin-bottom: 14px; }
+      .sec-toggle {
+        display: flex; align-items: center; justify-content: center; gap: 18px;
+        width: 100%; min-height: 64px; padding: 8px 0;
+        background: none; border: 0; border-radius: 8px; cursor: pointer;
+        font: inherit; color: inherit; text-align: center;
+        text-transform: inherit; letter-spacing: inherit; line-height: inherit;
+      }
+      .sec-title { min-width: 0; }
+      .sec-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+      .sec-arrow {
+        flex: none; width: 54px; height: 54px; border-radius: 50%;
+        border: 2.5px solid var(--gold); color: var(--gold);
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+        font-size: 27px; line-height: 1; font-weight: 700;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        .sec-arrow { transition: transform 0.25s ease, background 0.15s ease; }
+      }
+      .sec-toggle[aria-expanded="true"] .sec-arrow { transform: rotate(180deg); }
+      .sec-toggle:hover .sec-arrow { background: rgba(233,188,69,0.12); }
+      .sec-body[hidden] { display: none; }
+      .sec-body .sec-sub { color: var(--ink-soft); max-width: 760px; margin: 10px auto 0; font-size: 1.1rem; text-align: center; }
+      .sec-body .rule { margin-bottom: 26px; }
+
+      /* creed */
+      .creed-lines { text-align: center; }
+      .creed-lines p {
+        font-family: "Playfair Display", Georgia, serif;
+        font-size: clamp(1.55rem, 4.6vw, 2.5rem); font-weight: 700;
+        margin: 10px 0; color: var(--ink); line-height: 1.3;
+      }
+      .creed-lines p .gold { color: var(--gold); }
+      .vision { max-width: 820px; margin: 26px auto 0; text-align: center; color: var(--ink-soft); font-size: 1.18rem; }
+      .vision strong { color: var(--ink); }
+
+      /* triad council */
+      .sim-note {
+        max-width: 760px; margin: 0 auto 22px; text-align: center;
+        color: var(--ink-faint); font-size: 1.02rem;
+        border: 1px dashed var(--line); border-radius: 10px; padding: 12px 18px;
+      }
+      .situations { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin-bottom: 30px; }
+      .sit-btn {
+        font-family: inherit; font-size: 1.08rem; font-weight: 700; cursor: pointer;
+        color: var(--ink); background: linear-gradient(180deg, var(--navy-3), var(--navy-2));
+        border: 2px solid var(--gold-dim); border-radius: 12px;
+        padding: 16px 22px; min-height: 56px; min-width: 0;
+        box-shadow: 0 6px 0 #2c2004, 0 12px 20px rgba(0,0,0,0.5);
+        transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease;
+      }
+      .sit-btn:hover { border-color: var(--gold); }
+      .sit-btn:active { transform: translateY(5px); box-shadow: 0 1px 0 #2c2004, 0 4px 8px rgba(0,0,0,0.45); }
+      .sit-btn.active { border-color: var(--gold-bright); color: var(--gold-bright); background: linear-gradient(180deg, #24366b, #16264f); }
+      .council { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+      .angel {
+        background: linear-gradient(180deg, rgba(22,38,79,0.9), rgba(10,20,46,0.95));
+        border: 1px solid var(--line); border-radius: 14px; padding: 22px 22px 18px;
+        box-shadow: 0 12px 26px rgba(0,0,0,0.4); min-width: 0;
+      }
+      .angel h3 { margin: 0; font-size: 1.5rem; letter-spacing: 0.08em; color: var(--gold-bright); }
+      .angel .role { color: var(--ink-faint); font-weight: 700; letter-spacing: 0.16em; font-size: 0.92rem; margin: 2px 0 14px; text-transform: uppercase; }
+      .angel .track { height: 20px; border-radius: 10px; background: #0a1128; border: 1px solid rgba(255,255,255,0.14); overflow: hidden; }
+      .angel .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-dim), var(--gold-bright)); transition: width 1.3s cubic-bezier(0.22, 0.9, 0.3, 1); }
+      .angel .aval { font-weight: 700; font-size: 1.3rem; margin-top: 8px; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .angel .say { color: var(--ink-soft); margin: 8px 0 0; min-height: 3.2em; font-size: 1.05rem; }
+      .wisdom {
+        margin-top: 24px; text-align: center; border: 2px solid var(--gold); border-radius: 14px;
+        background: rgba(233,188,69,0.06); padding: 24px 20px;
+        opacity: 0; transform: translateY(8px); transition: opacity 0.7s ease, transform 0.7s ease;
+      }
+      .wisdom.show { opacity: 1; transform: none; }
+      .wisdom .wlabel { color: var(--gold); font-weight: 700; letter-spacing: 0.24em; font-size: 0.95rem; }
+      .wisdom .wline { font-family: "Playfair Display", Georgia, serif; font-size: clamp(1.35rem, 4vw, 1.9rem); font-weight: 700; margin: 8px 0 0; }
+
+      /* elements */
+      .elements { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 18px; }
+      .element {
+        border-radius: 14px; padding: 24px 22px; min-width: 0;
+        background: linear-gradient(180deg, rgba(22,38,79,0.85), rgba(10,20,46,0.95));
+        border: 1px solid rgba(255,255,255,0.12); border-top: 5px solid var(--gold);
+        box-shadow: 0 12px 26px rgba(0,0,0,0.4);
+      }
+      .element h3 { margin: 0 0 8px; font-size: 1.45rem; letter-spacing: 0.1em; }
+      .element p { margin: 0; color: var(--ink-soft); font-size: 1.06rem; }
+      .element .glyph { font-size: 1.7rem; line-height: 1; display: block; margin-bottom: 10px; }
+
+      /* layers */
+      .layers { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,0.82fr) minmax(0,1fr); gap: 18px; align-items: stretch; }
+      .layer {
+        border-radius: 14px; padding: 24px 22px; min-width: 0;
+        background: linear-gradient(180deg, rgba(22,38,79,0.85), rgba(10,20,46,0.95));
+        border: 1px solid var(--line); box-shadow: 0 12px 26px rgba(0,0,0,0.4);
+      }
+      .layer.bridge { border: 2px solid var(--gold); background: rgba(233,188,69,0.05); }
+      .layer h3 { margin: 0 0 4px; font-size: 1.4rem; color: var(--gold-bright); letter-spacing: 0.04em; }
+      .layer .lsub { color: var(--ink-faint); margin: 0 0 14px; font-size: 1rem; }
+      .layer ul { list-style: none; margin: 0; padding: 0; }
+      .layer li { padding: 9px 0; border-top: 1px solid rgba(255,255,255,0.09); font-size: 1.08rem; font-weight: 600; }
+      .layer li:first-child { border-top: none; }
+      .layer li span { display: block; font-weight: 400; color: var(--ink-soft); font-size: 0.98rem; }
+      .exchange { text-align: center; margin-top: 22px; font-size: 1.2rem; color: var(--ink-soft); }
+      .exchange strong { color: var(--gold-bright); }
+
+      /* eagle eye */
+      .duo { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 18px; }
+      .duo .card {
+        border-radius: 14px; padding: 26px 24px; min-width: 0;
+        background: linear-gradient(180deg, rgba(22,38,79,0.85), rgba(10,20,46,0.95));
+        border: 1px solid var(--line); box-shadow: 0 12px 26px rgba(0,0,0,0.4);
+      }
+      .duo h3 { margin: 0 0 10px; font-size: 1.5rem; color: var(--gold-bright); }
+      .duo p { margin: 0 0 10px; color: var(--ink-soft); font-size: 1.08rem; }
+      .duo p:last-child { margin-bottom: 0; }
+      .duo strong { color: var(--ink); }
+
+      /* family */
+      .family { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 16px; }
+      .repo {
+        display: flex; flex-direction: column; gap: 10px; min-width: 0;
+        border: 1px solid var(--line); border-radius: 12px; padding: 20px;
+        background: linear-gradient(180deg, rgba(22,38,79,0.8), rgba(10,20,46,0.95));
+      }
+      .repo .rname { font-weight: 700; font-size: 1.12rem; overflow-wrap: anywhere; letter-spacing: 0.02em; }
+      .repo .rdesc { color: var(--ink-soft); font-size: 1rem; margin: 0; flex: 1; }
+      .open-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        min-height: 48px; padding: 10px 20px; align-self: flex-start;
+        background: linear-gradient(180deg, #f4cd62, #d9a92f);
+        color: #241a02; font-weight: 800; letter-spacing: 0.12em; text-decoration: none;
+        border-radius: 10px; border: none; cursor: pointer; font-size: 1rem; font-family: inherit;
+        box-shadow: 0 5px 0 #7a5c10, 0 10px 18px rgba(0,0,0,0.5);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+      .open-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #7a5c10, 0 4px 8px rgba(0,0,0,0.45); }
+
+      /* ---------- sg utilities ---------- */
+      .util-tabs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; margin-bottom: 20px; }
+      .util-tab {
+        min-height: 104px; cursor: pointer; padding: 16px 12px; min-width: 0;
+        border: 2px solid var(--gold-dim); color: var(--ink);
+        background: linear-gradient(180deg, var(--navy-3), var(--navy-2));
+        border-radius: 12px; box-shadow: 0 6px 0 #2c2004, 0 12px 20px rgba(0,0,0,0.5);
+        font-family: inherit; text-align: center;
+        transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease;
+      }
+      .util-tab:active { transform: translateY(4px); box-shadow: 0 1px 0 #2c2004, 0 4px 8px rgba(0,0,0,0.45); }
+      .util-tab .ui { font-size: 38px; display: block; line-height: 1.15; }
+      .util-tab .ut { font-size: 1.05rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; display: block; margin-top: 4px; overflow-wrap: break-word; }
+      .util-tab[aria-pressed="true"] { border-color: var(--gold-bright); color: var(--gold-bright); background: linear-gradient(180deg, #24366b, #16264f); }
+      .util-panel {
+        background: linear-gradient(180deg, rgba(22,38,79,0.9), rgba(10,20,46,0.95));
+        border: 1px solid var(--line); border-radius: 14px; padding: 26px;
+        box-shadow: 0 12px 26px rgba(0,0,0,0.4); min-width: 0;
+      }
+      .util-panel[hidden] { display: none; }
+      .util-panel h3 { margin: 0 0 6px; font-size: 1.45rem; color: var(--gold-bright); letter-spacing: 0.03em; }
+      .util-panel .u-sub { margin: 0 0 18px; color: var(--ink-soft); font-size: 1.02rem; }
+      .u-btn {
+        min-height: 56px; padding: 12px 22px; cursor: pointer;
+        border: 2px solid var(--gold-dim); color: var(--ink);
+        background: linear-gradient(180deg, var(--navy-3), var(--navy-2));
+        border-radius: 10px; font-size: 1.02rem; font-weight: 700; font-family: inherit;
+        text-transform: uppercase; letter-spacing: 0.05em;
+        box-shadow: 0 5px 0 #2c2004, 0 10px 16px rgba(0,0,0,0.45);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+      .u-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #2c2004, 0 4px 8px rgba(0,0,0,0.4); }
+      .u-btn.gold { background: linear-gradient(180deg, #f4cd62, #d9a92f); border-color: var(--gold); color: #241a02; box-shadow: 0 5px 0 #7a5c10, 0 10px 18px rgba(0,0,0,0.5); }
+      .u-btn.gold:active { box-shadow: 0 1px 0 #7a5c10, 0 4px 8px rgba(0,0,0,0.45); }
+      .u-btn.danger { border-color: var(--fire); color: #f0926f; box-shadow: 0 5px 0 #4a1c0d, 0 10px 16px rgba(0,0,0,0.45); }
+      .u-btn.danger:active { box-shadow: 0 1px 0 #4a1c0d, 0 4px 8px rgba(0,0,0,0.4); }
+      .u-btnrow { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
+      .u-input, .u-select, .u-textarea {
+        font-size: 1.05rem; font-family: inherit;
+        padding: 12px 14px; min-height: 56px; width: 100%; min-width: 0;
+        border: 2px solid var(--line); border-radius: 10px;
+        background: #0a1128; color: var(--ink);
+      }
+      .u-textarea { min-height: 96px; resize: vertical; }
+      .clock-display {
+        background: #0a1128; color: var(--gold-bright); border: 1px solid var(--line); border-radius: 12px;
+        padding: 16px 20px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: clamp(2rem, 8vw, 3rem); font-weight: 600; text-align: center;
+        letter-spacing: 0.02em; line-height: 1.15; overflow-wrap: break-word;
+      }
+      .clock-display.finished { color: var(--air); }
+
+      /* calculator */
+      .calc-display {
+        background: #0a1128; color: var(--ink); border: 1px solid var(--line); border-radius: 12px;
+        padding: 18px 20px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: clamp(1.8rem, 7vw, 2.6rem); font-weight: 600; text-align: right;
+        min-height: 84px; overflow: hidden; word-break: break-all; line-height: 1.2;
+      }
+      .calc-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 10px; margin-top: 14px; max-width: 540px; }
+      .calc-btn {
+        min-height: 64px; font-size: 1.45rem; font-weight: 700; cursor: pointer; min-width: 0;
+        border-radius: 10px; border: 2px solid var(--line);
+        background: linear-gradient(180deg, var(--navy-3), var(--navy-2)); color: var(--ink);
+        font-family: inherit; transition: transform 0.06s ease;
+      }
+      .calc-btn:active { transform: translateY(2px); }
+      .calc-btn.op { color: var(--gold-bright); border-color: var(--gold-dim); background: var(--navy-1); }
+      .calc-btn.eq { background: linear-gradient(180deg, #f4cd62, #d9a92f); border-color: var(--gold); color: #241a02; }
+      .calc-btn.wide { grid-column: span 2; }
+
+      /* compass */
+      .compass-flex { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; }
+      .compass-svg { width: min(280px, 78vw); height: auto; flex: none; margin: 0 auto; display: block; }
+      .compass-read { flex: 1 1 240px; min-width: 0; text-align: center; }
+      .compass-deg { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: clamp(2.6rem, 9vw, 3.6rem); font-weight: 600; line-height: 1.1; }
+      .compass-card { font-family: "Playfair Display", Georgia, serif; font-size: 1.7rem; font-weight: 800; text-transform: uppercase; color: var(--gold); }
+      .compass-status { color: var(--ink-soft); font-size: 1rem; margin-top: 10px; }
+
+      /* flashlight */
+      .torch-btn {
+        width: 100%; min-height: 118px; cursor: pointer; border-radius: 12px;
+        border: 3px solid var(--gold); background: linear-gradient(180deg, var(--navy-3), var(--navy-2)); color: var(--ink);
+        font-family: inherit; font-size: clamp(1.55rem, 6vw, 2.1rem); font-weight: 800;
+        text-transform: uppercase; letter-spacing: 0.03em;
+        box-shadow: 0 6px 0 #2c2004, 0 12px 20px rgba(0,0,0,0.5);
+        transition: transform 0.08s ease, box-shadow 0.08s ease;
+      }
+      .torch-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #2c2004, 0 4px 8px rgba(0,0,0,0.45); }
+      .torch-btn.on { background: linear-gradient(180deg, #f4cd62, #d9a92f); color: #241a02; }
+      .torch-mode { margin-top: 14px; font-size: 1.05rem; color: var(--ink-soft); text-align: center; }
+      #screenTorch {
+        position: fixed; inset: 0; z-index: 999; background: #ffffff;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px;
+        padding: 24px; text-align: center;
+      }
+      #screenTorch[hidden] { display: none; }
+      #screenTorch p { color: #12233c; font-family: inherit; font-size: 1.5rem; font-weight: 800; margin: 0; }
+      #screenTorch button {
+        min-height: 64px; padding: 14px 30px; cursor: pointer;
+        border: 3px solid #12233c; background: #ffffff; color: #12233c;
+        border-radius: 10px; font-size: 1.25rem; font-weight: 800; font-family: inherit;
+        text-transform: uppercase;
+      }
+
+      /* stopwatch & timer */
+      .time-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 26px; }
+      .time-block { min-width: 0; }
+      .time-block h4 { margin: 0 0 12px; font-size: 1.15rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold-bright); }
+      .lap-list { margin: 14px 0 0; padding-left: 26px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1rem; max-height: 180px; overflow: auto; }
+      .lap-list li { margin: 4px 0; }
+      .tm-inputs { display: flex; gap: 12px; margin-top: 14px; }
+      .tm-inputs label { flex: 1; min-width: 0; font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); }
+      .tm-state { margin-top: 12px; font-size: 1.1rem; font-weight: 700; min-height: 30px; }
+      .tm-state.done { color: var(--air); }
+
+      /* converter */
+      .conv-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; align-items: end; }
+      .conv-grid label { font-size: 0.9rem; font-weight: 600; color: var(--ink-soft); display: block; min-width: 0; }
+      .conv-result {
+        margin-top: 18px; background: rgba(233,188,69,0.06); border: 1px solid var(--line);
+        border-radius: 12px; padding: 18px 20px;
+        font-size: clamp(1.3rem, 5vw, 1.8rem); font-weight: 800; overflow-wrap: break-word;
+      }
+      .conv-result .mono { color: var(--gold-bright); font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+      /* files & recycle bin */
+      .file-form { display: grid; gap: 12px; margin-bottom: 20px; }
+      .file-list { display: grid; gap: 12px; }
+      .file-card {
+        border: 1px solid var(--line); border-radius: 12px;
+        background: linear-gradient(180deg, rgba(22,38,79,0.7), rgba(10,20,46,0.9));
+        padding: 16px 18px; display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: flex-start; min-width: 0;
+      }
+      .file-card .fi { font-size: 30px; line-height: 1.2; }
+      .file-card .fb { flex: 1 1 220px; min-width: 0; }
+      .file-card .ft { font-weight: 800; font-size: 1.1rem; margin: 0; overflow-wrap: anywhere; }
+      .file-card .fx { margin: 4px 0 0; color: var(--ink-soft); font-size: 0.98rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+      .file-card .u-btn, .bin-card .u-btn { min-height: 50px; font-size: 0.92rem; padding: 8px 16px; }
+      .bin-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 26px; }
+      .bin-head h4 { margin: 0; font-size: 1.2rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold-bright); }
+      .bin-count {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 0.85rem; font-weight: 600;
+        border: 1.5px solid var(--gold); color: var(--gold-bright); border-radius: 999px; padding: 3px 14px;
+      }
+      .bin-panel { margin-top: 14px; border: 1.5px dashed var(--line); border-radius: 12px; padding: 18px; }
+      .bin-panel[hidden] { display: none; }
+      .bin-card {
+        border: 1px solid var(--line); border-radius: 12px; background: rgba(10,20,46,0.85);
+        padding: 14px 18px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; margin-bottom: 12px; min-width: 0;
+      }
+      .bin-card .bt { font-weight: 700; font-size: 1.05rem; flex: 1 1 160px; min-width: 0; overflow-wrap: anywhere; }
+      .empty-note { color: var(--ink-soft); font-size: 1rem; margin: 0; }
+
+      /* fleet dock */
+      .dock { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 14px; }
+      .tile {
+        display: flex; flex-direction: column; gap: 10px; min-width: 0;
+        border: 1px solid rgba(255,255,255,0.13); border-radius: 12px; padding: 16px;
+        background: linear-gradient(180deg, rgba(22,38,79,0.75), rgba(10,20,46,0.92));
+      }
+      .tile .num { color: var(--gold); font-weight: 700; font-size: 0.92rem; letter-spacing: 0.14em; }
+      .tile .tname { font-weight: 700; font-size: 1.02rem; line-height: 1.3; overflow-wrap: anywhere; flex: 1; }
+      .tile .open-btn { align-self: stretch; min-height: 46px; padding: 8px 12px; font-size: 0.95rem; }
+
+      /* lineage */
+      .lineage { max-width: 820px; margin: 0 auto; text-align: center; color: var(--ink-soft); font-size: 1.14rem; }
+      .lineage strong { color: var(--ink); }
+      .lineage .pair {
+        display: inline-block; margin-top: 14px; border: 1px solid var(--line); border-radius: 10px;
+        padding: 12px 22px; color: var(--gold-bright); font-weight: 700; letter-spacing: 0.06em;
+        background: rgba(233,188,69,0.05);
+      }
+
+      footer { margin-top: 64px; border-top: 1px solid var(--line); padding: 30px 20px 44px; text-align: center; }
+      footer .f1 { font-size: 1.15rem; font-weight: 700; color: var(--ink); margin: 0; }
+      footer .f2 { font-size: 0.98rem; color: var(--ink-soft); margin: 4px 0 0; }
+      footer .f3 { font-size: 0.85rem; color: var(--ink-faint); margin: 6px 0 0; }
+
+      @media (max-width: 900px) {
+        .council, .elements, .family { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .time-grid { grid-template-columns: minmax(0,1fr); }
+        .layers { grid-template-columns: minmax(0,1fr); }
+        .dock { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      }
+      @media (max-width: 620px) {
+        body { font-size: 18px; }
+        .council, .elements, .family, .duo { grid-template-columns: minmax(0,1fr); }
+        .dock { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .gauge { grid-template-columns: 124px minmax(0,1fr) 46px; gap: 9px; }
+        .gauge .gname { font-size: 0.8rem; letter-spacing: 0.03em; }
+        .balance-panel { padding: 20px 16px 6px; }
+        .sit-btn { width: 100%; }
+        .util-tabs { grid-template-columns: repeat(2, minmax(0,1fr)); }
+        .conv-grid { grid-template-columns: minmax(0,1fr); }
+        .util-panel { padding: 20px 16px; }
+      }
+      @media (min-width: 1600px) {
+        body { font-size: 21px; }
+        .wrap { max-width: 1400px; }
+        .dock { grid-template-columns: repeat(5, minmax(0,1fr)); }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .gauge .fill, .angel .fill, .wisdom, .util-tab, .u-btn, .calc-btn, .torch-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="gatebar">
+      <a class="gate-pill" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk">⌂ OS GATE</a>
+    </div>
+
+    <main class="wrap">
+      <!-- 1 · PENTARCHON DESKTOP -->
+      <header class="desktop">
+        <div class="diamond">◆</div>
+        <h1>PENTARCHON<span class="gold">-OS</span></h1>
+        <p class="sub">PENTARCHON AI &amp; OS 2.0 — one unified computing system that joins Artificial Intelligence with Operating System functionality, across all platforms, through the Elemental Computing Framework.</p>
+        <p class="clock"><span id="clock-date">—</span> &nbsp;·&nbsp; <span class="time" id="clock-time">--:--:--</span> JST</p>
+
+        <div class="balance-panel" aria-label="Elemental balance">
+          <h2>ELEMENTAL BALANCE</h2>
+          <div class="gauge"><span class="gname" style="color:var(--earth)">EARTH</span><div class="track"><div class="fill" data-base="92" style="background:var(--earth)"></div></div><span class="gval">–</span></div>
+          <div class="gauge"><span class="gname" style="color:var(--water)">WATER</span><div class="track"><div class="fill" data-base="88" style="background:var(--water)"></div></div><span class="gval">–</span></div>
+          <div class="gauge"><span class="gname" style="color:var(--fire)">FIRE</span><div class="track"><div class="fill" data-base="90" style="background:var(--fire)"></div></div><span class="gval">–</span></div>
+          <div class="gauge"><span class="gname" style="color:var(--air)">AIR</span><div class="track"><div class="fill" data-base="94" style="background:var(--air)"></div></div><span class="gval">–</span></div>
+          <div class="gauge"><span class="gname" style="color:var(--quint)">QUINTESSENCE</span><div class="track"><div class="fill" data-base="96" style="background:var(--quint)"></div></div><span class="gval">–</span></div>
+        </div>
+
+        <div><span class="door-line">74 APPS INSTALLED</span></div>
+      </header>
+
+      <!-- 2 · THE CREED -->
+      <section class="fold" aria-label="The Creed">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-creed"><span class="sec-title">THE <span class="gold">CREED</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-creed" hidden>
+<div class="rule"></div>
+        <div class="creed-lines">
+          <p>From Many Platforms, <span class="gold">One Intelligence</span>;</p>
+          <p>From Balance, <span class="gold">Emergence</span>;</p>
+          <p>From Emergence, <span class="gold">Wisdom</span>.</p>
+        </div>
+        <p class="vision">The vision, in plain words: <strong>one intelligent system that runs everywhere</strong> — on every platform and every device — <strong>adapts to everything</strong> it meets, <strong>learns continuously</strong> from all it does, and <strong>keeps perfect elemental balance</strong> while it grows wiser.</p>
+      
+        </div>
+      </section>
+
+      <!-- 3 · THE TRIAD COUNCIL -->
+      <section class="fold" aria-label="The Triad Council">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-triad"><span class="sec-title">THE TRIAD <span class="gold">COUNCIL</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-triad" hidden>
+<p class="sec-sub">The Triad AI System — three archangels who deliberate together before PENTARCHON acts.</p>
+          <div class="rule"></div>
+        <p class="sim-note">A working <strong>simulation</strong> of Nick Santiago's design — a demonstration of how the Triad is meant to deliberate. It does not perform real AI processing.</p>
+        <div class="situations" role="group" aria-label="Choose a situation">
+          <button type="button" class="sit-btn" data-sit="threat">A threat knocks at the gate</button>
+          <button type="button" class="sit-btn" data-sit="platforms">Five platforms must speak as one</button>
+          <button type="button" class="sit-btn" data-sit="load">The system slows under a heavy load</button>
+        </div>
+        <div class="council">
+          <article class="angel">
+            <h3>MICHAEL</h3>
+            <p class="role">Security</p>
+            <div class="track"><div class="fill" id="fill-michael"></div></div>
+            <div class="aval"><span id="val-michael">–</span></div>
+            <p class="say" id="say-michael">The guardian of the gate waits for a situation.</p>
+          </article>
+          <article class="angel">
+            <h3>GABRIEL</h3>
+            <p class="role">Communication</p>
+            <div class="track"><div class="fill" id="fill-gabriel"></div></div>
+            <div class="aval"><span id="val-gabriel">–</span></div>
+            <p class="say" id="say-gabriel">The messenger waits, ready to carry one voice to every platform.</p>
+          </article>
+          <article class="angel">
+            <h3>RAPHAEL</h3>
+            <p class="role">Optimization</p>
+            <div class="track"><div class="fill" id="fill-raphael"></div></div>
+            <div class="aval"><span id="val-raphael">–</span></div>
+            <p class="say" id="say-raphael">The healer of systems waits, ready to restore balance and speed.</p>
+          </article>
+        </div>
+        <div class="wisdom" id="wisdom" aria-live="polite">
+          <div class="wlabel">THE QUINTESSENCE SYSTEM DELIVERS</div>
+          <p class="wline">“From Balance, Emergence; From Emergence, Wisdom.”</p>
+        </div>
+      
+        </div>
+      </section>
+
+      <!-- 4 · ELEMENTAL COMPUTING -->
+      <section class="fold" aria-label="Elemental Computing">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-elements"><span class="sec-title">ELEMENTAL <span class="gold">COMPUTING</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-elements" hidden>
+<p class="sec-sub">The foundation layer — every process in PENTARCHON draws on the elements, and the elements hold each other in balance.</p>
+          <div class="rule"></div>
+        <div class="elements">
+          <article class="element" style="border-top-color:var(--earth)">
+            <span class="glyph" style="color:var(--earth)">⛰</span>
+            <h3 style="color:var(--earth)">EARTH</h3>
+            <p>Stability and storage — the solid ground every process stands on, and where everything is kept safe.</p>
+          </article>
+          <article class="element" style="border-top-color:var(--water)">
+            <span class="glyph" style="color:var(--water)">≋</span>
+            <h3 style="color:var(--water)">WATER</h3>
+            <p>Flow and adaptation — data moves, bends around obstacles, and always finds its path.</p>
+          </article>
+          <article class="element" style="border-top-color:var(--fire)">
+            <span class="glyph" style="color:var(--fire)">♨</span>
+            <h3 style="color:var(--fire)">FIRE</h3>
+            <p>Energy and execution — the driving power that turns decisions into work done.</p>
+          </article>
+          <article class="element" style="border-top-color:var(--air)">
+            <span class="glyph" style="color:var(--air)">☁</span>
+            <h3 style="color:var(--air)">AIR</h3>
+            <p>Communication and reach — signals travel everywhere at once, near and far, without friction.</p>
+          </article>
+          <article class="element" style="border-top-color:var(--quint)">
+            <span class="glyph" style="color:var(--quint)">✦</span>
+            <h3 style="color:var(--quint)">QUINTESSENCE</h3>
+            <p>Balance and wisdom — the fifth element that unites the other four and turns their harmony into insight.</p>
+          </article>
+          <article class="element" style="border-top-color:var(--quantum)">
+            <span class="glyph" style="color:var(--quantum)">⚛</span>
+            <h3 style="color:var(--quantum)">QUANTUM</h3>
+            <p>Possibility and speed — many paths explored at once, so the best answer arrives first.</p>
+          </article>
+        </div>
+      
+        </div>
+      </section>
+
+      <!-- 5 · TWO LAYERS, ONE BRIDGE -->
+      <section class="fold" aria-label="Two Layers, One Bridge">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-layers"><span class="sec-title">TWO LAYERS, <span class="gold">ONE BRIDGE</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-layers" hidden>
+<p class="sec-sub">An operating system below, an intelligence above — joined by a bridge so each makes the other stronger.</p>
+          <div class="rule"></div>
+        <div class="layers">
+          <article class="layer">
+            <h3>THE OS LAYER</h3>
+            <p class="lsub">The body — it runs the machine.</p>
+            <ul>
+              <li>Smart Adapt Engine<span>Reshapes the system to fit any device or platform it lands on.</span></li>
+              <li>Smart Connectivity<span>Keeps every platform linked, aware, and in step.</span></li>
+              <li>Resource Orchestrator<span>Hands out power, memory, and time where they matter most.</span></li>
+              <li>Service Mesh<span>The woven network through which all services speak.</span></li>
+              <li>Core Kernel<span>The heart at the centre, keeping order in every process.</span></li>
+            </ul>
+          </article>
+          <article class="layer bridge">
+            <h3>THE INTEGRATION BRIDGE</h3>
+            <p class="lsub">The meeting place — where body and mind act as one.</p>
+            <ul>
+              <li>Unified Execution Engine<span>One way of running work, the same on every platform.</span></li>
+              <li>Global State Manager<span>One shared memory of the whole system's condition.</span></li>
+              <li>Cross-Platform Intelligence<span>What is learned on one platform becomes wisdom on all.</span></li>
+            </ul>
+          </article>
+          <article class="layer">
+            <h3>THE AI LAYER</h3>
+            <p class="lsub">The mind — it guides the machine.</p>
+            <ul>
+              <li>Triad System<span>Michael, Gabriel, and Raphael deliberating as one council.</span></li>
+              <li>Eagle Eye<span>Multi-scale strategic perception over the whole system.</span></li>
+              <li>Quintessence<span>The balance-keeper that watches for emergence.</span></li>
+              <li>Elemental Governance<span>The elements rule every decision, so nothing runs unbalanced.</span></li>
+              <li>Wisdom Generator<span>Turns balanced experience into guidance worth following.</span></li>
+            </ul>
+          </article>
+        </div>
+        <p class="exchange"><strong>OS enhances AI</strong> — and — <strong>AI enhances OS</strong>. Neither stands alone; the bridge makes them one system.</p>
+      
+        </div>
+      </section>
+
+      <!-- 6 · EAGLE EYE & QUINTESSENCE -->
+      <section class="fold" aria-label="Eagle Eye and the Quintessence System">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-eagle-eye"><span class="sec-title">EAGLE EYE &amp; THE <span class="gold">QUINTESSENCE SYSTEM</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-eagle-eye" hidden>
+<div class="rule"></div>
+        <div class="duo">
+          <article class="card">
+            <h3>🦅 EAGLE EYE</h3>
+            <p><strong>Multi-scale strategic perception.</strong> Eagle Eye sees the whole system at once — from a single process to every platform — and zooms from the widest view down to the smallest detail without losing sight of either.</p>
+            <p>Nothing important happens unseen: patterns, threats, and opportunities are spotted early, while there is still time to act wisely.</p>
+          </article>
+          <article class="card">
+            <h3>✦ THE QUINTESSENCE SYSTEM</h3>
+            <p><strong>Emergence detection and wisdom generation.</strong> When the elements come into balance, something new appears that none of them held alone — the Quintessence System watches for that moment of emergence.</p>
+            <p>What emerges is refined into wisdom: short, clear guidance the whole system — and its user — can act on.</p>
+          </article>
+        </div>
+      
+        </div>
+      </section>
+
+      <!-- 7 · THE PENTARCHON FAMILY -->
+      <section class="fold" aria-label="The PENTARCHON Family">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-family"><span class="sec-title">THE PENTARCHON <span class="gold">FAMILY</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-family" hidden>
+<p class="sec-sub">The design lives on GitHub, where the whole family of PENTARCHON systems is kept.</p>
+          <div class="rule"></div>
+        <div class="family">
+          <article class="repo">
+            <span class="rname">PENTARCHON-AI</span>
+            <p class="rdesc">The core intelligence of the family.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/PENTARCHON-AI">OPEN →</a>
+          </article>
+          <article class="repo">
+            <span class="rname">PENTARCHON-AI-CODER</span>
+            <p class="rdesc">The builder — intelligence that writes and shapes code.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/PENTARCHON-AI-CODER">OPEN →</a>
+          </article>
+          <article class="repo">
+            <span class="rname">PENTARCHON-APP-FOUNDRY-OS</span>
+            <p class="rdesc">The foundry — an OS for forging new applications.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/PENTARCHON-APP-FOUNDRY-OS">OPEN →</a>
+          </article>
+          <article class="repo">
+            <span class="rname">PENTARCHON-SERVER-AI-OS</span>
+            <p class="rdesc">The server edition — the system at datacentre scale.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/PENTARCHON-SERVER-AI-OS">OPEN →</a>
+          </article>
+          <article class="repo">
+            <span class="rname">PENTARCHON-SMART-CITY</span>
+            <p class="rdesc">The city edition — elemental intelligence for whole communities.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/PENTARCHON-SMART-CITY">OPEN →</a>
+          </article>
+          <article class="repo">
+            <span class="rname">PENTARCHON-CYBERSECURITY-</span>
+            <p class="rdesc">The shield — Michael's own stronghold of defence.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/PENTARCHON-CYBERSECURITY-">OPEN →</a>
+          </article>
+          <article class="repo">
+            <span class="rname">PENTARCHON-LLM</span>
+            <p class="rdesc">The mind-pair of this OS under the Pairing Doctrine.</p>
+            <a class="open-btn" href="https://github.com/nickjaimes/PENTARCHON-LLM">OPEN →</a>
+          </article>
+        </div>
+      
+        </div>
+      </section>
+
+      <!-- SG UTILITIES -->
+      <section class="fold" aria-label="SG Utilities">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-utilities"><span class="sec-title">🧰 SG <span class="gold">UTILITIES</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-utilities" hidden>
+<p class="sec-sub">The everyday tools deck — all on-device, in-memory only, and every tool works right here on this page. Tap a tool to open it.</p>
+          <div class="rule"></div>
+        <div class="util-tabs" role="group" aria-label="Choose a utility">
+          <button class="util-tab" type="button" data-util="calc" aria-pressed="true"><span class="ui" aria-hidden="true">🧮</span><span class="ut">Calculator</span></button>
+          <button class="util-tab" type="button" data-util="compass" aria-pressed="false"><span class="ui" aria-hidden="true">🧭</span><span class="ut">Compass</span></button>
+          <button class="util-tab" type="button" data-util="torch" aria-pressed="false"><span class="ui" aria-hidden="true">🔦</span><span class="ut">Flashlight</span></button>
+          <button class="util-tab" type="button" data-util="time" aria-pressed="false"><span class="ui" aria-hidden="true">⏱️</span><span class="ut">Stopwatch &amp; Timer</span></button>
+          <button class="util-tab" type="button" data-util="convert" aria-pressed="false"><span class="ui" aria-hidden="true">🔄</span><span class="ut">Converter</span></button>
+          <button class="util-tab" type="button" data-util="files" aria-pressed="false"><span class="ui" aria-hidden="true">🗑️</span><span class="ut">Files &amp; Bin</span></button>
+        </div>
+
+        <!-- Calculator -->
+        <div class="util-panel" id="panel-calc">
+          <h3>🧮 Calculator</h3>
+          <p class="u-sub">Big buttons, clear numbers. Tap to count.</p>
+          <div class="calc-display" id="calcDisplay" aria-live="polite">0</div>
+          <div class="calc-grid">
+            <button class="calc-btn op" type="button" data-action="clear">C</button>
+            <button class="calc-btn op" type="button" data-action="percent">%</button>
+            <button class="calc-btn op" type="button" data-action="back" aria-label="Delete last digit">&#9003;</button>
+            <button class="calc-btn op" type="button" data-op="divide" aria-label="Divide">&#247;</button>
+            <button class="calc-btn" type="button" data-digit="7">7</button>
+            <button class="calc-btn" type="button" data-digit="8">8</button>
+            <button class="calc-btn" type="button" data-digit="9">9</button>
+            <button class="calc-btn op" type="button" data-op="multiply" aria-label="Multiply">&#215;</button>
+            <button class="calc-btn" type="button" data-digit="4">4</button>
+            <button class="calc-btn" type="button" data-digit="5">5</button>
+            <button class="calc-btn" type="button" data-digit="6">6</button>
+            <button class="calc-btn op" type="button" data-op="subtract" aria-label="Subtract">&#8722;</button>
+            <button class="calc-btn" type="button" data-digit="1">1</button>
+            <button class="calc-btn" type="button" data-digit="2">2</button>
+            <button class="calc-btn" type="button" data-digit="3">3</button>
+            <button class="calc-btn op" type="button" data-op="add" aria-label="Add">+</button>
+            <button class="calc-btn wide" type="button" data-digit="0">0</button>
+            <button class="calc-btn" type="button" data-action="decimal" aria-label="Decimal point">.</button>
+            <button class="calc-btn eq" type="button" data-action="equals" aria-label="Equals">=</button>
+          </div>
+        </div>
+
+        <!-- Compass -->
+        <div class="util-panel" id="panel-compass" hidden>
+          <h3>🧭 Compass</h3>
+          <p class="u-sub">A real compass, reading your phone's motion sensors. Hold the phone flat and turn — the dial follows you.</p>
+          <div class="compass-flex">
+            <svg class="compass-svg" viewBox="0 0 200 200" role="img" aria-label="Compass dial">
+              <circle cx="100" cy="100" r="97" fill="var(--navy-3)" stroke="var(--line)" stroke-width="2" />
+              <g id="compassDial">
+                <circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="9" stroke-dasharray="2.5 20.04" />
+                <text x="100" y="40" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-weight="900" font-size="26" fill="var(--fire)">N</text>
+                <text x="164" y="109" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-weight="800" font-size="21" fill="var(--ink)">E</text>
+                <text x="100" y="180" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-weight="800" font-size="21" fill="var(--ink)">S</text>
+                <text x="36" y="109" text-anchor="middle" font-family="Source Sans 3, sans-serif" font-weight="800" font-size="21" fill="var(--ink)">W</text>
+              </g>
+              <polygon points="100,2 91,20 109,20" fill="var(--gold)" />
+              <circle cx="100" cy="100" r="7" fill="var(--gold)" />
+            </svg>
+            <div class="compass-read">
+              <div class="compass-deg" id="compassDeg">—°</div>
+              <div class="compass-card" id="compassCard">Ready</div>
+              <p class="compass-status" id="compassStatus">Tap ENABLE COMPASS, then turn with your phone — the dial will follow.</p>
+              <div class="u-btnrow" style="justify-content:center;">
+                <button class="u-btn gold" type="button" id="compassEnable">Enable Compass</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Flashlight -->
+        <div class="util-panel" id="panel-torch" hidden>
+          <h3>🔦 Flashlight</h3>
+          <p class="u-sub">One big button for light. If your browser can reach the camera flash, PENTARCHON uses the real torch. If not, the screen itself turns into a bright white light.</p>
+          <button class="torch-btn" type="button" id="torchBtn" aria-pressed="false">🔦 Turn On</button>
+          <p class="torch-mode" id="torchMode">Torch is off. Tap the big button to light up.</p>
+        </div>
+
+        <!-- Stopwatch & Timer -->
+        <div class="util-panel" id="panel-time" hidden>
+          <h3>⏱️ Stopwatch &amp; Timer</h3>
+          <p class="u-sub">Time a walk, a task, a rest — or count down to it.</p>
+          <div class="time-grid">
+            <div class="time-block">
+              <h4>Stopwatch</h4>
+              <div class="clock-display" id="swDisplay">00:00.0</div>
+              <div class="u-btnrow">
+                <button class="u-btn gold" type="button" id="swToggle">Start</button>
+                <button class="u-btn" type="button" id="swLap">Lap</button>
+                <button class="u-btn" type="button" id="swReset">Reset</button>
+              </div>
+              <ol class="lap-list" id="swLaps" aria-label="Lap times"></ol>
+            </div>
+            <div class="time-block">
+              <h4>Countdown Timer</h4>
+              <div class="clock-display" id="tmDisplay">05:00</div>
+              <div class="tm-inputs">
+                <label>Minutes
+                  <input class="u-input" type="number" id="tmMin" min="0" max="999" value="5" inputmode="numeric" />
+                </label>
+                <label>Seconds
+                  <input class="u-input" type="number" id="tmSec" min="0" max="59" value="0" inputmode="numeric" />
+                </label>
+              </div>
+              <div class="u-btnrow">
+                <button class="u-btn gold" type="button" id="tmToggle">Start Timer</button>
+                <button class="u-btn" type="button" id="tmReset">Reset</button>
+              </div>
+              <p class="tm-state" id="tmState" aria-live="polite"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Unit converter -->
+        <div class="util-panel" id="panel-convert" hidden>
+          <h3>🔄 Unit Converter</h3>
+          <p class="u-sub">Length, weight, and temperature — the result updates as you type.</p>
+          <label style="font-size:0.95rem;font-weight:600;color:var(--ink-soft);">What are we measuring?
+            <select class="u-select" id="cvCat">
+              <option value="length" selected>Length — metres, kilometres, miles</option>
+              <option value="weight">Weight — kilograms, pounds</option>
+              <option value="temp">Temperature — °C, °F</option>
+            </select>
+          </label>
+          <div class="conv-grid" style="margin-top:14px;">
+            <label>Value
+              <input class="u-input" type="number" id="cvVal" value="1" step="any" inputmode="decimal" />
+            </label>
+            <label>From
+              <select class="u-select" id="cvFrom"></select>
+            </label>
+            <label>To
+              <select class="u-select" id="cvTo"></select>
+            </label>
+          </div>
+          <div class="u-btnrow">
+            <button class="u-btn" type="button" id="cvSwap">&#8646; Swap units</button>
+          </div>
+          <div class="conv-result" id="cvResult" aria-live="polite"></div>
+        </div>
+
+        <!-- SG Files & Recycle Bin -->
+        <div class="util-panel" id="panel-files" hidden>
+          <h3>📁 SG Files &amp; 🗑️ Recycle Bin</h3>
+          <p class="u-sub">Your little desk inside PENTARCHON. Write a note, keep it as a file, delete it into the
+            Recycle Bin — then restore it, delete it forever, or empty the bin.
+            <strong>Files live while this page is open</strong> — close the page and they are gone. Nothing leaves your device.</p>
+          <form class="file-form" id="fileForm">
+            <input class="u-input" type="text" id="fileTitle" placeholder="File name — e.g. Shopping list" maxlength="80" aria-label="File name" />
+            <textarea class="u-textarea" id="fileText" placeholder="Write your note here…" maxlength="2000" aria-label="Note text"></textarea>
+            <div>
+              <button class="u-btn gold" type="submit">＋ Save File</button>
+            </div>
+          </form>
+          <div class="file-list" id="fileList" aria-live="polite"></div>
+          <div class="bin-head">
+            <h4>🗑️ Recycle Bin</h4>
+            <span class="bin-count" id="binCount">0 in bin</span>
+            <button class="u-btn" type="button" id="binToggle" aria-expanded="false">Open Bin</button>
+            <button class="u-btn danger" type="button" id="binEmpty">Empty Bin</button>
+          </div>
+          <div class="bin-panel" id="binPanel" hidden>
+            <div id="binList"></div>
+          </div>
+        </div>
+      
+        </div>
+      </section>
+
+      <!-- 8 · THE FLEET DOCK -->
+      <section class="fold" aria-label="The Fleet Dock">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-fleet"><span class="sec-title">THE FLEET <span class="gold">DOCK</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-fleet" hidden>
+<p class="sec-sub">All 74 of Nick Santiago's published apps, moored in one dock. Tap OPEN to step aboard any of them.</p>
+          <div class="rule"></div>
+        <div class="dock" id="dock">
+          <article class="tile">
+            <span class="num">№ 1</span>
+            <span class="tname">SAFEWAY GUARDIAN</span>
+            <a class="open-btn" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 2</span>
+            <span class="tname">PROCUT STUDIO</span>
+            <a class="open-btn" href="https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 3</span>
+            <span class="tname">SnapMagic</span>
+            <a class="open-btn" href="https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 4</span>
+            <span class="tname">SG AI BAND</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 5</span>
+            <span class="tname">EVENT STUDIO</span>
+            <a class="open-btn" href="https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 6</span>
+            <span class="tname">Nick&#x27;s GitHub Universe</span>
+            <a class="open-btn" href="https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 7</span>
+            <span class="tname">SG CYBER SHIELD X</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 8</span>
+            <span class="tname">BUSINESS ARCHITECT / ENGINEER</span>
+            <a class="open-btn" href="https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 9</span>
+            <span class="tname">HERBAL GUARDIAN</span>
+            <a class="open-btn" href="https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 10</span>
+            <span class="tname">CALAMITY REPORT</span>
+            <a class="open-btn" href="https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 11</span>
+            <span class="tname">COMPUTER MEDIC</span>
+            <a class="open-btn" href="https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 12</span>
+            <span class="tname">BP DIARY — Public Edition</span>
+            <a class="open-btn" href="https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 13</span>
+            <span class="tname">SG BUILDMASTER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 14</span>
+            <span class="tname">SG JOB FINDER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 15</span>
+            <span class="tname">SG TRAVEL</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 16</span>
+            <span class="tname">SG MARKET RADAR</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 17</span>
+            <span class="tname">SG DAYBOOK</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 18</span>
+            <span class="tname">SG LEARN PROGRAMMING</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 19</span>
+            <span class="tname">SG CAREER ADVISER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 20</span>
+            <span class="tname">SG FAMILY TREE ARCHIVE</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 21</span>
+            <span class="tname">SG KNOWLEDGE ATLAS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 22</span>
+            <span class="tname">SG LEDGER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 23</span>
+            <span class="tname">SG LEGAL COMPASS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 24</span>
+            <span class="tname">SG HEALTH DESK</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 25</span>
+            <span class="tname">SG PROMO DESK</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 26</span>
+            <span class="tname">SG SHOPPING BUDDY</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 27</span>
+            <span class="tname">SG DIY MASSAGE TUTORIAL</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 28</span>
+            <span class="tname">SG COOKING TUTORIAL</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 29</span>
+            <span class="tname">SG NIHONGO &amp; KANJI</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 30</span>
+            <span class="tname">SG CAMERA TREASURES</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 31</span>
+            <span class="tname">SG FASHION DESIGN</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 32</span>
+            <span class="tname">SG SHOOTER&#x27;S EYE</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 33</span>
+            <span class="tname">SG JAPAN TRAVEL BUDDY</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 34</span>
+            <span class="tname">SG PHILIPPINES TRAVEL BUDDY</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 35</span>
+            <span class="tname">SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 36</span>
+            <span class="tname">SG CAMERA DIY MAINTENANCE (NIKON, CANON, SONY)</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 37</span>
+            <span class="tname">SG STANDOUT CAMERA</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 38</span>
+            <span class="tname">SG SHOOTER&#x27;S MAP JAPAN</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 39</span>
+            <span class="tname">SG PROPERTY COMPASS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-property-compass-ixk6orxlxe2hi8/5u3Vnwo5copyEvl-4TbT-u0EDbhMfCS6hq9A3HKYQtM">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 40</span>
+            <span class="tname">SG BUDGET WISE</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 41</span>
+            <span class="tname">SG WORLD TRAVEL BUDDY</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 42</span>
+            <span class="tname">SG COOKING PLANNER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 43</span>
+            <span class="tname">SG RETIREMENT PLANNER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk9y6Q1VSKN90TVM0Pr5AeKuksew">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 44</span>
+            <span class="tname">SG PEOPLE CIRCLE</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 45</span>
+            <span class="tname">SG STORM CHASER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 46</span>
+            <span class="tname">SG BUDGET TICKET CHASER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 47</span>
+            <span class="tname">SG eLIBRARY</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 48</span>
+            <span class="tname">SG MORNING BOARD</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 49</span>
+            <span class="tname">SG OFFICE</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 50</span>
+            <span class="tname">SG HEALTH RISK AWARENESS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 51</span>
+            <span class="tname">SG DIGITAL FRONTLINE</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-digital-frontline-wc6oxb9xoeleq/31o9sbL682cpgimAF05P1tnRoc_6QR-bUkLZRV68oKo">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 52</span>
+            <span class="tname">SG CORE OS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 53</span>
+            <span class="tname">SG HOLIDAY PLANNER</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 54</span>
+            <span class="tname">SG LOOKBOOK</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 55</span>
+            <span class="tname">QUANTUM GUARDIAN PRO</span>
+            <a class="open-btn" href="https://muse.ai/s/quantum-guardian-pro-gxd6oxixdxtgc9w/t36ahOCRvsQXhS35bIjNQUJk5izDiqvFCi91B66bavI">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 56</span>
+            <span class="tname">SG QUANTUM OS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-quantum-os-kc6oxjxxxiexguxg/HPf52O4YEDNe0tknh6dIODdWpOxYdx2D8G8Moaj1xGw">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 57</span>
+            <span class="tname">SAFEWAY-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/safeway-os-cv6oxmixywxkkxw/PIrxTzdbWS-addP30ByU-kDdhbjRQAXrpX4aQAEeBoo">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 58</span>
+            <span class="tname">AEGIS-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/aegis-os-xfxh6oxy5xpxjxyxd9/iB1ShcDBAycyZiRtfhxZIg84Sc6msijwROxG2QplPao">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 59</span>
+            <span class="tname">SG OS GATE</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 60</span>
+            <span class="tname">AETHERMIND-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/aethermind-os-xgxb6ox0xgxwxvtja/o0b3ia27IKO9oSfS1tVDlmPfVJqFfRodpU2tO-ga8fc">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 61</span>
+            <span class="tname">ELEMENTS-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/elements-os-ixf6p0textx06xu/6xNCwZm52jcCs_tyP93yCG_ZuufyIkGeUpOf8fMKcqM">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 62</span>
+            <span class="tname">QUENNE-AI-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/quenne-ai-os-jq6p0xkaymed/bXlntfb7DLubKmVOW7NjVVTW_5TJMm9cwuN_8a3GZiQ">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 63</span>
+            <span class="tname">TRI-ARCH-AI-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/tri-arch-ai-os-hg6p1exuxkxoc3/oqOsIrqqj9uZL2BOZcj3Dk9Iiw39FZfd0ORM63cPprU">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 64</span>
+            <span class="tname">TRIFORM-INTELLIGENCE-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/triform-intelligence-os-xub6p3xw3xwxcqxk/U5I64Ok3gJqtNCZ_9rdiysqS7vV73117ZKyFO-fRI_w">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 65</span>
+            <span class="tname">SG-TRINITY-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-trinity-os-df6p4bxyqxoxw7/SLMa9lzYoiv-fbfWgPsmIeTJat9QgW1rDnD2fp6HABU">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 67</span>
+            <span class="tname">QUANTUM-BIOLOGICAL-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/quantum-biological-os-sf6p5n9bxoxz8/qGmqy-eaYhfkobZl-Its_vAnCArzwyF6RszeJCQ8rqc">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 68</span>
+            <span class="tname">QUANTUM-6G-AI-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/quantum-6g-ai-os-lv6p5xg8xyq5xn/wPGeSsHygTmXiziwtRttlQZEU7yY2bIRg8IV5VRJqNg">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 69</span>
+            <span class="tname">DUAL-CORE-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/dual-core-os-wxl6p5xynnxtxh0/QBehl-UMILwDZLyaz8gukERapnMv9YfS-BzED2znwvQ">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 70</span>
+            <span class="tname">QUENNE-LINUX-AI-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/quenne-linux-ai-os-hz6p7xwxndxoxxxr/LrV6LTLjRYhvVhcVU0EyTvHZB7nTnlOeTLBzmhvQoSw">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 71</span>
+            <span class="tname">STELLARIS</span>
+            <a class="open-btn" href="https://muse.ai/s/stellaris-xcf6p8iowxduk/oZdaWgv68wRZFH-s4OZXbeAp0uD-Njn67PXmT4bRa18">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 72</span>
+            <span class="tname">ORGANOS</span>
+            <a class="open-btn" href="https://muse.ai/s/organos-rh6p97iflpj/qdjoPSa7JhNivZn4PxWj3czNNXyHDXT1c63nlrzIL0g">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 73</span>
+            <span class="tname">🐎 SG-STALLION-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-stallion-os-es6p9xqbxkxcdxk/VfQTAb4tpksydWVCLLZLhZFyeSF1Kcd1K-bLRsIaJH4">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 74</span>
+            <span class="tname">SG-HIS-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/sg-his-os-nxq6pkxpdl8bz/pdyQKzw3dGPfoUP5ofVrCspHWguMebimph9VMP0_u1s">OPEN →</a>
+          </article>
+          <article class="tile">
+            <span class="num">№ 75</span>
+            <span class="tname">QUENNE-Space-OS</span>
+            <a class="open-btn" href="https://muse.ai/s/quenne-space-os-xhxl6pyxjxgdxkaxf/dmAS9l5HfcwN1ut097rTGl_XYHRVAdnWkU_qgFOtpI8">OPEN →</a>
+          </article>
+        </div>
+      
+        </div>
+      </section>
+
+      <!-- 9 · LINEAGE -->
+      <section class="fold" aria-label="Lineage">
+        <div class="room-head">
+          <h2><button class="sec-toggle" type="button" aria-expanded="false" aria-controls="body-lineage"><span class="sec-title"><span class="gold">LINEAGE</span></span> <span class="sec-arrow" aria-hidden="true">&#9662;</span></button></h2>
+        </div>
+        <div class="sec-body" id="body-lineage" hidden>
+<div class="rule"></div>
+        <div class="lineage">
+          <p>PENTARCHON-OS was <strong>born in Nick Santiago's GitHub design</strong> — PENTARCHON AI &amp; OS 2.0 — and is <strong>awakened here as a living web edition with Muse</strong>, so anyone can walk its rooms, consult its Triad Council, and feel the elements hold their balance.</p>
+          <span class="pair">MIND-PAIR · PENTARCHON-LLM — under the Pairing Doctrine, every OS is paired with the mind written for it.</span>
+        </div>
+      
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p class="f1">Created by Nick Santiago</p>
+      <p class="f2">Powered by Muse AI</p>
+      <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed</p>
+    </footer>
+
+    <div id="screenTorch" hidden role="dialog" aria-label="Screen torch — bright white light">
+      <p>🔦 SCREEN TORCH ON</p>
+      <button type="button" id="screenTorchOff">Turn Off</button>
+    </div>
+
+    <script>
+      // Live clock (visitor's local time; labelled JST per house style of the fleet pages)
+      (function () {
+        var dateEl = document.getElementById('clock-date');
+        var timeEl = document.getElementById('clock-time');
+        var days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        function pad(n) { return (n < 10 ? '0' : '') + n; }
+        function tick() {
+          var now = new Date();
+          var jst = new Date(now.getTime() + (9 * 60 + now.getTimezoneOffset()) * 60000);
+          dateEl.textContent = days[jst.getDay()] + ', ' + months[jst.getMonth()] + ' ' + jst.getDate() + ', ' + jst.getFullYear();
+          timeEl.textContent = pad(jst.getHours()) + ':' + pad(jst.getMinutes()) + ':' + pad(jst.getSeconds());
+        }
+        tick();
+        setInterval(tick, 1000);
+      })();
+
+      // Elemental balance gauges — gentle living drift around each base value
+      (function () {
+        var gauges = Array.prototype.slice.call(document.querySelectorAll('.balance-panel .gauge'));
+        function setGauge(g, v) {
+          g.querySelector('.fill').style.width = v + '%';
+          g.querySelector('.gval').textContent = v + '%';
+        }
+        gauges.forEach(function (g) { setGauge(g, parseInt(g.querySelector('.fill').getAttribute('data-base'), 10)); });
+        var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!reduce) {
+          setInterval(function () {
+            gauges.forEach(function (g) {
+              var base = parseInt(g.querySelector('.fill').getAttribute('data-base'), 10);
+              var drift = Math.round((Math.random() * 6) - 3);
+              var v = Math.max(80, Math.min(99, base + drift));
+              setGauge(g, v);
+            });
+          }, 3200);
+        }
+      })();
+
+      // The Triad Council — a design simulation
+      (function () {
+        var scenarios = {
+          threat: {
+            michael: { v: 96, say: 'Shield raised. Every gate is checked, every door sealed — nothing enters unexamined.' },
+            gabriel: { v: 64, say: 'The warning travels to every platform at once, in one clear voice.' },
+            raphael: { v: 58, say: 'Power is rerouted to the shield, and nothing the defence needs is wasted.' }
+          },
+          platforms: {
+            michael: { v: 55, say: 'Each platform is verified before it joins the circle — trust first, then unity.' },
+            gabriel: { v: 97, say: 'One message, five voices, zero confusion. Every platform speaks as one.' },
+            raphael: { v: 72, say: 'The flow is tuned so every word leaves together and arrives together.' }
+          },
+          load: {
+            michael: { v: 61, say: 'Even under load, no process passes without inspection. The gate does not tire.' },
+            gabriel: { v: 66, say: 'Priorities are announced across the system — the urgent speaks first.' },
+            raphael: { v: 96, say: 'The load is balanced across the elements, queues are eased, and speed is restored.' }
+          }
+        };
+        var wisdom = document.getElementById('wisdom');
+        var timer = null;
+        function countUp(el, target) {
+          var start = null;
+          function step(ts) {
+            if (!start) start = ts;
+            var p = Math.min(1, (ts - start) / 1100);
+            el.textContent = Math.round(target * p) + '%';
+            if (p < 1) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        }
+        document.querySelectorAll('.sit-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            document.querySelectorAll('.sit-btn').forEach(function (b) { b.classList.remove('active'); });
+            btn.classList.add('active');
+            wisdom.classList.remove('show');
+            var s = scenarios[btn.getAttribute('data-sit')];
+            ['michael', 'gabriel', 'raphael'].forEach(function (key) {
+              document.getElementById('fill-' + key).style.width = s[key].v + '%';
+              document.getElementById('say-' + key).textContent = s[key].say;
+              countUp(document.getElementById('val-' + key), s[key].v);
+            });
+            if (timer) clearTimeout(timer);
+            timer = setTimeout(function () { wisdom.classList.add('show'); }, 1400);
+          });
+        });
+      })();
+    </script>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Utility deck: tab switching ---------- */
+        var tabs = document.querySelectorAll(".util-tab");
+        var panels = {
+          calc: document.getElementById("panel-calc"),
+          compass: document.getElementById("panel-compass"),
+          torch: document.getElementById("panel-torch"),
+          time: document.getElementById("panel-time"),
+          convert: document.getElementById("panel-convert"),
+          files: document.getElementById("panel-files")
+        };
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            tabs.forEach(function (t) { t.setAttribute("aria-pressed", "false"); });
+            tab.setAttribute("aria-pressed", "true");
+            var key = tab.getAttribute("data-util");
+            Object.keys(panels).forEach(function (k) { if (panels[k]) panels[k].hidden = (k !== key); });
+          });
+        });
+
+        /* ---------- Calculator ---------- */
+        var calcDisplay = document.getElementById("calcDisplay");
+        var calc = { cur: "0", acc: null, op: null, waiting: false };
+        function calcShow() { if (calcDisplay) calcDisplay.textContent = calc.cur; }
+        function calcCompute(a, b, op) {
+          switch (op) {
+            case "add": return a + b;
+            case "subtract": return a - b;
+            case "multiply": return a * b;
+            case "divide": return b === 0 ? NaN : a / b;
+          }
+          return b;
+        }
+        function calcFormat(n) {
+          if (typeof n !== "number" || isNaN(n) || !isFinite(n)) return "Error";
+          var r = Math.round(n * 1e10) / 1e10;
+          var s = String(r);
+          if (s.length > 14 && s.indexOf("e") === -1) s = r.toPrecision(10).replace(/\.?0+$/, "");
+          return s;
+        }
+        function calcDigit(d) {
+          if (calc.cur === "Error" || calc.waiting) { calc.cur = d; calc.waiting = false; }
+          else if (calc.cur === "0") { calc.cur = d; }
+          else if (calc.cur.replace("-", "").replace(".", "").length < 12) { calc.cur += d; }
+          calcShow();
+        }
+        function calcDecimal() {
+          if (calc.cur === "Error" || calc.waiting) { calc.cur = "0."; calc.waiting = false; }
+          else if (calc.cur.indexOf(".") === -1) { calc.cur += "."; }
+          calcShow();
+        }
+        function calcOp(nextOp) {
+          var val = parseFloat(calc.cur);
+          if (calc.cur === "Error") return;
+          if (calc.acc === null) { calc.acc = val; }
+          else if (calc.op && !calc.waiting) {
+            var res = calcCompute(calc.acc, val, calc.op);
+            calc.cur = calcFormat(res);
+            calc.acc = (calc.cur === "Error") ? null : res;
+            if (calc.cur === "Error") { calc.op = null; calcShow(); return; }
+          }
+          calc.op = nextOp;
+          calc.waiting = true;
+          calcShow();
+        }
+        function calcEquals() {
+          if (calc.op === null || calc.acc === null) return;
+          var res = calcCompute(calc.acc, parseFloat(calc.cur), calc.op);
+          calc.cur = calcFormat(res);
+          calc.acc = null; calc.op = null; calc.waiting = true;
+          calcShow();
+        }
+        document.querySelectorAll(".calc-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.hasAttribute("data-digit")) { calcDigit(btn.getAttribute("data-digit")); return; }
+            if (btn.hasAttribute("data-op")) { calcOp(btn.getAttribute("data-op")); return; }
+            var a = btn.getAttribute("data-action");
+            if (a === "clear") { calc = { cur: "0", acc: null, op: null, waiting: false }; calcShow(); }
+            else if (a === "decimal") { calcDecimal(); }
+            else if (a === "equals") { calcEquals(); }
+            else if (a === "percent") {
+              if (calc.cur !== "Error") { calc.cur = calcFormat(parseFloat(calc.cur) / 100); calcShow(); }
+            } else if (a === "back") {
+              if (!calc.waiting && calc.cur !== "Error") {
+                calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : "0";
+                if (calc.cur === "-" || calc.cur === "") calc.cur = "0";
+                calcShow();
+              }
+            }
+          });
+        });
+
+        /* ---------- Compass ---------- */
+        var compassDial = document.getElementById("compassDial");
+        var compassDeg = document.getElementById("compassDeg");
+        var compassCard = document.getElementById("compassCard");
+        var compassStatus = document.getElementById("compassStatus");
+        var compassEnable = document.getElementById("compassEnable");
+        var compassGot = false, compassListening = false, compassTimer = null;
+        var CARDINALS = ["North", "North-East", "East", "South-East", "South", "South-West", "West", "North-West"];
+        function onHeading(e) {
+          var h = null;
+          if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; }
+          else if (typeof e.alpha === "number") { h = 360 - e.alpha; }
+          if (h === null || isNaN(h)) return;
+          h = ((h % 360) + 360) % 360;
+          compassGot = true;
+          if (compassDial) compassDial.setAttribute("transform", "rotate(" + (-h) + " 100 100)");
+          if (compassDeg) compassDeg.textContent = Math.round(h) + "°";
+          if (compassCard) compassCard.textContent = CARDINALS[Math.round(h / 45) % 8];
+          if (compassStatus) compassStatus.textContent = "Live — the dial is reading your phone's sensors.";
+        }
+        function compassStart() {
+          if (compassListening) return;
+          compassListening = true;
+          window.addEventListener("deviceorientationabsolute", onHeading, true);
+          window.addEventListener("deviceorientation", onHeading, true);
+          if (compassStatus) compassStatus.textContent = "Listening for your phone's sensors… turn slowly in a circle.";
+          clearTimeout(compassTimer);
+          compassTimer = setTimeout(function () {
+            if (!compassGot && compassStatus) {
+              compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              if (compassDeg) compassDeg.textContent = "—°";
+              if (compassCard) compassCard.textContent = "No signal";
+            }
+          }, 3000);
+        }
+        if (compassEnable) {
+          compassEnable.addEventListener("click", function () {
+            if (typeof DeviceOrientationEvent === "undefined") {
+              if (compassStatus) compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              return;
+            }
+            if (typeof DeviceOrientationEvent.requestPermission === "function") {
+              DeviceOrientationEvent.requestPermission().then(function (res) {
+                if (res === "granted") { compassStart(); }
+                else if (compassStatus) { compassStatus.textContent = "Compass permission was not granted — tap ENABLE COMPASS and choose Allow."; }
+              }).catch(function () {
+                if (compassStatus) compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              });
+            } else { compassStart(); }
+          });
+        }
+
+        /* ---------- Flashlight ---------- */
+        var torchBtn = document.getElementById("torchBtn");
+        var torchMode = document.getElementById("torchMode");
+        var screenTorch = document.getElementById("screenTorch");
+        var torchStream = null, torchTrack = null, torchOn = false, torchKind = null;
+        function torchSetUI() {
+          if (!torchBtn) return;
+          torchBtn.textContent = torchOn ? "🔦 Turn Off" : "🔦 Turn On";
+          torchBtn.setAttribute("aria-pressed", torchOn ? "true" : "false");
+          torchBtn.classList.toggle("on", torchOn);
+        }
+        function torchStopCamera() {
+          if (torchStream) { torchStream.getTracks().forEach(function (t) { t.stop(); }); }
+          torchStream = null; torchTrack = null;
+        }
+        function torchScreenOn() {
+          torchKind = "screen"; torchOn = true;
+          if (screenTorch) screenTorch.hidden = false;
+          if (torchMode) torchMode.textContent = "SCREEN TORCH is on — this browser can't reach the camera flash, so the bright white screen is your light.";
+          torchSetUI();
+        }
+        function torchOff() {
+          if (torchKind === "camera" && torchTrack) {
+            try { torchTrack.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
+            torchStopCamera();
+          }
+          if (screenTorch) screenTorch.hidden = true;
+          torchOn = false; torchKind = null;
+          if (torchMode) torchMode.textContent = "Torch is off. Tap the big button to light up.";
+          torchSetUI();
+        }
+        function torchOnStart() {
+          if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+              var track = stream.getVideoTracks()[0];
+              var caps = (track && typeof track.getCapabilities === "function") ? track.getCapabilities() : {};
+              if (track && caps.torch) {
+                torchStream = stream; torchTrack = track;
+                track.applyConstraints({ advanced: [{ torch: true }] }).then(function () {
+                  torchKind = "camera"; torchOn = true;
+                  if (torchMode) torchMode.textContent = "CAMERA TORCH is on — using your phone's real flash.";
+                  torchSetUI();
+                }).catch(function () { torchStopCamera(); torchScreenOn(); });
+              } else {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                torchScreenOn();
+              }
+            }).catch(function () { torchScreenOn(); });
+          } else { torchScreenOn(); }
+        }
+        if (torchBtn) {
+          torchBtn.addEventListener("click", function () { if (torchOn) { torchOff(); } else { torchOnStart(); } });
+        }
+        var screenTorchOff = document.getElementById("screenTorchOff");
+        if (screenTorchOff) { screenTorchOff.addEventListener("click", torchOff); }
+
+        /* ---------- Stopwatch ---------- */
+        var swDisplay = document.getElementById("swDisplay");
+        var swToggle = document.getElementById("swToggle");
+        var swLaps = document.getElementById("swLaps");
+        var swElapsed = 0, swStartAt = 0, swTimer = null, swLapCount = 0;
+        function swFmt(ms) {
+          var t = Math.floor(ms / 100);
+          var m = Math.floor(t / 600), s = Math.floor((t % 600) / 10), d = t % 10;
+          return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + d;
+        }
+        function swNow() { return swElapsed + (swTimer ? (Date.now() - swStartAt) : 0); }
+        function swRender() { if (swDisplay) swDisplay.textContent = swFmt(swNow()); }
+        if (swToggle) {
+          swToggle.addEventListener("click", function () {
+            if (swTimer) {
+              swElapsed = swNow(); clearInterval(swTimer); swTimer = null;
+              swToggle.textContent = "Start";
+            } else {
+              swStartAt = Date.now();
+              swTimer = setInterval(swRender, 47);
+              swToggle.textContent = "Stop";
+            }
+            swRender();
+          });
+        }
+        var swLapBtn = document.getElementById("swLap");
+        if (swLapBtn) {
+          swLapBtn.addEventListener("click", function () {
+            swLapCount++;
+            var li = document.createElement("li");
+            li.textContent = "Lap " + swLapCount + " — " + swFmt(swNow());
+            if (swLaps) swLaps.appendChild(li);
+          });
+        }
+        var swResetBtn = document.getElementById("swReset");
+        if (swResetBtn) {
+          swResetBtn.addEventListener("click", function () {
+            if (swTimer) { clearInterval(swTimer); swTimer = null; }
+            swElapsed = 0; swLapCount = 0;
+            if (swToggle) swToggle.textContent = "Start";
+            if (swLaps) swLaps.innerHTML = "";
+            swRender();
+          });
+        }
+
+        /* ---------- Countdown timer ---------- */
+        var tmDisplay = document.getElementById("tmDisplay");
+        var tmMin = document.getElementById("tmMin");
+        var tmSec = document.getElementById("tmSec");
+        var tmToggle = document.getElementById("tmToggle");
+        var tmState = document.getElementById("tmState");
+        var tmLeft = null, tmTimer = null, tmEndAt = 0, audioCtx = null;
+        function tmFmt(totalSec) {
+          var m = Math.floor(totalSec / 60), s = totalSec % 60;
+          return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+        }
+        function tmInputSeconds() {
+          var m = parseInt(tmMin && tmMin.value, 10) || 0;
+          var s = parseInt(tmSec && tmSec.value, 10) || 0;
+          return Math.max(0, m * 60 + s);
+        }
+        function tmRender() {
+          if (!tmDisplay) return;
+          var v = (tmLeft === null) ? tmInputSeconds() : Math.max(0, Math.ceil((tmEndAt - Date.now()) / 1000));
+          if (tmTimer === null && tmLeft !== null) v = tmLeft;
+          tmDisplay.textContent = tmFmt(v);
+        }
+        function tmBeep() {
+          try {
+            if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+            if (!audioCtx) return;
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            [0, 0.45, 0.9].forEach(function (off) {
+              var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = "sine"; o.frequency.value = 880;
+              var t0 = audioCtx.currentTime + off;
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(t0); o.stop(t0 + 0.4);
+            });
+          } catch (e) {}
+        }
+        function tmFinish() {
+          clearInterval(tmTimer); tmTimer = null; tmLeft = 0;
+          if (tmDisplay) { tmDisplay.textContent = "00:00"; tmDisplay.classList.add("finished"); }
+          if (tmState) { tmState.textContent = "⏰ FINISHED — time is up!"; tmState.classList.add("done"); }
+          if (tmToggle) tmToggle.textContent = "Start Timer";
+          tmBeep();
+        }
+        if (tmToggle) {
+          tmToggle.addEventListener("click", function () {
+            if (tmTimer) {
+              tmLeft = Math.max(0, Math.ceil((tmEndAt - Date.now()) / 1000));
+              clearInterval(tmTimer); tmTimer = null;
+              tmToggle.textContent = "Resume";
+              if (tmState) { tmState.textContent = "Paused."; tmState.classList.remove("done"); }
+              tmRender();
+              return;
+            }
+            if (tmLeft === null || tmLeft <= 0) {
+              tmLeft = tmInputSeconds();
+              if (tmLeft <= 0) {
+                if (tmState) tmState.textContent = "Set some minutes or seconds first.";
+                return;
+              }
+            }
+            if (tmDisplay) tmDisplay.classList.remove("finished");
+            if (tmState) { tmState.textContent = "Counting down…"; tmState.classList.remove("done"); }
+            tmEndAt = Date.now() + tmLeft * 1000;
+            tmTimer = setInterval(function () {
+              if (Date.now() >= tmEndAt) { tmFinish(); } else { tmRender(); }
+            }, 200);
+            tmToggle.textContent = "Pause";
+            tmRender();
+          });
+        }
+        var tmResetBtn = document.getElementById("tmReset");
+        if (tmResetBtn) {
+          tmResetBtn.addEventListener("click", function () {
+            if (tmTimer) clearInterval(tmTimer);
+            tmTimer = null; tmLeft = null;
+            if (tmDisplay) tmDisplay.classList.remove("finished");
+            if (tmState) { tmState.textContent = ""; tmState.classList.remove("done"); }
+            if (tmToggle) tmToggle.textContent = "Start Timer";
+            tmRender();
+          });
+        }
+        if (tmMin) tmMin.addEventListener("input", function () { if (!tmTimer && tmLeft === null) tmRender(); });
+        if (tmSec) tmSec.addEventListener("input", function () { if (!tmTimer && tmLeft === null) tmRender(); });
+        tmRender();
+
+        /* ---------- Unit converter ---------- */
+        var cvCat = document.getElementById("cvCat");
+        var cvVal = document.getElementById("cvVal");
+        var cvFrom = document.getElementById("cvFrom");
+        var cvTo = document.getElementById("cvTo");
+        var cvResult = document.getElementById("cvResult");
+        var CV_UNITS = {
+          length: [
+            { id: "m", label: "Metres (m)", factor: 1 },
+            { id: "km", label: "Kilometres (km)", factor: 1000 },
+            { id: "mi", label: "Miles (mi)", factor: 1609.344 }
+          ],
+          weight: [
+            { id: "kg", label: "Kilograms (kg)", factor: 1 },
+            { id: "lb", label: "Pounds (lb)", factor: 0.45359237 }
+          ],
+          temp: [
+            { id: "c", label: "Celsius (°C)" },
+            { id: "f", label: "Fahrenheit (°F)" }
+          ]
+        };
+        var CV_SHORT = { m: "m", km: "km", mi: "mi", kg: "kg", lb: "lb", c: "°C", f: "°F" };
+        function cvFillUnits() {
+          var units = CV_UNITS[cvCat.value];
+          cvFrom.innerHTML = ""; cvTo.innerHTML = "";
+          units.forEach(function (u, i) {
+            var o1 = document.createElement("option"); o1.value = u.id; o1.textContent = u.label;
+            var o2 = document.createElement("option"); o2.value = u.id; o2.textContent = u.label;
+            cvFrom.appendChild(o1); cvTo.appendChild(o2);
+          });
+          cvFrom.selectedIndex = 0;
+          cvTo.selectedIndex = units.length > 1 ? 1 : 0;
+        }
+        function cvNum(n) {
+          if (!isFinite(n)) return "—";
+          var r = Math.round(n * 1e6) / 1e6;
+          return String(r);
+        }
+        function cvConvert() {
+          var v = parseFloat(cvVal.value);
+          var cat = cvCat.value, from = cvFrom.value, to = cvTo.value;
+          if (isNaN(v)) { cvResult.textContent = "Type a number to convert."; return; }
+          var out;
+          if (cat === "temp") {
+            var c = (from === "c") ? v : (v - 32) * 5 / 9;
+            out = (to === "c") ? c : c * 9 / 5 + 32;
+          } else {
+            var units = CV_UNITS[cat], fF = null, fT = null;
+            units.forEach(function (u) { if (u.id === from) fF = u.factor; if (u.id === to) fT = u.factor; });
+            out = v * fF / fT;
+          }
+          cvResult.innerHTML = "";
+          var span = document.createElement("span");
+          span.className = "mono";
+          span.textContent = cvNum(v) + " " + CV_SHORT[from] + "  =  " + cvNum(out) + " " + CV_SHORT[to];
+          cvResult.appendChild(span);
+        }
+        if (cvCat) {
+          cvCat.addEventListener("change", function () { cvFillUnits(); cvConvert(); });
+          cvVal.addEventListener("input", cvConvert);
+          cvFrom.addEventListener("change", cvConvert);
+          cvTo.addEventListener("change", cvConvert);
+          var cvSwap = document.getElementById("cvSwap");
+          if (cvSwap) cvSwap.addEventListener("click", function () {
+            var i = cvFrom.selectedIndex; cvFrom.selectedIndex = cvTo.selectedIndex; cvTo.selectedIndex = i;
+            cvConvert();
+          });
+          cvFillUnits(); cvConvert();
+        }
+
+        /* ---------- SG Files & Recycle Bin (this page session only) ---------- */
+        var fileForm = document.getElementById("fileForm");
+        var fileTitle = document.getElementById("fileTitle");
+        var fileText = document.getElementById("fileText");
+        var fileList = document.getElementById("fileList");
+        var binPanel = document.getElementById("binPanel");
+        var binList = document.getElementById("binList");
+        var binCount = document.getElementById("binCount");
+        var binToggle = document.getElementById("binToggle");
+        var files = [], bin = [], fileSeq = 0;
+        function renderFiles() {
+          if (!fileList) return;
+          fileList.innerHTML = "";
+          if (!files.length) {
+            var p = document.createElement("p");
+            p.className = "empty-note";
+            p.textContent = "No files on the desk yet — write your first note above.";
+            fileList.appendChild(p);
+          }
+          files.forEach(function (f) {
+            var card = document.createElement("div");
+            card.className = "file-card";
+            var icon = document.createElement("span");
+            icon.className = "fi"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "📄";
+            var body = document.createElement("div");
+            body.className = "fb";
+            var t = document.createElement("p");
+            t.className = "ft"; t.textContent = f.title;
+            var x = document.createElement("p");
+            x.className = "fx"; x.textContent = f.text;
+            body.appendChild(t); body.appendChild(x);
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "u-btn danger"; del.textContent = "🗑️ Delete";
+            del.setAttribute("aria-label", "Delete " + f.title + " to the Recycle Bin");
+            del.addEventListener("click", function () {
+              files = files.filter(function (g) { return g.id !== f.id; });
+              bin.push(f);
+              renderFiles(); renderBin();
+            });
+            card.appendChild(icon); card.appendChild(body); card.appendChild(del);
+            fileList.appendChild(card);
+          });
+        }
+        function renderBin() {
+          if (binCount) binCount.textContent = bin.length + (bin.length === 1 ? " file in bin" : " files in bin");
+          if (!binList) return;
+          binList.innerHTML = "";
+          if (!bin.length) {
+            var p = document.createElement("p");
+            p.className = "empty-note";
+            p.textContent = "The bin is empty. Deleted files land here first — nothing is gone until you say so.";
+            binList.appendChild(p);
+          }
+          bin.forEach(function (f) {
+            var card = document.createElement("div");
+            card.className = "bin-card";
+            var t = document.createElement("span");
+            t.className = "bt"; t.textContent = "🗑️ " + f.title;
+            var restore = document.createElement("button");
+            restore.type = "button"; restore.className = "u-btn"; restore.textContent = "Restore";
+            restore.setAttribute("aria-label", "Restore " + f.title);
+            restore.addEventListener("click", function () {
+              bin = bin.filter(function (g) { return g.id !== f.id; });
+              files.push(f);
+              renderFiles(); renderBin();
+            });
+            var forever = document.createElement("button");
+            forever.type = "button"; forever.className = "u-btn danger"; forever.textContent = "Delete Forever";
+            forever.setAttribute("aria-label", "Delete " + f.title + " forever");
+            forever.addEventListener("click", function () {
+              bin = bin.filter(function (g) { return g.id !== f.id; });
+              renderBin();
+            });
+            card.appendChild(t); card.appendChild(restore); card.appendChild(forever);
+            binList.appendChild(card);
+          });
+        }
+        if (fileForm) {
+          fileForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var title = (fileTitle.value || "").trim() || "Untitled note";
+            var text = (fileText.value || "").trim();
+            fileSeq++;
+            files.push({ id: fileSeq, title: title, text: text || "(no text)" });
+            fileTitle.value = ""; fileText.value = "";
+            renderFiles();
+            fileTitle.focus();
+          });
+        }
+        if (binToggle) {
+          binToggle.addEventListener("click", function () {
+            var open = binPanel.hidden;
+            binPanel.hidden = !open;
+            binToggle.textContent = open ? "Close Bin" : "Open Bin";
+            binToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          });
+        }
+        var binEmpty = document.getElementById("binEmpty");
+        if (binEmpty) {
+          binEmpty.addEventListener("click", function () { bin = []; renderBin(); });
+        }
+        /* one starter file so the desk is alive on arrival */
+        fileSeq++;
+        files.push({ id: fileSeq, title: "Welcome to SG FILES", text: "This is your desk inside PENTARCHON-OS. Save notes as files, delete them into the Recycle Bin, and restore them any time — all while this page is open." });
+        renderFiles(); renderBin();
+      })();
+    </script>
+    <script>
+      (function () {
+        "use strict";
+        /* ---------- Collapsible sections: tap a section title to open / close it ---------- */
+        document.querySelectorAll(".sec-toggle").forEach(function (btn) {
+          var body = document.getElementById(btn.getAttribute("aria-controls"));
+          if (!body) return;
+          btn.addEventListener("click", function () {
+            var open = btn.getAttribute("aria-expanded") === "true";
+            btn.setAttribute("aria-expanded", open ? "false" : "true");
+            body.hidden = open;
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
