@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<link rel="icon" href="data:,"/>
+<title>SG RETIREMENT PLANNER</title>
+<style>
+:root{
+  --navy:#0e1f3d; --navy2:#16294f; --gold:#c9a227; --gold2:#e8c95a;
+  --bg:#f6f3ec; --card:#ffffff; --ink:#1c2432; --muted:#5a6474;
+  --line:#ddd5c2; --good:#1e7a46; --warn:#b3541e; --soft:#fdf6e0;
+  --radius:18px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55}
+img{max-width:100%;display:block}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+/* HERO */
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 70%);color:#fff;border-radius:0 0 28px 28px;overflow:hidden}
+.hero-in{max-width:1060px;margin:0 auto;padding:22px 16px 0}
+.langrow{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.langbtn{flex:1;min-width:100px;min-height:52px;border-radius:14px;border:2px solid var(--gold);background:transparent;color:#fff;font-size:19px;font-weight:800;cursor:pointer;padding:10px}
+.langbtn.on{background:var(--gold);color:#141414}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:center;padding-bottom:26px}
+.hero h1{font-size:clamp(32px,6vw,52px);line-height:1.08;margin:0 0 12px;letter-spacing:.5px}
+.hero h1 .gold{color:var(--gold2)}
+.hero p.lead{font-size:clamp(19px,2.6vw,23px);margin:0 0 16px;color:#e8ecf5}
+.hero .worry{background:rgba(255,255,255,.09);border:1px solid rgba(201,162,39,.55);border-radius:14px;padding:14px 16px;font-size:18px}
+.hero img{border-radius:18px;width:100%;height:100%;object-fit:cover;min-height:260px;border:3px solid var(--gold)}
+/* NAV */
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0 6px}
+.nav a{flex:1 1 160px;text-align:center;text-decoration:none;background:var(--navy);color:#fff;font-weight:800;font-size:19px;padding:16px 10px;border-radius:14px;border-bottom:5px solid var(--gold);min-height:56px}
+.nav a:active{transform:translateY(2px)}
+/* SECTIONS */
+section{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px 20px;margin-top:22px}
+section h2{font-size:clamp(26px,4vw,34px);margin:0 0 6px;color:var(--navy)}
+section .sub{color:var(--muted);margin:0 0 18px;font-size:18px}
+h3{font-size:22px;margin:20px 0 8px}
+/* FORM */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field label{display:block;font-weight:800;margin-bottom:6px;font-size:18px}
+.field input,.field select{width:100%;font-size:21px;padding:14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);min-height:56px}
+.currow{display:flex;gap:10px;margin-bottom:16px}
+.curbtn{flex:1;min-height:52px;font-size:21px;font-weight:800;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.curbtn.on{background:var(--navy);color:#fff;border-color:var(--gold)}
+.bigbtn{display:block;width:100%;min-height:62px;font-size:22px;font-weight:900;background:var(--gold);color:#171205;border:none;border-radius:14px;cursor:pointer;margin-top:18px;box-shadow:0 5px 0 #8f7414}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #8f7414}
+.result{margin-top:20px;background:var(--soft);border:2px solid var(--gold);border-radius:14px;padding:18px}
+.result .big{font-size:26px;font-weight:900;line-height:1.3}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat .n{font-size:24px;font-weight:900}
+.stat .l{font-size:15px;color:var(--muted)}
+.barwrap{margin-top:16px}
+.barlab{display:flex;justify-content:space-between;font-weight:700;font-size:17px}
+.bar{height:30px;border-radius:8px;background:#e7e0cd;overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%}
+.tips{margin:12px 0 0;padding-left:22px}
+.tips li{margin:6px 0}
+/* CARDS */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--card)}
+.card .ic{font-size:34px}
+.card h4{margin:8px 0 6px;font-size:20px}
+.card p{margin:0;color:var(--muted);font-size:17px}
+/* CHECKLIST */
+.check{list-style:none;margin:0;padding:0}
+.check li{display:flex;gap:12px;align-items:flex-start;padding:13px 10px;border-bottom:1px solid var(--line)}
+.check li:last-child{border-bottom:none}
+.tog{flex:0 0 auto;width:46px;height:46px;border-radius:12px;border:2px solid var(--gold);background:var(--card);font-size:22px;cursor:pointer;color:var(--ink)}
+li.done .txt{opacity:.55;text-decoration:line-through}
+li.done .tog{background:var(--good);color:#fff;border-color:var(--good)}
+li.done .tog::after{content:"✓"}
+.check .txt{font-size:18px;padding-top:8px}
+/* JOY */
+.joygrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.joybtn{min-height:58px;font-size:18px;font-weight:700;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;padding:10px}
+.joybtn.on{background:var(--navy);color:#fff;border-color:var(--gold)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo img{border-radius:14px;height:230px;width:100%;object-fit:cover}
+/* TIMELINE */
+.tl{border-left:5px solid var(--gold);margin-left:8px;padding-left:20px}
+.tl .step{margin-bottom:20px;position:relative}
+.tl .step::before{content:"";position:absolute;left:-31px;top:6px;width:17px;height:17px;border-radius:50%;background:var(--gold);border:3px solid var(--navy)}
+.tl h4{margin:0 0 4px;font-size:21px}
+.tl p{margin:0;color:var(--muted);font-size:17px}
+.planbox{background:var(--soft);border:2px dashed var(--gold);border-radius:14px;padding:16px;white-space:pre-wrap;font-size:18px;min-height:120px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btnrow button{flex:1;min-width:150px;min-height:56px;font-size:19px;font-weight:800;border-radius:12px;cursor:pointer;border:2px solid var(--navy);background:var(--navy);color:#fff}
+.btnrow button.alt{background:var(--card);color:var(--ink);border-color:var(--line)}
+.note{font-size:16px;color:var(--muted)}
+footer{margin-top:26px;text-align:center;color:var(--muted);font-size:16px;padding:0 10px}
+@media (max-width:720px){
+  .hero-grid,.grid2,.grid3,.duo{grid-template-columns:1fr}
+  .statrow{grid-template-columns:1fr 1fr 1fr}
+  .stat .n{font-size:19px}
+  body{font-size:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="langrow" role="group" aria-label="Language">
+      <button class="langbtn on" data-lang="en">ENGLISH</button>
+      <button class="langbtn" data-lang="ja">日本語</button>
+      <button class="langbtn" data-lang="es">ESPAÑOL</button>
+    </div>
+    <div class="hero-grid">
+      <div>
+        <h1>SG <span class="gold" data-t="title">RETIREMENT PLANNER</span></h1>
+        <p class="lead" data-t="lead">A calm, step-by-step guide for the years after work — even on a small pension. Plan the money, guard your health, and save room for joy.</p>
+        <div class="worry" data-t="worry">💛 “My pension is small. Sickness is always around.” — You are not alone, and you are not without a plan. This page walks with you, one honest step at a time.</div>
+      </div>
+      <img src="assets/img-01.jpg" alt="A smiling elderly couple laughing together in a sunny green park"/>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="nav">
+    <a href="#pension" data-t="nav1">💰 Pension Check</a>
+    <a href="#health" data-t="nav2">🏥 Health Shield</a>
+    <a href="#joy" data-t="nav3">❤️ Enjoy Life</a>
+    <a href="#roadmap" data-t="nav4">🗓️ My Roadmap</a>
+    <a href="#plan" data-t="nav5">📋 My Plan</a>
+  </nav>
+
+  <!-- PENSION CALCULATOR -->
+  <section id="pension">
+    <h2 data-t="pTitle">💰 Pension Check — Know Your Numbers</h2>
+    <p class="sub" data-t="pSub">Type your real numbers. No judgement — just a clear picture, and what to do about it. Nothing you type leaves this phone.</p>
+
+    <div class="currow" role="group" aria-label="Currency">
+      <button class="curbtn on" data-cur="¥">¥ Yen</button>
+      <button class="curbtn" data-cur="₱">₱ Peso</button>
+      <button class="curbtn" data-cur="$">$ Dollar</button>
+    </div>
+
+    <div class="grid3">
+      <div class="field"><label data-t="fAge">Your age now</label><input id="age" type="number" inputmode="numeric" value="60" min="30" max="95"></div>
+      <div class="field"><label data-t="fRetire">Age you stop full-time work</label><input id="retire" type="number" inputmode="numeric" value="65" min="40" max="90"></div>
+      <div class="field"><label data-t="fUntil">Plan your money until age</label><input id="until" type="number" inputmode="numeric" value="90" min="70" max="105"></div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="field"><label data-t="fPension">Monthly pension (expected)</label><input id="pensionIn" type="number" inputmode="numeric" value="120000" min="0"></div>
+      <div class="field"><label data-t="fOther">Other monthly income in retirement (part-time, rent…)</label><input id="otherIn" type="number" inputmode="numeric" value="30000" min="0"></div>
+      <div class="field"><label data-t="fSpend">Monthly spending in retirement</label><input id="spendIn" type="number" inputmode="numeric" value="170000" min="0"></div>
+      <div class="field"><label data-t="fSaveNow">Savings you have now</label><input id="saveNow" type="number" inputmode="numeric" value="3000000" min="0"></div>
+      <div class="field"><label data-t="fSaveMo">You can still save each month until retirement</label><input id="saveMo" type="number" inputmode="numeric" value="20000" min="0"></div>
+      <div class="field"><label data-t="fJoy">Monthly “joy budget” you want to protect</label><input id="joyIn" type="number" inputmode="numeric" value="15000" min="0"></div>
+    </div>
+
+    <button class="bigbtn" id="calcBtn" data-t="calc">✦ SEE MY PICTURE</button>
+
+    <div class="result" id="result" hidden>
+      <div class="big" id="verdict"></div>
+      <div class="statrow">
+        <div class="stat"><div class="n" id="stYears">–</div><div class="l" data-t="sYears">Years until retirement</div></div>
+        <div class="stat"><div class="n" id="stPot">–</div><div class="l" data-t="sPot">Savings at retirement</div></div>
+        <div class="stat"><div class="n" id="stGap">–</div><div class="l" data-t="sGap">Monthly gap to cover</div></div>
+      </div>
+      <div class="barwrap">
+        <div class="barlab"><span data-t="bIn">Money in (pension + other)</span><span id="bInVal"></span></div>
+        <div class="bar"><i id="bInBar" style="background:var(--good)"></i></div>
+        <div class="barlab"><span data-t="bOut">Money out (spending)</span><span id="bOutVal"></span></div>
+        <div class="bar"><i id="bOutBar" style="background:var(--warn)"></i></div>
+      </div>
+      <p id="coverLine" style="font-weight:700;margin:6px 0 0"></p>
+      <h3 data-t="tipsTitle">Ways to close the gap</h3>
+      <ul class="tips" id="tips"></ul>
+    </div>
+  </section>
+
+  <!-- SMALL PENSION STRATEGIES -->
+  <section>
+    <h2 data-t="stratTitle">🌱 Small Pension, Big Life — 6 Honest Levers</h2>
+    <p class="sub" data-t="stratSub">A small pension is a starting point, not a sentence. These are the levers real people use.</p>
+    <div class="cards">
+      <div class="card"><div class="ic">⏳</div><h4 data-t="c1t">Delay the pension if you can</h4><p data-t="c1p">In Japan, starting nenkin later (up to 75) raises each monthly payment for life. Even 1–2 years helps. Check your yearly ねんきん定期便 statement.</p></div>
+      <div class="card"><div class="ic">🧑‍🔧</div><h4 data-t="c2t">Joy work, part-time</h4><p data-t="c2p">A few days a week doing something you like — shop help, school crossing, photography — closes the gap and keeps body and mind awake.</p></div>
+      <div class="card"><div class="ic">🏠</div><h4 data-t="c3t">Cut fixed costs first</h4><p data-t="c3p">Rent, phone, insurance, subscriptions: fixed costs repeat every month, so one cut pays you 12 times a year, forever.</p></div>
+      <div class="card"><div class="ic">🍚</div><h4 data-t="c4t">Cook smart, eat well</h4><p data-t="c4p">Home cooking is the biggest flexible saving — and it protects health too. Plan the week, buy what is in season, waste nothing.</p></div>
+      <div class="card"><div class="ic">🎁</div><h4 data-t="c5t">Use every benefit you earned</h4><p data-t="c5p">Senior discounts, municipal support, health-check subsidies, SSS/GSIS benefits in the Philippines — ask at your city office. It is yours; you paid in.</p></div>
+      <div class="card"><div class="ic">🛡️</div><h4 data-t="c6t">Protect the pot</h4><p data-t="c6p">No “guaranteed rich” schemes, no lending the retirement pot. If it sounds too sweet, it is a trap. Keep money where you can see it.</p></div>
+    </div>
+  </section>
+
+  <!-- HEALTH SHIELD -->
+  <section id="health">
+    <h2 data-t="hTitle">🏥 Health Shield — Because Sickness Is Always Around</h2>
+    <p class="sub" data-t="hSub">We cannot stop sickness. We can stop it from becoming a money disaster. Tap each item as you get it done — this visit only, start fresh each time.</p>
+    <div class="duo">
+      <img src="assets/img-02.jpg" alt="An older woman walking confidently on a sunny park path"/>
+      <img src="assets/img-03.jpg" alt="An older couple enjoying a morning walk together in a park"/>
+    </div>
+    <h3 data-t="hListT">Your shield — 8 pieces</h3>
+    <ul class="check" id="healthList">
+      <li><button class="tog" aria-label="mark done"></button><span class="txt" data-t="hl1">Emergency cushion: aim for 3–6 months of spending kept separate, only for illness or urgent repairs.</span></li>
+      <li><button class="tog" aria-label="mark done"></button><span class="txt" data-t="hl2">Know your health insurance card, clinic, and hospital — keep copies in one envelope at home.</span></li>
+      <li><button class="tog" aria-label="mark done"></button><span class="txt" data-t="hl3">Yearly health check (人間ドック / 特定健診) — early finds are cheaper and kinder than late ones.</span></li>
+      <li><button class="tog" aria-label="mark done"></button><span class="txt" data-t="hl4">Daily medicine list written down, with doses — one copy in your wallet, one at home.</span></li>
+      <li><button class="tog" aria-label="mark done"></button><span class="txt" data-t="hl5">Move every day: a 30-minute walk is free medicine for heart, joints, sleep and mood.</span></li>
+      <li><button class="tog" aria-label="mark done"></button><span class="txt" data-t="hl6">Eat and sleep like it matters — protein, vegetables, water; screens off before bed.</span></li>
+      <li><button class="tog" aria-label="mark done"></button><span class="txt" data-t="hl7">One person who knows: a family member or friend who knows where your papers and wishes are.</span></li>
+      <li><button class="tog" aria-label="mark done"></button><span class="txt" data-t="hl8">Review insurance once a year — pay only for cover you truly need; cancel the rest.</span></li>
+    </ul>
+    <p class="note" data-t="hNote">In Japan, the 高額療養費 (high-cost medical care) system caps what you pay per month at hospital — ask the hospital desk before you worry. In the Philippines, keep PhilHealth membership active.</p>
+  </section>
+
+  <!-- ENJOY LIFE -->
+  <section id="joy">
+    <h2 data-t="jTitle">❤️ Enjoy Life to the Fullest</h2>
+    <p class="sub" data-t="jSub">Retirement is not the waiting room of life. Protect a joy budget — even a small one — and spend it on purpose. Tap the joys you want in your weeks:</p>
+    <img src="assets/img-04.jpg" alt="An elderly couple embracing while watching a golden sunset over the ocean" style="border-radius:14px;width:100%;height:280px;object-fit:cover;margin-bottom:16px"/>
+    <div class="joygrid" id="joyGrid">
+      <button class="joybtn" data-joy="walk">🚶 <span data-t="jy1">Morning walks</span></button>
+      <button class="joybtn" data-joy="photo">📷 <span data-t="jy2">Photography</span></button>
+      <button class="joybtn" data-joy="family">👨‍👩‍👧 <span data-t="jy3">Family time</span></button>
+      <button class="joybtn" data-joy="travel">🧳 <span data-t="jy4">Small trips</span></button>
+      <button class="joybtn" data-joy="cook">🍳 <span data-t="jy5">Cooking favourites</span></button>
+      <button class="joybtn" data-joy="garden">🌿 <span data-t="jy6">Garden / plants</span></button>
+      <button class="joybtn" data-joy="music">🎵 <span data-t="jy7">Music & singing</span></button>
+      <button class="joybtn" data-joy="friends">☕ <span data-t="jy8">Coffee with friends</span></button>
+      <button class="joybtn" data-joy="learn">📚 <span data-t="jy9">Learn something new</span></button>
+      <button class="joybtn" data-joy="help">🤝 <span data-t="jy10">Help others</span></button>
+    </div>
+    <div class="cards" style="margin-top:16px">
+      <div class="card"><div class="ic">🎫</div><h4 data-t="jc1t">Free & cheap joys are real joys</h4><p data-t="jc1p">Parks, libraries, community halls, shrine and temple walks, senior cinema days — a full calendar does not need a full wallet.</p></div>
+      <div class="card"><div class="ic">📅</div><h4 data-t="jc2t">One joy per week, minimum</h4><p data-t="jc2p">Put it on the calendar like a doctor’s appointment. Joy that is scheduled happens; joy that is “someday” does not.</p></div>
+      <div class="card"><div class="ic">💛</div><h4 data-t="jc3t">Spend on people, not things</h4><p data-t="jc3p">A shared meal, a train ride to see a friend, a grandchild’s ice cream — memories outlast purchases, every time.</p></div>
+    </div>
+  </section>
+
+  <!-- ROADMAP -->
+  <section id="roadmap">
+    <h2 data-t="rTitle">🗓️ My Roadmap — Decade by Decade</h2>
+    <p class="sub" data-t="rSub">You do not have to do everything today. Each decade has its own job.</p>
+    <div class="tl">
+      <div class="step"><h4 data-t="r1t">50s — Build the runway</h4><p data-t="r1p">Read your pension statement every year. Kill debts. Start the emergency cushion. Keep working skills warm.</p></div>
+      <div class="step"><h4 data-t="r2t">60s — Choose your shape</h4><p data-t="r2p">Decide when to start the pension and whether part-time joy work fits. Downsize fixed costs. Get the full health check.</p></div>
+      <div class="step"><h4 data-t="r3t">70s — Enjoy on purpose</h4><p data-t="r3p">Travel while knees are happy. Simplify the house and papers. Keep walking daily. Teach what you know.</p></div>
+      <div class="step"><h4 data-t="r4t">80s+ — Light and close</h4><p data-t="r4p">Everything within easy reach: home, doctors, friends, family. Small daily pleasures, well protected. Ask for help early — it is strength, not shame.</p></div>
+    </div>
+  </section>
+
+  <!-- MY PLAN -->
+  <section id="plan">
+    <h2 data-t="plTitle">📋 My Retirement Plan</h2>
+    <p class="sub" data-t="plSub">Your picture and your chosen joys, gathered in one place. Copy it or save it as a file — it is yours.</p>
+    <div class="planbox" id="planBox">…</div>
+    <div class="btnrow">
+      <button id="copyBtn" data-t="copy">📋 COPY MY PLAN</button>
+      <button id="dlBtn" class="alt" data-t="dl">⬇ SAVE AS FILE</button>
+    </div>
+    <p class="note" id="copyMsg" style="margin-top:10px"></p>
+  </section>
+
+  <footer>
+    <p data-t="foot">SG RETIREMENT PLANNER — general education only, not financial or medical advice. Pension rules change; confirm your own figures with your pension office, city hall, SSS/GSIS or PhilHealth. Made with 💛 for everyone planning a good life on an honest pension.</p>
+  </footer>
+</div>
+
+<script>
+var I18N = {
+en:{title:"RETIREMENT PLANNER",lead:"A calm, step-by-step guide for the years after work — even on a small pension. Plan the money, guard your health, and save room for joy.",worry:"💛 “My pension is small. Sickness is always around.” — You are not alone, and you are not without a plan. This page walks with you, one honest step at a time.",nav1:"💰 Pension Check",nav2:"🏥 Health Shield",nav3:"❤️ Enjoy Life",nav4:"🗓️ My Roadmap",nav5:"📋 My Plan",pTitle:"💰 Pension Check — Know Your Numbers",pSub:"Type your real numbers. No judgement — just a clear picture, and what to do about it. Nothing you type leaves this phone.",fAge:"Your age now",fRetire:"Age you stop full-time work",fUntil:"Plan your money until age",fPension:"Monthly pension (expected)",fOther:"Other monthly income in retirement (part-time, rent…)",fSpend:"Monthly spending in retirement",fSaveNow:"Savings you have now",fSaveMo:"You can still save each month until retirement",fJoy:"Monthly “joy budget” you want to protect",calc:"✦ SEE MY PICTURE",sYears:"Years until retirement",sPot:"Savings at retirement",sGap:"Monthly gap to cover",bIn:"Money in (pension + other)",bOut:"Money out (spending)",tipsTitle:"Ways to close the gap",stratTitle:"🌱 Small Pension, Big Life — 6 Honest Levers",stratSub:"A small pension is a starting point, not a sentence. These are the levers real people use.",c1t:"Delay the pension if you can",c1p:"In Japan, starting nenkin later (up to 75) raises each monthly payment for life. Even 1–2 years helps. Check your yearly ねんきん定期便 statement.",c2t:"Joy work, part-time",c2p:"A few days a week doing something you like — shop help, school crossing, photography — closes the gap and keeps body and mind awake.",c3t:"Cut fixed costs first",c3p:"Rent, phone, insurance, subscriptions: fixed costs repeat every month, so one cut pays you 12 times a year, forever.",c4t:"Cook smart, eat well",c4p:"Home cooking is the biggest flexible saving — and it protects health too. Plan the week, buy what is in season, waste nothing.",c5t:"Use every benefit you earned",c5p:"Senior discounts, municipal support, health-check subsidies, SSS/GSIS benefits in the Philippines — ask at your city office. It is yours; you paid in.",c6t:"Protect the pot",c6p:"No “guaranteed rich” schemes, no lending the retirement pot. If it sounds too sweet, it is a trap. Keep money where you can see it.",hTitle:"🏥 Health Shield — Because Sickness Is Always Around",hSub:"We cannot stop sickness. We can stop it from becoming a money disaster. Tap each item as you get it done — this visit only, start fresh each time.",hListT:"Your shield — 8 pieces",hl1:"Emergency cushion: aim for 3–6 months of spending kept separate, only for illness or urgent repairs.",hl2:"Know your health insurance card, clinic, and hospital — keep copies in one envelope at home.",hl3:"Yearly health check (人間ドック / 特定健診) — early finds are cheaper and kinder than late ones.",hl4:"Daily medicine list written down, with doses — one copy in your wallet, one at home.",hl5:"Move every day: a 30-minute walk is free medicine for heart, joints, sleep and mood.",hl6:"Eat and sleep like it matters — protein, vegetables, water; screens off before bed.",hl7:"One person who knows: a family member or friend who knows where your papers and wishes are.",hl8:"Review insurance once a year — pay only for cover you truly need; cancel the rest.",hNote:"In Japan, the 高額療養費 (high-cost medical care) system caps what you pay per month at hospital — ask the hospital desk before you worry. In the Philippines, keep PhilHealth membership active.",jTitle:"❤️ Enjoy Life to the Fullest",jSub:"Retirement is not the waiting room of life. Protect a joy budget — even a small one — and spend it on purpose. Tap the joys you want in your weeks:",jy1:"Morning walks",jy2:"Photography",jy3:"Family time",jy4:"Small trips",jy5:"Cooking favourites",jy6:"Garden / plants",jy7:"Music & singing",jy8:"Coffee with friends",jy9:"Learn something new",jy10:"Help others",jc1t:"Free & cheap joys are real joys",jc1p:"Parks, libraries, community halls, shrine and temple walks, senior cinema days — a full calendar does not need a full wallet.",jc2t:"One joy per week, minimum",jc2p:"Put it on the calendar like a doctor’s appointment. Joy that is scheduled happens; joy that is “someday” does not.",jc3t:"Spend on people, not things",jc3p:"A shared meal, a train ride to see a friend, a grandchild’s ice cream — memories outlast purchases, every time.",rTitle:"🗓️ My Roadmap — Decade by Decade",rSub:"You do not have to do everything today. Each decade has its own job.",r1t:"50s — Build the runway",r1p:"Read your pension statement every year. Kill debts. Start the emergency cushion. Keep working skills warm.",r2t:"60s — Choose your shape",r2p:"Decide when to start the pension and whether part-time joy work fits. Downsize fixed costs. Get the full health check.",r3t:"70s — Enjoy on purpose",r3p:"Travel while knees are happy. Simplify the house and papers. Keep walking daily. Teach what you know.",r4t:"80s+ — Light and close",r4p:"Everything within easy reach: home, doctors, friends, family. Small daily pleasures, well protected. Ask for help early — it is strength, not shame.",plTitle:"📋 My Retirement Plan",plSub:"Your picture and your chosen joys, gathered in one place. Copy it or save it as a file — it is yours.",copy:"📋 COPY MY PLAN",dl:"⬇ SAVE AS FILE",foot:"SG RETIREMENT PLANNER — general education only, not financial or medical advice. Pension rules change; confirm your own figures with your pension office, city hall, SSS/GSIS or PhilHealth. Made with 💛 for everyone planning a good life on an honest pension.",vGood:"✅ Your pension and income cover your spending — with room to breathe. Protect the joy budget and the emergency cushion, and enjoy.",vTight:"🟡 Almost there — your savings bridge the gap for a good long while. Small moves below stretch it to the full plan.",vHard:"🟠 Honest picture: at this pace the savings run out before the plan ends. Do not panic — the levers below are powerful, and starting now is everything.",coverYrs:"Your savings at retirement cover the monthly gap for about {y} years (plan needs {n} years).",coverInf:"No gap — savings stay untouched by monthly spending. Beautiful.",tipSpend:"Trim spending by {p}% ({a}/month) and the gap closes completely.",tipWork:"Part-time joy work of {a}/month would close the gap on its own.",tipSave:"Saving {a} more each month until retirement adds {b} to the pot.",tipDelay:"Working 2 more years adds savings and shortens the gap years — often the strongest single lever.",tipJoy:"Your joy budget ({a}/month) is inside the plan — joy is protected, not an afterthought.",planHead:"MY RETIREMENT PLAN — SG RETIREMENT PLANNER",planEmpty:"Press SEE MY PICTURE above first, then your numbers appear here.",planLine1:"Retire at {r} · Plan until age {u}",planLine2:"Monthly in: {a} · Monthly out: {b} · Gap: {c}",planLine3:"Savings at retirement: {a} · Covers the gap for ~{y} years",planJoys:"My weekly joys: ",planNone:"(tap your joys in the Enjoy Life room)",copied:"✓ Copied — paste it anywhere you keep important things."},
+ja:{title:"リタイアメント・プランナー",lead:"年金が少なくても大丈夫。仕事を終えた後の年月を、落ち着いて一歩ずつ計画しましょう。お金、健康、そして楽しみの余白まで。",worry:"💛「年金は少ない。病気はいつも近くにある。」——あなたは一人ではありません。計画はあります。このページが正直に、一歩ずつ寄り添います。",nav1:"💰 年金チェック",nav2:"🏥 健康シールド",nav3:"❤️ 人生を楽しむ",nav4:"🗓️ ロードマップ",nav5:"📋 私のプラン",pTitle:"💰 年金チェック — 数字を知ろう",pSub:"本当の数字を入れてください。批判はしません。はっきりした全体像と、次の一手が見えます。入力した内容はこの端末の外に出ません。",fAge:"現在の年齢",fRetire:"フルタイムを辞める年齢",fUntil:"お金を計画する年齢（まで）",fPension:"月の年金額（見込み）",fOther:"退職後のその他の月収（パート・家賃など）",fSpend:"退職後の月の支出",fSaveNow:"現在の貯蓄",fSaveMo:"退職まで毎月貯められる額",fJoy:"守りたい月の「楽しみ予算」",calc:"✦ 私の全体像を見る",sYears:"退職までの年数",sPot:"退職時の貯蓄",sGap:"毎月足りない額",bIn:"入ってくるお金（年金＋その他）",bOut:"出ていくお金（支出）",tipsTitle:"差を埋める方法",stratTitle:"🌱 年金は小さくても、人生は大きく — 正直な6つのレバー",stratSub:"年金が小さいのは出発点であって、判決ではありません。実際に人々が使っている方法です。",c1t:"できれば年金開始を遅らせる",c1p:"日本では年金の受給開始を遅らせる（最大75歳）と、生涯の月額が増えます。1〜2年でも効果があります。毎年の「ねんきん定期便」を確認しましょう。",c2t:"楽しみ仕事、パートタイム",c2p:"好きなことを週に数日——店の手伝い、見守り、写真——差を埋め、体と心も目覚めさせます。",c3t:"まず固定費を切る",c3p:"家賃、電話、保険、サブスク。固定費は毎月繰り返すので、一度の削減が年12回、ずっと効きます。",c4t:"上手に自炊、しっかり食べる",c4p:"自炊は最大の節約であり、健康の守りでもあります。週間計画を立て、旬を買い、無駄ゼロへ。",c5t:"得た権利は全部使う",c5p:"シニア割引、自治体の支援、健診補助、フィリピンのSSS/GSIS給付——市役所で聞きましょう。あなたが納めてきたものです。",c6t:"貯えを守る",c6p:"「必ず儲かる」話や、退職資金の貸し付けは禁止。甘すぎる話は罠です。お金は見える場所に。",hTitle:"🏥 健康シールド — 病気はいつも近くにあるから",hSub:"病気は止められません。でも、お金の災害になるのは止められます。済んだ項目をタップしてください（今回の訪問のみ有効）。",hListT:"あなたのシールド — 8つの備え",hl1:"緊急クッション：支出の3〜6か月分を別に確保。病気と緊急修理のためだけに。",hl2:"保険証、かかりつけ医、病院を把握——コピーを一つの封筒にまとめて自宅保管。",hl3:"年1回の健康診断（人間ドック／特定健診）——早期発見は安くて優しい。",hl4:"毎日の薬リスト（用量付き）を書き、財布に1枚、自宅に1枚。",hl5:"毎日動く：30分の散歩は、心臓・関節・睡眠・気分への無料の薬。",hl6:"食事と睡眠を大切に——たんぱく質、野菜、水。寝る前は画面オフ。",hl7:"知っている人を一人：書類と希望の場所を知る家族や友人。",hl8:"保険は年1回見直し——本当に必要な補償だけ払い、他は解約。",hNote:"日本では「高額療養費」制度で病院の月額負担に上限があります——心配する前に病院の窓口で聞きましょう。フィリピンではPhilHealthの資格を維持してください。",jTitle:"❤️ 人生を思いきり楽しむ",jSub:"退職は人生の待合室ではありません。楽しみ予算を——小さくても——守り、目的を持って使いましょう。毎週入れたい楽しみをタップ：",jy1:"朝の散歩",jy2:"写真",jy3:"家族の時間",jy4:"小さな旅",jy5:"得意料理を作る",jy6:"庭・植物",jy7:"音楽・歌",jy8:"友人とコーヒー",jy9:"新しい学び",jy10:"人の役に立つ",jc1t:"無料・格安の楽しみは本物の楽しみ",jc1p:"公園、図書館、公民館、神社仏閣の散歩、シニア映画デー——満ちたカレンダーに満ちた財布は要りません。",jc2t:"週に最低1つの楽しみ",jc2p:"通院のようにカレンダーへ。予定された楽しみは実現し、「いつか」の楽しみは実現しません。",jc3t:"モノより人に使う",jc3p:"一緒に食べる食事、友人に会う電車代、孫のアイスクリーム——思い出は買い物に毎回勝ちます。",rTitle:"🗓️ 私のロードマップ — 年代ごと",rSub:"今日全部やる必要はありません。年代ごとに仕事があります。",r1t:"50代 — 滑走路を作る",r1p:"年金通知を毎年読む。借金を終わらせる。緊急クッション開始。仕事のスキルを温めておく。",r2t:"60代 — 形を選ぶ",r2p:"年金開始時期と、楽しみ仕事が合うか決める。固定費を小さく。しっかり健診を受ける。",r3t:"70代 — 目的を持って楽しむ",r3p:"膝が元気なうちに旅を。家と書類をシンプルに。毎日歩く。知っていることを教える。",r4t:"80代以降 — 軽く、近くに",r4p:"すべて手の届く範囲に：家、医師、友人、家族。小さな毎日の喜びを大切に守る。早めに助けを求めるのは恥ではなく強さです。",plTitle:"📋 私の退職プラン",plSub:"あなたの全体像と選んだ楽しみを一か所に。コピーやファイル保存ができます。",copy:"📋 プランをコピー",dl:"⬇ ファイルに保存",foot:"SG RETIREMENT PLANNER — 一般的な教育情報であり、金融・医療アドバイスではありません。年金制度は変わります。ご自身の数字は年金事務所、市役所、SSS/GSIS、PhilHealthでご確認ください。正直な年金で良い人生を計画するすべての人へ💛を込めて。",vGood:"✅ 年金と収入で支出をまかなえています——呼吸の余裕あり。楽しみ予算と緊急クッションを守って、楽しんでください。",vTight:"🟡 あと少し——貯蓄が長い期間、差を橋渡しします。下の小さな工夫で計画の最後まで伸ばせます。",vHard:"🟠 正直な全体像：このペースでは計画が終わる前に貯蓄が尽きます。慌てないで——下のレバーは強力で、今始めることがすべてです。",coverYrs:"退職時の貯蓄で、月の不足分を約{y}年まかなえます（計画には{n}年必要）。",coverInf:"不足なし——月の支出で貯蓄に手をつけません。素晴らしい。",tipSpend:"支出を{p}%（月{a}）削れば、不足は完全に消えます。",tipWork:"月に{a}の楽しみ仕事で、不足はそれだけで埋まります。",tipSave:"退職まで毎月{a}多く貯めると、貯蓄が{b}増えます。",tipDelay:"あと2年働くと貯蓄が増え、不足の年数も縮みます——多くの場合、最強の一手です。",tipJoy:"楽しみ予算（月{a}）はプランの中にあります——楽しみは後回しではなく、守られています。",planHead:"私の退職プラン — SG RETIREMENT PLANNER",planEmpty:"まず上の「私の全体像を見る」を押すと、数字がここに表示されます。",planLine1:"退職：{r}歳 · 計画：{u}歳まで",planLine2:"月収：{a} · 月支出：{b} · 不足：{c}",planLine3:"退職時の貯蓄：{a} · 不足を約{y}年カバー",planJoys:"私の毎週の楽しみ：",planNone:"（「人生を楽しむ」で楽しみをタップしてください）",copied:"✓ コピーしました——大切なものを置く場所に貼ってください。"},
+es:{title:"PLANIFICADOR DE JUBILACIÓN",lead:"Una guía tranquila, paso a paso, para los años después del trabajo — incluso con una pensión pequeña. Planifica el dinero, cuida tu salud y guarda espacio para la alegría.",worry:"💛 «Mi pensión es pequeña. La enfermedad siempre está cerca.» — No estás solo, y no estás sin un plan. Esta página camina contigo, un paso honesto a la vez.",nav1:"💰 Revisión de Pensión",nav2:"🏥 Escudo de Salud",nav3:"❤️ Disfrutar la Vida",nav4:"🗓️ Mi Ruta",nav5:"📋 Mi Plan",pTitle:"💰 Revisión de Pensión — Conoce Tus Números",pSub:"Escribe tus números reales. Sin juicios — solo una imagen clara y qué hacer. Nada de lo que escribas sale de este teléfono.",fAge:"Tu edad ahora",fRetire:"Edad en que dejas el trabajo a tiempo completo",fUntil:"Planifica tu dinero hasta la edad de",fPension:"Pensión mensual (estimada)",fOther:"Otros ingresos mensuales en la jubilación (medio tiempo, alquiler…)",fSpend:"Gasto mensual en la jubilación",fSaveNow:"Ahorros que tienes ahora",fSaveMo:"Lo que aún puedes ahorrar cada mes hasta jubilarte",fJoy:"«Presupuesto de alegría» mensual que quieres proteger",calc:"✦ VER MI PANORAMA",sYears:"Años hasta la jubilación",sPot:"Ahorros al jubilarte",sGap:"Brecha mensual a cubrir",bIn:"Dinero que entra (pensión + otros)",bOut:"Dinero que sale (gasto)",tipsTitle:"Formas de cerrar la brecha",stratTitle:"🌱 Pensión Pequeña, Vida Grande — 6 Palancas Honestas",stratSub:"Una pensión pequeña es un punto de partida, no una sentencia. Estas son las palancas que usa la gente real.",c1t:"Retrasa la pensión si puedes",c1p:"En Japón, empezar el nenkin más tarde (hasta los 75) aumenta cada pago mensual de por vida. Incluso 1–2 años ayudan. Revisa tu estado anual ねんきん定期便.",c2t:"Trabajo con alegría, a medio tiempo",c2p:"Unos días por semana en algo que te gusta — ayuda en tienda, cruce escolar, fotografía — cierra la brecha y mantiene despiertos cuerpo y mente.",c3t:"Recorta primero los costos fijos",c3p:"Alquiler, teléfono, seguros, suscripciones: los costos fijos se repiten cada mes, así que un recorte te paga 12 veces al año, para siempre.",c4t:"Cocina con inteligencia, come bien",c4p:"Cocinar en casa es el mayor ahorro flexible — y también protege la salud. Planifica la semana, compra de temporada, no desperdicies nada.",c5t:"Usa cada beneficio que ganaste",c5p:"Descuentos para mayores, apoyo municipal, subsidios de chequeos, beneficios SSS/GSIS en Filipinas — pregunta en tu ayuntamiento. Es tuyo; tú cotizaste.",c6t:"Protege el fondo",c6p:"Nada de esquemas de «riqueza garantizada», ni prestar el fondo de jubilación. Si suena demasiado dulce, es una trampa. Mantén el dinero donde puedas verlo.",hTitle:"🏥 Escudo de Salud — Porque la Enfermedad Siempre Está Cerca",hSub:"No podemos detener la enfermedad. Sí podemos evitar que se convierta en un desastre de dinero. Toca cada punto cuando lo tengas listo — solo en esta visita.",hListT:"Tu escudo — 8 piezas",hl1:"Colchón de emergencia: apunta a 3–6 meses de gasto guardados aparte, solo para enfermedad o reparaciones urgentes.",hl2:"Conoce tu tarjeta de seguro de salud, tu clínica y tu hospital — guarda copias en un sobre en casa.",hl3:"Chequeo de salud anual (人間ドック / 特定健診) — lo que se encuentra temprano es más barato y más amable.",hl4:"Lista diaria de medicinas escrita, con dosis — una copia en la billetera, otra en casa.",hl5:"Muévete cada día: una caminata de 30 minutos es medicina gratis para corazón, articulaciones, sueño y ánimo.",hl6:"Come y duerme como si importara — proteína, verduras, agua; pantallas apagadas antes de dormir.",hl7:"Una persona que sabe: un familiar o amigo que sabe dónde están tus papeles y deseos.",hl8:"Revisa los seguros una vez al año — paga solo la cobertura que realmente necesitas; cancela el resto.",hNote:"En Japón, el sistema 高額療養費 (gastos médicos altos) pone un tope a lo que pagas al mes en el hospital — pregunta en recepción antes de preocuparte. En Filipinas, mantén activa tu membresía de PhilHealth.",jTitle:"❤️ Disfrutar la Vida al Máximo",jSub:"La jubilación no es la sala de espera de la vida. Protege un presupuesto de alegría — aunque sea pequeño — y gástalo con propósito. Toca las alegrías que quieres en tus semanas:",jy1:"Caminatas matutinas",jy2:"Fotografía",jy3:"Tiempo en familia",jy4:"Viajes pequeños",jy5:"Cocinar favoritos",jy6:"Jardín / plantas",jy7:"Música y canto",jy8:"Café con amigos",jy9:"Aprender algo nuevo",jy10:"Ayudar a otros",jc1t:"Las alegrías gratis y baratas son alegrías reales",jc1p:"Parques, bibliotecas, centros comunitarios, paseos por santuarios y templos, días de cine para mayores — un calendario lleno no necesita una billetera llena.",jc2t:"Una alegría por semana, mínimo",jc2p:"Ponla en el calendario como una cita médica. La alegría programada sucede; la alegría de «algún día» no.",jc3t:"Gasta en personas, no en cosas",jc3p:"Una comida compartida, un tren para ver a un amigo, el helado de un nieto — los recuerdos superan a las compras, siempre.",rTitle:"🗓️ Mi Ruta — Década por Década",rSub:"No tienes que hacerlo todo hoy. Cada década tiene su propio trabajo.",r1t:"50s — Construye la pista",r1p:"Lee tu estado de pensión cada año. Elimina deudas. Empieza el colchón de emergencia. Mantén vivas tus habilidades laborales.",r2t:"60s — Elige tu forma",r2p:"Decide cuándo empezar la pensión y si el trabajo con alegría a medio tiempo encaja. Reduce costos fijos. Hazte el chequeo completo.",r3t:"70s — Disfruta con propósito",r3p:"Viaja mientras las rodillas están felices. Simplifica la casa y los papeles. Camina a diario. Enseña lo que sabes.",r4t:"80s+ — Ligero y cerca",r4p:"Todo al alcance fácil: casa, médicos, amigos, familia. Pequeños placeres diarios, bien protegidos. Pide ayuda temprano — es fuerza, no vergüenza.",plTitle:"📋 Mi Plan de Jubilación",plSub:"Tu panorama y tus alegrías elegidas, reunidos en un solo lugar. Cópialo o guárdalo como archivo — es tuyo.",copy:"📋 COPIAR MI PLAN",dl:"⬇ GUARDAR COMO ARCHIVO",foot:"SG RETIREMENT PLANNER — solo educación general, no es asesoría financiera ni médica. Las reglas de pensiones cambian; confirma tus propias cifras con tu oficina de pensiones, ayuntamiento, SSS/GSIS o PhilHealth. Hecho con 💛 para todos los que planean una buena vida con una pensión honesta.",vGood:"✅ Tu pensión e ingresos cubren tu gasto — con espacio para respirar. Protege el presupuesto de alegría y el colchón de emergencia, y disfruta.",vTight:"🟡 Casi — tus ahorros cubren la brecha por un buen tiempo. Los pequeños movimientos de abajo la estiran hasta el final del plan.",vHard:"🟠 Panorama honesto: a este ritmo los ahorros se acaban antes de que termine el plan. Sin pánico — las palancas de abajo son poderosas, y empezar ahora lo es todo.",coverYrs:"Tus ahorros al jubilarte cubren la brecha mensual por unos {y} años (el plan necesita {n} años).",coverInf:"Sin brecha — el gasto mensual no toca los ahorros. Hermoso.",tipSpend:"Recorta el gasto un {p}% ({a}/mes) y la brecha se cierra por completo.",tipWork:"Un trabajo con alegría de {a}/mes cerraría la brecha por sí solo.",tipSave:"Ahorrar {a} más cada mes hasta jubilarte suma {b} al fondo.",tipDelay:"Trabajar 2 años más suma ahorros y acorta los años de brecha — a menudo la palanca más fuerte.",tipJoy:"Tu presupuesto de alegría ({a}/mes) está dentro del plan — la alegría está protegida, no es un olvido.",planHead:"MI PLAN DE JUBILACIÓN — SG RETIREMENT PLANNER",planEmpty:"Pulsa VER MI PANORAMA arriba primero, y tus números aparecerán aquí.",planLine1:"Jubilación a los {r} · Plan hasta los {u}",planLine2:"Entra al mes: {a} · Sale al mes: {b} · Brecha: {c}",planLine3:"Ahorros al jubilarte: {a} · Cubren la brecha ~{y} años",planJoys:"Mis alegrías semanales: ",planNone:"(toca tus alegrías en la sala Disfrutar la Vida)",copied:"✓ Copiado — pégalo donde guardas las cosas importantes."}
+};
+var lang="en", cur="¥", lastCalc=null, joys={};
+function t(k){ return (I18N[lang]&&I18N[lang][k])||I18N.en[k]||k; }
+function fmt(n){ return cur+" "+Math.round(n).toLocaleString("en-US"); }
+function applyLang(){
+  document.querySelectorAll("[data-t]").forEach(function(el){ el.textContent=t(el.getAttribute("data-t")); });
+  document.querySelectorAll(".langbtn").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-lang")===lang); });
+  document.documentElement.lang = lang==="ja"?"ja":(lang==="es"?"es":"en");
+  if(lastCalc){ renderResult(); } else { document.getElementById("planBox").textContent=t("planEmpty"); }
+}
+document.querySelectorAll(".langbtn").forEach(function(b){ b.addEventListener("click",function(){ lang=b.getAttribute("data-lang"); applyLang(); }); });
+document.querySelectorAll(".curbtn").forEach(function(b){ b.addEventListener("click",function(){ cur=b.getAttribute("data-cur"); document.querySelectorAll(".curbtn").forEach(function(x){x.classList.toggle("on",x===b);}); if(lastCalc) renderResult(); }); });
+function num(id){ var v=parseFloat(document.getElementById(id).value); return isNaN(v)||v<0?0:v; }
+function calc(){
+  var age=num("age"), retire=num("retire"), until=num("until");
+  var pension=num("pensionIn"), other=num("otherIn"), spend=num("spendIn");
+  var saveNow=num("saveNow"), saveMo=num("saveMo"), joy=num("joyIn");
+  var yearsTo=Math.max(0, retire-age);
+  var pot=saveNow + saveMo*12*yearsTo;
+  var income=pension+other;
+  var gap=Math.max(0, spend-income);
+  var planYears=Math.max(1, until-retire);
+  var coverYears = gap>0 ? pot/(gap*12) : Infinity;
+  lastCalc={age:age,retire:retire,until:until,pension:pension,other:other,spend:spend,pot:pot,gap:gap,income:income,yearsTo:yearsTo,planYears:planYears,coverYears:coverYears,joy:joy,saveMo:saveMo};
+  renderResult();
+  document.getElementById("result").hidden=false;
+  document.getElementById("result").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function renderResult(){
+  var c=lastCalc; if(!c) return;
+  var verdict = c.gap===0 ? t("vGood") : (c.coverYears>=c.planYears ? t("vTight") : (c.coverYears>=c.planYears*0.5 ? t("vTight") : t("vHard")));
+  if(c.gap===0) verdict=t("vGood"); else if(c.coverYears>=c.planYears) verdict=t("vTight");
+  document.getElementById("verdict").textContent=verdict;
+  document.getElementById("stYears").textContent=c.yearsTo;
+  document.getElementById("stPot").textContent=fmt(c.pot);
+  document.getElementById("stGap").textContent=c.gap===0?"✓ "+fmt(0):fmt(c.gap);
+  var max=Math.max(c.income,c.spend,1);
+  document.getElementById("bInVal").textContent=fmt(c.income);
+  document.getElementById("bOutVal").textContent=fmt(c.spend);
+  document.getElementById("bInBar").style.width=Math.round(c.income/max*100)+"%";
+  document.getElementById("bOutBar").style.width=Math.round(c.spend/max*100)+"%";
+  document.getElementById("coverLine").textContent = c.gap===0 ? t("coverInf") : t("coverYrs").replace("{y}",Math.floor(c.coverYears)).replace("{n}",c.planYears);
+  var tips=[];
+  if(c.gap>0){
+    var needPct=Math.ceil(c.gap/c.spend*100);
+    tips.push(t("tipSpend").replace("{p}",needPct).replace("{a}",fmt(c.gap)));
+    tips.push(t("tipWork").replace("{a}",fmt(c.gap)));
+    if(c.yearsTo>0){ var extra=Math.ceil(c.gap*c.planYears*12/(c.yearsTo*12)/1000)*1000; if(extra>0) tips.push(t("tipSave").replace("{a}",fmt(extra)).replace("{b}",fmt(extra*12*c.yearsTo))); }
+    tips.push(t("tipDelay"));
+  }
+  if(c.joy>0) tips.push(t("tipJoy").replace("{a}",fmt(c.joy)));
+  document.getElementById("tips").innerHTML=tips.map(function(x){return "<li>"+x+"</li>";}).join("");
+  updatePlan();
+}
+function joyNames(){
+  var names=[];
+  document.querySelectorAll(".joybtn.on").forEach(function(b){ names.push(b.textContent.trim()); });
+  return names;
+}
+function updatePlan(){
+  var box=document.getElementById("planBox");
+  if(!lastCalc){ box.textContent=t("planEmpty"); return; }
+  var c=lastCalc, names=joyNames();
+  var lines=[ t("planHead"), "",
+    t("planLine1").replace("{r}",c.retire).replace("{u}",c.until),
+    t("planLine2").replace("{a}",fmt(c.income)).replace("{b}",fmt(c.spend)).replace("{c}",fmt(c.gap)),
+    t("planLine3").replace("{a}",fmt(c.pot)).replace("{y}", c.gap===0?"∞":Math.floor(c.coverYears)),
+    "", t("planJoys")+(names.length?names.join(" · "):t("planNone")) ];
+  box.textContent=lines.join("\n");
+}
+document.getElementById("calcBtn").addEventListener("click",calc);
+document.querySelectorAll("#healthList .tog").forEach(function(b){ b.addEventListener("click",function(){ b.parentElement.classList.toggle("done"); }); });
+document.querySelectorAll(".joybtn").forEach(function(b){ b.addEventListener("click",function(){ b.classList.toggle("on"); updatePlan(); }); });
+document.getElementById("copyBtn").addEventListener("click",function(){
+  var txt=document.getElementById("planBox").textContent;
+  function done(){ document.getElementById("copyMsg").textContent=t("copied"); }
+  if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done,done); }
+  else{ var ta=document.createElement("textarea"); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand("copy");}catch(e){} document.body.removeChild(ta); done(); }
+});
+document.getElementById("dlBtn").addEventListener("click",function(){
+  var txt=document.getElementById("planBox").textContent;
+  var blob=new Blob([txt],{type:"text/plain"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="my-retirement-plan.txt"; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+});
+applyLang();
+</script>
+</body>
+</html>
