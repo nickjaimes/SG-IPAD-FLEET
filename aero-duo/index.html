@@ -1,0 +1,1753 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>AERO-DUO — Two-Person eVTOL Concept</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #e9eef2;
+        --bg-deep: #dde5ec;
+        --panel: #ffffff;
+        --panel-edge: #c3d0dc;
+        --ink: #0c1a28;
+        --ink-soft: #3c5064;
+        --accent: #0b7d8c;
+        --accent-bright: #0899ad;
+        --copper: #a35c14;
+        --copper-bright: #c07a24;
+        --hero-bg: #060c14;
+        --hero-ink: #eef6fb;
+        --hero-soft: #a9c3d4;
+        --shadow: 0 10px 30px rgba(10, 30, 50, .14);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060c14;
+          --bg-deep: #04080e;
+          --panel: #0c1622;
+          --panel-edge: #1d3247;
+          --ink: #eef6fb;
+          --ink-soft: #a9c3d4;
+          --accent: #2fd8e8;
+          --accent-bright: #5fe6f2;
+          --copper: #e2a458;
+          --copper-bright: #f0bc77;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .5);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+        font-size: 1.1875rem;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      h1, h2, h3, .wordmark {
+        font-family: "Rajdhani", "Barlow", system-ui, sans-serif;
+        letter-spacing: .02em;
+        line-height: 1.12;
+        margin: 0;
+      }
+      img { display: block; max-width: 100%; }
+      button { font: inherit; cursor: pointer; }
+      :focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+      /* ---------- Hero ---------- */
+      .hero {
+        background: var(--hero-bg);
+        color: var(--hero-ink);
+        padding: clamp(1.6rem, 5vw, 3.4rem) clamp(1rem, 4vw, 2.5rem) clamp(2rem, 5vw, 3.2rem);
+      }
+      .hero-inner { max-width: 72rem; margin: 0 auto; }
+      .wordmark {
+        font-size: clamp(2.6rem, 8vw, 4.6rem);
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+      .wordmark .duo { color: var(--copper-bright); }
+      .hero-tag {
+        font-family: "Rajdhani", sans-serif;
+        font-weight: 600;
+        font-size: clamp(1.05rem, 3.4vw, 1.5rem);
+        letter-spacing: .34em;
+        text-transform: uppercase;
+        color: var(--accent-bright);
+        margin: .35rem 0 0;
+      }
+      .hero-line {
+        font-family: "Rajdhani", sans-serif;
+        font-weight: 600;
+        font-size: clamp(1.5rem, 4.6vw, 2.3rem);
+        text-transform: uppercase;
+        margin: 1.1rem 0 .6rem;
+      }
+      .hero p.lede { color: var(--hero-soft); font-size: 1.25rem; max-width: 46rem; margin: 0 0 1.6rem; }
+      .hero-figure { margin: 0; }
+      .board-btn {
+        display: block; width: 100%; padding: 0; border: 0; background: none;
+        border-radius: var(--radius); position: relative;
+      }
+      .board-btn img {
+        width: 100%; height: auto; border-radius: var(--radius);
+        border: 1px solid rgba(120, 200, 220, .35);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+      }
+      .board-btn .zoom {
+        display: inline-block; margin-top: .6rem;
+        background: rgba(4, 12, 20, .82); color: #dff6ff;
+        font-family: "Rajdhani", sans-serif; font-weight: 600;
+        font-size: 1rem; letter-spacing: .08em; text-transform: uppercase;
+        padding: .55rem .9rem; border-radius: 999px;
+        border: 1px solid rgba(95, 230, 242, .5);
+        pointer-events: none;
+      }
+      .sys-figure .board-btn .zoom {
+        background: var(--panel); color: var(--accent);
+        border-color: var(--accent);
+      }
+      .concept-flag {
+        display: inline-block; margin: 0 0 1.2rem;
+        border: 1.5px solid var(--copper-bright); color: var(--copper-bright);
+        border-radius: 999px; padding: .4rem 1rem;
+        font-family: "Rajdhani", sans-serif; font-weight: 600;
+        font-size: 1.02rem; letter-spacing: .1em; text-transform: uppercase;
+      }
+      .hero-points {
+        display: grid; gap: 1rem; margin-top: 1.6rem;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 46rem) { .hero-points { grid-template-columns: 1fr 1fr; } }
+      .hero-point {
+        border: 1px solid rgba(120, 200, 220, .3);
+        border-radius: var(--radius);
+        padding: 1.1rem 1.25rem;
+        background: rgba(16, 34, 52, .55);
+      }
+      .hero-point h3 { font-size: 1.35rem; text-transform: uppercase; color: var(--accent-bright); margin-bottom: .4rem; }
+      .hero-point ul { margin: 0; padding-left: 1.2rem; color: var(--hero-soft); }
+      .hero-point li { margin: .25rem 0; }
+
+      /* ---------- Nav ---------- */
+      .jumpnav {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--bg);
+        border-bottom: 1px solid var(--panel-edge);
+        padding: .6rem clamp(.8rem, 3vw, 2rem);
+      }
+      .jumpnav ul {
+        list-style: none; margin: 0 auto; padding: 0; max-width: 72rem;
+        display: flex; flex-wrap: wrap; gap: .5rem;
+      }
+      .jumpnav a {
+        display: inline-flex; align-items: center; min-height: 2.75rem;
+        padding: .45rem 1rem; border-radius: 999px;
+        border: 1.5px solid var(--accent); color: var(--accent);
+        font-family: "Rajdhani", sans-serif; font-weight: 600;
+        font-size: 1.05rem; letter-spacing: .05em; text-transform: uppercase;
+        text-decoration: none;
+      }
+      .jumpnav a:hover, .jumpnav a:focus-visible { background: var(--accent); color: #fff; }
+      @media (prefers-color-scheme: dark) {
+        .jumpnav a:hover, .jumpnav a:focus-visible { color: #04222b; }
+      }
+
+      /* ---------- Sections ---------- */
+      main { max-width: 72rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem); }
+      section.system { padding: clamp(2rem, 5vw, 3.4rem) 0 .5rem; scroll-margin-top: 5.5rem; }
+      .sys-head { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; margin-bottom: .5rem; }
+      .sys-num {
+        font-family: "Rajdhani", sans-serif; font-weight: 700;
+        font-size: 1.1rem; color: var(--copper);
+        border: 1.5px solid var(--copper); border-radius: 8px;
+        padding: .15rem .6rem;
+      }
+      .sys-head h2 { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 700; text-transform: uppercase; }
+      .sys-sub {
+        font-family: "Rajdhani", sans-serif; font-weight: 600;
+        font-size: 1.15rem; letter-spacing: .14em; text-transform: uppercase;
+        color: var(--accent); margin: 0 0 1rem;
+      }
+      .sys-body { display: grid; gap: 1.4rem; grid-template-columns: 1fr; align-items: start; }
+      @media (min-width: 56rem) {
+        .sys-body { grid-template-columns: 1.55fr 1fr; }
+        section.system:nth-of-type(even) .sys-body { grid-template-columns: 1fr 1.55fr; }
+        section.system:nth-of-type(even) .sys-figure { order: 2; }
+      }
+      .sys-figure { margin: 0; }
+      .sys-figure .board-btn img { border: 1px solid var(--panel-edge); box-shadow: var(--shadow); }
+      .sys-figure figcaption { color: var(--ink-soft); font-size: 1rem; margin-top: .55rem; }
+      .sys-text p { margin: 0 0 1rem; font-size: 1.22rem; }
+      .points { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
+      .points li {
+        background: var(--panel); border: 1px solid var(--panel-edge);
+        border-radius: 10px; padding: .8rem 1rem .8rem 2.6rem; position: relative;
+        font-size: 1.13rem;
+      }
+      .points li::before {
+        content: ""; position: absolute; left: 1rem; top: 1.32rem;
+        width: .62rem; height: .62rem; border-radius: 50%;
+        background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+      }
+      .points li strong { font-weight: 600; }
+
+      /* ---------- Film ---------- */
+      .film-band {
+        background: var(--hero-bg); color: var(--hero-ink);
+        border-radius: var(--radius);
+        padding: clamp(1.4rem, 4vw, 2.4rem);
+        display: grid; gap: 1.4rem; grid-template-columns: 1fr; align-items: center;
+      }
+      @media (min-width: 46rem) { .film-band { grid-template-columns: 1fr 1.2fr; } }
+      .film-band h2 { font-size: clamp(1.9rem, 5vw, 2.7rem); font-weight: 700; text-transform: uppercase; }
+      .film-band .sys-sub { color: var(--accent-bright); }
+      .film-band p { color: var(--hero-soft); font-size: 1.2rem; margin: 0 0 1rem; }
+      .film-band p:last-child { margin-bottom: 0; }
+      .film-frame { margin: 0 auto; width: 100%; max-width: 21rem; }
+      .film-frame video {
+        display: block; width: 100%; height: auto; aspect-ratio: 9 / 16;
+        border-radius: var(--radius);
+        border: 1px solid rgba(120, 200, 220, .35);
+        box-shadow: 0 18px 50px rgba(0, 0, 0, .55);
+        background: #000;
+      }
+      .film-frame figcaption { color: var(--hero-soft); font-size: 1rem; margin-top: .55rem; text-align: center; }
+
+      /* ---------- In-hall films ---------- */
+      .film-band h3 { font-size: clamp(1.6rem, 4.4vw, 2.2rem); font-weight: 700; text-transform: uppercase; }
+      .hall-film { margin-top: 1.6rem; display: block; }
+      .hall-film .sys-sub { color: var(--accent-bright); }
+      .hall-film p { color: var(--hero-soft); font-size: 1.2rem; margin: 0 0 1rem; }
+      .film-duo { display: grid; gap: 1.4rem; grid-template-columns: 1fr; align-items: start; margin-top: 1.2rem; }
+      @media (min-width: 46rem) { .film-duo { grid-template-columns: 1.75fr 1fr; } }
+      .film-frame-wide { max-width: none; }
+      .film-frame-wide video { aspect-ratio: 16 / 9; }
+
+      /* ---------- Fleet roadmap ---------- */
+      .roadmap {
+        display: grid; gap: .8rem; margin-top: 1.2rem;
+        grid-template-columns: 1fr;
+      }
+      @media (min-width: 46rem) { .roadmap { grid-template-columns: repeat(4, 1fr); } }
+      .roadmap div {
+        background: var(--panel); border: 1px solid var(--panel-edge);
+        border-top: 4px solid var(--accent); border-radius: 10px; padding: 1rem 1.1rem;
+      }
+      .roadmap div.first { border-top-color: var(--copper); }
+      .roadmap h3 { font-size: 1.3rem; text-transform: uppercase; margin-bottom: .25rem; }
+      .roadmap p { margin: 0; color: var(--ink-soft); font-size: 1.05rem; }
+
+      /* ---------- Flight simulator ---------- */
+      .sim-intro { font-size: 1.22rem; margin: 0 0 1.2rem; max-width: 52rem; }
+      .sim-root {
+        --s-panel: var(--panel);
+        --s-ink: var(--ink);
+        --s-muted: var(--ink-soft);
+        --s-line: var(--panel-edge);
+        --s-accent: var(--accent);
+        --s-on-accent: #ffffff;
+        --s-good: #178a4c;
+        --s-warn: #b96a00;
+        --s-bad: #cf2222;
+        --s-orange: #d96a06;
+      }
+      @media (prefers-color-scheme: dark) {
+        .sim-root {
+          --s-on-accent: #04222b;
+          --s-good: #3ecf7e;
+          --s-warn: #f0a13c;
+          --s-bad: #ff6b5e;
+          --s-orange: #ff8438;
+        }
+      }
+      .sim-hud {
+        background: var(--hero-bg); color: var(--hero-ink);
+        border-radius: var(--radius); padding: 1rem 1.1rem .85rem;
+        box-shadow: var(--shadow); border: 1px solid rgba(120, 200, 220, .25);
+      }
+      .sim-hud-top { display: flex; flex-wrap: wrap; gap: .6rem 1.4rem; align-items: flex-end; }
+      .sim-stat { min-width: 6.5rem; }
+      .sim-lab {
+        font-family: "Rajdhani", sans-serif; font-size: .85rem; font-weight: 700;
+        letter-spacing: .12em; color: var(--hero-soft); text-transform: uppercase;
+      }
+      .sim-stat .sim-val {
+        font-family: "Rajdhani", sans-serif; font-size: 1.9rem; font-weight: 700;
+        line-height: 1.05; font-variant-numeric: tabular-nums;
+      }
+      .sim-stat .sim-val small { font-size: 1rem; font-weight: 600; color: var(--hero-soft); }
+      .sim-batt-wrap { flex: 1 1 13rem; min-width: 12rem; }
+      .sim-batt-bar {
+        height: 1.25rem; border-radius: 999px; background: rgba(255, 255, 255, .16);
+        overflow: hidden; margin-top: .3rem; border: 1px solid rgba(255, 255, 255, .25);
+      }
+      .sim-batt-fill { height: 100%; width: 100%; background: #35c759; transition: width .2s linear, background .3s; }
+      .sim-hud-sub { display: flex; flex-wrap: wrap; gap: .5rem 1.1rem; margin-top: .65rem; font-size: 1.05rem; }
+      .sim-hud-sub b { font-weight: 700; }
+      .sim-pill {
+        display: inline-block; padding: .1rem .75rem; border-radius: 999px;
+        font-weight: 700; font-size: .95rem; background: rgba(255, 255, 255, .14); color: var(--hero-ink);
+      }
+      .sim-pill.good { background: #14532d; color: #a7f3c7; }
+      .sim-pill.warn { background: #5c3a06; color: #ffd9a0; }
+      .sim-pill.bad { background: #5f1414; color: #ffb3ab; }
+      .sim-hud-tools { margin-left: auto; display: flex; gap: .5rem; flex-wrap: wrap; }
+      .sim-tool-btn {
+        background: rgba(255, 255, 255, .12); color: var(--hero-ink);
+        border: 1px solid rgba(255, 255, 255, .3); border-radius: 10px;
+        font-family: "Rajdhani", sans-serif; font-size: 1rem; font-weight: 700;
+        letter-spacing: .04em; padding: .5rem .9rem; min-height: 2.75rem;
+      }
+      .sim-tool-btn:active { background: rgba(255, 255, 255, .28); }
+      .sim-stage {
+        position: relative; margin-top: .8rem; border-radius: var(--radius); overflow: hidden;
+        box-shadow: var(--shadow); border: 2px solid var(--s-line); background: #79b6e6;
+      }
+      .sim-stage canvas { display: block; width: 100%; height: auto; aspect-ratio: 16 / 8.2; }
+      @media (max-width: 640px) { .sim-stage canvas { aspect-ratio: 16 / 11; } }
+      .sim-result {
+        position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
+        background: rgba(5, 18, 32, .58); padding: 1rem;
+      }
+      .sim-result.sim-show { display: flex; }
+      .sim-result-card {
+        background: var(--s-panel); color: var(--s-ink); border-radius: var(--radius);
+        padding: 1.4rem 1.5rem; max-width: 32rem; width: 100%; text-align: center; box-shadow: var(--shadow);
+      }
+      .sim-result-card h3 { font-size: 1.9rem; margin: 0 0 .4rem; }
+      .sim-result-card p { margin: .4rem 0; font-size: 1.2rem; }
+      .sim-result-card .sim-score {
+        font-family: "Rajdhani", sans-serif; font-size: 2.6rem; font-weight: 700;
+        color: var(--s-accent); margin: .5rem 0 .1rem; font-variant-numeric: tabular-nums;
+      }
+      .sim-points-lab { font-size: .9rem; font-weight: 700; letter-spacing: .1em; color: var(--s-muted); text-transform: uppercase; }
+      .sim-result-rows { text-align: left; margin: .8rem auto .2rem; max-width: 21rem; font-size: 1.15rem; }
+      .sim-result-rows div { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; border-bottom: 1px dashed var(--s-line); }
+      .sim-result-rows div:last-child { border-bottom: none; }
+      .sim-ai {
+        display: flex; gap: .8rem; align-items: flex-start;
+        background: var(--s-panel); border: 2px solid var(--s-line); border-radius: var(--radius);
+        padding: .8rem 1rem; margin-top: .8rem; box-shadow: var(--shadow);
+      }
+      .sim-ai-badge {
+        flex: 0 0 auto; background: var(--s-accent); color: var(--s-on-accent);
+        font-family: "Rajdhani", sans-serif; font-weight: 700;
+        border-radius: 10px; padding: .5rem .65rem; font-size: .95rem;
+        letter-spacing: .04em; text-align: center; line-height: 1.2;
+      }
+      .sim-ai p { margin: .15rem 0 0; font-size: 1.3rem; font-weight: 600; }
+      .sim-ai.warn { border-color: var(--s-warn); }
+      .sim-ai.warn .sim-ai-badge { background: var(--s-warn); color: #fff; }
+      .sim-ai.bad { border-color: var(--s-bad); }
+      .sim-ai.bad .sim-ai-badge { background: var(--s-bad); color: #fff; }
+      .sim-ai.good { border-color: var(--s-good); }
+      .sim-ai.good .sim-ai-badge { background: var(--s-good); color: #fff; }
+      .sim-controls { display: grid; grid-template-columns: repeat(4, 1fr); gap: .65rem; margin-top: .8rem; }
+      @media (max-width: 760px) { .sim-controls { grid-template-columns: 1fr 1fr; } }
+      .sim-ctl {
+        border-radius: var(--radius); border: 2px solid var(--s-line);
+        background: var(--s-panel); color: var(--s-ink);
+        font-family: "Rajdhani", sans-serif; font-size: 1.3rem; font-weight: 700; letter-spacing: .03em;
+        padding: .9rem .5rem; min-height: 4.75rem;
+        touch-action: none; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;
+        box-shadow: 0 4px 0 rgba(10, 30, 50, .12);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; line-height: 1.15;
+      }
+      .sim-ctl .sim-arrow { font-size: 1.9rem; line-height: 1; }
+      .sim-ctl small { font-family: "Barlow", sans-serif; font-size: .9rem; font-weight: 600; color: var(--s-muted); }
+      .sim-ctl.sim-held, .sim-ctl:active {
+        background: var(--s-accent); color: var(--s-on-accent); border-color: var(--s-accent);
+        transform: translateY(2px); box-shadow: none;
+      }
+      .sim-ctl.sim-held small, .sim-ctl:active small { color: inherit; opacity: .85; }
+      .sim-ctl.primary { background: var(--s-accent); color: var(--s-on-accent); border-color: var(--s-accent); }
+      .sim-ctl.primary small { color: inherit; opacity: .85; }
+      .sim-ctl.emergency { background: var(--s-bad); color: #fff; border-color: var(--s-bad); }
+      .sim-ctl.emergency small { color: #ffd9d4; }
+      .sim-ctl.chute { background: var(--s-orange); color: #fff; border-color: var(--s-orange); }
+      .sim-ctl.chute small { color: #ffe4cf; }
+      .sim-ctl:disabled { opacity: .45; cursor: not-allowed; transform: none; }
+      .sim-keys-hint { text-align: center; color: var(--s-muted); font-size: .95rem; margin: .7rem 0 0; }
+      .sim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .9rem; margin-top: 1.4rem; }
+      @media (max-width: 760px) { .sim-grid { grid-template-columns: 1fr; } }
+      .sim-card { background: var(--s-panel); border: 1px solid var(--s-line); border-radius: var(--radius); padding: 1.1rem 1.25rem; }
+      .sim-card h3 { font-size: 1.5rem; text-transform: uppercase; margin: 0 0 .6rem; }
+      .sim-card ol, .sim-card ul { margin: 0; padding-left: 1.5rem; }
+      .sim-card li { margin: .45rem 0; font-size: 1.13rem; }
+      .sim-card p { margin: .45rem 0; font-size: 1.13rem; }
+      .sim-zone-tag { font-weight: 700; }
+      .sim-z-pad { color: var(--s-accent); }
+      .sim-z-field { color: var(--s-good); }
+      .sim-z-water { color: #1b8fb8; }
+      .sim-z-city { color: var(--s-bad); }
+      @media (prefers-color-scheme: dark) { .sim-z-water { color: #4fc3e8; } }
+      .sim-note { margin-top: 1.2rem; color: var(--s-muted); font-size: .95rem; text-align: center; }
+
+      /* ---------- Footer ---------- */
+      footer {
+        margin-top: clamp(2.5rem, 6vw, 4rem);
+        background: var(--bg-deep);
+        border-top: 1px solid var(--panel-edge);
+        padding: 2rem clamp(1rem, 4vw, 2.5rem) 2.6rem;
+      }
+      .foot-inner { max-width: 72rem; margin: 0 auto; }
+      .concept-note {
+        border: 1.5px solid var(--copper); border-radius: var(--radius);
+        padding: 1.1rem 1.3rem; font-size: 1.15rem;
+        background: var(--panel);
+      }
+      .concept-note strong { color: var(--copper); text-transform: uppercase; letter-spacing: .06em; }
+      .foot-line { margin: 1.4rem 0 0; color: var(--ink-soft); font-size: 1.05rem; }
+      .foot-line .wordmark { font-size: 1.3rem; color: var(--ink); }
+
+      /* ---------- Lightbox ---------- */
+      .lightbox {
+        position: fixed; inset: 0; z-index: 60; display: none;
+        background: rgba(2, 7, 12, .94);
+        padding: max(env(safe-area-inset-top, 0px), .8rem) .8rem max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .lightbox.open { display: flex; flex-direction: column; }
+      .lb-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+        max-width: 80rem; width: 100%; margin: 0 auto; padding-bottom: .7rem;
+      }
+      .lb-title { color: #dff6ff; font-family: "Rajdhani", sans-serif; font-weight: 600; font-size: 1.25rem; text-transform: uppercase; letter-spacing: .06em; }
+      .lb-actions { display: flex; gap: .5rem; }
+      .lb-actions button {
+        min-width: 3rem; min-height: 3rem; border-radius: 10px;
+        background: rgba(20, 44, 66, .9); color: #dff6ff;
+        border: 1px solid rgba(95, 230, 242, .45);
+        font-size: 1.35rem; line-height: 1;
+      }
+      .lb-actions button:hover { background: rgba(35, 74, 105, .95); }
+      .lb-stage { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 0; }
+      .lb-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 8px; }
+    </style>
+  </head>
+  <body>
+
+    <header class="hero">
+      <div class="hero-inner">
+        <p class="wordmark">AERO<span class="duo">-DUO</span></p>
+        <p class="hero-tag">Two-Person eVTOL</p>
+        <h1 class="hero-line">Designed to land anywhere — on land or water</h1>
+        <p class="lede">AERO-DUO is a two-person electric aircraft concept drawn around one idea: safety first, and simple enough for anyone to fly. Four ducted rotors, a friendly AI copilot, and landing gear designed to settle on rough rock or float on calm water.</p>
+        <p class="concept-flag">Design concept — testing &amp; certification required</p>
+        <figure class="hero-figure">
+          <button class="board-btn" type="button" data-board="0" aria-label="Enlarge the landing systems board">
+            <img src="assets/img-01.jpg" alt="AERO-DUO shown twice: on the left standing on rocky mountain ground with jointed legs, on the right floating on water with sealed flotation skids, at sunset" width="1290" height="726" />
+            <span class="zoom">Tap to enlarge</span>
+          </button>
+        </figure>
+        <div class="hero-points">
+          <div class="hero-point">
+            <h3>On rough ground</h3>
+            <ul>
+              <li>Independent suspension on every leg</li>
+              <li>Self-levelling landing feet</li>
+              <li>Ground-clearance sensors read the surface first</li>
+            </ul>
+          </div>
+          <div class="hero-point">
+            <h3>On water</h3>
+            <ul>
+              <li>Sealed flotation skids</li>
+              <li>Water sensors watch the surface</li>
+              <li>Slow, gentle low-speed touchdown</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="jumpnav" aria-label="AERO-DUO systems">
+      <ul>
+        <li><a href="#film">Film</a></li>
+        <li><a href="#cityflight">City Flight</a></li>
+        <li><a href="#sim">Simulator</a></li>
+        <li><a href="#cockpit">Cockpit</a></li>
+        <li><a href="#rotors">Rotors</a></li>
+        <li><a href="#body">Body</a></li>
+        <li><a href="#copilot">AI Copilot</a></li>
+        <li><a href="#parachute">Parachute</a></li>
+        <li><a href="#obstacle">Obstacle Sense</a></li>
+        <li><a href="#battery">Battery</a></li>
+        <li><a href="#cabin">Cabin</a></li>
+        <li><a href="#fleet">Fleet</a></li>
+      </ul>
+    </nav>
+
+    <main>
+
+      <section class="system" id="film">
+        <div class="film-band">
+          <div>
+            <h2>The Film</h2>
+            <p class="sys-sub">AERO-DUO in motion &middot; 38 seconds</p>
+            <p>The posters, come to life. A presenter walks the whole aircraft: rotor pods clicking into place, the connector glowing, health monitoring on watch — then the rocky-shore landing, the skids settling on water, and the parachute opening over the fields at sunset.</p>
+            <p>Tap play to watch. The film lives inside this page — it loads only when you ask for it.</p>
+          </div>
+          <figure class="film-frame">
+            <video controls preload="none" playsinline poster="assets/img-02.jpg" aria-label="AERO-DUO presentation film: a presenter walks through the aircraft's rotor pods, landing systems and emergency parachute">
+              <source src="https://nickjaimes.github.io/QUENNE-FILMS/aero-duo-film.mp4" type="video/mp4" />
+              Your browser cannot play this film.
+            </video>
+            <figcaption>The AERO-DUO presentation film — concept presentation.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="system" id="cityflight">
+        <div class="film-band">
+          <div>
+            <h2>The City Flight</h2>
+            <p class="sys-sub">AERO-DUO over the night city &middot; 10 seconds</p>
+            <p>Out of the hangar and into the night. AERO-DUO lifts off, crosses the lit city streets, and closes on its own words — &ldquo;The Future of Flight.&rdquo;</p>
+            <p>Tap play to watch. Like every film on this page, it lives inside the page and loads only when you ask for it.</p>
+          </div>
+          <figure class="film-frame">
+            <video controls preload="none" playsinline poster="assets/img-03.jpg" aria-label="AERO-DUO city flight film: the aircraft lifts off in the hangar, flies over a lit city at night, and closes with the words The Future of Flight">
+              <source src="https://nickjaimes.github.io/QUENNE-FILMS/aero-duo-city.mp4" type="video/mp4" />
+              Your browser cannot play this film.
+            </video>
+            <figcaption>The city flight film — concept presentation.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="system" id="sim">
+        <div class="sys-head"><h2>Flight Simulator</h2></div>
+        <p class="sys-sub">Fly her yourself &middot; A concept game — not flight training</p>
+        <p class="sim-intro">The boards on this page, turned into a game you can feel. Take off from the hangar, watch the battery as you fly, listen to AERO-AI — and land anywhere: the pad, a green field, or the water on her flotation skids. Big hold-to-fly buttons on phone and TV; arrow keys on a computer.</p>
+
+        <div class="sim-root" id="simRoot" lang="en">
+
+          <div class="sim-hud" role="status" aria-live="off">
+            <div class="sim-hud-top">
+              <div class="sim-batt-wrap">
+                <div class="sim-lab" data-i18n="battery">BATTERY</div>
+                <div class="sim-batt-bar"><div class="sim-batt-fill" id="battFill"></div></div>
+              </div>
+              <div class="sim-stat"><div class="sim-lab" data-i18n="batteryPct">CHARGE</div><div class="sim-val"><span id="battPct">100</span><small>%</small></div></div>
+              <div class="sim-stat"><div class="sim-lab" data-i18n="altitude">ALTITUDE</div><div class="sim-val"><span id="altVal">0</span><small> m</small></div></div>
+              <div class="sim-stat"><div class="sim-lab" data-i18n="speed">SPEED</div><div class="sim-val"><span id="spdVal">0</span><small> km/h</small></div></div>
+              <div class="sim-stat"><div class="sim-lab" data-i18n="climbRate">UP / DOWN</div><div class="sim-val"><span id="vsVal">0.0</span><small> m/s</small></div></div>
+              <div class="sim-stat"><div class="sim-lab" data-i18n="distance">DISTANCE</div><div class="sim-val"><span id="distVal">0</span><small> m</small></div></div>
+              <div class="sim-hud-tools">
+                <button class="sim-tool-btn" id="soundBtn" type="button"><span id="soundLab">SOUND ON</span></button>
+                <button class="sim-tool-btn" id="langBtn" type="button">日本語</button>
+              </div>
+            </div>
+            <div class="sim-hud-sub">
+              <span><span data-i18n="power">POWER</span>: <b id="powVal">0%</b></span>
+              <span><span data-i18n="below">BELOW YOU</span>: <b id="zoneVal">—</b></span>
+              <span><span data-i18n="module">BATTERY MODULES</span>: <span class="sim-pill good" id="modPill">OK</span></span>
+              <span><span data-i18n="mode">MODE</span>: <span class="sim-pill" id="modePill">—</span></span>
+              <span><span data-i18n="clock">TIME</span>: <b id="timeVal">0:00</b></span>
+            </div>
+          </div>
+
+          <div class="sim-stage" id="stage">
+            <canvas id="cv" width="1120" height="574" aria-label="AERO-DUO flight view"></canvas>
+            <div class="sim-result" id="resultBox">
+              <div class="sim-result-card">
+                <h3 id="resTitle">Landed!</h3>
+                <p id="resText"></p>
+                <div class="sim-score"><span id="resScore">0</span></div>
+                <div class="sim-points-lab" data-i18n="points">POINTS</div>
+                <div class="sim-result-rows">
+                  <div><span data-i18n="rWhere">Where</span><b id="resWhere">—</b></div>
+                  <div><span data-i18n="rDist">Distance</span><b id="resDist">—</b></div>
+                  <div><span data-i18n="rTime">Flight time</span><b id="resTime">—</b></div>
+                  <div><span data-i18n="rBatt">Battery left</span><b id="resBatt">—</b></div>
+                </div>
+                <button class="sim-ctl primary" id="againBtn" type="button" style="width:100%;margin-top:14px">
+                  <span data-i18n="flyAgain">FLY AGAIN</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-ai" id="aiBox">
+            <div class="sim-ai-badge">AERO<br />AI</div>
+            <p id="aiText"></p>
+          </div>
+
+          <div class="sim-controls">
+            <button class="sim-ctl" id="btnUp" type="button"><span class="sim-arrow">&#9650;</span><span data-i18n="climb">CLIMB</span><small data-i18n="holdUp">hold to go up</small></button>
+            <button class="sim-ctl" id="btnDown" type="button"><span class="sim-arrow">&#9660;</span><span data-i18n="descend">DESCEND</span><small data-i18n="holdDown">hold to go down</small></button>
+            <button class="sim-ctl" id="btnSlow" type="button"><span class="sim-arrow">&#9664;</span><span data-i18n="slower">SLOWER</span><small data-i18n="holdSlow">hold to slow down</small></button>
+            <button class="sim-ctl" id="btnFast" type="button"><span class="sim-arrow">&#9654;</span><span data-i18n="faster">FASTER</span><small data-i18n="holdFast">hold to speed up</small></button>
+          </div>
+
+          <div class="sim-controls">
+            <button class="sim-ctl primary" id="btnTakeoff" type="button"><span data-i18n="takeoff">TAKE OFF</span><small data-i18n="takeoffSub">auto climb to 25 m</small></button>
+            <button class="sim-ctl" id="btnReset" type="button"><span data-i18n="reset">RESET</span><small data-i18n="resetSub">back to the hangar</small></button>
+            <button class="sim-ctl emergency" id="btnEmergency" type="button"><span data-i18n="emergency">EMERGENCY LANDING</span><small data-i18n="emergencySub">AERO-AI lands for you</small></button>
+            <button class="sim-ctl chute" id="btnChute" type="button"><span data-i18n="chute">PARACHUTE</span><small data-i18n="chuteSub">whole-aircraft parachute</small></button>
+          </div>
+          <p class="sim-keys-hint" data-i18n="keysHint">Computer keys: &#8593; climb &middot; &#8595; descend &middot; &#8592; slower &middot; &#8594; faster &middot; T take off &middot; E emergency landing &middot; P parachute</p>
+
+          <div class="sim-grid">
+            <div class="sim-card">
+              <h3 data-i18n="howTitle">How to fly — plain words</h3>
+              <ol>
+                <li data-i18n="step1">Tap TAKE OFF. The AERO-DUO rises straight up, like a helicopter.</li>
+                <li data-i18n="step2">Hold FASTER to fly forward. Hold CLIMB and DESCEND to go up and down.</li>
+                <li data-i18n="step3">Watch the battery. Flying uses power. When AERO-AI says “landing advised”, it is time to land.</li>
+                <li data-i18n="step4">To land: slow down, come down gently, and touch the ground softly. Slow + gentle = a good landing.</li>
+              </ol>
+            </div>
+            <div class="sim-card">
+              <h3 data-i18n="landTitle">Where you can land</h3>
+              <ul>
+                <li><span class="sim-zone-tag sim-z-pad" data-i18n="zPadName">Landing pad</span> — <span data-i18n="zPadDesc">best place. Flat, strong, made for you.</span></li>
+                <li><span class="sim-zone-tag sim-z-field" data-i18n="zFieldName">Green field</span> — <span data-i18n="zFieldDesc">good place. Open grass, no obstacles.</span></li>
+                <li><span class="sim-zone-tag sim-z-water" data-i18n="zWaterName">Water</span> — <span data-i18n="zWaterDesc">safe too. The flotation skids let the AERO-DUO float.</span></li>
+                <li><span class="sim-zone-tag sim-z-city" data-i18n="zCityName">City</span> — <span data-i18n="zCityDesc">do NOT land. Fly high over the buildings.</span></li>
+              </ul>
+              <h3 style="margin-top:16px" data-i18n="safeTitle">The two safety buttons</h3>
+              <p data-i18n="safeEmergency"><b>EMERGENCY LANDING</b> — AERO-AI takes over and lands the aircraft gently at the nearest safe place.</p>
+              <p data-i18n="safeChute"><b>PARACHUTE</b> — a giant parachute opens above the whole aircraft and lowers it slowly to the ground — or onto a rooftop.</p>
+            </div>
+          </div>
+
+          <p class="sim-note" data-i18n="disclaimer">AERO-DUO Flight Simulator is a concept game that teaches the AERO-DUO idea. It is not real flight training. © SAFEWAY GUARDIAN — free to use with permission.</p>
+
+        </div>
+      </section>
+
+      <section class="system" id="cockpit">
+        <div class="sys-head"><span class="sys-num">01</span><h2>The Cockpit</h2></div>
+        <p class="sys-sub">Everything on one wide screen</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="1" aria-label="Enlarge the cockpit board">
+              <img src="assets/img-04.jpg" alt="AERO-DUO cockpit with a wide dashboard showing the route from Hangar A to City Center, weather, navigation to Landing Zone A, and a red emergency landing button between two control sticks" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>The flight deck: route, weather and landing guidance side by side.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>No maze of dials. One wide screen shows the route, the weather and the landing zone, with the important numbers big and plain: power at 92%, parachute ready, all systems go.</p>
+            <ul class="points">
+              <li><strong>Route map</strong> — from Hangar A to City Center, drawn as one clear line.</li>
+              <li><strong>Two control sticks</strong> — one for each seat, with Flight, Route, Comms and Climate at thumb reach.</li>
+              <li><strong>AI Flight Assistant</strong> — one touch away on the console.</li>
+              <li><strong>Emergency Landing button</strong> — big, red, under a clear cover, impossible to miss.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="system" id="rotors">
+        <div class="sys-head"><span class="sys-num">02</span><h2>Modular Rotor System</h2></div>
+        <p class="sys-sub">Quick-swap pods &middot; Redundant flight control</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="2" aria-label="Enlarge the modular rotor board">
+              <img src="assets/img-05.jpg" alt="AERO-DUO in a hangar with one rotor pod detached beside it, showing the quick-release locking interface and electrical connector, plus a diagram of degraded-flight mode with two rotors marked failed" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>A worn rotor pod swaps out as one unit — no full strip-down.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>Each rotor is a self-contained pod. If one needs attention, it comes off and a fresh one locks on — power, control and data through a single connector.</p>
+            <ul class="points">
+              <li><strong>Tool-assisted pod replacement</strong> — quick-release locking interface.</li>
+              <li><strong>Automated health monitoring</strong> — every pod reports its own condition.</li>
+              <li><strong>Degraded-flight mode</strong> — if a rotor fails, the flight controller spreads thrust across the remaining rotors to hold the aircraft steady.</li>
+              <li><strong>Controlled emergency landing</strong> — in that mode the one job is simple: land now, land safely.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="system" id="body">
+        <div class="sys-head"><span class="sys-num">03</span><h2>Built for the Elements</h2></div>
+        <p class="sys-sub">Body &amp; canopy durability</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="3" aria-label="Enlarge the body durability board">
+              <img src="assets/img-06.jpg" alt="AERO-DUO in a test hangar with callouts for its laminated impact-resistant canopy, sealed weather-resistant joints and corrosion-resistant frame, with cutaway diagrams of the fuselage panel layers and curved canopy glass stack" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>Layered panels and laminated glass, drawn in cutaway.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>Rain, dust and small debris are part of real flying. The body is layered like a sandwich — each layer with its own job — so weather passes over and small knocks are absorbed.</p>
+            <ul class="points">
+              <li><strong>Fuselage panel</strong> — abrasion-resistant skin over an energy-absorbing core, on a corrosion-resistant frame.</li>
+              <li><strong>Canopy glass stack</strong> — hard outer coat, impact-dispersing middle layer, inner safety layer.</li>
+              <li><strong>Sealed joints</strong> — weather-resistant seals keep rain and dust out.</li>
+              <li><strong>Lightweight composite</strong> — reinforced structure that flexes slightly under load instead of cracking.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="system" id="copilot">
+        <div class="sys-head"><span class="sys-num">04</span><h2>AERO-AI, the Friendly Copilot</h2></div>
+        <p class="sys-sub">Human-centered AI flight assist</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="4" aria-label="Enlarge the AI copilot board">
+              <img src="assets/img-07.jpg" alt="AERO-DUO flying at dusk toward a lit landing pad while the cabin screen shows AERO-AI greeting the passenger with big Take Off, Go to Destination and Land buttons, and a three-step emergency pilot incapacitation response diagram" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>Big buttons, a calm voice, and a plan if the pilot cannot fly.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>AERO-AI greets the passenger by name and keeps the controls to a few big buttons: Take Off, Go to Destination, Land. If the pilot becomes unresponsive, AERO-AI follows a three-step response.</p>
+            <ul class="points">
+              <li><strong>Step 1 — Pilot unresponsive:</strong> no pilot response is detected.</li>
+              <li><strong>Step 2 — AI takes control:</strong> it stabilises the aircraft, studies nearby landing sites and picks a safe, clear zone.</li>
+              <li><strong>Step 3 — Guided safe landing:</strong> voice guidance talks the passenger through it — “Stay seated. Follow the voice guidance.”</li>
+              <li><strong>Always on</strong> — one-touch controls, voice guidance and automated stabilisation.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="system" id="parachute">
+        <div class="sys-head"><span class="sys-num">05</span><h2>Emergency Recovery System</h2></div>
+        <p class="sys-sub">Whole-aircraft parachute</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="5" aria-label="Enlarge the emergency parachute board">
+              <img src="assets/img-08.jpg" alt="AERO-DUO descending under a large red and white whole-aircraft parachute at sunset, with a three-step sequence of emergency detected, recovery system deploys, controlled descent, and a cutaway of the reinforced attachment hardpoint" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>The last-resort net: the whole aircraft comes down under canopy.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>If the worst happens, a ballistic parachute carries the entire aircraft — both people still enclosed and protected in the canopy — down to a controlled descent.</p>
+            <ul class="points">
+              <li><strong>Three steps</strong> — emergency detected, recovery system deploys, controlled descent.</li>
+              <li><strong>Reinforced attachment points</strong> on both sides of the upper fuselage.</li>
+              <li><strong>Protected line routing</strong> — suspension lines run inside the fuselage, away from harm.</li>
+              <li><strong>Rotors safe and stopped</strong> in descent mode, so nothing fights the parachute.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="system" id="obstacle">
+        <div class="sys-head"><span class="sys-num">06</span><h2>See the Path. Avoid the Hazard.</h2></div>
+        <p class="sys-sub">Smart obstacle detection</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="6" aria-label="Enlarge the obstacle detection board">
+              <img src="assets/img-09.jpg" alt="AERO-DUO flying over a valley at dusk inside a sensor dome, with labelled hazards — building 120 metres, utility wires 85 metres, tree 68 metres, other aircraft 320 metres — and a green safe corridor leading to a clear landing zone 420 metres away" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>Hazards named with distances; the clear corridor glows green.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>The aircraft watches in every direction at once. Buildings, wires, trees and other aircraft are spotted and measured, and a safe corridor to the landing zone is drawn on the cockpit display.</p>
+            <ul class="points">
+              <li><strong>360° awareness</strong> — forward stereo cameras, lidar and radar units, downward terrain sensors.</li>
+              <li><strong>Redundant navigation</strong> — GNSS plus inertial positioning from multiple sources.</li>
+              <li><strong>Real-time hazard alerts</strong> — each hazard labelled with its distance.</li>
+              <li><strong>The pilot confirms</strong> — AERO-DUO proposes the route; a person presses Confirm Route.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="system" id="battery">
+        <div class="sys-head"><span class="sys-num">07</span><h2>Safe Power. Smart Energy.</h2></div>
+        <p class="sys-sub">Modular battery safety</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="7" aria-label="Enlarge the battery safety board">
+              <img src="assets/img-10.jpg" alt="Transparent view of AERO-DUO showing five battery modules plus a reserve under the cabin, a thermal monitoring panel with module M3 isolated and a landing advised warning, and a power flow diagram from battery packs through dual power controllers to the lift motors" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>One sick module is cut off; the rest fly the aircraft home.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>Power comes from separate battery modules, each watched around the clock. If one module misbehaves, it is isolated on the spot and the aircraft lands in a controlled way on the healthy modules and the reserve.</p>
+            <ul class="points">
+              <li><strong>Continuous thermal monitoring</strong> — every module’s temperature, live on one panel.</li>
+              <li><strong>Isolated modules</strong> — heat barriers and a fire-resistant enclosure keep a fault in its own box.</li>
+              <li><strong>Directed venting</strong> — any venting is routed away from the occupants.</li>
+              <li><strong>Dual power controllers</strong> — two parallel paths feed the lift motors, plus an independent emergency reserve.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="film-band hall-film">
+          <h3>Safe Power — The Film</h3>
+          <p class="sys-sub">The battery system, alive &middot; Two cuts, 10 seconds each</p>
+          <p>The board above, in motion. Thermal monitoring watches every module; when one is isolated, power reroutes through the dual controllers and the call goes out — fault detected, module isolated, safe landing advised. The film comes in two cuts: a wide cut and a portrait cut. Tap either one to play.</p>
+          <div class="film-duo">
+            <figure class="film-frame film-frame-wide">
+              <video controls preload="none" playsinline poster="assets/img-11.jpg" aria-label="Safe Power film, wide cut: the modular battery board comes alive with thermal monitoring, an isolated module and power flowing through the redundant controllers to a safe landing">
+                <source src="https://nickjaimes.github.io/QUENNE-FILMS/aero-duo-battery-wide.mp4" type="video/mp4" />
+                Your browser cannot play this film.
+              </video>
+              <figcaption>Safe Power — the wide cut.</figcaption>
+            </figure>
+            <figure class="film-frame">
+              <video controls preload="none" playsinline poster="assets/img-12.jpg" aria-label="Safe Power film, portrait cut: thermal monitoring watches the battery modules, one module is isolated, and the closing card reads fault detected, module isolated, safe landing advised">
+                <source src="https://nickjaimes.github.io/QUENNE-FILMS/aero-duo-battery.mp4" type="video/mp4" />
+                Your browser cannot play this film.
+              </video>
+              <figcaption>Safe Power — the portrait cut.</figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="system" id="cabin">
+        <div class="sys-head"><span class="sys-num">08</span><h2>Comfort. Access. Confidence.</h2></div>
+        <p class="sys-sub">Passenger experience</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="8" aria-label="Enlarge the passenger experience board">
+              <img src="assets/img-13.jpg" alt="A man stepping easily into AERO-DUO through its wide open door using a grab handle and clear step, a woman seated inside with her harness on, and the cabin screen showing a big red Emergency panel with Help, Information and Exit Guidance buttons" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>Built for real people: an easy step in, and help one touch away.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>Getting in should feel like stepping into a good car, not climbing into a machine. The door is wide, the step is clear, and everything inside is calm, reachable and explained in large type.</p>
+            <ul class="points">
+              <li><strong>Easy entry and exit</strong> — wide door, stable grab handles, a clear step.</li>
+              <li><strong>Supportive secure seating</strong> — ergonomic seats with an adjustable harness.</li>
+              <li><strong>Simple emergency guidance</strong> — large icons, voice prompts, one-touch Help, plus an easy-reach call button.</li>
+              <li><strong>Made for everyone</strong> — gentle cabin lighting, an uncluttered floor, secure storage, multilingual cabin screen and accessibility settings.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="system" id="fleet">
+        <div class="sys-head"><span class="sys-num">09</span><h2>The Aero Fleet</h2></div>
+        <p class="sys-sub">One platform, many missions</p>
+        <div class="sys-body">
+          <figure class="sys-figure">
+            <button class="board-btn" type="button" data-board="9" aria-label="Enlarge the Aero fleet board">
+              <img src="assets/img-14.jpg" alt="Four AERO aircraft on a mountain airfield at dusk: AERO-DUO passenger in the centre, AERO-RESCUE with thermal sensor and rescue supply module, AERO-CARGO with a modular cargo pod, and AERO-MED with stretcher access, above a fleet roadmap" width="1290" height="726" loading="lazy" />
+              <span class="zoom">Tap to enlarge</span>
+            </button>
+            <figcaption>One airframe, a family of missions.</figcaption>
+          </figure>
+          <div class="sys-text">
+            <p>AERO-DUO is the first platform. The same airframe is drawn as the seed of a small family — rescue, cargo and medical versions sharing its rotors, batteries and safety systems.</p>
+            <ul class="points">
+              <li><strong>AERO-RESCUE</strong> — search &amp; rescue with a thermal sensor and a rescue supply module.</li>
+              <li><strong>AERO-CARGO</strong> — modular transport with a swappable cargo pod and flexible payload.</li>
+              <li><strong>AERO-MED</strong> — medical response with patient transport and stretcher access.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="roadmap" aria-label="Fleet roadmap">
+          <div class="first"><h3>AERO-DUO</h3><p>Passenger — the first platform.</p></div>
+          <div><h3>AERO-RESCUE</h3><p>Search &amp; rescue.</p></div>
+          <div><h3>AERO-CARGO</h3><p>Modular transport.</p></div>
+          <div><h3>AERO-MED</h3><p>Medical response.</p></div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <div class="foot-inner">
+        <p class="concept-note"><strong>Concept only.</strong> AERO-DUO is a future-mobility design concept. Every system on this page — materials, performance and safety features alike — requires engineering validation, testing and certification before any real aircraft could carry passengers.</p>
+        <p class="foot-line"><span class="wordmark">AERO<span style="color:var(--copper)">-DUO</span></span> &middot; Two-person eVTOL concept &middot; Advanced landing, safety and flight-assist design studies.</p>
+      </div>
+    </footer>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged concept board">
+      <div class="lb-bar">
+        <span class="lb-title" id="lbTitle">Board</span>
+        <div class="lb-actions">
+          <button type="button" id="lbPrev" aria-label="Previous board">&#8592;</button>
+          <button type="button" id="lbNext" aria-label="Next board">&#8594;</button>
+          <button type="button" id="lbClose" aria-label="Close enlarged view">&#10005;</button>
+        </div>
+      </div>
+      <div class="lb-stage">
+        <img id="lbImg" alt="" />
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var boards = [
+          { src: "assets/img-15.jpg",   title: "Land Anywhere — Land or Water" },
+          { src: "assets/img-16.jpg",   title: "The Cockpit" },
+          { src: "assets/img-17.jpg",     title: "Modular Rotor System" },
+          { src: "assets/img-18.jpg",      title: "Built for the Elements" },
+          { src: "assets/img-19.jpg",   title: "AERO-AI — Friendly Copilot" },
+          { src: "assets/img-20.jpg", title: "Emergency Recovery System" },
+          { src: "assets/img-21.jpg",  title: "Smart Obstacle Detection" },
+          { src: "assets/img-22.jpg",   title: "Modular Battery Safety" },
+          { src: "assets/img-23.jpg",     title: "Passenger Experience" },
+          { src: "assets/img-24.jpg",     title: "Aero Fleet — One Platform, Many Missions" }
+        ];
+        var lb = document.getElementById("lightbox");
+        var lbImg = document.getElementById("lbImg");
+        var lbTitle = document.getElementById("lbTitle");
+        var current = 0;
+        var lastFocus = null;
+
+        function show(i) {
+          current = (i + boards.length) % boards.length;
+          lbImg.src = boards[current].src;
+          lbImg.alt = boards[current].title + " — enlarged concept board";
+          lbTitle.textContent = (current + 1) + " / " + boards.length + " — " + boards[current].title;
+        }
+        function open(i, trigger) {
+          lastFocus = trigger || null;
+          show(i);
+          lb.classList.add("open");
+          document.body.style.overflow = "hidden";
+          document.getElementById("lbClose").focus();
+        }
+        function close() {
+          lb.classList.remove("open");
+          document.body.style.overflow = "";
+          if (lastFocus) { lastFocus.focus(); }
+        }
+
+        var buttons = document.querySelectorAll("[data-board]");
+        for (var b = 0; b < buttons.length; b++) {
+          (function (btn) {
+            btn.addEventListener("click", function () {
+              open(parseInt(btn.getAttribute("data-board"), 10), btn);
+            });
+          })(buttons[b]);
+        }
+        document.getElementById("lbClose").addEventListener("click", close);
+        document.getElementById("lbPrev").addEventListener("click", function () { show(current - 1); });
+        document.getElementById("lbNext").addEventListener("click", function () { show(current + 1); });
+        lb.addEventListener("click", function (e) { if (e.target === lb || e.target.classList.contains("lb-stage")) { close(); } });
+        document.addEventListener("keydown", function (e) {
+          if (!lb.classList.contains("open")) { return; }
+          if (e.key === "Escape") { close(); }
+          if (e.key === "ArrowLeft") { show(current - 1); }
+          if (e.key === "ArrowRight") { show(current + 1); }
+        });
+      })();
+    </script>
+
+    <script>
+    (function(){
+      "use strict";
+
+      var simRoot = document.getElementById("simRoot");
+
+      /* ================= Language ================= */
+      var UI = {
+        en: {
+          battery:"BATTERY", batteryPct:"CHARGE", altitude:"ALTITUDE", speed:"SPEED", climbRate:"UP / DOWN", distance:"DISTANCE",
+          power:"POWER", below:"BELOW YOU", module:"BATTERY MODULES", mode:"MODE", clock:"TIME",
+          soundOn:"SOUND ON", soundOff:"SOUND OFF",
+          climb:"CLIMB", holdUp:"hold to go up", descend:"DESCEND", holdDown:"hold to go down",
+          slower:"SLOWER", holdSlow:"hold to slow down", faster:"FASTER", holdFast:"hold to speed up",
+          takeoff:"TAKE OFF", takeoffSub:"auto climb to 25 m", reset:"RESET", resetSub:"back to the hangar",
+          emergency:"EMERGENCY LANDING", emergencySub:"AERO-AI lands for you",
+          chute:"PARACHUTE", chuteSub:"whole-aircraft parachute",
+          keysHint:"Computer keys: ↑ climb · ↓ descend · ← slower · → faster · T take off · E emergency landing · P parachute",
+          points:"POINTS", rWhere:"Where", rDist:"Distance", rTime:"Flight time", rBatt:"Battery left", flyAgain:"FLY AGAIN",
+          howTitle:"How to fly — plain words",
+          step1:"Tap TAKE OFF. The AERO-DUO rises straight up, like a helicopter.",
+          step2:"Hold FASTER to fly forward. Hold CLIMB to go up, and DESCEND to go down.",
+          step3:"Watch the battery. Flying uses power. When AERO-AI says “landing advised”, it is time to land.",
+          step4:"To land: slow down, come down gently, and touch the ground softly. Slow + gentle = a good landing.",
+          landTitle:"Where you can land",
+          zPadName:"Landing pad", zPadDesc:"best place. Flat, strong, made for you.",
+          zFieldName:"Green field", zFieldDesc:"good place. Open grass, no obstacles.",
+          zWaterName:"Water", zWaterDesc:"safe too. The flotation skids let the AERO-DUO float.",
+          zCityName:"City", zCityDesc:"do NOT land. Fly high over the buildings.",
+          safeTitle:"The two safety buttons",
+          safeEmergency:"EMERGENCY LANDING — AERO-AI takes over and lands the aircraft gently at the nearest safe place.",
+          safeChute:"PARACHUTE — a giant parachute opens above the whole aircraft and lowers it slowly to the ground. Over the city it can even settle onto a rooftop — an emergency move only, never a planned landing.",
+          disclaimer:"AERO-DUO Flight Simulator is a concept game that teaches the AERO-DUO idea. It is not real flight training. © SAFEWAY GUARDIAN — free to use with permission.",
+          modOk:"ALL OK", modLow:"MODULE B LOW", modIso:"MODULE ISOLATED",
+          modeParked:"AT HANGAR", modeFlying:"FLYING", modeAuto:"AERO-AI LANDING", modeChute:"PARACHUTE", modeLanded:"LANDED", modeStopped:"STOPPED",
+          zoneHangar:"Hangar", zoneField:"Green field", zoneCity:"City — fly high!", zoneWater:"Water — floats ready", zonePad:"Landing pad"
+        },
+        ja: {
+          battery:"バッテリー", batteryPct:"残量", altitude:"高度", speed:"速度", climbRate:"上昇 / 下降", distance:"距離",
+          power:"パワー", below:"真下の地面", module:"バッテリーモジュール", mode:"モード", clock:"時間",
+          soundOn:"音 ON", soundOff:"音 OFF",
+          climb:"上昇", holdUp:"長押しで上がる", descend:"下降", holdDown:"長押しで下がる",
+          slower:"減速", holdSlow:"長押しでゆっくりに", faster:"加速", holdFast:"長押しで速く",
+          takeoff:"離陸", takeoffSub:"自動で25mまで上昇", reset:"リセット", resetSub:"格納庫に戻る",
+          emergency:"緊急着陸", emergencySub:"AERO-AIが代わりに着陸", chute:"パラシュート", chuteSub:"機体全体のパラシュート",
+          keysHint:"キーボード: ↑ 上昇 · ↓ 下降 · ← 減速 · → 加速 · T 離陸 · E 緊急着陸 · P パラシュート",
+          points:"ポイント", rWhere:"着陸場所", rDist:"距離", rTime:"飛行時間", rBatt:"残りバッテリー", flyAgain:"もう一度飛ぶ",
+          howTitle:"飛ばし方 — やさしい言葉で",
+          step1:"「離陸」を押します。AERO-DUOはヘリコプターのようにまっすぐ上がります。",
+          step2:"「加速」を長押しで前に進みます。「上昇」で上がり、「下降」で下がります。",
+          step3:"バッテリーを見てください。飛ぶと電気を使います。AERO-AIが「着陸をおすすめします」と言ったら、着陸の時間です。",
+          step4:"着陸は: ゆっくりにして、そっと下りて、やさしく地面に触れます。ゆっくり＋やさしく＝上手な着陸です。",
+          landTitle:"着陸できる場所",
+          zPadName:"着陸パッド", zPadDesc:"いちばん良い場所。平らで強く、あなたのために作られました。",
+          zFieldName:"緑の野原", zFieldDesc:"良い場所。広い草原で、障害物がありません。",
+          zWaterName:"水の上", zWaterDesc:"安全です。フロートスキッドでAERO-DUOは水に浮きます。",
+          zCityName:"街", zCityDesc:"着陸してはいけません。建物の上を高く飛んでください。",
+          safeTitle:"2つの安全ボタン",
+          safeEmergency:"緊急着陸 — AERO-AIが引き継ぎ、いちばん近い安全な場所にそっと着陸させます。",
+          safeChute:"パラシュート — 機体全体の上に大きなパラシュートが開き、ゆっくり地面へ下ります。街の上では屋上に降りることもできますが、それは緊急時だけの技で、計画的な着陸ではありません。",
+          disclaimer:"AERO-DUOフライトシミュレーターは、AERO-DUOの考え方を学ぶコンセプトゲームです。本物の飛行訓練ではありません。© SAFEWAY GUARDIAN — 許可があれば無料で使えます。",
+          modOk:"全て正常", modLow:"モジュールB低下", modIso:"モジュール切り離し",
+          modeParked:"格納庫", modeFlying:"飛行中", modeAuto:"AERO-AI着陸中", modeChute:"パラシュート", modeLanded:"着陸完了", modeStopped:"停止",
+          zoneHangar:"格納庫", zoneField:"緑の野原", zoneCity:"街 — 高く飛んで!", zoneWater:"水 — フロート準備OK", zonePad:"着陸パッド"
+        }
+      };
+
+      var M = {
+        ready:      { en:"Ready at the hangar. Battery full. Tap TAKE OFF when you are ready, Captain.",
+                      ja:"格納庫で準備完了。バッテリー満タンです。準備ができたら「離陸」を押してください、キャプテン。" },
+        takeoff:    { en:"Take off! Rising straight up. Hold FASTER to fly forward.",
+                      ja:"離陸! まっすぐ上昇中。「加速」を長押しで前に進みます。" },
+        cruise:     { en:"All systems good. Enjoy the flight, Captain.",
+                      ja:"全システム正常。飛行を楽しんでください、キャプテン。" },
+        overWater:  { en:"Water below. No worry — the flotation skids are ready if you land.",
+                      ja:"真下は水です。心配いりません — 着陸すればフロートスキッドで浮きます。" },
+        overField:  { en:"Green field below. A good, safe place to land.",
+                      ja:"真下は緑の野原。安全に着陸できる良い場所です。" },
+        overPad:    { en:"Landing pad below you. The best place to land — slow down and come down gently.",
+                      ja:"真下に着陸パッドがあります。いちばん良い着陸場所です — ゆっくり、そっと下りてください。" },
+        overHangar: { en:"The hangar is below. You can land here too.",
+                      ja:"真下は格納庫。ここにも着陸できます。" },
+        cityWarn:   { en:"Obstacle ping! Buildings below — climb higher over the city!",
+                      ja:"障害物ピーン! 真下に建物があります — 街の上はもっと高く飛んでください!" },
+        birds:      { en:"Birds near you! Climb or descend a little to give them room.",
+                      ja:"近くに鳥がいます! 少し上昇か下降して、道をあけてください。" },
+        gust:       { en:"Wind gust! Hold steady — it will pass in a moment.",
+                      ja:"突風です! しっかり保持してください — すぐ過ぎます。" },
+        batt50:     { en:"Battery at half. Plenty of power, but start thinking about where to land.",
+                      ja:"バッテリー半分です。まだ余裕はありますが、着陸場所を考え始めましょう。" },
+        batt30:     { en:"Battery low — 30 percent. Landing advised soon, Captain.",
+                      ja:"バッテリー低下 — 30パーセント。そろそろ着陸をおすすめします、キャプテン。" },
+        module:     { en:"Battery module isolated for safety. Power is limited now. Landing advised — please land at the next safe place.",
+                      ja:"安全のためバッテリーモジュールを切り離しました。パワーが制限されています。着陸をおすすめします — 次の安全な場所に降りてください。" },
+        battEmpty:  { en:"Battery empty! You are gliding now. Land gently — or open the PARACHUTE.",
+                      ja:"バッテリーが空です! 今は滑空しています。そっと着陸するか、パラシュートを開いてください。" },
+        autoStart:  { en:"Emergency landing on. I will fly to a safe place and land for you. Sit back, Captain.",
+                      ja:"緊急着陸を開始します。安全な場所まで飛んで、代わりに着陸します。安心してください、キャプテン。" },
+        autoSeek:   { en:"Flying to a safe landing place — the city is not safe to land on.",
+                      ja:"安全な着陸場所へ飛行中 — 街には着陸できません。" },
+        chuteMsg:   { en:"Parachute open! Coming down slowly and safely.",
+                      ja:"パラシュートが開きました! ゆっくり、安全に下ります。" },
+        chuteLow:   { en:"Too low for the parachute — it needs at least 10 metres to open.",
+                      ja:"パラシュートには低すぎます — 開くには10メートル以上の高さが必要です。" },
+        landedPad:  { en:"Beautiful landing on the pad!", ja:"パッドに美しい着陸です!" },
+        landedField:{ en:"Soft landing on the field. Well flown!", ja:"野原にやさしい着陸。上手に飛べました!" },
+        landedWater:{ en:"Splashdown! The AERO-DUO is floating happily on the water.", ja:"水上着陸! AERO-DUOは水の上に楽しく浮いています。" },
+        landedRoof: { en:"Rooftop landing by parachute! Only the AERO-DUO can do that.", ja:"パラシュートで屋上着陸! AERO-DUOだけができる技です。" },
+        landedHangar:{ en:"Back home at the hangar. Perfect.", ja:"格納庫に帰着。完璧です。" },
+        rough:      { en:"That was a hard landing. In the real AERO-DUO, AERO-AI would stop this. Try slower and gentler next time.",
+                      ja:"少し硬い着陸でした。本物のAERO-DUOではAERO-AIが止めます。次はもっとゆっくり、やさしく。" },
+        building:   { en:"Too low over the city — you touched a building. The simulator stopped the flight safely. Climb higher over buildings!",
+                      ja:"街の上で低すぎました — 建物に触れました。シミュレーターが安全に止めました。建物の上はもっと高く!" }
+      };
+
+      var lang = "en";
+      function t(k){ return UI[lang][k] || k; }
+      function applyLang(){
+        simRoot.setAttribute("lang", (lang === "ja") ? "ja" : "en");
+        var els = simRoot.querySelectorAll("[data-i18n]");
+        for (var i=0;i<els.length;i++){
+          var k = els[i].getAttribute("data-i18n");
+          if (UI[lang][k]) els[i].textContent = UI[lang][k];
+        }
+        document.getElementById("langBtn").textContent = (lang === "en") ? "日本語" : "ENGLISH";
+        document.getElementById("soundLab").textContent = soundOn ? t("soundOn") : t("soundOff");
+        refreshAI();
+        updateHUD(true);
+      }
+
+      /* ================= Sound ================= */
+      var audioCtx = null, soundOn = true;
+      function beep(freq, dur, delay, type){
+        if (!soundOn) return;
+        try{
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var t0 = audioCtx.currentTime + (delay||0);
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.exponentialRampToValueAtTime(0.18, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t0); o.stop(t0 + dur + 0.05);
+        }catch(e){}
+      }
+      function sndPing(){ beep(1250, 0.12, 0); }
+      function sndWarn(){ beep(880, 0.16, 0); beep(880, 0.16, 0.22); }
+      function sndGood(){ beep(660, 0.14, 0); beep(880, 0.14, 0.15); beep(1100, 0.22, 0.3); }
+      function sndBad(){ beep(220, 0.35, 0, "sawtooth"); }
+
+      /* ================= Game state ================= */
+      var SEG = 420;               // metres per ground segment
+      var MAXALT = 260;
+      var PATTERN = ["field","city","water","field","pad","city","field","water","pad","field"];
+
+      var S;
+      function resetState(){
+        S = {
+          mode:"parked",           // parked | flying | landed | stopped
+          alt:0, vy:0, climbSm:0,
+          speed:0, targetSpeed:0,
+          battery:100, worldX:0, time:0,
+          chute:false, autoLand:false, autoTO:false,
+          gustT:0, gustNext:14,
+          f50:false, f30:false, fMod:false, fEmpty:false,
+          rotor:0, endInfo:null
+        };
+        birds.length = 0; birdTimer = 3;
+        hideResult();
+        setAI("ready","info");
+      }
+
+      function zoneAt(x){
+        var idx = Math.floor(x / SEG);
+        if (idx <= 0) return { type:"hangar", idx:0, bh:0 };
+        var type = PATTERN[(idx - 1) % PATTERN.length];
+        var bh = 26 + ((idx * 37) % 20); // building height 26..45 m in city
+        return { type:type, idx:idx, bh:bh };
+      }
+      function groundAltFor(zone){
+        if (zone.type === "pad") return 16;
+        if (zone.type === "city" && S.chute) return zone.bh;
+        return 0;
+      }
+      function zoneLabel(zone){
+        if (zone.type==="hangar") return t("zoneHangar");
+        if (zone.type==="field") return t("zoneField");
+        if (zone.type==="city") return t("zoneCity");
+        if (zone.type==="water") return t("zoneWater");
+        return t("zonePad");
+      }
+
+      /* ================= AERO-AI messages ================= */
+      var aiBox = document.getElementById("aiBox");
+      var aiText = document.getElementById("aiText");
+      var aiCurrent = { key:"ready", level:"info", stickyUntil:0 };
+      function setAI(key, level, stickySec){
+        aiCurrent = { key:key, level:level||"info", stickyUntil: performance.now() + (stickySec||0)*1000 };
+        refreshAI();
+      }
+      function refreshAI(){
+        var m = M[aiCurrent.key];
+        if (m) aiText.textContent = m[lang];
+        aiBox.className = "sim-ai" + (aiCurrent.level==="warn" ? " warn" : aiCurrent.level==="bad" ? " bad" : aiCurrent.level==="good" ? " good" : "");
+      }
+      function aiIsSticky(){ return performance.now() < aiCurrent.stickyUntil; }
+      function ambientAI(){
+        if (aiIsSticky() || S.mode !== "flying") return;
+        var z = zoneAt(S.worldX + 30);
+        if (z.type === "city" && S.alt < z.bh + 30){ setAI("cityWarn","warn"); sndPing(); return; }
+        if (z.type === "water") setAI("overWater","info");
+        else if (z.type === "field") setAI("overField","info");
+        else if (z.type === "pad") setAI("overPad","info");
+        else if (z.type === "hangar") setAI("overHangar","info");
+        else setAI("cruise","info");
+      }
+
+      /* ================= Input ================= */
+      var input = { up:false, down:false, fast:false, slow:false };
+      function bindHold(id, key){
+        var el = document.getElementById(id);
+        function on(e){ e.preventDefault(); input[key] = true; el.classList.add("sim-held"); pokeAudio(); }
+        function off(e){ if(e) e.preventDefault(); input[key] = false; el.classList.remove("sim-held"); }
+        el.addEventListener("pointerdown", on);
+        el.addEventListener("pointerup", off);
+        el.addEventListener("pointerleave", off);
+        el.addEventListener("pointercancel", off);
+        el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+      }
+      bindHold("btnUp","up"); bindHold("btnDown","down");
+      bindHold("btnFast","fast"); bindHold("btnSlow","slow");
+
+      function pokeAudio(){ if (soundOn) beep(1, 0.01, 0); } // unlock audio on first touch (silent blip)
+
+      // Keyboard control belongs to the simulator only while the visitor is
+      // using it — arrow keys keep scrolling the rest of the page, and the
+      // board lightbox keeps its own arrow keys.
+      var simActive = false;
+      simRoot.addEventListener("pointerdown", function(){ simActive = true; });
+      simRoot.addEventListener("focusin", function(){ simActive = true; });
+      document.addEventListener("pointerdown", function(e){ if (!simRoot.contains(e.target)) simActive = false; });
+
+      document.addEventListener("keydown", function(e){
+        if (!simActive) return;
+        var lb = document.getElementById("lightbox");
+        if (lb && lb.classList.contains("open")) return;
+        if (e.repeat && !["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"].includes(e.key)) return;
+        switch(e.key){
+          case "ArrowUp": input.up = true; document.getElementById("btnUp").classList.add("sim-held"); e.preventDefault(); break;
+          case "ArrowDown": input.down = true; document.getElementById("btnDown").classList.add("sim-held"); e.preventDefault(); break;
+          case "ArrowRight": input.fast = true; document.getElementById("btnFast").classList.add("sim-held"); e.preventDefault(); break;
+          case "ArrowLeft": input.slow = true; document.getElementById("btnSlow").classList.add("sim-held"); e.preventDefault(); break;
+          case "t": case "T": doTakeoff(); break;
+          case "e": case "E": doEmergency(); break;
+          case "p": case "P": doChute(); break;
+        }
+      });
+      document.addEventListener("keyup", function(e){
+        switch(e.key){
+          case "ArrowUp": input.up = false; document.getElementById("btnUp").classList.remove("sim-held"); break;
+          case "ArrowDown": input.down = false; document.getElementById("btnDown").classList.remove("sim-held"); break;
+          case "ArrowRight": input.fast = false; document.getElementById("btnFast").classList.remove("sim-held"); break;
+          case "ArrowLeft": input.slow = false; document.getElementById("btnSlow").classList.remove("sim-held"); break;
+        }
+      });
+
+      /* ================= Actions ================= */
+      function doTakeoff(){
+        if (S.mode !== "parked") return;
+        S.mode = "flying"; S.autoTO = true; S.targetSpeed = 42;
+        setAI("takeoff","good",4); beep(520,0.15,0); beep(700,0.18,0.16);
+      }
+      function doEmergency(){
+        if (S.mode !== "flying" || S.chute) return;
+        S.autoLand = true; S.autoTO = false;
+        setAI("autoStart","warn",5); sndWarn();
+      }
+      function doChute(){
+        if (S.mode !== "flying" || S.chute) return;
+        if (S.alt < 10){ setAI("chuteLow","warn",4); sndWarn(); return; }
+        S.chute = true; S.autoLand = false; S.autoTO = false;
+        setAI("chuteMsg","warn",5); sndWarn();
+      }
+      document.getElementById("btnTakeoff").addEventListener("click", doTakeoff);
+      document.getElementById("btnEmergency").addEventListener("click", doEmergency);
+      document.getElementById("btnChute").addEventListener("click", doChute);
+      document.getElementById("btnReset").addEventListener("click", function(){ resetState(); });
+      document.getElementById("againBtn").addEventListener("click", function(){ resetState(); });
+      document.getElementById("soundBtn").addEventListener("click", function(){
+        soundOn = !soundOn;
+        document.getElementById("soundLab").textContent = soundOn ? t("soundOn") : t("soundOff");
+        if (soundOn) beep(880, 0.1, 0);
+      });
+      document.getElementById("langBtn").addEventListener("click", function(){
+        lang = (lang === "en") ? "ja" : "en";
+        applyLang();
+        if (S.endInfo) showResult(S.endInfo);
+      });
+
+      /* ================= Birds ================= */
+      var birds = [], birdTimer = 3;
+      function spawnBird(W){
+        birds.push({ x: W + 50, alt: 35 + Math.random()*170, flap: Math.random()*6, warned:false });
+      }
+
+      /* ================= Landing / stopping ================= */
+      var resultBox = document.getElementById("resultBox");
+      function hideResult(){ resultBox.classList.remove("sim-show"); }
+      function fmtTime(s){
+        s = Math.floor(s); return Math.floor(s/60) + ":" + ("0" + (s%60)).slice(-2);
+      }
+      function endFlight(kind, zone){
+        // kind: perfect | good | rough | building
+        var bonus = 0, whereKey = "zoneField";
+        if (zone.type === "pad"){ bonus = 500; whereKey = "zonePad"; }
+        else if (zone.type === "hangar"){ bonus = 400; whereKey = "zoneHangar"; }
+        else if (zone.type === "water"){ bonus = 300; whereKey = "zoneWater"; }
+        else if (zone.type === "city"){ bonus = 600; whereKey = "zoneCity"; }
+        else { bonus = 300; whereKey = "zoneField"; }
+        var smooth = Math.max(0, Math.round((5 - Math.abs(S.vy)) * 50));
+        var score = (kind === "rough" || kind === "building") ? Math.round(S.worldX * 0.4)
+                    : Math.round(S.worldX) + bonus + smooth + Math.round(S.battery) * 5;
+        S.endInfo = { kind:kind, zoneType:zone.type, whereKey:whereKey, score:score,
+                      dist:Math.round(S.worldX), time:S.time, batt:Math.max(0, Math.round(S.battery)) };
+        S.mode = (kind === "building" || kind === "rough") ? "stopped" : "landed";
+        S.speed = 0; S.targetSpeed = 0; S.vy = 0;
+        if (kind === "building"){ setAI("building","bad", 9999); sndBad(); }
+        else if (kind === "rough"){ setAI("rough","warn", 9999); sndBad(); }
+        else {
+          var key = zone.type === "pad" ? "landedPad" : zone.type === "water" ? "landedWater"
+                  : zone.type === "hangar" ? "landedHangar" : (zone.type === "city" ? "landedRoof" : "landedField");
+          setAI(key, "good", 9999); sndGood();
+        }
+        showResult(S.endInfo);
+      }
+      function showResult(info){
+        var titles = {
+          en:{ perfect:"Landed! Beautifully done.", good:"Landed! Well flown, Captain.", rough:"Hard landing", building:"Flight stopped" },
+          ja:{ perfect:"着陸! 見事でした。", good:"着陸! 上手でした、キャプテン。", rough:"硬い着陸でした", building:"飛行を停止しました" }
+        };
+        document.getElementById("resTitle").textContent = titles[lang][info.kind];
+        document.getElementById("resText").textContent = M[aiCurrent.key] ? M[aiCurrent.key][lang] : "";
+        document.getElementById("resScore").textContent = info.score.toLocaleString();
+        document.getElementById("resWhere").textContent = t(info.whereKey);
+        document.getElementById("resDist").textContent = info.dist.toLocaleString() + " m";
+        document.getElementById("resTime").textContent = fmtTime(info.time);
+        document.getElementById("resBatt").textContent = info.batt + "%";
+        resultBox.classList.add("sim-show");
+      }
+
+      /* ================= Physics ================= */
+      function powerNow(){
+        if (S.mode === "parked" || S.mode === "landed" || S.mode === "stopped") return 0;
+        if (S.chute) return 4;
+        var p = 22 + S.speed * 0.42 + Math.max(0, S.vy) * 4.5 + (input.up ? 10 : 0);
+        if (S.battery <= 0) p = Math.min(p, 12);
+        return Math.max(0, Math.min(100, Math.round(p)));
+      }
+
+      function update(dt){
+        if (S.mode === "landed" || S.mode === "stopped") return;
+        var flying = (S.mode === "flying");
+        if (flying) S.time += dt;
+
+        // --- speed ---
+        if (input.fast) S.targetSpeed += 42 * dt;
+        if (input.slow) S.targetSpeed -= 42 * dt;
+        if (S.autoTO && S.alt >= 25) S.autoTO = false;
+        var zone = zoneAt(S.worldX + 30);
+
+        if (S.chute){
+          S.targetSpeed += (6 - S.targetSpeed) * Math.min(1, dt * 2);
+        } else if (S.autoLand){
+          var safeZone = zone.type !== "city";
+          S.targetSpeed += ((safeZone ? 22 : 40) - S.targetSpeed) * Math.min(1, dt * 1.5);
+        } else if (S.battery <= 0){
+          S.targetSpeed += (26 - S.targetSpeed) * Math.min(1, dt * 0.5); // gliding
+        }
+        S.targetSpeed = Math.max(0, Math.min(140, S.targetSpeed));
+        S.speed += (S.targetSpeed - S.speed) * Math.min(1, dt * 1.6);
+        if (S.mode === "parked") S.speed = 0;
+
+        // --- vertical ---
+        var c = (input.up ? 1 : 0) - (input.down ? 1 : 0);
+        if (S.autoTO) c = 1;
+        S.climbSm += (c - S.climbSm) * Math.min(1, dt * 5);
+        var desired;
+        if (S.mode === "parked"){
+          desired = 0;
+          if (input.up && S.battery > 0){ S.mode = "flying"; setAI("takeoff","good",4); }
+        } else if (S.chute){
+          desired = -2.1;
+        } else if (S.autoLand){
+          if (zone.type === "city"){
+            desired = (S.alt < zone.bh + 18) ? 3.2 : 0;
+            if (!aiIsSticky()) setAI("autoSeek","warn");
+          } else {
+            desired = S.alt > 10 ? -2.6 : -1.3;
+          }
+        } else {
+          desired = S.climbSm * 7.2;
+          if (!input.up && !input.down && !S.autoTO) desired = S.speed < 15 ? -1.4 : -0.35;
+          if (S.battery <= 0) desired = Math.min(desired, -3.2);
+        }
+        // wind gust wobble
+        if (S.gustT > 0){ S.gustT -= dt; desired += Math.sin(performance.now()/90) * 1.1; }
+        else if (flying && S.alt > 20){
+          S.gustNext -= dt;
+          if (S.gustNext <= 0){ S.gustT = 2.2; S.gustNext = 13 + Math.random()*10; setAI("gust","warn",3); sndPing(); }
+        }
+        S.vy += (desired - S.vy) * Math.min(1, dt * 3);
+        S.alt += S.vy * dt;
+        if (S.alt > MAXALT){ S.alt = MAXALT; S.vy = Math.min(S.vy, 0); }
+
+        // --- forward ---
+        S.worldX += (S.speed / 3.6) * dt;
+        if (S.mode === "parked") S.worldX = 0;
+
+        // --- battery ---
+        if (flying){
+          var drain = 0.20 + (powerNow()/100) * 0.62;
+          if (S.autoLand) drain *= 0.8;
+          S.battery -= drain * dt;
+          if (S.battery < 0) S.battery = 0;
+          if (!S.f50 && S.battery <= 50){ S.f50 = true; setAI("batt50","info",5); }
+          if (!S.f30 && S.battery <= 30){ S.f30 = true; setAI("batt30","warn",5); sndWarn(); }
+          if (!S.fMod && S.battery <= 20){ S.fMod = true; setAI("module","bad",7); sndWarn(); }
+          if (!S.fEmpty && S.battery <= 0){ S.fEmpty = true; setAI("battEmpty","bad",6); sndWarn(); }
+        }
+
+        // --- rotors ---
+        S.rotor += dt * (4 + powerNow() * 0.55);
+
+        // --- zone refresh for touchdown checks ---
+        zone = zoneAt(S.worldX + 30);
+        var gAlt = groundAltFor(zone);
+
+        // building collision (not in chute — chute lands on roof instead)
+        if (flying && !S.chute && zone.type === "city" && S.alt < zone.bh && S.alt > gAlt + 1){
+          S.alt = zone.bh;
+          endFlight("building", zone);
+          return;
+        }
+
+        // --- touchdown ---
+        if (flying && S.vy <= 0.01 && S.alt <= gAlt + 0.05){
+          S.alt = gAlt;
+          if (S.chute){ endFlight("good", zone); return; }
+          var gentle = Math.abs(S.vy) <= 3.2 && S.speed <= 38;
+          var ok = Math.abs(S.vy) <= 5.2 && S.speed <= 58;
+          if (gentle) endFlight(Math.abs(S.vy) <= 1.8 && S.speed <= 26 ? "perfect" : "good", zone);
+          else if (ok) endFlight("good", zone);
+          else endFlight("rough", zone);
+          return;
+        }
+        if (S.alt < 0) S.alt = 0;
+      }
+
+      /* ================= HUD ================= */
+      var el = {};
+      ["battFill","battPct","altVal","spdVal","vsVal","distVal","powVal","zoneVal","modPill","modePill","timeVal"]
+        .forEach(function(id){ el[id] = document.getElementById(id); });
+      var hudTimer = 0;
+      function updateHUD(force){
+        el.battFill.style.width = Math.max(0, S.battery) + "%";
+        el.battFill.style.background = S.battery > 35 ? "#35c759" : S.battery > 20 ? "#f5a623" : "#e23b2e";
+        el.battPct.textContent = Math.max(0, Math.round(S.battery));
+        el.altVal.textContent = Math.round(S.alt);
+        el.spdVal.textContent = Math.round(S.speed);
+        el.vsVal.textContent = (S.vy > 0 ? "+" : "") + S.vy.toFixed(1);
+        el.distVal.textContent = Math.round(S.worldX).toLocaleString();
+        el.powVal.textContent = powerNow() + "%";
+        el.timeVal.textContent = fmtTime(S.time);
+        el.zoneVal.textContent = zoneLabel(zoneAt(S.worldX + 30));
+        var mod = el.modPill;
+        if (S.battery <= 20){ mod.textContent = t("modIso"); mod.className = "sim-pill bad"; }
+        else if (S.battery <= 35){ mod.textContent = t("modLow"); mod.className = "sim-pill warn"; }
+        else { mod.textContent = t("modOk"); mod.className = "sim-pill good"; }
+        var mp = el.modePill;
+        var mk = S.mode === "landed" ? "modeLanded" : S.mode === "stopped" ? "modeStopped"
+               : S.mode === "parked" ? "modeParked" : S.chute ? "modeChute" : S.autoLand ? "modeAuto" : "modeFlying";
+        mp.textContent = t(mk);
+        mp.className = "sim-pill" + (S.mode === "landed" ? " good" : (S.chute || S.autoLand) && S.mode === "flying" ? " warn" : "");
+        document.getElementById("btnEmergency").disabled = !(S.mode === "flying" && !S.chute);
+        document.getElementById("btnChute").disabled = !(S.mode === "flying" && !S.chute);
+        document.getElementById("btnTakeoff").disabled = S.mode !== "parked";
+      }
+
+      /* ================= Drawing ================= */
+      var cv = document.getElementById("cv");
+      var ctx = cv.getContext("2d");
+      var stage = document.getElementById("stage");
+      var W = 1120, H = 574;
+      function fitCanvas(){
+        var w = stage.clientWidth;
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var h = Math.round(w * (w < 640 ? 11/16 : 8.2/16));
+        cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+        cv.style.height = h + "px";
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        W = w; H = h;
+      }
+      window.addEventListener("resize", fitCanvas);
+
+      var clouds = [];
+      for (var ci = 0; ci < 16; ci++) clouds.push({ x: Math.random()*2400, y: 18 + Math.random()*150, s: 0.6 + Math.random()*1.1 });
+
+      function hash(n){ var x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); }
+
+      function draw(now){
+        var groundY = H * 0.84;
+        var altScale = (groundY - 86) / MAXALT;
+        var planeX = W * 0.36;
+        var planeY = groundY - S.alt * altScale;
+
+        // sky
+        var sky = ctx.createLinearGradient(0, 0, 0, groundY);
+        sky.addColorStop(0, "#2f7fc9"); sky.addColorStop(0.55, "#79b6e6"); sky.addColorStop(1, "#cfe9fa");
+        ctx.fillStyle = sky; ctx.fillRect(0, 0, W, groundY + 2);
+
+        // sun
+        ctx.fillStyle = "rgba(255,236,170,.95)";
+        ctx.beginPath(); ctx.arc(W - 92, 66, 30, 0, 7); ctx.fill();
+        ctx.fillStyle = "rgba(255,236,170,.35)";
+        ctx.beginPath(); ctx.arc(W - 92, 66, 46, 0, 7); ctx.fill();
+
+        // clouds (parallax)
+        ctx.fillStyle = "rgba(255,255,255,.92)";
+        for (var i = 0; i < clouds.length; i++){
+          var cl = clouds[i];
+          var cx = ((cl.x - S.worldX * 0.55) % (W + 320) + (W + 320)) % (W + 320) - 160;
+          var cy = cl.y, s = cl.s;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 20*s, 0, 7); ctx.arc(cx + 24*s, cy + 4*s, 15*s, 0, 7);
+          ctx.arc(cx - 24*s, cy + 5*s, 14*s, 0, 7); ctx.arc(cx + 2*s, cy - 9*s, 15*s, 0, 7);
+          ctx.fill();
+        }
+
+        // far hills (parallax)
+        ctx.fillStyle = "rgba(90,140,180,.45)";
+        ctx.beginPath(); ctx.moveTo(0, groundY);
+        for (var hx = 0; hx <= W; hx += 16){
+          var wx = hx + S.worldX * 0.25;
+          ctx.lineTo(hx, groundY - 26 - Math.sin(wx * 0.004) * 20 - Math.sin(wx * 0.013) * 8);
+        }
+        ctx.lineTo(W, groundY); ctx.closePath(); ctx.fill();
+
+        // base ground (fills any gap before the first segment)
+        ctx.fillStyle = "#58a83e"; ctx.fillRect(0, groundY, W, H - groundY);
+
+        // ground segments
+        var ppM = 2.0; // px per metre horizontally
+        var firstIdx = Math.max(0, Math.floor(S.worldX / SEG) - 1);
+        for (var idx = firstIdx; idx < firstIdx + 8; idx++){
+          var segStart = idx * SEG;
+          var sx = planeX + (segStart - S.worldX - 30) * ppM;
+          var sw = SEG * ppM;
+          if (sx + sw < -60 || sx > W + 60) continue;
+          var z = idx === 0 ? { type:"hangar", idx:0, bh:0 } : { type: PATTERN[(idx-1) % PATTERN.length], idx:idx, bh: 26 + ((idx*37) % 20) };
+          drawSegment(z, sx, sw, groundY, altScale, now);
+        }
+
+        // birds
+        ctx.strokeStyle = "#23405c"; ctx.lineWidth = 2.4; ctx.lineCap = "round";
+        for (var b = birds.length - 1; b >= 0; b--){
+          var bd = birds[b];
+          var by = groundY - bd.alt * altScale;
+          var fl = Math.sin(now/130 + bd.flap) * 5;
+          ctx.beginPath();
+          ctx.moveTo(bd.x - 11, by - fl); ctx.quadraticCurveTo(bd.x - 4, by + 3, bd.x, by);
+          ctx.quadraticCurveTo(bd.x + 4, by + 3, bd.x + 11, by - fl);
+          ctx.stroke();
+        }
+
+        drawAircraft(planeX, planeY, altScale, now);
+      }
+
+      function drawSegment(z, sx, sw, groundY, altScale, now){
+        var bandH = H - groundY;
+        if (z.type === "water"){
+          ctx.fillStyle = "#2b8fc7"; ctx.fillRect(sx, groundY, sw, bandH);
+          ctx.strokeStyle = "rgba(255,255,255,.55)"; ctx.lineWidth = 2;
+          for (var r = 0; r < 3; r++){
+            ctx.beginPath();
+            for (var x = 0; x <= sw; x += 14){
+              var y = groundY + 12 + r * 13 + Math.sin((x + now/280 + r * 40) * 0.05) * 2.4;
+              if (x === 0) ctx.moveTo(sx + x, y); else ctx.lineTo(sx + x, y);
+            }
+            ctx.stroke();
+          }
+        } else if (z.type === "field"){
+          ctx.fillStyle = "#58a83e"; ctx.fillRect(sx, groundY, sw, bandH);
+          ctx.fillStyle = "rgba(0,0,0,.08)";
+          for (var s2 = 0; s2 < 4; s2++) if ((s2 + z.idx) % 2 === 0) ctx.fillRect(sx + s2 * sw/4, groundY, sw/8, bandH);
+          // trees
+          ctx.fillStyle = "#2e6b21";
+          for (var tr = 0; tr < 3; tr++){
+            var tx = sx + hash(z.idx * 10 + tr) * (sw - 60) + 20;
+            ctx.beginPath(); ctx.moveTo(tx, groundY - 26); ctx.lineTo(tx - 13, groundY + 2); ctx.lineTo(tx + 13, groundY + 2); ctx.closePath(); ctx.fill();
+          }
+        } else if (z.type === "city"){
+          ctx.fillStyle = "#8d99a6"; ctx.fillRect(sx, groundY, sw, bandH);
+          var bhPx = z.bh * altScale;
+          var bw = 74;
+          for (var bx = sx + 8; bx + bw < sx + sw - 4; bx += bw + 14){
+            var hgt = bhPx * (0.72 + hash(z.idx * 31 + bx) * 0.45);
+            ctx.fillStyle = "#5b7186";
+            ctx.fillRect(bx, groundY - hgt, bw, hgt);
+            ctx.fillStyle = "#42566a"; ctx.fillRect(bx, groundY - hgt, bw, 6);
+            ctx.fillStyle = "rgba(255,232,150,.9)";
+            for (var wy = groundY - hgt + 14; wy < groundY - 12; wy += 17){
+              for (var wx2 = bx + 9; wx2 < bx + bw - 12; wx2 += 17){
+                if (hash(wx2 * 3 + wy) > 0.45) ctx.fillRect(wx2, wy, 8, 9);
+              }
+            }
+          }
+        } else if (z.type === "pad"){
+          ctx.fillStyle = "#7fae56"; ctx.fillRect(sx, groundY, sw, bandH);
+          var topY = groundY - 16 * altScale;
+          var px = sx + sw * 0.28, pw = sw * 0.44;
+          ctx.fillStyle = "#9aa5ad"; ctx.fillRect(px, topY, pw, groundY - topY);
+          ctx.fillStyle = "#c3ccd2"; ctx.fillRect(px - 6, topY - 7, pw + 12, 9);
+          ctx.fillStyle = "#0b76c4";
+          ctx.font = "900 " + Math.round(16 * altScale + 14) + "px system-ui, sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("H", px + pw/2, topY - 14);
+          ctx.fillStyle = "#ffd23c";
+          for (var li = 0; li <= 4; li++) ctx.fillRect(px - 2 + li * (pw/4), topY - 5, 5, 4);
+        } else { // hangar
+          ctx.fillStyle = "#58a83e"; ctx.fillRect(sx, groundY, sw, bandH);
+          var hx0 = sx + sw * 0.18, hw = 300, hh = 92;
+          ctx.fillStyle = "#dfe7ec";
+          ctx.beginPath();
+          ctx.moveTo(hx0, groundY); ctx.lineTo(hx0, groundY - hh + 26);
+          ctx.quadraticCurveTo(hx0 + hw/2, groundY - hh - 30, hx0 + hw, groundY - hh + 26);
+          ctx.lineTo(hx0 + hw, groundY); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#33506b";
+          ctx.fillRect(hx0 + hw/2 - 52, groundY - 62, 104, 62);
+          ctx.fillStyle = "#0b76c4";
+          ctx.font = "900 21px system-ui, sans-serif"; ctx.textAlign = "center";
+          ctx.fillText("AERO-DUO", hx0 + hw/2, groundY - hh - 2);
+        }
+      }
+
+      function drawAircraft(x, y, altScale, now){
+        ctx.save();
+        ctx.translate(x, y);
+        var tilt = Math.max(-0.22, Math.min(0.22, S.vy * 0.016 + (S.speed > 4 ? 0.02 : 0)));
+        if (S.chute) tilt = Math.sin(now/600) * 0.05;
+        ctx.rotate(tilt);
+
+        // parachute
+        if (S.chute){
+          ctx.strokeStyle = "rgba(30,40,50,.75)"; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-6, -14); ctx.lineTo(-44, -74);
+          ctx.moveTo(0, -16); ctx.lineTo(0, -78);
+          ctx.moveTo(6, -14); ctx.lineTo(44, -74);
+          ctx.stroke();
+          ctx.fillStyle = "#ff7a1a";
+          ctx.beginPath();
+          ctx.arc(0, -70, 50, Math.PI, 0);
+          ctx.quadraticCurveTo(50, -58, 38, -66);
+          ctx.quadraticCurveTo(25, -58, 13, -66);
+          ctx.quadraticCurveTo(0, -58, -13, -66);
+          ctx.quadraticCurveTo(-25, -58, -38, -66);
+          ctx.quadraticCurveTo(-50, -58, -50, -70);
+          ctx.closePath(); ctx.fill();
+          ctx.fillStyle = "#fff";
+          ctx.beginPath(); ctx.arc(0, -70, 50, Math.PI, 0);
+          ctx.lineTo(34, -70); ctx.arc(0, -70, 34, 0, Math.PI, true); ctx.closePath();
+          ctx.globalAlpha = 0.35; ctx.fill(); ctx.globalAlpha = 1;
+        }
+
+        // rotor wash near ground
+        if (!S.chute && S.alt < 22 && S.mode === "flying"){
+          ctx.fillStyle = "rgba(255,255,255,.30)";
+          var wob = Math.sin(now/70) * 4;
+          ctx.beginPath(); ctx.ellipse(-52, 26 + (22 - S.alt), 30 + wob, 6, 0, 0, 7); ctx.fill();
+          ctx.beginPath(); ctx.ellipse(52, 26 + (22 - S.alt), 30 - wob, 6, 0, 0, 7); ctx.fill();
+        }
+
+        // flotation skids / pontoons
+        ctx.fillStyle = "#f26d1d";
+        roundRect(-34, 16, 68, 9, 5); ctx.fill();
+        ctx.fillStyle = "#33506b";
+        ctx.fillRect(-20, 8, 5, 9); ctx.fillRect(15, 8, 5, 9);
+
+        // fuselage
+        var body = ctx.createLinearGradient(0, -18, 0, 16);
+        body.addColorStop(0, "#ffffff"); body.addColorStop(0.6, "#e8f1f8"); body.addColorStop(1, "#b9cede");
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.moveTo(-46, 4);
+        ctx.quadraticCurveTo(-48, -10, -30, -13);
+        ctx.quadraticCurveTo(-6, -19, 22, -15);
+        ctx.quadraticCurveTo(48, -11, 50, 0);
+        ctx.quadraticCurveTo(48, 10, 24, 13);
+        ctx.quadraticCurveTo(-16, 17, -36, 12);
+        ctx.quadraticCurveTo(-46, 9, -46, 4);
+        ctx.closePath(); ctx.fill();
+        ctx.strokeStyle = "rgba(20,50,80,.35)"; ctx.lineWidth = 1.6; ctx.stroke();
+
+        // canopy
+        ctx.fillStyle = "#123c5f";
+        ctx.beginPath();
+        ctx.moveTo(6, -14); ctx.quadraticCurveTo(20, -17, 32, -10);
+        ctx.quadraticCurveTo(34, -4, 26, -2); ctx.lineTo(8, -3);
+        ctx.quadraticCurveTo(3, -8, 6, -14); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "rgba(140,210,255,.65)";
+        ctx.beginPath(); ctx.ellipse(19, -9, 8, 3.4, -0.25, 0, 7); ctx.fill();
+
+        // stripe + tail
+        ctx.fillStyle = "#0b76c4"; ctx.fillRect(-44, 3, 88, 4);
+        ctx.fillStyle = "#0b76c4";
+        ctx.beginPath(); ctx.moveTo(-44, -6); ctx.lineTo(-56, -22); ctx.lineTo(-48, -22); ctx.lineTo(-36, -8); ctx.closePath(); ctx.fill();
+
+        // DUO rotors: two ducted fans on wing arms
+        drawRotor(-52, -16, now);
+        drawRotor(52, -16, now);
+        ctx.fillStyle = "#33506b";
+        ctx.fillRect(-52, -12, 6, 8); ctx.fillRect(46, -12, 6, 8);
+
+        ctx.restore();
+      }
+      function drawRotor(cx, cy, now){
+        ctx.save(); ctx.translate(cx, cy);
+        ctx.fillStyle = "#22384e";
+        ctx.beginPath(); ctx.arc(0, 0, 17, 0, 7); ctx.fill();
+        ctx.fillStyle = "#9fc6e2";
+        ctx.beginPath(); ctx.arc(0, 0, 14.5, 0, 7); ctx.fill();
+        var a = S.rotor;
+        ctx.strokeStyle = "rgba(20,45,70,.85)"; ctx.lineWidth = 3; ctx.lineCap = "round";
+        for (var i = 0; i < 3; i++){
+          var ang = a + i * (Math.PI * 2 / 3);
+          ctx.beginPath(); ctx.moveTo(0, 0);
+          ctx.lineTo(Math.cos(ang) * 12.5, Math.sin(ang) * 12.5); ctx.stroke();
+        }
+        ctx.fillStyle = "#f26d1d";
+        ctx.beginPath(); ctx.arc(0, 0, 3.6, 0, 7); ctx.fill();
+        ctx.restore();
+      }
+      function roundRect(x, y, w, h, r){
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      /* ================= Main loop ================= */
+      // The game only runs while its hall is on screen — the rest of the
+      // page costs nothing while the visitor reads the other halls.
+      var simVisible = true;
+      if ("IntersectionObserver" in window){
+        new IntersectionObserver(function(entries){
+          simVisible = entries[0].isIntersecting;
+          if (simVisible) fitCanvas();
+        }, { threshold: 0.02 }).observe(simRoot);
+      }
+
+      var lastT = performance.now(), ambientTimer = 0;
+      function loop(nowMs){
+        requestAnimationFrame(loop);
+        if (!simVisible){ lastT = nowMs; return; }
+        var dt = Math.min(0.05, (nowMs - lastT) / 1000);
+        lastT = nowMs;
+        update(dt);
+
+        // birds
+        if (S.mode === "flying"){
+          birdTimer -= dt;
+          if (birdTimer <= 0){ spawnBird(W); birdTimer = 4 + Math.random() * 5; }
+        }
+        var planeX = W * 0.36;
+        for (var b = birds.length - 1; b >= 0; b--){
+          var bd = birds[b];
+          bd.x -= (46 + S.speed * 1.5) * dt;
+          if (bd.x < -60){ birds.splice(b, 1); continue; }
+          if (!bd.warned && Math.abs(bd.x - planeX) < 52 && Math.abs(bd.alt - S.alt) < 11 && S.mode === "flying"){
+            bd.warned = true; setAI("birds","warn",3.5); sndPing();
+          }
+        }
+
+        draw(nowMs);
+        hudTimer -= dt;
+        if (hudTimer <= 0){ updateHUD(); hudTimer = 0.12; }
+        ambientTimer -= dt;
+        if (ambientTimer <= 0){ ambientAI(); ambientTimer = 2.5; }
+      }
+
+      /* ================= Go ================= */
+      resetState();
+      fitCanvas();
+      applyLang();
+      updateHUD(true);
+      requestAnimationFrame(function(n){ lastT = n; requestAnimationFrame(loop); });
+    })();
+    </script>
+  </body>
+</html>
