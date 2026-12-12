@@ -1,0 +1,1578 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only light" />
+    <link rel="icon" href="data:," />
+    <title>SG Cooking Tutorial</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root{
+        color-scheme: light;
+        --bg:#FAF3EA; --card:#FFFFFF; --ink:#2A1E17; --muted:#7C6A5C;
+        --line:#E9DAC6; --accent:#BC3F16; --accent-ink:#FFFFFF;
+        --green:#2E7D4F; --green-bg:#E3F2E7;
+        --gold:#A8740A; --gold-bg:#FBF0D3; --gold-ink:#5C3F06;
+        --red:#B3261E; --red-bg:#FDECEA;
+        --chip:#F1E4D2; --chip-ink:#4A382A;
+        --shadow:0 2px 10px rgba(60,35,10,.10);
+      }
+      *{box-sizing:border-box}
+      body{margin:0;background:var(--bg);color:var(--ink);
+        font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+        font-size:18px;line-height:1.55}
+      main{max-width:1060px;margin:0 auto;padding:18px 16px 130px}
+      h1{font-size:34px;line-height:1.15;margin:0 0 6px;font-weight:800}
+      h2{font-size:25px;margin:0 0 10px;font-weight:800}
+      p{margin:0 0 10px}
+      .muted{color:var(--muted)}
+      .tagline{font-size:19px;color:var(--muted);max-width:640px}
+      header.top{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:6px}
+      .langswitch{display:flex;gap:8px;flex-wrap:wrap}
+      .langswitch button{border:2px solid var(--line);background:var(--card);color:var(--ink);
+        font-size:17px;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:48px}
+      .langswitch button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+      section.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;
+        padding:20px;margin:18px 0;box-shadow:var(--shadow)}
+      .safety{border:2px solid var(--red);background:var(--red-bg)}
+      .safety h2{color:var(--red);font-size:22px}
+      .safety ul{margin:0;padding-left:22px;font-size:17px}
+      .safety li{margin:5px 0}
+      .photo-box{border:2px dashed var(--line);border-radius:14px;padding:16px;text-align:center;background:var(--bg)}
+      .photo-box img{max-width:100%;max-height:420px;border-radius:12px;display:none;margin:0 auto 12px}
+      .bigbtn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:none;
+        font-size:19px;font-weight:800;padding:14px 22px;border-radius:14px;cursor:pointer;min-height:54px}
+      .bigbtn.alt{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+      .bigbtn:disabled{opacity:.45;cursor:default}
+      .reqtext{width:100%;min-height:140px;font-size:16px;padding:12px;border-radius:12px;
+        border:1px solid var(--line);background:var(--bg);color:var(--ink);margin-top:12px;font-family:inherit}
+      .chips{display:flex;flex-wrap:wrap;gap:9px}
+      .chip{border:2px solid var(--line);background:var(--chip);color:var(--chip-ink);
+        font-size:17px;font-weight:700;padding:10px 16px;border-radius:999px;cursor:pointer;min-height:48px}
+      .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+      .shelf{margin:16px 0}
+      .shelf h3{font-size:19px;margin:0 0 8px}
+      .shelf .chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+      .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-top:8px}
+      .rcard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;
+        box-shadow:var(--shadow);cursor:pointer;text-align:left;padding:0;width:100%;color:var(--ink);font:inherit}
+      .rcard img{width:100%;height:170px;object-fit:cover;display:block}
+      .rcard .body{padding:14px 16px 16px}
+      .rcard h3{font-size:21px;margin:0 0 4px;line-height:1.25}
+      .rcard .desc{font-size:16px;color:var(--muted);margin:0 0 8px}
+      .meta{display:flex;flex-wrap:wrap;gap:6px;font-size:15px}
+      .meta span{background:var(--chip);color:var(--chip-ink);border-radius:8px;padding:3px 9px;font-weight:700}
+      .cancook{display:none;margin-top:10px;background:var(--green-bg);color:var(--green);
+        font-weight:800;font-size:16px;border-radius:10px;padding:8px 12px}
+      .rcard.marked{outline:3px solid var(--green)}
+      .rcard.marked .cancook{display:block}
+      .lucky{text-align:center}
+      .lucky .dishname{font-size:30px;font-weight:800;min-height:44px;margin:10px 0 2px}
+      .lucky .fateline{font-size:20px;color:var(--accent);font-weight:700;min-height:30px}
+      .founder{border:2px solid var(--gold);background:var(--gold-bg);color:var(--gold-ink)}
+      .founder img{width:100%;max-height:340px;object-fit:cover;border-radius:12px;display:block;margin-bottom:14px}
+      .founder .line{font-size:20px;font-style:italic;font-weight:600}
+      .door{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;
+        padding:16px 18px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none}
+      .door h3{margin:0 0 4px;font-size:20px}
+      .door p{margin:0;color:var(--muted);font-size:16px}
+      .doors{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+      /* detail overlay */
+      #detail{position:fixed;inset:0;background:var(--bg);z-index:60;overflow-y:auto;display:none}
+      #detail.open{display:block}
+      #detail .inner{max-width:760px;margin:0 auto;padding:16px 16px 130px}
+      #detail img.hero{width:100%;max-height:380px;object-fit:cover;border-radius:16px;display:block}
+      #detail h1{font-size:30px;margin:14px 0 4px}
+      .backbar{position:sticky;top:0;background:var(--bg);padding:10px 0;z-index:2}
+      .inglist{list-style:none;margin:0;padding:0;font-size:19px}
+      .inglist li{padding:9px 12px;border:1px solid var(--line);border-radius:10px;margin:7px 0;background:var(--card)}
+      .subbox{background:var(--gold-bg);color:var(--gold-ink);border-radius:12px;padding:14px 16px;font-size:17px;margin:12px 0}
+      ol.steps{margin:0;padding-left:26px;font-size:20px}
+      ol.steps li{margin:12px 0}
+      .linkrow{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+      .linkrow a{display:inline-block;font-size:18px;font-weight:800;padding:13px 20px;border-radius:12px;
+        text-decoration:none;min-height:52px}
+      .linkrow a.vid{background:var(--accent);color:var(--accent-ink)}
+      .linkrow a.read{background:var(--card);color:var(--accent);border:2px solid var(--accent)}
+      /* timer bar */
+      #timerbar{position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--card);
+        border-top:2px solid var(--accent);padding:12px 16px;display:none;
+        box-shadow:0 -4px 18px rgba(0,0,0,.18)}
+      #timerbar.show{display:flex;align-items:center;gap:14px;flex-wrap:wrap;justify-content:center}
+      #timerbar .clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+      #timerbar button{font-size:17px;font-weight:700;padding:10px 18px;border-radius:10px;cursor:pointer;min-height:48px;
+        border:2px solid var(--accent);background:var(--card);color:var(--accent)}
+      #timerbar button.main{background:var(--accent);color:var(--accent-ink)}
+      #timerbar.done{background:var(--green-bg)}
+      .timerchips{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+      footer{color:var(--muted);font-size:15px;text-align:center;margin-top:26px}
+      @media (max-width:560px){ h1{font-size:29px} .rcard img{height:150px} }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header class="top">
+        <div>
+          <h1 id="ui-title"></h1>
+          <p class="tagline" id="ui-tagline"></p>
+        </div>
+        <div class="langswitch" role="group" aria-label="Language">
+          <button type="button" data-lang="en">ENGLISH</button>
+          <button type="button" data-lang="ja">日本語</button>
+          <button type="button" data-lang="es">ESPAÑOL</button>
+        </div>
+      </header>
+
+      <section class="panel safety" id="safety"></section>
+
+      <section class="panel" id="avail"></section>
+
+      <section class="panel lucky" id="lucky"></section>
+
+      <section class="panel founder" id="founder"></section>
+
+      <section class="panel" id="shelves"></section>
+
+      <p id="resultcount" style="font-weight:700;font-size:19px;margin:14px 2px 0"></p>
+      <div class="grid" id="grid"></div>
+      <p id="noresults" class="muted" style="display:none;font-size:19px;margin-top:14px"></p>
+
+      <section class="panel" id="masters"></section>
+
+      <footer id="ui-footer"></footer>
+    </main>
+
+    <div id="detail" role="dialog" aria-modal="true"></div>
+    <div id="timerbar"></div>
+
+    <script>
+    "use strict";
+    var LANG = "en";
+    var RULE = "Suggest dishes only from what is truly in the photo plus basic pantry staples (oil, salt, soy sauce, vinegar, garlic, onion, rice) — name the dish, the missing-if-any item, and the time; never pretend an ingredient is there if it is not visible.";
+
+    var T = {
+    en:{
+      title:"SG Cooking Tutorial", tagline:"Home cooking from two homelands — the Philippines and Japan. Pick a dish, follow the big steps, and let the timer watch the pot.",
+      safetyTitle:"⚠️ Kitchen safety first — read before you cook",
+      safety:["Wash your hands. Keep raw chicken and pork on their own board, away from vegetables and cooked food.",
+        "Cut away from your body, and put the knife down flat — never leave it hiding in a sink of water.",
+        "Hot oil spits. Dry food before it goes into the pan, and never put water into hot oil.",
+        "Chicken and pork must be cooked all the way through — no pink in the middle (75°C inside).",
+        "Leftovers go into the fridge within 2 hours, and reheat them until steaming hot all the way through."],
+      availTitle:"📸 What's available?",
+      availText:"An idea starts with what you already have. Show the app your fridge or pantry — two honest ways:",
+      photoTitle:"📷 The photo way",
+      photoText:"Take or pick a photo of your ingredients. Then copy the request below and send it to Muse together with the photo.",
+      choosePhoto:"Choose a photo", photoAgain:"Choose another photo",
+      copyBtn:"📋 Copy the request", copied:"✅ Copied! Now paste it to Muse with your photo.",
+      sendNote:"The photo stays on this phone. The request is only words — you send both to Muse yourself, when you are ready.",
+      tickTitle:"✔️ The tick way — no photo needed",
+      tickText:"Tap everything you have at home. Dishes you can cook right now light up below with a green YOU CAN COOK THIS mark.",
+      clearAll:"Clear all", canCook:"✅ YOU CAN COOK THIS",
+      canCookCount:function(n){return n===1?"You can cook 1 dish with what you ticked.":("You can cook "+n+" dishes with what you ticked.");},
+      tickIntro:"My kitchen has these ingredients. Please suggest what I can cook from them:",
+      luckyTitle:"🍀 The Lucky Pot",
+      luckyText:"Can't decide what to cook tonight?",
+      luckyBtn:"CAN'T DECIDE? LET THE POT CHOOSE", luckySpin:"The pot is thinking…",
+      luckyOpen:"Open this recipe →",
+      fate:function(name){return "Tonight, fate serves "+name+".";},
+      founderTitle:"👑 The Founder's Table",
+      founderLine:"The dish the founder cooks for himself — because at his family table, he is its only fan, and he cooks it with pride.",
+      founderBtn:"Cook it his way →",
+      shelvesTitle:"🍽️ Choose your dish",
+      results:function(n){return n===1?"1 dish":(n+" dishes");},
+      noResults:"No dish matches all those shelves together. Tap “All” on one shelf to widen the table.",
+      ingredients:"Ingredients", steps:"Step by step", japanSwap:"🇯🇵 Finding it in Japan",
+      servings:"Serves", minutes:"min", watchVideo:"▶ Watch the video", readRecipe:"📖 Read the full recipe",
+      backBtn:"← Back to all dishes",
+      timerFor:"Kitchen timer", startTimer:"Start", pause:"Pause", resume:"Resume", reset:"Reset", timerDone:"⏰ Time! The pot is ready.",
+      setTimer:"Set a timer:",
+      mastersTitle:"🎬 Learn from the Masters",
+      mastersNote:"These doors lead to other kitchens — we checked each one is real.",
+      footer:"SG Cooking Tutorial · Recipes written for a home kitchen in Japan · Photos from the recipe sources linked on each dish.",
+      diff:["","Easy","Medium","A little project"],
+      shelves:{mood:"💛 By mood, by day", hl:"🌏 By homeland", ingr:"🥩 By main ingredient", time:"⏱️ By time", method:"🍳 By way of cooking", need:"🎯 By need"},
+      chips:{
+        all:"All",
+        mood_tired:"😮‍💨 Tired from work", mood_homesick:"🏠 Homesick", mood_rainy:"🌧️ Rainy day", mood_payday:"💴 Payday — celebrate a little", mood_mama:"💛 Missing Mama's cooking",
+        hl_ph:"🇵🇭 Filipino favourites", hl_jp:"🇯🇵 Japanese home dishes",
+        ingr_chicken:"Chicken", ingr_pork:"Pork", ingr_seafood:"Fish & seafood", ingr_veg:"Vegetables", ingr_eggs:"Eggs", ingr_ricenoodle:"Rice & noodles",
+        time_t15:"⚡ 15 minutes", time_t30:"🕐 Around 30 minutes", time_slow:"🍲 Slow weekend cooking",
+        method_soup:"Soup & stew", method_fried:"Fried", method_grilled:"Grilled", method_steamed:"Steamed", method_onepan:"One-pan", method_ricecooker:"Rice-cooker meals",
+        need_solo:"🧍 One person, cooking for himself", need_family:"👨‍👩‍👧 Family table", need_budget:"💰 Budget friendly", need_healthy:"🥗 Healthy & light"
+      },
+      tickLabels:{chicken:"Chicken",pork:"Pork",egg:"Egg",tomato:"Tomato",onion:"Onion",garlic:"Garlic",cabbage:"Cabbage",potato:"Potato",carrot:"Carrot",rice:"Rice",noodles:"Noodles",tofu:"Tofu",fish:"Fish",ginger:"Ginger",soysauce:"Soy sauce",vinegar:"Vinegar",coconut:"Coconut milk",peanut:"Peanut",greens:"Leafy greens"},
+      doors:[
+        {name:"Panlasang Pinoy", url:"https://panlasangpinoy.com/", desc:"The Filipino recipe home — 2,000+ kitchen-tested dishes, adobo to kare-kare, each with a video."},
+        {name:"Just One Cookbook", url:"https://justonecookbook.com/", desc:"Japanese home cooking in clear English, with step-by-step photos for every dish."},
+        {name:"NHK WORLD — Food Programs", url:"https://www.nhk.or.jp/nhkworld/en/shows/category/17/", desc:"Free TV from Japan: Dining with the Chef and Trails to Oishii Tokyo, straight from NHK WORLD."},
+        {name:"YouTube — Adobo recipes", url:"https://www.youtube.com/results?search_query=adobo+recipe", desc:"Watch a dozen Filipino kitchens make adobo, and pick the style your family loves."},
+        {name:"YouTube — Sinigang recipes", url:"https://www.youtube.com/results?search_query=sinigang+recipe", desc:"Sour-soup masters at work — pork, shrimp and milkfish versions, side by side."},
+        {name:"YouTube — Nikujaga recipes", url:"https://www.youtube.com/results?search_query=nikujaga+recipe", desc:"Japan's meat-and-potato stew, from grandmothers to TV chefs."},
+        {name:"YouTube — Cook rice perfectly", url:"https://www.youtube.com/results?search_query=how+to+cook+rice+perfectly", desc:"Fluffy rice every time — pot, rice cooker, and the finger-measure trick."},
+        {name:"YouTube — Knife skills basics", url:"https://www.youtube.com/results?search_query=knife+skills+basics", desc:"Grip, guide hand, and sharpening — the safe hands every cook needs first."}
+      ]
+    },
+    ja:{
+      title:"SG クッキング・チュートリアル", tagline:"二つの故郷の家庭料理 — フィリピンと日本。料理を選んで、大きな文字の手順で作りましょう。タイマーが鍋を見守ります。",
+      safetyTitle:"⚠️ まず台所の安全 — 作る前に読んでください",
+      safety:["手を洗いましょう。生の鶏肉・豚肉は専用のまな板で、野菜や調理済みの料理から離してください。",
+        "包丁は体の反対側へ切る。使わないときは平らに置き、水の中に隠したままにしないでください。",
+        "熱い油ははねます。食材の水気を拭いてから入れ、熱い油に水は絶対に入れないでください。",
+        "鶏肉と豚肉は中心までしっかり加熱 — 中がピンクではいけません（中心75°C）。",
+        "残り物は2時間以内に冷蔵庫へ。再加熱は全体が湯気立つまでしっかりと。"],
+      availTitle:"📸 冷蔵庫に何がある？",
+      availText:"アイデアは「今あるもの」から生まれます。冷蔵庫や食品棚を見せてください — 正直な方法が二つあります：",
+      photoTitle:"📷 写真の方法",
+      photoText:"食材の写真を撮るか選んでください。下のリクエストをコピーして、写真と一緒にClaudeへ送ります。",
+      choosePhoto:"写真を選ぶ", photoAgain:"別の写真を選ぶ",
+      copyBtn:"📋 リクエストをコピー", copied:"✅ コピーしました！写真と一緒にClaudeへ貼り付けてください。",
+      sendNote:"写真はこのスマホの中だけに残ります。リクエストは言葉だけ — 準備ができたら、あなた自身が両方をClaudeへ送ります。",
+      tickTitle:"✔️ タップの方法 — 写真はいりません",
+      tickText:"家にあるものを全部タップしてください。今すぐ作れる料理が下に緑の「作れます」マークで光ります。",
+      clearAll:"全部クリア", canCook:"✅ 作れます！",
+      canCookCount:function(n){return "タップした材料で "+n+" 品作れます。";},
+      tickIntro:"私の台所にはこれらの食材があります。これらで作れる料理を提案してください：",
+      luckyTitle:"🍀 ラッキーポット",
+      luckyText:"今夜何を作るか決められませんか？",
+      luckyBtn:"決められない？ 鍋に選んでもらおう", luckySpin:"鍋が考え中…",
+      luckyOpen:"このレシピを開く →",
+      fate:function(name){return "今夜、運命が出すのは「"+name+"」。";},
+      founderTitle:"👑 ファウンダーの食卓",
+      founderLine:"創設者が自分のために作る一品 — 家族の食卓では彼だけがそのファンであり、誇りを持って作る料理です。",
+      founderBtn:"彼の作り方で作る →",
+      shelvesTitle:"🍽️ 料理を選ぼう",
+      results:function(n){return n+" 品";},
+      noResults:"全部の棚に合う料理がありません。どれか一つの棚で「全部」をタップすると広がります。",
+      ingredients:"材料", steps:"作り方（順番に）", japanSwap:"🇯🇵 日本での代用品",
+      servings:"分量", minutes:"分", watchVideo:"▶ 動画を見る", readRecipe:"📖 詳しいレシピ（英語）",
+      backBtn:"← 料理一覧へ戻る",
+      timerFor:"キッチンタイマー", startTimer:"スタート", pause:"一時停止", resume:"再開", reset:"リセット", timerDone:"⏰ 時間です！鍋の準備ができました。",
+      setTimer:"タイマーをセット：",
+      mastersTitle:"🎬 達人から学ぼう",
+      mastersNote:"これらの扉は他の台所へ通じています — 一つ一つ、本物であることを確認しました。",
+      footer:"SG クッキング・チュートリアル · 日本の家庭の台所のために書かれたレシピ · 写真は各料理にリンクされたレシピ出典のものです。",
+      diff:["","簡単","ふつう","少し手間"],
+      shelves:{mood:"💛 気分・その日で選ぶ", hl:"🌏 故郷で選ぶ", ingr:"🥩 主な材料で選ぶ", time:"⏱️ 時間で選ぶ", method:"🍳 調理法で選ぶ", need:"🎯 目的で選ぶ"},
+      chips:{
+        all:"全部",
+        mood_tired:"😮‍💨 仕事で疲れた", mood_homesick:"🏠 ホームシック", mood_rainy:"🌧️ 雨の日", mood_payday:"💴 給料日 — 少し贅沢に", mood_mama:"💛 お母さんの味が恋しい",
+        hl_ph:"🇵🇭 フィリピンの味", hl_jp:"🇯🇵 日本の家庭料理",
+        ingr_chicken:"鶏肉", ingr_pork:"豚肉", ingr_seafood:"魚・海鮮", ingr_veg:"野菜", ingr_eggs:"卵", ingr_ricenoodle:"ご飯・麺",
+        time_t15:"⚡ 15分", time_t30:"🕐 30分くらい", time_slow:"🍲 ゆっくり週末料理",
+        method_soup:"スープ・煮込み", method_fried:"揚げ物・炒め物", method_grilled:"焼き物", method_steamed:"蒸し物", method_onepan:"ワンパン", method_ricecooker:"炊飯器料理",
+        need_solo:"🧍 一人分、自分で作る", need_family:"👨‍👩‍👧 家族の食卓", need_budget:"💰 節約", need_healthy:"🥗 ヘルシー＆軽め"
+      },
+      tickLabels:{chicken:"鶏肉",pork:"豚肉",egg:"卵",tomato:"トマト",onion:"玉ねぎ",garlic:"にんにく",cabbage:"キャベツ",potato:"じゃがいも",carrot:"にんじん",rice:"ご飯",noodles:"麺",tofu:"豆腐",fish:"魚",ginger:"しょうが",soysauce:"しょうゆ",vinegar:"酢",coconut:"ココナッツミルク",peanut:"ピーナッツ",greens:"葉物野菜"},
+      doors:[
+        {name:"Panlasang Pinoy", url:"https://panlasangpinoy.com/", desc:"フィリピン料理の本拠地 — アドボからカレカレまで2,000品以上、動画付きで試作済み。"},
+        {name:"Just One Cookbook", url:"https://justonecookbook.com/", desc:"日本の家庭料理を分かりやすい英語で。全料理に手順写真付き。"},
+        {name:"NHK WORLD — 食の番組", url:"https://www.nhk.or.jp/nhkworld/en/shows/category/17/", desc:"NHK WORLDの無料番組：Dining with the Chef と Trails to Oishii Tokyo。"},
+        {name:"YouTube — アドボ レシピ", url:"https://www.youtube.com/results?search_query=adobo+recipe", desc:"フィリピンの台所が作るアドボを何軒も見て、家族の好みを見つけよう。"},
+        {name:"YouTube — シニガン レシピ", url:"https://www.youtube.com/results?search_query=sinigang+recipe", desc:"酸っぱいスープの達人たち — 豚・エビ・魚バージョンを並べて比較。"},
+        {name:"YouTube — 肉じゃが レシピ", url:"https://www.youtube.com/results?search_query=nikujaga+recipe", desc:"おばあちゃんからTVシェフまで、日本の肉じゃが大集合。"},
+        {name:"YouTube — ご飯の炊き方", url:"https://www.youtube.com/results?search_query=how+to+cook+rice+perfectly", desc:"毎回ふっくらご飯 — 鍋でも炊飯器でも、指で測るコツも。"},
+        {name:"YouTube — 包丁の基本", url:"https://www.youtube.com/results?search_query=knife+skills+basics", desc:"握り方、添え手、研ぎ方 — 料理人の最初の一歩は安全な手から。"}
+      ]
+    },
+    es:{
+      title:"SG Tutorial de Cocina", tagline:"Cocina casera de dos tierras — Filipinas y Japón. Elige un plato, sigue los pasos en letra grande y deja que el temporizador vigile la olla.",
+      safetyTitle:"⚠️ Seguridad en la cocina primero — lee antes de cocinar",
+      safety:["Lávate las manos. El pollo y el cerdo crudos van en su propia tabla, lejos de las verduras y la comida cocida.",
+        "Corta alejando el cuchillo del cuerpo y déjalo plano — nunca escondido en un fregadero con agua.",
+        "El aceite caliente salpica. Seca los alimentos antes de freírlos y nunca eches agua al aceite caliente.",
+        "El pollo y el cerdo deben cocinarse por completo — nada rosado en el centro (75 °C por dentro).",
+        "Las sobras van a la nevera en menos de 2 horas, y se recalientan hasta que humeen por completo."],
+      availTitle:"📸 ¿Qué tienes en casa?",
+      availText:"La idea nace de lo que ya tienes. Muestra tu nevera o tu despensa — de dos maneras honestas:",
+      photoTitle:"📷 La manera de la foto",
+      photoText:"Haz o elige una foto de tus ingredientes. Luego copia la solicitud de abajo y envíala a Muse junto con la foto.",
+      choosePhoto:"Elegir una foto", photoAgain:"Elegir otra foto",
+      copyBtn:"📋 Copiar la solicitud", copied:"✅ ¡Copiado! Ahora pégalo a Muse junto con tu foto.",
+      sendNote:"La foto se queda en este teléfono. La solicitud son solo palabras — tú envías ambas cosas a Muse cuando estés listo.",
+      tickTitle:"✔️ La manera de tocar — sin foto",
+      tickText:"Toca todo lo que tienes en casa. Los platos que puedes cocinar ahora se encienden abajo con la marca verde PUEDES COCINAR ESTO.",
+      clearAll:"Borrar todo", canCook:"✅ PUEDES COCINAR ESTO",
+      canCookCount:function(n){return n===1?"Puedes cocinar 1 plato con lo que marcaste.":("Puedes cocinar "+n+" platos con lo que marcaste.");},
+      tickIntro:"En mi cocina tengo estos ingredientes. Por favor sugiere qué puedo cocinar con ellos:",
+      luckyTitle:"🍀 La Olla de la Suerte",
+      luckyText:"¿No decides qué cocinar esta noche?",
+      luckyBtn:"¿NO DECIDES? QUE ELIJA LA OLLA", luckySpin:"La olla está pensando…",
+      luckyOpen:"Abrir esta receta →",
+      fate:function(name){return "Esta noche, el destino sirve "+name+".";},
+      founderTitle:"👑 La Mesa del Fundador",
+      founderLine:"El plato que el fundador cocina para sí mismo — porque en la mesa de su familia él es su único fan, y lo cocina con orgullo.",
+      founderBtn:"Cocinarlo a su manera →",
+      shelvesTitle:"🍽️ Elige tu plato",
+      results:function(n){return n===1?"1 plato":(n+" platos");},
+      noResults:"Ningún plato coincide con todos esos estantes a la vez. Toca «Todo» en un estante para abrir la mesa.",
+      ingredients:"Ingredientes", steps:"Paso a paso", japanSwap:"🇯🇵 Cómo encontrarlo en Japón",
+      servings:"Para", minutes:"min", watchVideo:"▶ Ver el video", readRecipe:"📖 Leer la receta completa",
+      backBtn:"← Volver a todos los platos",
+      timerFor:"Temporizador de cocina", startTimer:"Iniciar", pause:"Pausa", resume:"Seguir", reset:"Reiniciar", timerDone:"⏰ ¡Tiempo! La olla está lista.",
+      setTimer:"Pon un temporizador:",
+      mastersTitle:"🎬 Aprende de los Maestros",
+      mastersNote:"Estas puertas llevan a otras cocinas — comprobamos que cada una es real.",
+      footer:"SG Tutorial de Cocina · Recetas escritas para una cocina casera en Japón · Fotos de las fuentes enlazadas en cada plato.",
+      diff:["","Fácil","Media","Un pequeño proyecto"],
+      shelves:{mood:"💛 Por ánimo, por día", hl:"🌏 Por tierra", ingr:"🥩 Por ingrediente principal", time:"⏱️ Por tiempo", method:"🍳 Por forma de cocinar", need:"🎯 Por necesidad"},
+      chips:{
+        all:"Todo",
+        mood_tired:"😮‍💨 Cansado del trabajo", mood_homesick:"🏠 Nostalgia de casa", mood_rainy:"🌧️ Día de lluvia", mood_payday:"💴 Día de pago — un pequeño festejo", mood_mama:"💛 Extraño la cocina de mamá",
+        hl_ph:"🇵🇭 Favoritos filipinos", hl_jp:"🇯🇵 Platos caseros japoneses",
+        ingr_chicken:"Pollo", ingr_pork:"Cerdo", ingr_seafood:"Pescado y marisco", ingr_veg:"Verduras", ingr_eggs:"Huevos", ingr_ricenoodle:"Arroz y fideos",
+        time_t15:"⚡ 15 minutos", time_t30:"🕐 Unos 30 minutos", time_slow:"🍲 Cocina lenta de fin de semana",
+        method_soup:"Sopas y guisos", method_fried:"Frito", method_grilled:"A la parrilla", method_steamed:"Al vapor", method_onepan:"Una sola sartén", method_ricecooker:"En arrocera",
+        need_solo:"🧍 Una persona, cocinando para sí", need_family:"👨‍👩‍👧 Mesa familiar", need_budget:"💰 Económico", need_healthy:"🥗 Sano y ligero"
+      },
+      tickLabels:{chicken:"Pollo",pork:"Cerdo",egg:"Huevo",tomato:"Tomate",onion:"Cebolla",garlic:"Ajo",cabbage:"Repollo",potato:"Papa",carrot:"Zanahoria",rice:"Arroz",noodles:"Fideos",tofu:"Tofu",fish:"Pescado",ginger:"Jengibre",soysauce:"Salsa de soja",vinegar:"Vinagre",coconut:"Leche de coco",peanut:"Maní",greens:"Verduras de hoja"},
+      doors:[
+        {name:"Panlasang Pinoy", url:"https://panlasangpinoy.com/", desc:"La casa de la receta filipina — más de 2.000 platos probados, del adobo al kare-kare, cada uno con video."},
+        {name:"Just One Cookbook", url:"https://justonecookbook.com/", desc:"Cocina casera japonesa en inglés claro, con fotos paso a paso en cada plato."},
+        {name:"NHK WORLD — Programas de comida", url:"https://www.nhk.or.jp/nhkworld/en/shows/category/17/", desc:"TV gratuita de Japón: Dining with the Chef y Trails to Oishii Tokyo, de NHK WORLD."},
+        {name:"YouTube — Recetas de adobo", url:"https://www.youtube.com/results?search_query=adobo+recipe", desc:"Mira cómo una docena de cocinas filipinas hacen adobo y elige el estilo de tu familia."},
+        {name:"YouTube — Recetas de sinigang", url:"https://www.youtube.com/results?search_query=sinigang+recipe", desc:"Maestros de la sopa agria — versiones de cerdo, camarón y pescado, lado a lado."},
+        {name:"YouTube — Recetas de nikujaga", url:"https://www.youtube.com/results?search_query=nikujaga+recipe", desc:"El guiso japonés de carne y papa, de las abuelas a los chefs de TV."},
+        {name:"YouTube — Arroz perfecto", url:"https://www.youtube.com/results?search_query=how+to+cook+rice+perfectly", desc:"Arroz esponjoso siempre — en olla, en arrocera, y el truco de medir con el dedo."},
+        {name:"YouTube — Técnica de cuchillo", url:"https://www.youtube.com/results?search_query=knife+skills+basics", desc:"Agarre, mano guía y afilado — las manos seguras que todo cocinero necesita primero."}
+      ]
+    }
+    };
+
+    var RECIPES = [
+    { id:"atay", img:"assets/img-01.jpg", hl:"ph", mins:25, diff:1,
+      serv:{en:"2 people",ja:"2人分",es:"2 personas"},
+      ingr:["chicken"], methods:["onepan"], needs:["solo","budget"], moods:["homesick"],
+      tick:[["chicken"],["vinegar"],["soysauce"]], timers:[5],
+      video:"https://www.youtube.com/watch?v=8cqfO3ljjyQ",
+      written:"https://deliciouslyrushed.com/chicken-liver-adobo-recipe-adobong-atay-ng-manok/",
+      name:{en:"Adobong Atay — Chicken Liver Adobo",ja:"アドボン・アタイ（鶏レバーのアドボ）",es:"Adobong Atay — Hígado de pollo al adobo"},
+      desc:{en:"The founder's own favourite. Tender chicken liver in a dark, glossy vinegar-soy sauce.",
+            ja:"創設者の大好物。濃く艶のある酢じょうゆソースで煮た、やわらかな鶏レバー。",
+            es:"El favorito del fundador. Hígado de pollo tierno en una salsa oscura y brillante de vinagre y soja."},
+      ing:{en:["600 g chicken liver, rinsed and drained well","1 thumb ginger, sliced thin","1 onion, sliced","5 cloves garlic, minced","1/4 cup soy sauce","1/3 cup vinegar","1 tbsp oyster sauce","1/2 tsp ground black pepper","2 bay leaves","2 tbsp cooking oil","1 tsp sugar (optional)"],
+           ja:["鶏レバー 600g（洗って水気をよく切る）","しょうが 1かけ（薄切り）","玉ねぎ 1個（スライス）","にんにく 5片（みじん切り）","しょうゆ 1/4カップ","酢 1/3カップ","オイスターソース 大さじ1","黒こしょう 小さじ1/2","ローリエ 2枚","油 大さじ2","砂糖 小さじ1（お好みで）"],
+           es:["600 g de hígado de pollo, enjuagado y bien escurrido","1 trozo de jengibre, en láminas","1 cebolla, en rodajas","5 dientes de ajo, picados","1/4 taza de salsa de soja","1/3 taza de vinagre","1 cda. de salsa de ostras","1/2 cdta. de pimienta negra","2 hojas de laurel","2 cdas. de aceite","1 cdta. de azúcar (opcional)"]},
+      sub:{en:"Cane vinegar is hard to find — Japanese rice vinegar or grain vinegar works, just a little softer. For a calamansi finish, a squeeze of lemon or sudachi does the same bright job.",
+           ja:"サトウキビ酢は手に入りにくいので、米酢か穀物酢で代用できます（少しやさしい味になります）。仕上げのカラマンシーの代わりは、レモンかすだちを絞ると同じ爽やかさ。",
+           es:"El vinagre de caña es difícil de hallar: el vinagre japonés de arroz o de grano sirve, un poco más suave. En vez de calamansi, un chorro de limón o sudachi da el mismo brillo."},
+      steps:{en:["Heat the oil and sauté the ginger until light gold. Add onion and garlic; cook until soft and fragrant.",
+                  "Add the liver in one layer. Let it change colour and let its water cook off — do not stir it to pieces.",
+                  "Sprinkle the pepper. Pour in the soy sauce and oyster sauce, add the bay leaves, and stir once, gently.",
+                  "Pour in the vinegar. DO NOT stir. Cover and simmer 5 minutes on medium heat — this cooks off the harsh bite.",
+                  "Add sugar if you like. Simmer until the sauce reduces and shines. For a drier adobo, lift the liver out, reduce the sauce, then return it for a last 2-minute sear.",
+                  "Serve over a mountain of hot rice. The liver should be just cooked — tender, never chalky."],
+             ja:["油を熱し、しょうがを薄く色づくまで炒める。玉ねぎとにんにくを加え、やわらかく香りが立つまで炒める。",
+                  "レバーを一層に並べて入れる。色が変わり、水分が飛ぶまで待つ — 崩れるのでかき混ぜすぎない。",
+                  "こしょうを振る。しょうゆとオイスターソースを注ぎ、ローリエを加えて、そっと一度だけ混ぜる。",
+                  "酢を注ぐ。絶対にかき混ぜない。蓋をして中火で5分煮る — これで酢の角が取れる。",
+                  "お好みで砂糖を加える。ソースが煮詰まって艶が出るまで煮る。ドライにしたい場合はレバーを取り出し、ソースを煮詰めてから戻し、最後に2分焼き付ける。",
+                  "熱々のご飯の上にのせて出す。レバーは火が通ったばかりのやわらかさ — 粉っぽくならないように。"],
+             es:["Calienta el aceite y sofríe el jengibre hasta dorarlo un poco. Añade la cebolla y el ajo hasta que estén suaves y fragantes.",
+                  "Pon el hígado en una sola capa. Deja que cambie de color y que su agua se evapore — no lo revuelvas en pedazos.",
+                  "Espolvorea la pimienta. Vierte la soja y la salsa de ostras, añade el laurel y mezcla una vez, con suavidad.",
+                  "Vierte el vinagre. NO revuelvas. Tapa y cocina 5 minutos a fuego medio — así se va el golpe fuerte del vinagre.",
+                  "Añade azúcar si quieres. Cocina hasta que la salsa reduzca y brille. Para un adobo más seco, retira el hígado, reduce la salsa y devuélvelo para sellarlo 2 minutos.",
+                  "Sirve sobre una montaña de arroz caliente. El hígado debe quedar justo cocido — tierno, nunca arenoso."]}
+    },
+    { id:"adobo", img:"assets/img-02.jpg", hl:"ph", mins:45, diff:1,
+      serv:{en:"4 people",ja:"4人分",es:"4 personas"},
+      ingr:["chicken"], methods:["soup","onepan"], needs:["family","budget"], moods:["homesick","mama"],
+      tick:[["chicken"],["vinegar"],["soysauce"]], timers:[25,10],
+      video:"https://www.youtube.com/watch?v=sYsqi4uS2SE",
+      written:"https://www.razzledazzlelife.com/filipino-chicken-adobo-recipe/",
+      name:{en:"Chicken Adobo",ja:"チキン・アドボ",es:"Adobo de pollo"},
+      desc:{en:"The Philippines on a plate — chicken braised in vinegar, soy and garlic until the sauce turns to glaze.",
+            ja:"フィリピンの国民食 — 鶏肉を酢・しょうゆ・にんにくで煮込み、ソースが照りになるまで。",
+            es:"Filipinas en un plato: pollo guisado en vinagre, soja y ajo hasta que la salsa se vuelve glaseado."},
+      ing:{en:["1 kg chicken thighs and drumsticks, bone-in","1/2 cup soy sauce","1/2 cup vinegar","1 whole head garlic, crushed","3 bay leaves","1 tbsp whole black peppercorns","1 cup water","1 tbsp brown sugar (optional)","2 tbsp cooking oil"],
+           ja:["鶏もも肉・手羽元 1kg（骨付き）","しょうゆ 1/2カップ","酢 1/2カップ","にんにく 1玉（潰す）","ローリエ 3枚","粒黒こしょう 大さじ1","水 1カップ","黒砂糖 大さじ1（お好みで）","油 大さじ2"],
+           es:["1 kg de muslos y contramuslos de pollo con hueso","1/2 taza de salsa de soja","1/2 taza de vinagre","1 cabeza entera de ajo, machacada","3 hojas de laurel","1 cda. de pimienta negra en grano","1 taza de agua","1 cda. de azúcar moreno (opcional)","2 cdas. de aceite"]},
+      sub:{en:"Japanese soy sauce is a little sweeter than Filipino brands — keep the sugar optional and taste first. Any plain vinegar works; rice vinegar is the gentlest.",
+           ja:"日本のしょうゆはフィリピンのものより少し甘め — 砂糖は任意にして、まず味見を。酢は米酢が一番やさしい味になります。",
+           es:"La soja japonesa es un poco más dulce que la filipina: deja el azúcar como opcional y prueba primero. El vinagre de arroz es el más suave."},
+      steps:{en:["Marinate the chicken in soy sauce and half the garlic for 20–30 minutes if you have time (skip if you don't — it still works).",
+                  "Heat oil and sear the chicken skin-side down until golden. Set aside.",
+                  "Sauté the rest of the garlic in the same pot. Return the chicken with its marinade, water, bay leaves and peppercorns.",
+                  "Pour in the vinegar and let it boil uncovered, without stirring, for 2–3 minutes.",
+                  "Cover and simmer about 25 minutes, until the chicken is tender.",
+                  "Uncover and reduce the sauce 5–10 minutes until glossy. Serve over hot rice with plenty of sauce."],
+             ja:["時間あれば、鶏肉をしょうゆと半量のにんにくで20〜30分漬ける（なくても大丈夫）。",
+                  "油を熱し、鶏肉を皮目から焼いて黄金色に。取り出す。",
+                  "同じ鍋で残りのにんにくを炒め、鶏肉と漬け汁、水、ローリエ、こしょうを戻す。",
+                  "酢を注ぎ、かき混ぜずに蓋なしで2〜3分沸騰させる。",
+                  "蓋をして約25分、鶏肉がやわらかくなるまで煮る。",
+                  "蓋を取り、ソースを5〜10分煮詰めて艶を出す。熱いご飯にたっぷりのソースと一緒に。"],
+             es:["Si tienes tiempo, marina el pollo en soja y la mitad del ajo 20–30 minutos (si no, también funciona).",
+                  "Calienta el aceite y sella el pollo con la piel hacia abajo hasta dorarlo. Reserva.",
+                  "Sofríe el resto del ajo en la misma olla. Devuelve el pollo con su marinada, el agua, el laurel y la pimienta.",
+                  "Vierte el vinagre y deja hervir destapado, sin revolver, 2–3 minutos.",
+                  "Tapa y cocina unos 25 minutos, hasta que el pollo esté tierno.",
+                  "Destapa y reduce la salsa 5–10 minutos hasta que brille. Sirve sobre arroz caliente con mucha salsa."]}
+    },
+    { id:"sinigang", img:"assets/img-03.jpg", hl:"ph", mins:70, diff:1,
+      serv:{en:"4 people",ja:"4人分",es:"4 personas"},
+      ingr:["pork","veg"], methods:["soup"], needs:["family","healthy"], moods:["homesick","rainy","mama"],
+      tick:[["pork"],["tomato"]], timers:[40],
+      video:"https://www.youtube.com/watch?v=3BKsDVgIw90",
+      written:"https://reviewsbychuck.ca/filipino-sinigang-soup/",
+      name:{en:"Sinigang na Baboy — Pork in Sour Tamarind Soup",ja:"シニガン・ナ・バボイ（豚肉のタマリンド酸っぱスープ）",es:"Sinigang na Baboy — Cerdo en sopa agria de tamarindo"},
+      desc:{en:"The great Filipino sour soup. Pork simmered tender, then vegetables in a broth that makes your lips pucker happily.",
+            ja:"フィリピンの酸っぱいスープの王様。豚肉をやわらかく煮て、野菜を加えた、口がすぼまる幸せな酸味。",
+            es:"La gran sopa agria filipina. Cerdo cocido hasta ablandar y verduras en un caldo que alegra los labios."},
+      ing:{en:["1 kg pork belly or ribs, cut in chunks","1 onion, quartered","3 tomatoes, quartered","1 pack tamarind soup mix (sinigang mix), or tamarind paste to taste","1 daikon radish, sliced","2 taro (gabi), peeled and cubed (optional)","8 string beans, cut short","5 okra","1 bunch kangkong (water spinach)","3 tbsp fish sauce (patis)","2 long green chillies","8 cups water"],
+           ja:["豚バラ肉かスペアリブ 1kg（一口大）","玉ねぎ 1個（くし形）","トマト 3個（くし形）","シニガンミックス 1袋（タマリンドペーストでも）","大根 1/2本（輪切り）","里芋 2個（皮をむいて角切り・任意）","いんげん 8本（短く切る）","オクラ 5本","空心菜 1束","ナンプラー（パティス）大さじ3","青唐辛子 2本","水 8カップ"],
+           es:["1 kg de panceta o costilla de cerdo, en trozos","1 cebolla, en cuartos","3 tomates, en cuartos","1 sobre de mezcla sinigang (o pasta de tamarindo al gusto)","1 rábano daikon, en rodajas","2 taros, pelados y en cubos (opcional)","8 judías verdes, cortadas","5 okras","1 manojo de kangkong (espinaca de agua)","3 cdas. de salsa de pescado (patis)","2 chiles verdes largos","8 tazas de agua"]},
+      sub:{en:"Sinigang mix and kangkong live at Asian food stores in Japan. No kangkong? Komatsuna or mizuna dropped in at the last minute is a fair cousin. Daikon is simply labanos — every Japanese supermarket has it.",
+           ja:"シニガンミックスと空心菜はアジア食材店で。空心菜がなければ、最後に小松菜か水菜を入れるのが近い代用。大根はそのままラバノス — 日本のスーパーに必ずあります。",
+           es:"La mezcla sinigang y el kangkong están en tiendas asiáticas en Japón. ¿Sin kangkong? Komatsuna o mizuna al final es un buen primo. El daikon es el labanos de siempre — está en todo supermercado japonés."},
+      steps:{en:["Boil the pork in the water with onion and tomatoes. Skim the foam, then simmer about 40 minutes until tender.",
+                  "Stir in the tamarind mix. Add taro and daikon; simmer 5–7 minutes.",
+                  "Add string beans and okra; cook 3 minutes more.",
+                  "Season with fish sauce. Taste — it should be sour first, salty second.",
+                  "Add the chillies and kangkong last, cook 1 minute, and turn off the heat.",
+                  "Serve steaming, with rice and a small dish of fish sauce with chilli."],
+             ja:["豚肉を水・玉ねぎ・トマトと一緒に沸騰させ、アクを取って約40分、やわらかくなるまで煮る。",
+                  "シニガンミックスを溶かし入れる。里芋と大根を加えて5〜7分煮る。",
+                  "いんげんとオクラを加えてさらに3分。",
+                  "ナンプラーで味付け。味見 — まず酸味、次に塩味が来るのが正解。",
+                  "最後に唐辛子と空心菜を加え、1分で火を止める。",
+                  "湯気立つスープをご飯と一緒に。唐辛子入りナンプラーの小皿を添えて。"],
+             es:["Hierve el cerdo en el agua con la cebolla y los tomates. Quita la espuma y cocina unos 40 minutos hasta que ablande.",
+                  "Disuelve la mezcla de tamarindo. Añade el taro y el daikon; cocina 5–7 minutos.",
+                  "Añade las judías y la okra; cocina 3 minutos más.",
+                  "Sazona con salsa de pescado. Prueba: primero agrio, después salado.",
+                  "Pon los chiles y el kangkong al final, cocina 1 minuto y apaga el fuego.",
+                  "Sirve humeante, con arroz y un platito de salsa de pescado con chile."]}
+    },
+    { id:"kare", img:"assets/img-04.jpg", hl:"ph", mins:90, diff:2,
+      serv:{en:"4–6 people",ja:"4〜6人分",es:"4–6 personas"},
+      ingr:["pork","veg"], methods:["soup"], needs:["family"], moods:["payday","rainy"],
+      tick:[["pork"],["peanut"]], timers:[60,10],
+      video:"https://www.youtube.com/watch?v=YvTs4on5aVM",
+      written:null,
+      name:{en:"Kare-Kare — Pork in Peanut Stew",ja:"カレカレ（豚肉のピーナッツシチュー）",es:"Kare-Kare — Cerdo en guiso de maní"},
+      desc:{en:"The celebration stew: pork simmered soft, wrapped in golden peanut sauce, always with bagoong on the side. Contains peanuts and shrimp paste.",
+            ja:"お祝いのシチュー：やわらかく煮た豚肉を金色のピーナッツソースで包み、バゴーンを添えて。ピーナッツとエビペーストを含みます。",
+            es:"El guiso de celebración: cerdo suave envuelto en salsa dorada de maní, siempre con bagoong al lado. Contiene maní y pasta de camarón."},
+      ing:{en:["1.5 kg pork hock (pata) or pork belly, cut in chunks","3/4 cup peanut butter","1 onion, minced","5 cloves garlic, crushed","2 eggplants, sliced","12 string beans, cut short","2 bunches pechay or bok choy","1/4 cup annatto (atsuete) seeds, soaked in hot oil — or 1 tsp annatto powder","1 1/2 tbsp cornstarch, dissolved in water","Salt and pepper","Bagoong (shrimp paste), cooked, for the table","3 L water"],
+           ja:["豚すね肉（パタ）か豚バラ 1.5kg（一口大）","ピーナッツバター 3/4カップ","玉ねぎ 1個（みじん切り）","にんにく 5片（潰す）","なす 2本（輪切り）","いんげん 12本（短く切る）","チンゲン菜 2束","アナトーシード 大さじ4（熱い油に浸す）か アナトーパウダー 小さじ1","コーンスターチ 大さじ1.5（水で溶く）","塩・こしょう","バゴーン（エビペースト）食卓用","水 3L"],
+           es:["1,5 kg de codillo (pata) o panceta de cerdo, en trozos","3/4 taza de mantequilla de maní","1 cebolla, picada","5 dientes de ajo, machacados","2 berenjenas, en rodajas","12 judías verdes, cortadas","2 manojos de pechay o bok choy","1/4 taza de semillas de achiote en aceite caliente, o 1 cdta. en polvo","1 1/2 cda. de maicena disuelta en agua","Sal y pimienta","Bagoong (pasta de camarón) cocido, para la mesa","3 L de agua"]},
+      sub:{en:"Pork hock: ask a butcher, or use pork belly — easier in Japan and just as happy in the sauce. Bagoong and annatto live at Asian stores. Pechay is bok choy's twin — chingensai is the same family.",
+           ja:"豚すね肉は精肉店で相談を。豚バラでも十分おいしく、日本では手に入りやすい。バゴーンとアナトーはアジア食材店で。ペチャイはチンゲン菜でそのまま代用できます。",
+           es:"El codillo se pide en carnicería, o usa panceta: más fácil en Japón e igual de feliz en la salsa. El bagoong y el achiote están en tiendas asiáticas. El pechay es gemelo del bok choy: el chingensai es la misma familia."},
+      steps:{en:["Boil the pork in the water until very tender — about 1 hour. Keep the broth; set the pork aside.",
+                  "Colour the oil with annatto, then sauté garlic and onion in it.",
+                  "Pour in 4 cups of the pork broth. Add eggplant and string beans; simmer until nearly tender.",
+                  "Stir in the peanut butter until the sauce turns smooth and golden.",
+                  "Return the pork. Thicken gently with the cornstarch water; season with salt and pepper.",
+                  "Lay the pechay on top, cover 2 minutes until just wilted. Serve with rice and bagoong — each person salts their own spoonful."],
+             ja:["豚肉を水で約1時間、とてもやわらかくなるまで煮る。煮汁は取っておき、肉は取り出す。",
+                  "アナトーで油に色を付け、その油でにんにくと玉ねぎを炒める。",
+                  "煮汁4カップを注ぐ。なすといんげんを加え、ほぼやわらかくなるまで煮る。",
+                  "ピーナッツバターを溶かし入れ、なめらかな金色のソースにする。",
+                  "豚肉を戻す。水溶きコーンスターチで軽くとろみを付け、塩こしょうで調える。",
+                  "上にチンゲン菜をのせ、蓋をして2分、しんなりしたら完成。ご飯とバゴーンを添え、塩味は各自のスプーンで。"],
+             es:["Hierve el cerdo en el agua hasta que esté muy tierno, como 1 hora. Guarda el caldo y reserva el cerdo.",
+                  "Colorea el aceite con el achiote y sofríe ahí el ajo y la cebolla.",
+                  "Vierte 4 tazas del caldo. Añade la berenjena y las judías; cocina hasta casi tiernas.",
+                  "Disuelve la mantequilla de maní hasta lograr una salsa suave y dorada.",
+                  "Devuelve el cerdo. Espesa suavemente con la maicena; sazona con sal y pimienta.",
+                  "Pon el pechay encima, tapa 2 minutos hasta que se ablande. Sirve con arroz y bagoong — cada quien sala su cucharada."]}
+    }
+,
+    { id:"pancit", img:"assets/img-05.jpg", hl:"ph", mins:35, diff:2,
+      serv:{en:"6 people",ja:"6人分",es:"6 personas"},
+      ingr:["ricenoodle","pork","chicken","seafood","veg"], methods:["onepan"], needs:["family"], moods:["homesick","payday"],
+      tick:[["noodles"],["cabbage"]], timers:[5],
+      video:"https://www.youtube.com/watch?v=4UQ_-uYiLTw",
+      written:"https://brightbasilblog.com/recipes/traditional-pancit-bihon",
+      name:{en:"Pancit Bihon",ja:"パンシット・ビーフン",es:"Pancit Bihon — Fideos de arroz salteados"},
+      desc:{en:"The party noodle. Rice noodles stir-fried with meat, shrimp and vegetables — long strands for long life, never cut short.",
+            ja:"パーティーの麺。米麺を肉・エビ・野菜と炒めた一品 — 長い麺は長寿の印、短く切らないで。",
+            es:"El fideo de las fiestas. Fideos de arroz salteados con carne, camarón y verduras — hebras largas para una vida larga, nunca se cortan."},
+      ing:{en:["500 g rice noodles (bihon)","200 g pork, sliced thin","200 g chicken, sliced","150 g shrimp, peeled","1 onion, sliced","5 cloves garlic, minced","1 carrot, julienned","1/4 cabbage, shredded","1 cup green beans or snow peas, sliced","3 cups chicken stock or water","1/4 cup soy sauce","2 tbsp fish sauce","Black pepper","Calamansi or lemon wedges, to serve"],
+           ja:["ビーフン（米麺）500g","豚肉 200g（薄切り）","鶏肉 200g（細切り）","エビ 150g（殻をむく）","玉ねぎ 1個（スライス）","にんにく 5片（みじん切り）","にんじん 1本（千切り）","キャベツ 1/4個（千切り）","いんげんか絹さや 1カップ分（斜め切り）","鶏スープか水 3カップ","しょうゆ 1/4カップ","ナンプラー 大さじ2","黒こしょう","カラマンシーかレモンのくし形（添える）"],
+           es:["500 g de fideos de arroz (bihon)","200 g de cerdo, en láminas finas","200 g de pollo, en tiras","150 g de camarón, pelado","1 cebolla, en rodajas","5 dientes de ajo, picados","1 zanahoria, en juliana","1/4 de repollo, rallado","1 taza de judías verdes o tirabeques, en rodajas","3 tazas de caldo de pollo o agua","1/4 taza de salsa de soja","2 cdas. de salsa de pescado","Pimienta negra","Calamansi o gajos de limón, para servir"]},
+      sub:{en:"Bihon noodles are at Asian stores and big supermarkets in Japan. Calamansi → lemon or sudachi wedges. Fish sauce (patis) → Thai nam pla, sold in most supermarkets — same job, same soul.",
+           ja:"ビーフンはアジア食材店や大型スーパーにあります。カラマンシーはレモンかすだちのくし形で。パティスはタイのナンプラーで代用でき、多くのスーパーで買えます。",
+           es:"Los fideos bihon están en tiendas asiáticas y supermercados grandes en Japón. Calamansi → gajos de limón o sudachi. El patis se sustituye con nam pla tailandés, que se vende en casi todo supermercado."},
+      steps:{en:["Soak the noodles in warm water 5–8 minutes until soft. Drain. Cut them once or twice with scissors if very long — but keep them long for birthdays.",
+                  "Stir-fry pork and chicken until lightly browned. Add shrimp for the last 2 minutes. Set everything aside.",
+                  "In the same wok, sauté garlic and onion. Add carrot, beans and cabbage; cook until just crisp-tender. Set aside with the meat.",
+                  "Pour the stock into the wok with soy sauce, fish sauce and pepper. Bring to a boil.",
+                  "Add the noodles and toss until they drink up the liquid and turn tender, 3–5 minutes.",
+                  "Fold the meat and vegetables back in. Serve on a wide platter with calamansi or lemon — each eater squeezes their own."],
+             ja:["麺をぬるま湯に5〜8分浸してやわらかくし、水を切る。長すぎれば1〜2回ハサミで切る — ただし誕生日は長く保って。",
+                  "豚肉と鶏肉を薄く色づくまで炒める。最後の2分でエビを加える。全部取り出す。",
+                  "同じ鍋でにんにくと玉ねぎを炒める。にんじん、いんげん、キャベツを加え、歯ごたえが残る程度に炒める。肉と一緒に置く。",
+                  "鍋にスープ、しょうゆ、ナンプラー、こしょうを入れて沸騰させる。",
+                  "麺を加え、汁を吸ってやわらかくなるまで3〜5分あえる。",
+                  "肉と野菜を戻して混ぜる。広い皿に盛り、カラマンシーかレモンを添える — 絞るのは食べる人それぞれ。"],
+             es:["Remoja los fideos en agua tibia 5–8 minutos hasta que ablanden. Escurre. Córtalos una o dos veces si son muy largos — pero en cumpleaños, déjalos largos.",
+                  "Saltea el cerdo y el pollo hasta dorar un poco. Añade el camarón los últimos 2 minutos. Reserva todo.",
+                  "En el mismo wok, sofríe el ajo y la cebolla. Añade zanahoria, judías y repollo hasta que estén tiernos pero crujientes. Reserva con la carne.",
+                  "Vierte el caldo en el wok con la soja, la salsa de pescado y la pimienta. Lleva a hervor.",
+                  "Añade los fideos y mezcla hasta que beban el líquido y ablanden, 3–5 minutos.",
+                  "Incorpora la carne y las verduras. Sirve en una fuente amplia con calamansi o limón — cada quien exprime el suyo."]}
+    },
+    { id:"lumpia", img:"assets/img-06.jpg", hl:"ph", mins:45, diff:2,
+      serv:{en:"about 25 rolls",ja:"約25本",es:"unos 25 rollos"},
+      ingr:["pork"], methods:["fried"], needs:["family","budget"], moods:["homesick","payday"],
+      tick:[["pork"],["carrot"]], timers:[5],
+      video:"https://www.youtube.com/watch?v=Eo1y3J6YTug",
+      written:"https://www.billyparisi.com/lumpia/",
+      name:{en:"Lumpiang Shanghai — Crispy Pork Spring Rolls",ja:"ルンピアン・シャンハイ（豚肉のカリカリ春巻き）",es:"Lumpiang Shanghai — Rollitos crujientes de cerdo"},
+      desc:{en:"Golden, crackling rolls of seasoned pork — the first plate to empty at every Filipino gathering.",
+            ja:"香ばしく焼けた豚肉の黄金色春巻き — フィリピンの集まりで最初に空になる皿。",
+            es:"Rollitos dorados y crujientes de cerdo sazonado — el primer plato en vaciarse en toda reunión filipina."},
+      ing:{en:["500 g ground pork","1 carrot, finely grated","1 onion, finely minced","4 cloves garlic, minced","2 tbsp soy sauce","1 tsp salt","1/2 tsp ground black pepper","1 egg","25 lumpia or spring roll wrappers","Oil for deep frying","Spiced vinegar or sweet chilli sauce, to serve"],
+           ja:["豚ひき肉 500g","にんじん 1本（細かくすりおろす）","玉ねぎ 1個（細かいみじん切り）","にんにく 4片（みじん切り）","しょうゆ 大さじ2","塩 小さじ1","黒こしょう 小さじ1/2","卵 1個","春巻きの皮 25枚","揚げ油","唐辛子酢かスイートチリソース（添える）"],
+           es:["500 g de cerdo molido","1 zanahoria, rallada fina","1 cebolla, picada muy fina","4 dientes de ajo, picados","2 cdas. de salsa de soja","1 cdta. de sal","1/2 cdta. de pimienta negra","1 huevo","25 envolturas de lumpia o de rollito primavera","Aceite para freír","Vinagre especiado o salsa de chile dulce, para servir"]},
+      sub:{en:"Lumpia wrappers live at Asian stores; Japanese harumaki wrappers (春巻きの皮) work beautifully — they are cousins. Fry in small batches and never walk away from hot oil.",
+           ja:"ルンピアの皮はアジア食材店に。日本の春巻きの皮でも見事に代用できます — 親戚同士です。少しずつ揚げて、熱い油からは絶対に離れないでください。",
+           es:"Las envolturas de lumpia están en tiendas asiáticas; las japonesas de harumaki funcionan de maravilla — son primas. Fríe en tandas pequeñas y nunca te alejes del aceite caliente."},
+      steps:{en:["Mix pork, carrot, onion, garlic, soy sauce, salt, pepper and egg until sticky and even. Fry one tiny spoonful to taste, then adjust the salt.",
+                  "Lay a wrapper like a diamond. Spoon a thin log of filling near the bottom corner.",
+                  "Fold the bottom over the filling, fold in both sides, and roll tight. Seal the tip with a dab of water.",
+                  "Repeat until the filling is gone. Rolls freeze well, raw, for another day.",
+                  "Heat oil to about 170–180°C. Fry in small batches, turning, until deep golden — about 4–5 minutes.",
+                  "Drain upright so they stay crisp. Serve at once with spiced vinegar."],
+             ja:["豚肉、にんじん、玉ねぎ、にんにく、しょうゆ、塩、こしょう、卵を粘りが出るまで混ぜる。小さじ1杯分を焼いて味見し、塩を調整する。",
+                  "皮をひし形に置き、下の角の近くに具を細長い棒状にのせる。",
+                  "下を具にかぶせ、両側を折り、きつく巻く。先端は水で留める。",
+                  "具がなくなるまで繰り返す。生のまま冷凍でき、別の日にも使える。",
+                  "油を約170〜180°Cに熱し、少しずつ揚げる。返しながら4〜5分、濃い黄金色まで。",
+                  "立てて油を切り、カリッと保つ。唐辛子酢を添えてすぐに出す。"],
+             es:["Mezcla el cerdo, la zanahoria, la cebolla, el ajo, la soja, la sal, la pimienta y el huevo hasta que quede pegajoso y parejo. Fríe una cucharadita para probar y ajusta la sal.",
+                  "Pon la envoltura como un rombo. Coloca una línea fina de relleno cerca de la esquina inferior.",
+                  "Dobla la parte inferior sobre el relleno, dobla los lados y enrolla apretado. Sella la punta con una gota de agua.",
+                  "Repite hasta acabar el relleno. Los rollos crudos se congelan bien para otro día.",
+                  "Calienta el aceite a unos 170–180 °C. Fríe en tandas pequeñas, girando, hasta dorar profundo — unos 4–5 minutos.",
+                  "Escurre en posición vertical para que sigan crujientes. Sirve al momento con vinagre especiado."]}
+    },
+    { id:"tinola", img:"assets/img-07.jpg", hl:"ph", mins:40, diff:1,
+      serv:{en:"4 people",ja:"4人分",es:"4 personas"},
+      ingr:["chicken","veg"], methods:["soup"], needs:["family","healthy","budget"], moods:["mama","rainy"],
+      tick:[["chicken"],["ginger"]], timers:[20],
+      video:"https://www.youtube.com/watch?v=M41lAuKOrSo",
+      written:"https://www.foxyfolksy.com/chicken-tinola/",
+      name:{en:"Tinolang Manok — Ginger Chicken Soup",ja:"ティノラン・マノック（鶏のしょうがスープ）",es:"Tinolang Manok — Sopa de pollo con jengibre"},
+      desc:{en:"A clear, gentle ginger broth with chicken and green papaya — the soup Filipino mothers trust.",
+            ja:"鶏肉と青パパイヤの澄んだしょうがスープ — フィリピンのお母さんたちが信頼する一杯。",
+            es:"Un caldo claro y suave de jengibre con pollo y papaya verde — la sopa en la que confían las madres filipinas."},
+      ing:{en:["1 kg chicken, cut in serving pieces","2 thumbs ginger, julienned","1 onion, sliced","4 cloves garlic, minced","1 green papaya or 2 chayote (sayote), cut in wedges","2 cups malunggay or chilli leaves (or spinach)","2 tbsp fish sauce (patis)","1 tbsp cooking oil","6 cups water","Salt and pepper"],
+           ja:["鶏肉 1kg（ぶつ切り）","しょうが 2かけ（千切り）","玉ねぎ 1個（スライス）","にんにく 4片（みじん切り）","青パパイヤ 1個か ハヤトウリ 2個（くし形）","モリンガか唐辛子の葉 2カップ（ほうれん草でも）","ナンプラー 大さじ2","油 大さじ1","水 6カップ","塩・こしょう"],
+           es:["1 kg de pollo, en piezas","2 trozos de jengibre, en juliana","1 cebolla, en rodajas","4 dientes de ajo, picados","1 papaya verde o 2 chayotes, en cuñas","2 tazas de hojas de malunggay o de chile (o espinaca)","2 cdas. de salsa de pescado (patis)","1 cda. de aceite","6 tazas de agua","Sal y pimienta"]},
+      sub:{en:"Green papaya is rare in Japan — sayote (chayote) from Asian stores is the classic stand-in, and young zucchini works in a pinch. Malunggay → spinach or komatsuna leaves, added at the very end.",
+           ja:"青パパイヤは日本では珍しいので、アジア食材店のハヤトウリが定番の代用。若いズッキーニでも間に合います。モリンガはほうれん草か小松菜の葉を最後に加えて。",
+           es:"La papaya verde es rara en Japón: el chayote de tiendas asiáticas es el sustituto clásico, y el calabacín joven sirve en apuro. Malunggay → hojas de espinaca o komatsuna, al final."},
+      steps:{en:["Sauté garlic, ginger and onion in the oil until the onion softens.",
+                  "Add the chicken and the fish sauce. Stir-fry 5 minutes until the chicken turns light and its juices run.",
+                  "Pour in the water. Boil, skim, then simmer about 20 minutes.",
+                  "Add the papaya or chayote wedges. Simmer 5–10 minutes until tender.",
+                  "Season with salt and pepper. Stir in the leaves and cook 1–2 minutes, no more.",
+                  "Serve hot with rice and a little fish sauce with calamansi or lemon on the side."],
+             ja:["油でにんにく、しょうが、玉ねぎを玉ねぎがやわらかくなるまで炒める。",
+                  "鶏肉とナンプラーを加え、5分炒めて鶏の色が変わり汁が出るまで。",
+                  "水を注ぐ。沸騰させてアクを取り、約20分煮る。",
+                  "パパイヤかハヤトウリを加え、5〜10分やわらかくなるまで煮る。",
+                  "塩こしょうで調える。葉を加えて1〜2分だけ煮る。",
+                  "熱々をご飯と一緒に。カラマンシーかレモン入りのナンプラーを添えて。"],
+             es:["Sofríe el ajo, el jengibre y la cebolla en el aceite hasta que la cebolla ablande.",
+                  "Añade el pollo y la salsa de pescado. Saltea 5 minutos hasta que el pollo aclare y suelte su jugo.",
+                  "Vierte el agua. Hierve, espuma y cocina unos 20 minutos.",
+                  "Añade la papaya o el chayote. Cocina 5–10 minutos hasta que ablande.",
+                  "Sazona con sal y pimienta. Incorpora las hojas y cocina solo 1–2 minutos.",
+                  "Sirve caliente con arroz y un poco de salsa de pescado con calamansi o limón al lado."]}
+    },
+    { id:"arroz", img:"assets/img-08.jpg", hl:"ph", mins:40, diff:1,
+      serv:{en:"4 people",ja:"4人分",es:"4 personas"},
+      ingr:["chicken","ricenoodle"], methods:["soup","ricecooker"], needs:["solo","budget","healthy"], moods:["rainy","homesick"],
+      tick:[["chicken"],["rice"],["ginger"]], timers:[25],
+      video:"https://www.youtube.com/watch?v=CGCaBQGKMXM",
+      written:"https://charmrecipes.com/easy-arroz-caldo-recipe/",
+      name:{en:"Arroz Caldo — Chicken Rice Porridge",ja:"アロス・カルド（鶏のおかゆ）",es:"Arroz Caldo — Gachas de arroz con pollo"},
+      desc:{en:"Ginger-gold rice porridge with chicken — the Filipino bowl for rainy days and recovering days.",
+            ja:"しょうが色の鶏おかゆ — 雨の日と回復の日のためのフィリピンの一杯。",
+            es:"Gachas de arroz doradas de jengibre con pollo — el tazón filipino para días de lluvia y de recuperación."},
+      ing:{en:["500 g chicken, cut small","1 cup rice (half glutinous rice if you have it), rinsed","1 thumb ginger, julienned","1 onion, chopped","5 cloves garlic, minced — plus extra fried for topping","7 cups water or chicken stock","2 tbsp fish sauce","1 pinch safflower (kasubha) or turmeric, for colour","Boiled eggs, spring onion, calamansi or lemon, to serve","Black pepper"],
+           ja:["鶏肉 500g（小さく切る）","米 1カップ（あれば半分もち米）洗う","しょうが 1かけ（千切り）","玉ねぎ 1個（粗みじん）","にんにく 5片（みじん切り）＋ トッピング用の揚げにんにく","水か鶏スープ 7カップ","ナンプラー 大さじ2","紅花（カスバ）か ターメリック ひとつまみ（色付け）","ゆで卵、ねぎ、カラマンシーかレモン（添える）","黒こしょう"],
+           es:["500 g de pollo, en trozos pequeños","1 taza de arroz (mitad glutinoso si tienes), lavado","1 trozo de jengibre, en juliana","1 cebolla, picada","5 dientes de ajo, picados — y más frito para encima","7 tazas de agua o caldo de pollo","2 cdas. de salsa de pescado","1 pizca de cártamo (kasubha) o cúrcuma, para el color","Huevos cocidos, cebolla de verdeo, calamansi o limón, para servir","Pimienta negra"]},
+      sub:{en:"Kasubha (safflower) is only for the golden colour — a pinch of turmeric does it. In a rice cooker: sauté first if yours allows, then add everything and run a porridge cycle; stir once halfway.",
+           ja:"紅花は金色のためだけ — ターメリックひとつまみで代用できます。炊飯器なら：炒め機能があれば先に炒め、全部入れておかゆモード。途中で一度かき混ぜて。",
+           es:"El kasubha (cártamo) es solo para el color dorado: una pizca de cúrcuma lo logra. En arrocera: sofríe primero si la tuya lo permite, añade todo y usa el ciclo de gachas; revuelve una vez a mitad."},
+      steps:{en:["Sear the chicken in a little oil until light gold. Set aside.",
+                  "In the same pot, sauté ginger, garlic and onion until fragrant.",
+                  "Add the rice and stir 2 minutes so every grain shines.",
+                  "Return the chicken, pour in the water, add fish sauce and kasubha or turmeric.",
+                  "Simmer about 25 minutes, stirring often, until the rice blooms into a thick porridge. Add water if it gets too thick.",
+                  "Serve in deep bowls with boiled egg, fried garlic, spring onion, pepper — and calamansi or lemon to squeeze."],
+             ja:["鶏肉を少量の油で薄く色づくまで焼き、取り出す。",
+                  "同じ鍋でしょうが、にんにく、玉ねぎを香りが立つまで炒める。",
+                  "米を加えて2分炒め、一粒一粒に艶を出す。",
+                  "鶏肉を戻し、水を注ぎ、ナンプラーと紅花かターメリックを加える。",
+                  "約25分、よくかき混ぜながら煮る。米が花開いてとろりとしたおかゆに。濃すぎたら水を足す。",
+                  "深い器に盛り、ゆで卵、揚げにんにく、ねぎ、こしょうをのせ、カラマンシーかレモンを添える。"],
+             es:["Sella el pollo en un poco de aceite hasta dorarlo levemente. Reserva.",
+                  "En la misma olla, sofríe el jengibre, el ajo y la cebolla hasta que fragüen.",
+                  "Añade el arroz y revuelve 2 minutos para que cada grano brille.",
+                  "Devuelve el pollo, vierte el agua, añade la salsa de pescado y el kasubha o la cúrcuma.",
+                  "Cocina unos 25 minutos, revolviendo seguido, hasta que el arroz florezca en gachas espesas. Añade agua si espesa demasiado.",
+                  "Sirve en tazones hondos con huevo cocido, ajo frito, cebolla de verdeo, pimienta — y calamansi o limón para exprimir."]}
+    },
+    { id:"sinangag", img:"assets/img-09.jpg", hl:"ph", mins:10, diff:1,
+      serv:{en:"2 people",ja:"2人分",es:"2 personas"},
+      ingr:["ricenoodle"], methods:["fried","onepan"], needs:["solo","budget"], moods:["tired"],
+      tick:[["rice"],["garlic"]], timers:[],
+      video:"https://www.youtube.com/embed/51SXyPeptBs",
+      written:"https://www.foxyfolksy.com/sinangag/",
+      name:{en:"Sinangag — Garlic Fried Rice",ja:"シナガグ（にんにくチャーハン）",es:"Sinangag — Arroz frito al ajo"},
+      desc:{en:"Yesterday's rice, a whole head of garlic, ten minutes. The Filipino breakfast engine.",
+            ja:"昨日のご飯とにんにく1玉で10分。フィリピンの朝食の原動力。",
+            es:"El arroz de ayer, una cabeza entera de ajo, diez minutos. El motor del desayuno filipino."},
+      ing:{en:["4 cups day-old cooked rice, cold from the fridge","1 whole head garlic, minced","3 tbsp cooking oil","1 tsp salt","1 tsp soy sauce (optional)","Spring onion, chopped, to finish","A fried egg on top, if the morning allows"],
+           ja:["冷蔵庫の冷やご飯 4カップ分","にんにく 1玉（みじん切り）","油 大さじ3","塩 小さじ1","しょうゆ 小さじ1（お好みで）","ねぎ（小口切り）仕上げに","余裕があれば目玉焼きをのせて"],
+           es:["4 tazas de arroz cocido del día anterior, frío de la nevera","1 cabeza entera de ajo, picada","3 cdas. de aceite","1 cdta. de sal","1 cdta. de salsa de soja (opcional)","Cebolla de verdeo picada, para terminar","Un huevo frito encima, si la mañana lo permite"]},
+      sub:{en:"Day-old Japanese rice works perfectly — spread fresh rice on a tray and chill it 30 minutes if you cooked it today. Cold, dry grains are the whole secret.",
+           ja:"日本のご飯で完璧にできます — 今日炊いたものはバットに広げて30分冷やして。冷たく乾いた粒が秘訣のすべてです。",
+           es:"El arroz japonés del día anterior funciona perfecto: si lo cocinaste hoy, extiéndelo en una bandeja y enfríalo 30 minutos. Granos fríos y secos son todo el secreto."},
+      steps:{en:["Loosen the cold rice with your hands so no clumps survive.",
+                  "Put the oil and garlic in a cold pan. Turn the heat to medium-low and let the garlic turn gold slowly — starting cold keeps it sweet, not burnt.",
+                  "Scoop out a spoonful of the golden garlic for the top. Leave the rest in the pan.",
+                  "Add the rice. Toss and press gently for 3–5 minutes until every grain is glossy and hot.",
+                  "Season with salt (and soy sauce if you like). Serve with the reserved garlic on top — and a fried egg if it's that kind of morning."],
+             ja:["冷やご飯を手でほぐし、塊をなくす。",
+                  "冷たいフライパンに油とにんにくを入れる。中弱火でゆっくり金色に — 冷たいスタートが焦がさず甘くするコツ。",
+                  "金色にんにくを大さじ1杯分取り分けておく。残りはパンに残す。",
+                  "ご飯を加え、3〜5分、軽く押しながらあえる。一粒一粒が艶々で熱々に。",
+                  "塩（お好みでしょうゆ）で調える。取り分けたにんにくをのせて出す — 朝に余裕があれば目玉焼きも。"],
+             es:["Suelta el arroz frío con las manos para que no quede ningún grumo.",
+                  "Pon el aceite y el ajo en una sartén fría. Enciende a fuego medio-bajo y deja que el ajo se dore despacio — empezar en frío lo mantiene dulce, no quemado.",
+                  "Aparta una cucharada del ajo dorado para encima. Deja el resto en la sartén.",
+                  "Añade el arroz. Mezcla y presiona suavemente 3–5 minutos hasta que cada grano esté brillante y caliente.",
+                  "Sazona con sal (y soja si quieres). Sirve con el ajo reservado encima — y un huevo frito si es esa clase de mañana."]}
+    }
+,
+    { id:"nikujaga", img:"assets/img-10.jpg", hl:"jp", mins:35, diff:1,
+      serv:{en:"3–4 people",ja:"3〜4人分",es:"3–4 personas"},
+      ingr:["pork","veg"], methods:["soup"], needs:["family","budget"], moods:["mama"],
+      tick:[["pork"],["potato"],["onion"]], timers:[15],
+      video:"https://www.youtube.com/watch?v=lCuP3_dMtpA",
+      written:"https://naokoannutritionist.com/japanese-meat-and-potato-stew/",
+      name:{en:"Nikujaga — Meat & Potato Stew",ja:"肉じゃが",es:"Nikujaga — Guiso de carne y papa"},
+      desc:{en:"Japan's home-cooking crown: thin pork and potatoes simmered sweet-salty in dashi, soy and mirin.",
+            ja:"日本の家庭料理の王様：薄切り豚肉とじゃがいもを、だし・しょうゆ・みりんの甘辛で煮含めた一品。",
+            es:"La corona de la cocina casera japonesa: cerdo fino y papas en caldo dulce-salado de dashi, soja y mirin."},
+      ing:{en:["300 g thinly sliced pork (or beef)","4 potatoes, cut in big chunks","1 carrot, cut in chunks","2 onions, cut in wedges","100 g shirataki noodles (optional), rinsed","400 ml dashi stock","3 tbsp soy sauce","3 tbsp mirin","3 tbsp sake","2 tbsp sugar","1 tbsp oil","Snow peas or green beans, to finish"],
+           ja:["豚薄切り肉（牛肉でも）300g","じゃがいも 4個（大きめに切る）","にんじん 1本（乱切り）","玉ねぎ 2個（くし形）","しらたき 100g（お好みで・洗う）","だし 400ml","しょうゆ 大さじ3","みりん 大さじ3","酒 大さじ3","砂糖 大さじ2","油 大さじ1","絹さやかいんげん（仕上げに）"],
+           es:["300 g de cerdo (o res) en láminas finas","4 papas, en trozos grandes","1 zanahoria, en trozos","2 cebollas, en cuñas","100 g de fideos shirataki (opcional), enjuagados","400 ml de caldo dashi","3 cdas. de salsa de soja","3 cdas. de mirin","3 cdas. de sake","2 cdas. de azúcar","1 cda. de aceite","Tirabeques o judías, para terminar"]},
+      sub:null,
+      steps:{en:["Soak the cut potatoes in water 5 minutes so they keep their edges. Drain.",
+                  "Heat oil and stir-fry the pork until it changes colour. Add onion, carrot and potato; stir-fry 2 minutes until glossy.",
+                  "Pour in the dashi. Add sugar, sake and mirin first; simmer 5 minutes, skimming.",
+                  "Add the shirataki and the soy sauce. Cover with a drop lid (or a loose sheet of foil) and simmer about 15 minutes on low.",
+                  "When a skewer slides into the potato, turn off the heat and rest 10 minutes — the flavour walks in while it rests.",
+                  "Serve in deep bowls with the peas or beans on top for colour."],
+             ja:["切ったじゃがいもを水に5分さらして角を保ち、水を切る。",
+                  "油を熱し、豚肉を色が変わるまで炒める。玉ねぎ、にんじん、じゃがいもを加えて2分、艶が出るまで炒める。",
+                  "だしを注ぐ。まず砂糖・酒・みりんを加え、アクを取りながら5分煮る。",
+                  "しらたきとしょうゆを加える。落し蓋（かぶる程度のホイルでも）をして弱火で約15分煮る。",
+                  "竹串がじゃがいもにすっと入ったら火を止め、10分休ませる — 休ませる間に味が入る。",
+                  "深い器に盛り、絹さやかいんげんを色添えにのせる。"],
+             es:["Remoja las papas cortadas 5 minutos en agua para que conserven los bordes. Escurre.",
+                  "Calienta el aceite y saltea el cerdo hasta que cambie de color. Añade cebolla, zanahoria y papa; saltea 2 minutos hasta que brillen.",
+                  "Vierte el dashi. Añade primero azúcar, sake y mirin; cocina 5 minutos espumando.",
+                  "Añade el shirataki y la soja. Tapa con una tapa caída (o papel aluminio suelto) y cocina unos 15 minutos a fuego bajo.",
+                  "Cuando un palillo entre suave en la papa, apaga el fuego y deja reposar 10 minutos — el sabor entra mientras reposa.",
+                  "Sirve en tazones hondos con los tirabeques o judías encima para el color."]}
+    },
+    { id:"miso", img:"assets/img-11.jpg", hl:"jp", mins:10, diff:1,
+      serv:{en:"2 people",ja:"2人分",es:"2 personas"},
+      ingr:["veg"], methods:["soup"], needs:["solo","healthy","budget"], moods:["tired","rainy"],
+      tick:[["tofu"]], timers:[3],
+      video:"https://www.justonecookbook.com/10-minute-meal-easy-miso-soup/",
+      written:"https://www.justonecookbook.com/10-minute-meal-easy-miso-soup/",
+      name:{en:"Miso Soup with Tofu & Wakame",ja:"豆腐とわかめの味噌汁",es:"Sopa de miso con tofu y wakame"},
+      desc:{en:"Ten minutes to the bowl that starts a Japanese day — dashi, miso, soft tofu, seaweed.",
+            ja:"日本の朝を始める一杯まで10分 — だし、味噌、やわらかな豆腐とわかめ。",
+            es:"Diez minutos para el tazón que empieza el día japonés: dashi, miso, tofu suave y alga."},
+      ing:{en:["2 cups water","1 dashi packet (or 1 tsp dashi powder)","2 tbsp miso paste","1/4 block silken tofu, cut in small cubes","1/2 tbsp dried wakame seaweed","1 spring onion, sliced thin"],
+           ja:["水 2カップ","だしパック 1袋（か だし粉末 小さじ1）","味噌 大さじ2","絹ごし豆腐 1/4丁（小さな角切り）","乾燥わかめ 大さじ1/2","ねぎ 1本（薄切り）"],
+           es:["2 tazas de agua","1 sobre de dashi (o 1 cdta. de dashi en polvo)","2 cdas. de pasta de miso","1/4 de bloque de tofu sedoso, en cubitos","1/2 cda. de alga wakame seca","1 cebolla de verdeo, en rodajas finas"]},
+      sub:null,
+      steps:{en:["Put the water and dashi packet in a pot. Bring to a gentle boil, simmer 2–3 minutes, then remove the packet.",
+                  "Add the wakame and tofu. Warm them through — 1 minute, no hard boiling.",
+                  "Turn the heat OFF. Dissolve the miso in a ladle of hot broth, then stir it back in. Boiling miso kills its aroma — this is the one rule.",
+                  "Scatter the spring onion and serve at once, steaming."],
+             ja:["鍋に水とだしパックを入れ、やさしく沸騰させて2〜3分煮出し、パックを取り出す。",
+                  "わかめと豆腐を加え、1分温める — 強く沸騰させない。",
+                  "火を止める。味噌をお玉の熱いだしで溶いてから戻し入れる。味噌を沸騰させると香りが死ぬ — これが唯一のルール。",
+                  "ねぎを散らして、湯気の立つうちにすぐ出す。"],
+             es:["Pon el agua y el sobre de dashi en una olla. Hierve suave 2–3 minutos y retira el sobre.",
+                  "Añade el wakame y el tofu. Caliéntalos 1 minuto, sin hervor fuerte.",
+                  "Apaga el fuego. Disuelve el miso en un cucharón de caldo caliente y devuélvelo. Hervir el miso mata su aroma: es la única regla.",
+                  "Esparce la cebolla de verdeo y sirve al momento, humeante."]}
+    },
+    { id:"tamagoyaki", img:"assets/img-12.jpg", hl:"jp", mins:15, diff:2,
+      serv:{en:"2 people",ja:"2人分",es:"2 personas"},
+      ingr:["eggs"], methods:["fried","onepan"], needs:["solo","budget","healthy"], moods:["tired"],
+      tick:[["egg"]], timers:[],
+      video:"https://www.youtube.com/watch?v=8TkCm3bJSFI",
+      written:"https://www.justonecookbook.com/tamagoyaki/",
+      name:{en:"Tamagoyaki — Rolled Omelette",ja:"卵焼き（玉子焼き）",es:"Tamagoyaki — Tortilla enrollada japonesa"},
+      desc:{en:"Golden layers of gently sweet egg, rolled one thin sheet at a time. Bento's bright jewel.",
+            ja:"ほんのり甘い卵を薄く幾重にも巻いた黄金色。お弁当の輝く宝石。",
+            es:"Capas doradas de huevo suavemente dulce, enrolladas una lámina fina a la vez. La joya brillante del bento."},
+      ing:{en:["3 large eggs","1/2 tbsp sugar","1 tsp light soy sauce (usukuchi) or regular soy sauce","1 pinch salt","1 tbsp water","A little oil, for wiping the pan","Grated daikon, to serve (optional)"],
+           ja:["卵 3個","砂糖 大さじ1/2","薄口しょうゆ（なければ普通のしょうゆ）小さじ1","塩 ひとつまみ","水 大さじ1","油 少々（フライパンに塗る）","大根おろし（お好みで添える）"],
+           es:["3 huevos grandes","1/2 cda. de azúcar","1 cdta. de salsa de soja clara (usukuchi) o común","1 pizca de sal","1 cda. de agua","Un poco de aceite, para untar la sartén","Daikon rallado, para servir (opcional)"]},
+      sub:null,
+      steps:{en:["Beat the eggs with chopsticks in a cutting, zig-zag motion — mix, don't whip. Stir in sugar, soy sauce, salt and water.",
+                  "Heat the pan on medium-low. Wipe it with an oiled paper towel — a whisper of oil, not a puddle.",
+                  "Pour in a third of the egg, tilt to cover, and pop any bubbles. When just set on top but still glossy, roll it away from you into a log.",
+                  "Slide the log back, oil the empty space, pour the next third — lift the log so egg flows under it. Roll again when half-set.",
+                  "Repeat with the last third. Rest the log 2 minutes (a bamboo mat shapes it beautifully), then slice thick.",
+                  "Serve warm or at room temperature — it is just as happy cold in a bento."],
+             ja:["卵は箸で「切る」ようにジグザグに混ぜる — 泡立てない。砂糖、しょうゆ、塩、水を混ぜ入れる。",
+                  "フライパンを中弱火で熱し、油を浸したペーパーで拭く — 油は薄く、溜めない。",
+                  "卵液の1/3を流し、傾けて広げ、泡を潰す。表面が半熟で艶があるうちに、向こう側へ巻いて棒状に。",
+                  "巻いた卵を奥へ戻し、空いた所に油を塗り、次の1/3を流す — 巻いた卵を少し持ち上げて下に流し込む。半熟で再び巻く。",
+                  "最後の1/3も同じに。2分休ませて（巻きすで形を整えると見事）、厚く切る。",
+                  "温かくても常温でも。お弁当の冷めた卵焼きも幸せな味。"],
+             es:["Bate los huevos con palillos en movimiento de corte, en zig-zag: mezcla, no espumes. Incorpora el azúcar, la soja, la sal y el agua.",
+                  "Calienta la sartén a fuego medio-bajo. Úntala con papel aceitado: un susurro de aceite, no un charco.",
+                  "Vierte un tercio del huevo, inclina para cubrir y rompe las burbujas. Cuando la superficie esté casi cuajada pero brillante, enrolla alejándolo de ti.",
+                  "Devuelve el rollo, aceita el espacio vacío y vierte el siguiente tercio, levantando el rollo para que el huevo fluya debajo. Enrolla de nuevo a medio cuajar.",
+                  "Repite con el último tercio. Reposa el rollo 2 minutos (una esterilla de bambú lo forma hermoso) y corta grueso.",
+                  "Sirve tibio o a temperatura ambiente: frío en un bento también es feliz."]}
+    },
+    { id:"curry", img:"assets/img-13.jpg", hl:"jp", mins:40, diff:1,
+      serv:{en:"5–6 people",ja:"5〜6人分",es:"5–6 personas"},
+      ingr:["pork","chicken","veg","ricenoodle"], methods:["soup","onepan"], needs:["family","budget"], moods:[],
+      tick:[["pork","chicken"],["potato"],["carrot"],["onion"]], timers:[15,10],
+      video:"https://www.youtube.com/watch?v=Y0p06tRmO78",
+      written:"https://en.bentoandco.com/blogs/bento/how-to-make-japanese-curry",
+      name:{en:"Japanese Curry Rice",ja:"カレーライス",es:"Curry japonés con arroz"},
+      desc:{en:"Thick, gentle, golden curry from roux blocks — Japan's family pot, famously better on the second day.",
+            ja:"ルウで作るとろりとやさしい黄金カレー — 日本の家族の鍋、二日目が名高いおいしさ。",
+            es:"Curry espeso, suave y dorado de bloques de roux — la olla familiar de Japón, famosa por mejorar al segundo día."},
+      ing:{en:["250 g pork, chicken or beef, bite-size","2 onions, cut in wedges","2 potatoes, cut in chunks","1 carrot, cut in chunks","1/2 box Japanese curry roux (about 100 g)","850 ml water","1 tbsp oil or butter","Cooked rice, plenty","Fukujinzuke pickles, to serve (optional)"],
+           ja:["豚肉・鶏肉・牛肉のどれか 250g（一口大）","玉ねぎ 2個（くし形）","じゃがいも 2個（一口大）","にんじん 1本（一口大）","市販カレールウ 1/2箱（約100g）","水 850ml","油かバター 大さじ1","炊いたご飯 たっぷり","福神漬け（お好みで添える）"],
+           es:["250 g de cerdo, pollo o res, en trozos","2 cebollas, en cuñas","2 papas, en trozos","1 zanahoria, en trozos","1/2 caja de roux de curry japonés (unos 100 g)","850 ml de agua","1 cda. de aceite o mantequilla","Arroz cocido, abundante","Encurtido fukujinzuke, para servir (opcional)"]},
+      sub:null,
+      steps:{en:["Cut everything bite-size. Soak the potato chunks in water so they don't darken.",
+                  "Heat oil in a big pot. Stir-fry onion, carrot and potato until coated, then add the meat and cook until it loses its pink.",
+                  "Add the water, boil, skim, then simmer on low about 15 minutes until the vegetables are tender.",
+                  "Turn the heat OFF. Break in the roux blocks and stir until fully melted — roux added to a boiling pot goes lumpy.",
+                  "Simmer gently 10 more minutes, stirring, until thick and glossy.",
+                  "Serve half rice, half curry on a wide plate, pickles at the edge. Leftovers tomorrow are a gift."],
+             ja:["材料は全部一口大に。じゃがいもは変色防止に水にさらす。",
+                  "大きな鍋に油を熱し、玉ねぎ、にんじん、じゃがいもを炒め、肉を加えてピンクが消えるまで炒める。",
+                  "水を加えて沸騰させ、アクを取り、弱火で約15分、野菜がやわらかくなるまで煮る。",
+                  "火を止める。ルウを割り入れて完全に溶けるまで混ぜる — 沸騰中に入れるとダマになる。",
+                  "弱火でさらに10分、混ぜながら煮て、とろりと艶を出す。",
+                  "広い皿にご飯半分、カレー半分。端に福神漬け。明日の残りは贈り物。"],
+             es:["Corta todo en trozos. Remoja la papa en agua para que no se oscurezca.",
+                  "Calienta el aceite en una olla grande. Saltea cebolla, zanahoria y papa, luego añade la carne hasta que pierda el color rosado.",
+                  "Añade el agua, hierve, espuma y cocina a fuego bajo unos 15 minutos hasta que las verduras ablanden.",
+                  "Apaga el fuego. Parte los bloques de roux y revuelve hasta que se derritan por completo: el roux en olla hirviendo se hace grumos.",
+                  "Cocina suave 10 minutos más, revolviendo, hasta que espese y brille.",
+                  "Sirve mitad arroz, mitad curry en plato amplio, encurtido al borde. Lo que sobre mañana es un regalo."]}
+    },
+    { id:"oyakodon", img:"assets/img-14.jpg", hl:"jp", mins:20, diff:1,
+      serv:{en:"2 people",ja:"2人分",es:"2 personas"},
+      ingr:["chicken","eggs","ricenoodle"], methods:["onepan"], needs:["solo","budget"], moods:["tired"],
+      tick:[["chicken"],["egg"],["rice"]], timers:[5],
+      video:"https://www.youtube.com/watch?v=SgIMT1L7kXM",
+      written:"https://www.justonecookbook.com/oyakodon/",
+      name:{en:"Oyakodon — Chicken & Egg Rice Bowl",ja:"親子丼",es:"Oyakodon — Tazón de arroz con pollo y huevo"},
+      desc:{en:"“Parent and child” in one bowl: chicken and soft egg simmered in sweet dashi, slid over hot rice.",
+            ja:"一つの丼に「親子」：鶏肉とやわらかな卵を甘いだしで煮て、熱いご飯の上に滑らせる。",
+            es:"«Padre e hijo» en un tazón: pollo y huevo suave en dashi dulce, deslizados sobre arroz caliente."},
+      ing:{en:["300 g chicken thigh, bite-size","1/2 onion, sliced thin","3–4 eggs","1/2 cup dashi","2 tbsp soy sauce","2 tbsp mirin","1 tbsp sake","2 tsp sugar","2 bowls hot cooked rice","Spring onion or mitsuba, to finish"],
+           ja:["鶏もも肉 300g（一口大）","玉ねぎ 1/2個（薄切り）","卵 3〜4個","だし 1/2カップ","しょうゆ 大さじ2","みりん 大さじ2","酒 大さじ1","砂糖 小さじ2","熱いご飯 2杯分","ねぎか三つ葉（仕上げに）"],
+           es:["300 g de muslo de pollo, en trozos","1/2 cebolla, en láminas finas","3–4 huevos","1/2 taza de dashi","2 cdas. de salsa de soja","2 cdas. de mirin","1 cda. de sake","2 cdta. de azúcar","2 tazones de arroz caliente","Cebolla de verdeo o mitsuba, para terminar"]},
+      sub:null,
+      steps:{en:["Stir dashi, soy sauce, mirin, sake and sugar in the pan. Lay in the onion slices, then the chicken on top.",
+                  "Simmer on medium about 5 minutes, turning the chicken once, until cooked through and the onion is soft.",
+                  "Beat the eggs roughly — a few strokes only, whites and yolks still marbled.",
+                  "Drizzle two-thirds of the egg in a circle. Cover 30 seconds, then add the rest and cover again until just set, still soft and shining.",
+                  "Slide everything over bowls of hot rice. Scatter spring onion. Eat with a spoon, quickly, while the egg trembles."],
+             ja:["フライパンにだし、しょうゆ、みりん、酒、砂糖を混ぜる。玉ねぎを広げ、その上に鶏肉をのせる。",
+                  "中火で約5分、一度返して、鶏に火が通り玉ねぎがやわらかくなるまで煮る。",
+                  "卵は粗く溶く — 数回だけ、白身と黄身がまだマーブル状に。",
+                  "卵の2/3を円を描くように回しかける。30秒蓋をし、残りを加えて再び蓋をし、半熟で艶がある状態に仕上げる。",
+                  "熱いご飯の上に全部滑らせる。ねぎを散らし、卵が震えるうちにスプーンで早く食べる。"],
+             es:["Mezcla en la sartén el dashi, la soja, el mirin, el sake y el azúcar. Pon la cebolla en una capa y el pollo encima.",
+                  "Cocina a fuego medio unos 5 minutos, girando el pollo una vez, hasta que esté cocido y la cebolla suave.",
+                  "Bate los huevos apenas: unos pocos movimientos, claras y yemas aún marmoleadas.",
+                  "Vierte dos tercios del huevo en círculo. Tapa 30 segundos, añade el resto y tapa de nuevo hasta que cuaje apenas, suave y brillante.",
+                  "Desliza todo sobre tazones de arroz caliente. Esparce cebolla de verdeo. Come con cuchara, rápido, mientras el huevo tiembla."]}
+    },
+    { id:"shogayaki", img:"assets/img-15.jpg", hl:"jp", mins:15, diff:1,
+      serv:{en:"2 people",ja:"2人分",es:"2 personas"},
+      ingr:["pork"], methods:["fried","onepan"], needs:["solo","family"], moods:["tired"],
+      tick:[["pork"],["ginger"]], timers:[],
+      video:"https://www.youtube.com/watch?v=YVtWMt5KiLE",
+      written:"https://www.chopstickchronicles.com/shogayaki/",
+      name:{en:"Shogayaki — Ginger Pork",ja:"豚の生姜焼き",es:"Shogayaki — Cerdo al jengibre"},
+      desc:{en:"Thin pork sizzled in ginger-soy glaze. Fifteen minutes, a pile of cabbage, a bowl of rice — dinner is done.",
+            ja:"薄切り豚肉を生姜じょうゆの照りで焼く。15分、山盛りキャベツとご飯で夕食完成。",
+            es:"Cerdo fino sellado en glaseado de jengibre y soja. Quince minutos, repollo en montón y un tazón de arroz: cena lista."},
+      ing:{en:["300 g thinly sliced pork loin or shoulder","1 knob ginger, grated (about 1 tbsp)","1/4 onion, grated (optional, for sweetness)","2 tbsp soy sauce","2 tbsp sake","2 tbsp mirin","1 tsp sugar","1 tbsp oil","Shredded cabbage, plenty, to serve"],
+           ja:["豚ロースか肩の薄切り 300g","しょうが 1かけ（すりおろし約大さじ1）","玉ねぎ 1/4個（すりおろし・甘み用にお好みで）","しょうゆ 大さじ2","酒 大さじ2","みりん 大さじ2","砂糖 小さじ1","油 大さじ1","千切りキャベツ たっぷり（添える）"],
+           es:["300 g de lomo o paleta de cerdo en láminas finas","1 trozo de jengibre rallado (como 1 cda.)","1/4 de cebolla rallada (opcional, para dulzor)","2 cdas. de salsa de soja","2 cdas. de sake","2 cdas. de mirin","1 cdta. de azúcar","1 cda. de aceite","Repollo rallado, abundante, para servir"]},
+      sub:null,
+      steps:{en:["Mix soy sauce, sake, mirin, sugar, grated ginger and onion into a marinade. Coat the pork and rest 5–10 minutes.",
+                  "Lift the pork out and wipe off the wet marinade — dry meat browns, wet meat steams. Keep the marinade.",
+                  "Heat oil in a frying pan on medium-high. Lay the slices flat, not overlapping. Brown one side, then flip.",
+                  "Pour the marinade back in. It will bubble and glaze in under a minute — toss the pork through it and turn off the heat.",
+                  "Serve over shredded cabbage with rice and miso soup if you have it. The cabbage in the warm sauce is half the joy."],
+             ja:["しょうゆ、酒、みりん、砂糖、すりおろし生姜と玉ねぎを混ぜて漬け汁に。豚肉をからめて5〜10分置く。",
+                  "豚肉を取り出し、水分を拭く — 乾いた肉は焼け、濡れた肉は蒸れる。漬け汁は取っておく。",
+                  "フライパンに油を中強火で熱し、肉を重ならないよう平らに並べる。片面を焼き、返す。",
+                  "漬け汁を戻し入れる。1分以内に泡立って照りになる — 肉をからめて火を止める。",
+                  "千切りキャベツの上にのせ、ご飯と（あれば）味噌汁と一緒に。温かいソースのキャベツが喜びの半分。"],
+             es:["Mezcla soja, sake, mirin, azúcar, jengibre y cebolla rallados como marinada. Cubre el cerdo y reposa 5–10 minutos.",
+                  "Saca el cerdo y seca la marinada: la carne seca se dora, la húmeda se cuece al vapor. Guarda la marinada.",
+                  "Calienta el aceite a fuego medio-alto. Pon las láminas planas, sin solapar. Dora un lado y voltea.",
+                  "Devuelve la marinada. Burbujeará y glaseará en menos de un minuto: pasa el cerdo por ella y apaga el fuego.",
+                  "Sirve sobre repollo rallado con arroz y sopa de miso si tienes. El repollo en la salsa tibia es la mitad de la alegría."]}
+    },
+    { id:"saba", img:"assets/img-16.jpg", hl:"jp", mins:20, diff:1,
+      serv:{en:"2 people",ja:"2人分",es:"2 personas"},
+      ingr:["seafood"], methods:["grilled"], needs:["solo","healthy","budget"], moods:[],
+      tick:[["fish"]], timers:[8],
+      video:"https://www.youtube.com/watch?v=wblS0sZR3pY",
+      written:"https://sudachirecipes.com/saba-no-shioyaki/",
+      name:{en:"Saba no Shioyaki — Salt-Grilled Mackerel",ja:"鯖の塩焼き",es:"Saba no Shioyaki — Caballa a la parrilla con sal"},
+      desc:{en:"Two ingredients and a hot grill: crisp skin, rich flesh. The Japanese fish dinner at its simplest.",
+            ja:"材料二つと熱いグリル：パリッとした皮と豊かな身。日本の魚夕食の最もシンプルな姿。",
+            es:"Dos ingredientes y una parrilla caliente: piel crujiente, carne rica. La cena de pescado japonesa en su forma más simple."},
+      ing:{en:["2 mackerel fillets, skin on","1 tbsp sake","Salt, generous","Grated daikon, to serve","A wedge of lemon or sudachi","A few drops of soy sauce, for the daikon"],
+           ja:["鯖の切り身 2切れ（皮付き）","酒 大さじ1","塩 たっぷり","大根おろし（添える）","レモンかすだちのくし形","しょうゆ 数滴（大根おろし用）"],
+           es:["2 filetes de caballa con piel","1 cda. de sake","Sal, generosa","Daikon rallado, para servir","Un gajo de limón o sudachi","Unas gotas de soja, para el daikon"]},
+      sub:null,
+      steps:{en:["Rinse the fillets, rub with sake, and rest 15 minutes in the fridge — this lifts any fishy smell.",
+                  "Pat completely dry. Salt both sides well. Rest 10 more minutes, then pat dry again — dry skin is crisp skin.",
+                  "Heat the grill (or a dry frying pan) until properly hot. Lay the fish skin-side down first if using a pan; in a fish grill, flesh side to the heat first, about 4 minutes.",
+                  "Flip once and grill the skin side 3 minutes until blistered and golden.",
+                  "Serve skin-up with grated daikon, a drop of soy on the daikon, and citrus to squeeze. Rice and miso soup complete it."],
+             ja:["切り身を洗い、酒をすり込んで冷蔵庫で15分休ませる — 魚の臭みが取れる。",
+                  "水気を完全に拭く。両面にしっかり塩をし、さらに10分置いて、もう一度拭く — 乾いた皮がパリッとした皮。",
+                  "グリル（か空のフライパン）をしっかり熱する。フライパンなら皮目を下に。魚焼きグリルなら身側から約4分焼く。",
+                  "一度だけ返し、皮側を3分、ふくれて黄金色になるまで焼く。",
+                  "皮を上にして盛り、大根おろし（しょうゆ数滴）と柑橘を添える。ご飯と味噌汁で完成。"],
+             es:["Enjuaga los filetes, frótalos con sake y reposa 15 minutos en la nevera: así se va el olor fuerte a pescado.",
+                  "Sécalos por completo. Sala bien ambos lados. Reposa 10 minutos más y seca de nuevo: piel seca es piel crujiente.",
+                  "Calienta la parrilla (o una sartén seca) hasta que esté bien caliente. En sartén, piel hacia abajo primero; en parrilla de pescado, la carne hacia el calor, unos 4 minutos.",
+                  "Voltea una vez y asa el lado de la piel 3 minutos hasta que se ampolle y dore.",
+                  "Sirve con la piel hacia arriba, daikon rallado con una gota de soja y cítricos para exprimir. Arroz y sopa de miso lo completan."]}
+    },
+    { id:"chawanmushi", img:"assets/img-17.jpg", hl:"jp", mins:30, diff:2,
+      serv:{en:"2 cups",ja:"2個分",es:"2 tazas"},
+      ingr:["eggs","chicken","seafood"], methods:["steamed"], needs:["solo","healthy"], moods:[],
+      tick:[["egg"]], timers:[12],
+      video:"https://www.youtube.com/watch?v=pUm1zM_IetM",
+      written:"https://sudachirecipes.com/authentic-chawanmushi/",
+      name:{en:"Chawanmushi — Steamed Egg Custard",ja:"茶碗蒸し",es:"Chawanmushi — Flan salado de huevo al vapor"},
+      desc:{en:"A silky, trembling savoury custard hiding chicken, shrimp and mushroom — steamed gently in a cup.",
+            ja:"鶏肉・エビ・きのこを隠した、絹のように震える茶碗蒸し — カップでやさしく蒸し上げる。",
+            es:"Un flan salado de seda que tiembla y esconde pollo, camarón y setas — al vapor, suave, en su taza."},
+      ing:{en:["2 eggs","300 ml dashi, cooled","1 tsp soy sauce","1 tsp mirin","1/4 tsp salt","60 g chicken, cut small","4 small shrimp (optional)","2 shiitake or a few shimeji mushrooms","4 slices kamaboko fish cake (optional)","Mitsuba or spring onion, to finish"],
+           ja:["卵 2個","だし 300ml（冷ましておく）","しょうゆ 小さじ1","みりん 小さじ1","塩 小さじ1/4","鶏肉 60g（小さく切る）","小エビ 4尾（お好みで）","しいたけ 2枚か しめじ少々","かまぼこ 4切れ（お好みで）","三つ葉かねぎ（仕上げに）"],
+           es:["2 huevos","300 ml de dashi, ya frío","1 cdta. de salsa de soja","1 cdta. de mirin","1/4 cdta. de sal","60 g de pollo, en trozos pequeños","4 camarones pequeños (opcional)","2 shiitake o unas setas shimeji","4 rodajas de kamaboko (opcional)","Mitsuba o cebolla de verdeo, para terminar"]},
+      sub:null,
+      steps:{en:["Season the chicken (and shrimp) with a pinch of salt and a few drops of sake or soy. Cut everything small.",
+                  "Stir the eggs gently — no bubbles. Mix in the cooled dashi, soy sauce, mirin and salt, then strain the mixture through a sieve. Silky is the whole point.",
+                  "Divide the chicken, shrimp, mushroom and kamaboko between two heatproof cups. Pour the egg mixture over.",
+                  "Cover each cup with foil. Set them in a pan on a folded cloth, pour in hot water halfway up the cups, and cover the pan.",
+                  "Steam on the lowest heat 10–12 minutes. A skewer should come out with clear liquid, and the surface should tremble, not slosh.",
+                  "Rest 2 minutes with the lid on. Serve warm with a small spoon — quiet food."],
+             ja:["鶏肉（とエビ）に塩ひとつまみと酒かしょうゆ数滴で下味。材料は全部小さく切る。",
+                  "卵は泡立てずにやさしく混ぜる。冷ましただし、しょうゆ、みりん、塩を混ぜ、茶こしで濾す — 絹のような口当たりが全て。",
+                  "耐熱カップ2個に鶏肉、エビ、きのこ、かまぼこを分け入れ、卵液を注ぐ。",
+                  "各カップにホイルで蓋をする。布巾を敷いたフライパンに並べ、カップの半分の高さまで熱湯を注ぎ、蓋をする。",
+                  "最弱火で10〜12分蒸す。竹串から澄んだ汁が出て、表面が震えて波打たなければ合格。",
+                  "蓋をしたまま2分休ませる。小さなスプーンで温かいうちに — 静かな料理。"],
+             es:["Sazona el pollo (y el camarón) con una pizca de sal y unas gotas de sake o soja. Corta todo pequeño.",
+                  "Revuelve los huevos con suavidad, sin burbujas. Mezcla el dashi frío, la soja, el mirin y la sal, y cuela la mezcla por un colador. La seda es el punto.",
+                  "Reparte el pollo, el camarón, las setas y el kamaboko entre dos tazas resistentes al calor. Vierte la mezcla de huevo encima.",
+                  "Cubre cada taza con papel aluminio. Ponlas en una sartén sobre un paño doblado, vierte agua caliente hasta la mitad de las tazas y tapa la sartén.",
+                  "Cocina al vapor a fuego mínimo 10–12 minutos. Un palillo debe salir con líquido claro, y la superficie debe temblar, no agitarse.",
+                  "Reposa 2 minutos con la tapa puesta. Sirve tibio con cucharita: comida tranquila."]}
+    }
+    ];
+
+    var CARE = {
+    en:{ title:"🤒 Cooking for the Unwell",
+      intro:"When someone is sick, the kitchen's job is comfort — warm, soft, easy food, in small bowls, with rest. Choose how the person feels:",
+      guard:"Food comforts and nourishes — it does not cure sickness. Fever over days, trouble breathing, signs of dehydration, a child or elder who will not eat or drink — that is the doctor's door, not the kitchen's. In Japan: emergency consultation #7119, ambulance 119.",
+      serve:"Serving, always: small bowls, warm — not hot — and no pressure to finish. A few spoonfuls often is better than one big plate.",
+      groups:[
+        {t:"🤒 Fever & flu", why:"Warm liquids replace what fever sweats away; soft rice porridge asks almost nothing of a tired stomach, and ginger warms from inside.",
+         items:[{r:"arroz",t:"Arroz caldo — the Filipino classic for the sick"},{t:"Okayu (Japanese rice porridge): simmer 1 part rice in 5 parts water, low and slow, 30–40 minutes, until it melts. A pinch of salt, an umeboshi on top if liked."},{t:"Clear soup and warm water, little and often. Salabat (ginger tea): simmer slices of ginger 10 minutes, sweeten lightly."}]},
+        {t:"😮‍💨 Sore throat & cough", why:"Warm broths soothe and hydrate; soft steamed food slides down kindly. Nothing fried, nothing spicy, nothing icy.",
+         items:[{r:"tinola",t:"Tinola broth — sip the soup even if the chicken waits"},{r:"chawanmushi",t:"Chawanmushi — soft, warm, barely needs chewing"},{t:"Honey-ginger warm drink: warm water, grated ginger, a spoon of honey. ⚠️ Honey is NEVER for babies under 1 year old."}]},
+        {t:"🤢 Upset stomach", why:"Plain and gentle wins: soft starch, small portions, often. Skip oily, spicy and heavy dairy until the stomach settles.",
+         items:[{t:"Plain lugaw or okayu, no rich toppings — just salt and warmth."},{r:"miso",t:"Light miso soup — gentle, warm, hydrating"},{t:"A banana, plain toast, and small sips of water or weak tea between."}]},
+        {t:"🌱 No appetite, recovering", why:"Appetite returns slowly and in small tasty steps. Ginger wakes the palate; protein helps the body rebuild.",
+         items:[{r:"tinola",t:"Tinola — light broth, real nourishment"},{r:"arroz",t:"Arroz caldo with egg — small bowl, big comfort"},{t:"Egg drop soup: swirl beaten egg into hot clear broth, season lightly — five minutes, soft and kind."}]},
+        {t:"🥶 Feeling cold / weak", why:"Ginger-forward heat and warm bowls raise comfort from the inside; warm drinks keep the warmth going.",
+         items:[{r:"sinigang",t:"A small hot bowl of sinigang broth"},{t:"Hot udon in dashi — slurp it warm and slow."},{t:"Salabat or warm milk with a little honey (not for babies under 1 year) before rest."}]}
+      ]},
+    ja:{ title:"🤒 体調の悪い人のための料理",
+      intro:"誰かが体調を崩したとき、台所の仕事は「慰め」— 温かく、やわらかく、食べやすいものを小さな器で、そして休息を。どんな具合か選んでください：",
+      guard:"食べ物は慰め、栄養になります — 病気を治すものではありません。何日も続く熱、息苦しさ、脱水の兆候、食べも飲みもしない子どもや高齢者 — それは台所ではなく、医師の扉です。日本では：救急相談 #7119、救急車 119。",
+      serve:"出し方はいつも：小さな器で、熱すぎず温かく、無理に完食させない。少しずつ何度かが、一皿より勝ります。",
+      groups:[
+        {t:"🤒 熱・インフルエンザ", why:"温かい水分は熱で失われる分を補い、やわらかいおかゆは疲れた胃にほとんど負担をかけず、しょうがが内側から温めます。",
+         items:[{r:"arroz",t:"アロス・カルド — 病人のためのフィリピンの定番"},{t:"おかゆ：米1に対して水5、弱火で30〜40分、とろけるまで。塩ひとつまみ、お好みで梅干しをのせて。"},{t:"澄まし汁と温かい水を少しずつ何度も。サラバット（生姜湯）：しょうがの薄切りを10分煮て、軽く甘みを。"}]},
+        {t:"😮‍💨 喉の痛み・咳", why:"温かいスープは喉を潤し、水分補給に。やわらかい蒸し物はやさしく喉を通ります。揚げ物・辛い物・冷たい物は避けて。",
+         items:[{r:"tinola",t:"ティノラのスープ — 鶏が待てなくてもスープだけでも"},{r:"chawanmushi",t:"茶碗蒸し — やわらかく温かく、ほぼ噛まなくていい"},{t:"はちみつ生姜の温かい飲み物：お湯、すりおろし生姜、はちみつ一さじ。⚠️ はちみつは1歳未満の赤ちゃんには絶対に与えないでください。"}]},
+        {t:"🤢 胃の不調", why:"質素でやさしいものが勝ちます：やわらかい炭水化物を少しずつ何度も。胃が落ち着くまで油っぽい物、辛い物、重い乳製品は避けて。",
+         items:[{t:"具なしのルガウかおかゆ — 塩と温かさだけ。"},{r:"miso",t:"薄めの味噌汁 — やさしく、温かく、水分補給に"},{t:"バナナ、素のトースト、その合間に水か薄いお茶を少しずつ。"}]},
+        {t:"🌱 食欲がない・回復期", why:"食欲はゆっくり、小さくておいしい一歩ずつ戻ります。しょうがが味覚を起こし、たんぱく質が体の再建を助けます。",
+         items:[{r:"tinola",t:"ティノラ — 軽いスープで確かな栄養"},{r:"arroz",t:"卵入りアロス・カルド — 小さな器で大きな慰め"},{t:"かき玉汁：熱い澄まし汁に溶き卵を糸のように流し、軽く調味 — 5分、やわらかくやさしい。"}]},
+        {t:"🥶 冷え・弱っている", why:"しょうがの利いた温かさと熱い器が内側から慰めます。温かい飲み物が温かさを持続させます。",
+         items:[{r:"sinigang",t:"シニガンの熱いスープを小さな器で"},{t:"だしの熱いうどん — 温かくゆっくりすする。"},{t:"サラバットか、少しはちみつの温かいミルク（1歳未満には与えない）を休息前に。"}]}
+      ]},
+    es:{ title:"🤒 Cocinar para quien está enfermo",
+      intro:"Cuando alguien está enfermo, el trabajo de la cocina es consolar: comida tibia, suave y fácil, en tazones pequeños, con descanso. Elige cómo se siente la persona:",
+      guard:"La comida consuela y nutre — no cura la enfermedad. Fiebre de varios días, dificultad para respirar, señales de deshidratación, un niño o un mayor que no come ni bebe: esa es la puerta del médico, no la de la cocina. En Japón: consulta de emergencia #7119, ambulancia 119.",
+      serve:"Al servir, siempre: tazones pequeños, tibio — no caliente — y sin presión de terminar. Unas cucharadas seguidas valen más que un plato grande.",
+      groups:[
+        {t:"🤒 Fiebre y gripe", why:"Los líquidos tibios reponen lo que la fiebre suda; las gachas suaves de arroz casi no le piden nada a un estómago cansado, y el jengibre calienta desde dentro.",
+         items:[{r:"arroz",t:"Arroz caldo — el clásico filipino para el enfermo"},{t:"Okayu (gachas japonesas): cocina 1 parte de arroz en 5 de agua, bajo y lento, 30–40 minutos, hasta que se deshaga. Una pizca de sal y un umeboshi encima si gusta."},{t:"Caldo claro y agua tibia, poco y seguido. Salabat (té de jengibre): hierve láminas de jengibre 10 minutos, endulza ligero."}]},
+        {t:"😮‍💨 Dolor de garganta y tos", why:"Los caldos tibios alivian e hidratan; lo suave al vapor baja con amabilidad. Nada frito, nada picante, nada helado.",
+         items:[{r:"tinola",t:"Caldo de tinola — bebe la sopa aunque el pollo espere"},{r:"chawanmushi",t:"Chawanmushi — suave, tibio, casi no hay que masticar"},{t:"Bebida tibia de miel y jengibre: agua tibia, jengibre rallado, una cucharada de miel. ⚠️ La miel NUNCA es para bebés menores de 1 año."}]},
+        {t:"🤢 Estómago revuelto", why:"Lo plain y suave gana: almidón blando, porciones pequeñas, seguido. Evita lo grasoso, picante y lácteos pesados hasta que el estómago se asiente.",
+         items:[{t:"Lugaw u okayu plain, sin adornos ricos — solo sal y tibieza."},{r:"miso",t:"Sopa de miso ligera — suave, tibia, hidratante"},{t:"Un plátano, tostada plain y sorbos pequeños de agua o té suave entre medio."}]},
+        {t:"🌱 Sin apetito, en recuperación", why:"El apetito vuelve despacio, en pasos pequeños y sabrosos. El jengibre despierta el paladar; la proteína ayuda a reconstruir.",
+         items:[{r:"tinola",t:"Tinola — caldo ligero, nutrición real"},{r:"arroz",t:"Arroz caldo con huevo — tazón pequeño, consuelo grande"},{t:"Sopa de huevo: vierte huevo batido en hilo en caldo claro caliente, sazona ligero — cinco minutos, suave y amable."}]},
+        {t:"🥶 Con frío / debilidad", why:"El calor del jengibre y los tazones calientes consuelan desde dentro; las bebidas tibias mantienen el calor.",
+         items:[{r:"sinigang",t:"Un tazón pequeño y caliente de caldo de sinigang"},{t:"Udon caliente en dashi — sórbelo tibio y despacio."},{t:"Salabat o leche tibia con un poco de miel (no para menores de 1 año) antes de descansar."}]}
+      ]}
+    };
+
+    var OCC = {
+    en:{ title:"🎉 By Occasion & Event", intro:"Every occasion has its food. The customs below are told the way families tell them — as customs, loved and repeated, never as promises.",
+      items:[
+        {t:"🎂 Birthday", line:"Families believe long noodles mean a long life — so the pancit stays uncut, and the birthday table is sweet.",
+         dishes:[{r:"pancit",t:"Pancit Bihon"},{t:"Filipino-style sweet spaghetti"},{r:"lumpia",t:"Lumpiang Shanghai"},{t:"BBQ skewers"},{t:"Cake from the shop — an honorable tradition too"}]},
+        {t:"🎄 Noche Buena (Christmas Eve)", line:"After Simbang Gabi, the midnight table glows: ham, cheese, and rice cakes still warm from the church-side stalls.",
+         dishes:[{t:"Hamon (Christmas ham)"},{t:"Queso de bola"},{t:"Bibingka"},{t:"Puto bumbong"},{t:"Fruit salad"},{t:"Morcon or embutido"}]},
+        {t:"🎍 Media Noche (New Year)", line:"Families fill the table with round things for luck, and sticky rice cakes so the family sticks together.",
+         dishes:[{t:"12 round fruits on the table"},{t:"Pancit malabon"},{t:"Biko / tikoy — sticky rice cakes"},{t:"A whole fish or whole pork — wholeness"}]},
+        {t:"🇯🇵 Japanese New Year", line:"Osechi boxes are cooked before the year turns, so the first days are for rest; soba on Dec 31 stretches the old year into the new.",
+         dishes:[{t:"Osechi boxes"},{t:"Ozoni soup"},{t:"Toshikoshi soba on Dec 31 — long noodles, long life: the same heart as pancit"}]},
+        {t:"🌸 Hanami & picnics", line:"Bento thinking: food that stays delicious cold, packed under the cherry blossoms.",
+         dishes:[{t:"Onigiri"},{r:"tamagoyaki",t:"Tamagoyaki"},{t:"Karaage"},{t:"Sausages cut like little octopus"}]},
+        {t:"🎪 Fiesta & potluck", line:"Dishes that travel well and feed a crowd — and adobo, which tastes better the next day, is the perfect make-ahead.",
+         dishes:[{r:"pancit",t:"Pancit in a bilao"},{r:"lumpia",t:"Lumpia — fry at the last moment"},{r:"adobo",t:"Chicken Adobo"}]},
+        {t:"🌧️ Rainy season", line:"When the rain stays, the comfort shelf comes out: chocolate, soup, and steam.",
+         dishes:[{t:"Champorado with tuyo"},{t:"Sopas (creamy chicken macaroni soup)"},{t:"Goto (beef tripe porridge)"},{r:"arroz",t:"Arroz Caldo"}]},
+        {t:"✝️ Lent / no-meat days", line:"Friday tables go meatless the traditional way — mung beans, fish, and coconut-rich vegetables.",
+         dishes:[{t:"Ginisang munggo — traditionally Friday"},{t:"Fish sinigang (make the sinigang above with milkfish or salmon belly)"},{t:"Ginataang gulay — vegetables in coconut milk"}]},
+        {t:"❤️ A simple date at home", line:"One good dish done well — a pasta, a steak, candlelight — beats five nervous dishes.",
+         dishes:[{r:"shogayaki",t:"Shogayaki, done well"},{r:"saba",t:"Saba no Shioyaki, done well"}]},
+        {t:"🎓 Celebrations, thanksgiving of the heart", line:"Lechon is the feast when the world allows. Crispy pata and lechon kawali are its honest stand-ins — smaller, nearer, still a celebration.",
+         dishes:[{t:"Lechon — the feast itself"},{t:"Crispy pata — the stand-in"},{t:"Lechon kawali — the stand-in"},{r:"kare",t:"Kare-Kare — the celebration stew"}]}
+      ]},
+    ja:{ title:"🎉 行事・イベントで選ぶ", intro:"行事には行事の食べ物があります。以下の風習は家族が語るように語ります — 約束ではなく、愛され繰り返される風習として。",
+      items:[
+        {t:"🎂 誕生日", line:"長い麺は長寿を意味すると家族は信じます — だからパンシットは切らず、誕生日の食卓は甘く。",
+         dishes:[{r:"pancit",t:"パンシット・ビーフン"},{t:"フィリピン風甘口スパゲッティ"},{r:"lumpia",t:"ルンピアン・シャンハイ"},{t:"BBQ串"},{t:"お店のケーキ — それも立派な伝統"}]},
+        {t:"🎄 ノチェ・ブエナ（クリスマス・イブ）", line:"シンバン・ガビの後、真夜中の食卓が輝きます：ハム、チーズ、教会そばの屋台でまだ温かい餅菓子。",
+         dishes:[{t:"ハモン（クリスマスハム）"},{t:"ケソ・デ・ボーラ"},{t:"ビビンカ"},{t:"プト・ブンボン"},{t:"フルーツサラダ"},{t:"モルコンかエンブティード"}]},
+        {t:"🎍 メディア・ノチェ（大晦日）", line:"家族は幸運のために丸いものを食卓に並べ、家族がくっついていられるように粘りのある餅菓子を置きます。",
+         dishes:[{t:"食卓に12個の丸い果物"},{t:"パンシット・マラボン"},{t:"ビコ／ティッコイ — 粘りのある餅菓子"},{t:"丸ごとの魚か豚 — 完全さの印"}]},
+        {t:"🇯🇵 日本のお正月", line:"おせちは年が明ける前に作り、最初の数日は休むため。12月31日の年越しそばは旧年を新年へ伸ばします。",
+         dishes:[{t:"おせち"},{t:"お雑煮"},{t:"12月31日の年越しそば — 長い麺は長寿：パンシットと同じ心"}]},
+        {t:"🌸 花見・ピクニック", line:"お弁当の考え方：冷めてもおいしいものを、桜の下に詰めて。",
+         dishes:[{t:"おにぎり"},{r:"tamagoyaki",t:"卵焼き"},{t:"唐揚げ"},{t:"タコさんウインナー"}]},
+        {t:"🎪 フィエスタ・持ち寄り", line:"運びやすく大人数を養う料理 — そしてアドボは翌日がおいしい、完璧な作り置き。",
+         dishes:[{r:"pancit",t:"ビラオのパンシット"},{r:"lumpia",t:"ルンピア — 直前に揚げる"},{r:"adobo",t:"チキン・アドボ"}]},
+        {t:"🌧️ 雨季", line:"雨が居座るとき、慰めの棚が出てきます：チョコレート、スープ、湯気。",
+         dishes:[{t:"トゥヨ添えチャンポラード"},{t:"ソパス（クリーミーな鶏マカロニスープ）"},{t:"ゴト（牛モツのおかゆ）"},{r:"arroz",t:"アロス・カルド"}]},
+        {t:"✝️ 四旬節・肉なしの日", line:"金曜の食卓は伝統的に肉なしへ — 緑豆、魚、ココナッツ豊かな野菜。",
+         dishes:[{t:"ギニサン・ムンゴ — 伝統的に金曜日"},{t:"魚のシニガン（上のシニガンをミルクフィッシュか鮭ハラスで）"},{t:"ギナタアン・グライ — ココナッツミルクの野菜"}]},
+        {t:"❤️ 家でのささやかなデート", line:"上手に作った一品 — パスタでもステーキでも、ろうそくの灯りと — が、緊張した五品に勝ります。",
+         dishes:[{r:"shogayaki",t:"生姜焼きを上手に"},{r:"saba",t:"鯖の塩焼きを上手に"}]},
+        {t:"🎓 お祝い・心の感謝祭", line:"レチョンは世界が許すときのご馳走そのもの。クリスピー・パタとレチョン・カワリは正直な代役 — 小さく、近く、それでもお祝い。",
+         dishes:[{t:"レチョン — ご馳走そのもの"},{t:"クリスピー・パタ — 代役"},{t:"レチョン・カワリ — 代役"},{r:"kare",t:"カレカレ — お祝いのシチュー"}]}
+      ]},
+    es:{ title:"🎉 Por ocasión y evento", intro:"Cada ocasión tiene su comida. Las costumbres de abajo se cuentan como las cuentan las familias: como costumbres, queridas y repetidas, nunca como promesas.",
+      items:[
+        {t:"🎂 Cumpleaños", line:"Las familias creen que los fideos largos significan vida larga: por eso el pancit no se corta, y la mesa de cumpleaños es dulce.",
+         dishes:[{r:"pancit",t:"Pancit Bihon"},{t:"Espagueti dulce estilo filipino"},{r:"lumpia",t:"Lumpiang Shanghai"},{t:"Brochetas a la parrilla"},{t:"Tarta de la tienda — también una tradición honorable"}]},
+        {t:"🎄 Nochebuena", line:"Después de la Misa de Gallo (Simbang Gabi), la mesa de medianoche brilla: jamón, queso y pasteles de arroz aún tibios de los puestos junto a la iglesia.",
+         dishes:[{t:"Jamón navideño (hamon)"},{t:"Queso de bola"},{t:"Bibingka"},{t:"Puto bumbong"},{t:"Ensalada de frutas"},{t:"Morcón o embutido"}]},
+        {t:"🎍 Media Noche (Año Nuevo)", line:"Las familias llenan la mesa de cosas redondas para la suerte, y pasteles de arroz pegajosos para que la familia se mantenga unida.",
+         dishes:[{t:"12 frutas redondas en la mesa"},{t:"Pancit malabon"},{t:"Biko / tikoy — pasteles de arroz pegajosos"},{t:"Un pescado o cerdo entero — la plenitud"}]},
+        {t:"🇯🇵 Año Nuevo japonés", line:"Las cajas osechi se cocinan antes de que cambie el año, para descansar los primeros días; el soba del 31 estira el año viejo hacia el nuevo.",
+         dishes:[{t:"Cajas osechi"},{t:"Sopa ozoni"},{t:"Toshikoshi soba el 31 — fideos largos, vida larga: el mismo corazón que el pancit"}]},
+        {t:"🌸 Hanami y picnics", line:"Pensar en bento: comida que sigue rica fría, empacada bajo los cerezos.",
+         dishes:[{t:"Onigiri"},{r:"tamagoyaki",t:"Tamagoyaki"},{t:"Karaage"},{t:"Salchichas cortadas como pulpitos"}]},
+        {t:"🎪 Fiesta y comida compartida", line:"Platos que viajan bien y alimentan a una multitud — y el adobo, que sabe mejor al día siguiente, es el perfecto para adelantar.",
+         dishes:[{r:"pancit",t:"Pancit en bilao"},{r:"lumpia",t:"Lumpia — freír al último momento"},{r:"adobo",t:"Adobo de pollo"}]},
+        {t:"🌧️ Temporada de lluvias", line:"Cuando la lluvia se queda, sale el estante del consuelo: chocolate, sopa y vapor.",
+         dishes:[{t:"Champorado con tuyo"},{t:"Sopas (sopa cremosa de macarrones con pollo)"},{t:"Goto (gachas de tripa de res)"},{r:"arroz",t:"Arroz Caldo"}]},
+        {t:"✝️ Cuaresma / días sin carne", line:"Las mesas del viernes se quedan sin carne a la manera tradicional: frijol mungo, pescado y verduras ricas en coco.",
+         dishes:[{t:"Ginisang munggo — tradicionalmente el viernes"},{t:"Sinigang de pescado (haz el sinigang de arriba con milkfish o panza de salmón)"},{t:"Ginataang gulay — verduras en leche de coco"}]},
+        {t:"❤️ Una cita sencilla en casa", line:"Un buen plato bien hecho — una pasta, un filete, luz de velas — gana a cinco platos nerviosos.",
+         dishes:[{r:"shogayaki",t:"Shogayaki, bien hecho"},{r:"saba",t:"Saba no Shioyaki, bien hecho"}]},
+        {t:"🎓 Celebraciones, acción de gracias del corazón", line:"El lechón es el festín cuando el mundo lo permite. El crispy pata y el lechon kawali son sus sustitutos honestos: más pequeños, más cercanos, y aun así celebración.",
+         dishes:[{t:"Lechón — el festín mismo"},{t:"Crispy pata — el sustituto"},{t:"Lechon kawali — el sustituto"},{r:"kare",t:"Kare-Kare — el guiso de celebración"}]}
+      ]}
+    };
+
+    var REGIONS = {
+    en:{ title:"🌍 By Region & Country", line:"Tell the app where your heart is eating tonight.",
+      groups:[
+        {t:"🇵🇭 Philippines, by region", items:[
+          {n:"Ilocos", d:"Bagnet, pinakbet, empanada — bold, and preserved for travel.", r:null},
+          {n:"Kapampangan", d:"Sisig and bringhe — the culinary capital: rich and festive.", r:null},
+          {n:"Bicol", d:"Bicol express and laing — coconut milk and honest heat.", r:null},
+          {n:"Tagalog", d:"Adobo and sinigang — the sour-and-savory heart.", r:"adobo"},
+          {n:"Visayas", d:"Inasal of Bacolod, lechon of Cebu — fire and patience.", r:null},
+          {n:"Mindanao", d:"Rendang-adjacent curries, tiyula itum, seafood of the south — the spice roads.", r:null}]},
+        {t:"🇯🇵 Japan, by region", items:[
+          {n:"Hokkaido", d:"Soup curry, miso ramen, jingisukan — food against the cold.", r:null},
+          {n:"Kansai / Osaka", d:"Takoyaki and okonomiyaki — flour and fun.", r:null},
+          {n:"Kanto / Tokyo", d:"Monjayaki, Edo soba, and the roots of sushi.", r:null},
+          {n:"Kyushu", d:"Tonkotsu ramen and mentaiko — deep broth, bright roe.", r:null},
+          {n:"Okinawa", d:"Chanpuru and the longevity table — bitter melon and long life.", r:null}]},
+        {t:"🌏 Neighbors & the world", items:[
+          {n:"Korea", d:"Kimchi jjigae and bibimbap — fire and balance in one bowl.", r:null},
+          {n:"China", d:"The homeland of fried rice, and mapo tofu's gentle fire.", r:"sinangag"},
+          {n:"Thailand", d:"Tom yum and pad thai — sour, sweet, salt, heat, all at once.", r:null},
+          {n:"Vietnam", d:"Pho — a clear broth that took all day to be this quiet.", r:null},
+          {n:"Italy", d:"Pasta done simply and right — few ingredients, no hiding.", r:null},
+          {n:"America", d:"The burger and BBQ — the founder photographed enough festivals to know a grill.", r:null}]}
+      ],
+      note:"Dishes with a button live in this app. The rest are taste notes — follow the Masters room below to learn them from their own kitchens."},
+    ja:{ title:"🌍 地域・国で選ぶ", line:"今夜、心が食べている場所をアプリに教えてください。",
+      groups:[
+        {t:"🇵🇭 フィリピン、地域ごと", items:[
+          {n:"イロコス", d:"バグネット、ピナクベット、エンパナーダ — 力強く、旅のために保存の効く味。", r:null},
+          {n:"カパンパンガン", d:"シシグとブリンへ — 「料理の都」：豊かで華やか。", r:null},
+          {n:"ビコール", d:"ビコール・エクスプレスとライン — ココナッツミルクと正直な辛さ。", r:null},
+          {n:"タガログ", d:"アドボとシニガン — 酸味と旨味の心臓部。", r:"adobo"},
+          {n:"ビサヤ", d:"バコロドのイナサル、セブのレチョン — 炎と忍耐。", r:null},
+          {n:"ミンダナオ", d:"ルンダンに近いカレー、ティユラ・イトゥム、南の海鮮 — スパイスの道。", r:null}]},
+        {t:"🇯🇵 日本、地域ごと", items:[
+          {n:"北海道", d:"スープカレー、味噌ラーメン、ジンギスカン — 寒さに抗う食べ物。", r:null},
+          {n:"関西／大阪", d:"たこ焼きとお好み焼き — 粉ものと楽しさ。", r:null},
+          {n:"関東／東京", d:"もんじゃ焼き、江戸そば、寿司の原点。", r:null},
+          {n:"九州", d:"とんこつラーメンと明太子 — 深いスープと鮮やかな卵。", r:null},
+          {n:"沖縄", d:"チャンプルーと長寿の食卓 — ゴーヤーと長い命。", r:null}]},
+        {t:"🌏 近隣と世界", items:[
+          {n:"韓国", d:"キムチチゲとビビンバプ — 炎とバランスが一つの丼に。", r:null},
+          {n:"中国", d:"チャーハンの故郷と、麻婆豆腐のやさしい炎。", r:"sinangag"},
+          {n:"タイ", d:"トムヤムとパッタイ — 酸・甘・塩・辛が一度に。", r:null},
+          {n:"ベトナム", d:"フォー — 一日かけてこれほど静かになった澄まし汁。", r:null},
+          {n:"イタリア", d:"シンプルに正しく作るパスタ — 少ない材料で、隠し事なし。", r:null},
+          {n:"アメリカ", d:"バーガーとBBQ — 創設者は祭りを撮り続けてグリルを知っている。", r:null}]}
+      ],
+      note:"ボタン付きの料理はこのアプリの中にあります。他は味のメモ — 下の「達人の部屋」から、それぞれの台所で学んでください。"},
+    es:{ title:"🌍 Por región y país", line:"Dile a la app dónde está comiendo tu corazón esta noche.",
+      groups:[
+        {t:"🇵🇭 Filipinas, por región", items:[
+          {n:"Ilocos", d:"Bagnet, pinakbet, empanada — intensos, y conservados para viajar.", r:null},
+          {n:"Kapampangan", d:"Sisig y bringhe — la capital culinaria: rica y festiva.", r:null},
+          {n:"Bicol", d:"Bicol express y laing — leche de coco y picante honesto.", r:null},
+          {n:"Tagalog", d:"Adobo y sinigang — el corazón agrio y sabroso.", r:"adobo"},
+          {n:"Visayas", d:"Inasal de Bacolod, lechón de Cebú — fuego y paciencia.", r:null},
+          {n:"Mindanao", d:"Currys cercanos al rendang, tiyula itum, mariscos del sur — las rutas de las especias.", r:null}]},
+        {t:"🇯🇵 Japón, por región", items:[
+          {n:"Hokkaido", d:"Curry sopa, ramen de miso, jingisukan — comida contra el frío.", r:null},
+          {n:"Kansai / Osaka", d:"Takoyaki y okonomiyaki — harina y diversión.", r:null},
+          {n:"Kanto / Tokio", d:"Monjayaki, soba de Edo y las raíces del sushi.", r:null},
+          {n:"Kyushu", d:"Ramen tonkotsu y mentaiko — caldo profundo, huevas brillantes.", r:null},
+          {n:"Okinawa", d:"Chanpuru y la mesa de la longevidad — melón amargo y vida larga.", r:null}]},
+        {t:"🌏 Vecinos y el mundo", items:[
+          {n:"Corea", d:"Kimchi jjigae y bibimbap — fuego y equilibrio en un tazón.", r:null},
+          {n:"China", d:"La patria del arroz frito, y el fuego amable del mapo tofu.", r:"sinangag"},
+          {n:"Tailandia", d:"Tom yum y pad thai — agrio, dulce, salado y picante, todo a la vez.", r:null},
+          {n:"Vietnam", d:"Pho — un caldo claro que tardó todo el día en ser tan tranquilo.", r:null},
+          {n:"Italia", d:"Pasta hecha simple y bien — pocos ingredientes, sin escondites.", r:null},
+          {n:"América", d:"La hamburguesa y la barbacoa — el fundador fotografió bastantes festivales para conocer una parrilla.", r:null}]}
+      ],
+      note:"Los platos con botón viven en esta app. Los demás son notas de sabor: sigue la sala de los Maestros aquí abajo para aprenderlos de sus propias cocinas."}
+    };
+
+    var ETC = {
+    en:{ bentoTitle:"🍱 The Work Bento",
+      bentoIntro:"For everyone who carries lunch to a factory or an office. Three rules keep a bento safe and happy until noon:",
+      bentoRules:["Cool the rice and every dish completely before you close the lid — a warm closed box sweats, and sweat spoils food.",
+        "Pack an ice pack on top in summer, honestly: a bento that rides a train in August needs it.",
+        "Keeps well: grilled and simmered dishes, tamagoyaki, pickles. Does not keep: leafy salads with dressing, raw anything, creamy sauces sitting warm."],
+      bentos:[
+        {n:"Adobo Bento", d:"Yesterday's adobo (better today), rice, a boiled egg, cucumber pickles.", r:"adobo"},
+        {n:"Japanese Bento", d:"Shogayaki, tamagoyaki, rice with an umeboshi standing guard.", r:"shogayaki"},
+        {n:"Budget Bento", d:"Sinangag, saba shioyaki, miso soup in a small thermos.", r:"sinangag"}],
+      leftTitle:"♻️ Leftovers Magic",
+      leftIntro:"Yesterday into today — the Filipino genius of never wasting. The second life of good food:",
+      left:[
+        {a:"Adobo", b:"Adobo fried rice — chop it, fry it with rice and its own sauce.", r:"sinangag"},
+        {a:"Roast or boiled chicken", b:"Arroz caldo, or sopas — the bones make the broth.", r:"arroz"},
+        {a:"Plain rice", b:"Champorado for merienda, or sinangag for breakfast.", r:"sinangag"},
+        {a:"Cooked vegetables", b:"Fold them into an omelette — tortang talong's way of thinking — or a fast stir-fry.", r:"tamagoyaki"},
+        {a:"Tinola broth", b:"Tomorrow's noodle soup base. Freeze it flat in a bag.", r:"tinola"}],
+      meriTitle:"🫖 Merienda & Drinks",
+      meri:[
+        {n:"Salabat (ginger tea)", d:"Simmer 5–6 slices of ginger in 2 cups of water for 10 minutes. Sweeten lightly. The throat's old friend."},
+        {n:"Calamansi juice", d:"Squeeze calamansi over warm or cold water with a little sugar or honey (never honey for babies under 1 year). In Japan: sudachi or yuzu do the same bright job, lemon if that's what's home."},
+        {n:"Banana cue & turon", d:"Saba bananas rolled in brown sugar, fried until the sugar turns to caramel glass. Turon is the same banana in a wrapper — sometimes with langka riding along."},
+        {n:"The kakanin shelf", d:"Bibingka, puto, kutsinta, biko — rice cakes are the merienda crown. In Japan, mochi and dorayaki are their sweet cousins."},
+        {n:"Japanese tea corner", d:"Green tea for the table, mugicha (barley tea) cold for summer workdays, hojicha when the evening wants something roasted and calm."}],
+      gentleTitle:"❤️ Gentle Eating",
+      gentleIntro:"For anyone watching salt, sugar or oil — this is kitchen craft, not medical advice. Flavor has more doors than the salt shaker:",
+      gentle:["Acid is brightness: calamansi, lemon, sudachi or vinegar at the end wakes a dish up, so it needs less salt.",
+        "Ginger, garlic, pepper and herbs shout happily — let them do the loud work salt used to do.",
+        "Grill and steam instead of deep-frying: saba shioyaki and chawanmushi carry full flavour on a fraction of the oil.",
+        "Taste before salting — dashi, miso and soy already bring salt with them. Add at the end, in drops, not at the start in handfuls.",
+        "Serve sauce on the side for dipping, not drowning: the tongue meets it first and needs less of it."],
+      gentleLine:"Your doctor's numbers lead; the kitchen follows with flavor."},
+    ja:{ bentoTitle:"🍱 仕事のお弁当",
+      bentoIntro:"工場やオフィスへ昼食を持っていく全ての人へ。お昼まで安全でおいしく保つ三つのルール：",
+      bentoRules:["ご飯もおかずも完全に冷ましてから蓋を閉める — 温かいまま閉じた箱は汗をかき、汗が食べ物を傷めます。",
+        "夏は上に保冷剤を、正直に：8月に電車に乗るお弁当には必要です。",
+        "よく持つもの：焼き物・煮物、卵焼き、漬物。持たないもの：ドレッシングのかかった葉物サラダ、生もの全般、温かいままのクリームソース。"],
+      bentos:[
+        {n:"アドボ弁当", d:"昨日のアドボ（今日がおいしい）、ご飯、ゆで卵、きゅうりの漬物。", r:"adobo"},
+        {n:"和風弁当", d:"生姜焼き、卵焼き、梅干しが番をするご飯。", r:"shogayaki"},
+        {n:"節約弁当", d:"シナガグ、鯖の塩焼き、小さな魔法瓶に味噌汁。", r:"sinangag"}],
+      leftTitle:"♻️ 残り物の魔法",
+      leftIntro:"昨日を今日へ — 無駄にしないフィリピンの天才。おいしい食べ物の第二の人生：",
+      left:[
+        {a:"アドボ", b:"アドボ・チャーハン — 刻んで、ご飯とそのソースで炒める。", r:"sinangag"},
+        {a:"焼き鶏・ゆで鶏", b:"アロス・カルドかソパス — 骨がスープを作る。", r:"arroz"},
+        {a:"白ご飯", b:"おやつにチャンポラード、朝食にシナガグ。", r:"sinangag"},
+        {a:"調理済みの野菜", b:"オムレツに折り込む — トルタン・タロンの考え方 — か、速い炒め物に。", r:"tamagoyaki"},
+        {a:"ティノラのスープ", b:"明日の麺スープのベースに。袋に平らに冷凍。", r:"tinola"}],
+      meriTitle:"🫖 メリエンダと飲み物",
+      meri:[
+        {n:"サラバット（生姜湯）", d:"しょうがの薄切り5〜6枚を水2カップで10分煮る。軽く甘みを。喉の古い友達。"},
+        {n:"カラマンシージュース", d:"カラマンシーを温水か冷水に絞り、少しの砂糖かはちみつを（1歳未満にはちみつは絶対にダメ）。日本では：すだちかゆずが同じ爽やかさ、家にあればレモンでも。"},
+        {n:"バナナ・キューとトゥロン", d:"サババナナに黒砂糖をまぶし、砂糖がカラメルのガラスになるまで揚げる。トゥロンは同じバナナを皮で包んだもの — ランカウが乗ることも。"},
+        {n:"カカニンの棚", d:"ビビンカ、プト、クチンタ、ビコ — 米の餅菓子はメリエンダの王冠。日本では餅とどら焼きが甘い親戚。"},
+        {n:"日本茶コーナー", d:"食卓には緑茶、夏の仕事日には冷たい麦茶、香ばしく穏やかな夜にはほうじ茶。"}],
+      gentleTitle:"❤️ やさしい食卓",
+      gentleIntro:"塩分・糖分・油を見守る全ての人へ — これは台所の工夫であり、医療アドバイスではありません。味には塩入れ以外の扉があります：",
+      gentle:["酸は明るさ：仕上げのカラマンシー、レモン、すだち、酢が料理を目覚めさせ、塩が少なくて済みます。",
+        "しょうが、にんにく、こしょう、ハーブは元気に叫びます — 塩が担っていた大きな声の仕事を彼らに任せて。",
+        "揚げる代わりに焼く・蒸す：鯖の塩焼きと茶碗蒸しは、ほんの少しの油で満ちた味を運びます。",
+        "塩を入れる前に味見を — だし、味噌、しょうゆはすでに塩を持ってきます。最初に一握りではなく、最後に数滴を。",
+        "ソースは浸すのではなく、つけるために横に添える：舌が最初に出会うので、少量で足ります。"],
+      gentleLine:"医師の数値が先に立ち、台所は味で続きます。"},
+    es:{ bentoTitle:"🍱 El Bento del Trabajo",
+      bentoIntro:"Para todo el que lleva el almuerzo a una fábrica o una oficina. Tres reglas mantienen un bento seguro y feliz hasta el mediodía:",
+      bentoRules:["Enfría el arroz y cada plato por completo antes de cerrar la tapa: una caja tibia cerrada suda, y el sudor estropea la comida.",
+        "Pon una bolsa de hielo encima en verano, honestamente: un bento que viaja en tren en agosto la necesita.",
+        "Se conserva bien: platos a la parrilla y guisados, tamagoyaki, encurtidos. No se conserva: ensaladas de hoja con aderezo, nada crudo, salsas cremosas tibias."],
+      bentos:[
+        {n:"Bento de Adobo", d:"El adobo de ayer (hoy mejor), arroz, un huevo cocido, encurtido de pepino.", r:"adobo"},
+        {n:"Bento Japonés", d:"Shogayaki, tamagoyaki, arroz con un umeboshi de guardia.", r:"shogayaki"},
+        {n:"Bento Económico", d:"Sinangag, saba shioyaki, sopa de miso en un termo pequeño.", r:"sinangag"}],
+      leftTitle:"♻️ La Magia de las Sobras",
+      leftIntro:"De ayer a hoy: el genio filipino de no desperdiciar nada. La segunda vida de la buena comida:",
+      left:[
+        {a:"Adobo", b:"Arroz frito de adobo: pícalo y fríelo con arroz y su propia salsa.", r:"sinangag"},
+        {a:"Pollo asado o hervido", b:"Arroz caldo, o sopas: los huesos hacen el caldo.", r:"arroz"},
+        {a:"Arroz plain", b:"Champorado para la merienda, o sinangag para el desayuno.", r:"sinangag"},
+        {a:"Verduras cocidas", b:"Dóblalas en una tortilla — la manera de pensar del tortang talong — o un salteado rápido.", r:"tamagoyaki"},
+        {a:"Caldo de tinola", b:"La base de la sopa de fideos de mañana. Congélalo plano en una bolsa.", r:"tinola"}],
+      meriTitle:"🫖 Merienda y Bebidas",
+      meri:[
+        {n:"Salabat (té de jengibre)", d:"Hierve 5–6 láminas de jengibre en 2 tazas de agua por 10 minutos. Endulza ligero. El viejo amigo de la garganta."},
+        {n:"Jugo de calamansi", d:"Exprime calamansi en agua tibia o fría con un poco de azúcar o miel (nunca miel para menores de 1 año). En Japón: el sudachi o el yuzu hacen el mismo trabajo brillante; limón si es lo que hay en casa."},
+        {n:"Banana cue y turon", d:"Plátanos saba rebozados en azúcar moreno, fritos hasta que el azúcar se vuelve cristal de caramelo. El turon es el mismo plátano en envoltura, a veces con langka de pasajero."},
+        {n:"El estante kakanin", d:"Bibingka, puto, kutsinta, biko: los pasteles de arroz son la corona de la merienda. En Japón, el mochi y el dorayaki son sus primos dulces."},
+        {n:"Rincón del té japonés", d:"Té verde para la mesa, mugicha (té de cebada) frío para los días de trabajo en verano, hojicha cuando la noche quiere algo tostado y tranquilo."}],
+      gentleTitle:"❤️ Comer con Suavidad",
+      gentleIntro:"Para quien vigila la sal, el azúcar o el aceite: esto es oficio de cocina, no consejo médico. El sabor tiene más puertas que el salero:",
+      gentle:["El ácido es brillo: calamansi, limón, sudachi o vinagre al final despiertan un plato, y así necesita menos sal.",
+        "El jengibre, el ajo, la pimienta y las hierbas gritan contentos: déjales el trabajo ruidoso que antes hacía la sal.",
+        "Asa y cocina al vapor en vez de freír hondo: el saba shioyaki y el chawanmushi llevan sabor pleno con una fracción del aceite.",
+        "Prueba antes de salar: el dashi, el miso y la soja ya traen sal consigo. Añade al final, en gotas, no al principio en puñados.",
+        "Sirve la salsa al lado para mojar, no para ahogar: la lengua la encuentra primero y necesita menos."],
+      gentleLine:"Los números de tu médico van primero; la cocina sigue con sabor."}
+    };
+
+    var SKILL = { first:["miso","tamagoyaki","sinangag","saba"], confident:["kare","pancit","lumpia","chawanmushi"] };
+    function skillOf(r){ if(SKILL.first.indexOf(r.id)>=0) return "first"; if(SKILL.confident.indexOf(r.id)>=0) return "confident"; return "steady"; }
+
+    var TICK_KEYS = ["chicken","pork","egg","tomato","onion","garlic","cabbage","potato","carrot","rice","noodles","tofu","fish","ginger","soysauce","vinegar","coconut","peanut","greens"];
+    var SKILL_T = {
+      en:{shelf:"🔰 By skill level", first:"🔰 First Knife — true beginners", steady:"✋ Steady Hands — everyday dishes", confident:"👑 Kitchen Confident — the feast dishes"},
+      ja:{shelf:"🔰 腕前で選ぶ", first:"🔰 初めての包丁 — 本当の初心者", steady:"✋ いつもの手 — 毎日の料理", confident:"👑 台所の自信家 — ご馳走料理"},
+      es:{shelf:"🔰 Por nivel de cocina", first:"🔰 Primer Cuchillo — principiantes de verdad", steady:"✋ Manos Firmes — platos de cada día", confident:"👑 Confianza en la Cocina — los platos de fiesta"}
+    };
+    var PHOTO_REQ = {
+      en:"Here is a photo of the ingredients I have in my kitchen right now. Please look at it carefully and suggest what I can cook from it.",
+      ja:"これは今、私の台所にある食材の写真です。よく見て、これで何が作れるか提案してください。",
+      es:"Esta es una foto de los ingredientes que tengo en mi cocina ahora mismo. Mírala con cuidado y sugiere qué puedo cocinar con ellos."
+    };
+    var filters = { mood:null, hl:null, ingr:null, time:null, method:null, need:null, skill:null };
+    var ticked = {};
+    var byId = {}; RECIPES.forEach(function(r){ byId[r.id]=r; });
+    function t(){ return T[LANG]; }
+    function bucket(r){ return r.mins<=20 ? "t15" : (r.mins<=45 ? "t30" : "slow"); }
+    function el(id){ return document.getElementById(id); }
+    function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+    function matchFilters(r){
+      if(filters.mood && r.moods.indexOf(filters.mood)<0) return false;
+      if(filters.hl && r.hl!==filters.hl) return false;
+      if(filters.ingr && r.ingr.indexOf(filters.ingr)<0) return false;
+      if(filters.time && bucket(r)!==filters.time) return false;
+      if(filters.method && r.methods.indexOf(filters.method)<0) return false;
+      if(filters.need && r.needs.indexOf(filters.need)<0) return false;
+      if(filters.skill && skillOf(r)!==filters.skill) return false;
+      return true;
+    }
+    function tickMatch(r){
+      for(var i=0;i<r.tick.length;i++){
+        var g=r.tick[i], ok=false;
+        for(var j=0;j<g.length;j++){ if(ticked[g[j]]) { ok=true; break; } }
+        if(!ok) return false;
+      }
+      return true;
+    }
+    function tickCount(){ var n=0; for(var k in ticked) if(ticked[k]) n++; return n; }
+
+    function renderHeader(){
+      var L=t();
+      el("ui-title").textContent = L.title;
+      el("ui-tagline").textContent = L.tagline;
+      el("ui-footer").textContent = L.footer;
+      document.documentElement.lang = LANG;
+      var btns=document.querySelectorAll(".langswitch button");
+      for(var i=0;i<btns.length;i++){ btns[i].className = btns[i].getAttribute("data-lang")===LANG ? "on" : ""; }
+    }
+    function renderSafety(){
+      var L=t(), h="<h2>"+esc(L.safetyTitle)+"</h2><ul>";
+      L.safety.forEach(function(s){ h+="<li>"+esc(s)+"</li>"; });
+      el("safety").innerHTML = h+"</ul>";
+    }
+    function renderAvail(){
+      var L=t(), h="<h2>"+esc(L.availTitle)+"</h2><p>"+esc(L.availText)+"</p>";
+      h+="<h3>"+esc(L.photoTitle)+"</h3><p>"+esc(L.photoText)+"</p>";
+      h+="<div class='photo-box'><img id='photoprev' alt=''><br><label class='bigbtn' for='photofile'>"+esc(L.choosePhoto)+"</label>";
+      h+="<input type='file' id='photofile' accept='image/*' style='display:none'></div>";
+      h+="<textarea class='reqtext' id='reqtext' readonly></textarea>";
+      h+="<p style='margin-top:10px'><button type='button' class='bigbtn' id='copybtn'>"+esc(L.copyBtn)+"</button> <span id='copiedmsg' style='font-weight:700'></span></p>";
+      h+="<p class='muted'>"+esc(L.sendNote)+"</p>";
+      h+="<h3 style='margin-top:22px'>"+esc(L.tickTitle)+"</h3><p>"+esc(L.tickText)+"</p><div class='chips' id='tickchips'>";
+      TICK_KEYS.forEach(function(k){
+        h+="<button type='button' class='chip"+(ticked[k]?" on":"")+"' data-tick='"+k+"'>"+esc(L.tickLabels[k])+"</button>";
+      });
+      h+="</div><p style='margin-top:12px'><button type='button' class='bigbtn alt' id='clearall'>"+esc(L.clearAll)+"</button> <span id='tickcount' style='font-weight:700'></span></p>";
+      el("avail").innerHTML = h;
+      el("reqtext").value = PHOTO_REQ[LANG] + "\n\n" + RULE;
+      el("photofile").addEventListener("change", onPhoto);
+      el("copybtn").addEventListener("click", onCopy);
+      el("clearall").addEventListener("click", function(){ ticked={}; renderAvail(); renderGrid(); });
+      var tc=el("tickchips");
+      tc.addEventListener("click", function(e){
+        var b=e.target.closest("[data-tick]"); if(!b) return;
+        var k=b.getAttribute("data-tick"); ticked[k]=!ticked[k];
+        renderAvail(); renderGrid();
+      });
+      updateTickCount();
+    }
+    function updateTickCount(){
+      var c=el("tickcount"); if(!c) return;
+      if(tickCount()===0){ c.textContent=""; return; }
+      var n=0; RECIPES.forEach(function(r){ if(tickMatch(r)) n++; });
+      c.textContent = t().canCookCount(n);
+    }
+    function onPhoto(e){
+      var f=e.target.files && e.target.files[0]; if(!f) return;
+      var url=URL.createObjectURL(f), img=new Image();
+      img.onload=function(){
+        var max=1280, w=img.width, h=img.height, s=Math.min(1, max/Math.max(w,h));
+        var cv=document.createElement("canvas"); cv.width=Math.round(w*s); cv.height=Math.round(h*s);
+        cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+        var prev=el("photoprev"); prev.src=cv.toDataURL("image/jpeg",0.85); prev.style.display="block";
+        URL.revokeObjectURL(url);
+      };
+      img.src=url;
+    }
+    function onCopy(){
+      var ta=el("reqtext"); ta.removeAttribute("readonly"); ta.select();
+      function done(){ el("copiedmsg").textContent=t().copied; ta.setAttribute("readonly",""); }
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(ta.value).then(done, function(){ document.execCommand("copy"); done(); });
+      } else { document.execCommand("copy"); done(); }
+    }
+    function renderLucky(){
+      var L=t();
+      el("lucky").innerHTML = "<h2>"+esc(L.luckyTitle)+"</h2><p>"+esc(L.luckyText)+"</p>"+
+        "<button type='button' class='bigbtn' id='luckybtn'>"+esc(L.luckyBtn)+"</button>"+
+        "<div class='dishname' id='luckyname'></div><div class='fateline' id='luckyfate'></div>"+
+        "<p id='luckyopen' style='margin-top:10px'></p>";
+      el("luckybtn").addEventListener("click", spinPot);
+    }
+    function spinPot(){
+      var L=t(), btn=el("luckybtn"), nameEl=el("luckyname"), fateEl=el("luckyfate"), openEl=el("luckyopen");
+      btn.disabled=true; fateEl.textContent=L.luckySpin; openEl.innerHTML="";
+      var target=RECIPES[Math.floor(Math.random()*RECIPES.length)];
+      var delay=70, elapsed=0;
+      function step(){
+        var r=RECIPES[Math.floor(Math.random()*RECIPES.length)];
+        nameEl.textContent=r.name[LANG];
+        elapsed+=delay; delay*=1.16;
+        if(elapsed<2300){ setTimeout(step, delay); }
+        else{
+          nameEl.textContent=target.name[LANG];
+          fateEl.textContent=L.fate(target.name[LANG]);
+          openEl.innerHTML="<button type='button' class='bigbtn' id='luckygo'>"+esc(L.luckyOpen)+"</button>";
+          el("luckygo").addEventListener("click", function(){ openRecipe(target.id); });
+          btn.disabled=false;
+        }
+      }
+      step();
+    }
+    function renderFounder(){
+      var L=t(), r=byId["atay"];
+      el("founder").innerHTML = "<h2>"+esc(L.founderTitle)+"</h2>"+
+        "<img src='"+r.img+"' alt='"+esc(r.name.en)+"'>"+
+        "<h3 style='font-size:24px'>"+esc(r.name[LANG])+"</h3>"+
+        "<p class='line'>“"+esc(L.founderLine)+"”</p>"+
+        "<button type='button' class='bigbtn' id='founderbtn'>"+esc(L.founderBtn)+"</button>";
+      el("founderbtn").addEventListener("click", function(){ openRecipe("atay"); });
+    }
+    var SHELVES = [
+      {key:"mood", chips:["tired","homesick","rainy","payday","mama"]},
+      {key:"hl", chips:["ph","jp"]},
+      {key:"ingr", chips:["chicken","pork","seafood","veg","eggs","ricenoodle"]},
+      {key:"time", chips:["t15","t30","slow"]},
+      {key:"method", chips:["soup","fried","grilled","steamed","onepan","ricecooker"]},
+      {key:"need", chips:["solo","family","budget","healthy"]},
+      {key:"skill", chips:["first","steady","confident"]}
+    ];
+    function chipLabel(shelfKey, v){
+      if(shelfKey==="skill") return SKILL_T[LANG][v];
+      return t().chips[shelfKey+"_"+v];
+    }
+    function shelfTitle(shelfKey){
+      if(shelfKey==="skill") return SKILL_T[LANG].shelf;
+      return t().shelves[shelfKey];
+    }
+    function renderShelves(){
+      var L=t(), h="<h2>"+esc(L.shelvesTitle)+"</h2>";
+      SHELVES.forEach(function(sh){
+        h+="<div class='shelf'><h3>"+esc(shelfTitle(sh.key))+"</h3><div class='chips'>";
+        h+="<button type='button' class='chip"+(filters[sh.key]===null?" on":"")+"' data-shelf='"+sh.key+"' data-val=''>"+esc(L.chips.all)+"</button>";
+        sh.chips.forEach(function(v){
+          h+="<button type='button' class='chip"+(filters[sh.key]===v?" on":"")+"' data-shelf='"+sh.key+"' data-val='"+v+"'>"+esc(chipLabel(sh.key,v))+"</button>";
+        });
+        h+="</div></div>";
+      });
+      var sec=el("shelves"); sec.innerHTML=h;
+      if(!sec.getAttribute("data-wired")){
+        sec.setAttribute("data-wired","1");
+        sec.addEventListener("click", function(e){
+          var b=e.target.closest("[data-shelf]"); if(!b) return;
+          var k=b.getAttribute("data-shelf"), v=b.getAttribute("data-val");
+          filters[k]= v==="" ? null : v;
+          renderShelves(); renderGrid();
+        });
+      }
+    }
+    function renderGrid(){
+      var L=t(), grid=el("grid"), shown=0, h="";
+      var anyTick = tickCount()>0;
+      RECIPES.forEach(function(r){
+        if(!matchFilters(r)) return;
+        shown++;
+        var marked = anyTick && tickMatch(r);
+        h+="<button type='button' class='rcard"+(marked?" marked":"")+"' data-open='"+r.id+"'>"+
+          "<img src='"+r.img+"' alt='"+esc(r.name.en)+"' loading='lazy'>"+
+          "<span class='body' style='display:block'><h3>"+esc(r.name[LANG])+"</h3>"+
+          "<span class='desc' style='display:block'>"+esc(r.desc[LANG])+"</span>"+
+          "<span class='meta'><span>⏱ "+r.mins+" "+esc(L.minutes)+"</span><span>"+esc(L.diff[r.diff])+"</span><span>"+esc(r.serv[LANG])+"</span></span>"+
+          "<span class='cancook'>"+esc(L.canCook)+"</span></span></button>";
+      });
+      grid.innerHTML=h;
+      el("resultcount").textContent = L.results(shown);
+      el("noresults").style.display = shown===0 ? "block" : "none";
+      el("noresults").textContent = L.noResults;
+      updateTickCount();
+    }
+
+    function openRecipe(id){
+      var L=t(), r=byId[id]; if(!r) return;
+      var h="<div class='inner'><div class='backbar'><button type='button' class='bigbtn alt' id='backbtn'>"+esc(L.backBtn)+"</button></div>";
+      h+="<img class='hero' src='"+r.img+"' alt='"+esc(r.name.en)+"'>";
+      h+="<h1>"+esc(r.name[LANG])+"</h1><p class='muted' style='font-size:19px'>"+esc(r.desc[LANG])+"</p>";
+      h+="<div class='meta'><span>⏱ "+r.mins+" "+esc(L.minutes)+"</span><span>"+esc(L.diff[r.diff])+"</span><span>"+esc(L.servings)+": "+esc(r.serv[LANG])+"</span></div>";
+      h+="<div class='linkrow'><a class='vid' target='_blank' rel='noopener' href='"+r.video+"'>"+esc(L.watchVideo)+"</a>";
+      if(r.written) h+="<a class='read' target='_blank' rel='noopener' href='"+r.written+"'>"+esc(L.readRecipe)+"</a>";
+      h+="</div>";
+      h+="<h2>"+esc(L.ingredients)+"</h2><ul class='inglist'>";
+      r.ing[LANG].forEach(function(i){ h+="<li>"+esc(i)+"</li>"; });
+      h+="</ul>";
+      if(r.sub) h+="<div class='subbox'><strong>"+esc(L.japanSwap)+"</strong><br>"+esc(r.sub[LANG])+"</div>";
+      h+="<h2>"+esc(L.steps)+"</h2><ol class='steps'>";
+      r.steps[LANG].forEach(function(s){ h+="<li>"+esc(s)+"</li>"; });
+      h+="</ol>";
+      if(r.timers && r.timers.length){
+        h+="<h2>⏱ "+esc(L.timerFor)+"</h2><p>"+esc(L.setTimer)+"</p><div class='timerchips'>";
+        r.timers.forEach(function(m){ h+="<button type='button' class='chip' data-timer='"+m+"'>⏱ "+m+" "+esc(L.minutes)+"</button>"; });
+        h+="</div>";
+      }
+      h+="</div>";
+      var d=el("detail"); d.innerHTML=h; d.classList.add("open"); d.scrollTop=0;
+      document.body.style.overflow="hidden";
+      el("backbtn").addEventListener("click", closeRecipe);
+      d.querySelectorAll("[data-timer]").forEach(function(b){
+        b.addEventListener("click", function(){ startTimer(parseInt(b.getAttribute("data-timer"),10)); });
+      });
+    }
+    function closeRecipe(){
+      el("detail").classList.remove("open");
+      document.body.style.overflow="";
+    }
+
+    /* kitchen timer */
+    var timerInt=null, timerLeft=0, timerRunning=false, audioCtx=null;
+    function fmt(s){ var m=Math.floor(s/60), ss=s%60; return (m<10?"0":"")+m+":"+(ss<10?"0":"")+ss; }
+    function renderTimerBar(){
+      var L=t(), bar=el("timerbar");
+      bar.className="show"+(timerLeft===0&&!timerRunning?" done":"");
+      bar.innerHTML="<span style='font-weight:800'>⏱ "+esc(L.timerFor)+"</span><span class='clock'>"+fmt(Math.max(0,timerLeft))+"</span>"+
+        (timerRunning
+          ? "<button type='button' id='tpause'>"+esc(L.pause)+"</button>"
+          : (timerLeft>0 ? "<button type='button' class='main' id='tresume'>"+esc(L.resume)+"</button>" : "<span style='font-weight:800'>"+esc(L.timerDone)+"</span>"))+
+        "<button type='button' id='treset'>"+esc(L.reset)+"</button>";
+      var p=el("tpause"), rs=el("tresume"), rt=el("treset");
+      if(p) p.addEventListener("click", pauseTimer);
+      if(rs) rs.addEventListener("click", resumeTimer);
+      if(rt) rt.addEventListener("click", resetTimer);
+    }
+    function startTimer(mins){
+      timerLeft=mins*60; timerRunning=true;
+      if(timerInt) clearInterval(timerInt);
+      timerInt=setInterval(tickTimer,1000);
+      renderTimerBar();
+    }
+    function tickTimer(){
+      timerLeft--;
+      if(timerLeft<=0){ timerLeft=0; timerRunning=false; clearInterval(timerInt); timerInt=null; renderTimerBar(); chime(); return; }
+      var c=document.querySelector("#timerbar .clock"); if(c) c.textContent=fmt(timerLeft);
+    }
+    function pauseTimer(){ timerRunning=false; if(timerInt) clearInterval(timerInt); timerInt=null; renderTimerBar(); }
+    function resumeTimer(){ if(timerLeft<=0) return; timerRunning=true; if(timerInt) clearInterval(timerInt); timerInt=setInterval(tickTimer,1000); renderTimerBar(); }
+    function resetTimer(){ pauseTimer(); timerLeft=0; el("timerbar").className=""; el("timerbar").innerHTML=""; }
+    function chime(){
+      try{
+        if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
+        if(audioCtx.state==="suspended") audioCtx.resume();
+        var t0=audioCtx.currentTime;
+        [0,0.35,0.7].forEach(function(off){
+          var o=audioCtx.createOscillator(), g=audioCtx.createGain();
+          o.type="sine"; o.frequency.value=880;
+          g.gain.setValueAtTime(0.0001, t0+off);
+          g.gain.exponentialRampToValueAtTime(0.25, t0+off+0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0+off+0.3);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(t0+off); o.stop(t0+off+0.32);
+        });
+      }catch(e){}
+    }
+
+    /* extra rooms: care, occasions, regions, etcetera */
+    function recipeBtn(r, label){
+      return "<button type='button' class='chip' data-open='"+r+"'>"+esc(label)+" →</button>";
+    }
+    function renderRooms(){
+      var old=document.querySelectorAll(".dynroom"); old.forEach(function(n){ n.remove(); });
+      var masters=el("masters"), L=t(), html="";
+      /* CARE */
+      var C=CARE[LANG];
+      html+="<section class='panel dynroom'><h2>"+esc(C.title)+"</h2><p>"+esc(C.intro)+"</p>"+
+        "<div class='subbox' style='background:var(--red-bg);color:var(--red)'><strong>"+esc(C.guard)+"</strong></div>";
+      C.groups.forEach(function(g){
+        html+="<h3 style='margin-top:18px'>"+esc(g.t)+"</h3><p>"+esc(g.why)+"</p><div class='chips' style='margin-bottom:8px'>";
+        g.items.forEach(function(it){
+          if(it.r) html+=recipeBtn(it.r, it.t);
+          else html+="<span class='chip' style='cursor:default;height:auto;text-align:left'>"+esc(it.t)+"</span>";
+        });
+        html+="</div>";
+      });
+      html+="<p class='muted'>"+esc(C.serve)+"</p></section>";
+      /* OCCASIONS */
+      var O=OCC[LANG];
+      html+="<section class='panel dynroom'><h2>"+esc(O.title)+"</h2><p>"+esc(O.intro)+"</p>";
+      O.items.forEach(function(o){
+        html+="<h3 style='margin-top:18px'>"+esc(o.t)+"</h3><p>"+esc(o.line)+"</p><div class='chips' style='margin-bottom:6px'>";
+        o.dishes.forEach(function(d){
+          if(d.r) html+=recipeBtn(d.r, d.t);
+          else html+="<span class='chip' style='cursor:default;height:auto;text-align:left'>"+esc(d.t)+"</span>";
+        });
+        html+="</div>";
+      });
+      html+="</section>";
+      /* REGIONS */
+      var R=REGIONS[LANG];
+      html+="<section class='panel dynroom'><h2>"+esc(R.title)+"</h2><p style='font-size:20px;font-weight:700'>"+esc(R.line)+"</p>";
+      R.groups.forEach(function(g){
+        html+="<h3 style='margin-top:18px'>"+esc(g.t)+"</h3>";
+        g.items.forEach(function(it){
+          html+="<p style='margin:8px 0'><strong>"+esc(it.n)+"</strong> — "+esc(it.d)+(it.r ? " "+recipeBtn(it.r, byId[it.r].name[LANG]) : "")+"</p>";
+        });
+      });
+      html+="<p class='muted'>"+esc(R.note)+"</p></section>";
+      /* ETC: bento, leftovers, merienda, gentle */
+      var E=ETC[LANG];
+      html+="<section class='panel dynroom'><h2>"+esc(E.bentoTitle)+"</h2><p>"+esc(E.bentoIntro)+"</p><ul style='font-size:17px;margin:0 0 12px;padding-left:22px'>";
+      E.bentoRules.forEach(function(x){ html+="<li style='margin:5px 0'>"+esc(x)+"</li>"; });
+      html+="</ul><div class='chips'>";
+      E.bentos.forEach(function(b){ html+=recipeBtn(b.r, b.n+" — "+b.d); });
+      html+="</div></section>";
+      html+="<section class='panel dynroom'><h2>"+esc(E.leftTitle)+"</h2><p>"+esc(E.leftIntro)+"</p>";
+      E.left.forEach(function(x){
+        html+="<p style='margin:10px 0'><strong>"+esc(x.a)+"</strong> → "+esc(x.b)+" "+recipeBtn(x.r, byId[x.r].name[LANG])+"</p>";
+      });
+      html+="</section>";
+      html+="<section class='panel dynroom'><h2>"+esc(E.meriTitle)+"</h2>";
+      E.meri.forEach(function(m){ html+="<p style='margin:10px 0'><strong>"+esc(m.n)+"</strong> — "+esc(m.d)+"</p>"; });
+      html+="</section>";
+      html+="<section class='panel dynroom'><h2>"+esc(E.gentleTitle)+"</h2><p>"+esc(E.gentleIntro)+"</p><ul style='font-size:17px;margin:0 0 12px;padding-left:22px'>";
+      E.gentle.forEach(function(x){ html+="<li style='margin:5px 0'>"+esc(x)+"</li>"; });
+      html+="</ul><p style='font-size:21px;font-weight:800'>"+esc(E.gentleLine)+"</p></section>";
+      var wrap=document.createElement("div"); wrap.innerHTML=html;
+      while(wrap.firstChild) masters.parentNode.insertBefore(wrap.firstChild, masters);
+    }
+    function renderMasters(){
+      var L=t(), h="<h2>"+esc(L.mastersTitle)+"</h2><p>"+esc(L.mastersNote)+"</p><div class='doors'>";
+      L.doors.forEach(function(d){
+        h+="<a class='door' target='_blank' rel='noopener' href='"+d.url+"'><h3>"+esc(d.name)+"</h3><p>"+esc(d.desc)+"</p></a>";
+      });
+      el("masters").innerHTML=h+"</div>";
+    }
+    function renderAll(){
+      renderHeader(); renderSafety(); renderAvail(); renderLucky(); renderFounder();
+      renderShelves(); renderGrid(); renderRooms(); renderMasters();
+    }
+    document.querySelectorAll(".langswitch button").forEach(function(b){
+      b.addEventListener("click", function(){ LANG=b.getAttribute("data-lang"); renderAll(); });
+    });
+    document.addEventListener("click", function(e){
+      var b=e.target.closest("[data-open]");
+      if(b && !b.classList.contains("rcard")){ openRecipe(b.getAttribute("data-open")); }
+      else if(b){ openRecipe(b.getAttribute("data-open")); }
+    });
+    document.addEventListener("keydown", function(e){ if(e.key==="Escape") closeRecipe(); });
+    renderAll();
+    </script>
+  </body>
+</html>
