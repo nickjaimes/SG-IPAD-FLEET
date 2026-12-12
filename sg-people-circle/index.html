@@ -1,0 +1,911 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>SG PEOPLE CIRCLE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: light;
+        --bg:#f4efe4;
+        --bg2:#ece4d0;
+        --surface:#fffdf6;
+        --surface2:#f8f2df;
+        --ink:#16283f;
+        --ink-soft:#43536a;
+        --navy:#0d2138;
+        --navy2:#123153;
+        --gold:#b8860b;
+        --gold-bright:#d9a521;
+        --gold-soft:#f3e3b3;
+        --line:#d8cba6;
+        --danger:#b3372c;
+        --ok:#2e7d4f;
+        --shadow:0 10px 28px rgba(13,33,56,.16);
+        --press:0 3px 0 rgba(13,33,56,.35);
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Atkinson Hyperlegible","Hiragino Kaku Gothic ProN","Yu Gothic UI","Segoe UI",system-ui,sans-serif;
+        font-size:19px;
+        line-height:1.55;
+      }
+      button,[role="button"],select,summary,input,textarea{ min-height:3rem; }
+      button{ font:inherit; cursor:pointer; }
+      :focus-visible{ outline:3px solid var(--gold-bright); outline-offset:2px; }
+      .wrap{ max-width:1080px; margin:0 auto; padding:0 18px 64px; }
+
+      /* ---------- HERO ---------- */
+      .hero{
+        background:var(--navy);
+        color:#f5edd6;
+        border-radius:0 0 26px 26px;
+        overflow:hidden;
+        box-shadow:var(--shadow);
+      }
+      .hero-grid{ display:grid; grid-template-columns:1.05fr .95fr; }
+      .hero-text{ padding:34px 34px 30px; }
+      .hero-kicker{
+        font-size:.95rem; letter-spacing:.22em; font-weight:700;
+        color:var(--gold-bright); margin:0 0 10px;
+      }
+      h1{
+        font-family:"Marcellus",serif; font-weight:400;
+        font-size:clamp(2.3rem,6vw,3.4rem); line-height:1.08; margin:0 0 14px;
+        color:#fdf6dd;
+      }
+      .hero-tag{ font-size:1.18rem; margin:0 0 24px; color:#e8dfc4; max-width:34ch; }
+      .hero-photo{ min-height:280px; }
+      .hero-photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+      .lang-row{ display:flex; gap:10px; flex-wrap:wrap; }
+      .lang-btn{
+        border:2px solid var(--gold); background:transparent; color:#f5edd6;
+        border-radius:12px; padding:10px 20px; font-weight:700; font-size:1.05rem;
+        box-shadow:var(--press); transition:transform .08s ease, background .15s ease;
+      }
+      .lang-btn:active{ transform:translateY(3px); box-shadow:none; }
+      .lang-btn[aria-pressed="true"]{ background:var(--gold); color:#14263d; }
+
+      /* ---------- STATS ---------- */
+      .stats{
+        display:grid; grid-template-columns:repeat(5,1fr); gap:12px;
+        margin:22px 0 6px;
+      }
+      .stat{
+        background:var(--surface); border:1.5px solid var(--line); border-radius:16px;
+        padding:14px 10px 12px; text-align:center; box-shadow:0 4px 14px rgba(13,33,56,.08);
+      }
+      .stat b{ display:block; font-size:2rem; line-height:1.1; color:var(--navy2); font-family:"Marcellus",serif; }
+      .stat span{ font-size:.92rem; font-weight:700; color:var(--ink-soft); }
+
+      /* ---------- SECTIONS ---------- */
+      section{ margin-top:40px; }
+      .sec-head{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:16px; }
+      h2{
+        font-family:"Marcellus",serif; font-weight:400;
+        font-size:clamp(1.6rem,4.5vw,2.1rem); margin:0; color:var(--navy2);
+      }
+      .sec-note{ color:var(--ink-soft); font-size:1rem; margin:0; }
+
+      /* ---------- CIRCLE FILTERS ---------- */
+      .circles{ display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:14px; }
+      .circle-btn{
+        text-align:left; border:2.5px solid var(--line); background:var(--surface);
+        border-radius:18px; padding:16px 18px; box-shadow:var(--press);
+        transition:transform .08s ease, border-color .15s ease, background .15s ease;
+        color:var(--ink);
+      }
+      .circle-btn:active{ transform:translateY(3px); box-shadow:none; }
+      .circle-btn[aria-pressed="true"]{ border-color:var(--gold); background:var(--gold-soft); }
+      .circle-btn .c-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; }
+      .circle-btn .c-name{ font-size:1.28rem; font-weight:700; }
+      .circle-btn .c-count{
+        background:var(--navy2); color:#fdf6dd; border-radius:999px;
+        min-width:2.4rem; text-align:center; padding:2px 10px; font-weight:700; font-size:1.05rem;
+      }
+      .circle-btn .c-sub{ display:block; margin-top:6px; font-size:.95rem; color:var(--ink-soft); }
+
+      /* ---------- FORM ---------- */
+      .panel{
+        background:var(--surface); border:1.5px solid var(--line); border-radius:20px;
+        padding:24px; box-shadow:var(--shadow);
+      }
+      .form-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+      .field{ display:flex; flex-direction:column; gap:6px; }
+      .field.full{ grid-column:1 / -1; }
+      label{ font-weight:700; font-size:1.02rem; }
+      input,select,textarea{
+        font:inherit; color:var(--ink); background:var(--surface2);
+        border:2px solid var(--line); border-radius:12px; padding:12px 14px; width:100%;
+      }
+      textarea{ min-height:5.2rem; resize:vertical; }
+      input::placeholder,textarea::placeholder{ color:var(--ink-soft); opacity:.75; }
+      .form-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:20px; }
+      .btn{
+        border-radius:14px; padding:14px 24px; font-weight:700; font-size:1.08rem;
+        border:2.5px solid transparent; box-shadow:var(--press);
+        transition:transform .08s ease, background .15s ease;
+        text-decoration:none; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+      }
+      .btn:active{ transform:translateY(3px); box-shadow:none; }
+      .btn-gold{ background:var(--gold); color:#14263d; border-color:#8a6508; }
+      .btn-navy{ background:var(--navy2); color:#fdf6dd; border-color:var(--navy); }
+      .btn-ghost{ background:var(--surface); color:var(--ink); border-color:var(--line); }
+      .btn-danger{ background:transparent; color:var(--danger); border-color:var(--danger); }
+      .btn-danger.armed{ background:var(--danger); color:#fff; }
+      .hidden{ display:none !important; }
+
+      /* ---------- TOOLBAR ---------- */
+      .toolbar{ display:flex; gap:12px; flex-wrap:wrap; align-items:end; margin-bottom:18px; }
+      .toolbar .grow{ flex:1 1 260px; }
+      .toolbar .sortbox{ flex:0 1 240px; }
+
+      /* ---------- MEMBER CARDS ---------- */
+      .cards{ display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+      .card{
+        background:var(--surface); border:1.5px solid var(--line); border-radius:20px;
+        padding:20px; box-shadow:0 6px 18px rgba(13,33,56,.10);
+        display:flex; flex-direction:column; gap:10px;
+      }
+      .card-top{ display:flex; gap:14px; align-items:center; }
+      .avatar{
+        flex:0 0 auto; width:60px; height:60px; border-radius:50%;
+        display:flex; align-items:center; justify-content:center;
+        font-family:"Marcellus",serif; font-size:1.45rem; color:#fff;
+      }
+      .av-family{ background:#a86e14; } .av-community{ background:#2f7d5b; }
+      .av-society{ background:#7a4a21; } .av-company{ background:#33587e; }
+      .card-name{ font-size:1.35rem; font-weight:700; line-height:1.25; margin:0; overflow-wrap:anywhere; }
+      .badge{
+        display:inline-block; margin-top:4px; font-size:.88rem; font-weight:700;
+        border-radius:999px; padding:2px 12px; color:#fff;
+      }
+      .b-family{ background:#a86e14; } .b-community{ background:#2f7d5b; }
+      .b-society{ background:#7a4a21; } .b-company{ background:#33587e; }
+      .card-role{ font-size:1.08rem; font-weight:700; color:var(--ink); margin:0; }
+      .card-line{ margin:0; color:var(--ink-soft); overflow-wrap:anywhere; }
+      .card-line b{ color:var(--ink); }
+      .card-notes{
+        margin:0; background:var(--surface2); border-radius:12px; padding:10px 14px;
+        font-size:1rem; overflow-wrap:anywhere;
+      }
+      .card-actions{ display:flex; gap:10px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+      .card-actions .btn{ padding:10px 16px; font-size:1rem; flex:1 1 auto; }
+      .empty{
+        border:2.5px dashed var(--line); border-radius:20px; padding:36px 24px;
+        text-align:center; background:var(--surface);
+      }
+      .empty h3{ font-family:"Marcellus",serif; font-weight:400; font-size:1.5rem; margin:0 0 8px; }
+      .empty p{ margin:0; color:var(--ink-soft); }
+
+      /* ---------- BIRTHDAYS ---------- */
+      .bday-list{ display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:14px; }
+      .bday-item{
+        background:var(--surface); border:1.5px solid var(--line); border-radius:16px;
+        padding:16px 18px; display:flex; align-items:center; gap:14px;
+      }
+      .bday-when{ text-align:center; flex:0 0 auto; min-width:74px; }
+      .bday-when b{ display:block; font-size:1.5rem; font-family:"Marcellus",serif; color:var(--navy2); line-height:1.1; }
+      .bday-when span{ font-size:.9rem; font-weight:700; color:var(--ink-soft); }
+      .bday-who b{ font-size:1.15rem; display:block; }
+      .bday-who span{ color:var(--ink-soft); font-size:.98rem; }
+      .pill{
+        margin-left:auto; flex:0 0 auto; background:var(--gold); color:#14263d;
+        font-weight:700; font-size:.92rem; border-radius:999px; padding:4px 12px; text-align:center;
+      }
+
+      /* ---------- BACKUP / FOOTER / TOAST ---------- */
+      .backup-actions{ display:flex; gap:12px; flex-wrap:wrap; margin-top:16px; }
+      footer{ margin-top:52px; text-align:center; color:var(--ink-soft); font-size:.98rem; }
+      footer .rule{ width:72px; height:3px; background:var(--gold); border-radius:2px; margin:0 auto 14px; }
+      #toast{
+        position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+        background:var(--navy2); color:#fdf6dd; font-weight:700; font-size:1.05rem;
+        padding:14px 24px; border-radius:14px; box-shadow:var(--shadow);
+        opacity:0; pointer-events:none; transition:opacity .25s ease, transform .25s ease;
+        max-width:min(92vw,560px); text-align:center; z-index:50;
+      }
+      #toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+
+      @media (max-width:760px){
+        .hero-grid{ grid-template-columns:1fr; }
+        .hero-photo{ min-height:210px; order:-1; }
+        .hero-text{ padding:26px 22px; }
+        .stats{ grid-template-columns:repeat(2,1fr); }
+        .stat:first-child{ grid-column:1 / -1; }
+        .form-grid{ grid-template-columns:1fr; }
+        .panel{ padding:18px; }
+        body{ font-size:18px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        *{ transition:none !important; scroll-behavior:auto !important; }
+      }
+      @media print{
+        .no-print{ display:none !important; }
+        body{ background:#fff; font-size:14px; }
+        .hero{ border-radius:0; box-shadow:none; }
+        .card,.stat,.bday-item{ box-shadow:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- HERO -->
+      <header class="hero">
+        <div class="hero-grid">
+          <div class="hero-text">
+            <p class="hero-kicker">SAFEGUARDIAN FAMILY · Nº 44</p>
+            <h1>SG PEOPLE CIRCLE</h1>
+            <p class="hero-tag" data-i18n="tagline">Every circle of your life — family, community, society and company — every member in one place.</p>
+            <div class="lang-row no-print" role="group" aria-label="Language">
+              <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">ENGLISH</button>
+              <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button>
+              <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">ESPAÑOL</button>
+            </div>
+          </div>
+          <div class="hero-photo">
+            <img src="assets/img-01.jpg" alt="A joyful group of people of all ages gathered together outdoors, smiling" />
+          </div>
+        </div>
+      </header>
+
+      <!-- STATS -->
+      <div class="stats" aria-live="polite">
+        <div class="stat"><b id="st-total">0</b><span data-i18n="statTotal">PEOPLE IN YOUR CIRCLE</span></div>
+        <div class="stat"><b id="st-family">0</b><span data-i18n="cFamily">Family</span></div>
+        <div class="stat"><b id="st-community">0</b><span data-i18n="cCommunity">Community</span></div>
+        <div class="stat"><b id="st-society">0</b><span data-i18n="cSociety">Society</span></div>
+        <div class="stat"><b id="st-company">0</b><span data-i18n="cCompany">Company</span></div>
+      </div>
+
+      <!-- CIRCLE ROOMS -->
+      <section aria-labelledby="circles-h">
+        <div class="sec-head">
+          <h2 id="circles-h" data-i18n="circlesTitle">YOUR CIRCLES</h2>
+          <p class="sec-note" data-i18n="circlesNote">Tap a circle to see only its members.</p>
+        </div>
+        <div class="circles no-print" id="circleFilters">
+          <button type="button" class="circle-btn" data-filter="all" aria-pressed="true">
+            <span class="c-top"><span class="c-name">⭕ <span data-i18n="cAll">All Circles</span></span><span class="c-count" data-count="all">0</span></span>
+            <span class="c-sub" data-i18n="subAll">Everyone, together</span>
+          </button>
+          <button type="button" class="circle-btn" data-filter="family" aria-pressed="false">
+            <span class="c-top"><span class="c-name">👨‍👩‍👧 <span data-i18n="cFamily">Family</span></span><span class="c-count" data-count="family">0</span></span>
+            <span class="c-sub" data-i18n="subFamily">The people closest to your heart</span>
+          </button>
+          <button type="button" class="circle-btn" data-filter="community" aria-pressed="false">
+            <span class="c-top"><span class="c-name">🏘️ <span data-i18n="cCommunity">Community</span></span><span class="c-count" data-count="community">0</span></span>
+            <span class="c-sub" data-i18n="subCommunity">Neighbours, town and local groups</span>
+          </button>
+          <button type="button" class="circle-btn" data-filter="society" aria-pressed="false">
+            <span class="c-top"><span class="c-name">🤝 <span data-i18n="cSociety">Society</span></span><span class="c-count" data-count="society">0</span></span>
+            <span class="c-sub" data-i18n="subSociety">Clubs, associations and organisations</span>
+          </button>
+          <button type="button" class="circle-btn" data-filter="company" aria-pressed="false">
+            <span class="c-top"><span class="c-name">🏢 <span data-i18n="cCompany">Company</span></span><span class="c-count" data-count="company">0</span></span>
+            <span class="c-sub" data-i18n="subCompany">Workmates and your work team</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ADD / EDIT -->
+      <section aria-labelledby="add-h" class="no-print">
+        <div class="sec-head">
+          <h2 id="add-h" data-i18n="addTitle">ADD A PERSON</h2>
+        </div>
+        <form class="panel" id="memberForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="f-name" data-i18n="fName">Full name</label>
+              <input id="f-name" type="text" autocomplete="name" data-i18n-ph="fNamePh" placeholder="e.g. Maria Santos" />
+            </div>
+            <div class="field">
+              <label for="f-circle" data-i18n="fCircle">Circle</label>
+              <select id="f-circle">
+                <option value="family" data-i18n="cFamily">Family</option>
+                <option value="community" data-i18n="cCommunity">Community</option>
+                <option value="society" data-i18n="cSociety">Society</option>
+                <option value="company" data-i18n="cCompany">Company</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="f-role" data-i18n="fRole">Role / relation</label>
+              <input id="f-role" type="text" data-i18n-ph="fRolePh" placeholder="e.g. Mother · Chairman · Supervisor" />
+            </div>
+            <div class="field">
+              <label for="f-phone" data-i18n="fPhone">Phone number</label>
+              <input id="f-phone" type="tel" autocomplete="tel" placeholder="090-0000-0000" />
+            </div>
+            <div class="field">
+              <label for="f-email" data-i18n="fEmail">Email</label>
+              <input id="f-email" type="email" autocomplete="email" placeholder="name@example.com" />
+            </div>
+            <div class="field">
+              <label for="f-bday" data-i18n="fBday">Birthday</label>
+              <input id="f-bday" type="date" />
+            </div>
+            <div class="field full">
+              <label for="f-notes" data-i18n="fNotes">Notes</label>
+              <textarea id="f-notes" data-i18n-ph="fNotesPh" placeholder="e.g. Loves photography · Meets every Sunday"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-gold" id="submitBtn" data-i18n="addBtn">＋ ADD TO MY CIRCLE</button>
+            <button type="button" class="btn btn-ghost hidden" id="cancelEditBtn" data-i18n="cancelEdit">Cancel</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- MEMBERS -->
+      <section aria-labelledby="members-h">
+        <div class="sec-head">
+          <h2 id="members-h" data-i18n="membersTitle">MEMBERS</h2>
+          <p class="sec-note" id="showingNote" aria-live="polite"></p>
+        </div>
+        <div class="toolbar no-print">
+          <div class="field grow">
+            <label for="searchBox" data-i18n="searchLabel">Search</label>
+            <input id="searchBox" type="search" data-i18n-ph="searchPh" placeholder="Search a name or role…" />
+          </div>
+          <div class="field sortbox">
+            <label for="sortSel" data-i18n="sortLabel">Sort</label>
+            <select id="sortSel">
+              <option value="name" data-i18n="sortName">Name A–Z</option>
+              <option value="newest" data-i18n="sortNewest">Newest first</option>
+              <option value="circle" data-i18n="sortCircle">Circle, then name</option>
+            </select>
+          </div>
+        </div>
+        <div id="memberList"></div>
+      </section>
+
+      <!-- BIRTHDAYS -->
+      <section aria-labelledby="bday-h">
+        <div class="sec-head">
+          <h2 id="bday-h" data-i18n="bdayTitle">🎂 BIRTHDAYS</h2>
+          <p class="sec-note" data-i18n="bdayNote">The next celebrations in your circle.</p>
+        </div>
+        <div id="bdayList"></div>
+      </section>
+
+      <!-- BACKUP -->
+      <section aria-labelledby="backup-h" class="no-print">
+        <div class="sec-head">
+          <h2 id="backup-h" data-i18n="backupTitle">💾 BACK UP &amp; RESTORE</h2>
+        </div>
+        <div class="panel">
+          <p style="margin:0" data-i18n="backupText">Your list lives only on this device. Download a backup file to keep it safe — and use IMPORT to bring it back on any phone or computer.</p>
+          <div class="backup-actions">
+            <button type="button" class="btn btn-navy" id="dlBtn" data-i18n="dlBtn">⬇ DOWNLOAD BACKUP</button>
+            <button type="button" class="btn btn-ghost" id="copyBtn" data-i18n="copyBtn">📋 COPY MY LIST</button>
+            <button type="button" class="btn btn-gold" id="importBtn" data-i18n="importBtn">⬆ IMPORT BACKUP</button>
+            <input type="file" id="importFile" accept=".json,application/json" class="hidden" aria-hidden="true" tabindex="-1" />
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="rule"></div>
+        <p data-i18n="footerLine">SG PEOPLE CIRCLE — every circle, every member, one home.</p>
+      </footer>
+    </div>
+
+    <div id="toast" role="status" aria-live="polite"></div>
+
+    <script>
+    (function(){
+      "use strict";
+
+      var CIRCLES = ["family","community","society","company"];
+      var CIRCLE_ICON = { family:"👨‍👩‍👧", community:"🏘️", society:"🤝", company:"🏢" };
+      var LS_MEMBERS = "sgpc_members_v1";
+      var LS_LANG = "sgpc_lang";
+
+      var I18N = {
+        en: {
+          tagline:"Every circle of your life — family, community, society and company — every member in one place.",
+          statTotal:"PEOPLE IN YOUR CIRCLE",
+          cAll:"All Circles", cFamily:"Family", cCommunity:"Community", cSociety:"Society", cCompany:"Company",
+          subAll:"Everyone, together", subFamily:"The people closest to your heart",
+          subCommunity:"Neighbours, town and local groups", subSociety:"Clubs, associations and organisations",
+          subCompany:"Workmates and your work team",
+          circlesTitle:"YOUR CIRCLES", circlesNote:"Tap a circle to see only its members.",
+          addTitle:"ADD A PERSON", editTitle:"EDIT PERSON",
+          fName:"Full name", fNamePh:"e.g. Maria Santos", fCircle:"Circle",
+          fRole:"Role / relation", fRolePh:"e.g. Mother · Chairman · Supervisor",
+          fPhone:"Phone number", fEmail:"Email", fBday:"Birthday", fNotes:"Notes",
+          fNotesPh:"e.g. Loves photography · Meets every Sunday",
+          addBtn:"＋ ADD TO MY CIRCLE", updateBtn:"✓ SAVE CHANGES", cancelEdit:"Cancel",
+          membersTitle:"MEMBERS", searchLabel:"Search", searchPh:"Search a name or role…",
+          sortLabel:"Sort", sortName:"Name A–Z", sortNewest:"Newest first", sortCircle:"Circle, then name",
+          showing:function(n){ return n===1 ? "1 person" : n + " people"; },
+          emptyTitle:"This circle is still empty",
+          emptyText:"Add your first person with the form above — family, a neighbour, a society friend, a workmate.",
+          noMatchTitle:"Nobody matches that search",
+          noMatchText:"Try a different name or role — or clear the search box.",
+          bdayTitle:"🎂 BIRTHDAYS", bdayNote:"The next celebrations in your circle.",
+          bdayNone:"No birthdays saved yet. Add a birthday to a person and it will appear here.",
+          bdayToday:"🎉 TODAY!", bdayIn:function(n){ return n===1 ? "tomorrow" : "in " + n + " days"; },
+          bdayTurns:function(a){ return "turns " + a; },
+          backupTitle:"💾 BACK UP & RESTORE",
+          backupText:"Your list lives only on this device. Download a backup file to keep it safe — and use IMPORT to bring it back on any phone or computer.",
+          dlBtn:"⬇ DOWNLOAD BACKUP", copyBtn:"📋 COPY MY LIST", importBtn:"⬆ IMPORT BACKUP",
+          call:"📞 Call", mail:"✉ Email", edit:"✎ Edit", del:"🗑 Remove", confirmDel:"Tap again to remove",
+          phoneLabel:"Phone", emailLabel:"Email", bdayLabel:"Birthday",
+          footerLine:"SG PEOPLE CIRCLE — every circle, every member, one home.",
+          toastAdded:function(n){ return "✓ " + n + " joined your circle"; },
+          toastUpdated:"✓ Changes saved",
+          toastRemoved:"✓ Person removed",
+          toastImported:function(n){ return "✓ Backup loaded — " + (n===1 ? "1 person" : n + " people"); },
+          toastImportErr:"That file could not be read. Please choose a People Circle backup file.",
+          toastCopied:"✓ Your list is copied — paste it anywhere.",
+          toastNameReq:"Please type a name first.",
+          toastEmptyBackup:"Your circle is empty — add a person first."
+        },
+        ja: {
+          tagline:"家族、コミュニティ、団体、会社——人生のすべてのサークルのメンバーを、ひとつの場所に。",
+          statTotal:"サークルの人数",
+          cAll:"すべてのサークル", cFamily:"家族", cCommunity:"コミュニティ", cSociety:"団体・協会", cCompany:"会社",
+          subAll:"みんなをまとめて表示", subFamily:"心に一番近い人たち",
+          subCommunity:"ご近所や地域のグループ", subSociety:"クラブ・協会・各種団体",
+          subCompany:"職場の仲間とチーム",
+          circlesTitle:"あなたのサークル", circlesNote:"サークルをタップすると、そのメンバーだけが表示されます。",
+          addTitle:"メンバーを追加", editTitle:"メンバーを編集",
+          fName:"名前（フルネーム）", fNamePh:"例：マリア・サントス", fCircle:"サークル",
+          fRole:"役割・関係", fRolePh:"例：母・会長・上司",
+          fPhone:"電話番号", fEmail:"メール", fBday:"誕生日", fNotes:"メモ",
+          fNotesPh:"例：写真が好き・毎週日曜に会う",
+          addBtn:"＋ サークルに追加", updateBtn:"✓ 変更を保存", cancelEdit:"キャンセル",
+          membersTitle:"メンバー", searchLabel:"検索", searchPh:"名前や役割で検索…",
+          sortLabel:"並び替え", sortName:"名前順", sortNewest:"新しい順", sortCircle:"サークル順",
+          showing:function(n){ return n + "人"; },
+          emptyTitle:"このサークルはまだ空です",
+          emptyText:"上のフォームから最初のメンバーを追加しましょう——家族、ご近所さん、団体の友人、職場の仲間。",
+          noMatchTitle:"その検索に合う人はいません",
+          noMatchText:"別の名前や役割で試すか、検索を空にしてください。",
+          bdayTitle:"🎂 誕生日", bdayNote:"サークルの次のお祝いです。",
+          bdayNone:"保存された誕生日はまだありません。メンバーに誕生日を追加すると、ここに表示されます。",
+          bdayToday:"🎉 今日です！", bdayIn:function(n){ return n===1 ? "明日" : "あと" + n + "日"; },
+          bdayTurns:function(a){ return a + "歳になります"; },
+          backupTitle:"💾 バックアップと復元",
+          backupText:"リストはこの端末の中だけに保存されます。大切なサークルを守るため、バックアップファイルをダウンロードしておきましょう。「読み込む」で、どのスマホ・パソコンにも戻せます。",
+          dlBtn:"⬇ バックアップを保存", copyBtn:"📋 リストをコピー", importBtn:"⬆ バックアップを読み込む",
+          call:"📞 電話", mail:"✉ メール", edit:"✎ 編集", del:"🗑 削除", confirmDel:"もう一度タップで削除",
+          phoneLabel:"電話", emailLabel:"メール", bdayLabel:"誕生日",
+          footerLine:"SG PEOPLE CIRCLE — すべてのサークル、すべてのメンバー、ひとつの場所に。",
+          toastAdded:function(n){ return "✓ " + n + " さんがサークルに加わりました"; },
+          toastUpdated:"✓ 保存しました",
+          toastRemoved:"✓ 削除しました",
+          toastImported:function(n){ return "✓ バックアップを読み込みました — " + n + "人"; },
+          toastImportErr:"そのファイルは読み込めませんでした。People Circle のバックアップファイルを選んでください。",
+          toastCopied:"✓ リストをコピーしました。どこにでも貼り付けできます。",
+          toastNameReq:"まず名前を入力してください。",
+          toastEmptyBackup:"サークルはまだ空です。まずメンバーを追加してください。"
+        },
+        es: {
+          tagline:"Cada círculo de tu vida — familia, comunidad, sociedad y empresa — cada miembro en un solo lugar.",
+          statTotal:"PERSONAS EN TU CÍRCULO",
+          cAll:"Todos los círculos", cFamily:"Familia", cCommunity:"Comunidad", cSociety:"Sociedad", cCompany:"Empresa",
+          subAll:"Todos, juntos", subFamily:"Las personas más cercanas a tu corazón",
+          subCommunity:"Vecinos, barrio y grupos locales", subSociety:"Clubes, asociaciones y organizaciones",
+          subCompany:"Compañeros y tu equipo de trabajo",
+          circlesTitle:"TUS CÍRCULOS", circlesNote:"Toca un círculo para ver solo a sus miembros.",
+          addTitle:"AÑADIR UNA PERSONA", editTitle:"EDITAR PERSONA",
+          fName:"Nombre completo", fNamePh:"ej. María Santos", fCircle:"Círculo",
+          fRole:"Rol / relación", fRolePh:"ej. Madre · Presidente · Supervisor",
+          fPhone:"Teléfono", fEmail:"Correo", fBday:"Cumpleaños", fNotes:"Notas",
+          fNotesPh:"ej. Le encanta la fotografía · Se reúne cada domingo",
+          addBtn:"＋ AÑADIR A MI CÍRCULO", updateBtn:"✓ GUARDAR CAMBIOS", cancelEdit:"Cancelar",
+          membersTitle:"MIEMBROS", searchLabel:"Buscar", searchPh:"Buscar un nombre o rol…",
+          sortLabel:"Ordenar", sortName:"Nombre A–Z", sortNewest:"Más recientes", sortCircle:"Por círculo",
+          showing:function(n){ return n===1 ? "1 persona" : n + " personas"; },
+          emptyTitle:"Este círculo aún está vacío",
+          emptyText:"Añade a tu primera persona con el formulario de arriba: familia, un vecino, un amigo de la sociedad, un compañero.",
+          noMatchTitle:"Nadie coincide con esa búsqueda",
+          noMatchText:"Prueba con otro nombre o rol, o borra la búsqueda.",
+          bdayTitle:"🎂 CUMPLEAÑOS", bdayNote:"Las próximas celebraciones de tu círculo.",
+          bdayNone:"Aún no hay cumpleaños guardados. Añade el cumpleaños de una persona y aparecerá aquí.",
+          bdayToday:"🎉 ¡HOY!", bdayIn:function(n){ return n===1 ? "mañana" : "en " + n + " días"; },
+          bdayTurns:function(a){ return "cumple " + a; },
+          backupTitle:"💾 COPIA DE SEGURIDAD",
+          backupText:"Tu lista vive solo en este dispositivo. Descarga una copia de seguridad para protegerla, y usa IMPORTAR para recuperarla en cualquier teléfono u ordenador.",
+          dlBtn:"⬇ DESCARGAR COPIA", copyBtn:"📋 COPIAR MI LISTA", importBtn:"⬆ IMPORTAR COPIA",
+          call:"📞 Llamar", mail:"✉ Correo", edit:"✎ Editar", del:"🗑 Quitar", confirmDel:"Toca otra vez para quitar",
+          phoneLabel:"Teléfono", emailLabel:"Correo", bdayLabel:"Cumpleaños",
+          footerLine:"SG PEOPLE CIRCLE — cada círculo, cada miembro, un solo hogar.",
+          toastAdded:function(n){ return "✓ " + n + " se unió a tu círculo"; },
+          toastUpdated:"✓ Cambios guardados",
+          toastRemoved:"✓ Persona eliminada",
+          toastImported:function(n){ return "✓ Copia cargada — " + (n===1 ? "1 persona" : n + " personas"); },
+          toastImportErr:"No se pudo leer ese archivo. Elige una copia de seguridad de People Circle.",
+          toastCopied:"✓ Tu lista está copiada — pégala donde quieras.",
+          toastNameReq:"Escribe primero un nombre.",
+          toastEmptyBackup:"Tu círculo está vacío — añade primero a una persona."
+        }
+      };
+      var LOCALE = { en:"en-US", ja:"ja-JP", es:"es-ES" };
+
+      var lang = "en";
+      try {
+        var savedLang = window.localStorage.getItem(LS_LANG);
+        if (savedLang && I18N[savedLang]) lang = savedLang;
+      } catch(e){}
+
+      var members = [];
+      try {
+        var raw = window.localStorage.getItem(LS_MEMBERS);
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) members = parsed.filter(validMember);
+        }
+      } catch(e){ members = []; }
+
+      var activeFilter = "all";
+      var editingId = null;
+      var armedDeleteId = null;
+      var armedTimer = null;
+
+      var $ = function(id){ return document.getElementById(id); };
+      var form = $("memberForm");
+      var els = {
+        name: $("f-name"), circle: $("f-circle"), role: $("f-role"),
+        phone: $("f-phone"), email: $("f-email"), bday: $("f-bday"), notes: $("f-notes"),
+        submit: $("submitBtn"), cancel: $("cancelEditBtn"),
+        search: $("searchBox"), sort: $("sortSel"),
+        list: $("memberList"), showing: $("showingNote"), bdayList: $("bdayList"),
+        toast: $("toast"), importFile: $("importFile")
+      };
+
+      function T(){ return I18N[lang]; }
+      function validMember(m){
+        return m && typeof m.name === "string" && m.name.trim() !== "" && CIRCLES.indexOf(m.circle) >= 0;
+      }
+      function esc(s){
+        return String(s == null ? "" : s)
+          .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+          .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+      }
+      function save(){
+        try { window.localStorage.setItem(LS_MEMBERS, JSON.stringify(members)); } catch(e){}
+      }
+      var toastTimer = null;
+      function toast(msg){
+        els.toast.textContent = msg;
+        els.toast.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function(){ els.toast.classList.remove("show"); }, 3200);
+      }
+      function initials(name){
+        var parts = name.trim().split(/\s+/);
+        var a = parts[0] ? parts[0].charAt(0) : "?";
+        var b = parts.length > 1 ? parts[parts.length-1].charAt(0) : "";
+        return (a + b).toUpperCase();
+      }
+      function circleName(c){ return T()["c" + c.charAt(0).toUpperCase() + c.slice(1)]; }
+      function counts(){
+        var c = { all: members.length, family:0, community:0, society:0, company:0 };
+        members.forEach(function(m){ c[m.circle]++; });
+        return c;
+      }
+      function fmtBday(iso){
+        var p = iso.split("-"); if (p.length !== 3) return iso;
+        var d = new Date(+p[0], +p[1]-1, +p[2]);
+        var now = new Date();
+        var opts = { month:"long", day:"numeric" };
+        if (+p[0] <= now.getFullYear() - 2) opts.year = "numeric";
+        return d.toLocaleDateString(LOCALE[lang], opts);
+      }
+      function nextBirthday(iso){
+        var p = iso.split("-"); if (p.length !== 3) return null;
+        var y = +p[0], mo = +p[1]-1, d = +p[2];
+        var now = new Date(); var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var next = new Date(now.getFullYear(), mo, d);
+        if (next < today) next = new Date(now.getFullYear()+1, mo, d);
+        var days = Math.round((next - today) / 86400000);
+        var age = (y <= now.getFullYear() - 2) ? (next.getFullYear() - y) : null;
+        return { date: next, days: days, age: age };
+      }
+
+      function applyLang(){
+        var t = T();
+        document.documentElement.lang = lang === "ja" ? "ja" : (lang === "es" ? "es" : "en");
+        document.querySelectorAll("[data-i18n]").forEach(function(node){
+          var v = t[node.getAttribute("data-i18n")];
+          if (typeof v === "string") node.textContent = v;
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach(function(node){
+          var v = t[node.getAttribute("data-i18n-ph")];
+          if (typeof v === "string") node.setAttribute("placeholder", v);
+        });
+        document.querySelectorAll(".lang-btn").forEach(function(b){
+          b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+        });
+        $("add-h").textContent = editingId ? t.editTitle : t.addTitle;
+        els.submit.textContent = editingId ? t.updateBtn : t.addBtn;
+        render();
+      }
+
+      function visibleMembers(){
+        var q = els.search.value.trim().toLowerCase();
+        var list = members.filter(function(m){
+          if (activeFilter !== "all" && m.circle !== activeFilter) return false;
+          if (!q) return true;
+          return (m.name + " " + (m.role||"") + " " + (m.notes||"")).toLowerCase().indexOf(q) >= 0;
+        });
+        var mode = els.sort.value;
+        list.sort(function(a,b){
+          if (mode === "newest") return (b.added||0) - (a.added||0);
+          if (mode === "circle") {
+            var d = CIRCLES.indexOf(a.circle) - CIRCLES.indexOf(b.circle);
+            if (d !== 0) return d;
+          }
+          return a.name.localeCompare(b.name, LOCALE[lang]);
+        });
+        return list;
+      }
+
+      function render(){
+        var t = T();
+        var c = counts();
+        $("st-total").textContent = c.all;
+        CIRCLES.forEach(function(k){ $("st-" + k).textContent = c[k]; });
+        document.querySelectorAll("[data-count]").forEach(function(node){
+          node.textContent = c[node.getAttribute("data-count")];
+        });
+        document.querySelectorAll("[data-filter]").forEach(function(b){
+          b.setAttribute("aria-pressed", b.getAttribute("data-filter") === activeFilter ? "true" : "false");
+        });
+
+        var list = visibleMembers();
+        els.showing.textContent = t.showing(list.length);
+        if (list.length === 0) {
+          var searching = els.search.value.trim() !== "";
+          els.list.innerHTML =
+            '<div class="empty"><h3>' + esc(searching ? t.noMatchTitle : t.emptyTitle) + '</h3><p>' +
+            esc(searching ? t.noMatchText : t.emptyText) + '</p></div>';
+        } else {
+          els.list.innerHTML = '<div class="cards">' + list.map(cardHTML).join("") + '</div>';
+          els.list.querySelectorAll("[data-act]").forEach(function(btn){
+            btn.addEventListener("click", onCardAction);
+          });
+        }
+        renderBirthdays();
+      }
+
+      function cardHTML(m){
+        var t = T();
+        var lines = "";
+        if (m.role) lines += '<p class="card-role">' + esc(m.role) + '</p>';
+        if (m.phone) lines += '<p class="card-line"><b>' + esc(t.phoneLabel) + ':</b> ' + esc(m.phone) + '</p>';
+        if (m.email) lines += '<p class="card-line"><b>' + esc(t.emailLabel) + ':</b> ' + esc(m.email) + '</p>';
+        if (m.bday) lines += '<p class="card-line"><b>' + esc(t.bdayLabel) + ':</b> 🎂 ' + esc(fmtBday(m.bday)) + '</p>';
+        var actions = "";
+        if (m.phone) actions += '<a class="btn btn-navy" href="tel:' + esc(m.phone.replace(/[\s()-]/g,"")) + '">' + esc(t.call) + '</a>';
+        if (m.email) actions += '<a class="btn btn-ghost" href="mailto:' + esc(m.email) + '">' + esc(t.mail) + '</a>';
+        actions += '<button type="button" class="btn btn-ghost" data-act="edit" data-id="' + esc(m.id) + '">' + esc(t.edit) + '</button>';
+        var armed = armedDeleteId === m.id;
+        actions += '<button type="button" class="btn btn-danger' + (armed ? " armed" : "") + '" data-act="del" data-id="' + esc(m.id) + '">' + esc(armed ? t.confirmDel : t.del) + '</button>';
+        return '<article class="card">' +
+          '<div class="card-top"><div class="avatar av-' + m.circle + '" aria-hidden="true">' + esc(initials(m.name)) + '</div>' +
+          '<div><p class="card-name">' + esc(m.name) + '</p>' +
+          '<span class="badge b-' + m.circle + '">' + CIRCLE_ICON[m.circle] + ' ' + esc(circleName(m.circle)) + '</span></div></div>' +
+          lines +
+          (m.notes ? '<p class="card-notes">' + esc(m.notes) + '</p>' : '') +
+          '<div class="card-actions no-print">' + actions + '</div>' +
+          '</article>';
+      }
+
+      function renderBirthdays(){
+        var t = T();
+        var ups = [];
+        members.forEach(function(m){
+          if (!m.bday) return;
+          var nb = nextBirthday(m.bday);
+          if (nb) ups.push({ m:m, nb:nb });
+        });
+        ups.sort(function(a,b){ return a.nb.days - b.nb.days; });
+        ups = ups.slice(0, 8);
+        if (ups.length === 0) {
+          els.bdayList.innerHTML = '<div class="empty"><p>' + esc(t.bdayNone) + '</p></div>';
+          return;
+        }
+        els.bdayList.innerHTML = '<div class="bday-list">' + ups.map(function(u){
+          var when = u.nb.date.toLocaleDateString(LOCALE[lang], { month:"short", day:"numeric" });
+          var pill = u.nb.days === 0 ? t.bdayToday : t.bdayIn(u.nb.days);
+          var sub = esc(circleName(u.m.circle)) + (u.nb.age ? " · " + esc(t.bdayTurns(u.nb.age)) : "");
+          return '<div class="bday-item"><div class="bday-when"><b>' + esc(when) + '</b></div>' +
+            '<div class="bday-who"><b>' + esc(u.m.name) + '</b><span>' + sub + '</span></div>' +
+            '<span class="pill">' + esc(pill) + '</span></div>';
+        }).join("") + '</div>';
+      }
+
+      function onCardAction(ev){
+        var btn = ev.currentTarget;
+        var id = btn.getAttribute("data-id");
+        var act = btn.getAttribute("data-act");
+        if (act === "edit") startEdit(id);
+        else if (act === "del") {
+          if (armedDeleteId === id) {
+            members = members.filter(function(m){ return m.id !== id; });
+            if (editingId === id) resetForm();
+            armedDeleteId = null;
+            save(); render();
+            toast(T().toastRemoved);
+          } else {
+            armedDeleteId = id;
+            if (armedTimer) clearTimeout(armedTimer);
+            armedTimer = setTimeout(function(){ armedDeleteId = null; render(); }, 3500);
+            render();
+          }
+        }
+      }
+
+      function resetForm(){
+        editingId = null;
+        form.reset();
+        els.cancel.classList.add("hidden");
+        $("add-h").textContent = T().addTitle;
+        els.submit.textContent = T().addBtn;
+      }
+      function startEdit(id){
+        var m = null;
+        members.forEach(function(x){ if (x.id === id) m = x; });
+        if (!m) return;
+        editingId = id;
+        els.name.value = m.name; els.circle.value = m.circle;
+        els.role.value = m.role || ""; els.phone.value = m.phone || "";
+        els.email.value = m.email || ""; els.bday.value = m.bday || "";
+        els.notes.value = m.notes || "";
+        els.cancel.classList.remove("hidden");
+        $("add-h").textContent = T().editTitle;
+        els.submit.textContent = T().updateBtn;
+        document.getElementById("add-h").scrollIntoView({ behavior:"smooth", block:"start" });
+        els.name.focus();
+      }
+
+      form.addEventListener("submit", function(ev){
+        ev.preventDefault();
+        var name = els.name.value.trim();
+        if (!name) { toast(T().toastNameReq); els.name.focus(); return; }
+        var data = {
+          name: name, circle: els.circle.value, role: els.role.value.trim(),
+          phone: els.phone.value.trim(), email: els.email.value.trim(),
+          bday: els.bday.value || "", notes: els.notes.value.trim()
+        };
+        if (editingId) {
+          members = members.map(function(m){
+            if (m.id !== editingId) return m;
+            var copy = {}; for (var k in m) copy[k] = m[k];
+            for (var k2 in data) copy[k2] = data[k2];
+            return copy;
+          });
+          save(); resetForm(); render();
+          toast(T().toastUpdated);
+        } else {
+          data.id = "m" + Date.now().toString(36) + Math.floor(Math.random()*9999).toString(36);
+          data.added = Date.now();
+          members.push(data);
+          activeFilter = "all";
+          save(); resetForm(); render();
+          toast(T().toastAdded(name));
+        }
+      });
+      els.cancel.addEventListener("click", resetForm);
+
+      document.querySelectorAll("[data-filter]").forEach(function(b){
+        b.addEventListener("click", function(){
+          activeFilter = b.getAttribute("data-filter");
+          armedDeleteId = null;
+          render();
+          document.getElementById("members-h").scrollIntoView({ behavior:"smooth", block:"start" });
+        });
+      });
+      els.search.addEventListener("input", render);
+      els.sort.addEventListener("change", render);
+      document.querySelectorAll(".lang-btn").forEach(function(b){
+        b.addEventListener("click", function(){
+          lang = b.getAttribute("data-lang");
+          try { window.localStorage.setItem(LS_LANG, lang); } catch(e){}
+          applyLang();
+        });
+      });
+
+      /* ---------- BACKUP ---------- */
+      function rosterText(){
+        var t = T();
+        var out = ["SG PEOPLE CIRCLE", ""];
+        CIRCLES.forEach(function(c){
+          var group = members.filter(function(m){ return m.circle === c; });
+          if (!group.length) return;
+          out.push(circleName(c).toUpperCase() + " (" + group.length + ")");
+          group.slice().sort(function(a,b){ return a.name.localeCompare(b.name, LOCALE[lang]); })
+            .forEach(function(m){
+              var line = "• " + m.name;
+              if (m.role) line += " — " + m.role;
+              if (m.phone) line += " · " + m.phone;
+              if (m.email) line += " · " + m.email;
+              if (m.bday) line += " · 🎂 " + fmtBday(m.bday);
+              out.push(line);
+            });
+          out.push("");
+        });
+        return out.join("\n");
+      }
+      $("dlBtn").addEventListener("click", function(){
+        if (!members.length) { toast(T().toastEmptyBackup); return; }
+        var payload = { app:"sg-people-circle", version:1, exported:new Date().toISOString(), members:members };
+        var blob = new Blob([JSON.stringify(payload, null, 2)], { type:"application/json" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = "sg-people-circle-backup.json";
+        document.body.appendChild(a); a.click();
+        setTimeout(function(){ URL.revokeObjectURL(url); a.remove(); }, 400);
+      });
+      $("copyBtn").addEventListener("click", function(){
+        if (!members.length) { toast(T().toastEmptyBackup); return; }
+        var text = rosterText();
+        function done(){ toast(T().toastCopied); }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+        } else { fallbackCopy(text); done(); }
+      });
+      function fallbackCopy(text){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch(e){}
+        ta.remove();
+      }
+      $("importBtn").addEventListener("click", function(){ els.importFile.click(); });
+      els.importFile.addEventListener("change", function(){
+        var file = els.importFile.files && els.importFile.files[0];
+        els.importFile.value = "";
+        if (!file) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          try {
+            var data = JSON.parse(String(reader.result || ""));
+            var arr = Array.isArray(data) ? data : data.members;
+            if (!Array.isArray(arr)) throw new Error("bad");
+            var clean = arr.filter(validMember).map(function(m, i){
+              return {
+                id: typeof m.id === "string" && m.id ? m.id : "imp" + Date.now().toString(36) + i,
+                name: String(m.name).slice(0, 120), circle: m.circle,
+                role: String(m.role || "").slice(0, 120), phone: String(m.phone || "").slice(0, 60),
+                email: String(m.email || "").slice(0, 120),
+                bday: /^\d{4}-\d{2}-\d{2}$/.test(m.bday || "") ? m.bday : "",
+                notes: String(m.notes || "").slice(0, 500),
+                added: typeof m.added === "number" ? m.added : Date.now() + i
+              };
+            });
+            if (!clean.length) throw new Error("empty");
+            members = clean;
+            armedDeleteId = null; resetForm();
+            activeFilter = "all";
+            save(); render();
+            toast(T().toastImported(members.length));
+          } catch(e){ toast(T().toastImportErr); }
+        };
+        reader.onerror = function(){ toast(T().toastImportErr); };
+        reader.readAsText(file);
+      });
+
+      window.addEventListener("beforeprint", function(){
+        if (activeFilter !== "all") { activeFilter = "all"; render(); }
+      });
+
+      applyLang();
+    })();
+    </script>
+  </body>
+</html>
