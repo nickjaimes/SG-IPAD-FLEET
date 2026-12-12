@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG CONVERTER</title>
+    <style>
+      :root {
+        --navy-0: #050b26;
+        --navy-1: #0a1438;
+        --navy-2: #101f52;
+        --navy-3: #1a2f73;
+        --gold: #e9c45c;
+        --gold-bright: #f7dd8a;
+        --gold-deep: #b98a1e;
+        --ink: #f5f1e3;
+        --ink-soft: #c9cde0;
+        --line: rgba(233, 196, 92, 0.35);
+        --serif: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+        --sans: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        font-size: 19px;
+        line-height: 1.55;
+        color: var(--ink);
+        background:
+          radial-gradient(1200px 500px at 50% -120px, rgba(233,196,92,0.14), transparent 60%),
+          linear-gradient(180deg, var(--navy-1), var(--navy-0) 60%);
+        min-height: 100vh;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 20px 18px 48px; }
+
+      /* ---------- Hero ---------- */
+      .hero { text-align: center; padding: 26px 10px 8px; }
+      .hero h1 {
+        font-family: var(--serif);
+        font-size: clamp(2.4rem, 7vw, 4.2rem);
+        letter-spacing: 0.04em;
+        margin: 0;
+        color: var(--gold-bright);
+        text-shadow: 0 2px 0 var(--gold-deep), 0 6px 22px rgba(0,0,0,0.55);
+      }
+      .hero .tagline {
+        font-family: var(--serif);
+        font-size: clamp(1.1rem, 3.4vw, 1.5rem);
+        color: var(--ink);
+        margin: 10px auto 4px;
+        max-width: 44em;
+      }
+      .hero .edition { color: var(--ink-soft); font-size: 1rem; letter-spacing: 0.14em; text-transform: uppercase; }
+
+      /* ---------- Language toggle ---------- */
+      .langbar { display: flex; justify-content: center; gap: 12px; margin: 18px 0 6px; flex-wrap: wrap; }
+      .langbtn {
+        font-family: var(--sans); font-size: 1.1rem; font-weight: 700;
+        min-height: 52px; min-width: 130px; padding: 10px 22px;
+        border-radius: 999px; cursor: pointer; color: var(--ink);
+        background: linear-gradient(180deg, #2a3f8f, #14255f);
+        border: 2px solid var(--line);
+        box-shadow: inset 0 2px 3px rgba(255,255,255,0.35), inset 0 -4px 8px rgba(0,0,0,0.45), 0 4px 10px rgba(0,0,0,0.4);
+      }
+      .langbtn[aria-pressed="true"] {
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold-deep));
+        color: #241a02; border-color: #ffe9a8;
+      }
+
+      /* ---------- Law of the house ---------- */
+      .law {
+        margin: 20px auto 8px; max-width: 880px;
+        background: linear-gradient(180deg, var(--navy-2), var(--navy-1));
+        border: 2px solid var(--gold);
+        border-radius: 16px;
+        padding: 18px 22px;
+        text-align: center;
+        box-shadow: 0 8px 24px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.15);
+      }
+      .law .law-title {
+        font-family: var(--serif); color: var(--gold-bright);
+        font-size: 1.25rem; letter-spacing: 0.08em; margin: 0 0 6px;
+      }
+      .law p { margin: 4px 0; font-size: 1.12rem; }
+
+      /* ---------- Room doors ---------- */
+      .door {
+        display: flex; align-items: center; gap: 16px; width: 100%;
+        margin-top: 26px; padding: 20px 22px; cursor: pointer; text-align: left;
+        font-family: var(--serif); color: var(--gold-bright);
+        font-size: clamp(1.5rem, 5vw, 2.1rem); letter-spacing: 0.03em;
+        background: linear-gradient(180deg, var(--navy-3), var(--navy-2));
+        border: 2px solid var(--line); border-radius: 18px;
+        box-shadow: inset 0 2px 3px rgba(255,255,255,0.25), inset 0 -6px 12px rgba(0,0,0,0.4), 0 8px 20px rgba(0,0,0,0.4);
+        min-height: 76px;
+      }
+      .door:active { transform: translateY(1px); }
+      .door .door-icon { font-size: 1.4em; line-height: 1; }
+      .door .door-arrow { margin-left: auto; font-size: 1em; color: var(--gold); transition: transform 0.25s ease; }
+      .door[aria-expanded="true"] .door-arrow { transform: rotate(180deg); }
+      .room {
+        border: 2px solid var(--line); border-top: none;
+        border-radius: 0 0 18px 18px;
+        background: linear-gradient(180deg, rgba(16,31,82,0.65), rgba(10,20,56,0.85));
+        padding: 22px 20px 26px; margin-top: -14px; padding-top: 30px;
+      }
+      .room[hidden] { display: none; }
+      .room h3 {
+        font-family: var(--serif); color: var(--gold-bright);
+        font-size: 1.35rem; margin: 22px 0 10px; letter-spacing: 0.02em;
+      }
+      .room h3:first-child { margin-top: 0; }
+
+      /* ---------- Drop / pick area ---------- */
+      .drop {
+        border: 3px dashed rgba(233,196,92,0.55); border-radius: 16px;
+        padding: 30px 18px; text-align: center; cursor: pointer;
+        background: rgba(5,11,38,0.5);
+        min-height: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      }
+      .drop:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 3px; }
+      .drop.dragging { border-color: var(--gold-bright); background: rgba(233,196,92,0.12); }
+      .drop .drop-big { font-size: 1.35rem; font-weight: 700; }
+      .drop .drop-small { color: var(--ink-soft); font-size: 1rem; }
+      .drop .drop-icon { font-size: 2.4rem; line-height: 1; }
+      .filename { margin-top: 12px; font-size: 1.1rem; word-break: break-all; }
+      .filename strong { color: var(--gold-bright); }
+
+      /* ---------- Jewel buttons ---------- */
+      .jewels { display: flex; flex-wrap: wrap; gap: 12px; }
+      .jewel {
+        font-family: var(--sans); font-weight: 700; font-size: 1.15rem;
+        min-height: 58px; padding: 12px 24px; border-radius: 14px; cursor: pointer;
+        color: #fff; border: 2px solid rgba(255,255,255,0.35);
+        text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+        box-shadow: inset 0 2px 3px rgba(255,255,255,0.55), inset 0 -6px 10px rgba(0,0,0,0.35), 0 5px 12px rgba(0,0,0,0.45);
+      }
+      .jewel:active { transform: translateY(2px); }
+      .jewel.sapphire { background: linear-gradient(180deg, #5db1ff, #1663d9 55%, #0d3f96); }
+      .jewel.ruby     { background: linear-gradient(180deg, #ff8f8f, #d81f3c 55%, #8f0f26); }
+      .jewel.emerald  { background: linear-gradient(180deg, #5fe8ab, #0d9e5f 55%, #066b3e); }
+      .jewel.amethyst { background: linear-gradient(180deg, #c79bff, #7b2fd4 55%, #4c168c); }
+      .jewel.gold     { background: linear-gradient(180deg, #ffe08a, #e09b12 55%, #9c6a05); color: #2a1d00; text-shadow: 0 1px 0 rgba(255,255,255,0.4); }
+      .jewel[aria-pressed="true"] {
+        outline: 3px solid var(--gold-bright); outline-offset: 2px;
+        filter: brightness(1.18);
+      }
+      .jewel:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(0.4); }
+      .jewel.big { font-size: 1.35rem; min-height: 68px; padding: 16px 30px; width: 100%; }
+      @media (min-width: 640px) { .jewel.big { width: auto; min-width: 320px; } }
+
+      /* ---------- Slider & fields ---------- */
+      .slider-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+      input[type="range"] {
+        flex: 1 1 240px; min-height: 48px; accent-color: var(--gold);
+        height: 48px; cursor: pointer;
+      }
+      .slider-val { font-size: 1.5rem; font-weight: 700; color: var(--gold-bright); min-width: 4.5ch; text-align: center; }
+      .numfields { display: flex; gap: 16px; flex-wrap: wrap; }
+      .numfield { flex: 1 1 160px; }
+      .numfield label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 1.1rem; }
+      .numfield input {
+        width: 100%; font-size: 1.4rem; padding: 12px 14px; min-height: 58px;
+        border-radius: 12px; border: 2px solid var(--line);
+        background: #060f33; color: var(--ink); font-family: var(--sans);
+      }
+
+      /* ---------- Status, progress, results ---------- */
+      .status { margin-top: 14px; font-size: 1.1rem; min-height: 1.4em; }
+      .status.error { color: #ffb3b3; }
+      .progress-wrap { margin-top: 16px; }
+      .progress-track {
+        height: 34px; border-radius: 999px; overflow: hidden;
+        background: #060f33; border: 2px solid var(--line);
+      }
+      .progress-fill {
+        height: 100%; width: 0%;
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold-deep));
+        transition: width 0.2s ease;
+      }
+      .progress-pct { font-size: 1.6rem; font-weight: 700; color: var(--gold-bright); text-align: center; margin-top: 8px; }
+      .result { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 20px; }
+      .result[hidden] { display: none; }
+      .result img, .result video {
+        max-width: 100%; height: auto; border-radius: 12px; display: block;
+        border: 2px solid var(--line); background: #000;
+      }
+      .result video { width: 100%; }
+      .sizes { font-size: 1.45rem; font-weight: 700; margin: 16px 0; color: var(--ink); }
+      .sizes .arrow { color: var(--gold-bright); padding: 0 6px; }
+      .savebtn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        text-decoration: none;
+      }
+      .small { font-size: 0.98rem; color: var(--ink-soft); }
+      .note { margin-top: 14px; }
+
+      /* ---------- How it works ---------- */
+      .steps { margin: 0; padding-left: 1.4em; }
+      .steps li { margin: 10px 0; font-size: 1.12rem; }
+      .steps strong { color: var(--gold-bright); font-family: var(--serif); }
+
+      /* ---------- Footer ---------- */
+      footer { text-align: center; margin-top: 46px; padding: 26px 14px 10px; border-top: 1px solid var(--line); }
+      footer .f1 { font-family: var(--serif); font-size: 1.25rem; color: var(--gold-bright); margin: 0; }
+      footer .f2 { font-size: 1rem; color: var(--ink); margin: 6px 0 0; }
+      footer .f3 { font-size: 0.85rem; color: var(--ink-soft); margin: 6px 0 0; }
+      footer .feedback { margin-top: 16px; font-size: 1.02rem; }
+      footer a { color: var(--gold-bright); padding: 8px 4px; display: inline-block; min-height: 36px; }
+
+      @media (max-width: 480px) {
+        body { font-size: 18px; }
+        .jewel { flex: 1 1 40%; }
+        .room { padding: 26px 14px 22px; }
+      }
+      @media (min-width: 1600px) {
+        .wrap { max-width: 1280px; }
+        body { font-size: 21px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HERO ================= -->
+      <header class="hero">
+        <h1>SG CONVERTER</h1>
+        <p class="tagline" data-i18n="tagline">Change your photos and videos into the shape you need — lighter, shareable, yours.</p>
+        <p class="edition" data-i18n="edition">First Edition</p>
+      </header>
+
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" class="langbtn" id="langEn" aria-pressed="true">ENGLISH</button>
+        <button type="button" class="langbtn" id="langJa" aria-pressed="false">日本語</button>
+      </div>
+
+      <!-- ================= LAW OF THE HOUSE ================= -->
+      <section class="law" aria-label="Privacy promise">
+        <p class="law-title" data-i18n="lawTitle">⚖ THE LAW OF THE HOUSE</p>
+        <p data-i18n="lawBody">Everything converts INSIDE your own device. Your files are never uploaded anywhere. No account. No server keeps anything.</p>
+      </section>
+
+      <!-- ================= PHOTO ROOM ================= -->
+      <button type="button" class="door" id="photoDoor" aria-expanded="false" aria-controls="photoRoom">
+        <span class="door-icon" aria-hidden="true">📸</span>
+        <span data-i18n="photoDoor">PHOTO ROOM</span>
+        <span class="door-arrow" aria-hidden="true">▾</span>
+      </button>
+      <section class="room" id="photoRoom" hidden>
+        <h3 data-i18n="photoPickTitle">1 · Choose a photo</h3>
+        <div class="drop" id="photoDrop" role="button" tabindex="0" aria-label="Choose a photo">
+          <span class="drop-icon" aria-hidden="true">🖼️</span>
+          <span class="drop-big" data-i18n="dropBig">Tap here to pick a photo — or drop it here</span>
+          <span class="drop-small" data-i18n="photoFormats">PNG · JPG · WebP · HEIC (where your browser can read it)</span>
+        </div>
+        <input type="file" id="photoInput" accept="image/*,.heic,.heif" hidden />
+        <p class="filename" id="photoName" hidden></p>
+
+        <h3 data-i18n="photoFormatTitle">2 · New shape</h3>
+        <div class="jewels" role="group" aria-label="Output format">
+          <button type="button" class="jewel sapphire" data-pformat="jpeg" aria-pressed="true">JPG</button>
+          <button type="button" class="jewel emerald" data-pformat="png" aria-pressed="false">PNG</button>
+          <button type="button" class="jewel amethyst" data-pformat="webp" aria-pressed="false">WebP</button>
+        </div>
+
+        <h3 data-i18n="qualityTitle">3 · Quality</h3>
+        <div class="slider-row">
+          <input type="range" id="quality" min="50" max="100" step="1" value="92" aria-label="Quality" />
+          <span class="slider-val"><span id="qualityVal">92</span>%</span>
+        </div>
+        <p class="small" data-i18n="qualityHint">Higher quality = clearer picture, bigger file. 92 is a happy place.</p>
+
+        <h3 data-i18n="sizeTitle">4 · Size</h3>
+        <div class="jewels" role="group" aria-label="Size">
+          <button type="button" class="jewel sapphire" data-pscale="1" aria-pressed="true" data-i18n="sizeOriginal">Original</button>
+          <button type="button" class="jewel sapphire" data-pscale="0.75" aria-pressed="false">75%</button>
+          <button type="button" class="jewel sapphire" data-pscale="0.5" aria-pressed="false">50%</button>
+          <button type="button" class="jewel sapphire" data-pscale="0.25" aria-pressed="false">25%</button>
+        </div>
+
+        <h3 data-i18n="convertTitle">5 · Convert</h3>
+        <button type="button" class="jewel gold big" id="photoConvert" data-i18n="convertBtn">🔄 CONVERT</button>
+        <p class="status" id="photoStatus" role="status"></p>
+
+        <div class="result" id="photoResult" hidden>
+          <img id="photoOut" alt="" />
+          <p class="sizes" id="photoSizes"></p>
+          <a class="jewel emerald big savebtn" id="photoSave" href="#" download data-i18n="saveBtn">💾 SAVE</a>
+        </div>
+      </section>
+
+      <!-- ================= VIDEO ROOM ================= -->
+      <button type="button" class="door" id="videoDoor" aria-expanded="false" aria-controls="videoRoom">
+        <span class="door-icon" aria-hidden="true">🎬</span>
+        <span data-i18n="videoDoor">VIDEO ROOM</span>
+        <span class="door-arrow" aria-hidden="true">▾</span>
+      </button>
+      <section class="room" id="videoRoom" hidden>
+        <h3 data-i18n="engineTitle">1 · Start the video engine</h3>
+        <button type="button" class="jewel gold big" id="loadEngine" data-i18n="loadEngineBtn">⚙ LOAD THE VIDEO ENGINE</button>
+        <p class="small note" data-i18n="engineNote">The engine is a one-time download of about 30 MB from a public CDN. After it arrives, all converting happens inside your device — your videos are never uploaded.</p>
+        <p class="status" id="engineStatus" role="status"></p>
+
+        <h3 data-i18n="videoPickTitle">2 · Choose a video</h3>
+        <div class="drop" id="videoDrop" role="button" tabindex="0" aria-label="Choose a video">
+          <span class="drop-icon" aria-hidden="true">🎞️</span>
+          <span class="drop-big" data-i18n="dropBigVideo">Tap here to pick a video — or drop it here</span>
+          <span class="drop-small" data-i18n="videoFormats">MP4 · WebM · MOV</span>
+        </div>
+        <input type="file" id="videoInput" accept="video/*" hidden />
+        <p class="filename" id="videoName" hidden></p>
+
+        <h3 data-i18n="jobTitle">3 · Choose the job</h3>
+        <div class="jewels" role="group" aria-label="Video job">
+          <button type="button" class="jewel sapphire" data-vjob="shrink" aria-pressed="true" data-i18n="jobShrink">📦 Shrink for sharing</button>
+          <button type="button" class="jewel emerald" data-vjob="toWebm" aria-pressed="false">MP4 → WebM</button>
+          <button type="button" class="jewel amethyst" data-vjob="toMp4" aria-pressed="false">WebM → MP4</button>
+          <button type="button" class="jewel ruby" data-vjob="trim" aria-pressed="false" data-i18n="jobTrim">✂ Trim</button>
+        </div>
+        <div class="numfields" id="trimFields" hidden style="margin-top:16px;">
+          <div class="numfield">
+            <label for="trimStart" data-i18n="trimStartLabel">Start (seconds)</label>
+            <input type="number" id="trimStart" min="0" step="1" value="0" inputmode="numeric" />
+          </div>
+          <div class="numfield">
+            <label for="trimEnd" data-i18n="trimEndLabel">End (seconds)</label>
+            <input type="number" id="trimEnd" min="1" step="1" value="10" inputmode="numeric" />
+          </div>
+        </div>
+
+        <h3 data-i18n="convertTitleV">4 · Convert</h3>
+        <button type="button" class="jewel gold big" id="videoConvert" data-i18n="convertBtn">🔄 CONVERT</button>
+        <div class="progress-wrap" id="progressWrap" hidden>
+          <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+          <p class="progress-pct" id="progressPct">0%</p>
+        </div>
+        <p class="status" id="videoStatus" role="status"></p>
+        <p class="small note" data-i18n="videoHonest">Short clips are happiest on a phone. Long films are better on a computer. Conversion speed depends on your device.</p>
+
+        <div class="result" id="videoResult" hidden>
+          <video id="videoOut" controls playsinline></video>
+          <p class="sizes" id="videoSizes"></p>
+          <a class="jewel emerald big savebtn" id="videoSave" href="#" download data-i18n="saveBtn">💾 SAVE</a>
+        </div>
+      </section>
+
+      <!-- ================= HOW IT WORKS ================= -->
+      <button type="button" class="door" id="howDoor" aria-expanded="false" aria-controls="howRoom">
+        <span class="door-icon" aria-hidden="true">💡</span>
+        <span data-i18n="howDoor">HOW SG CONVERTER WORKS</span>
+        <span class="door-arrow" aria-hidden="true">▾</span>
+      </button>
+      <section class="room" id="howRoom" hidden>
+        <ol class="steps">
+          <li><strong data-i18n="step1t">Pick.</strong> <span data-i18n="step1">Choose a photo or a video from your device. It stays on your device — nothing is sent anywhere.</span></li>
+          <li><strong data-i18n="step2t">Convert.</strong> <span data-i18n="step2">Your own device does the work: photos are reshaped instantly by the built-in Canvas engine; videos are handled by the free FFmpeg engine, loaded once from a public CDN and then running entirely on your device.</span></li>
+          <li><strong data-i18n="step3t">Save.</strong> <span data-i18n="step3">Check the result, see the old size and the new size, then tap SAVE to keep the new file. The original is never touched.</span></li>
+        </ol>
+      </section>
+
+      <!-- ================= FOOTER ================= -->
+      <footer>
+        <p class="f1">Created by Nick Santiago</p>
+        <p class="f2">Powered by Muse AI</p>
+        <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed</p>
+        <p class="feedback"><span data-i18n="feedback">Feedback is welcome:</span> <a href="mailto:safewayguardian@gmail.com">safewayguardian@gmail.com</a></p>
+      </footer>
+
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ==================== LANGUAGE ==================== */
+      var STRINGS = {
+        en: {
+          tagline: "Change your photos and videos into the shape you need — lighter, shareable, yours.",
+          edition: "First Edition",
+          lawTitle: "⚖ THE LAW OF THE HOUSE",
+          lawBody: "Everything converts INSIDE your own device. Your files are never uploaded anywhere. No account. No server keeps anything.",
+          photoDoor: "PHOTO ROOM",
+          videoDoor: "VIDEO ROOM",
+          howDoor: "HOW SG CONVERTER WORKS",
+          photoPickTitle: "1 · Choose a photo",
+          dropBig: "Tap here to pick a photo — or drop it here",
+          photoFormats: "PNG · JPG · WebP · HEIC (where your browser can read it)",
+          photoFormatTitle: "2 · New shape",
+          qualityTitle: "3 · Quality",
+          qualityHint: "Higher quality = clearer picture, bigger file. 92 is a happy place.",
+          sizeTitle: "4 · Size",
+          sizeOriginal: "Original",
+          convertTitle: "5 · Convert",
+          convertTitleV: "4 · Convert",
+          convertBtn: "🔄 CONVERT",
+          saveBtn: "💾 SAVE",
+          engineTitle: "1 · Start the video engine",
+          loadEngineBtn: "⚙ LOAD THE VIDEO ENGINE",
+          engineNote: "The engine is a one-time download of about 30 MB from a public CDN. After it arrives, all converting happens inside your device — your videos are never uploaded.",
+          videoPickTitle: "2 · Choose a video",
+          dropBigVideo: "Tap here to pick a video — or drop it here",
+          videoFormats: "MP4 · WebM · MOV",
+          jobTitle: "3 · Choose the job",
+          jobShrink: "📦 Shrink for sharing",
+          jobTrim: "✂ Trim",
+          trimStartLabel: "Start (seconds)",
+          trimEndLabel: "End (seconds)",
+          videoHonest: "Short clips are happiest on a phone. Long films are better on a computer. Conversion speed depends on your device.",
+          step1t: "Pick.",
+          step1: "Choose a photo or a video from your device. It stays on your device — nothing is sent anywhere.",
+          step2t: "Convert.",
+          step2: "Your own device does the work: photos are reshaped instantly by the built-in Canvas engine; videos are handled by the free FFmpeg engine, loaded once from a public CDN and then running entirely on your device.",
+          step3t: "Save.",
+          step3: "Check the result, see the old size and the new size, then tap SAVE to keep the new file. The original is never touched.",
+          feedback: "Feedback is welcome:",
+          chosen: "Chosen:",
+          noPhoto: "Please choose a photo first.",
+          photoWorking: "Converting…",
+          photoDone: "Done! Here is your new picture.",
+          photoReadFail: "This browser could not read that photo. HEIC photos open only in some browsers — please try a JPG or PNG, or open this page in Safari.",
+          engineLoading: "Loading the engine… this can take a little while the first time.",
+          engineReady: "The engine is ready. ✅",
+          engineLoaded: "Engine already loaded. ✅",
+          engineFail: "The video engine could not load on this device or browser. Please check your connection and try again — the Photo Room above still works fully.",
+          noVideo: "Please choose a video first.",
+          needEngine: "Please load the video engine first (step 1).",
+          videoWorking: "Converting… please keep this page open.",
+          videoDone: "Done! Play it to check, then save it.",
+          videoFail: "That conversion did not finish. A shorter clip, or a computer, may work better. Your original file is untouched.",
+          trimBad: "Please check the trim times: the end must be later than the start.",
+          workingPct: "Working…"
+        },
+        ja: {
+          tagline: "写真と動画を、必要な形に変えましょう — 軽く、共有しやすく、あなたのままに。",
+          edition: "ファースト・エディション",
+          lawTitle: "⚖ この家の掟",
+          lawBody: "すべての変換は、あなたの端末の「中」で行われます。ファイルがどこかへアップロードされることは決してありません。アカウント不要。サーバーには何も残りません。",
+          photoDoor: "写真の部屋",
+          videoDoor: "動画の部屋",
+          howDoor: "SG CONVERTER の仕組み",
+          photoPickTitle: "1 · 写真を選ぶ",
+          dropBig: "ここをタップして写真を選ぶ — またはここへドロップ",
+          photoFormats: "PNG · JPG · WebP · HEIC（ブラウザが読める場合）",
+          photoFormatTitle: "2 · 新しい形",
+          qualityTitle: "3 · 画質",
+          qualityHint: "画質が高いほど鮮明になりますが、ファイルは大きくなります。92 がおすすめです。",
+          sizeTitle: "4 · 大きさ",
+          sizeOriginal: "元の大きさ",
+          convertTitle: "5 · 変換する",
+          convertTitleV: "4 · 変換する",
+          convertBtn: "🔄 変換する",
+          saveBtn: "💾 保存する",
+          engineTitle: "1 · 動画エンジンを起動する",
+          loadEngineBtn: "⚙ 動画エンジンを読み込む",
+          engineNote: "エンジンは、公開CDNから一度だけ約30MBをダウンロードします。届いたあとは、すべての変換があなたの端末の中で行われます — 動画がアップロードされることはありません。",
+          videoPickTitle: "2 · 動画を選ぶ",
+          dropBigVideo: "ここをタップして動画を選ぶ — またはここへドロップ",
+          videoFormats: "MP4 · WebM · MOV",
+          jobTitle: "3 · 作業を選ぶ",
+          jobShrink: "📦 共有用に小さくする",
+          jobTrim: "✂ トリミング",
+          trimStartLabel: "開始（秒）",
+          trimEndLabel: "終了（秒）",
+          videoHonest: "短いクリップはスマートフォンが得意です。長い動画はパソコンのほうが向いています。変換の速さは端末によって変わります。",
+          step1t: "選ぶ。",
+          step1: "端末から写真や動画を選びます。ファイルは端末の中にとどまり、どこへも送信されません。",
+          step2t: "変換する。",
+          step2: "作業はあなたの端末自身が行います。写真は内蔵のCanvasエンジンで瞬時に変換され、動画は無料のFFmpegエンジンが担当します。エンジンは公開CDNから一度だけ読み込まれ、その後はすべて端末の中で動きます。",
+          step3t: "保存する。",
+          step3: "結果を確認し、元の大きさと新しい大きさを見比べてから「保存する」をタップしてください。元のファイルには一切触れません。",
+          feedback: "ご意見・ご感想はこちら:",
+          chosen: "選択中:",
+          noPhoto: "まず写真を選んでください。",
+          photoWorking: "変換中…",
+          photoDone: "できました！新しい写真です。",
+          photoReadFail: "このブラウザでは、その写真を読み込めませんでした。HEIC写真は一部のブラウザでしか開けません — JPGかPNGをお試しいただくか、Safariでこのページを開いてください。",
+          engineLoading: "エンジンを読み込んでいます…初回は少し時間がかかることがあります。",
+          engineReady: "エンジンの準備ができました。✅",
+          engineLoaded: "エンジンは読み込み済みです。✅",
+          engineFail: "この端末またはブラウザでは、動画エンジンを読み込めませんでした。接続を確認してもう一度お試しください — 上の「写真の部屋」はそのまま使えます。",
+          noVideo: "まず動画を選んでください。",
+          needEngine: "まず動画エンジンを読み込んでください（手順1）。",
+          videoWorking: "変換中…このページを開いたままにしてください。",
+          videoDone: "できました！再生して確認してから、保存してください。",
+          videoFail: "変換を終えられませんでした。もっと短いクリップ、またはパソコンでうまくいくことがあります。元のファイルには触れていません。",
+          trimBad: "トリミングの時刻を確認してください。終了は開始より後でなければなりません。",
+          workingPct: "処理中…"
+        }
+      };
+      var lang = "en";
+      function t(key) { return (STRINGS[lang] && STRINGS[lang][key]) || STRINGS.en[key] || key; }
+
+      function applyLang() {
+        document.documentElement.lang = lang === "ja" ? "ja" : "en";
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (STRINGS[lang][key]) nodes[i].textContent = STRINGS[lang][key];
+        }
+        document.getElementById("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        document.getElementById("langJa").setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+        refreshFileLabels();
+      }
+      document.getElementById("langEn").addEventListener("click", function () { lang = "en"; applyLang(); });
+      document.getElementById("langJa").addEventListener("click", function () { lang = "ja"; applyLang(); });
+
+      /* ==================== HELPERS ==================== */
+      function fmtSize(bytes) {
+        if (bytes == null || isNaN(bytes)) return "?";
+        if (bytes < 1024) return bytes + " B";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1).replace(/\.0$/, "") + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1).replace(/\.0$/, "") + " MB";
+      }
+      function sizesLine(oldBytes, newBytes) {
+        return fmtSize(oldBytes) + ' <span class="arrow">→</span> ' + fmtSize(newBytes);
+      }
+      function wireDrop(dropEl, inputEl, onFile) {
+        dropEl.addEventListener("click", function () { inputEl.click(); });
+        dropEl.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inputEl.click(); }
+        });
+        inputEl.addEventListener("change", function () {
+          if (inputEl.files && inputEl.files[0]) onFile(inputEl.files[0]);
+        });
+        ["dragenter", "dragover"].forEach(function (ev) {
+          dropEl.addEventListener(ev, function (e) { e.preventDefault(); dropEl.classList.add("dragging"); });
+        });
+        ["dragleave", "drop"].forEach(function (ev) {
+          dropEl.addEventListener(ev, function (e) { e.preventDefault(); dropEl.classList.remove("dragging"); });
+        });
+        dropEl.addEventListener("drop", function (e) {
+          var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (f) onFile(f);
+        });
+      }
+      function jewelGroup(selector, onPick) {
+        var btns = document.querySelectorAll(selector);
+        btns.forEach(function (b) {
+          b.addEventListener("click", function () {
+            btns.forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
+            b.setAttribute("aria-pressed", "true");
+            onPick(b);
+          });
+        });
+      }
+      function wireDoor(doorId, roomId) {
+        var door = document.getElementById(doorId), room = document.getElementById(roomId);
+        door.addEventListener("click", function () {
+          var open = room.hidden;
+          room.hidden = !open;
+          door.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+      }
+      wireDoor("photoDoor", "photoRoom");
+      wireDoor("videoDoor", "videoRoom");
+      wireDoor("howDoor", "howRoom");
+
+      /* ==================== PHOTO ROOM ==================== */
+      var photoFile = null, photoFormat = "jpeg", photoScale = 1, photoURL = null;
+
+      var photoNameEl = document.getElementById("photoName");
+      var videoNameEl = document.getElementById("videoName");
+      function refreshFileLabels() {
+        if (photoFile) photoNameEl.innerHTML = t("chosen") + " <strong></strong> (" + fmtSize(photoFile.size) + ")";
+        if (photoFile) photoNameEl.querySelector("strong").textContent = photoFile.name;
+        if (videoFile) videoNameEl.innerHTML = t("chosen") + " <strong></strong> (" + fmtSize(videoFile.size) + ")";
+        if (videoFile) videoNameEl.querySelector("strong").textContent = videoFile.name;
+      }
+
+      wireDrop(document.getElementById("photoDrop"), document.getElementById("photoInput"), function (f) {
+        photoFile = f;
+        photoNameEl.hidden = false;
+        refreshFileLabels();
+        document.getElementById("photoResult").hidden = true;
+        setStatus("photoStatus", "");
+      });
+      jewelGroup("[data-pformat]", function (b) { photoFormat = b.getAttribute("data-pformat"); });
+      jewelGroup("[data-pscale]", function (b) { photoScale = parseFloat(b.getAttribute("data-pscale")); });
+
+      var qualityEl = document.getElementById("quality");
+      qualityEl.addEventListener("input", function () {
+        document.getElementById("qualityVal").textContent = qualityEl.value;
+      });
+
+      function setStatus(id, msg, isError) {
+        var el = document.getElementById(id);
+        el.textContent = msg;
+        el.className = "status" + (isError ? " error" : "");
+      }
+
+      document.getElementById("photoConvert").addEventListener("click", function () {
+        if (!photoFile) { setStatus("photoStatus", t("noPhoto"), true); return; }
+        setStatus("photoStatus", t("photoWorking"));
+        var url = URL.createObjectURL(photoFile);
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var w = Math.max(1, Math.round(img.naturalWidth * photoScale));
+            var h = Math.max(1, Math.round(img.naturalHeight * photoScale));
+            var canvas = document.createElement("canvas");
+            canvas.width = w; canvas.height = h;
+            var ctx = canvas.getContext("2d");
+            if (photoFormat === "jpeg") { ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, w, h); }
+            ctx.drawImage(img, 0, 0, w, h);
+            URL.revokeObjectURL(url);
+            var mime = "image/" + photoFormat;
+            canvas.toBlob(function (blob) {
+              if (!blob) { setStatus("photoStatus", t("photoReadFail"), true); return; }
+              if (photoURL) URL.revokeObjectURL(photoURL);
+              photoURL = URL.createObjectURL(blob);
+              var out = document.getElementById("photoOut");
+              out.src = photoURL;
+              out.alt = photoFile.name;
+              document.getElementById("photoSizes").innerHTML = sizesLine(photoFile.size, blob.size);
+              var save = document.getElementById("photoSave");
+              save.href = photoURL;
+              var base = photoFile.name.replace(/\.[^.]+$/, "") || "photo";
+              var ext = photoFormat === "jpeg" ? "jpg" : photoFormat;
+              save.setAttribute("download", base + "-sg." + ext);
+              document.getElementById("photoResult").hidden = false;
+              setStatus("photoStatus", t("photoDone"));
+            }, mime, parseInt(qualityEl.value, 10) / 100);
+          } catch (err) {
+            setStatus("photoStatus", t("photoReadFail"), true);
+          }
+        };
+        img.onerror = function () {
+          URL.revokeObjectURL(url);
+          setStatus("photoStatus", t("photoReadFail"), true);
+        };
+        img.src = url;
+      });
+
+      /* ==================== VIDEO ROOM ==================== */
+      var videoFile = null, videoJob = "shrink", videoURL = null;
+      var ffmpeg = null, ffmpegLoaded = false, ffmpegLoading = false;
+
+      wireDrop(document.getElementById("videoDrop"), document.getElementById("videoInput"), function (f) {
+        videoFile = f;
+        videoNameEl.hidden = false;
+        refreshFileLabels();
+        document.getElementById("videoResult").hidden = true;
+        setStatus("videoStatus", "");
+      });
+      jewelGroup("[data-vjob]", function (b) {
+        videoJob = b.getAttribute("data-vjob");
+        document.getElementById("trimFields").hidden = videoJob !== "trim";
+      });
+
+      function loadScript(src) {
+        return new Promise(function (resolve, reject) {
+          var s = document.createElement("script");
+          s.src = src;
+          s.onload = resolve;
+          s.onerror = reject;
+          document.head.appendChild(s);
+        });
+      }
+
+      document.getElementById("loadEngine").addEventListener("click", function () {
+        if (ffmpegLoaded) { setStatus("engineStatus", t("engineLoaded")); return; }
+        if (ffmpegLoading) return;
+        ffmpegLoading = true;
+        setStatus("engineStatus", t("engineLoading"));
+        loadScript("https://unpkg.com/@ffmpeg/ffmpeg@0.11.0/dist/ffmpeg.min.js")
+          .then(function () {
+            if (!window.FFmpeg || !window.FFmpeg.createFFmpeg) throw new Error("no FFmpeg global");
+            ffmpeg = window.FFmpeg.createFFmpeg({
+              corePath: "https://unpkg.com/@ffmpeg/core@0.11.0/dist/ffmpeg-core.js",
+              log: false
+            });
+            ffmpeg.setProgress(function (p) {
+              var pct = Math.max(0, Math.min(100, Math.round((p.ratio || 0) * 100)));
+              document.getElementById("progressFill").style.width = pct + "%";
+              document.getElementById("progressPct").textContent = pct + "%";
+            });
+            return ffmpeg.load();
+          })
+          .then(function () {
+            ffmpegLoaded = true; ffmpegLoading = false;
+            setStatus("engineStatus", t("engineReady"));
+          })
+          .catch(function () {
+            ffmpegLoading = false;
+            setStatus("engineStatus", t("engineFail"), true);
+          });
+      });
+
+      function inputExt(f) {
+        var m = /\.([a-z0-9]+)$/i.exec(f.name || "");
+        if (m) return m[1].toLowerCase();
+        if (f.type.indexOf("webm") >= 0) return "webm";
+        if (f.type.indexOf("quicktime") >= 0) return "mov";
+        return "mp4";
+      }
+
+      document.getElementById("videoConvert").addEventListener("click", function () {
+        if (!ffmpegLoaded) { setStatus("videoStatus", t("needEngine"), true); return; }
+        if (!videoFile) { setStatus("videoStatus", t("noVideo"), true); return; }
+
+        var start = parseFloat(document.getElementById("trimStart").value);
+        var end = parseFloat(document.getElementById("trimEnd").value);
+        if (videoJob === "trim" && (isNaN(start) || isNaN(end) || start < 0 || end <= start)) {
+          setStatus("videoStatus", t("trimBad"), true); return;
+        }
+
+        var btn = document.getElementById("videoConvert");
+        btn.disabled = true;
+        document.getElementById("videoResult").hidden = true;
+        document.getElementById("progressWrap").hidden = false;
+        document.getElementById("progressFill").style.width = "0%";
+        document.getElementById("progressPct").textContent = "0%";
+        setStatus("videoStatus", t("videoWorking"));
+
+        var ext = inputExt(videoFile);
+        var inName = "input." + ext;
+        var outName, args, outMime;
+        if (videoJob === "shrink") {
+          outName = "output.mp4"; outMime = "video/mp4";
+          args = ["-i", inName,
+            "-vf", "scale='min(1280,iw)':'min(720,ih)':force_original_aspect_ratio=decrease,pad='ceil(iw/2)*2':'ceil(ih/2)*2'",
+            "-c:v", "libx264", "-crf", "26", "-preset", "veryfast",
+            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outName];
+        } else if (videoJob === "toWebm") {
+          outName = "output.webm"; outMime = "video/webm";
+          args = ["-i", inName,
+            "-c:v", "libvpx", "-crf", "10", "-b:v", "1500k",
+            "-c:a", "libvorbis", "-b:a", "128k", outName];
+        } else if (videoJob === "toMp4") {
+          outName = "output.mp4"; outMime = "video/mp4";
+          args = ["-i", inName,
+            "-c:v", "libx264", "-crf", "23", "-preset", "veryfast",
+            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outName];
+        } else { /* trim */
+          outName = "output.mp4"; outMime = "video/mp4";
+          args = ["-i", inName,
+            "-ss", String(start), "-to", String(end),
+            "-c:v", "libx264", "-crf", "23", "-preset", "veryfast",
+            "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", outName];
+        }
+
+        var fetchFile = window.FFmpeg.fetchFile;
+        Promise.resolve(fetchFile(videoFile))
+          .then(function (data) {
+            ffmpeg.FS("writeFile", inName, data);
+            return ffmpeg.run.apply(null, args);
+          })
+          .then(function () {
+            var data = ffmpeg.FS("readFile", outName);
+            var blob = new Blob([data.buffer], { type: outMime });
+            if (videoURL) URL.revokeObjectURL(videoURL);
+            videoURL = URL.createObjectURL(blob);
+            var player = document.getElementById("videoOut");
+            player.src = videoURL;
+            document.getElementById("videoSizes").innerHTML = sizesLine(videoFile.size, blob.size);
+            var save = document.getElementById("videoSave");
+            save.href = videoURL;
+            var base = videoFile.name.replace(/\.[^.]+$/, "") || "video";
+            save.setAttribute("download", base + "-sg." + (outName.split(".")[1]));
+            document.getElementById("videoResult").hidden = false;
+            document.getElementById("progressFill").style.width = "100%";
+            document.getElementById("progressPct").textContent = "100%";
+            setStatus("videoStatus", t("videoDone"));
+            try { ffmpeg.FS("unlink", inName); ffmpeg.FS("unlink", outName); } catch (e) {}
+          })
+          .catch(function () {
+            setStatus("videoStatus", t("videoFail"), true);
+          })
+          .then(function () { btn.disabled = false; });
+      });
+
+      applyLang();
+    </script>
+  </body>
+</html>
