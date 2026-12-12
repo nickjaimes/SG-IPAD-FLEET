@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only dark" />
+    <link rel="icon" href="data:," />
+    <title>QUENNE-MED BIO-FACTORY</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800&family=Noto+Serif+JP:wght@600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        color-scheme: only dark;
+        --bg:#04202a;
+        --bg2:#06303a;
+        --panel:#072934;
+        --panel2:#0a3543;
+        --panel3:#0d4152;
+        --gold:#d4af37;
+        --gold-soft:#ecd28a;
+        --gold-dim:rgba(212,175,55,.38);
+        --aqua:#7fe3d0;
+        --aqua-dim:#43b39e;
+        --ink:#f0f8f5;
+        --muted:#bcd8d0;
+        --faint:#8fb3a9;
+        --serif:"Playfair Display","Noto Serif JP",Georgia,serif;
+        --sans:"Noto Sans JP","Hiragino Kaku Gothic ProN","Yu Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        background:linear-gradient(180deg,#03161d 0%,var(--bg) 340px,var(--bg) 100%);
+        color:var(--ink);
+        font-family:var(--sans);
+        font-size:18px;
+        line-height:1.65;
+      }
+      button{ font-family:inherit; }
+      .wrap{ max-width:1180px; margin:0 auto; padding:0 20px 56px; min-width:0; }
+      h1,h2,h3{ font-family:var(--serif); overflow-wrap:anywhere; }
+      p{ overflow-wrap:anywhere; }
+
+      /* ---------- language bar ---------- */
+      .langbar{ display:flex; justify-content:flex-end; padding:16px 0 4px; }
+      .langtoggle{ display:flex; border:1px solid var(--gold-dim); border-radius:999px; overflow:hidden; background:rgba(0,0,0,.25); }
+      .langtoggle button{
+        min-height:44px; min-width:88px; padding:8px 18px;
+        background:transparent; color:var(--muted); border:0; cursor:pointer;
+        font-size:17px; font-weight:700; letter-spacing:.04em;
+      }
+      .langtoggle button[aria-pressed="true"]{ background:var(--gold); color:#231a02; }
+
+      /* ---------- hero ---------- */
+      .hero{ text-align:center; padding:26px 6px 10px; }
+      .hero .no{ color:var(--gold-soft); letter-spacing:.34em; font-size:15px; font-weight:700; text-transform:uppercase; }
+      .hero .inst{ color:var(--faint); letter-spacing:.22em; font-size:14px; margin-top:6px; text-transform:uppercase; }
+      .hero h1{
+        margin:14px 0 4px; font-size:clamp(38px,7.2vw,72px); line-height:1.08;
+        color:var(--gold-soft); font-weight:800; letter-spacing:.02em;
+      }
+      .hero .sub{ font-family:var(--serif); font-size:clamp(20px,3.4vw,30px); color:var(--ink); margin:6px 0 2px; }
+      .hero .tagline{ color:var(--aqua); font-size:clamp(16px,2.4vw,20px); margin:2px 0 0; }
+      .hero .meta{ margin-top:16px; color:var(--muted); font-size:16px; }
+      .hero .meta b{ color:var(--gold-soft); font-weight:700; }
+      .rule{ display:flex; align-items:center; gap:14px; margin:22px auto 4px; max-width:640px; }
+      .rule::before,.rule::after{ content:""; flex:1 1 0; height:1px; background:linear-gradient(90deg,transparent,var(--gold-dim)); min-width:0; }
+      .rule::after{ background:linear-gradient(90deg,var(--gold-dim),transparent); }
+      .rule svg{ flex:0 0 auto; }
+
+      /* ---------- honesty ---------- */
+      .honesty{
+        margin:26px 0 8px; border:2px solid var(--gold); border-radius:10px;
+        background:linear-gradient(180deg,rgba(212,175,55,.10),rgba(212,175,55,.04));
+        padding:22px 24px;
+      }
+      .honesty h2{ margin:0 0 10px; font-size:clamp(21px,3vw,26px); color:var(--gold-soft); }
+      .honesty p{ margin:0 0 12px; font-size:18px; color:var(--ink); }
+      .honesty p.ja{ color:var(--muted); }
+      .honesty p:last-child{ margin-bottom:0; }
+      .honesty strong{ color:var(--gold-soft); }
+
+      /* ---------- sections ---------- */
+      section{ margin-top:52px; min-width:0; }
+      .sec-head{ margin-bottom:8px; }
+      .sec-head .sys{ color:var(--aqua); letter-spacing:.26em; font-size:14px; font-weight:700; text-transform:uppercase; }
+      .sec-head h2{ margin:4px 0 6px; font-size:clamp(27px,4.6vw,40px); color:var(--ink); line-height:1.2; }
+      .sec-head .hint{ color:var(--muted); font-size:17px; margin:0; }
+      .motto{
+        margin:18px 0 4px; padding:16px 20px; text-align:center;
+        font-family:var(--serif); font-style:italic; font-size:clamp(20px,3.2vw,27px); color:var(--gold-soft);
+        border-top:1px solid var(--gold-dim); border-bottom:1px solid var(--gold-dim);
+      }
+
+      /* ---------- pipeline explorer ---------- */
+      .pipe-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+      .pipe-grid.stations{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+      .step-btn{
+        min-height:64px; text-align:left; cursor:pointer; width:100%;
+        background:var(--panel); color:var(--ink);
+        border:1px solid rgba(127,227,208,.22); border-radius:12px;
+        padding:14px 16px; display:flex; gap:12px; align-items:flex-start;
+      }
+      .step-btn:hover{ border-color:var(--aqua-dim); }
+      .step-btn[aria-pressed="true"]{ border-color:var(--gold); background:var(--panel2); box-shadow:0 0 0 1px var(--gold) inset; }
+      .step-btn .num{
+        flex:0 0 auto; width:38px; height:38px; border-radius:50%;
+        border:1.5px solid var(--gold); color:var(--gold-soft);
+        display:flex; align-items:center; justify-content:center;
+        font-family:var(--serif); font-weight:700; font-size:19px; margin-top:2px;
+      }
+      .step-btn[aria-pressed="true"] .num{ background:var(--gold); color:#231a02; }
+      .step-btn .nm{ font-weight:700; font-size:17.5px; line-height:1.35; overflow-wrap:anywhere; }
+      .step-btn .tg{ color:var(--faint); font-size:15px; line-height:1.4; margin-top:2px; overflow-wrap:anywhere; }
+
+      .detail{
+        margin-top:16px; background:var(--panel2); border:1px solid var(--gold-dim); border-radius:8px;
+        padding:22px 24px;
+      }
+      .detail .kicker{ color:var(--aqua); font-size:14px; letter-spacing:.2em; font-weight:700; text-transform:uppercase; }
+      .detail h3{ margin:6px 0 4px; font-size:clamp(23px,3.6vw,30px); color:var(--gold-soft); }
+      .detail .tag{ color:var(--aqua); font-size:17px; margin:0 0 10px; }
+      .detail .desc{ margin:0; font-size:18.5px; color:var(--ink); max-width:70ch; }
+      .stepper{ display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
+      .nav-btn{
+        min-height:48px; padding:10px 22px; cursor:pointer;
+        background:transparent; color:var(--gold-soft);
+        border:1.5px solid var(--gold); border-radius:999px;
+        font-size:17px; font-weight:700;
+      }
+      .nav-btn:hover:not(:disabled){ background:rgba(212,175,55,.14); }
+      .nav-btn:disabled{ opacity:.35; cursor:default; }
+      .nav-btn.solid{ background:var(--gold); color:#231a02; }
+      .nav-btn.solid:hover:not(:disabled){ background:var(--gold-soft); }
+
+      /* ---------- journey ---------- */
+      .journey{
+        background:var(--panel); border:1px solid rgba(127,227,208,.25); border-radius:14px;
+        padding:26px 26px 24px; margin-top:20px;
+      }
+      .journey .progress-line{ display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+      .journey .progress-label{ color:var(--gold-soft); font-weight:700; font-size:18px; }
+      .journey .progress-count{ color:var(--faint); font-size:15px; letter-spacing:.08em; }
+      .track{ height:10px; border-radius:99px; background:rgba(255,255,255,.10); margin:14px 0 20px; overflow:hidden; }
+      .track .fill{ height:100%; background:linear-gradient(90deg,var(--aqua-dim),var(--gold)); border-radius:99px; transition:width .35s ease; }
+      .journey h3{ margin:0 0 4px; font-size:clamp(23px,3.6vw,30px); color:var(--ink); }
+      .journey .scene{ margin:8px 0 0; font-size:19px; max-width:68ch; }
+      .journey .done-note{ color:var(--gold-soft); font-weight:700; margin-top:14px; font-size:18px; }
+      .dots{ display:flex; gap:8px; margin-top:18px; flex-wrap:wrap; }
+      .dots span{ width:12px; height:12px; border-radius:50%; border:1.5px solid var(--aqua-dim); }
+      .dots span.on{ background:var(--gold); border-color:var(--gold); }
+      .dots span.seen{ background:var(--aqua-dim); }
+
+      /* ---------- products ---------- */
+      .prod-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+      .prod-btn{
+        min-height:64px; cursor:pointer; width:100%; text-align:left;
+        background:var(--panel); color:var(--ink);
+        border:1px solid rgba(127,227,208,.22); border-radius:12px;
+        padding:16px; display:flex; gap:14px; align-items:center;
+      }
+      .prod-btn:hover{ border-color:var(--aqua-dim); }
+      .prod-btn[aria-pressed="true"]{ border-color:var(--gold); background:var(--panel2); box-shadow:0 0 0 1px var(--gold) inset; }
+      .prod-btn .ic{ flex:0 0 auto; width:46px; height:46px; border-radius:10px; background:rgba(127,227,208,.08); display:flex; align-items:center; justify-content:center; }
+      .prod-btn .nm{ font-weight:700; font-size:18.5px; line-height:1.35; overflow-wrap:anywhere; }
+
+      /* ---------- systems ---------- */
+      .sys-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:20px; }
+      .sys-card{ background:var(--panel); border:1px solid var(--gold-dim); border-radius:8px; padding:22px; min-width:0; }
+      .sys-card .ic{ width:52px; height:52px; border-radius:12px; background:rgba(212,175,55,.10); display:flex; align-items:center; justify-content:center; margin-bottom:12px; }
+      .sys-card h3{ margin:0 0 2px; font-size:22px; color:var(--gold-soft); }
+      .sys-card .role{ color:var(--aqua); font-weight:700; font-size:15px; letter-spacing:.14em; text-transform:uppercase; margin:0 0 8px; }
+      .sys-card p{ margin:0; color:var(--muted); font-size:17px; }
+
+      /* ---------- utilities ---------- */
+      .util-grid{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:20px; }
+      .tool{ background:var(--panel); border:1px solid rgba(127,227,208,.25); border-radius:14px; padding:22px; min-width:0; }
+      .tool h3{ margin:0 0 4px; font-size:23px; color:var(--ink); }
+      .tool .hint{ color:var(--muted); font-size:16px; margin:0 0 14px; }
+      .chip-row{ display:flex; flex-wrap:wrap; gap:8px; }
+      .chip{
+        min-height:44px; padding:8px 14px; cursor:pointer;
+        background:var(--bg2); color:var(--muted);
+        border:1px solid rgba(127,227,208,.3); border-radius:999px;
+        font-size:16px; font-weight:500;
+      }
+      .chip:hover{ border-color:var(--aqua); color:var(--ink); }
+      .chip[aria-pressed="true"]{ background:var(--gold); border-color:var(--gold); color:#231a02; font-weight:700; }
+      .tool .group-label{ color:var(--aqua); font-size:13.5px; letter-spacing:.18em; font-weight:700; text-transform:uppercase; margin:14px 0 8px; }
+      .tool .group-label:first-of-type{ margin-top:0; }
+      .tool-out{
+        margin-top:16px; background:var(--bg); border:1px solid var(--gold-dim); border-radius:8px; padding:16px 18px;
+      }
+      .tool-out h4{ margin:0 0 4px; font-family:var(--serif); font-size:21px; color:var(--gold-soft); }
+      .tool-out p{ margin:0; font-size:17px; color:var(--ink); }
+
+      /* ---------- family ---------- */
+      .family{ background:var(--panel); border:1px solid var(--gold-dim); border-radius:14px; padding:26px; margin-top:20px; }
+      .family p{ margin:0 0 14px; font-size:18px; color:var(--muted); max-width:72ch; }
+      .family p b{ color:var(--ink); }
+      .family a{
+        display:inline-flex; align-items:center; gap:10px;
+        min-height:52px; padding:12px 22px; border-radius:999px;
+        background:var(--gold); color:#231a02; font-weight:700; font-size:18px; text-decoration:none;
+      }
+      .family a:hover{ background:var(--gold-soft); }
+
+      /* ---------- footer ---------- */
+      .honesty.foot{ margin-top:52px; }
+      footer{ text-align:center; padding:38px 10px 6px; }
+      footer .l1{ font-family:var(--serif); font-size:22px; color:var(--gold-soft); margin:0; }
+      footer .l2{ font-size:15px; color:var(--muted); margin:6px 0 0; }
+      footer .l3{ font-size:12.5px; color:var(--faint); margin:6px 0 0; }
+
+      @media (max-width:900px){
+        .pipe-grid.stations{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+      }
+      @media (max-width:640px){
+        body{ font-size:17px; }
+        .wrap{ padding:0 14px 44px; }
+        .pipe-grid,.pipe-grid.stations,.prod-grid,.sys-grid,.util-grid{ grid-template-columns:minmax(0,1fr); }
+        .honesty{ padding:18px; }
+        .detail,.journey,.family,.tool{ padding:20px 18px; }
+        .stepper .nav-btn{ flex:1 1 40%; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .track .fill{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="langbar">
+        <div class="langtoggle" role="group" aria-label="Language / 言語">
+          <button type="button" id="btn-en" aria-pressed="true">EN</button>
+          <button type="button" id="btn-ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <header class="hero">
+        <div class="no" id="hero-no"></div>
+        <div class="inst" id="hero-inst"></div>
+        <h1>QUENNE-MED BIO-FACTORY</h1>
+        <p class="sub" id="hero-sub"></p>
+        <p class="tagline" id="hero-tag"></p>
+        <div class="rule" aria-hidden="true">
+          <svg width="34" height="44" viewBox="0 0 34 44" fill="none" stroke="#d4af37" stroke-width="2">
+            <path d="M8 2c0 10 18 12 18 20S8 32 8 42"/>
+            <path d="M26 2c0 10-18 12-18 20s18 10 18 20"/>
+            <path d="M11 9h12M9.5 22h15M11 35h12"/>
+          </svg>
+        </div>
+        <p class="meta" id="hero-meta"></p>
+      </header>
+
+      <div class="honesty" role="note">
+        <h2 id="honesty-title"></h2>
+        <p id="honesty-en"><strong>Honesty first:</strong> This page presents a founder's vision — a design concept of a possible future, for education only. It is <strong>NOT a medical service</strong>. It grows no organs. Nothing here exists, runs, treats, or diagnoses anything, and it claims no clinical validation or capability of any kind.</p>
+        <p class="ja" lang="ja"><strong>正直にお伝えします：</strong>これは創設者のビジョンであり、教育目的のデザインコンセプトです。医療サービスではありません。臓器を育てるものでも、診断・治療を行うものでもなく、臨床的な検証や能力を主張するものではありません。</p>
+      </div>
+
+      <!-- SYSTEM A -->
+      <section aria-labelledby="sec-a-title">
+        <div class="sec-head">
+          <div class="sys" id="sec-a-sys"></div>
+          <h2 id="sec-a-title"></h2>
+          <p class="hint" id="sec-a-hint"></p>
+        </div>
+        <div class="pipe-grid" id="stage-grid"></div>
+        <div class="detail" aria-live="polite">
+          <div class="kicker" id="stage-kicker"></div>
+          <h3 id="stage-name"></h3>
+          <p class="tag" id="stage-tag"></p>
+          <p class="desc" id="stage-desc"></p>
+          <div class="stepper">
+            <button type="button" class="nav-btn" id="stage-prev"></button>
+            <button type="button" class="nav-btn" id="stage-next"></button>
+          </div>
+        </div>
+        <p class="motto" id="motto-a"></p>
+      </section>
+
+      <!-- SYSTEM B -->
+      <section aria-labelledby="sec-b-title">
+        <div class="sec-head">
+          <div class="sys" id="sec-b-sys"></div>
+          <h2 id="sec-b-title"></h2>
+          <p class="hint" id="sec-b-hint"></p>
+        </div>
+        <div class="pipe-grid stations" id="station-grid"></div>
+        <div class="detail" aria-live="polite">
+          <div class="kicker" id="station-kicker"></div>
+          <h3 id="station-name"></h3>
+          <p class="tag" id="station-tag"></p>
+          <p class="desc" id="station-desc"></p>
+          <div class="stepper">
+            <button type="button" class="nav-btn" id="station-prev"></button>
+            <button type="button" class="nav-btn" id="station-next"></button>
+          </div>
+        </div>
+        <p class="motto" id="motto-b"></p>
+      </section>
+
+      <!-- JOURNEY -->
+      <section aria-labelledby="journey-title">
+        <div class="sec-head">
+          <div class="sys" id="journey-sys"></div>
+          <h2 id="journey-title"></h2>
+          <p class="hint" id="journey-intro"></p>
+        </div>
+        <div class="journey">
+          <div class="progress-line">
+            <span class="progress-label" id="journey-station"></span>
+            <span class="progress-count" id="journey-count"></span>
+          </div>
+          <div class="track"><div class="fill" id="journey-fill"></div></div>
+          <h3 id="journey-name"></h3>
+          <p class="scene" id="journey-scene"></p>
+          <p class="done-note" id="journey-done" hidden></p>
+          <div class="dots" id="journey-dots" aria-hidden="true"></div>
+          <div class="stepper">
+            <button type="button" class="nav-btn" id="journey-back"></button>
+            <button type="button" class="nav-btn solid" id="journey-next"></button>
+            <button type="button" class="nav-btn" id="journey-restart"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUCTS -->
+      <section aria-labelledby="prod-title">
+        <div class="sec-head">
+          <div class="sys" id="prod-sys"></div>
+          <h2 id="prod-title"></h2>
+          <p class="hint" id="prod-hint"></p>
+        </div>
+        <div class="prod-grid" id="prod-grid"></div>
+        <div class="detail" aria-live="polite">
+          <div class="kicker" id="prod-kicker"></div>
+          <h3 id="prod-name"></h3>
+          <p class="desc" id="prod-note"></p>
+        </div>
+      </section>
+
+      <!-- THREE SYSTEMS -->
+      <section aria-labelledby="sys-title">
+        <div class="sec-head">
+          <div class="sys" id="sys-sys"></div>
+          <h2 id="sys-title"></h2>
+          <p class="hint" id="sys-hint"></p>
+        </div>
+        <div class="sys-grid" id="sys-grid"></div>
+      </section>
+
+      <!-- UTILITIES -->
+      <section aria-labelledby="util-title">
+        <div class="sec-head">
+          <div class="sys" id="util-sys"></div>
+          <h2 id="util-title"></h2>
+          <p class="hint" id="util-hint"></p>
+        </div>
+        <div class="util-grid">
+          <div class="tool">
+            <h3 id="explorer-title"></h3>
+            <p class="hint" id="explorer-hint"></p>
+            <div class="group-label" id="explorer-g1"></div>
+            <div class="chip-row" id="explorer-stages"></div>
+            <div class="group-label" id="explorer-g2"></div>
+            <div class="chip-row" id="explorer-stations"></div>
+            <div class="tool-out" aria-live="polite">
+              <h4 id="explorer-name"></h4>
+              <p id="explorer-desc"></p>
+            </div>
+          </div>
+          <div class="tool">
+            <h3 id="glossary-title"></h3>
+            <p class="hint" id="glossary-hint"></p>
+            <div class="chip-row" id="glossary-chips"></div>
+            <div class="tool-out" aria-live="polite">
+              <h4 id="glossary-term"></h4>
+              <p id="glossary-def"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAMILY -->
+      <section aria-labelledby="family-title">
+        <div class="sec-head">
+          <div class="sys" id="family-sys"></div>
+          <h2 id="family-title"></h2>
+        </div>
+        <div class="family">
+          <p id="family-p1"></p>
+          <p id="family-p2"></p>
+          <a id="family-link" href="https://muse.ai/s/quenne-med-ai-os-lb6pxtjxjrx03d/KwNdepkTMBE3MToz4AOFuC1aKDb5bmU2c33HqzWwbcg" target="_blank" rel="noopener"></a>
+        </div>
+      </section>
+
+      <div class="honesty foot" role="note">
+        <h2 id="honesty-title-2"></h2>
+        <p><strong>Honesty first:</strong> This page presents a founder's vision — a design concept of a possible future, for education only. It is <strong>NOT a medical service</strong>. It grows no organs. Nothing here exists, runs, treats, or diagnoses anything, and it claims no clinical validation or capability of any kind.</p>
+        <p class="ja" lang="ja"><strong>正直にお伝えします：</strong>これは創設者のビジョンであり、教育目的のデザインコンセプトです。医療サービスではありません。臓器を育てるものでも、診断・治療を行うものでもなく、臨床的な検証や能力を主張するものではありません。</p>
+      </div>
+
+      <footer>
+        <p class="l1">Created by Nick Santiago</p>
+        <p class="l2">Powered by Muse AI</p>
+        <p class="l3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</p>
+      </footer>
+
+    </div>
+    <script>
+    "use strict";
+
+    var ICONS = {
+      heart: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      lungs: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v5"/><path d="M12 8c-2 0-3.5-1-5-1C4 7 3 10 3 14c0 3 1 5 3.5 5C9 19 10 17 10 13V9.5"/><path d="M12 8c2 0 3.5-1 5-1 3 0 4 3 4 7 0 3-1 5-3.5 5C15 19 14 17 14 13V9.5"/></svg>',
+      liver: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10c4-4 9-5 13-4 3 .8 5 3 5 6 0 4-4 6-9 6-4 0-7-1-9-3V10Z"/><path d="M12 18c0-3 2-5 5-6"/></svg>',
+      kidney: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4C5.5 4 4 6.5 4 10s1.5 6 4 6c1.5 0 2.5-1 2.5-2.5 0-1-.5-1.5-.5-2.5S10.5 9 10.5 8C10.5 5.5 9.5 4 8 4Z"/><path d="M17 8c-2.5 0-4 2.5-4 6s1.5 6 4 6c1.5 0 2.5-1.5 2.5-4 0-1-.5-1.5-.5-2.5S19.5 11 19.5 10C19.5 8.8 18.5 8 17 8Z" transform="translate(-1.5 0)"/></svg>',
+      pancreas: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13c5 1 12 1 16-2 1.5-1 2-2 2-3-4 0-8 1-11 1-3 0-6 1-7 2v2Z"/><path d="M6 16c3 2 8 2 11 0"/></svg>',
+      vessel: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v7"/><path d="M12 10c0 3-4 4-4 7"/><path d="M12 10c0 3 4 4 4 7"/><path d="M12 14v7"/></svg>',
+      skin: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8c3-2 6-2 9 0s6 2 9 0"/><path d="M3 13c3-2 6-2 9 0s6 2 9 0"/><path d="M3 18c3-2 6-2 9 0s6 2 9 0"/></svg>',
+      bone: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10c.7-.7 1.69 0 2.5 0a2.5 2.5 0 1 0 0-5 .5.5 0 0 1-.5-.5 2.5 2.5 0 1 0-5 0c0 .81.7 1.8 0 2.5l-7 7c-.7.7-1.69 0-2.5 0a2.5 2.5 0 0 0 0 5c.28 0 .5.22.5.5a2.5 2.5 0 1 0 5 0c0-.81-.7-1.8 0-2.5Z"/></svg>',
+      neural: '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#7fe3d0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="5" cy="18" r="2.2"/><circle cx="19" cy="18" r="2.2"/><path d="M7 7l3 3M17 7l-3 3M7 17l3-3M17 17l-3-3"/></svg>',
+      os: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5 5l2.1 2.1M16.9 16.9L19 19M19 5l-2.1 2.1M7.1 16.9L5 19"/></svg>',
+      quantum: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1.8"/><ellipse cx="12" cy="12" rx="10" ry="4.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)"/></svg>',
+      neuro: '<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#d4af37" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 3A2.5 2.5 0 0 0 7 5.5c-1.8.4-3 1.9-3 3.7 0 .6.1 1.1.4 1.6C3.6 11.6 3 12.7 3 14a5 5 0 0 0 5 5c.5 0 1-.1 1.5-.2V3Z"/><path d="M14.5 3A2.5 2.5 0 0 1 17 5.5c1.8.4 3 1.9 3 3.7 0 .6-.1 1.1-.4 1.6.8.8 1.4 1.9 1.4 3.2a5 5 0 0 1-5 5c-.5 0-1-.1-1.5-.2V3Z"/></svg>'
+    };
+
+    var DATA = {
+      en: {
+        heroNo: "№ 83 · Concept Edition",
+        heroInst: "Quenne Institute · Saitama · Japan",
+        heroSub: "Autonomous Living-Organ Manufacturing Facility",
+        heroTag: "The organ-regeneration chapter of the QUENNE-MED line",
+        heroMeta: "<b>Version 1.0 — Concept Edition</b> &nbsp;·&nbsp; Founder &amp; Architect: <b>Nicolas E. Santiago</b>",
+        honestyTitle: "Please read first — what this page is",
+        secASys: "System A · The Pipeline",
+        secATitle: "The Organ Regeneration & Fabrication System",
+        secAHint: "Six stages carry an organ from the patient's own cells to a finished, DNA-matched organ. Tap any stage to read its role.",
+        mottoA: "\u201CNo human should die because a replacement organ could not be grown.\u201D",
+        secBSys: "System B · The Factory Floor",
+        secBTitle: "The Bio-Factory — Eight Stations",
+        secBHint: "The six stages run on a factory floor of eight stations. Tap any station to read its role.",
+        mottoB: "\u201CYour organ is grown before you need it.\u201D",
+        stageWord: "Stage",
+        stationWord: "Station",
+        ofWord: "of",
+        prev: "← Previous",
+        next: "Next →",
+        stagePrev: "← Prev stage",
+        stageNext: "Next stage →",
+        stationPrev: "← Prev station",
+        stationNext: "Next station →",
+        journeyNext: "Continue →",
+        journeySys: "Guided Walk-Through",
+        journeyTitle: "Journey of One Organ",
+        journeyIntro: "Follow one heart through all eight stations of the Bio-Factory, from a small sample of cells to sterile cryo storage. Use Back and Next to walk the line.",
+        journeyDone: "Journey complete — in this design, one heart has travelled the whole factory floor.",
+        back: "← Back",
+        restart: "↺ Restart journey",
+        prodSys: "What It Produces",
+        prodTitle: "The Organ Catalogue",
+        prodHint: "Nine products of the Bio-Factory design. Tap a card to read what the design says growing it involves.",
+        prodKicker: "Design note",
+        sysSys: "Bio-Factory Systems",
+        sysTitle: "The Three Governing Systems",
+        sysHint: "Three systems run the factory in the design — one conducts, one rehearses, one watches.",
+        utilSys: "🧰 SG Utilities",
+        utilTitle: "SG Utilities — Learning Tools",
+        utilHint: "Educational tools only: explore the pipeline and learn the words of the design. Nothing here calculates, diagnoses, or advises on health.",
+        explorerTitle: "Pipeline Explorer",
+        explorerHint: "Pick any stage or station and read its role in the design.",
+        explorerG1: "The six stages",
+        explorerG2: "The eight stations",
+        glossaryTitle: "Concept Glossary",
+        glossaryHint: "Tap a term for a plain-language definition.",
+        familySys: "The QUENNE-MED Family",
+        familyTitle: "Family of This Design",
+        familyP1: "This Bio-Factory is the organ-regeneration chapter of the <b>QUENNE-MED</b> line. Its sibling, <b>№ 77 QUENNE-MED-AI-OS</b>, is the education-and-design face of the family — the place where the whole medical vision is introduced.",
+        familyP2: "The line also has a resident student mind: <b>QUENNE-MED-LLM (Student № 10)</b>, learning in the QUENNE Crew Training Facility — a mind being prepared, honestly and carefully, long before any body for it exists.",
+        familyLink: "Visit № 77 QUENNE-MED-AI-OS →",
+        stages: [
+          { name: "Cell Harvest", tag: "AI-reprogrammed stem cells",
+            desc: "The design begins with the patient's own cells. A small sample is collected, and AI-guided reprogramming turns those ordinary cells back toward stem cells — the starting material from which a matched organ can be grown." },
+          { name: "Digital Organ Blueprint", tag: "Patient-specific digital twin",
+            desc: "Before anything physical exists, the design builds a patient-specific digital twin — a living computer model of the exact organ to be grown, shaped by the patient's own anatomy and measurements." },
+          { name: "Quantum-Biological Optimization", tag: "Q-Bio-Growth simulation",
+            desc: "The design simulates growth before anything physical begins. Q-Bio-Growth simulation rehearses the organ's development in the computer, so problems are found in the model first — not in living tissue." },
+          { name: "Bioprinting & Bioreactors", tag: "AI-guided biomanufacturing",
+            desc: "AI-guided biomanufacturing shapes and grows the tissue: bioprinters lay living cells down layer by layer, while bioreactors give the young tissue the warmth, nutrients, and flow it needs to keep growing." },
+          { name: "Neuromorphic Monitoring", tag: "AI cell monitoring & adaptive growth",
+            desc: "Brain-like neuromorphic AI watches over the growing organ — monitoring the cells continuously and adapting the growth conditions as the organ develops, the way a nervous system watches a body." },
+          { name: "Transplant", tag: "Patient-DNA matched organs",
+            desc: "The finished organ is patient-DNA matched, grown from the patient's own cells. In the design, growing from one's own cells is the answer both to donor waiting lists and to rejection." }
+        ],
+        stations: [
+          { name: "Patient Intake & Cell Harvesting", tag: "DNA · blood · skin biopsy",
+            desc: "Every journey through the factory starts here. The design takes DNA, a blood sample, and a small skin biopsy — the raw beginning from which the patient's own organ will be grown." },
+          { name: "Cellular Reprogramming Lab", tag: "iPSCs · stem-cell quality control",
+            desc: "In this laboratory the harvested cells are reprogrammed into iPSCs — induced pluripotent stem cells — and every batch passes stem-cell quality control before it may move on." },
+          { name: "Digital Twin & Quantum Simulation Center", tag: "Organ blueprints · growth modeling",
+            desc: "Here the organ blueprints are drawn and the growth modeling is done: a digital twin of the organ is built and its growth is simulated, long before any printer starts." },
+          { name: "Robotic Bioprinting Floor", tag: "Vascular printing · tissue layering",
+            desc: "Robotic arms print the organ's structure — vascular printing lays down the vessel network first, then tissue layering builds the organ's body around it, layer by living layer." },
+          { name: "Intelligent Bioreactor Farms", tag: "Living organ growth chambers",
+            desc: "Rows of living organ growth chambers — the bioreactor farms — feed, warm, and exercise the young organs as they grow, each chamber tuned to the organ inside it." },
+          { name: "Neuromorphic Monitoring Core", tag: "Cell health · DNA integrity · signals",
+            desc: "The watching heart of the factory. The neuromorphic core follows cell health, DNA integrity, and the organ's signals around the clock, adjusting conditions when the growing organ needs change." },
+          { name: "Clinical Verification & Certification", tag: "Function · safety · lifespan testing",
+            desc: "In the design, every finished organ passes function, safety, and lifespan testing here before it may travel. This page itself is a concept only — it is NOT certified and NOT clinically validated." },
+          { name: "Sterile Organ Transport & Cryo Storage", tag: "Ready-for-implant logistics",
+            desc: "The last station keeps finished organs in sterile conditions and cryo storage — ready-for-implant logistics, holding each organ safely until the moment it is needed." }
+        ],
+        journey: [
+          "Our heart's story begins with a single visit. A small sample of blood and skin is taken, and the patient's DNA is read. From these few ordinary cells, everything that follows will grow.",
+          "In the reprogramming lab, the sampled cells are turned back into stem cells — iPSCs — and checked carefully for quality. Only healthy, true-to-type cells are allowed to continue the journey.",
+          "Computers now build a digital twin of this patient's heart and simulate its growth many times over, until the blueprint is as right as the design can make it. Nothing physical has been grown yet.",
+          "On the bioprinting floor, robotic arms lay down living cells layer by layer — first the fine network of blood vessels, then the muscle of the heart built around them.",
+          "The young heart moves into a warm bioreactor chamber. There it is fed, kept at body warmth, and gently exercised as it grows stronger, day by day.",
+          "All the while, the neuromorphic core watches every signal — cell health, DNA integrity, rhythm — and adjusts the chamber whenever the growing heart asks for change.",
+          "Before it may travel, the heart is tested in the design for function, safety, and expected lifespan — measured against the very blueprint it was grown from.",
+          "At last, the finished heart rests in sterile cryo storage, grown from the patient's own cells and DNA-matched to them — ready, in this design, for its journey to the operating room."
+        ],
+        products: [
+          { name: "Hearts", icon: "heart", note: "In the design, a heart is shaped layer by layer around its own vessel network, then matured in a bioreactor while neuromorphic monitoring watches its rhythm form." },
+          { name: "Lungs", icon: "lungs", note: "The design grows branching airways and delicate air sacs on a scaffold, building a lung whose passages open the way the blueprint draws them." },
+          { name: "Livers", icon: "liver", note: "The design layers liver cells with tiny channels standing in for blood flow, building the organ's filtering structure step by step." },
+          { name: "Kidneys", icon: "kidney", note: "The design prints fine filtering units and collecting tubes, growing a kidney shaped to the patient's own digital blueprint." },
+          { name: "Pancreas", icon: "pancreas", note: "The design grows clusters of insulin-making cells held within supporting tissue, monitored for health and signals as they mature." },
+          { name: "Blood vessels", icon: "vessel", note: "The design prints living tubes of vessel tissue, grown to the length and width the patient's blueprint calls for." },
+          { name: "Skin", icon: "skin", note: "The design layers skin cells into sheets of living skin, grown flat and flexible, ready in the concept for covering and repair." },
+          { name: "Bone", icon: "bone", note: "The design grows bone tissue on a mineral scaffold, shaping strength and form together as the tissue hardens." },
+          { name: "Neural tissue patches", icon: "neural", note: "The design grows small patches of nerve tissue, guided so their signal paths form in ordered patterns under monitoring." }
+        ],
+        systems: [
+          { name: "QUENNE AI-OS", icon: "os", role: "Orchestration", line: "The conductor of the factory — in the design, it schedules every stage, station, and check so the whole line moves as one." },
+          { name: "Quantum Core", icon: "quantum", role: "Simulation", line: "The rehearsal room — in the design, it simulates an organ's growth many times over before any real tissue is grown." },
+          { name: "Neuromorphic AI", icon: "neuro", role: "Monitoring", line: "The watchful nervous system — in the design, it reads cell signals continuously and adapts conditions as the organ grows." }
+        ],
+        glossary: [
+          { term: "iPSC", def: "Induced pluripotent stem cell: an ordinary body cell that has been reprogrammed back into a stem-cell-like state, from which many different cell types can in principle be grown." },
+          { term: "Digital twin", def: "A virtual copy of a real thing. Here, it is a computer model of the organ to be grown, used to plan and test the design before anything physical is made." },
+          { term: "Bioreactor", def: "A chamber that gives living cells or tissue the warmth, nutrients, and conditions they need in order to grow outside the body." },
+          { term: "Neuromorphic", def: "Computing modeled on the brain — chips and algorithms that process signals in a brain-like, event-driven way, well suited to watching living cells." },
+          { term: "Cryo storage", def: "Keeping biological material at very low temperatures, so it stays preserved and unchanged until the moment it is needed." },
+          { term: "Bioprinting", def: "3D printing with living cells: laying down a \u201Cbio-ink\u201D of cells layer by layer to build tissue in a planned shape." }
+        ]
+      },
+      ja: {
+        heroNo: "№ 83 · コンセプト版",
+        heroInst: "クエンネ研究所 · 埼玉 · 日本",
+        heroSub: "自律型・生体臓器製造施設",
+        heroTag: "QUENNE-MED ラインの臓器再生チャプター",
+        heroMeta: "<b>バージョン 1.0 — コンセプト版</b> &nbsp;·&nbsp; 創設者＆設計者：<b>ニコラス・E・サンティアゴ</b>",
+        honestyTitle: "最初にお読みください — このページについて",
+        secASys: "システム A · パイプライン",
+        secATitle: "臓器再生＆製造システム",
+        secAHint: "患者自身の細胞から、DNAが一致する完成した臓器へ — 6つのステージが臓器を運びます。ステージをタップすると、その役割が読めます。",
+        mottoA: "「代替臓器が育てられなかったために、人が死ぬことがあってはならない。」",
+        secBSys: "システム B · 工場フロア",
+        secBTitle: "バイオファクトリー — 8つのステーション",
+        secBHint: "6つのステージは、8つのステーションからなる工場フロアの上で動きます。ステーションをタップすると、その役割が読めます。",
+        mottoB: "「あなたの臓器は、必要になる前に育てられます。」",
+        stageWord: "ステージ",
+        stationWord: "ステーション",
+        ofWord: "／",
+        prev: "← 前へ",
+        next: "次へ →",
+        stagePrev: "← 前のステージ",
+        stageNext: "次のステージ →",
+        stationPrev: "← 前のステーション",
+        stationNext: "次のステーション →",
+        journeyNext: "進む →",
+        journeySys: "ガイド付きウォークスルー",
+        journeyTitle: "ひとつの臓器の旅",
+        journeyIntro: "ひとつの心臓が、バイオファクトリーの8つのステーションをすべて通る旅をたどります — わずかな細胞のサンプルから、無菌の凍結保存まで。「前へ」「次へ」でラインを歩けます。",
+        journeyDone: "旅は完了です — このデザインでは、ひとつの心臓が工場フロア全体を旅しました。",
+        back: "← 戻る",
+        restart: "↺ 旅を最初から",
+        prodSys: "製造するもの",
+        prodTitle: "臓器カタログ",
+        prodHint: "バイオファクトリー・デザインの9つの製品。カードをタップすると、それを育てることに何が含まれるか、デザインの説明が読めます。",
+        prodKicker: "デザイン・ノート",
+        sysSys: "バイオファクトリー・システム",
+        sysTitle: "3つの統括システム",
+        sysHint: "デザインの中で工場を動かす3つのシステム — ひとつは指揮し、ひとつはリハーサルし、ひとつは見守ります。",
+        utilSys: "🧰 SG ユーティリティ",
+        utilTitle: "SG ユーティリティ — 学習ツール",
+        utilHint: "教育専用ツールです。パイプラインを探検し、デザインの言葉を学べます。ここには計算・診断・健康アドバイスの機能は一切ありません。",
+        explorerTitle: "パイプライン・エクスプローラー",
+        explorerHint: "ステージやステーションを選ぶと、デザインにおける役割が読めます。",
+        explorerG1: "6つのステージ",
+        explorerG2: "8つのステーション",
+        glossaryTitle: "コンセプト用語集",
+        glossaryHint: "用語をタップすると、やさしい言葉の定義が表示されます。",
+        familySys: "QUENNE-MED ファミリー",
+        familyTitle: "このデザインのファミリー",
+        familyP1: "このバイオファクトリーは、<b>QUENNE-MED</b> ラインの臓器再生チャプターです。姉妹作 <b>№ 77 QUENNE-MED-AI-OS</b> は、このファミリーの教育とデザインの顔 — 医療ビジョン全体を紹介する場所です。",
+        familyP2: "このラインには常駐の学生マインドもいます：<b>QUENNE-MED-LLM（学生 № 10）</b>。QUENNE クルー・トレーニング施設で学んでいます — その体が存在するずっと前に、正直に、慎重に準備されている心です。",
+        familyLink: "№ 77 QUENNE-MED-AI-OS を見る →",
+        stages: [
+          { name: "細胞採取", tag: "AI再プログラム幹細胞",
+            desc: "デザインは患者自身の細胞から始まります。少量のサンプルを採取し、AIのガイドによる再プログラムで、それらの通常の細胞を幹細胞へと戻します — 一致する臓器を育てるための出発材料です。" },
+          { name: "デジタル臓器設計図", tag: "患者専用のデジタルツイン",
+            desc: "物理的なものが何も存在する前に、デザインは患者専用のデジタルツインを構築します — 患者自身の解剖学的特徴と測定値によって形づくられた、育てる臓器そのものの生きたコンピュータモデルです。" },
+          { name: "量子生物学的最適化", tag: "Q-Bio-Growth シミュレーション",
+            desc: "デザインは、物理的な製造を始める前に成長をシミュレーションします。Q-Bio-Growth シミュレーションはコンピュータの中で臓器の発達を何度もリハーサルし、問題は生きた組織ではなくモデルの中で先に見つかります。" },
+          { name: "バイオプリンティング＆バイオリアクター", tag: "AIガイドのバイオ製造",
+            desc: "AIガイドのバイオ製造が組織を形づくり、育てます。バイオプリンターが生きた細胞を層ごとに積み重ね、バイオリアクターが若い組織に成長し続けるための温かさ、栄養、流れを与えます。" },
+          { name: "ニューロモルフィック・モニタリング", tag: "AI細胞モニタリング＆適応型成長",
+            desc: "脳に似たニューロモルフィックAIが、育つ臓器を見守ります — 細胞を継続的にモニタリングし、臓器の発達に合わせて成長条件を適応させます。まるで神経系が体を見守るように。" },
+          { name: "移植", tag: "患者DNA一致の臓器",
+            desc: "完成した臓器は患者のDNAと一致し、患者自身の細胞から育てられました。デザインの中で、自分の細胞から育てることが、ドナー待機リストと拒絶反応の両方への答えです。" }
+        ],
+        stations: [
+          { name: "患者受付＆細胞採取", tag: "DNA · 血液 · 皮膚生検",
+            desc: "工場を通るすべての旅はここから始まります。デザインでは DNA、血液サンプル、そして小さな皮膚生検を採取します — 患者自身の臓器が育つ、生の始まりです。" },
+          { name: "細胞再プログラム研究室", tag: "iPSC · 幹細胞の品質管理",
+            desc: "この研究室では、採取された細胞が iPSC（人工多能性幹細胞）へと再プログラムされ、すべてのバッチが次へ進む前に幹細胞の品質管理を受けます。" },
+          { name: "デジタルツイン＆量子シミュレーションセンター", tag: "臓器設計図 · 成長モデリング",
+            desc: "ここで臓器設計図が描かれ、成長モデリングが行われます。臓器のデジタルツインが構築され、その成長がシミュレーションされます — プリンターが動き始めるずっと前に。" },
+          { name: "ロボット・バイオプリンティングフロア", tag: "血管プリンティング · 組織の積層",
+            desc: "ロボットアームが臓器の構造をプリントします — 血管プリンティングでまず血管ネットワークを敷き、次に組織の積層で臓器の体をその周りに、生きた層を重ねて築きます。" },
+          { name: "インテリジェント・バイオリアクターファーム", tag: "生きた臓器の成長チャンバー",
+            desc: "生きた臓器の成長チャンバーの列 — バイオリアクターファーム — が、若い臓器に栄養を与え、温め、運動させながら育てます。各チャンバーは中の臓器に合わせて調整されます。" },
+          { name: "ニューロモルフィック・モニタリングコア", tag: "細胞の健康 · DNAの完全性 · 信号",
+            desc: "工場を見守る心臓部。ニューロモルフィックコアは細胞の健康、DNAの完全性、臓器の信号を24時間追跡し、育つ臓器に変化が必要なときは条件を調整します。" },
+          { name: "臨床検証＆認証", tag: "機能 · 安全性 · 寿命の試験",
+            desc: "デザインでは、完成したすべての臓器がここで機能・安全性・寿命の試験に合格しなければ旅に出られません。このページ自体はあくまでコンセプトであり、認証されておらず、臨床的に検証されたものでもありません。" },
+          { name: "無菌臓器輸送＆凍結保存", tag: "移植準備の物流",
+            desc: "最後のステーションは、完成した臓器を無菌状態と凍結保存で保持します — 移植準備の物流により、各臓器が必要な瞬間まで安全に保管されます。" }
+        ],
+        journey: [
+          "私たちの心臓の物語は、たった一度の訪問から始まります。少量の血液と皮膚のサンプルが採取され、患者のDNAが読み取られます。この数少ない通常の細胞から、この後のすべてが育っていきます。",
+          "再プログラム研究室では、採取された細胞が幹細胞 — iPSC — へと戻され、品質が慎重にチェックされます。健康で、正しい性質を持つ細胞だけが旅を続けることを許されます。",
+          "コンピュータがこの患者の心臓のデジタルツインを構築し、その成長を何度もシミュレーションします — 設計図がデザインの力で可能な限り正しくなるまで。まだ物理的には何も育てられていません。",
+          "バイオプリンティングフロアでは、ロボットアームが生きた細胞を層ごとに積み重ねます — まず細い血管ネットワーク、次にその周りに築かれる心臓の筋肉です。",
+          "若い心臓は温かいバイオリアクターチャンバーへ移ります。そこでは栄養を与えられ、体温に保たれ、日に日に強くなりながら、そっと運動させられます。",
+          "その間ずっと、ニューロモルフィックコアがあらゆる信号を見守ります — 細胞の健康、DNAの完全性、リズム — そして育つ心臓が変化を求めるたびにチャンバーを調整します。",
+          "旅に出る前に、心臓はデザインの中で機能・安全性・予想寿命の試験を受けます — 育てられたその設計図そのものと照らし合わせて測定されます。",
+          "ついに、完成した心臓が無菌の凍結保存の中で眠ります。患者自身の細胞から育ち、DNAが一致した心臓 — このデザインでは、手術室への旅の準備が整いました。"
+        ],
+        products: [
+          { name: "心臓", icon: "heart", note: "デザインでは、心臓は自身の血管ネットワークの周りに層ごとに形づくられ、次にバイオリアクターで成熟します。その間、ニューロモルフィック・モニタリングがリズムの形成を見守ります。" },
+          { name: "肺", icon: "lungs", note: "デザインでは、枝分かれする気道と繊細な肺胞を足場の上に育て、設計図が描く通りに通路が開く肺を築きます。" },
+          { name: "肝臓", icon: "liver", note: "デザインでは、血流の代わりとなる小さなチャネルとともに肝細胞を層状に重ね、臓器のフィルター構造を一歩ずつ築きます。" },
+          { name: "腎臓", icon: "kidney", note: "デザインでは、細かいフィルター単位と集合管をプリントし、患者自身のデジタル設計図に合わせた形の腎臓を育てます。" },
+          { name: "膵臓", icon: "pancreas", note: "デザインでは、インスリンを作る細胞の集まりを支持組織の中に保持して育て、成熟するまで健康と信号をモニタリングします。" },
+          { name: "血管", icon: "vessel", note: "デザインでは、生きた血管組織の管をプリントし、患者の設計図が求める長さと太さに育てます。" },
+          { name: "皮膚", icon: "skin", note: "デザインでは、皮膚細胞を層状に重ねて生きた皮膚のシートにし、平らで柔軟に育てます — コンセプトでは覆いと修復の準備が整った状態です。" },
+          { name: "骨", icon: "bone", note: "デザインでは、ミネラルの足場の上で骨組織を育て、組織が硬くなるにつれて強さと形を一緒に形づくります。" },
+          { name: "神経組織パッチ", icon: "neural", note: "デザインでは、小さな神経組織のパッチを育て、モニタリングの下で信号経路が整ったパターンに形成されるよう導きます。" }
+        ],
+        systems: [
+          { name: "QUENNE AI-OS", icon: "os", role: "統括（オーケストレーション）", line: "工場の指揮者 — デザインでは、すべてのステージ、ステーション、チェックをスケジュールし、ライン全体がひとつとして動くようにします。" },
+          { name: "Quantum Core", icon: "quantum", role: "シミュレーション", line: "リハーサル室 — デザインでは、実際の組織が育てられる前に、臓器の成長を何度もシミュレーションします。" },
+          { name: "Neuromorphic AI", icon: "neuro", role: "モニタリング", line: "見守る神経系 — デザインでは、細胞の信号を継続的に読み取り、臓器の成長に合わせて条件を適応させます。" }
+        ],
+        glossary: [
+          { term: "iPSC", def: "人工多能性幹細胞：通常の体の細胞を、幹細胞に似た状態へと再プログラムしたもの。原理的には、さまざまな種類の細胞を育てることができます。" },
+          { term: "デジタルツイン", def: "実在のものの仮想コピー。ここでは、育てる臓器のコンピュータモデルを指し、物理的なものが作られる前にデザインを計画し、テストするために使われます。" },
+          { term: "バイオリアクター", def: "生きた細胞や組織が体の外で成長するために必要な、温かさ・栄養・環境を与えるチャンバー（培養槽）。" },
+          { term: "ニューロモルフィック", def: "脳をモデルにしたコンピューティング — 信号を脳のようにイベント駆動で処理するチップやアルゴリズムで、生きた細胞の見守りに適しています。" },
+          { term: "凍結保存（クライオ保存）", def: "生体材料を非常に低い温度で保持し、必要な瞬間まで変化せず保存しておくこと。" },
+          { term: "バイオプリンティング", def: "生きた細胞を使った3Dプリンティング：細胞の「バイオインク」を層ごとに積み重ね、計画された形に組織を築く技術。" }
+        ]
+      }
+    };
+
+    var lang = "en";
+    var selStage = 0, selStation = 0, journeyIdx = 0, selProduct = 0;
+    var explorerSel = { type: "stage", idx: 0 };
+    var glossaryIdx = 0;
+
+    function $(id){ return document.getElementById(id); }
+    function D(){ return DATA[lang]; }
+    function setText(id, txt){ $(id).textContent = txt; }
+
+    function makeStepBtn(item, idx, kind, selected){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "step-btn";
+      b.setAttribute("aria-pressed", selected ? "true" : "false");
+      var num = document.createElement("span"); num.className = "num"; num.textContent = (idx + 1);
+      var txtWrap = document.createElement("span");
+      var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = item.name;
+      var tg = document.createElement("span"); tg.className = "tg"; tg.textContent = item.tag;
+      tg.style.display = "block"; nm.style.display = "block";
+      txtWrap.appendChild(nm); txtWrap.appendChild(tg);
+      b.appendChild(num); b.appendChild(txtWrap);
+      b.addEventListener("click", function(){
+        if (kind === "stage"){ selStage = idx; } else { selStation = idx; }
+        renderPipelines();
+      });
+      return b;
+    }
+
+    function fillDetail(prefix, items, idx, word){
+      var d = D();
+      setText(prefix + "-kicker", word + " " + (idx + 1) + " " + d.ofWord + " " + items.length);
+      setText(prefix + "-name", items[idx].name);
+      setText(prefix + "-tag", items[idx].tag);
+      setText(prefix + "-desc", items[idx].desc);
+    }
+
+    function renderPipelines(){
+      var d = D();
+      var sg = $("stage-grid"); sg.innerHTML = "";
+      d.stages.forEach(function(it, i){ sg.appendChild(makeStepBtn(it, i, "stage", i === selStage)); });
+      fillDetail("stage", d.stages, selStage, d.stageWord);
+      $("stage-prev").disabled = selStage === 0;
+      $("stage-next").disabled = selStage === d.stages.length - 1;
+
+      var tg = $("station-grid"); tg.innerHTML = "";
+      d.stations.forEach(function(it, i){ tg.appendChild(makeStepBtn(it, i, "station", i === selStation)); });
+      fillDetail("station", d.stations, selStation, d.stationWord);
+      $("station-prev").disabled = selStation === 0;
+      $("station-next").disabled = selStation === d.stations.length - 1;
+    }
+
+    function renderJourney(){
+      var d = D();
+      var n = d.stations.length;
+      setText("journey-station", d.stations[journeyIdx].name);
+      setText("journey-count", d.stationWord + " " + (journeyIdx + 1) + " " + d.ofWord + " " + n);
+      $("journey-fill").style.width = ((journeyIdx + 1) / n * 100) + "%";
+      setText("journey-name", d.stations[journeyIdx].tag);
+      setText("journey-scene", d.journey[journeyIdx]);
+      var done = $("journey-done");
+      if (journeyIdx === n - 1){ done.hidden = false; setText("journey-done", d.journeyDone); }
+      else { done.hidden = true; }
+      var dots = $("journey-dots"); dots.innerHTML = "";
+      for (var i = 0; i < n; i++){
+        var s = document.createElement("span");
+        if (i === journeyIdx) s.className = "on"; else if (i < journeyIdx) s.className = "seen";
+        dots.appendChild(s);
+      }
+      $("journey-back").disabled = journeyIdx === 0;
+      $("journey-next").disabled = journeyIdx === n - 1;
+    }
+
+    function renderProducts(){
+      var d = D();
+      var g = $("prod-grid"); g.innerHTML = "";
+      d.products.forEach(function(p, i){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "prod-btn";
+        b.setAttribute("aria-pressed", i === selProduct ? "true" : "false");
+        var ic = document.createElement("span"); ic.className = "ic"; ic.innerHTML = ICONS[p.icon];
+        var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = p.name;
+        b.appendChild(ic); b.appendChild(nm);
+        b.addEventListener("click", function(){ selProduct = i; renderProducts(); });
+        g.appendChild(b);
+      });
+      setText("prod-kicker", d.prodKicker + " · " + d.products[selProduct].name);
+      setText("prod-name", d.products[selProduct].name);
+      setText("prod-note", d.products[selProduct].note);
+    }
+
+    function renderSystems(){
+      var d = D();
+      var g = $("sys-grid"); g.innerHTML = "";
+      d.systems.forEach(function(s){
+        var card = document.createElement("div"); card.className = "sys-card";
+        var ic = document.createElement("div"); ic.className = "ic"; ic.innerHTML = ICONS[s.icon];
+        var h = document.createElement("h3"); h.textContent = s.name;
+        var r = document.createElement("p"); r.className = "role"; r.textContent = s.role;
+        var p = document.createElement("p"); p.textContent = s.line;
+        card.appendChild(ic); card.appendChild(h); card.appendChild(r); card.appendChild(p);
+        g.appendChild(card);
+      });
+    }
+
+    function renderExplorer(){
+      var d = D();
+      function fillRow(elId, items, type){
+        var row = $(elId); row.innerHTML = "";
+        items.forEach(function(it, i){
+          var c = document.createElement("button");
+          c.type = "button"; c.className = "chip";
+          var sel = explorerSel.type === type && explorerSel.idx === i;
+          c.setAttribute("aria-pressed", sel ? "true" : "false");
+          c.textContent = (i + 1) + ". " + it.name;
+          c.addEventListener("click", function(){
+            explorerSel = { type: type, idx: i };
+            renderExplorer();
+          });
+          row.appendChild(c);
+        });
+      }
+      fillRow("explorer-stages", d.stages, "stage");
+      fillRow("explorer-stations", d.stations, "station");
+      var item = explorerSel.type === "stage" ? d.stages[explorerSel.idx] : d.stations[explorerSel.idx];
+      var word = explorerSel.type === "stage" ? d.stageWord : d.stationWord;
+      var total = explorerSel.type === "stage" ? d.stages.length : d.stations.length;
+      setText("explorer-name", word + " " + (explorerSel.idx + 1) + " " + d.ofWord + " " + total + " — " + item.name);
+      setText("explorer-desc", item.desc);
+    }
+
+    function renderGlossary(){
+      var d = D();
+      var row = $("glossary-chips"); row.innerHTML = "";
+      d.glossary.forEach(function(g, i){
+        var c = document.createElement("button");
+        c.type = "button"; c.className = "chip";
+        c.setAttribute("aria-pressed", i === glossaryIdx ? "true" : "false");
+        c.textContent = g.term;
+        c.addEventListener("click", function(){ glossaryIdx = i; renderGlossary(); });
+        row.appendChild(c);
+      });
+      setText("glossary-term", d.glossary[glossaryIdx].term);
+      setText("glossary-def", d.glossary[glossaryIdx].def);
+    }
+
+    function renderStatic(){
+      var d = D();
+      document.documentElement.lang = lang === "ja" ? "ja" : "en";
+      setText("hero-no", d.heroNo);
+      setText("hero-inst", d.heroInst);
+      setText("hero-sub", d.heroSub);
+      setText("hero-tag", d.heroTag);
+      $("hero-meta").innerHTML = d.heroMeta;
+      setText("honesty-title", d.honestyTitle);
+      setText("honesty-title-2", d.honestyTitle);
+      setText("sec-a-sys", d.secASys);
+      setText("sec-a-title", d.secATitle);
+      setText("sec-a-hint", d.secAHint);
+      setText("motto-a", d.mottoA);
+      setText("sec-b-sys", d.secBSys);
+      setText("sec-b-title", d.secBTitle);
+      setText("sec-b-hint", d.secBHint);
+      setText("motto-b", d.mottoB);
+      setText("stage-prev", d.stagePrev); setText("stage-next", d.stageNext);
+      setText("station-prev", d.stationPrev); setText("station-next", d.stationNext);
+      setText("journey-sys", d.journeySys);
+      setText("journey-title", d.journeyTitle);
+      setText("journey-intro", d.journeyIntro);
+      setText("journey-back", d.back);
+      setText("journey-next", d.journeyNext);
+      setText("journey-restart", d.restart);
+      setText("prod-sys", d.prodSys);
+      setText("prod-title", d.prodTitle);
+      setText("prod-hint", d.prodHint);
+      setText("sys-sys", d.sysSys);
+      setText("sys-title", d.sysTitle);
+      setText("sys-hint", d.sysHint);
+      setText("util-sys", d.utilSys);
+      setText("util-title", d.utilTitle);
+      setText("util-hint", d.utilHint);
+      setText("explorer-title", d.explorerTitle);
+      setText("explorer-hint", d.explorerHint);
+      setText("explorer-g1", d.explorerG1);
+      setText("explorer-g2", d.explorerG2);
+      setText("glossary-title", d.glossaryTitle);
+      setText("glossary-hint", d.glossaryHint);
+      setText("family-sys", d.familySys);
+      setText("family-title", d.familyTitle);
+      $("family-p1").innerHTML = d.familyP1;
+      $("family-p2").innerHTML = d.familyP2;
+      setText("family-link", d.familyLink);
+      $("btn-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+      $("btn-ja").setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+    }
+
+    function renderAll(){
+      renderStatic();
+      renderPipelines();
+      renderJourney();
+      renderProducts();
+      renderSystems();
+      renderExplorer();
+      renderGlossary();
+    }
+
+    function setLang(l){
+      if (l === lang) { renderAll(); return; }
+      lang = l;
+      renderAll();
+    }
+
+    $("btn-en").addEventListener("click", function(){ setLang("en"); });
+    $("btn-ja").addEventListener("click", function(){ setLang("ja"); });
+
+    $("stage-prev").addEventListener("click", function(){ if (selStage > 0){ selStage--; renderPipelines(); } });
+    $("stage-next").addEventListener("click", function(){ if (selStage < D().stages.length - 1){ selStage++; renderPipelines(); } });
+    $("station-prev").addEventListener("click", function(){ if (selStation > 0){ selStation--; renderPipelines(); } });
+    $("station-next").addEventListener("click", function(){ if (selStation < D().stations.length - 1){ selStation++; renderPipelines(); } });
+
+    $("journey-back").addEventListener("click", function(){ if (journeyIdx > 0){ journeyIdx--; renderJourney(); } });
+    $("journey-next").addEventListener("click", function(){ if (journeyIdx < D().stations.length - 1){ journeyIdx++; renderJourney(); } });
+    $("journey-restart").addEventListener("click", function(){ journeyIdx = 0; renderJourney(); });
+
+    renderAll();
+    </script>
+  </body>
+</html>
