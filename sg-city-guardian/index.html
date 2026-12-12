@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>SG CITY GUARDIAN</title>
+    <style>
+      :root {
+        --bg: #edf1f7;
+        --bg-soft: #ffffff;
+        --panel: #ffffff;
+        --panel-line: #c9d4e6;
+        --ink: #0d1b33;
+        --ink-soft: #3c4f6e;
+        --navy: #0a1a38;
+        --navy-2: #10264d;
+        --gold: #c9a227;
+        --gold-bright: #e8c34a;
+        --gold-ink: #7a5c00;
+        --evidence-bg: #fdf6dd;
+        --evidence-line: #d9b93a;
+        --shadow: 0 10px 28px rgba(10, 26, 56, .12);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060f22;
+          --bg-soft: #0a1a38;
+          --panel: #0d2147;
+          --panel-line: #24406f;
+          --ink: #f2f5fb;
+          --ink-soft: #b9c7de;
+          --navy: #081630;
+          --navy-2: #0e2450;
+          --gold: #e8c34a;
+          --gold-bright: #f4d67c;
+          --gold-ink: #f4d67c;
+          --evidence-bg: #2a2410;
+          --evidence-line: #8a741f;
+          --shadow: 0 10px 28px rgba(0, 0, 0, .45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { font-size: 18px; scroll-behavior: smooth; }
+      @media (min-width: 1600px) { html { font-size: 21px; } }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+        line-height: 1.6;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      html[data-lang="en"] .ja { display: none !important; }
+      html[data-lang="ja"] .en { display: none !important; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 1.1rem; }
+
+      /* ---------- top bar: language switch ---------- */
+      .topbar {
+        position: sticky; top: 0; z-index: 20;
+        background: var(--navy);
+        border-bottom: 3px solid var(--gold);
+      }
+      .topbar .wrap {
+        display: flex; align-items: center; justify-content: space-between;
+        gap: .8rem; padding-top: .55rem; padding-bottom: .55rem;
+      }
+      .brand { color: #fff; font-weight: 800; letter-spacing: .04em; font-size: 1rem; }
+      .brand b { color: var(--gold-bright); }
+      .lang-switch { display: flex; gap: .5rem; }
+      .lang-switch button {
+        min-height: 44px; min-width: 44px;
+        white-space: nowrap;
+        padding: .5rem 1.1rem;
+        font: inherit; font-weight: 700; font-size: 1rem;
+        color: #dbe6f7; background: transparent;
+        border: 2px solid #5d7ba8; border-radius: .6rem; cursor: pointer;
+      }
+      .lang-switch button[aria-pressed="true"] {
+        background: linear-gradient(180deg, #f4d67c, #c9a227);
+        color: #231a00; border-color: #f4d67c;
+      }
+      .lang-switch button:focus-visible, a:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+
+      /* ---------- concept banner ---------- */
+      .concept-banner {
+        background: linear-gradient(180deg, #f4d67c, #d9b93a);
+        color: #2a2000; text-align: center;
+        font-weight: 800; font-size: 1.05rem; letter-spacing: .02em;
+        padding: .7rem 1rem;
+      }
+
+      /* ---------- hero ---------- */
+      .hero {
+        background:
+          radial-gradient(1100px 480px at 85% -10%, rgba(232,195,74,.20), transparent 60%),
+          linear-gradient(160deg, var(--navy-2), var(--navy) 70%);
+        color: #f2f5fb;
+        padding: 3.2rem 0 3rem;
+        border-bottom: 4px solid var(--gold);
+      }
+      .hero h1 {
+        margin: 0 0 .4rem; font-size: clamp(2.4rem, 7vw, 4.2rem);
+        line-height: 1.08; letter-spacing: .01em; font-weight: 900;
+      }
+      .hero h1 .gold { color: var(--gold-bright); }
+      .hero .tagline {
+        margin: 0 0 1.1rem; font-size: clamp(1.5rem, 4.5vw, 2.3rem);
+        font-weight: 700; color: var(--gold-bright);
+      }
+      .hero .plain { max-width: 46rem; font-size: 1.2rem; color: #dbe6f7; margin: 0 0 1.4rem; }
+      .hero .byline { font-size: 1rem; color: #9db2d2; font-weight: 600; letter-spacing: .03em; }
+      .hero .senses { display: flex; flex-wrap: wrap; gap: .55rem; margin-top: 1.5rem; }
+      .hero .senses span {
+        border: 2px solid #41619c; border-radius: 999px; padding: .35rem 1rem;
+        font-weight: 700; color: #eaf1fd; font-size: 1rem; background: rgba(255,255,255,.05);
+      }
+
+      /* ---------- sections ---------- */
+      section { padding: 2.8rem 0 .6rem; }
+      h2 {
+        font-size: clamp(1.7rem, 4.5vw, 2.4rem); line-height: 1.2;
+        margin: 0 0 .7rem; font-weight: 900; color: var(--ink);
+      }
+      h2 .no { color: var(--gold); margin-right: .45rem; }
+      .lead { font-size: 1.15rem; color: var(--ink-soft); max-width: 52rem; margin: 0 0 1.6rem; }
+      p { margin: 0 0 1rem; font-size: 1.08rem; }
+      .keyline {
+        font-size: 1.3rem; font-weight: 800; line-height: 1.45;
+        background: var(--navy); color: #f2f5fb;
+        border-radius: 1rem; padding: 1.3rem 1.5rem; margin: 1.6rem 0 .8rem;
+      }
+      .keyline .gold { color: var(--gold-bright); }
+
+      .grid { display: grid; gap: 1.1rem; grid-template-columns: 1fr; }
+      @media (min-width: 720px) { .grid.two { grid-template-columns: 1fr 1fr; } }
+      @media (min-width: 980px) { .grid.three { grid-template-columns: repeat(3, 1fr); } }
+
+      .card {
+        background: var(--panel); border: 1px solid var(--panel-line);
+        border-radius: 1rem; padding: 1.4rem 1.4rem 1.2rem; box-shadow: var(--shadow);
+      }
+      .card h3 { margin: 0 0 .55rem; font-size: 1.35rem; line-height: 1.3; font-weight: 800; }
+      .card p { font-size: 1.05rem; color: var(--ink-soft); }
+      .card p:last-child { margin-bottom: 0; }
+
+      .evidence {
+        margin-top: 1rem; background: var(--evidence-bg);
+        border: 1px solid var(--evidence-line); border-radius: .8rem;
+        padding: .9rem 1.05rem;
+      }
+      .evidence .ev-label {
+        display: block; font-size: .92rem; font-weight: 800; letter-spacing: .06em;
+        color: var(--gold-ink); margin-bottom: .3rem;
+      }
+      .evidence p { color: var(--ink); font-size: 1.02rem; }
+      .evidence strong { font-weight: 800; }
+
+      .law-list { display: grid; gap: 1rem; grid-template-columns: 1fr; counter-reset: law; }
+      @media (min-width: 720px) { .law-list { grid-template-columns: 1fr 1fr; } }
+      .law {
+        background: var(--navy); color: #f2f5fb; border-radius: 1rem;
+        padding: 1.4rem 1.5rem; display: flex; gap: 1.1rem; align-items: flex-start;
+      }
+      .law .num {
+        flex: 0 0 auto; width: 3rem; height: 3rem; border-radius: 50%;
+        background: linear-gradient(180deg, #f4d67c, #c9a227); color: #231a00;
+        font-weight: 900; font-size: 1.4rem; display: flex; align-items: center; justify-content: center;
+      }
+      .law p { margin: 0; font-size: 1.15rem; font-weight: 700; line-height: 1.5; }
+
+      .door {
+        display: block; text-decoration: none; color: var(--ink);
+        background: var(--panel); border: 1px solid var(--panel-line);
+        border-radius: 1rem; padding: 1.5rem; box-shadow: var(--shadow);
+        min-height: 44px;
+      }
+      .door:hover { border-color: var(--gold); }
+      .door h3 { margin: 0 0 .5rem; font-size: 1.4rem; font-weight: 900; }
+      .door p { color: var(--ink-soft); font-size: 1.05rem; }
+      .door .open {
+        display: inline-block; margin-top: .6rem; font-weight: 800; color: var(--gold-ink);
+        font-size: 1.1rem;
+      }
+
+      .feedback {
+        margin: 3rem 0 0; background: var(--navy); color: #f2f5fb;
+        border-radius: 1rem; padding: 2rem 1.6rem; text-align: center;
+      }
+      .feedback h2 { color: #fff; }
+      .feedback p { color: #c8d6ee; }
+      .feedback a.mail {
+        display: inline-block; margin-top: .6rem; padding: .9rem 1.6rem; min-height: 44px;
+        background: linear-gradient(180deg, #f4d67c, #c9a227); color: #231a00;
+        font-weight: 900; font-size: 1.15rem; border-radius: .7rem; text-decoration: none;
+        word-break: break-all;
+      }
+      footer {
+        text-align: center; padding: 2.2rem 1rem 2.6rem; color: var(--ink-soft);
+        font-size: 1rem;
+      }
+      footer .copy { font-weight: 800; color: var(--ink); font-size: 1.1rem; }
+    </style>
+  </head>
+  <body>
+
+    <!-- ======= top bar ======= -->
+    <div class="topbar">
+      <div class="wrap">
+        <div class="brand">SG <b>CITY GUARDIAN</b></div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="btn-en" aria-pressed="true">ENGLISH</button>
+          <button type="button" id="btn-ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======= concept banner ======= -->
+    <div class="concept-banner">
+      <span class="en">⚠ CONCEPT ONLY — a complete concept package. Nothing here is built yet.</span>
+      <span class="ja">⚠ 構想のみ — 完成した構想パッケージです。まだ何も作られていません。</span>
+    </div>
+
+    <!-- ======= 1 · HERO ======= -->
+    <header class="hero">
+      <div class="wrap">
+        <h1>SG <span class="gold">CITY GUARDIAN</span></h1>
+        <p class="tagline">
+          <span class="en">The city, looked after.</span>
+          <span class="ja">街は、見守られている。</span>
+        </p>
+        <p class="plain">
+          <span class="en">Many guardian agents — each one watching a single thing, with cameras, maps, sensors and words — thinking together to keep a city safe.</span>
+          <span class="ja">たくさんの守護エージェントが、それぞれカメラ・地図・センサー・言葉で一つのことを見守り、共に考えて街を守ります。</span>
+        </p>
+        <p class="byline">
+          <span class="en">A concept by Nick Santiago · QUENNE Initiative</span>
+          <span class="ja">Nick Santiago の構想 · QUENNE イニシアチブ</span>
+        </p>
+        <div class="senses" aria-hidden="true">
+          <span class="en">👁 Eyes — cameras</span><span class="ja">👁 目 — カメラ</span>
+          <span class="en">🗺 Maps</span><span class="ja">🗺 地図</span>
+          <span class="en">📡 Sensors</span><span class="ja">📡 センサー</span>
+          <span class="en">💬 Words</span><span class="ja">💬 言葉</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="wrap">
+
+      <!-- ======= 2 · THE IDEA ======= -->
+      <section aria-labelledby="h-idea">
+        <h2 id="h-idea">
+          <span class="no">2</span><span class="en">The Idea — From Watching to Looking After</span><span class="ja">考え方 — 「監視」から「見守り」へ</span>
+        </h2>
+        <p>
+          <span class="en">Today's city systems mostly just watch. A camera sees traffic. A sensor feels the air. Each one works alone — and alone, it can only report what it saw.</span>
+          <span class="ja">今の街のシステムは、たいてい「見るだけ」です。カメラは交通を見て、センサーは空気を感じます。それぞれが一人で働くため、見たことを報告することしかできません。</span>
+        </p>
+        <p>
+          <span class="en">SG CITY GUARDIAN joins the senses. When eyes, maps, sensors and words think together, the city can understand what is happening — and act in time, not after.</span>
+          <span class="ja">SG CITY GUARDIAN は感覚をつなぎます。目・地図・センサー・言葉が共に考えるとき、街は今起きていることを理解し、手遅れになる前に動くことができます。</span>
+        </p>
+        <div class="keyline">
+          <span class="en"><span class="gold">SAFEWAY GUARDIAN</span> guards people. <span class="gold">SG CITY GUARDIAN</span> guards the city around them.</span>
+          <span class="ja"><span class="gold">SAFEWAY GUARDIAN</span> は人を守ります。<span class="gold">SG CITY GUARDIAN</span> は、その人を取り巻く街を守ります。</span>
+        </div>
+      </section>
+
+      <!-- ======= 3 · THE FIVE WATCHES ======= -->
+      <section aria-labelledby="h-watches">
+        <h2 id="h-watches">
+          <span class="no">3</span><span class="en">The Five Watches</span><span class="ja">五つの見守り</span>
+        </h2>
+        <p class="lead">
+          <span class="en">One watch for each part of city life. The results named under each watch are <strong>the world's evidence</strong> — real work by other people, shown honestly with their names on it. SG CITY GUARDIAN claims none of them as its own.</span>
+          <span class="ja">街の暮らしの分野ごとに、一つの見守り。各見守りの下に記す実績は<strong>「世界の証拠」</strong>—— 他の人々の本物の仕事を、名前と共に正直に示したものです。SG CITY GUARDIAN が自分の実績として主張するものは一つもありません。</span>
+        </p>
+        <div class="grid two">
+
+          <article class="card">
+            <h3><span class="en">🚦 Traffic &amp; Mobility</span><span class="ja">🚦 交通と移動</span></h3>
+            <p>
+              <span class="en">Guardian agents coordinate signals, buses, delivery fleets and parking, sharing plans and limits across the whole road network — so the city flows instead of jamming. Systems like SSTIR already turn camera footage into written incident reports on their own.</span>
+              <span class="ja">守護エージェントが信号・バス・配送車・駐車場を連携させ、道路網全体で計画と制限を共有します。街は渋滞するのではなく、流れるようになります。SSTIR のようなシステムはすでに、カメラ映像から事故報告書を自動で書き上げています。</span>
+            </p>
+            <div class="evidence">
+              <span class="ev-label"><span class="en">THE WORLD'S EVIDENCE — DAHUA</span><span class="ja">世界の証拠 — Dahua</span></span>
+              <p>
+                <span class="en">In Campeche, Mexico, Dahua's traffic optimisation across <strong>34 intersections</strong> raised traffic flow by <strong>20%</strong> and cut waiting time by <strong>15%</strong>. These are Dahua's results, from their deployment.</span>
+                <span class="ja">メキシコ・カンペチェで、Dahua の交通最適化は<strong>34の交差点</strong>にわたり、交通量を<strong>20%</strong>増やし、待ち時間を<strong>15%</strong>減らしました。これは Dahua の導入実績です。</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3><span class="en">🛡️ Urban Safety &amp; Emergency</span><span class="ja">🛡️ 街の安全と緊急対応</span></h3>
+            <p>
+              <span class="en">Agents watch for fire, accidents, flooding, blocked fire lanes, smoke and dangerous crowds — then raise one coordinated alert, not five separate alarms.</span>
+              <span class="ja">エージェントが火災・事故・浸水・塞がれた消防通路・煙・危険な混雑を見張り、五つの別々のアラームではなく、一つの連携した警報を上げます。</span>
+            </p>
+            <div class="evidence">
+              <span class="ev-label"><span class="en">THE WORLD'S EVIDENCE — CREWAI-STYLE TEAMS</span><span class="ja">世界の証拠 — CrewAI 型のチーム</span></span>
+              <p>
+                <span class="en">In CrewAI-style safety teams, a <strong>vision agent</strong> reads the scene, a <strong>safety analyst</strong> weighs the danger, and a <strong>decision maker</strong> issues the alert — three specialists, one answer.</span>
+                <span class="ja">CrewAI 型の安全チームでは、<strong>映像エージェント</strong>が現場を読み、<strong>安全アナリスト</strong>が危険度を量り、<strong>意思決定者</strong>が警報を発します—— 三人の専門家で、一つの答えです。</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3><span class="en">🏙️ City Planning</span><span class="ja">🏙️ 都市計画</span></h3>
+            <p>
+              <span class="en">One agent for each kind of city data — satellite pictures, places, written records, 3D buildings — reasoning together to draw the true profile of each neighbourhood, even when the data disagrees.</span>
+              <span class="ja">データの種類ごとに一つのエージェント—— 衛星写真、場所、文字記録、3D建物 —— が共に考え、データが食い違うときも、各地域の本当の姿を描き出します。</span>
+            </p>
+            <div class="evidence">
+              <span class="ev-label"><span class="en">THE WORLD'S EVIDENCE — URBANAGENT</span><span class="ja">世界の証拠 — UrbanAgent</span></span>
+              <p>
+                <span class="en">UrbanAgent's one-agent-per-data-kind design improved estimation accuracy by <strong>8.1%</strong> on average — for carbon emissions, GDP and population — and held up in cities it had never seen. These are UrbanAgent's results.</span>
+                <span class="ja">UrbanAgent の「データごとに一つのエージェント」設計は、炭素排出・GDP・人口の推定精度を平均<strong>8.1%</strong>向上させ、見たことのない街でも通用しました。これは UrbanAgent の実績です。</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3><span class="en">🗺️ Geospatial Decisions</span><span class="ja">🗺️ 地理空間の意思決定</span></h3>
+            <p>
+              <span class="en">Route agents weigh more than distance. A good road is also clean air to breathe and a pleasant street to walk — all three counted together, in one route.</span>
+              <span class="ja">ルート担当のエージェントは距離だけを量りません。良い道とは、きれいな空気と歩いて気持ちのよい通りでもあります—— 三つを一緒に数えて、一つのルートにします。</span>
+            </p>
+            <div class="evidence">
+              <span class="ev-label"><span class="en">THE WORLD'S EVIDENCE — GEOAGENT</span><span class="ja">世界の証拠 — GeoAgent</span></span>
+              <p>
+                <span class="en">GeoAgent reached <strong>97.5% accuracy</strong> in calling the right map tools, balancing distance, pollution exposure and scenic value in a single route plan. These are GeoAgent's results.</span>
+                <span class="ja">GeoAgent は地図ツールを正しく呼び出す精度<strong>97.5%</strong>を達成し、距離・大気汚染・景色の良さを一つのルート計画で両立させました。これは GeoAgent の実績です。</span>
+              </p>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3><span class="en">🏥 Public Health Federation</span><span class="ja">🏥 公衆衛生の連合</span></h3>
+            <p>
+              <span class="en">Clinics, laboratories, pharmacies, schools and water systems share <strong>only totals</strong> — never a person's record. Clusters of illness can be spotted early, while every record stays home.</span>
+              <span class="ja">診療所・検査機関・薬局・学校・水道は<strong>合計数だけ</strong>を共有し、個人の記録は決して共有しません。記録は地元に残したまま、病気の集まりを早く見つけられます。</span>
+            </p>
+            <div class="evidence">
+              <span class="ev-label"><span class="en">THE WORLD'S EVIDENCE — FEDERATED HEALTH FRAMEWORKS</span><span class="ja">世界の証拠 — 連合型の保健フレームワーク</span></span>
+              <p>
+                <span class="en">Federated health frameworks already coordinate this way — detecting emerging health clusters from shared totals, with data sovereignty and minimisation respected by design.</span>
+                <span class="ja">連合型の保健フレームワークはすでにこの方法で連携しています—— 共有された合計数から病気の集まりの兆しを見つけ、データ主権と最小化は設計そのものが守ります。</span>
+              </p>
+            </div>
+          </article>
+
+        </div>
+      </section>
+
+      <!-- ======= 4 · THE CREW PATTERN ======= -->
+      <section aria-labelledby="h-pattern">
+        <h2 id="h-pattern">
+          <span class="no">4</span><span class="en">The Crew Pattern — How It Is Built</span><span class="ja">クルーの型 — 仕組み</span>
+        </h2>
+        <p class="lead">
+          <span class="en">The research names four architectural patterns. In plain words, they are the shape of the crew.</span>
+          <span class="ja">研究は四つの建築様式を挙げています。平たい言葉で言えば、それがクルーの形です。</span>
+        </p>
+        <div class="grid two">
+          <article class="card">
+            <h3><span class="en">🤝 Federation</span><span class="ja">🤝 連合（フェデレーション）</span></h3>
+            <p>
+              <span class="en">Each agent stays under its own owner. Agents share agreements about what they can do — never raw data. Owners keep control, and still the city thinks as one.</span>
+              <span class="ja">各エージェントは自分の持ち主の下に留まります。共有するのは生データではなく、「何ができるか」の約束です。持ち主が主導権を握り、それでも街は一つに考えます。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">👁 One Agent Per Sense</span><span class="ja">👁 感覚ごとに一つのエージェント</span></h3>
+            <p>
+              <span class="en">One agent watches cameras, one reads maps, one listens to sensors, one reads words. When their views disagree, they reason it out openly — instead of forcing everything into one blended picture.</span>
+              <span class="ja">カメラを見る者、地図を読む者、センサーに耳を澄ます者、言葉を読む者。見方が食い違えば、すべてを一つの絵に無理に混ぜず、開かれた話し合いで解きほぐします。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">🧭 Orchestrator + Specialists</span><span class="ja">🧭 オーケストレーターと専門家</span></h3>
+            <p>
+              <span class="en">One coordinating mind — the orchestrator — routes each job to the right specialist and gathers the answers. One brain routing, many hands working.</span>
+              <span class="ja">調整役の一つの頭脳—— オーケストレーター —— が、各仕事を正しい専門家へ振り分け、答えを集めます。一つの頭脳が采配し、多くの手が働きます。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">🏗️ The City's Digital Twin</span><span class="ja">🏗️ 街のデジタルツイン</span></h3>
+            <p>
+              <span class="en">A living model of the city, kept current by the agents. Plans are rehearsed inside the twin first — tried safely in the model before they are lived in the street.</span>
+              <span class="ja">エージェントによって常に最新に保たれる、街の生きた模型。計画はまずツインの中で試され、通りで生きる前に安全に稽古できます。</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======= 5 · THE FEDERATION LAW ======= -->
+      <section aria-labelledby="h-law">
+        <h2 id="h-law">
+          <span class="no">5</span><span class="en">The Federation Law</span><span class="ja">連合の掟</span>
+        </h2>
+        <p class="lead">
+          <span class="en">These are this concept's own laws. They bind every agent, every watch, every decision.</span>
+          <span class="ja">これはこの構想自身の掟です。すべてのエージェント、すべての見守り、すべての判断を縛ります。</span>
+        </p>
+        <div class="law-list">
+          <div class="law"><div class="num">1</div><p><span class="en">Signals are shared. Records stay home.</span><span class="ja">共有するのは信号だけ。記録は地元に残る。</span></p></div>
+          <div class="law"><div class="num">2</div><p><span class="en">A human oversees every high-stakes decision.</span><span class="ja">重大な判断には、必ず人の監督が付く。</span></p></div>
+          <div class="law"><div class="num">3</div><p><span class="en">Every agent explains its reasoning. No silent verdicts.</span><span class="ja">すべてのエージェントは自分の考えを説明する。沈黙の判定はない。</span></p></div>
+          <div class="law"><div class="num">4</div><p><span class="en">No agent acts beyond its watch.</span><span class="ja">どのエージェントも、自分の見守りの範囲を超えて行動しない。</span></p></div>
+        </div>
+      </section>
+
+      <!-- ======= 6 · HONEST CHALLENGES ======= -->
+      <section aria-labelledby="h-challenges">
+        <h2 id="h-challenges">
+          <span class="no">6</span><span class="en">Honest Challenges</span><span class="ja">正直な課題</span>
+        </h2>
+        <p class="lead">
+          <span class="en">The road is not smooth. The research names four hard problems — and this concept names them too, plainly.</span>
+          <span class="ja">道は平らではありません。研究は四つの難問を挙げ、この構想もそれを平たい言葉で挙げます。</span>
+        </p>
+        <div class="grid two">
+          <article class="card">
+            <h3><span class="en">🔤 Different Systems, Different Languages</span><span class="ja">🔤 言葉が違う</span></h3>
+            <p>
+              <span class="en">City systems were built by different makers in different years. Their protocols, formats and words do not match — and every mismatch fragments the whole.</span>
+              <span class="ja">街のシステムは、違う作り手が違う年に作りました。規格・形式・言葉が合わず、そのズレの一つひとつが全体をバラバラにします。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">🕸️ Too Many Voices</span><span class="ja">🕸️ 声が多すぎる</span></h3>
+            <p>
+              <span class="en">As agents multiply, the possible conversations between them grow far faster than the agents themselves. The web between them strains, and central designs stop scaling.</span>
+              <span class="ja">エージェントが増えると、その間の会話の組み合わせは、エージェント自身よりはるかに速く増えます。間の網が悲鳴を上げ、中央集権型の設計は広がらなくなります。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">🔒 Private Life in the Frame</span><span class="ja">🔒 画面の中の私生活</span></h3>
+            <p>
+              <span class="en">Cameras and sensors can catch private moments without meaning to. Combined cleverly, signals can reveal what was meant to stay hidden. Privacy must be guarded — never assumed.</span>
+              <span class="ja">カメラやセンサーは、意図せず私生活の瞬間を捉えてしまうことがあります。信号を巧みに組み合わせると、隠れているはずのことが見えてしまう。プライバシーは守るものであって、あると思うものではありません。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">⚖️ Uneven Ground</span><span class="ja">⚖️ 傾いた地面</span></h3>
+            <p>
+              <span class="en">Models can carry bias, and city data is uneven — thinnest exactly where communities are most overlooked. A guardian must be fairest where the data is weakest.</span>
+              <span class="ja">モデルには偏りがあり、街のデータは不均一です—— 見過ごされがちな地域でこそ最も薄い。守護者は、データが最も弱い場所でこそ、最も公平でなければなりません。</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======= 7 · THE ROAD AHEAD ======= -->
+      <section aria-labelledby="h-road">
+        <h2 id="h-road">
+          <span class="no">7</span><span class="en">The Road Ahead</span><span class="ja">これからの道</span>
+        </h2>
+        <p class="lead">
+          <span class="en">Four directions the research points to — the road this concept would walk.</span>
+          <span class="ja">研究が指し示す四つの方向—— この構想が歩む道です。</span>
+        </p>
+        <div class="grid two">
+          <article class="card">
+            <h3><span class="en">⚡ Small, Fast Models at the Edge</span><span class="ja">⚡ 末端の、小さく速いモデル</span></h3>
+            <p>
+              <span class="en">Lighter guardian minds living inside the camera and the sensor itself — answering in a blink, right where the action is.</span>
+              <span class="ja">カメラやセンサーそのものの中に住む、軽い守護の頭脳。現場で、瞬きする間に答えます。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">🛡️ Private Federation Learning</span><span class="ja">🛡️ プライベートな連合学習</span></h3>
+            <p>
+              <span class="en">Agents learning together across owners, while mathematics keeps every private record sealed.</span>
+              <span class="ja">数学がすべての私的記録を封じたまま、持ち主を越えてエージェントが共に学びます。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">🌐 Common Protocols</span><span class="ja">🌐 共通プロトコル</span></h3>
+            <p>
+              <span class="en">One shared language for messages, abilities and trust — so any city's agents can work with any other's. Vital when an emergency crosses a border.</span>
+              <span class="ja">メッセージ・能力・信頼のための一つの共通言語。どの街のエージェントも他の街と働けるように—— 緊急事態が境界を越えるときにこそ欠かせません。</span>
+            </p>
+          </article>
+          <article class="card">
+            <h3><span class="en">🔁 Twin-Agent Interfaces</span><span class="ja">🔁 ツインとエージェントの一体化</span></h3>
+            <p>
+              <span class="en">The digital twin and its agents designed as one body — so rehearsal and reality teach each other directly.</span>
+              <span class="ja">デジタルツインとエージェントを一つの体として設計し、稽古と現実が互いに教え合います。</span>
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ======= 8 · THE FAMILY ======= -->
+      <section aria-labelledby="h-family">
+        <h2 id="h-family">
+          <span class="no">8</span><span class="en">The Family</span><span class="ja">家族</span>
+        </h2>
+        <p class="lead">
+          <span class="en">SG CITY GUARDIAN does not stand alone. It stands in a family that is already alive — the safety heart, the geospatial eyes, and the orchestrator pattern at home. The concept package comes first; then we find who builds it with us.</span>
+          <span class="ja">SG CITY GUARDIAN は一人ではありません。すでに生きている家族の中に立ちます—— 安全の心、地理空間の目、そして家庭におけるオーケストレーターの型。まず構想パッケージを完成させ、それから共に作る人を探します。</span>
+        </p>
+        <div class="grid three">
+          <a class="door" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener">
+            <h3>🛡️ SAFEWAY GUARDIAN</h3>
+            <p>
+              <span class="en">The safety heart. The guardian of people — whose city this concept now guards.</span>
+              <span class="ja">安全の心。人を守る守護者—— その人の街を、この構想が守ります。</span>
+            </p>
+            <span class="open"><span class="en">Open →</span><span class="ja">開く →</span></span>
+          </a>
+          <a class="door" href="https://muse.ai/s/sg-map-ii6te1xaxgpqxy/NPg8Z1nFFvYSPbyJsHA5FiceKDby461F0bXmifJNY1c" target="_blank" rel="noopener">
+            <h3>🗺️ SG MAP</h3>
+            <p>
+              <span class="en">The geospatial eyes. Routes and places weighed for safety, not just distance.</span>
+              <span class="ja">地理空間の目。距離だけでなく安全を量る、ルートと場所。</span>
+            </p>
+            <span class="open"><span class="en">Open →</span><span class="ja">開く →</span></span>
+          </a>
+          <a class="door" href="https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc" target="_blank" rel="noopener">
+            <h3>🧭 SG CORE OS</h3>
+            <p>
+              <span class="en">The orchestrator pattern at home — one coordinating mind over specialist minds.</span>
+              <span class="ja">家庭におけるオーケストレーターの型—— 専門家たちを束ねる一つの調整の頭脳。</span>
+            </p>
+            <span class="open"><span class="en">Open →</span><span class="ja">開く →</span></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- ======= feedback door ======= -->
+      <div class="feedback">
+        <h2><span class="en">The Feedback Door</span><span class="ja">フィードバックの扉</span></h2>
+        <p>
+          <span class="en">Ideas, corrections, or an offer to build this with us — the door is open.</span>
+          <span class="ja">アイデア、修正、共に作る申し出—— 扉は開いています。</span>
+        </p>
+        <a class="mail" href="mailto:safewayguardian@gmail.com">✉ safewayguardian@gmail.com</a>
+      </div>
+
+    </main>
+
+    <footer>
+      <p class="copy">© 2026 Nick Santiago</p>
+      <p>
+        <span class="en">SG CITY GUARDIAN — a concept of the QUENNE Initiative. Complete the package first; then find who builds it with us.</span>
+        <span class="ja">SG CITY GUARDIAN — QUENNE イニシアチブの構想。まずパッケージを完成させ、それから共に作る人を探します。</span>
+      </p>
+    </footer>
+
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var btnEn = document.getElementById('btn-en');
+        var btnJa = document.getElementById('btn-ja');
+        function setLang(lang) {
+          root.setAttribute('data-lang', lang);
+          root.setAttribute('lang', lang === 'ja' ? 'ja' : 'en');
+          btnEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+          btnJa.setAttribute('aria-pressed', lang === 'ja' ? 'true' : 'false');
+        }
+        btnEn.addEventListener('click', function () { setLang('en'); });
+        btnJa.addEventListener('click', function () { setLang('ja'); });
+      })();
+    </script>
+  </body>
+</html>
