@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>SG WEB BROWSER</title>
+<style>
+  :root{
+    color-scheme: dark;
+    --navy:#081426;
+    --navy2:#0d213f;
+    --navy3:#122c52;
+    --panel:#0f2547;
+    --panel2:#132f58;
+    --gold:#e8b93c;
+    --gold2:#f5d06a;
+    --gold-dim:#b8912e;
+    --ink:#f4f1e6;
+    --ink2:#c9d3e6;
+    --ink3:#93a5c4;
+    --line:#2a4470;
+    --radius:14px;
+  }
+  *{box-sizing:border-box; min-width:0;}
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    margin:0;
+    background:var(--navy);
+    color:var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic", Meiryo, "Segoe UI", system-ui, sans-serif;
+    font-size:19px;
+    line-height:1.55;
+    overflow-x:hidden;
+  }
+  a{ color:inherit; }
+  button, input{ font:inherit; }
+  button, [role="button"]{ min-height:54px; }
+
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 18px 48px; }
+
+  /* ---------- Header ---------- */
+  header{ padding:34px 0 8px; }
+  .topline{ display:flex; flex-wrap:wrap; align-items:flex-start; justify-content:space-between; gap:16px; }
+  .brand{ display:flex; gap:16px; align-items:center; }
+  .compass{
+    width:64px; height:64px; flex:0 0 64px; border-radius:50%;
+    border:3px solid var(--gold); display:grid; place-items:center;
+    background:var(--navy2);
+  }
+  .compass svg{ width:36px; height:36px; display:block; }
+  h1{
+    margin:0; font-size:clamp(30px, 6vw, 46px); line-height:1.1; letter-spacing:.01em;
+    font-weight:800; color:#fff;
+  }
+  h1 .gold{ color:var(--gold); }
+  .tagline{ margin:6px 0 0; font-size:clamp(17px,3.4vw,21px); color:var(--ink2); max-width:34em; overflow-wrap:anywhere; }
+
+  .lang-toggle{ display:flex; gap:0; border:2px solid var(--line); border-radius:999px; overflow:hidden; flex:0 0 auto; }
+  .lang-toggle button{
+    border:0; background:var(--navy2); color:var(--ink2); cursor:pointer;
+    padding:10px 20px; font-weight:700; font-size:18px; min-height:54px; min-width:88px;
+  }
+  .lang-toggle button[aria-pressed="true"]{ background:var(--gold); color:#14213d; }
+  .lang-toggle button:focus-visible{ outline:3px solid #fff; outline-offset:-3px; }
+
+  /* ---------- Browser bar ---------- */
+  .bar-card{
+    margin-top:26px; background:var(--panel); border:1px solid var(--line);
+    border-top:5px solid var(--gold); border-radius:var(--radius);
+    padding:22px;
+  }
+  .bar-label{ font-size:21px; font-weight:800; color:#fff; margin:0 0 12px; }
+  .bar-row{ display:flex; gap:12px; flex-wrap:wrap; }
+  .bar-row input[type="text"]{
+    flex:1 1 260px; min-height:64px; font-size:22px; padding:12px 18px;
+    border-radius:10px; border:2px solid var(--line); background:#071120; color:#fff;
+    overflow-wrap:anywhere;
+  }
+  .bar-row input[type="text"]::placeholder{ color:var(--ink3); }
+  .bar-row input[type="text"]:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+  .go-btn{
+    flex:0 0 auto; min-width:120px; min-height:64px; padding:12px 28px;
+    background:var(--gold); color:#14213d; border:0; border-radius:10px;
+    font-size:24px; font-weight:900; letter-spacing:.04em; cursor:pointer;
+  }
+  .go-btn:hover{ background:var(--gold2); }
+  .go-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
+  .engines{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; align-items:center; }
+  .engines .eng-label{ font-size:17px; color:var(--ink2); font-weight:700; margin-right:2px; }
+  .eng-btn{
+    border:2px solid var(--line); background:var(--navy2); color:var(--ink);
+    border-radius:999px; padding:10px 22px; font-size:18px; font-weight:700; cursor:pointer; min-height:54px;
+  }
+  .eng-btn[aria-pressed="true"]{ border-color:var(--gold); background:var(--navy3); color:var(--gold2); box-shadow:inset 0 0 0 1px var(--gold); }
+  .eng-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
+  .hint{ margin:16px 0 0; font-size:16.5px; color:var(--ink3); overflow-wrap:anywhere; }
+  .examples{ margin:6px 0 0; font-size:16.5px; color:var(--ink3); }
+  .examples button{
+    background:none; border:0; color:var(--gold2); text-decoration:underline; cursor:pointer;
+    padding:6px 4px; min-height:44px; font-size:16.5px;
+  }
+
+  /* ---------- Sections / tiles ---------- */
+  section{ margin-top:40px; }
+  .sec-head{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; border-bottom:2px solid var(--line); padding-bottom:10px; }
+  h2{ margin:0; font-size:clamp(24px,4.6vw,32px); font-weight:800; color:#fff; }
+  .sec-note{ margin:0; color:var(--ink3); font-size:17px; }
+
+  .grid{
+    display:grid; gap:14px; margin-top:18px;
+    grid-template-columns:repeat(2, minmax(0,1fr));
+  }
+  @media (min-width:640px){ .grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  @media (min-width:960px){ .grid{ grid-template-columns:repeat(5, minmax(0,1fr)); } }
+
+  .tile{
+    position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;
+    text-align:center; text-decoration:none; background:var(--panel);
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px 12px 16px; min-height:132px;
+  }
+  .tile:hover{ border-color:var(--gold-dim); background:var(--panel2); }
+  .tile:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  .tile .mark{
+    width:56px; height:56px; border-radius:50%; display:grid; place-items:center;
+    background:var(--navy3); border:2px solid var(--gold-dim);
+    color:var(--gold2); font-weight:900; font-size:20px; letter-spacing:.02em; flex:0 0 auto;
+  }
+  .tile.world .mark{ border-radius:12px; }
+  .tile .mark svg{ width:30px; height:30px; display:block; }
+  .tile.fb .mark{ background:#1877F2; border-color:#1877F2; color:#fff; font-size:34px; line-height:1; }
+  .tile.ig .mark{ background:linear-gradient(45deg,#FEDA75,#FA7E1E,#D62976,#962FBF,#4F5BD5); border-color:rgba(255,255,255,.55); color:#fff; }
+  .tile.tt .mark{ background:#010101; border-color:#3d3d3d; color:#fff; }
+  .tile .name{ font-size:18px; font-weight:700; line-height:1.3; color:var(--ink); overflow-wrap:anywhere; }
+  .tile .sub{ font-size:14.5px; color:var(--ink3); line-height:1.35; overflow-wrap:anywhere; }
+
+  /* ---------- My Doors ---------- */
+  .mydoors-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px; margin-top:18px; }
+  .md-row{ display:flex; flex-wrap:wrap; gap:12px; }
+  .md-row input{
+    flex:1 1 200px; min-height:58px; font-size:19px; padding:10px 16px;
+    border-radius:10px; border:2px solid var(--line); background:#071120; color:#fff;
+  }
+  .md-row input::placeholder{ color:var(--ink3); }
+  .md-row input:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+  .add-btn{
+    flex:0 0 auto; min-height:58px; padding:10px 26px; border:0; border-radius:10px;
+    background:var(--gold); color:#14213d; font-size:19px; font-weight:800; cursor:pointer;
+  }
+  .add-btn:hover{ background:var(--gold2); }
+  .add-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  .md-note{ margin:12px 0 0; font-size:16px; color:var(--ink3); }
+  .md-empty{ margin:16px 0 0; color:var(--ink2); font-size:17px; }
+  .del-btn{
+    position:absolute; top:6px; right:6px; width:44px; height:44px; min-height:44px;
+    border-radius:50%; border:2px solid var(--line); background:var(--navy2); color:var(--ink);
+    font-size:20px; line-height:1; cursor:pointer; display:grid; place-items:center;
+  }
+  .del-btn:hover{ border-color:#e06c5a; color:#ff9c8a; }
+  .del-btn:focus-visible{ outline:3px solid #fff; outline-offset:1px; }
+
+  /* ---------- SG SHIELD ---------- */
+  .shield h2{ display:flex; align-items:center; gap:12px; }
+  .shield h2 svg{ width:34px; height:34px; flex:0 0 34px; }
+  .shield-card{
+    background:var(--panel); border:1px solid var(--line);
+    border-top:5px solid var(--gold); border-radius:var(--radius);
+    padding:22px; margin-top:18px;
+  }
+  .shield-sub{ font-size:clamp(21px,4vw,26px); font-weight:800; color:#fff; margin:32px 0 0; }
+  .shield-card .shield-sub{ margin-top:0; }
+  .check-label{ font-size:19px; font-weight:700; color:var(--ink); margin:10px 0 12px; }
+  .check-btn{
+    flex:0 0 auto; min-width:140px; min-height:64px; padding:12px 26px;
+    background:var(--gold); color:#14213d; border:0; border-radius:10px;
+    font-size:22px; font-weight:900; letter-spacing:.03em; cursor:pointer;
+  }
+  .check-btn:hover{ background:var(--gold2); }
+  .check-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
+  .verdict{ display:none; margin-top:20px; border-radius:12px; padding:20px; border:3px solid var(--line); }
+  .verdict.show{ display:block; }
+  .verdict.safe{ background:#0c2a18; border-color:#35c26e; }
+  .verdict.careful{ background:#2e230d; border-color:#e8a33c; }
+  .verdict.danger{ background:#331016; border-color:#e5484d; }
+  .verdict .v-title{ margin:0; font-size:clamp(25px,5.4vw,34px); font-weight:900; line-height:1.25; color:#fff; }
+  .verdict.safe .v-title{ color:#63e6a4; }
+  .verdict.careful .v-title{ color:#ffc65c; }
+  .verdict.danger .v-title{ color:#ff8a8e; }
+  .verdict .v-dest{ margin:10px 0 0; font-size:17px; color:var(--ink2); overflow-wrap:anywhere; }
+  .verdict .v-dest b{ color:#fff; overflow-wrap:anywhere; }
+  .verdict .v-none{ margin:12px 0 0; font-size:17.5px; color:var(--ink2); }
+  .reasons{ list-style:none; margin:14px 0 0; padding:0; }
+  .reasons li{ position:relative; padding:7px 0 7px 36px; font-size:17.5px; color:var(--ink); overflow-wrap:anywhere; }
+  .reasons li .r-ico{ position:absolute; left:0; top:7px; font-size:19px; }
+  .shield-open-btn{
+    margin-top:16px; min-height:60px; padding:12px 28px; border-radius:10px; cursor:pointer;
+    font-size:20px; font-weight:900; border:0; background:var(--gold); color:#14213d;
+  }
+  .shield-open-btn:hover{ background:var(--gold2); }
+  .shield-open-btn.careful{ background:transparent; border:3px solid #e8a33c; color:#ffc65c; }
+  .shield-open-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
+  .threat-grid{ display:grid; gap:14px; margin-top:16px; grid-template-columns:minmax(0,1fr); }
+  @media (min-width:760px){ .threat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+  @media (min-width:1100px){ .threat-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  .threat{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; }
+  .threat h4{ margin:0; font-size:20px; font-weight:800; color:#fff; line-height:1.35; }
+  .threat .t-lbl{ display:block; font-size:15px; font-weight:800; letter-spacing:.05em; color:var(--gold2); margin-top:12px; }
+  .threat p{ margin:4px 0 0; font-size:16.5px; color:var(--ink2); line-height:1.5; overflow-wrap:anywhere; }
+
+  .rules{ list-style:none; margin:16px 0 0; padding:0; display:grid; gap:12px; }
+  .rules li{ display:flex; gap:14px; align-items:flex-start; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:16px 18px; }
+  .rules .num{ flex:0 0 44px; width:44px; height:44px; border-radius:50%; background:var(--gold); color:#14213d; font-weight:900; font-size:20px; display:grid; place-items:center; }
+  .rules .r-text{ font-size:18px; font-weight:600; color:var(--ink); padding-top:8px; overflow-wrap:anywhere; }
+
+  @media (max-width:480px){
+    .shield-card{ padding:16px; }
+    .check-btn{ flex:1 1 100%; }
+  }
+
+  /* ---------- Feedback ---------- */
+  .feedback{
+    background:var(--panel); border:1px solid var(--line);
+    border-top:5px solid var(--gold); border-radius:var(--radius);
+    padding:22px;
+  }
+  .fb-invite{ margin:14px 0 0; font-size:19px; color:var(--ink2); overflow-wrap:anywhere; }
+  .fb-label{ margin:20px 0 10px; font-size:19px; font-weight:800; color:var(--gold2); }
+  .fb-stars{ display:flex; flex-wrap:wrap; gap:10px; }
+  .fb-star{
+    min-width:54px; min-height:54px; padding:4px 8px;
+    font-size:32px; line-height:1; color:var(--ink3);
+    background:var(--navy2); border:2px solid var(--line); border-radius:10px; cursor:pointer;
+  }
+  .fb-star.on{ color:var(--gold2); border-color:var(--gold); }
+  .fb-star:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  .fb-thanks{ margin:12px 0 0; font-size:19px; font-weight:800; color:var(--gold2); }
+  .fb-thanks[hidden]{ display:none; }
+  .fb-chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+  .fb-chip{
+    min-height:54px; padding:10px 22px; border-radius:999px;
+    border:2px solid var(--line); background:var(--navy2); color:var(--ink);
+    font-size:18px; font-weight:700; cursor:pointer; max-width:100%; overflow-wrap:anywhere;
+  }
+  .fb-chip[aria-pressed="true"]{ background:var(--gold); color:#14213d; border-color:var(--gold2); }
+  .fb-chip:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  .fb-message{
+    display:block; width:100%; margin-top:18px; min-height:120px;
+    padding:12px 16px; font:inherit; font-size:19px; line-height:1.55;
+    color:#fff; background:#071120; border:2px solid var(--line); border-radius:10px;
+    resize:vertical;
+  }
+  .fb-message::placeholder{ color:var(--ink3); }
+  .fb-message:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+  .fb-send{
+    display:inline-flex; align-items:center; min-height:60px; margin-top:16px;
+    padding:12px 28px; background:var(--gold); color:#14213d; border:0; border-radius:10px;
+    font-size:21px; font-weight:900; letter-spacing:.03em; cursor:pointer;
+    max-width:100%; overflow-wrap:anywhere;
+  }
+  .fb-send:hover{ background:var(--gold2); }
+  .fb-send:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  .fb-honest{ margin:14px 0 0; font-size:16.5px; color:var(--ink3); overflow-wrap:anywhere; }
+  .fb-direct{ margin:8px 0 0; font-size:18px; font-weight:700; color:var(--gold2); overflow-wrap:anywhere; }
+
+  @media (max-width:480px){
+    .feedback{ padding:16px; }
+    .fb-send{ width:100%; justify-content:center; }
+  }
+
+  /* ---------- Footer ---------- */
+  footer{ margin-top:52px; border-top:2px solid var(--line); padding-top:22px; text-align:center; }
+  footer .f1{ font-size:20px; font-weight:800; color:#fff; margin:0; }
+  footer .f2{ font-size:16px; color:var(--ink2); margin:6px 0 0; }
+  footer .f3{ font-size:13.5px; color:var(--ink3); margin:6px 0 0; overflow-wrap:anywhere; }
+
+  @media (max-width:480px){
+    body{ font-size:18px; }
+    .bar-card, .mydoors-card{ padding:16px; }
+    .go-btn{ flex:1 1 100%; }
+    .tile{ min-height:124px; padding:16px 8px 14px; }
+    .tile .name{ font-size:16.5px; }
+  }
+  @media (min-width:1600px){
+    .wrap{ max-width:1400px; }
+    body{ font-size:21px; }
+    .grid{ grid-template-columns:repeat(5, minmax(0,1fr)); }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="topline">
+      <div class="brand">
+        <div class="compass" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+            <circle cx="24" cy="24" r="19" stroke="#e8b93c" stroke-width="2.5"/>
+            <path d="M24 8 L29 24 L24 40 L19 24 Z" fill="#e8b93c"/>
+            <path d="M8 24 L24 19 L40 24 L24 29 Z" fill="#f5d06a" opacity="0.75"/>
+            <circle cx="24" cy="24" r="3.2" fill="#081426"/>
+          </svg>
+        </div>
+        <div>
+          <h1>SG <span class="gold">WEB BROWSER</span></h1>
+          <p class="tagline" data-en="The front door of the internet — for the QUENNE fleet and the whole world." data-ja="インターネットの玄関 — QUENNEフリートと世界への扉です。">The front door of the internet — for the QUENNE fleet and the whole world.</p>
+        </div>
+      </div>
+      <div class="lang-toggle" role="group" aria-label="Language / 言語">
+        <button type="button" id="langEn" aria-pressed="true">EN</button>
+        <button type="button" id="langJa" aria-pressed="false">日本語</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== Browser bar ===== -->
+  <div class="bar-card">
+    <p class="bar-label" data-en="Where do you want to go?" data-ja="どこへ行きますか？">Where do you want to go?</p>
+    <form id="goForm" autocomplete="off">
+      <div class="bar-row">
+        <input type="text" id="goInput" inputmode="url" enterkeyhint="go"
+          data-en-ph="Type an address (nhk.or.jp) or words (weather tokyo)"
+          data-ja-ph="住所（nhk.or.jp）または言葉（東京の天気）を入力"
+          placeholder="Type an address (nhk.or.jp) or words (weather tokyo)"
+          aria-label="Address or search / アドレスまたは検索" />
+        <button type="submit" class="go-btn" data-en="GO →" data-ja="GO →">GO →</button>
+      </div>
+    </form>
+
+    <div class="engines" role="group" aria-label="Search engine / 検索エンジン">
+      <span class="eng-label" data-en="Search with:" data-ja="検索エンジン：">Search with:</span>
+      <button type="button" class="eng-btn" data-engine="google" aria-pressed="true">Google</button>
+      <button type="button" class="eng-btn" data-engine="duckduckgo" aria-pressed="false">DuckDuckGo</button>
+      <button type="button" class="eng-btn" data-engine="bing" aria-pressed="false">Bing</button>
+    </div>
+
+    <p class="hint" data-en="SG WEB BROWSER opens the real websites in new tabs — the way a browser home page works." data-ja="SG WEB BROWSER は本物のウェブサイトを新しいタブで開きます — ブラウザのホームページと同じ仕組みです。">SG WEB BROWSER opens the real websites in new tabs — the way a browser home page works.</p>
+    <p class="examples">
+      <span data-en="Try:" data-ja="例：">Try:</span>
+      <button type="button" class="ex-btn" data-fill="nhk.or.jp">nhk.or.jp</button> ·
+      <button type="button" class="ex-btn" data-fill="weather tokyo">weather tokyo</button> ·
+      <button type="button" class="ex-btn" data-fill="https://example.com">https://example.com</button>
+    </p>
+  </div>
+
+  <!-- ===== SG SHIELD ===== -->
+  <section class="shield" aria-labelledby="shieldHead">
+    <div class="sec-head">
+      <h2 id="shieldHead">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <path d="M24 4 L40 10 V23 C40 34 33.5 41 24 44 C14.5 41 8 34 8 23 V10 Z" stroke="#e8b93c" stroke-width="3" fill="#0d213f"/>
+          <path d="M16.5 24.5 L21.5 29.5 L31.5 18.5" stroke="#e8b93c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        SG SHIELD
+      </h2>
+      <p class="sec-note" data-en="Protection first — check a link before you open it." data-ja="まず防御 — リンクは開く前にチェックしましょう。">Protection first — check a link before you open it.</p>
+    </div>
+
+    <div class="shield-card">
+      <h3 class="shield-sub" data-en="🔍 Link Checker" data-ja="🔍 リンク・チェッカー">🔍 Link Checker</h3>
+      <p class="check-label" data-en="Paste a link here before you open it" data-ja="開く前に、ここにリンクを貼ってください">Paste a link here before you open it</p>
+      <form id="shieldForm" autocomplete="off">
+        <div class="bar-row">
+          <input type="text" id="shieldInput" inputmode="url" enterkeyhint="go"
+            data-en-ph="https://…"
+            data-ja-ph="https://…"
+            placeholder="https://…"
+            aria-label="Link to check / チェックするリンク" />
+          <button type="submit" class="check-btn" data-en="CHECK" data-ja="チェック">CHECK</button>
+        </div>
+      </form>
+      <div class="verdict" id="shieldResult" role="status" aria-live="polite"></div>
+      <p class="hint" data-en="The Shield reads the link's visible tricks, on your device only — nothing you paste is sent anywhere. It cannot see inside a site: if a page asks for money, passwords or codes, stop and check the sender another way." data-ja="シールドはリンクの見える罠だけを、あなたの端末の中だけで読みます — 貼った内容はどこにも送られません。サイトの中までは見えません：お金・パスワード・認証コードを求められたら止まって、別の方法で送り主を確かめてください。">The Shield reads the link's visible tricks, on your device only — nothing you paste is sent anywhere. It cannot see inside a site: if a page asks for money, passwords or codes, stop and check the sender another way.</p>
+    </div>
+
+    <h3 class="shield-sub" data-en="⚠️ Threat Board — the tricks going around now" data-ja="⚠️ 脅威ボード — 今出回っている手口">⚠️ Threat Board — the tricks going around now</h3>
+    <div class="threat-grid">
+      <div class="threat">
+        <h4 data-en="Fake delivery notice" data-ja="偽の配達通知">Fake delivery notice</h4>
+        <span class="t-lbl" data-en="WHAT IT LOOKS LIKE" data-ja="こんな姿で来ます">WHAT IT LOOKS LIKE</span>
+        <p data-en="A message wearing the Sagawa, Yamato or Japan Post name says: “We could not deliver — pay a small fee here,” with a link." data-ja="佐川・ヤマト・日本郵便の名前で「配達できませんでした — こちらで少額の手数料を支払ってください」と、リンク付きのメッセージが届きます。">A message wearing the Sagawa, Yamato or Japan Post name says: “We could not deliver — pay a small fee here,” with a link.</p>
+        <span class="t-lbl" data-en="WHAT TO DO" data-ja="こうしてください">WHAT TO DO</span>
+        <p data-en="Real couriers never ask for card payment through a message link. Open the courier's official app or website yourself, and check the tracking number there." data-ja="本物の宅配便が、メッセージのリンクでカード払いを求めることはありません。公式アプリや公式サイトを自分で開いて、追跡番号を確かめてください。">Real couriers never ask for card payment through a message link. Open the courier's official app or website yourself, and check the tracking number there.</p>
+      </div>
+      <div class="threat">
+        <h4 data-en="Fake bank / post office warning" data-ja="偽の銀行・郵便局の警告">Fake bank / post office warning</h4>
+        <span class="t-lbl" data-en="WHAT IT LOOKS LIKE" data-ja="こんな姿で来ます">WHAT IT LOOKS LIKE</span>
+        <p data-en="“Your account will be frozen today — tap here now,” wearing the name of your bank or the post office." data-ja="「本日中に口座が凍結されます — 今すぐこちらをタップ」と、銀行や郵便局の名前をかたったメッセージが届きます。">“Your account will be frozen today — tap here now,” wearing the name of your bank or the post office.</p>
+        <span class="t-lbl" data-en="WHAT TO DO" data-ja="こうしてください">WHAT TO DO</span>
+        <p data-en="Banks never freeze accounts through a message link. Call the phone number printed on your bank card or passbook." data-ja="銀行がメッセージのリンクで口座を凍結することはありません。キャッシュカードや通帳に印刷された電話番号にかけてください。">Banks never freeze accounts through a message link. Call the phone number printed on your bank card or passbook.</p>
+      </div>
+      <div class="threat">
+        <h4 data-en="Fake account warning" data-ja="偽のアカウント警告">Fake account warning</h4>
+        <span class="t-lbl" data-en="WHAT IT LOOKS LIKE" data-ja="こんな姿で来ます">WHAT IT LOOKS LIKE</span>
+        <p data-en="“Your Amazon / Apple account is closed — verify now or lose it,” with a link to a login page that looks real." data-ja="「Amazon／Appleのアカウントが閉鎖されます — 今すぐ確認しないと失効します」と、本物そっくりのログイン画面へのリンクが届きます。">“Your Amazon / Apple account is closed — verify now or lose it,” with a link to a login page that looks real.</p>
+        <span class="t-lbl" data-en="WHAT TO DO" data-ja="こうしてください">WHAT TO DO</span>
+        <p data-en="Never use the message's link. Open the official app yourself — if nothing is wrong there, the message was a fake." data-ja="メッセージのリンクは絶対に使わないでください。公式アプリを自分で開いてください — 何も問題がなければ、そのメッセージは偽物です。">Never use the message's link. Open the official app yourself — if nothing is wrong there, the message was a fake.</p>
+      </div>
+      <div class="threat">
+        <h4 data-en="Swapped QR codes" data-ja="すり替えられたQRコード">Swapped QR codes</h4>
+        <span class="t-lbl" data-en="WHAT IT LOOKS LIKE" data-ja="こんな姿で来ます">WHAT IT LOOKS LIKE</span>
+        <p data-en="A QR sticker on a shop table, a charger or a parking meter — pasted over the real code, sending your payment to a stranger." data-ja="店のテーブル、充電器、駐車メーターなどに、本物のコードの上から貼られたQRシール。支払いが他人へ流れてしまいます。">A QR sticker on a shop table, a charger or a parking meter — pasted over the real code, sending your payment to a stranger.</p>
+        <span class="t-lbl" data-en="WHAT TO DO" data-ja="こうしてください">WHAT TO DO</span>
+        <p data-en="Look closely: is it a sticker on top of the real code? When in doubt, do not scan — type the address yourself." data-ja="本物の上に貼られたシールでないか、よく見てください。迷ったら読み取らず、住所を自分で入力してください。">Look closely: is it a sticker on top of the real code? When in doubt, do not scan — type the address yourself.</p>
+      </div>
+      <div class="threat">
+        <h4 data-en="Fake virus popup" data-ja="偽のウイルス警告ポップアップ">Fake virus popup</h4>
+        <span class="t-lbl" data-en="WHAT IT LOOKS LIKE" data-ja="こんな姿で来ます">WHAT IT LOOKS LIKE</span>
+        <p data-en="A loud window shouts “Virus found! Call Microsoft now!” with a phone number and an alarm sound." data-ja="「ウイルスが見つかりました！今すぐMicrosoftへ電話を！」と、電話番号と警告音つきの大げさな画面が現れます。">A loud window shouts “Virus found! Call Microsoft now!” with a phone number and an alarm sound.</p>
+        <span class="t-lbl" data-en="WHAT TO DO" data-ja="こうしてください">WHAT TO DO</span>
+        <p data-en="Real companies never do this. Never call the number — close the tab, or the whole browser." data-ja="本物の会社は決してこんなことをしません。絶対に電話せず、タブかブラウザを閉じてください。">Real companies never do this. Never call the number — close the tab, or the whole browser.</p>
+      </div>
+      <div class="threat">
+        <h4 data-en="SNS investment &amp; romance scams" data-ja="SNSの投資・ロマンス詐欺">SNS investment &amp; romance scams</h4>
+        <span class="t-lbl" data-en="WHAT IT LOOKS LIKE" data-ja="こんな姿で来ます">WHAT IT LOOKS LIKE</span>
+        <p data-en="A kind stranger on SNS promises easy profit — or love — and slowly starts asking for money." data-ja="SNSで親切な他人が、簡単な儲け話や恋愛を持ちかけ、少しずつお金を求めてきます。">A kind stranger on SNS promises easy profit — or love — and slowly starts asking for money.</p>
+        <span class="t-lbl" data-en="WHAT TO DO" data-ja="こうしてください">WHAT TO DO</span>
+        <p data-en="The moment money is asked, it is a scam. Stop, and talk to your family or the police consultation line #9110." data-ja="お金を求められた時点で詐欺です。やめて、家族か警察相談専用ダイヤル #9110 に相談してください。">The moment money is asked, it is a scam. Stop, and talk to your family or the police consultation line #9110.</p>
+      </div>
+    </div>
+
+    <h3 class="shield-sub" data-en="📜 The Golden Rules" data-ja="📜 黄金のルール">📜 The Golden Rules</h3>
+    <ol class="rules">
+      <li><span class="num" aria-hidden="true">1</span><span class="r-text" data-en="Stop before you tap — fear and hurry are the scammer's tools." data-ja="タップする前に止まること — 恐怖と焦りは、詐欺師の道具です。">Stop before you tap — fear and hurry are the scammer's tools.</span></li>
+      <li><span class="num" aria-hidden="true">2</span><span class="r-text" data-en="Go to the official app or site yourself; never arrive through a message link." data-ja="公式アプリや公式サイトには自分で行きましょう — メッセージのリンクからは行かないこと。">Go to the official app or site yourself; never arrive through a message link.</span></li>
+      <li><span class="num" aria-hidden="true">3</span><span class="r-text" data-en="No real bank, courier or office ever asks for passwords, codes or card numbers by message." data-ja="本物の銀行・宅配便・役所が、メッセージでパスワードや認証コード、カード番号を聞くことは絶対にありません。">No real bank, courier or office ever asks for passwords, codes or card numbers by message.</span></li>
+      <li><span class="num" aria-hidden="true">4</span><span class="r-text" data-en="When money is asked, check with family or the police (#9110) first." data-ja="お金を求められたら、まず家族か警察（#9110）に確かめましょう。">When money is asked, check with family or the police (#9110) first.</span></li>
+      <li><span class="num" aria-hidden="true">5</span><span class="r-text" data-en="Paste the link into the Shield first." data-ja="リンクはまずシールドに貼って確かめましょう。">Paste the link into the Shield first.</span></li>
+    </ol>
+  </section>
+
+  <!-- ===== QUENNE Fleet ===== -->
+  <section aria-labelledby="fleetHead">
+    <div class="sec-head">
+      <h2 id="fleetHead" data-en="The QUENNE Fleet" data-ja="QUENNE フリート">The QUENNE Fleet</h2>
+      <p class="sec-note" data-en="Nick Santiago's own apps — tap a door to open it." data-ja="Nick Santiago のアプリ集 — ドアをタップして開きます。">Nick Santiago's own apps — tap a door to open it.</p>
+    </div>
+    <div class="grid" id="fleetGrid">
+      <a class="tile" href="https://muse.ai/s/nick-santiago-app-dashboard-xbt6kx00zw2uf/IRxazsReIikAtzbrryKWiCqw88P1-xzlSYFr752sS0U" target="_blank" rel="noopener">
+        <span class="mark">AD</span>
+        <span class="name" data-en="App Dashboard" data-ja="アプリ・ダッシュボード">App Dashboard</span>
+        <span class="sub" data-en="Every app in one place" data-ja="すべてのアプリがここに">Every app in one place</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/quenne-initiative-gb6ljhxz61xqxo/KeYCb1membJrJDMcRqMdd6pCqXQpEqVW7thyHuCIGEU" target="_blank" rel="noopener">
+        <span class="mark">QI</span>
+        <span class="name" data-en="QUENNE Initiative" data-ja="QUENNE イニシアチブ">QUENNE Initiative</span>
+        <span class="sub" data-en="The founder's vision" data-ja="創設者のビジョン">The founder's vision</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener">
+        <span class="mark">SG</span>
+        <span class="name" data-en="SAFEWAY GUARDIAN" data-ja="SAFEWAY GUARDIAN">SAFEWAY GUARDIAN</span>
+        <span class="sub" data-en="Safety, wherever you are" data-ja="どこにいても安全を">Safety, wherever you are</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/sg-channel-xmxj6qkxtmxcxi5c/WJ8DwlZ04YWFV1HQYVH0VZTH235BEGPL5iE97jSi5Co" target="_blank" rel="noopener">
+        <span class="mark">CH</span>
+        <span class="name" data-en="SG CHANNEL" data-ja="SG チャンネル">SG CHANNEL</span>
+        <span class="sub" data-en="Stories and regions" data-ja="物語と地域">Stories and regions</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/sg-web-app-university-bxn6q6pdxsaxvb/StN419kGs-LnSJSHH95x736qVAdTVcuN1b0mzRU5fsg" target="_blank" rel="noopener">
+        <span class="mark">UN</span>
+        <span class="name" data-en="SG WEB APP UNIVERSITY" data-ja="SG ウェブアプリ大学">SG WEB APP UNIVERSITY</span>
+        <span class="sub" data-en="Where the fleet learns" data-ja="フリートが学ぶ場所">Where the fleet learns</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk" target="_blank" rel="noopener">
+        <span class="mark">OS</span>
+        <span class="name" data-en="SG OS GATE" data-ja="SG OS ゲート">SG OS GATE</span>
+        <span class="sub" data-en="The gate to every OS" data-ja="すべてのOSへの門">The gate to every OS</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/museum-of-light-genesis-hall-yxj6qkxtw68tu/ldqL2s9EVGjjHhlMpi65lHw13vqQlxNZwviVAswcArQ" target="_blank" rel="noopener">
+        <span class="mark">ML</span>
+        <span class="name" data-en="Museum of Light" data-ja="光の博物館">Museum of Light</span>
+        <span class="sub" data-en="Genesis Hall" data-ja="ジェネシス・ホール">Genesis Hall</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/sg-marketplace-vxr6qeyxaxqxqxq9/qQ1pxyArgyvzXeWEbPveas7rk_x_3e9k5-gIfEDi9lY" target="_blank" rel="noopener">
+        <span class="mark">MP</span>
+        <span class="name" data-en="SG MARKETPLACE" data-ja="SG マーケットプレイス">SG MARKETPLACE</span>
+        <span class="sub" data-en="The fleet's shop window" data-ja="フリートのお店">The fleet's shop window</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/sg-social-circle-xzq6qkxtk8xrpp/Ftrmo7DhS5rz9HD_9ktRxak7pYwBsGIc55bqWTnGu9w" target="_blank" rel="noopener">
+        <span class="mark">SC</span>
+        <span class="name" data-en="SG SOCIAL CIRCLE" data-ja="SG ソーシャルサークル">SG SOCIAL CIRCLE</span>
+        <span class="sub" data-en="Your own circle, your own data" data-ja="自分のサークル、自分のデータ">Your own circle, your own data</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/sg-people-circle-safeway-9c75231d-xjxn6qq6uxgiv5/tTXa_5P_iohjV5Bz5nFbN0nViMShBY9qfPqs6AWi9zA" target="_blank" rel="noopener">
+        <span class="mark">T3</span>
+        <span class="name" data-en="THE TRIO" data-ja="THE TRIO（トリオ）">THE TRIO</span>
+        <span class="sub" data-en="People · Circle · Safeway" data-ja="人々・サークル・セーフウェイ">People · Circle · Safeway</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== The World ===== -->
+  <section aria-labelledby="worldHead">
+    <div class="sec-head">
+      <h2 id="worldHead" data-en="The World" data-ja="世界">The World</h2>
+      <p class="sec-note" data-en="The web's essential doors — official homepages." data-ja="ウェブの大切な扉 — 公式ホームページ。">The web's essential doors — official homepages.</p>
+    </div>
+    <div class="grid" id="worldGrid">
+      <a class="tile world fb" href="https://www.facebook.com" target="_blank" rel="noopener">
+        <span class="mark">f</span>
+        <span class="name">Facebook</span>
+        <span class="sub" data-en="Friends, groups and community" data-ja="友だち・グループ・コミュニティ">Friends, groups and community</span>
+      </a>
+      <a class="tile world ig" href="https://www.instagram.com" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+            <rect x="3" y="3" width="18" height="18" rx="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/>
+          </svg>
+        </span>
+        <span class="name">Instagram</span>
+        <span class="sub" data-en="Photos, reels and stories" data-ja="写真・リール・ストーリー">Photos, reels and stories</span>
+      </a>
+      <a class="tile world tt" href="https://www.tiktok.com" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path transform="translate(-1.6,0)" fill="#25F4EE" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+            <path transform="translate(1.6,0)" fill="#FE2C55" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+            <path fill="#fff" d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/>
+          </svg>
+        </span>
+        <span class="name">TikTok</span>
+        <span class="sub" data-en="Short videos everyone is watching" data-ja="みんなが見ているショート動画">Short videos everyone is watching</span>
+      </a>
+      <a class="tile world" href="https://www.google.com" target="_blank" rel="noopener">
+        <span class="mark">G</span>
+        <span class="name">Google</span>
+        <span class="sub" data-en="Search the web" data-ja="ウェブを検索">Search the web</span>
+      </a>
+      <a class="tile world" href="https://www.youtube.com" target="_blank" rel="noopener">
+        <span class="mark">▶</span>
+        <span class="name">YouTube</span>
+        <span class="sub" data-en="Watch videos" data-ja="動画を見る">Watch videos</span>
+      </a>
+      <a class="tile world" href="https://maps.google.com" target="_blank" rel="noopener">
+        <span class="mark">MAP</span>
+        <span class="name" data-en="Google Maps" data-ja="Google マップ">Google Maps</span>
+        <span class="sub" data-en="Places and directions" data-ja="場所と経路">Places and directions</span>
+      </a>
+      <a class="tile world" href="https://www.wikipedia.org" target="_blank" rel="noopener">
+        <span class="mark">W</span>
+        <span class="name" data-en="Wikipedia" data-ja="ウィキペディア">Wikipedia</span>
+        <span class="sub" data-en="The free encyclopedia" data-ja="無料の百科事典">The free encyclopedia</span>
+      </a>
+      <a class="tile world" href="https://www3.nhk.or.jp/nhkworld/" target="_blank" rel="noopener">
+        <span class="mark">NHK</span>
+        <span class="name">NHK WORLD</span>
+        <span class="sub" data-en="Japan's world service" data-ja="日本の国際放送">Japan's world service</span>
+      </a>
+      <a class="tile world" href="https://www.yahoo.co.jp" target="_blank" rel="noopener">
+        <span class="mark">Y!</span>
+        <span class="name">Yahoo! JAPAN</span>
+        <span class="sub" data-en="News and everyday Japan" data-ja="ニュースと日本の毎日">News and everyday Japan</span>
+      </a>
+      <a class="tile world" href="https://tenki.jp" target="_blank" rel="noopener">
+        <span class="mark">☀</span>
+        <span class="name" data-en="Japan Weather (tenki.jp)" data-ja="日本天気（tenki.jp）">Japan Weather (tenki.jp)</span>
+        <span class="sub" data-en="Forecasts for Japan" data-ja="日本の天気予報">Forecasts for Japan</span>
+      </a>
+      <a class="tile world" href="https://www.jma.go.jp" target="_blank" rel="noopener">
+        <span class="mark">JMA</span>
+        <span class="name" data-en="JMA" data-ja="気象庁">JMA</span>
+        <span class="sub" data-en="Japan Meteorological Agency" data-ja="気象庁 公式サイト">Japan Meteorological Agency</span>
+      </a>
+      <a class="tile world" href="https://github.com" target="_blank" rel="noopener">
+        <span class="mark">GH</span>
+        <span class="name">GitHub</span>
+        <span class="sub" data-en="Code and projects" data-ja="コードとプロジェクト">Code and projects</span>
+      </a>
+      <a class="tile world" href="https://www.linkedin.com" target="_blank" rel="noopener">
+        <span class="mark">in</span>
+        <span class="name">LinkedIn</span>
+        <span class="sub" data-en="Work and people" data-ja="仕事と人々">Work and people</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== My Doors ===== -->
+  <section aria-labelledby="myHead">
+    <div class="sec-head">
+      <h2 id="myHead" data-en="My Doors" data-ja="マイ・ドア">My Doors</h2>
+      <p class="sec-note" data-en="Add your own favourite places." data-ja="お気に入りの場所を追加できます。">Add your own favourite places.</p>
+    </div>
+    <div class="mydoors-card">
+      <form id="mdForm" autocomplete="off">
+        <div class="md-row">
+          <input type="text" id="mdName" maxlength="40"
+            data-en-ph="Door name (e.g. My Bank)"
+            data-ja-ph="ドアの名前（例：私の銀行）"
+            placeholder="Door name (e.g. My Bank)"
+            aria-label="Door name / ドアの名前" />
+          <input type="text" id="mdAddr" inputmode="url"
+            data-en-ph="Address (e.g. example.jp)"
+            data-ja-ph="住所（例：example.jp）"
+            placeholder="Address (e.g. example.jp)"
+            aria-label="Door address / ドアの住所" />
+          <button type="submit" class="add-btn" data-en="+ Add Door" data-ja="+ ドアを追加">+ Add Door</button>
+        </div>
+      </form>
+      <p class="md-note" data-en="Your doors live on this page for this visit only — close the page and they are gone. Nothing is saved or sent anywhere." data-ja="あなたのドアはこのページに今回の訪問の間だけあります — ページを閉じると消えます。保存も送信もされません。">Your doors live on this page for this visit only — close the page and they are gone. Nothing is saved or sent anywhere.</p>
+      <p class="md-empty" id="mdEmpty" data-en="No doors yet — add your first one above." data-ja="まだドアがありません — 上から最初のドアを追加してください。">No doors yet — add your first one above.</p>
+      <div class="grid" id="mdGrid" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
+  <!-- ===== Feedback ===== -->
+  <section class="feedback" aria-labelledby="feedback-title">
+    <div class="sec-head">
+      <h2 id="feedback-title" data-en="💬 Your Voice — Feedback" data-ja="💬 あなたの声 — フィードバック">💬 Your Voice — Feedback</h2>
+    </div>
+    <p class="fb-invite" data-en="This browser grows by its visitors' voices. Every message is read by the founder, Nick Santiago." data-ja="このブラウザは、訪れる皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。">This browser grows by its visitors' voices. Every message is read by the founder, Nick Santiago.</p>
+    <p class="fb-label" id="fb-star-label" data-en="Tap a star to rate" data-ja="星をタップして評価してください">Tap a star to rate</p>
+    <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+      <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+      <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+      <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+      <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+      <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+    </div>
+    <p class="fb-thanks" id="fb-thanks" hidden data-en="Thank you for your rating!" data-ja="評価ありがとうございます！">Thank you for your rating!</p>
+    <div class="fb-chips" role="group" aria-label="Topic / トピック">
+      <button type="button" class="fb-chip" data-topic="love" aria-pressed="false" data-en="I love it" data-ja="大好きです">I love it</button>
+      <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false" data-en="An idea for you" data-ja="アイデアがあります">An idea for you</button>
+      <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false" data-en="I found a bug" data-ja="バグを見つけました">I found a bug</button>
+    </div>
+    <textarea class="fb-message" id="fb-message" rows="5"
+      data-en-ph="Write your message here…"
+      data-ja-ph="ここにメッセージを書いてください…"
+      placeholder="Write your message here…"
+      aria-label="Feedback message / フィードバックのメッセージ"></textarea>
+    <button type="button" class="fb-send" id="fb-send" data-en="📩 SEND FEEDBACK" data-ja="📩 フィードバックを送る">📩 SEND FEEDBACK</button>
+    <p class="fb-honest" data-en="The button opens your mail app — nothing is sent until you press send there." data-ja="ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。">The button opens your mail app — nothing is sent until you press send there.</p>
+    <p class="fb-direct" data-en="Or write to us directly: safewayguardian@gmail.com" data-ja="または直接こちらへ：safewayguardian@gmail.com">Or write to us directly: safewayguardian@gmail.com</p>
+  </section>
+
+  <footer>
+    <p class="f1" data-en="Created by Nick Santiago" data-ja="Created by Nick Santiago">Created by Nick Santiago</p>
+    <p class="f2">Powered by Muse AI</p>
+    <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Search engines ---------- */
+  var ENGINES = {
+    google:     "https://www.google.com/search?q=",
+    duckduckgo: "https://duckduckgo.com/?q=",
+    bing:       "https://www.bing.com/search?q="
+  };
+  var currentEngine = "google";
+
+  var engBtns = document.querySelectorAll(".eng-btn");
+  engBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      currentEngine = btn.getAttribute("data-engine");
+      engBtns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      document.getElementById("goInput").focus();
+    });
+  });
+
+  /* ---------- Address vs search ---------- */
+  function resolveTarget(raw){
+    var q = (raw || "").trim();
+    if(!q) return null;
+    if(/^https?:\/\//i.test(q)){
+      return q;
+    }
+    var hasSpace = /\s/.test(q);
+    var hasDot = q.indexOf(".") !== -1;
+    if(hasDot && !hasSpace){
+      return "https://" + q;
+    }
+    return ENGINES[currentEngine] + encodeURIComponent(q);
+  }
+
+  var goForm = document.getElementById("goForm");
+  var goInput = document.getElementById("goInput");
+  goForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var url = resolveTarget(goInput.value);
+    if(url){ window.open(url, "_blank", "noopener"); }
+  });
+
+  /* Example chips fill the bar */
+  document.querySelectorAll(".ex-btn").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      goInput.value = btn.getAttribute("data-fill");
+      goInput.focus();
+    });
+  });
+
+  /* ---------- Language toggle ---------- */
+  var lang = "en";
+  var langEn = document.getElementById("langEn");
+  var langJa = document.getElementById("langJa");
+
+  function applyLang(next){
+    lang = next;
+    document.documentElement.lang = (next === "ja") ? "ja" : "en";
+    langEn.setAttribute("aria-pressed", next === "en" ? "true" : "false");
+    langJa.setAttribute("aria-pressed", next === "ja" ? "true" : "false");
+    document.querySelectorAll("[data-en]").forEach(function(el){
+      var txt = el.getAttribute(next === "ja" ? "data-ja" : "data-en");
+      if(txt !== null){ el.textContent = txt; }
+    });
+    document.querySelectorAll("[data-en-ph]").forEach(function(el){
+      var ph = el.getAttribute(next === "ja" ? "data-ja-ph" : "data-en-ph");
+      if(ph !== null){ el.setAttribute("placeholder", ph); }
+    });
+    renderMyDoors();
+    renderShieldResult();
+  }
+  langEn.addEventListener("click", function(){ applyLang("en"); });
+  langJa.addEventListener("click", function(){ applyLang("ja"); });
+
+  /* ---------- My Doors (in-memory, this visit only) ---------- */
+  var myDoors = [];
+  var mdForm = document.getElementById("mdForm");
+  var mdName = document.getElementById("mdName");
+  var mdAddr = document.getElementById("mdAddr");
+  var mdGrid = document.getElementById("mdGrid");
+  var mdEmpty = document.getElementById("mdEmpty");
+
+  function normalizeAddr(raw){
+    var q = (raw || "").trim();
+    if(!q) return null;
+    if(/^https?:\/\//i.test(q)) return q;
+    return "https://" + q.replace(/\s+/g, "");
+  }
+  function initials(name){
+    var parts = name.trim().split(/\s+/);
+    if(parts.length >= 2){ return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase(); }
+    return name.trim().slice(0,2).toUpperCase();
+  }
+
+  function renderMyDoors(){
+    mdGrid.innerHTML = "";
+    mdEmpty.style.display = myDoors.length ? "none" : "block";
+    myDoors.forEach(function(door, idx){
+      var tile = document.createElement("div");
+      tile.className = "tile";
+
+      var link = document.createElement("a");
+      link.href = door.url;
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.style.cssText = "display:flex;flex-direction:column;align-items:center;gap:10px;text-decoration:none;color:inherit;width:100%;";
+      link.setAttribute("aria-label", door.name);
+
+      var mark = document.createElement("span");
+      mark.className = "mark";
+      mark.textContent = initials(door.name);
+
+      var nm = document.createElement("span");
+      nm.className = "name";
+      nm.textContent = door.name;
+
+      var sb = document.createElement("span");
+      sb.className = "sub";
+      sb.textContent = door.url.replace(/^https?:\/\//i, "");
+
+      link.appendChild(mark); link.appendChild(nm); link.appendChild(sb);
+
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "del-btn";
+      del.textContent = "×";
+      del.setAttribute("aria-label", (lang === "ja" ? "削除：" : "Delete: ") + door.name);
+      del.addEventListener("click", function(){
+        myDoors.splice(idx, 1);
+        renderMyDoors();
+      });
+
+      tile.appendChild(link);
+      tile.appendChild(del);
+      mdGrid.appendChild(tile);
+    });
+  }
+
+  mdForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    var name = mdName.value.trim();
+    var url = normalizeAddr(mdAddr.value);
+    if(!name || !url){ return; }
+    myDoors.push({ name: name, url: url });
+    mdName.value = "";
+    mdAddr.value = "";
+    renderMyDoors();
+    mdName.focus();
+  });
+
+  /* ---------- SG SHIELD — Link Checker (on-device only, nothing is sent) ---------- */
+  var SHIELD_STR = {
+    en: {
+      safe: "✅ SAFE TO OPEN",
+      careful: "⚠️ BE CAREFUL",
+      danger: "⛔ DO NOT OPEN",
+      openSafe: "Open this link →",
+      openCareful: "Open anyway — carefully →",
+      destLabel: "Real destination: ",
+      noFlags: "No warning signs were found in the link itself.",
+      notLink: "That does not look like a link yet — paste the full address from the message.",
+      reasons: {
+        http: "Not encrypted — no https.",
+        ip: "The address is a bare number (IP), not a real site name.",
+        at: "The @ trick — everything before @ is a mask; the real site hides after it.",
+        punycode: "Disguised letters (punycode) — often used to imitate famous names.",
+        shortener: "A shortener hides the real destination.",
+        lookalike: "It wears the name '{brand}' but the real address is different — a classic fake.",
+        subdomains: "A long chain of names before the real address — fakes hide this way.",
+        tld: "An unusual address ending often used by scam sites.",
+        pressure: "It pushes 'verify / login / account' — the pressure trick.",
+        toolong: "An unusually long link — real services keep them shorter."
+      }
+    },
+    ja: {
+      safe: "✅ 開いても大丈夫です",
+      careful: "⚠️ 注意してください",
+      danger: "⛔ 絶対に開かないでください",
+      openSafe: "このリンクを開く →",
+      openCareful: "それでも開く — 注意して →",
+      destLabel: "本当の行き先：",
+      noFlags: "リンク自体に怪しい点は見つかりませんでした。",
+      notLink: "リンクの形になっていません — メッセージの住所をそのまま貼ってください。",
+      reasons: {
+        http: "暗号化されていません — https ではありません。",
+        ip: "住所が名前ではなく、数字だけ（IPアドレス）です。",
+        at: "「@」の罠 — @より前は偽の飾りで、本当のサイトは @ の後ろに隠れています。",
+        punycode: "変装した文字（ピュニコード）— 有名な名前の偽物によく使われます。",
+        shortener: "短縮リンクは本当の行き先を隠します。",
+        lookalike: "『{brand}』の名前をかたっていますが、本当の住所が違います — 典型的な偽物です。",
+        subdomains: "本当の住所の前に名前が長く連なっています — 偽物の隠れ方です。",
+        tld: "詐欺サイトによく使われる、珍しい住所の終わり方です。",
+        pressure: "「確認／ログイン／アカウント」と急がせます — 焦らせる罠です。",
+        toolong: "異常に長いリンクです — 本物のサービスはもっと短くします。"
+      }
+    }
+  };
+  var SHIELD_SHORTENERS = ["bit.ly","tinyurl.com","t.co","goo.gl","is.gd","rb.gy","cutt.ly","s.id","shorturl.at"];
+  var SHIELD_TLDS = [".zip",".mov",".top",".xyz",".click",".loan",".win",".buzz",".rest",".quest"];
+  var SHIELD_PRESSURE = ["verify","login","secure","account","update","suspended","unlock","confirm"];
+  var SHIELD_BRANDS = [
+    { key:"amazon",    disp:"Amazon",         domains:["amazon.co.jp","amazon.com"] },
+    { key:"apple",     disp:"Apple",          domains:["apple.com"] },
+    { key:"google",    disp:"Google",         domains:["google.com"] },
+    { key:"microsoft", disp:"Microsoft",      domains:["microsoft.com"] },
+    { key:"paypal",    disp:"PayPal",         domains:["paypal.com"] },
+    { key:"facebook",  disp:"Facebook",       domains:["facebook.com"] },
+    { key:"instagram", disp:"Instagram",      domains:["instagram.com"] },
+    { key:"line",      disp:"LINE",           domains:["line.me"] },
+    { key:"rakuten",   disp:"Rakuten",        domains:["rakuten.co.jp"] },
+    { key:"yahoo",     disp:"Yahoo! JAPAN",   domains:["yahoo.co.jp"] },
+    { key:"docomo",    disp:"docomo",         domains:["docomo.ne.jp"] },
+    { key:"softbank",  disp:"SoftBank",       domains:["softbank.jp"] },
+    { key:"au",        disp:"au",             domains:["au.com"] },
+    { key:"mizuho",    disp:"Mizuho Bank",    domains:["mizuhobank.co.jp"] },
+    { key:"mufg",      disp:"MUFG",           domains:["bk.mufg.jp"] },
+    { key:"smbc",      disp:"SMBC",           domains:["smbc.co.jp"] },
+    { key:"yucho",     disp:"Japan Post Bank", domains:["jp-bank.japanpost.jp"] },
+    { key:"sagawa",    disp:"Sagawa Express", domains:["sagawa-exp.co.jp"] },
+    { key:"yamato",    disp:"Yamato Transport", domains:["kuronekoyamato.co.jp"] },
+    { key:"japanpost", disp:"Japan Post",     domains:["post.japanpost.jp"] }
+  ];
+  var SHIELD_EXTRA_REAL = ["youtube.com","wikipedia.org","nhk.or.jp","jma.go.jp","tenki.jp","github.com","linkedin.com","muse.ai"];
+
+  function shieldHostIs(host, domain){
+    return host === domain || host.slice(-(domain.length + 1)) === "." + domain;
+  }
+  function shieldIsReal(host){
+    var i, j;
+    for(i = 0; i < SHIELD_BRANDS.length; i++){
+      for(j = 0; j < SHIELD_BRANDS[i].domains.length; j++){
+        if(shieldHostIs(host, SHIELD_BRANDS[i].domains[j])) return true;
+      }
+    }
+    for(i = 0; i < SHIELD_EXTRA_REAL.length; i++){
+      if(shieldHostIs(host, SHIELD_EXTRA_REAL[i])) return true;
+    }
+    return false;
+  }
+
+  function analyzeLink(raw){
+    var s = (raw || "").trim();
+    if(!s) return null;
+    var dangers = [], cautions = [];
+    var scheme = null, rest = s;
+    var m = s.match(/^([a-z][a-z0-9+.-]*):\/\//i);
+    if(m){ scheme = m[1].toLowerCase(); rest = s.slice(m[0].length); }
+    var hostPart = rest.split(/[/?#]/)[0];
+    var tail = rest.slice(hostPart.length);
+    var atIdx = hostPart.lastIndexOf("@");
+    var hostPort = atIdx >= 0 ? hostPart.slice(atIdx + 1) : hostPart;
+    var host = hostPort.split(":")[0].toLowerCase().replace(/\.$/, "");
+    var isIP = /^\d{1,3}(\.\d{1,3}){3}$/.test(host);
+    if(!host || (host.indexOf(".") === -1 && !isIP)){
+      return { notLink: true };
+    }
+
+    if(scheme === "http"){ cautions.push({ key:"http" }); }
+    if(s.indexOf("@") !== -1){ dangers.push({ key:"at" }); }
+    if(isIP){ dangers.push({ key:"ip" }); }
+    if(host.indexOf("xn--") !== -1){ dangers.push({ key:"punycode" }); }
+
+    var i;
+    for(i = 0; i < SHIELD_SHORTENERS.length; i++){
+      if(shieldHostIs(host, SHIELD_SHORTENERS[i])){ cautions.push({ key:"shortener" }); break; }
+    }
+
+    if(!isIP){
+      if(!shieldIsReal(host)){
+        var labels = host.split(".");
+        var tokens = [];
+        labels.slice(0, labels.length - 1).forEach(function(lab){
+          lab.split("-").forEach(function(t){ if(t) tokens.push(t); });
+        });
+        for(i = 0; i < SHIELD_BRANDS.length; i++){
+          if(tokens.indexOf(SHIELD_BRANDS[i].key) !== -1){
+            dangers.push({ key:"lookalike", brand: SHIELD_BRANDS[i].disp });
+            break;
+          }
+        }
+      }
+      var dotCount = (host.match(/\./g) || []).length;
+      if(dotCount >= 4){ cautions.push({ key:"subdomains" }); }
+      for(i = 0; i < SHIELD_TLDS.length; i++){
+        if(host.slice(-SHIELD_TLDS[i].length) === SHIELD_TLDS[i]){ cautions.push({ key:"tld" }); break; }
+      }
+    }
+
+    if(!shieldIsReal(host)){
+      var lowTail = tail.toLowerCase();
+      for(i = 0; i < SHIELD_PRESSURE.length; i++){
+        if(lowTail.indexOf(SHIELD_PRESSURE[i]) !== -1){ cautions.push({ key:"pressure" }); break; }
+      }
+    }
+    if(s.length > 120){ cautions.push({ key:"toolong" }); }
+
+    var status = dangers.length ? "danger" : (cautions.length ? "careful" : "safe");
+    return {
+      status: status,
+      host: host,
+      dangers: dangers,
+      cautions: cautions,
+      url: scheme ? s : "https://" + s
+    };
+  }
+
+  var lastCheck = null;
+
+  function shieldReasonItem(r, isDanger){
+    var S = SHIELD_STR[lang];
+    var li = document.createElement("li");
+    var ico = document.createElement("span");
+    ico.className = "r-ico";
+    ico.setAttribute("aria-hidden", "true");
+    ico.textContent = isDanger ? "⛔" : "⚠️";
+    li.appendChild(ico);
+    var txt = S.reasons[r.key] || "";
+    if(r.brand){ txt = txt.replace("{brand}", r.brand); }
+    li.appendChild(document.createTextNode(txt));
+    return li;
+  }
+
+  function renderShieldResult(){
+    var box = document.getElementById("shieldResult");
+    if(!box) return;
+    box.innerHTML = "";
+    if(!lastCheck){ box.className = "verdict"; return; }
+    var S = SHIELD_STR[lang];
+
+    if(lastCheck.notLink){
+      box.className = "verdict careful show";
+      var msg = document.createElement("p");
+      msg.className = "v-title";
+      msg.style.fontSize = "20px";
+      msg.textContent = S.notLink;
+      box.appendChild(msg);
+      return;
+    }
+
+    box.className = "verdict show " + lastCheck.status;
+    var title = document.createElement("p");
+    title.className = "v-title";
+    title.textContent = S[lastCheck.status];
+    box.appendChild(title);
+
+    var dest = document.createElement("p");
+    dest.className = "v-dest";
+    dest.appendChild(document.createTextNode(S.destLabel));
+    var b = document.createElement("b");
+    b.textContent = lastCheck.host;
+    dest.appendChild(b);
+    box.appendChild(dest);
+
+    if(lastCheck.dangers.length || lastCheck.cautions.length){
+      var ul = document.createElement("ul");
+      ul.className = "reasons";
+      lastCheck.dangers.forEach(function(r){ ul.appendChild(shieldReasonItem(r, true)); });
+      lastCheck.cautions.forEach(function(r){ ul.appendChild(shieldReasonItem(r, false)); });
+      box.appendChild(ul);
+    } else {
+      var none = document.createElement("p");
+      none.className = "v-none";
+      none.textContent = S.noFlags;
+      box.appendChild(none);
+    }
+
+    if(lastCheck.status !== "danger"){
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "shield-open-btn" + (lastCheck.status === "careful" ? " careful" : "");
+      btn.textContent = lastCheck.status === "safe" ? S.openSafe : S.openCareful;
+      btn.addEventListener("click", function(){
+        window.open(lastCheck.url, "_blank", "noopener");
+      });
+      box.appendChild(btn);
+    }
+  }
+
+  var shieldForm = document.getElementById("shieldForm");
+  var shieldInput = document.getElementById("shieldInput");
+  shieldForm.addEventListener("submit", function(e){
+    e.preventDefault();
+    lastCheck = analyzeLink(shieldInput.value);
+    renderShieldResult();
+    if(lastCheck){ document.getElementById("shieldResult").scrollIntoView({ block: "nearest" }); }
+  });
+
+  /* ---------- Feedback (in-memory only, nothing is saved) ---------- */
+  var fbRating = 0;
+  var fbTopic = "";
+  var FB_TOPICS = {
+    love: { en: "I love it", ja: "大好きです" },
+    idea: { en: "An idea for you", ja: "アイデアがあります" },
+    bug:  { en: "I found a bug", ja: "バグを見つけました" }
+  };
+  var fbMessage = document.getElementById("fb-message");
+
+  document.querySelectorAll(".fb-star").forEach(function(star){
+    star.addEventListener("click", function(){
+      fbRating = parseInt(star.getAttribute("data-star"), 10);
+      document.querySelectorAll(".fb-star").forEach(function(s){
+        s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+      });
+      document.getElementById("fb-thanks").hidden = false;
+    });
+  });
+
+  document.querySelectorAll(".fb-chip").forEach(function(chip){
+    chip.addEventListener("click", function(){
+      fbTopic = chip.getAttribute("data-topic");
+      document.querySelectorAll(".fb-chip").forEach(function(c){
+        c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+      });
+      if(!fbMessage.value){
+        fbMessage.value = FB_TOPICS[fbTopic][lang] + " — ";
+        fbMessage.focus();
+      }
+    });
+  });
+
+  document.getElementById("fb-send").addEventListener("click", function(){
+    var subject = "SG WEB BROWSER — Feedback";
+    if(fbRating > 0){ subject += " (★" + fbRating + ")"; }
+    var msg = fbMessage.value;
+    var parts = [];
+    if(fbTopic){
+      var topicText = FB_TOPICS[fbTopic][lang];
+      var prefix = topicText + " — ";
+      if(msg.indexOf(prefix) === 0){ msg = msg.slice(prefix.length); }
+      parts.push(topicText);
+    }
+    if(msg){ parts.push(msg); }
+    window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+  });
+
+  renderMyDoors();
+})();
+</script>
+</body>
+</html>
