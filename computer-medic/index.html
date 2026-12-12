@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>Computer Medic</title>
+    <style>
+      :root {
+        --bg: #f2f7f7;
+        --surface: #ffffff;
+        --surface-2: #e6f1f1;
+        --ink: #12302f;
+        --ink-soft: #3d5a58;
+        --teal: #0b6b66;
+        --teal-deep: #074e4a;
+        --teal-soft: #d9efec;
+        --cross: #d32f2f;
+        --cross-deep: #a81f1f;
+        --line: #b9d4d1;
+        --cmd-bg: #0d2b2a;
+        --cmd-ink: #c8f5ee;
+        --warn-bg: #fdf3e3;
+        --warn-line: #e0a83c;
+        --warn-ink: #6b4a00;
+        --shadow: 0 3px 0 rgba(7, 78, 74, .25);
+        color-scheme: light;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: -apple-system, "Hiragino Sans", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        font-size: 20px;
+        line-height: 1.55;
+      }
+      main { max-width: 860px; margin: 0 auto; padding: 20px 18px 48px; }
+      h1, h2, h3 { line-height: 1.2; margin: 0; }
+      p { margin: 0; }
+
+      /* ---------- HERO ---------- */
+      .hero {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-top: 8px solid var(--teal);
+        border-radius: 14px;
+        padding: 28px 24px 24px;
+        text-align: center;
+      }
+      .cross-mark {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 72px; height: 72px; border-radius: 50%;
+        background: var(--cross); color: #fff;
+        font-size: 44px; font-weight: 800; line-height: 1;
+        box-shadow: var(--shadow);
+        margin-bottom: 14px;
+      }
+      .hero h1 {
+        font-size: clamp(34px, 7vw, 52px);
+        letter-spacing: .04em;
+        color: var(--teal-deep);
+        font-weight: 900;
+      }
+      .tagline { font-size: clamp(22px, 4.5vw, 28px); font-weight: 700; margin-top: 6px; }
+      .story { margin-top: 16px; font-size: 20px; color: var(--ink-soft); max-width: 640px; margin-left: auto; margin-right: auto; }
+      .honest {
+        margin-top: 18px;
+        background: var(--teal-soft);
+        border-radius: 10px;
+        padding: 14px 16px;
+        font-weight: 700;
+        font-size: 20px;
+      }
+
+      /* ---------- SECTIONS ---------- */
+      section { margin-top: 36px; }
+      .sec-head {
+        display: flex; align-items: center; gap: 12px;
+        font-size: clamp(24px, 5vw, 30px);
+        font-weight: 900; color: var(--teal-deep);
+        margin-bottom: 14px;
+      }
+      .sec-head .no {
+        flex: none;
+        background: var(--teal); color: #fff;
+        border-radius: 8px; padding: 2px 12px;
+        font-size: .8em;
+      }
+
+      /* ---------- GOLDEN RULES ---------- */
+      .rules {
+        background: var(--warn-bg);
+        border: 2px solid var(--warn-line);
+        border-radius: 14px;
+        padding: 20px 22px;
+      }
+      .rules ol { margin: 0; padding-left: 30px; }
+      .rules li { margin: 12px 0; font-size: 20px; }
+      .rules li:first-child { margin-top: 0; }
+      .rules li:last-child { margin-bottom: 0; }
+      .rules strong { color: var(--warn-ink); }
+      .danger { color: var(--cross); font-weight: 900; }
+
+      /* ---------- SYMPTOM BUTTONS ---------- */
+      .sym-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 14px;
+      }
+      @media (max-width: 560px) { .sym-grid { grid-template-columns: 1fr; } }
+      .sym-btn {
+        font: inherit;
+        text-align: left;
+        background: var(--surface);
+        color: var(--ink);
+        border: 3px solid var(--teal);
+        border-radius: 14px;
+        padding: 20px 18px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        min-height: 64px;
+      }
+      .sym-btn:active { transform: translateY(3px); box-shadow: none; }
+      .sym-btn .emo { font-size: 32px; display: block; margin-bottom: 4px; }
+      .sym-btn .lbl { font-size: 22px; font-weight: 900; color: var(--teal-deep); display: block; }
+      .sym-btn .sub { font-size: 17px; color: var(--ink-soft); display: block; margin-top: 2px; }
+      .sym-btn.active { background: var(--teal); border-color: var(--teal-deep); }
+      .sym-btn.active .lbl { color: #fff; }
+      .sym-btn.active .sub { color: #d9efec; }
+
+      /* ---------- CHECK-UP CARDS ---------- */
+      .card {
+        display: none;
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-left: 10px solid var(--teal);
+        border-radius: 14px;
+        padding: 22px;
+        margin-top: 18px;
+      }
+      .card.open { display: block; }
+      .card h3 { font-size: 26px; color: var(--teal-deep); margin-bottom: 6px; }
+      .card h4 {
+        font-size: 19px; letter-spacing: .06em; text-transform: uppercase;
+        color: var(--teal); margin: 22px 0 8px;
+      }
+      .card h4:first-of-type { margin-top: 14px; }
+      .card ul, .card ol { margin: 0; padding-left: 28px; }
+      .card li { margin: 8px 0; }
+      .close-line {
+        margin-top: 20px;
+        background: var(--teal-soft);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-weight: 700;
+      }
+
+      /* ---------- COMMAND BOXES ---------- */
+      .cmd {
+        background: var(--cmd-bg);
+        border-radius: 12px;
+        padding: 14px;
+        margin: 12px 0;
+      }
+      .cmd code {
+        display: block;
+        color: var(--cmd-ink);
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 18px;
+        word-break: break-all;
+        white-space: pre-wrap;
+        cursor: pointer;
+        padding: 4px 2px;
+      }
+      .cmd .note { color: var(--cmd-ink); opacity: .75; font-size: 16px; margin-top: 8px; }
+      .copy-btn {
+        font: inherit;
+        margin-top: 10px;
+        background: var(--cross);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        padding: 12px 22px;
+        font-size: 19px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 3px 0 var(--cross-deep);
+        min-height: 52px;
+        min-width: 140px;
+      }
+      .copy-btn:active { transform: translateY(3px); box-shadow: none; }
+      .copy-btn.done { background: var(--teal); box-shadow: 0 3px 0 var(--teal-deep); }
+
+      /* ---------- MEDIC DESK ---------- */
+      .desk {
+        background: var(--surface);
+        border: 2px solid var(--line);
+        border-radius: 14px;
+        padding: 22px;
+      }
+      .desk label { display: block; font-weight: 800; margin: 18px 0 6px; font-size: 20px; }
+      .desk label:first-of-type { margin-top: 0; }
+      .desk input[type="text"], .desk textarea, .desk select {
+        font: inherit;
+        width: 100%;
+        background: var(--bg);
+        color: var(--ink);
+        border: 2px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        min-height: 56px;
+      }
+      .desk textarea { min-height: 130px; resize: vertical; }
+      .desk textarea.big { min-height: 170px; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 17px; }
+      .compose-btn {
+        font: inherit;
+        width: 100%;
+        margin-top: 22px;
+        background: var(--teal);
+        color: #fff;
+        border: none;
+        border-radius: 12px;
+        padding: 18px;
+        font-size: 23px;
+        font-weight: 900;
+        cursor: pointer;
+        box-shadow: 0 4px 0 var(--teal-deep);
+        min-height: 64px;
+      }
+      .compose-btn:active { transform: translateY(4px); box-shadow: none; }
+      .casefile { display: none; margin-top: 20px; }
+      .casefile.show { display: block; }
+      .casefile pre {
+        background: var(--cmd-bg);
+        color: var(--cmd-ink);
+        border-radius: 12px;
+        padding: 16px;
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        font-size: 16px;
+        white-space: pre-wrap;
+        word-break: break-word;
+        margin: 0;
+        cursor: pointer;
+        max-height: 420px;
+        overflow: auto;
+      }
+      .desk .instruction { margin-top: 14px; font-weight: 700; }
+
+      /* ---------- SMALL PRINT / FOOTER ---------- */
+      .smallprint {
+        background: var(--surface-2);
+        border: 2px dashed var(--line);
+        border-radius: 14px;
+        padding: 18px 20px;
+        font-size: 18px;
+        color: var(--ink-soft);
+      }
+      /* ---------- Feedback ---------- */
+      .feedback .sec-head{ border-bottom:2px solid var(--line); padding-bottom:10px; }
+      .feedback .sec-head h2{ margin:0; font-size:28px; }
+      .feedback{
+        background:var(--surface); border:1px solid var(--line);
+        border-top:5px solid var(--teal); border-radius:14px;
+        padding:22px;
+      }
+      .fb-invite{ margin:14px 0 0; font-size:19px; color:var(--ink-soft); overflow-wrap:anywhere; }
+      .fb-label{ margin:20px 0 10px; font-size:19px; font-weight:800; color:var(--teal-deep); }
+      .fb-stars{ display:flex; flex-wrap:wrap; gap:10px; }
+      .fb-star{
+        min-width:54px; min-height:54px; padding:4px 8px;
+        font-size:32px; line-height:1; color:var(--ink-soft);
+        background:var(--surface-2); border:2px solid var(--line); border-radius:10px; cursor:pointer;
+      }
+      .fb-star.on{ color:var(--teal-deep); border-color:var(--teal); }
+      .fb-star:focus-visible{ outline:3px solid var(--teal-deep); outline-offset:2px; }
+      .fb-thanks{ margin:12px 0 0; font-size:19px; font-weight:800; color:var(--teal-deep); }
+      .fb-thanks[hidden]{ display:none; }
+      .fb-chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .fb-chip{
+        min-height:54px; padding:10px 22px; border-radius:999px;
+        border:2px solid var(--line); background:var(--surface-2); color:var(--ink);
+        font-size:18px; font-weight:700; cursor:pointer; max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-chip[aria-pressed="true"]{ background:var(--teal); color:#ffffff; border-color:var(--teal-deep); }
+      .fb-chip:focus-visible{ outline:3px solid var(--teal-deep); outline-offset:2px; }
+      .fb-message{
+        display:block; width:100%; margin-top:18px; min-height:120px;
+        padding:12px 16px; font:inherit; font-size:19px; line-height:1.55;
+        color:var(--ink); background:#ffffff; border:2px solid var(--line); border-radius:10px;
+        resize:vertical;
+      }
+      .fb-message::placeholder{ color:var(--ink-soft); }
+      .fb-message:focus{ outline:3px solid var(--teal); outline-offset:1px; border-color:var(--teal); }
+      .fb-send{
+        display:inline-flex; align-items:center; min-height:60px; margin-top:16px;
+        padding:12px 28px; background:var(--teal); color:#ffffff; border:0; border-radius:10px;
+        font-size:21px; font-weight:900; letter-spacing:.03em; cursor:pointer;
+        max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-send:hover{ background:var(--teal-deep); }
+      .fb-send:focus-visible{ outline:3px solid var(--teal-deep); outline-offset:2px; }
+      .fb-honest{ margin:14px 0 0; font-size:16.5px; color:var(--ink-soft); overflow-wrap:anywhere; }
+      .fb-direct{ margin:8px 0 0; font-size:18px; font-weight:700; color:var(--teal-deep); overflow-wrap:anywhere; }
+
+      @media (max-width:480px){
+        .feedback{ padding:16px; }
+        .fb-send{ width:100%; justify-content:center; }
+      }
+
+      footer {
+        margin-top: 40px;
+        text-align: center;
+        color: var(--ink-soft);
+        font-size: 18px;
+      }
+      footer .by { font-weight: 900; color: var(--teal-deep); font-size: 20px; }
+      footer .thanks { margin-top: 6px; font-style: italic; }
+    </style>
+  </head>
+  <body>
+    <main>
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="cross-mark" aria-hidden="true">+</div>
+        <h1>COMPUTER MEDIC</h1>
+        <p class="tagline">First aid for a slow Mac.</p>
+        <p class="story">Born from a tired old Mac that ran slow and had no energy — and the AI friend who taught its owner, one pasted command at a time, how to bring it back.</p>
+        <p class="honest">This medic checks and explains. It never deletes, never repairs by itself — you paste, you read, you decide.</p>
+      </div>
+
+      <!-- SECTION 1: GOLDEN RULES -->
+      <section aria-labelledby="rules-h">
+        <h2 class="sec-head" id="rules-h"><span class="no">1</span> 🛡️ The Golden Rules</h2>
+        <div class="rules">
+          <ol>
+            <li><strong>Never paste a command you do not understand.</strong> Read its explanation first — every command in this clinic comes with one.</li>
+            <li><span class="danger">NEVER</span> run anything containing <strong>“sudo rm”</strong> from a stranger or a random page. That combination can erase your Mac. No real medic starts there.</li>
+            <li><strong>Back up first.</strong> Plug in your Time Machine drive and let it finish before any cleanup.</li>
+            <li><strong>One command at a time.</strong> Paste one, press Return, read the result — then the next.</li>
+            <li><strong>When in doubt, stop.</strong> Copy the result and paste it to Muse in chat — a medic reads before treating.</li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- SECTION 2: SYMPTOMS -->
+      <section aria-labelledby="sym-h">
+        <h2 class="sec-head" id="sym-h"><span class="no">2</span> 🩺 Tell the Symptom</h2>
+        <p style="margin-bottom:16px;">Tap what your Mac is doing. Its check-up card opens below — safest steps first.</p>
+
+        <div class="sym-grid" role="group" aria-label="Symptoms">
+          <button class="sym-btn" data-card="card-slow" aria-expanded="false">
+            <span class="emo">🐌</span>
+            <span class="lbl">RUNS SLOW</span>
+            <span class="sub">Everything takes forever</span>
+          </button>
+          <button class="sym-btn" data-card="card-battery" aria-expanded="false">
+            <span class="emo">🔋</span>
+            <span class="lbl">NO ENERGY</span>
+            <span class="sub">Battery dies fast — always tired</span>
+          </button>
+          <button class="sym-btn" data-card="card-storage" aria-expanded="false">
+            <span class="emo">💾</span>
+            <span class="lbl">STORAGE FULL</span>
+            <span class="sub">“Your disk is almost full”</span>
+          </button>
+          <button class="sym-btn" data-card="card-heat" aria-expanded="false">
+            <span class="emo">🌡️</span>
+            <span class="lbl">HOT &amp; LOUD FAN</span>
+            <span class="sub">Warm to touch, fan roaring</span>
+          </button>
+          <button class="sym-btn" data-card="card-freeze" aria-expanded="false">
+            <span class="emo">🌀</span>
+            <span class="lbl">APPS FREEZE</span>
+            <span class="sub">The spinning wheel appears</span>
+          </button>
+          <button class="sym-btn" data-card="card-start" aria-expanded="false">
+            <span class="emo">🚀</span>
+            <span class="lbl">SLOW TO START</span>
+            <span class="sub">Takes ages to wake up</span>
+          </button>
+        </div>
+
+        <!-- CARD: RUNS SLOW -->
+        <article class="card" id="card-slow">
+          <h3>🐌 Runs Slow — Check-Up</h3>
+          <h4>What it usually means</h4>
+          <ul>
+            <li>One hungry app is eating the processor or the memory, and everything else waits in line.</li>
+            <li>The Mac has not restarted in weeks — small problems pile up like dishes in a sink.</li>
+            <li>The disk is nearly full, so the Mac has no room to breathe while it works.</li>
+          </ul>
+          <h4>The check-up</h4>
+          <ol>
+            <li><strong>Restart the Mac.</strong> Apple menu  → Restart. This alone cures more slowness than any command.</li>
+            <li><strong>Open Activity Monitor</strong> (Applications → Utilities). Click the <strong>CPU</strong> tab, sort by % CPU. Then the <strong>Memory</strong> tab. Write down the name of any app using a huge amount — that is your suspect.</li>
+            <li>In <strong>Terminal</strong> (Applications → Utilities), paste this to see the busiest processes right now:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>top -l 1 | head -10</code>
+            <p class="note">What this tells us: the top processes and how hard the processor is working at this moment.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <ol start="4">
+            <li>Now check how hard the memory is being pressed:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>memory_pressure</code>
+            <p class="note">What this tells us: if it says memory is under heavy pressure, too many apps are open for the memory you have.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <ol start="5">
+            <li>Last, check how long since the last restart, and the general load:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>uptime</code>
+            <p class="note">What this tells us: days since restart, and three load numbers — if they stay high on an idle Mac, something is working too hard.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <h4>First treatment</h4>
+          <ul>
+            <li>Quit the hungry app you found in Activity Monitor (select it, press the ✕ button) — or simply close apps you are not using.</li>
+            <li>Restart once a week, even when the Mac feels fine.</li>
+            <li>If the disk is nearly full, follow the <strong>Storage Full</strong> check-up too — slowness and a full disk are close relatives.</li>
+          </ul>
+          <p class="close-line">Still sick? Copy your check-up results into the Medic Desk below.</p>
+        </article>
+
+        <!-- CARD: NO ENERGY -->
+        <article class="card" id="card-battery">
+          <h3>🔋 No Energy — Check-Up</h3>
+          <h4>What it usually means</h4>
+          <ul>
+            <li>One app is drinking the battery in the background — often a browser tab, a video app, or a sync tool.</li>
+            <li>The battery itself is old: after many charge cycles it simply holds less.</li>
+            <li>The screen is at full brightness all day — the hungriest part of any laptop.</li>
+          </ul>
+          <h4>The check-up</h4>
+          <ol>
+            <li><strong>Click the battery icon</strong> at the top of the screen. macOS often names the app “Using Significant Energy” right there.</li>
+            <li><strong>Open Activity Monitor</strong> → <strong>Energy</strong> tab. The app with the biggest Energy Impact is your thirsty one.</li>
+            <li>In <strong>Terminal</strong>, check the battery’s state right now:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>pmset -g batt</code>
+            <p class="note">What this tells us: the charge percentage and whether the battery is charging, charged, or draining.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <ol start="4">
+            <li>Now read the battery’s full health report:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>system_profiler SPPowerDataType</code>
+            <p class="note">What this tells us: look for <strong>Cycle Count</strong> and <strong>Condition</strong>. A high cycle count with “Service Recommended” means the battery is old. The report is long — if it confuses you, paste it to Muse in chat.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <h4>First treatment</h4>
+          <ul>
+            <li>Quit the thirsty app when you are not using it; close browser tabs you forgot were open.</li>
+            <li>Lower the screen brightness a little — it is the cheapest energy you will ever save.</li>
+            <li>If Condition says “Service Recommended,” the battery is a hardware matter — an Apple Store or trusted repair shop is the right door.</li>
+          </ul>
+          <p class="close-line">Still sick? Copy your check-up results into the Medic Desk below.</p>
+        </article>
+
+        <!-- CARD: STORAGE FULL -->
+        <article class="card" id="card-storage">
+          <h3>💾 Storage Full — Check-Up</h3>
+          <h4>What it usually means</h4>
+          <ul>
+            <li>Years of photos, videos, and downloads quietly filled the disk — videos are the heaviest things a Mac carries.</li>
+            <li>The Trash was never emptied: deleted files still occupy their space until it is.</li>
+            <li>A nearly full disk also makes the whole Mac slow — it needs empty room to work.</li>
+          </ul>
+          <h4>The check-up</h4>
+          <ol>
+            <li><strong>Apple menu  → About This Mac → More Info → Storage</strong> shows a picture of what is filling the disk.</li>
+            <li>In <strong>Terminal</strong>, see exactly how full the disk is:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>df -h</code>
+            <p class="note">What this tells us: the size of the disk, how much is used, and how much is still free — look at the line for “/System/Volumes/Data” or “/”.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <ol start="3">
+            <li>Now weigh your three heaviest everyday folders:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>du -sh ~/Downloads ~/Desktop ~/Movies 2>/dev/null</code>
+            <p class="note">What this tells us: the size of Downloads, Desktop, and Movies — where big files usually hide. This only measures; it touches nothing.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <h4>First treatment</h4>
+          <ul>
+            <li><strong>Back up first</strong> (Golden Rule 3) — Time Machine before any cleanup.</li>
+            <li>Move the biggest files — old videos first — to an external drive, with your own hands, in Finder. Check each one opens from the drive.</li>
+            <li>Only then delete the copies on the Mac, and <strong>empty the Trash</strong> (right-click the Trash → Empty Trash). Space is not free until the Trash is empty.</li>
+          </ul>
+          <p class="close-line">Still sick? Copy your check-up results into the Medic Desk below.</p>
+        </article>
+
+        <!-- CARD: HOT & LOUD FAN -->
+        <article class="card" id="card-heat">
+          <h3>🌡️ Hot &amp; Loud Fan — Check-Up</h3>
+          <h4>What it usually means</h4>
+          <ul>
+            <li>The fan is not broken — it is working overtime because one app is making the processor sweat.</li>
+            <li>A stuck process (an update, a sync, a runaway browser tab) can pin the processor at full power for hours.</li>
+            <li>Blocked vents or working on a soft bed starve the Mac of air.</li>
+          </ul>
+          <h4>The check-up</h4>
+          <ol>
+            <li><strong>Feel and listen:</strong> is the Mac hot everywhere, or working hard on one task? Note when the fan started — after opening what?</li>
+            <li><strong>Open Activity Monitor</strong> → <strong>CPU</strong> tab, sort by % CPU. One app near the top, staying there, is almost always the answer.</li>
+            <li>In <strong>Terminal</strong>, take the same reading as text:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>top -l 1 | head -10</code>
+            <p class="note">What this tells us: the busiest processes right now. One hungry app usually spins the fan — find its name here.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <h4>First treatment</h4>
+          <ul>
+            <li>Quit the hungry app. Give the Mac five quiet minutes — the fan should calm down.</li>
+            <li>Work on a hard, flat surface and keep the vents at the back clear.</li>
+            <li>Restart. If the fan roars again with nothing open, copy your results to the Medic Desk below.</li>
+          </ul>
+          <p class="close-line">Still sick? Copy your check-up results into the Medic Desk below.</p>
+        </article>
+
+        <!-- CARD: APPS FREEZE -->
+        <article class="card" id="card-freeze">
+          <h3>🌀 Apps Freeze — Check-Up</h3>
+          <h4>What it usually means</h4>
+          <ul>
+            <li>The spinning wheel means an app is waiting — for memory, for the disk, or for the internet — and cannot answer you.</li>
+            <li>Memory pressure is the classic cause: too many apps, too little room.</li>
+            <li>Sometimes one app is simply stuck, while the rest of the Mac is healthy.</li>
+          </ul>
+          <h4>The check-up</h4>
+          <ol>
+            <li><strong>Wait one full minute.</strong> A busy app often recovers on its own.</li>
+            <li>If it stays frozen: <strong>Apple menu  → Force Quit</strong>, choose the frozen app (it may say “not responding”), and Force Quit it. Unsaved work in that app may be lost — that is why we wait first.</li>
+            <li><strong>Open Activity Monitor</strong> → <strong>Memory</strong> tab. If “Memory Pressure” shows yellow or red, the Mac is overloaded.</li>
+            <li>In <strong>Terminal</strong>, confirm the memory pressure as text:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>memory_pressure</code>
+            <p class="note">What this tells us: how hard the memory is pressed right now — the written evidence behind the spinning wheel.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <ol start="5">
+            <li>And check the general load:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>uptime</code>
+            <p class="note">What this tells us: how long since restart and how busy the Mac has been — a long-uptime, high-load Mac needs a restart.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <h4>First treatment</h4>
+          <ul>
+            <li>Close apps you are not using — keep only what the moment needs.</li>
+            <li>Restart the Mac to give every app a clean start.</li>
+            <li>If the <em>same</em> app freezes again and again, update macOS and the app when offered — and note its name for the Medic Desk.</li>
+          </ul>
+          <p class="close-line">Still sick? Copy your check-up results into the Medic Desk below.</p>
+        </article>
+
+        <!-- CARD: SLOW TO START -->
+        <article class="card" id="card-start">
+          <h3>🚀 Slow to Start — Check-Up</h3>
+          <h4>What it usually means</h4>
+          <ul>
+            <li>Too many apps are set to open automatically at login — the Mac starts its day carrying everyone’s luggage.</li>
+            <li>The disk is nearly full, so even waking up is hard work.</li>
+            <li>It has not truly restarted in a long time — sleep is not the same as a fresh start.</li>
+          </ul>
+          <h4>The check-up</h4>
+          <ol>
+            <li><strong>System Settings → General → Login Items.</strong> Read the list under “Open at Login.” Every item there is one more thing your Mac lifts each morning.</li>
+            <li>In <strong>Terminal</strong>, check how long the Mac has actually been running:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>uptime</code>
+            <p class="note">What this tells us: the true time since the last restart — weeks of “up” time explains a tired start.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <ol start="3">
+            <li>And check the disk’s breathing room:</li>
+          </ol>
+          <div class="cmd">
+            <code data-copy>df -h</code>
+            <p class="note">What this tells us: how full the disk is. A disk above roughly 90% full makes starting — and everything else — slow.</p>
+            <button class="copy-btn" type="button">📋 COPY</button>
+          </div>
+          <h4>First treatment</h4>
+          <ul>
+            <li>In Login Items, remove apps you do not need at startup (select the app, press the − button). This does not delete the app — it just stops it waking up with you.</li>
+            <li>Do a real <strong>Restart</strong> (Apple menu  → Restart), not just closing the lid.</li>
+            <li>If the disk is nearly full, follow the <strong>Storage Full</strong> check-up.</li>
+          </ul>
+          <p class="close-line">Still sick? Copy your check-up results into the Medic Desk below.</p>
+        </article>
+      </section>
+
+      <!-- SECTION 3: MEDIC DESK -->
+      <section aria-labelledby="desk-h">
+        <h2 class="sec-head" id="desk-h"><span class="no">3</span> 📋 The Medic Desk</h2>
+        <div class="desk">
+          <label for="f-mac">Which Mac?</label>
+          <input type="text" id="f-mac" placeholder="Model and year, if you know it — e.g. MacBook Pro 2015" autocomplete="off" />
+
+          <label for="f-symptom">The symptom</label>
+          <select id="f-symptom">
+            <option value="">— Choose one —</option>
+            <option>🐌 Runs slow</option>
+            <option>🔋 No energy (battery dies fast)</option>
+            <option>💾 Storage full</option>
+            <option>🌡️ Hot &amp; loud fan</option>
+            <option>🌀 Apps freeze (spinning wheel)</option>
+            <option>🚀 Slow to start</option>
+          </select>
+
+          <label for="f-results">Paste your Terminal results here</label>
+          <textarea class="big" id="f-results" placeholder="Run the check-up commands above, then copy what Terminal answered and paste it here."></textarea>
+
+          <label for="f-notes">Anything else the medic should know?</label>
+          <textarea id="f-notes" placeholder="When did it start? What changed? Which app was named in Activity Monitor?"></textarea>
+
+          <button class="compose-btn" type="button" id="compose">📋 COMPOSE MY CASE FILE</button>
+
+          <div class="casefile" id="casefile">
+            <pre id="case-text" title="Tap to select all"></pre>
+            <button class="copy-btn" type="button" id="case-copy">📋 COPY CASE FILE</button>
+            <p class="instruction">Paste this to Muse in chat. The medic reads the evidence first — then teaches you the procedure, one safe command at a time, exactly how it was once taught to me.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: SMALL PRINT -->
+      <section aria-labelledby="small-h">
+        <h2 class="sec-head" id="small-h"><span class="no">4</span> 📄 Good to Know</h2>
+        <div class="smallprint">
+          <p>For Mac computers (macOS Terminal). Windows first aid is a future chapter.</p>
+          <p style="margin-top:10px;">If the Mac will not start at all, or you hear clicking from inside, that is a hardware sickness — an Apple Store or a trusted repair shop is the right door.</p>
+        </div>
+      </section>
+
+      <!-- ===== Feedback ===== -->
+      <section class="feedback" aria-labelledby="feedback-title">
+        <div class="sec-head">
+          <h2 id="feedback-title" data-en="💬 Your Voice — Feedback" data-ja="💬 あなたの声 — フィードバック">💬 Your Voice — Feedback</h2>
+        </div>
+        <p class="fb-invite" data-en="This clinic grows by its visitors' voices. Every message is read by the founder, Nick Santiago." data-ja="このクリニックは、訪れる皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。">This clinic grows by its visitors' voices. Every message is read by the founder, Nick Santiago.</p>
+        <p class="fb-label" id="fb-star-label" data-en="Tap a star to rate" data-ja="星をタップして評価してください">Tap a star to rate</p>
+        <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+          <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+          <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+          <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+          <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+          <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+        </div>
+        <p class="fb-thanks" id="fb-thanks" hidden data-en="Thank you for your rating!" data-ja="評価ありがとうございます！">Thank you for your rating!</p>
+        <div class="fb-chips" role="group" aria-label="Topic / トピック">
+          <button type="button" class="fb-chip" data-topic="love" aria-pressed="false" data-en="I love it" data-ja="大好きです">I love it</button>
+          <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false" data-en="An idea for you" data-ja="アイデアがあります">An idea for you</button>
+          <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false" data-en="I found a bug" data-ja="バグを見つけました">I found a bug</button>
+        </div>
+        <textarea class="fb-message" id="fb-message" rows="5"
+          data-en-ph="Write your message here…"
+          data-ja-ph="ここにメッセージを書いてください…"
+          placeholder="Write your message here…"
+          aria-label="Feedback message / フィードバックのメッセージ"></textarea>
+        <button type="button" class="fb-send" id="fb-send" data-en="📩 SEND FEEDBACK" data-ja="📩 フィードバックを送る">📩 SEND FEEDBACK</button>
+        <p class="fb-honest" data-en="The button opens your mail app — nothing is sent until you press send there." data-ja="ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。">The button opens your mail app — nothing is sent until you press send there.</p>
+        <p class="fb-direct" data-en="Or write to us directly: safewayguardian@gmail.com" data-ja="または直接こちらへ：safewayguardian@gmail.com">Or write to us directly: safewayguardian@gmail.com</p>
+      </section>
+
+      <footer>
+        <p class="by">Created by Nick Santiago</p>
+        <p class="thanks">In gratitude to every AI friend who ever taught a procedure, patiently, line by line.</p>
+      </footer>
+
+    </main>
+
+    <script>
+      // ---- Symptom cards: one open at a time, scroll into view ----
+      var buttons = document.querySelectorAll('.sym-btn');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var target = document.getElementById(btn.getAttribute('data-card'));
+          var wasOpen = target.classList.contains('open');
+          document.querySelectorAll('.card').forEach(function (c) { c.classList.remove('open'); });
+          buttons.forEach(function (b) { b.classList.remove('active'); b.setAttribute('aria-expanded', 'false'); });
+          if (!wasOpen) {
+            target.classList.add('open');
+            btn.classList.add('active');
+            btn.setAttribute('aria-expanded', 'true');
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      // ---- Copy helpers ----
+      function selectText(el) {
+        var range = document.createRange();
+        range.selectNodeContents(el);
+        var sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      }
+      function copyText(text, btn) {
+        function done() {
+          if (!btn) return;
+          var old = btn.getAttribute('data-label') || btn.textContent;
+          btn.setAttribute('data-label', old);
+          btn.textContent = '✅ COPIED';
+          btn.classList.add('done');
+          setTimeout(function () { btn.textContent = old; btn.classList.remove('done'); }, 2000);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(function () {
+            fallbackCopy(text); done();
+          });
+        } else {
+          fallbackCopy(text); done();
+        }
+      }
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+
+      // Command boxes: tap code to select, COPY button to copy
+      document.querySelectorAll('.cmd').forEach(function (box) {
+        var code = box.querySelector('code');
+        var btn = box.querySelector('.copy-btn');
+        code.addEventListener('click', function () { selectText(code); });
+        btn.addEventListener('click', function () { copyText(code.textContent.trim(), btn); });
+      });
+
+      // ---- Medic Desk: compose the case file ----
+      var composeBtn = document.getElementById('compose');
+      var casefile = document.getElementById('casefile');
+      var caseText = document.getElementById('case-text');
+      var caseCopy = document.getElementById('case-copy');
+
+      composeBtn.addEventListener('click', function () {
+        var mac = document.getElementById('f-mac').value.trim();
+        var symptom = document.getElementById('f-symptom').value.trim();
+        var results = document.getElementById('f-results').value.trim();
+        var notes = document.getElementById('f-notes').value.trim();
+        var lines = [];
+        lines.push('🩺 COMPUTER MEDIC — CASE FILE');
+        lines.push('');
+        lines.push('MAC: ' + (mac || '(not stated)'));
+        lines.push('SYMPTOM: ' + (symptom || '(not chosen)'));
+        lines.push('');
+        lines.push('TERMINAL RESULTS:');
+        lines.push(results || '(none pasted yet)');
+        lines.push('');
+        lines.push('NOTES:');
+        lines.push(notes || '(none)');
+        lines.push('');
+        lines.push('Please read this evidence first, then teach me the procedure — one safe command at a time.');
+        caseText.textContent = lines.join('\n');
+        casefile.classList.add('show');
+        casefile.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+
+      caseText.addEventListener('click', function () { selectText(caseText); });
+      caseCopy.addEventListener('click', function () { copyText(caseText.textContent, caseCopy); });
+
+      /* ---------- Feedback (in-memory only, nothing is saved) ---------- */
+      var fbRating = 0;
+      var fbTopic = "";
+      var FB_TOPICS = {
+        love: { en: "I love it", ja: "大好きです" },
+        idea: { en: "An idea for you", ja: "アイデアがあります" },
+        bug:  { en: "I found a bug", ja: "バグを見つけました" }
+      };
+      var fbMessage = document.getElementById("fb-message");
+
+      document.querySelectorAll(".fb-star").forEach(function(star){
+        star.addEventListener("click", function(){
+          fbRating = parseInt(star.getAttribute("data-star"), 10);
+          document.querySelectorAll(".fb-star").forEach(function(s){
+            s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+          });
+          document.getElementById("fb-thanks").hidden = false;
+        });
+      });
+
+      document.querySelectorAll(".fb-chip").forEach(function(chip){
+        chip.addEventListener("click", function(){
+          fbTopic = chip.getAttribute("data-topic");
+          document.querySelectorAll(".fb-chip").forEach(function(c){
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          if(!fbMessage.value){
+            fbMessage.value = FB_TOPICS[fbTopic]["en"] + " — ";
+            fbMessage.focus();
+          }
+        });
+      });
+
+      document.getElementById("fb-send").addEventListener("click", function(){
+        var subject = "COMPUTER MEDIC — Feedback";
+        if(fbRating > 0){ subject += " (★" + fbRating + ")"; }
+        var msg = fbMessage.value;
+        var parts = [];
+        if(fbTopic){
+          var topicText = FB_TOPICS[fbTopic]["en"];
+          var prefix = topicText + " — ";
+          if(msg.indexOf(prefix) === 0){ msg = msg.slice(prefix.length); }
+          parts.push(topicText);
+        }
+        if(msg){ parts.push(msg); }
+        var mailLink = document.createElement("a");
+        mailLink.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+        document.body.appendChild(mailLink);
+        mailLink.click();
+        document.body.removeChild(mailLink);
+      });
+
+    </script>
+  </body>
+</html>
