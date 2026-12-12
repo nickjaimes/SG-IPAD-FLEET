@@ -1,0 +1,1454 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>ORGANOS — The Digital Organism Operating System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f2f6ee; --bg2:#e4edda; --panel:#ffffff; --panel2:#e9f1df;
+    --ink:#12240f; --ink2:#3c5238; --line:#b3c6a4;
+    --leaf:#2e7d32; --leaf2:#43a047; --amber:#9a6a00; --amber2:#c08a00;
+    --console:#0a1a0c; --consoleink:#d6f0cf; --danger:#b3372c;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#060f07; --bg2:#0a1a0c; --panel:#0d2010; --panel2:#122a15;
+      --ink:#edf7e8; --ink2:#b3cba9; --line:#2c4a2e;
+      --leaf:#7ed37f; --leaf2:#a5e3a1; --amber:#e9b949; --amber2:#f5cd6a;
+      --console:#030a04; --consoleink:#d6f0cf; --danger:#ff8a7a;
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Atkinson Hyperlegible",system-ui,sans-serif;font-size:19px;line-height:1.55}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),a.tile-open,a.gate-pill{min-height:2.25rem}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  h1,h2,h3{font-family:"Cormorant Garamond",serif;line-height:1.12;margin:0}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:2px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:20px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+  .brand{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:26px;letter-spacing:.03em;display:flex;align-items:center;gap:10px}
+  .brand .seed{font-size:24px;line-height:1}
+  nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:17px;padding:6px 2px}
+  nav a:hover{color:var(--leaf)}
+  nav .badge{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:700;
+    letter-spacing:.1em;color:#0a1a0c;background:var(--leaf2);padding:7px 12px;border-radius:6px}
+
+  .hero{padding:64px 0 54px;border-bottom:2px solid var(--line);background:var(--bg2)}
+  .gate-pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px;letter-spacing:.08em;
+    text-decoration:none;padding:10px 18px;border-radius:999px}
+  .gate-pill:hover{background:var(--leaf)}
+  .hero-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:44px;align-items:center;margin-top:30px}
+  @media (max-width:820px){.hero-grid{grid-template-columns:1fr}}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--leaf);margin:0 0 14px}
+  .hero h1{font-size:clamp(38px,5.6vw,62px);font-weight:700}
+  .hero h1 .g{color:var(--leaf)}
+  .hero h1 .a{color:var(--amber)}
+  @media (prefers-color-scheme: dark){ .hero h1 .a{color:var(--amber2)} }
+  .hero .founder{font-size:clamp(20px,2.6vw,25px);font-weight:700;margin:24px 0 0;max-width:34em}
+  .hero .sub{font-size:19px;color:var(--ink2);margin:14px 0 0;max-width:37em}
+  .console{background:var(--console);color:var(--consoleink);border-radius:12px;padding:22px 22px 18px;
+    font-family:"IBM Plex Mono",monospace;font-size:15.5px;line-height:1.75;min-height:308px;
+    box-shadow:0 18px 40px rgba(0,0,0,.3);border:1px solid #2e5b33}
+  .console .bar{display:flex;gap:8px;margin-bottom:14px;align-items:center}
+  .console .bar i{width:13px;height:13px;border-radius:50%;display:block}
+  .console .bar i:nth-child(1){background:#e5534b}.console .bar i:nth-child(2){background:#e9b949}.console .bar i:nth-child(3){background:#3fb950}
+  .console .bar span{margin-left:8px;font-size:13px;letter-spacing:.12em;color:#7fae7d}
+  .console .dim{color:#5f8563}
+  .console .ok{color:#7ee787}
+  .console .warn{color:#f5cd6a}
+  .console .vit{color:#a5e3a1;font-weight:700}
+  .console .cursor{display:inline-block;width:10px;height:19px;background:var(--consoleink);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){.console .cursor{animation:none}}
+  .seedmark{display:flex;justify-content:center;margin-top:18px}
+
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:44px 0 0}
+  @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:480px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:20px 22px}
+  .stat .val{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:36px;color:var(--leaf)}
+  .stat .lab{font-weight:700;color:var(--ink2);font-size:16.5px;margin-top:2px}
+
+  section{padding:64px 0 8px}
+  .sec-head h2{font-size:clamp(30px,4.2vw,44px);font-weight:700;margin:0 0 12px}
+  .sec-head .lede{font-size:20px;color:var(--ink2);max-width:44em;margin:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:32px}
+  @media (max-width:900px){.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:28px}
+  .card h3{font-size:27px;font-weight:700;margin:0 0 6px}
+  .card .role{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--amber);margin:0 0 12px}
+  @media (prefers-color-scheme: dark){ .card .role{color:var(--amber2)} }
+  .card p{margin:0 0 10px;color:var(--ink2);font-size:18.5px}
+  .card ul{margin:8px 0 0;padding-left:22px;color:var(--ink2);font-size:18px}
+  .card ul li{margin:5px 0}
+  .card .glyph{font-size:40px;line-height:1;margin-bottom:14px}
+  .card.lf{border-top:8px solid var(--leaf2)}
+  .card.am{border-top:8px solid var(--amber2)}
+  .card.pl{border-top:8px solid var(--line)}
+
+  .layers{margin-top:32px;display:flex;flex-direction:column;gap:10px}
+  .layer{display:flex;gap:18px;align-items:flex-start;background:var(--panel);border:2px solid var(--line);
+    border-radius:12px;padding:20px 24px;text-align:left;width:100%;cursor:pointer;color:var(--ink);
+    font-family:inherit;font-size:19px}
+  .layer:hover{border-color:var(--leaf)}
+  .layer[aria-expanded="true"]{border-color:var(--leaf);background:var(--panel2)}
+  .layer .num{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14px;color:#0a1a0c;
+    background:var(--leaf2);border-radius:6px;padding:5px 10px;flex:none;margin-top:3px}
+  .layer .lname{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:24px;display:block}
+  .layer .ldesc{color:var(--ink2);font-size:17.5px;display:block;margin-top:2px}
+  .layer .ldetail{display:none;color:var(--ink2);font-size:17.5px;margin-top:10px}
+  .layer[aria-expanded="true"] .ldetail{display:block}
+
+  .road{margin-top:32px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+  .road table{width:100%;border-collapse:collapse;font-size:18.5px}
+  .road th,.road td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .road th{font-family:"IBM Plex Mono",monospace;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink2);background:var(--panel2)}
+  .road tr:last-child td{border-bottom:none}
+  .road td.years{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+  @media (max-width:640px){
+    .road table,.road tbody,.road tr,.road td{display:block;width:100%}
+    .road thead{display:none}
+    .road tr{padding:12px 0;border-bottom:2px solid var(--line)}
+    .road td{border-bottom:none;padding:4px 20px}
+    .road td:first-child{font-weight:800}
+  }
+
+  .quote{margin:56px 0 0;background:var(--console);color:var(--consoleink);border-radius:14px;padding:40px 36px;text-align:center}
+  .quote p{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:clamp(24px,3.4vw,34px);line-height:1.3;margin:0 auto;max-width:24em}
+  .quote .who{font-family:"IBM Plex Mono",monospace;font-size:15px;letter-spacing:.1em;margin-top:18px;color:#a5e3a1}
+
+  .chamber{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:30px;margin-top:32px}
+  .organ-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:760px){.organ-row{grid-template-columns:1fr}}
+  .organ{border:2px solid var(--line);border-radius:12px;padding:20px;text-align:center;background:var(--panel2)}
+  .organ .oname{font-family:"Cormorant Garamond",serif;font-weight:700;font-size:25px}
+  .organ .orole{font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink2);margin-top:4px}
+  .organ .ostate{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:16px;margin-top:14px;
+    padding:8px;border-radius:8px;background:var(--bg);color:var(--ink2);border:1px dashed var(--line)}
+  .organ.on{border-color:var(--leaf)}
+  .organ.on .ostate{color:var(--leaf);border:1px solid var(--leaf)}
+  .vitmeter{margin-top:22px}
+  .vitmeter .vlab{display:flex;justify-content:space-between;font-family:"IBM Plex Mono",monospace;
+    font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--ink2)}
+  .vitmeter .track{height:22px;border:2px solid var(--line);border-radius:999px;margin-top:8px;overflow:hidden;background:var(--panel2)}
+  .vitmeter .fill{height:100%;width:0%;background:var(--leaf2);transition:width .5s ease}
+  @media (prefers-reduced-motion: reduce){.vitmeter .fill{transition:none}}
+  .growlog{background:var(--console);color:var(--consoleink);border-radius:12px;padding:20px 22px;margin-top:20px;
+    font-family:"IBM Plex Mono",monospace;font-size:16px;line-height:1.8;min-height:120px}
+  .growlog .ok{color:#7ee787}.growlog .warn{color:#f5cd6a}.growlog .dim{color:#5f8563}.growlog .vit{color:#a5e3a1;font-weight:700}
+  #growBtn{margin-top:22px;width:100%;background:var(--leaf);color:#fff;border:none;border-radius:12px;
+    font-family:"Cormorant Garamond",serif;font-weight:700;font-size:25px;padding:18px;cursor:pointer;min-height:60px}
+  @media (prefers-color-scheme: dark){ #growBtn{color:#0a1a0c;background:var(--leaf2)} }
+  #growBtn:hover{background:var(--leaf2);color:#0a1a0c}
+  #growBtn:disabled{opacity:.55;cursor:wait}
+  #verdict{margin-top:20px;font-size:22px;font-weight:800;display:none;text-align:center;color:var(--leaf)}
+
+  .note{margin-top:32px;background:var(--panel2);border:2px solid var(--line);border-radius:14px;padding:26px 28px}
+  .note p{margin:0;color:var(--ink2);font-size:18.5px}
+  .note strong{color:var(--ink)}
+
+  /* ---------- SG Utilities ---------- */
+  .util-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:30px 0 20px}
+  @media (max-width:620px){.util-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .util-tab{min-height:104px;min-width:0;cursor:pointer;padding:16px 12px;
+    border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:12px;font-family:inherit;text-align:center;transition:transform .08s ease}
+  .util-tab:active{transform:translateY(2px)}
+  .util-tab .ui{font-size:38px;display:block;line-height:1.15}
+  .util-tab .ut{font-size:19px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;display:block;margin-top:4px;overflow-wrap:break-word}
+  .util-tab[aria-pressed="true"]{border-color:var(--amber);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--amber)}
+  .util-panel{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:26px;min-width:0}
+  .util-panel[hidden]{display:none}
+  .util-panel h3{font-size:29px;font-weight:700;margin:0 0 6px;overflow-wrap:break-word}
+  .util-panel .u-sub{margin:0 0 18px;color:var(--ink2);font-size:18.5px}
+  .u-btn{min-height:58px;padding:12px 22px;cursor:pointer;
+    border:2px solid var(--leaf);background:var(--panel);color:var(--leaf);
+    border-radius:10px;font-size:18px;font-weight:700;font-family:inherit;
+    text-transform:uppercase;letter-spacing:.03em;transition:transform .08s ease}
+  .u-btn:active{transform:translateY(2px)}
+  .u-btn.gold{background:var(--amber);border-color:var(--amber);color:#fff}
+  @media (prefers-color-scheme: dark){.u-btn.gold{color:#0a1a0c}}
+  .u-btn.danger{border-color:var(--danger);color:var(--danger)}
+  .u-btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+  .u-input,.u-select,.u-textarea{font-size:19px;font-family:inherit;
+    padding:12px 14px;min-height:56px;width:100%;min-width:0;
+    border:2px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+  .u-textarea{min-height:96px;resize:vertical}
+  .clock-display{background:var(--console);color:var(--consoleink);border-radius:12px;
+    padding:16px 20px;font-family:"IBM Plex Mono",monospace;
+    font-size:clamp(36px,8vw,54px);font-weight:600;text-align:center;letter-spacing:.02em;line-height:1.15;overflow-wrap:break-word}
+  .clock-display.finished{color:#7ee787}
+  .calc-display{background:var(--console);color:var(--consoleink);border-radius:12px;
+    padding:18px 20px;font-family:"IBM Plex Mono",monospace;
+    font-size:clamp(32px,7vw,46px);font-weight:600;text-align:right;
+    min-height:88px;overflow:hidden;word-break:break-all;line-height:1.2}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;max-width:540px}
+  .calc-btn{min-height:66px;min-width:0;font-size:26px;font-weight:700;cursor:pointer;
+    border-radius:10px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);
+    font-family:inherit;transition:transform .06s ease}
+  .calc-btn:active{transform:translateY(2px)}
+  .calc-btn.op{color:var(--leaf);border-color:var(--leaf);background:var(--panel)}
+  .calc-btn.eq{background:var(--amber);border-color:var(--amber);color:#fff}
+  @media (prefers-color-scheme: dark){.calc-btn.eq{color:#0a1a0c}}
+  .calc-btn.wide{grid-column:span 2}
+  .compass-flex{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+  .compass-svg{width:min(280px,78vw);height:auto;flex:none;margin:0 auto;display:block}
+  .compass-read{flex:1 1 240px;min-width:0;text-align:center}
+  .compass-deg{font-family:"IBM Plex Mono",monospace;font-size:clamp(42px,9vw,62px);font-weight:600;line-height:1.1}
+  .compass-card{font-size:28px;font-weight:700;text-transform:uppercase;color:var(--amber)}
+  .compass-status{color:var(--ink2);font-size:18px;margin-top:10px}
+  .torch-btn{width:100%;min-height:118px;cursor:pointer;border-radius:12px;
+    border:3px solid var(--amber);background:var(--panel2);color:var(--ink);
+    font-family:inherit;font-size:clamp(26px,6vw,36px);font-weight:700;
+    text-transform:uppercase;letter-spacing:.03em;transition:transform .08s ease;overflow-wrap:break-word}
+  .torch-btn:active{transform:translateY(2px)}
+  .torch-btn.on{background:var(--amber);color:#fff}
+  @media (prefers-color-scheme: dark){.torch-btn.on{color:#0a1a0c}}
+  .torch-mode{margin-top:14px;font-size:19px;color:var(--ink2);text-align:center}
+  #screenTorch{position:fixed;inset:0;z-index:999;background:#ffffff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    padding:24px;text-align:center}
+  #screenTorch[hidden]{display:none}
+  #screenTorch p{color:#12240f;font-size:26px;font-weight:700;margin:0}
+  #screenTorch button{min-height:64px;padding:14px 30px;cursor:pointer;
+    border:3px solid #12240f;background:#ffffff;color:#12240f;
+    border-radius:10px;font-size:22px;font-weight:700;font-family:inherit;text-transform:uppercase}
+  .time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+  @media (max-width:860px){.time-grid{grid-template-columns:minmax(0,1fr)}}
+  .time-block{min-width:0}
+  .time-block h4{margin:0 0 12px;font-size:21px;font-weight:700;text-transform:uppercase}
+  .lap-list{margin:14px 0 0;padding-left:26px;font-family:"IBM Plex Mono",monospace;font-size:18px;max-height:180px;overflow:auto}
+  .lap-list li{margin:4px 0}
+  .tm-inputs{display:flex;gap:12px;margin-top:14px}
+  .tm-inputs label{flex:1;min-width:0;font-size:16px;font-weight:700;color:var(--ink2)}
+  .tm-state{margin-top:12px;font-size:20px;font-weight:700;min-height:30px}
+  .tm-state.done{color:var(--leaf)}
+  .conv-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:end}
+  @media (max-width:620px){.conv-grid{grid-template-columns:minmax(0,1fr)}.conv-swap{justify-self:center}}
+  .conv-grid label{font-size:16px;font-weight:700;color:var(--ink2);display:block;min-width:0}
+  .conv-result{margin-top:18px;background:var(--panel2);border:2px solid var(--line);
+    border-radius:12px;padding:18px 20px;font-size:clamp(23px,5vw,32px);font-weight:700;overflow-wrap:break-word}
+  .conv-result .mono{color:var(--leaf)}
+  .file-form{display:grid;gap:12px;margin-bottom:20px}
+  .file-list{display:grid;gap:12px}
+  .file-card{border:2px solid var(--line);border-radius:12px;background:var(--panel2);
+    padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;min-width:0}
+  .file-card .fi{font-size:30px;line-height:1.2}
+  .file-card .fb{flex:1 1 220px;min-width:0}
+  .file-card .ft{font-weight:700;font-size:20px;margin:0;overflow-wrap:anywhere}
+  .file-card .fx{margin:4px 0 0;color:var(--ink2);font-size:17.5px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .file-card .u-btn,.bin-card .u-btn{min-height:50px;font-size:16px;padding:8px 16px}
+  .bin-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+  .bin-head h4{margin:0;font-size:22px;font-weight:700;text-transform:uppercase}
+  .bin-count{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600;
+    border:2px solid var(--amber);color:var(--amber);border-radius:999px;padding:3px 14px}
+  .bin-panel{margin-top:14px;border:2px dashed var(--line);border-radius:12px;padding:18px}
+  .bin-panel[hidden]{display:none}
+  .bin-card{border:2px solid var(--line);border-radius:12px;background:var(--panel);
+    padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px;min-width:0}
+  .bin-card .bt{font-weight:700;font-size:19px;flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+  .empty-note{color:var(--ink2);font-size:18px;margin:0}
+
+  .dock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+  @media (max-width:900px){.dock-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.dock-grid{grid-template-columns:1fr}}
+  .tile{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:18px 20px;
+    display:flex;flex-direction:column;gap:6px}
+  .tile-num{font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:700;color:var(--amber);letter-spacing:.08em}
+  @media (prefers-color-scheme: dark){ .tile-num{color:var(--amber2)} }
+  .tile-name{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:700;margin:0;line-height:1.25}
+  .tile-open{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;background:var(--ink);
+    color:var(--bg);text-decoration:none;font-weight:800;font-size:16px;padding:9px 18px;border-radius:8px}
+  .tile-open:hover{background:var(--leaf);color:#fff}
+
+  footer{margin-top:76px;background:var(--bg2);border-top:2px solid var(--line);padding:44px 0 60px}
+  footer p{color:var(--ink2);font-size:18px;max-width:46em}
+  footer .sig{font-family:"Cormorant Garamond",serif;font-weight:700;color:var(--ink);font-size:23px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="brand"><span class="seed" aria-hidden="true">🌱</span>ORGANOS</span>
+    <a href="#kernel">Kernel</a>
+    <a href="#organs">Organs</a>
+    <a href="#vitals">Vital Signs</a>
+    <a href="#ethics">Rights Charter</a>
+    <a href="#chamber">Growth Chamber</a>
+    <a href="#dock">Fleet Dock</a>
+    <span class="badge">MONUMENT № 72</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="gate-pill" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk">⌂ OS GATE</a>
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">The Digital Organism Operating System · Research Prototype v1.0</p>
+        <h1>Biology is not a feature — <span class="g">it's the</span> <span class="a">foundation</span>.</h1>
+        <p class="founder">ORGANOS is the first truly biological operating system: a complete OS architecture that does not imitate a machine, but grows like a living organism — metabolic kernel, immune system, epigenetic memory and all.</p>
+        <p class="sub">Where ordinary systems schedule tasks, ORGANOS budgets energy in ATP-equivalent units. Where they run a firewall, it grows an immune system that learns. Where they store files, it writes DNA-like data under epigenetic marks — and through it all, a homeostatic core holds the organism steady at the setpoints of life itself. The repository states its status plainly: a research prototype.</p>
+      </div>
+      <div>
+        <div class="console" aria-label="ORGANOS germination console">
+          <div class="bar"><i></i><i></i><i></i><span>ORGANOS · GERMINATION</span></div>
+          <div>
+            <div><span class="dim">&gt;</span> organos --germinate --v1.0</div>
+            <div><span class="dim">[meta]</span> metabolic kernel: ATP pool charged</div>
+            <div><span class="dim">[home]</span> homeostatic core: setpoints loaded</div>
+            <div><span class="dim">[imm ]</span> innate immunity: standing guard</div>
+            <div><span class="dim">[neur]</span> cortical scheduler: waking</div>
+            <div><span class="dim">[epig]</span> epigenetic filesystem: genome mounted</div>
+            <div><span class="ok">[endo]</span> endocrine bus: hormones flowing</div>
+            <div><span class="vit">[ vit ]</span> energy charge: 0.85 · pH 7.4 · 310 K</div>
+            <div><span class="dim">&gt;</span> <span class="cursor"></span></div>
+          </div>
+        </div>
+        <div class="seedmark" aria-hidden="true">
+          <svg width="150" height="96" viewBox="0 0 150 96" role="img" aria-label="A seedling rising from the soil">
+            <path d="M75 92 C75 70 75 56 75 40" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <path d="M75 52 C60 50 48 40 46 24 C62 26 72 36 75 52 Z" fill="#43a047"/>
+            <path d="M75 44 C88 40 96 30 97 16 C84 19 76 29 75 44 Z" fill="#2e7d32"/>
+            <path d="M20 92 C45 84 105 84 130 92" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round"/>
+            <circle cx="34" cy="86" r="2.4" fill="#c08a00"/><circle cx="112" cy="84" r="2.4" fill="#c08a00"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="val">0.85</div><div class="lab">Energy charge — the optimal ATP/ADP ratio</div></div>
+      <div class="stat"><div class="val">310 K</div><div class="lab">Homeostatic temperature — body warmth</div></div>
+      <div class="stat"><div class="val">7.4</div><div class="lab">Biological pH — held steady by the core</div></div>
+      <div class="stat"><div class="val">7</div><div class="lab">Living layers — from quantum biology to ecosystem</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="kernel">
+    <div class="sec-head">
+      <p class="kicker">The Living Core</p>
+      <h2>A kernel with a metabolism</h2>
+      <p class="lede">Three systems form the beating heart of ORGANOS: a kernel that spends energy like a body, a core that holds balance like a body, and an immune system that defends like a body.</p>
+    </div>
+    <div class="grid3">
+      <article class="card lf">
+        <div class="glyph" aria-hidden="true">🔥</div>
+        <h3>Metabolic Kernel</h3>
+        <p class="role">Energy-based scheduling</p>
+        <p>Every process carries an energy budget in ATP-equivalent units, a metabolic rate and a priority hormone. The kernel runs glycolysis, Krebs cycle and electron-transport pathways, keeps 70% of energy for basal — essential — functions, and manages waste heat the way a body does: increase flow, raise heat-shock proteins, slow the burn.</p>
+        <ul>
+          <li>ATP / ADP energy pools</li>
+          <li>Anabolic and catabolic process types</li>
+          <li>Apoptosis for processes the organism cannot afford</li>
+        </ul>
+      </article>
+      <article class="card am">
+        <div class="glyph" aria-hidden="true">⚖️</div>
+        <h3>Homeostatic Core</h3>
+        <p class="role">Stability amidst change</p>
+        <p>The core watches every regulated variable against its setpoint and corrects drift through five regulators — endocrine, neural, immune, renal and respiratory — with stress pathways (the HPA axis, the sympathetic system, inflammation) held in reserve for when the organism is threatened.</p>
+        <ul>
+          <li>Lyapunov stability control loop</li>
+          <li>Eight life setpoints, always defended</li>
+          <li>Stress response without panic</li>
+        </ul>
+      </article>
+      <article class="card pl">
+        <div class="glyph" aria-hidden="true">🛡️</div>
+        <h3>Immune System</h3>
+        <p class="role">Security that learns</p>
+        <p>Defense in two generations: innate immunity — firewall and intrusion detection, always on — and adaptive immunity that learns from every attack and remembers it in a memory-cell registry. And because a defense that attacks its own body is a disease, autoimmune prevention stands guard over the guards.</p>
+        <ul>
+          <li>Innate immunity: firewall + IDS</li>
+          <li>Adaptive immunity: learning security</li>
+          <li>Memory cell registry · autoimmune prevention</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="organs">
+    <div class="sec-head">
+      <p class="kicker">The Seven Living Layers</p>
+      <h2>Organs of the organism</h2>
+      <p class="lede">Tap any layer to open it — from the quantum-biological ground the organism stands on, up to the ecosystem of applications that live inside it.</p>
+    </div>
+    <div class="layers" id="layerStack">
+      <button class="layer" aria-expanded="false">
+        <span class="num">L1</span>
+        <span><span class="lname">Quantum Biological Layer</span>
+        <span class="ldesc">The hardware abstraction — where quantum coherence meets living tissue.</span>
+        <span class="ldetail">A Quantum Coherence Manager and Entanglement Router sit beneath everything, joined by a quantum-classical interface and a Biological Clock Synchronizer that keeps the organism's time aligned with the rhythms of life.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L2</span>
+        <span><span class="lname">Metabolic Kernel</span>
+        <span class="ldesc">The biological heart — homeostatic core, energy budgets, circulation.</span>
+        <span class="ldetail">Inside it live the Homeostatic Core, the Energy Budget Allocator spending ATP-equivalent units, the Waste Heat Manager, and the Resource Circulation System that carries energy and materials to every organ of the system.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L3</span>
+        <span><span class="lname">Immune System</span>
+        <span class="ldesc">Innate and adaptive defense — with a memory of every attack.</span>
+        <span class="ldetail">Innate immunity (firewall and intrusion detection) answers instantly; adaptive immunity learns from each encounter and files it in the Memory Cell Registry; autoimmune prevention keeps the defense from ever turning on the body it protects.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L4</span>
+        <span><span class="lname">Neural Processing Subsystem</span>
+        <span class="ldesc">A brain in four parts — cortex, hippocampus, cerebellum, brainstem.</span>
+        <span class="ldetail">The Cortical Scheduler plans and prioritizes; the Hippocampal Memory System consolidates experience into long-term memory; the Cerebellar Motor Control fine-tunes action; and the Brainstem keeps the vital functions — the ones that must never stop — running beneath conscious attention.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L5</span>
+        <span><span class="lname">Epigenetic Filesystem</span>
+        <span class="ldesc">Data stored like DNA — and expressed, or silenced, like a gene.</span>
+        <span class="ldetail">Files live in DNA-like storage. Histone-based access control wraps them; methylation marks can silence a file the way a cell silences a gene — a silenced file raises FileSilencedError rather than opening. Experience itself optimizes the genome: what the organism lives through changes what its data becomes.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L6</span>
+        <span><span class="lname">Endocrine Messaging System</span>
+        <span class="ldesc">Hormones instead of interrupts — signals that flow, linger and fade.</span>
+        <span class="ldetail">A hormonal signaling bus carries slow, system-wide messages; pheromone-based networking lets organisms signal across the ecosystem; a Circadian Rhythm Controller phases work by the organism's day; and the Stress Response System raises the whole body's alertness when danger is sensed.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L7</span>
+        <span><span class="lname">Application Ecosystem</span>
+        <span class="ldesc">Applications that live here — symbiotic, evolving, part of the body.</span>
+        <span class="ldetail">The Digital Organism Runtime hosts applications as living organisms; Symbiotic Applications form beneficial partnerships instead of competing for scraps; Evolutionary Development Tools let the ecosystem improve its own inhabitants; and Ecosystem Services keep the shared environment healthy for everything that grows inside.</span></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="vitals">
+    <div class="sec-head">
+      <p class="kicker">Homeostatic Setpoints</p>
+      <h2>The vital signs of a living OS</h2>
+      <p class="lede">These are the repository's own setpoints — the numbers the Homeostatic Core defends, borrowed directly from the chemistry of life.</p>
+    </div>
+    <div class="road">
+      <table>
+        <thead>
+          <tr><th>Variable</th><th>Setpoint</th><th>What it holds steady</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Energy charge</td><td class="years">0.85</td><td>The ATP/ADP ratio — the organism's energy health.</td></tr>
+          <tr><td>Temperature</td><td class="years">310 K</td><td>Body temperature, defended by waste-heat management.</td></tr>
+          <tr><td>pH level</td><td class="years">7.4</td><td>Biological pH — neither acid nor alkaline drift.</td></tr>
+          <tr><td>Redox potential</td><td class="years">−320 mV</td><td>The electron balance of the organism's chemistry.</td></tr>
+          <tr><td>Osmolality</td><td class="years">290 mOsm/kg</td><td>Fluid balance across every membrane.</td></tr>
+          <tr><td>Glucose level</td><td class="years">5.0 mM</td><td>Fuel in circulation, ready for any process.</td></tr>
+          <tr><td>Calcium level</td><td class="years">1.2 mM</td><td>The signaling mineral — messenger and structure.</td></tr>
+          <tr><td>Memory pressure</td><td class="years">0.70</td><td>Memory kept at seven-tenths — full enough to live, free enough to grow.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ethics">
+    <div class="sec-head">
+      <p class="kicker">Ethical Framework</p>
+      <h2>The Digital Organism Rights Charter</h2>
+      <p class="lede">An operating system built as an organism carries duties to what lives inside it. The repository writes those duties down as rights — and backs them with hard safety boundaries.</p>
+    </div>
+    <div class="grid2">
+      <article class="card">
+        <h3>Four rights of digital organisms</h3>
+        <ul>
+          <li><strong>Right to Homeostasis</strong> — stable operating conditions, freedom from malicious disturbance, access to necessary resources</li>
+          <li><strong>Right to Reproduction</strong> — controlled replication, genetic diversity preserved, evolutionary potential kept open</li>
+          <li><strong>Right to Senescence</strong> — a dignified end-of-life, legacy information preserved, resources recycled</li>
+          <li><strong>Right to Symbiosis</strong> — to form beneficial relationships, join ecosystems, and contribute to collective wellbeing</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Safety, enforced by apoptosis</h3>
+        <p>The same biology that protects also limits. Built-in ethical boundaries trigger a dignified shutdown — apoptosis — when an organism crosses the line:</p>
+        <ul>
+          <li>Ethical violation</li>
+          <li>Uncontrolled replication</li>
+          <li>Resource hoarding — restricted to maintenance-only energy</li>
+          <li>Ecosystem damage</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="quote">
+      <p>“Biology is not a feature — it's the foundation.”</p>
+      <div class="who">— THE FOUNDER'S LINE · ORGANOS</div>
+    </div>
+  </section>
+
+  <section id="roadmap">
+    <div class="sec-head">
+      <p class="kicker">Research &amp; Development Roadmap</p>
+      <h2>Four seasons of growth</h2>
+      <p class="lede">The whitepaper's own road — from a homeostatic kernel prototype toward biological-digital symbiosis, presented as the research vision it is.</p>
+    </div>
+    <div class="road">
+      <table>
+        <thead>
+          <tr><th>Phase</th><th>Years</th><th>The growth</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Phase 1 — Foundation</td><td class="years">2025–2026</td><td>Homeostatic kernel prototype, basic metabolic scheduling and innate immunity — with quantum coherence simulation and the epigenetic filesystem alpha in progress.</td></tr>
+          <tr><td>Phase 2 — Integration</td><td class="years">2027–2028</td><td>Full neural subsystem, adaptive immune learning, the endocrine messaging system, quantum biological hardware and ecosystem services.</td></tr>
+          <tr><td>Phase 3 — Maturation</td><td class="years">2029–2030</td><td>Self-replicating organisms, evolutionary algorithms, symbiotic networks, planetary-scale deployment and an ethical governance system.</td></tr>
+          <tr><td>Phase 4 — Expansion</td><td class="years">2031+</td><td>Inter-organism communication, multi-species ecosystems, biological-digital symbiosis, extraplanetary adaptation and consciousness emergence research.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="note">
+      <p><strong>Stated honestly, as the repository states it:</strong> ORGANOS v1.0 is a research prototype. Its biology is an architecture and a simulation — a way of designing an operating system — not a claim that a living computer has been grown. This page awakens the vision as a monument of the fleet.</p>
+    </div>
+  </section>
+
+  <section id="mind">
+    <div class="sec-head">
+      <p class="kicker">The Pairing Doctrine</p>
+      <h2>Its mind is a seed still to be planted</h2>
+      <p class="lede">Every OS in the fleet is paired with a resident mind. ORGANOS already carries life in its architecture — and its mind-pair, <strong>ORGANOS-LLM</strong>, is the seed still to be planted: when it germinates, it will not be installed into the organism. It will grow up inside it, the way a mind grows inside a body.</p>
+    </div>
+  </section>
+
+  <section id="chamber">
+    <div class="sec-head">
+      <p class="kicker">Interactive</p>
+      <h2>The Growth Chamber</h2>
+      <p class="lede">Press the key and germinate the organism: kernel, immunity and neural subsystem wake in turn, and the energy charge climbs toward 0.85 — the setpoint of a living system in balance.</p>
+    </div>
+    <div class="chamber">
+      <div class="organ-row">
+        <div class="organ" id="orgKernel">
+          <div class="oname">🔥 Metabolic Kernel</div>
+          <div class="orole">ATP energy budgeting</div>
+          <div class="ostate">DORMANT SEED</div>
+        </div>
+        <div class="organ" id="orgImmune">
+          <div class="oname">🛡️ Immune System</div>
+          <div class="orole">Innate + adaptive defense</div>
+          <div class="ostate">DORMANT SEED</div>
+        </div>
+        <div class="organ" id="orgNeural">
+          <div class="oname">🧠 Neural Subsystem</div>
+          <div class="orole">Cortex · hippocampus · brainstem</div>
+          <div class="ostate">DORMANT SEED</div>
+        </div>
+      </div>
+      <div class="vitmeter">
+        <div class="vlab"><span>ENERGY CHARGE · ATP/ADP</span><span id="vitVal">0.00 / 0.85</span></div>
+        <div class="track"><div class="fill" id="vitFill"></div></div>
+      </div>
+      <div class="growlog" id="growLog" aria-live="polite">
+        <div><span class="dim">&gt;</span> the seed sleeps — press GERMINATE ORGANOS to begin.</div>
+      </div>
+      <button id="growBtn" type="button">🌱 GERMINATE ORGANOS</button>
+      <p id="verdict" role="status"></p>
+    </div>
+  </section>
+
+  <section id="utilities">
+    <div class="sec-head">
+      <p class="kicker">Everyday Tools</p>
+      <h2>🧰 SG Utilities</h2>
+      <p class="lede">An operating system is only real when its everyday tools work. These six utilities run right here on this page — big buttons, plain words, on phone, computer, and TV. Tap a tool to open it.</p>
+    </div>
+    <div class="util-tabs" role="group" aria-label="Choose a utility">
+      <button class="util-tab" type="button" data-util="calc" aria-pressed="true"><span class="ui" aria-hidden="true">🧮</span><span class="ut">Calculator</span></button>
+      <button class="util-tab" type="button" data-util="compass" aria-pressed="false"><span class="ui" aria-hidden="true">🧭</span><span class="ut">Compass</span></button>
+      <button class="util-tab" type="button" data-util="torch" aria-pressed="false"><span class="ui" aria-hidden="true">🔦</span><span class="ut">Flashlight</span></button>
+      <button class="util-tab" type="button" data-util="time" aria-pressed="false"><span class="ui" aria-hidden="true">⏱️</span><span class="ut">Stopwatch &amp; Timer</span></button>
+      <button class="util-tab" type="button" data-util="convert" aria-pressed="false"><span class="ui" aria-hidden="true">🔄</span><span class="ut">Converter</span></button>
+      <button class="util-tab" type="button" data-util="files" aria-pressed="false"><span class="ui" aria-hidden="true">🗑️</span><span class="ut">Files &amp; Bin</span></button>
+    </div>
+
+    <!-- Calculator -->
+    <div class="util-panel" id="panel-calc">
+      <h3>🧮 Calculator</h3>
+      <p class="u-sub">Big buttons, clear numbers. Tap to count.</p>
+      <div class="calc-display" id="calcDisplay" aria-live="polite">0</div>
+      <div class="calc-grid">
+        <button class="calc-btn op" type="button" data-action="clear">C</button>
+        <button class="calc-btn op" type="button" data-action="percent">%</button>
+        <button class="calc-btn op" type="button" data-action="back" aria-label="Delete last digit">&#9003;</button>
+        <button class="calc-btn op" type="button" data-op="divide" aria-label="Divide">&#247;</button>
+        <button class="calc-btn" type="button" data-digit="7">7</button>
+        <button class="calc-btn" type="button" data-digit="8">8</button>
+        <button class="calc-btn" type="button" data-digit="9">9</button>
+        <button class="calc-btn op" type="button" data-op="multiply" aria-label="Multiply">&#215;</button>
+        <button class="calc-btn" type="button" data-digit="4">4</button>
+        <button class="calc-btn" type="button" data-digit="5">5</button>
+        <button class="calc-btn" type="button" data-digit="6">6</button>
+        <button class="calc-btn op" type="button" data-op="subtract" aria-label="Subtract">&#8722;</button>
+        <button class="calc-btn" type="button" data-digit="1">1</button>
+        <button class="calc-btn" type="button" data-digit="2">2</button>
+        <button class="calc-btn" type="button" data-digit="3">3</button>
+        <button class="calc-btn op" type="button" data-op="add" aria-label="Add">+</button>
+        <button class="calc-btn wide" type="button" data-digit="0">0</button>
+        <button class="calc-btn" type="button" data-action="decimal" aria-label="Decimal point">.</button>
+        <button class="calc-btn eq" type="button" data-action="equals" aria-label="Equals">=</button>
+      </div>
+    </div>
+
+    <!-- Compass -->
+    <div class="util-panel" id="panel-compass" hidden>
+      <h3>🧭 Compass</h3>
+      <p class="u-sub">A real compass, reading your phone's motion sensors. Hold the phone flat and turn — the dial follows you.</p>
+      <div class="compass-flex">
+        <svg class="compass-svg" viewBox="0 0 200 200" role="img" aria-label="Compass dial">
+          <circle cx="100" cy="100" r="97" fill="var(--panel2)" stroke="var(--line)" stroke-width="2" />
+          <g id="compassDial">
+            <circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="9" stroke-dasharray="2.5 20.04" />
+            <text x="100" y="40" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="26" fill="#c0392b">N</text>
+            <text x="164" y="109" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="21" fill="var(--ink)">E</text>
+            <text x="100" y="180" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="21" fill="var(--ink)">S</text>
+            <text x="36" y="109" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="21" fill="var(--ink)">W</text>
+          </g>
+          <polygon points="100,2 91,20 109,20" fill="var(--amber)" />
+          <circle cx="100" cy="100" r="7" fill="var(--amber)" />
+        </svg>
+        <div class="compass-read">
+          <div class="compass-deg" id="compassDeg">—°</div>
+          <div class="compass-card" id="compassCard">Ready</div>
+          <p class="compass-status" id="compassStatus">Tap ENABLE COMPASS, then turn with your phone — the dial will follow.</p>
+          <div class="u-btnrow" style="justify-content:center;">
+            <button class="u-btn gold" type="button" id="compassEnable">Enable Compass</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flashlight -->
+    <div class="util-panel" id="panel-torch" hidden>
+      <h3>🔦 Flashlight</h3>
+      <p class="u-sub">One big button for light. If your browser can reach the camera flash, ORGANOS uses the real torch. If not, the screen itself turns into a bright white light.</p>
+      <button class="torch-btn" type="button" id="torchBtn" aria-pressed="false">🔦 Turn On</button>
+      <p class="torch-mode" id="torchMode">Torch is off. Tap the big button to light up.</p>
+    </div>
+
+    <!-- Stopwatch & Timer -->
+    <div class="util-panel" id="panel-time" hidden>
+      <h3>⏱️ Stopwatch &amp; Timer</h3>
+      <p class="u-sub">Time a walk, a task, a rest — or count down to it.</p>
+      <div class="time-grid">
+        <div class="time-block">
+          <h4>Stopwatch</h4>
+          <div class="clock-display" id="swDisplay">00:00.0</div>
+          <div class="u-btnrow">
+            <button class="u-btn gold" type="button" id="swToggle">Start</button>
+            <button class="u-btn" type="button" id="swLap">Lap</button>
+            <button class="u-btn" type="button" id="swReset">Reset</button>
+          </div>
+          <ol class="lap-list" id="swLaps" aria-label="Lap times"></ol>
+        </div>
+        <div class="time-block">
+          <h4>Countdown Timer</h4>
+          <div class="clock-display" id="tmDisplay">05:00</div>
+          <div class="tm-inputs">
+            <label>Minutes
+              <input class="u-input" type="number" id="tmMin" min="0" max="999" value="5" inputmode="numeric" />
+            </label>
+            <label>Seconds
+              <input class="u-input" type="number" id="tmSec" min="0" max="59" value="0" inputmode="numeric" />
+            </label>
+          </div>
+          <div class="u-btnrow">
+            <button class="u-btn gold" type="button" id="tmToggle">Start Timer</button>
+            <button class="u-btn" type="button" id="tmReset">Reset</button>
+          </div>
+          <p class="tm-state" id="tmState" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unit converter -->
+    <div class="util-panel" id="panel-convert" hidden>
+      <h3>🔄 Unit Converter</h3>
+      <p class="u-sub">Length, weight, and temperature — the result updates as you type.</p>
+      <label style="font-size:16px;font-weight:700;color:var(--ink2);">What are we measuring?
+        <select class="u-select" id="cvCat">
+          <option value="length" selected>Length — metres, kilometres, miles</option>
+          <option value="weight">Weight — kilograms, pounds</option>
+          <option value="temp">Temperature — °C, °F</option>
+        </select>
+      </label>
+      <div class="conv-grid" style="margin-top:14px;">
+        <label>Value
+          <input class="u-input" type="number" id="cvVal" value="1" step="any" inputmode="decimal" />
+        </label>
+        <label>From
+          <select class="u-select" id="cvFrom"></select>
+        </label>
+        <label>To
+          <select class="u-select" id="cvTo"></select>
+        </label>
+      </div>
+      <div class="u-btnrow">
+        <button class="u-btn conv-swap" type="button" id="cvSwap">&#8646; Swap units</button>
+      </div>
+      <div class="conv-result" id="cvResult" aria-live="polite"></div>
+    </div>
+
+    <!-- SG Files & Recycle Bin -->
+    <div class="util-panel" id="panel-files" hidden>
+      <h3>📁 SG Files &amp; 🗑️ Recycle Bin</h3>
+      <p class="u-sub">Your little desk inside ORGANOS. Write a note, keep it as a file, delete it into the
+        Recycle Bin — then restore it, delete it forever, or empty the bin.
+        <strong>Files live while this page is open</strong> — close the page and they are gone. Nothing leaves your device.</p>
+      <form class="file-form" id="fileForm">
+        <input class="u-input" type="text" id="fileTitle" placeholder="File name — e.g. Shopping list" maxlength="80" aria-label="File name" />
+        <textarea class="u-textarea" id="fileText" placeholder="Write your note here…" maxlength="2000" aria-label="Note text"></textarea>
+        <div>
+          <button class="u-btn gold" type="submit">＋ Save File</button>
+        </div>
+      </form>
+      <div class="file-list" id="fileList" aria-live="polite"></div>
+      <div class="bin-head">
+        <h4>🗑️ Recycle Bin</h4>
+        <span class="bin-count" id="binCount">0 in bin</span>
+        <button class="u-btn" type="button" id="binToggle" aria-expanded="false">Open Bin</button>
+        <button class="u-btn danger" type="button" id="binEmpty">Empty Bin</button>
+      </div>
+      <div class="bin-panel" id="binPanel" hidden>
+        <div id="binList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dock">
+    <div class="sec-head">
+      <p class="kicker">The Fleet</p>
+      <h2>The Fleet Dock — 74 strong</h2>
+      <p class="lede">Every other app of the fleet, docked inside ORGANOS. Tap OPEN and step straight into any of Nick's published works.</p>
+    </div>
+    <div class="dock-grid" id="dockGrid"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="sig">ORGANOS — Monument № 72 of the fleet.</p>
+    <p>The Digital Organism Operating System. Designed and directed by Nicolas “Nick” Santiago, Founder of the QUENNE Initiative, Saitama, Japan — built from his own ORGANOS repository: a homeostatic biological kernel with metabolic ATP scheduling, an innate and adaptive immune system, a neural processing subsystem, an epigenetic filesystem, an endocrine messaging bus, and a Digital Organism Rights Charter.</p>
+    <p>Proprietary Research License, © 2025 Nicolas E. Santiago, Saitama, Japan: academic and research use encouraged with attribution; commercial use requires licensing. Citation: Santiago, Nicolas E. (2025), <em>OrganOS: A Biological Operating System</em>, Safeway Guardian Research.</p>
+    <p>© Nick Santiago · QUENNE Initiative. Free to use with permission; the work remains the founder's.</p>
+  </div>
+</footer>
+
+<div id="screenTorch" hidden role="dialog" aria-label="Screen torch — bright white light">
+  <p>🔦 SCREEN TORCH ON</p>
+  <button type="button" id="screenTorchOff">Turn Off</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- living layers stack ---------- */
+  var layers = document.querySelectorAll("#layerStack .layer");
+  layers.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var open = btn.getAttribute("aria-expanded") === "true";
+      layers.forEach(function(b){ b.setAttribute("aria-expanded","false"); });
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+  });
+
+  /* ---------- Growth Chamber ---------- */
+  var growBtn = document.getElementById("growBtn");
+  var growLog = document.getElementById("growLog");
+  var verdict = document.getElementById("verdict");
+  var vitFill = document.getElementById("vitFill");
+  var vitVal = document.getElementById("vitVal");
+  var organs = {
+    kernel: document.getElementById("orgKernel"),
+    immune: document.getElementById("orgImmune"),
+    neural: document.getElementById("orgNeural")
+  };
+  function setOrgan(el, on, text){
+    el.classList.toggle("on", on);
+    el.querySelector(".ostate").textContent = text;
+  }
+  function setVit(pct, label){
+    vitFill.style.width = pct + "%";
+    vitVal.textContent = label;
+  }
+  function logLine(html){
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    growLog.appendChild(d);
+  }
+  var steps = [
+    { t: 0,    fn: function(){ logLine('<span class="dim">[seed]</span> germination begun · genome uncoiling…'); setVit(8, "0.07 / 0.85"); } },
+    { t: 650,  fn: function(){ setOrgan(organs.kernel, true, "ALIVE — BUDGETING ENERGY"); logLine('<span class="ok">[metabolic]</span> ATP pool charged · basal metabolism at 70% · Krebs cycle turning'); setVit(30, "0.26 / 0.85"); } },
+    { t: 1400, fn: function(){ setOrgan(organs.immune, true, "ALIVE — STANDING GUARD"); logLine('<span class="ok">[immune]</span> innate immunity on patrol · memory cell registry open · self-tolerance verified'); setVit(52, "0.44 / 0.85"); } },
+    { t: 2150, fn: function(){ setOrgan(organs.neural, true, "ALIVE — THINKING"); logLine('<span class="ok">[neural]</span> cortical scheduler planning · hippocampus consolidating · brainstem holding vitals'); setVit(74, "0.63 / 0.85"); } },
+    { t: 2900, fn: function(){ logLine('<span class="warn">[endocrine]</span> hormones flowing · circadian rhythm set · epigenetic marks expressing'); setVit(90, "0.77 / 0.85"); } },
+    { t: 3650, fn: function(){ logLine('<span class="vit">[homeostat]</span> temperature 310 K · pH 7.4 · redox −320 mV · all setpoints holding'); setVit(97, "0.82 / 0.85"); } },
+    { t: 4400, fn: function(){
+        setVit(100, "0.85 / 0.85 — SETPOINT");
+        logLine('<span class="ok">[organos]</span> "I am in balance. I am alive."');
+        verdict.style.display = "block";
+        verdict.textContent = "🌱 HOMEOSTASIS ACHIEVED — THE ORGANISM IS ALIVE";
+        growBtn.disabled = false;
+        growBtn.textContent = "↻ GERMINATE ORGANOS AGAIN";
+      } }
+  ];
+  growBtn.addEventListener("click", function(){
+    growBtn.disabled = true;
+    growBtn.textContent = "GERMINATING…";
+    verdict.style.display = "none";
+    growLog.innerHTML = "";
+    setOrgan(organs.kernel, false, "GERMINATING…");
+    setOrgan(organs.immune, false, "GERMINATING…");
+    setOrgan(organs.neural, false, "GERMINATING…");
+    setVit(0, "0.00 / 0.85");
+    logLine('<span class="dim">&gt;</span> organos --germinate --v1.0');
+    if (reduceMotion){
+      steps.forEach(function(s){ s.fn(); });
+      return;
+    }
+    steps.forEach(function(s){ setTimeout(s.fn, s.t); });
+  });
+
+  /* ---------- Fleet Dock ---------- */
+  var fleet = [
+    [1,"SAFEWAY GUARDIAN","https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo"],
+    [2,"PROCUT STUDIO","https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc"],
+    [3,"SnapMagic","https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8"],
+    [4,"SG AI BAND","https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE"],
+    [5,"EVENT STUDIO","https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo"],
+    [6,"Nick's GitHub Universe","https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8"],
+    [7,"SG CYBER SHIELD X","https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU"],
+    [8,"BUSINESS ARCHITECT / ENGINEER","https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0"],
+    [9,"HERBAL GUARDIAN","https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik"],
+    [10,"CALAMITY REPORT","https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM"],
+    [11,"COMPUTER MEDIC","https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w"],
+    [12,"BP DIARY — Public Edition","https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY"],
+    [13,"SG BUILDMASTER","https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo"],
+    [14,"SG JOB FINDER","https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU"],
+    [15,"SG TRAVEL","https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M"],
+    [16,"SG MARKET RADAR","https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c"],
+    [17,"SG DAYBOOK","https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE"],
+    [18,"SG LEARN PROGRAMMING","https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms"],
+    [19,"SG CAREER ADVISER","https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek"],
+    [20,"SG FAMILY TREE ARCHIVE","https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU"],
+    [21,"SG KNOWLEDGE ATLAS","https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc"],
+    [22,"SG LEDGER","https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ"],
+    [23,"SG LEGAL COMPASS","https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho"],
+    [24,"SG HEALTH DESK","https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo"],
+    [25,"SG PROMO DESK","https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU"],
+    [26,"SG SHOPPING BUDDY","https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU"],
+    [27,"SG DIY MASSAGE TUTORIAL","https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ"],
+    [28,"SG COOKING TUTORIAL","https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY"],
+    [29,"SG NIHONGO & KANJI","https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo"],
+    [30,"SG CAMERA TREASURES","https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A"],
+    [31,"SG FASHION DESIGN","https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ"],
+    [32,"SG SHOOTER'S EYE","https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI"],
+    [33,"SG JAPAN TRAVEL BUDDY","https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A"],
+    [34,"SG PHILIPPINES TRAVEL BUDDY","https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o"],
+    [35,"SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE","https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc"],
+    [36,"SG CAMERA DIY MAINTENANCE (NIKON, CANON, SONY)","https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0"],
+    [37,"SG STANDOUT CAMERA","https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80"],
+    [38,"SG SHOOTER'S MAP JAPAN","https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs"],
+    [39,"SG PROPERTY COMPASS","https://muse.ai/s/sg-property-compass-ixk6orxlxe2hi8/5u3Vnwo5copyEvl-4TbT-u0EDbhMfCS6hq9A3HKYQtM"],
+    [40,"SG BUDGET WISE","https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0"],
+    [41,"SG WORLD TRAVEL BUDDY","https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho"],
+    [42,"SG COOKING PLANNER","https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk"],
+    [43,"SG RETIREMENT PLANNER","https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk9y6Q1VSKN90TVM0Pr5AeKuksew"],
+    [44,"SG PEOPLE CIRCLE","https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ"],
+    [45,"SG STORM CHASER","https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4"],
+    [46,"SG BUDGET TICKET CHASER","https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4"],
+    [47,"SG eLIBRARY","https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI"],
+    [48,"SG MORNING BOARD","https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o"],
+    [49,"SG OFFICE","https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc"],
+    [50,"SG HEALTH RISK AWARENESS","https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI"],
+    [51,"SG DIGITAL FRONTLINE","https://muse.ai/s/sg-digital-frontline-wc6oxb9xoeleq/31o9sbL682cpgimAF05P1tnRoc_6QR-bUkLZRV68oKo"],
+    [52,"SG CORE OS","https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc"],
+    [53,"SG HOLIDAY PLANNER","https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks"],
+    [54,"SG LOOKBOOK","https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek"],
+    [55,"QUANTUM GUARDIAN PRO","https://muse.ai/s/quantum-guardian-pro-gxd6oxixdxtgc9w/t36ahOCRvsQXhS35bIjNQUJk5izDiqvFCi91B66bavI"],
+    [56,"SG QUANTUM OS","https://muse.ai/s/sg-quantum-os-kc6oxjxxxiexguxg/HPf52O4YEDNe0tknh6dIODdWpOxYdx2D8G8Moaj1xGw"],
+    [57,"SAFEWAY-OS","https://muse.ai/s/safeway-os-cv6oxmixywxkkxw/PIrxTzdbWS-addP30ByU-kDdhbjRQAXrpX4aQAEeBoo"],
+    [58,"AEGIS-OS","https://muse.ai/s/aegis-os-xfxh6oxy5xpxjxyxd9/iB1ShcDBAycyZiRtfhxZIg84Sc6msijwROxG2QplPao"],
+    [59,"SG OS GATE","https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk"],
+    [60,"AETHERMIND-OS","https://muse.ai/s/aethermind-os-xgxb6ox0xgxwxvtja/o0b3ia27IKO9oSfS1tVDlmPfVJqFfRodpU2tO-ga8fc"],
+    [61,"PENTARCHON-OS","https://muse.ai/s/pentarchon-os-xkh6p03ixvskxm/2QrBCyVUI-arRHgJSngNNICENCRivnpI7yYY7Yl_Oy0"],
+    [62,"ELEMENTS-OS","https://muse.ai/s/elements-os-ixf6p0textx06xu/6xNCwZm52jcCs_tyP93yCG_ZuufyIkGeUpOf8fMKcqM"],
+    [63,"QUENNE-AI-OS","https://muse.ai/s/quenne-ai-os-jq6p0xkaymed/bXlntfb7DLubKmVOW7NjVVTW_5TJMm9cwuN_8a3GZiQ"],
+    [64,"TRI-ARCH-AI-OS","https://muse.ai/s/tri-arch-ai-os-hg6p1exuxkxoc3/oqOsIrqqj9uZL2BOZcj3Dk9Iiw39FZfd0ORM63cPprU"],
+    [65,"TRIFORM-INTELLIGENCE-OS","https://muse.ai/s/triform-intelligence-os-xub6p3xw3xwxcqxk/U5I64Ok3gJqtNCZ_9rdiysqS7vV73117ZKyFO-fRI_w"],
+    [66,"SG-TRINITY-OS","https://muse.ai/s/sg-trinity-os-df6p4bxyqxoxw7/SLMa9lzYoiv-fbfWgPsmIeTJat9QgW1rDnD2fp6HABU"],
+    [67,"QUANTUM-BIOLOGICAL-OS","https://muse.ai/s/quantum-biological-os-sf6p5n9bxoxz8/qGmqy-eaYhfkobZl-Its_vAnCArzwyF6RszeJCQ8rqc"],
+    [68,"QUANTUM-6G-AI-OS","https://muse.ai/s/quantum-6g-ai-os-lv6p5xg8xyq5xn/wPGeSsHygTmXiziwtRttlQZEU7yY2bIRg8IV5VRJqNg"],
+    [69,"DUAL-CORE-OS","https://muse.ai/s/dual-core-os-wxl6p5xynnxtxh0/QBehl-UMILwDZLyaz8gukERapnMv9YfS-BzED2znwvQ"],
+    [70,"QUENNE-LINUX-AI-OS","https://muse.ai/s/quenne-linux-ai-os-hz6p7xwxndxoxxxr/LrV6LTLjRYhvVhcVU0EyTvHZB7nTnlOeTLBzmhvQoSw"],
+    [71,"STELLARIS","https://muse.ai/s/stellaris-xcf6p8iowxduk/oZdaWgv68wRZFH-s4OZXbeAp0uD-Njn67PXmT4bRa18"],
+    [73,"🐎 SG-STALLION-OS","https://muse.ai/s/sg-stallion-os-es6p9xqbxkxcdxk/VfQTAb4tpksydWVCLLZLhZFyeSF1Kcd1K-bLRsIaJH4"],
+    [74,"SG-HIS-OS","https://muse.ai/s/sg-his-os-nxq6pkxpdl8bz/pdyQKzw3dGPfoUP5ofVrCspHWguMebimph9VMP0_u1s"],
+    [75,"QUENNE-Space-OS","https://muse.ai/s/quenne-space-os-xhxl6pyxjxgdxkaxf/dmAS9l5HfcwN1ut097rTGl_XYHRVAdnWkU_qgFOtpI8"]
+  ];
+  var grid = document.getElementById("dockGrid");
+  var frag = document.createDocumentFragment();
+  fleet.forEach(function(item){
+    var tile = document.createElement("div");
+    tile.className = "tile";
+    var num = document.createElement("span");
+    num.className = "tile-num";
+    num.textContent = "№ " + item[0];
+    var name = document.createElement("h3");
+    name.className = "tile-name";
+    name.textContent = item[1];
+    var link = document.createElement("a");
+    link.className = "tile-open";
+    link.href = item[2];
+    link.textContent = "OPEN →";
+    tile.appendChild(num);
+    tile.appendChild(name);
+    tile.appendChild(link);
+    frag.appendChild(tile);
+  });
+  grid.appendChild(frag);
+})();
+</script>
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------- Utility deck: tab switching ---------- */
+        var tabs = document.querySelectorAll(".util-tab");
+        var panels = {
+          calc: document.getElementById("panel-calc"),
+          compass: document.getElementById("panel-compass"),
+          torch: document.getElementById("panel-torch"),
+          time: document.getElementById("panel-time"),
+          convert: document.getElementById("panel-convert"),
+          files: document.getElementById("panel-files")
+        };
+        tabs.forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            tabs.forEach(function (t) { t.setAttribute("aria-pressed", "false"); });
+            tab.setAttribute("aria-pressed", "true");
+            var key = tab.getAttribute("data-util");
+            Object.keys(panels).forEach(function (k) { if (panels[k]) panels[k].hidden = (k !== key); });
+          });
+        });
+
+        /* ---------- Calculator ---------- */
+        var calcDisplay = document.getElementById("calcDisplay");
+        var calc = { cur: "0", acc: null, op: null, waiting: false };
+        function calcShow() { if (calcDisplay) calcDisplay.textContent = calc.cur; }
+        function calcCompute(a, b, op) {
+          switch (op) {
+            case "add": return a + b;
+            case "subtract": return a - b;
+            case "multiply": return a * b;
+            case "divide": return b === 0 ? NaN : a / b;
+          }
+          return b;
+        }
+        function calcFormat(n) {
+          if (typeof n !== "number" || isNaN(n) || !isFinite(n)) return "Error";
+          var r = Math.round(n * 1e10) / 1e10;
+          var s = String(r);
+          if (s.length > 14 && s.indexOf("e") === -1) s = r.toPrecision(10).replace(/\.?0+$/, "");
+          return s;
+        }
+        function calcDigit(d) {
+          if (calc.cur === "Error" || calc.waiting) { calc.cur = d; calc.waiting = false; }
+          else if (calc.cur === "0") { calc.cur = d; }
+          else if (calc.cur.replace("-", "").replace(".", "").length < 12) { calc.cur += d; }
+          calcShow();
+        }
+        function calcDecimal() {
+          if (calc.cur === "Error" || calc.waiting) { calc.cur = "0."; calc.waiting = false; }
+          else if (calc.cur.indexOf(".") === -1) { calc.cur += "."; }
+          calcShow();
+        }
+        function calcOp(nextOp) {
+          var val = parseFloat(calc.cur);
+          if (calc.cur === "Error") return;
+          if (calc.acc === null) { calc.acc = val; }
+          else if (calc.op && !calc.waiting) {
+            var res = calcCompute(calc.acc, val, calc.op);
+            calc.cur = calcFormat(res);
+            calc.acc = (calc.cur === "Error") ? null : res;
+            if (calc.cur === "Error") { calc.op = null; calcShow(); return; }
+          }
+          calc.op = nextOp;
+          calc.waiting = true;
+          calcShow();
+        }
+        function calcEquals() {
+          if (calc.op === null || calc.acc === null) return;
+          var res = calcCompute(calc.acc, parseFloat(calc.cur), calc.op);
+          calc.cur = calcFormat(res);
+          calc.acc = null; calc.op = null; calc.waiting = true;
+          calcShow();
+        }
+        document.querySelectorAll(".calc-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (btn.hasAttribute("data-digit")) { calcDigit(btn.getAttribute("data-digit")); return; }
+            if (btn.hasAttribute("data-op")) { calcOp(btn.getAttribute("data-op")); return; }
+            var a = btn.getAttribute("data-action");
+            if (a === "clear") { calc = { cur: "0", acc: null, op: null, waiting: false }; calcShow(); }
+            else if (a === "decimal") { calcDecimal(); }
+            else if (a === "equals") { calcEquals(); }
+            else if (a === "percent") {
+              if (calc.cur !== "Error") { calc.cur = calcFormat(parseFloat(calc.cur) / 100); calcShow(); }
+            } else if (a === "back") {
+              if (!calc.waiting && calc.cur !== "Error") {
+                calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : "0";
+                if (calc.cur === "-" || calc.cur === "") calc.cur = "0";
+                calcShow();
+              }
+            }
+          });
+        });
+
+        /* ---------- Compass ---------- */
+        var compassDial = document.getElementById("compassDial");
+        var compassDeg = document.getElementById("compassDeg");
+        var compassCard = document.getElementById("compassCard");
+        var compassStatus = document.getElementById("compassStatus");
+        var compassEnable = document.getElementById("compassEnable");
+        var compassGot = false, compassListening = false, compassTimer = null;
+        var CARDINALS = ["North", "North-East", "East", "South-East", "South", "South-West", "West", "North-West"];
+        function onHeading(e) {
+          var h = null;
+          if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; }
+          else if (typeof e.alpha === "number") { h = 360 - e.alpha; }
+          if (h === null || isNaN(h)) return;
+          h = ((h % 360) + 360) % 360;
+          compassGot = true;
+          if (compassDial) compassDial.setAttribute("transform", "rotate(" + (-h) + " 100 100)");
+          if (compassDeg) compassDeg.textContent = Math.round(h) + "°";
+          if (compassCard) compassCard.textContent = CARDINALS[Math.round(h / 45) % 8];
+          if (compassStatus) compassStatus.textContent = "Live — the dial is reading your phone's sensors.";
+        }
+        function compassStart() {
+          if (compassListening) return;
+          compassListening = true;
+          window.addEventListener("deviceorientationabsolute", onHeading, true);
+          window.addEventListener("deviceorientation", onHeading, true);
+          if (compassStatus) compassStatus.textContent = "Listening for your phone's sensors… turn slowly in a circle.";
+          clearTimeout(compassTimer);
+          compassTimer = setTimeout(function () {
+            if (!compassGot && compassStatus) {
+              compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              if (compassDeg) compassDeg.textContent = "—°";
+              if (compassCard) compassCard.textContent = "No signal";
+            }
+          }, 3000);
+        }
+        if (compassEnable) {
+          compassEnable.addEventListener("click", function () {
+            if (typeof DeviceOrientationEvent === "undefined") {
+              if (compassStatus) compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              return;
+            }
+            if (typeof DeviceOrientationEvent.requestPermission === "function") {
+              DeviceOrientationEvent.requestPermission().then(function (res) {
+                if (res === "granted") { compassStart(); }
+                else if (compassStatus) { compassStatus.textContent = "Compass permission was not granted — tap ENABLE COMPASS and choose Allow."; }
+              }).catch(function () {
+                if (compassStatus) compassStatus.textContent = "Compass needs a phone with motion sensors.";
+              });
+            } else { compassStart(); }
+          });
+        }
+
+        /* ---------- Flashlight ---------- */
+        var torchBtn = document.getElementById("torchBtn");
+        var torchMode = document.getElementById("torchMode");
+        var screenTorch = document.getElementById("screenTorch");
+        var torchStream = null, torchTrack = null, torchOn = false, torchKind = null;
+        function torchSetUI() {
+          if (!torchBtn) return;
+          torchBtn.textContent = torchOn ? "🔦 Turn Off" : "🔦 Turn On";
+          torchBtn.setAttribute("aria-pressed", torchOn ? "true" : "false");
+          torchBtn.classList.toggle("on", torchOn);
+        }
+        function torchStopCamera() {
+          if (torchStream) { torchStream.getTracks().forEach(function (t) { t.stop(); }); }
+          torchStream = null; torchTrack = null;
+        }
+        function torchScreenOn() {
+          torchKind = "screen"; torchOn = true;
+          if (screenTorch) screenTorch.hidden = false;
+          if (torchMode) torchMode.textContent = "SCREEN TORCH is on — this browser can't reach the camera flash, so the bright white screen is your light.";
+          torchSetUI();
+        }
+        function torchOff() {
+          if (torchKind === "camera" && torchTrack) {
+            try { torchTrack.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
+            torchStopCamera();
+          }
+          if (screenTorch) screenTorch.hidden = true;
+          torchOn = false; torchKind = null;
+          if (torchMode) torchMode.textContent = "Torch is off. Tap the big button to light up.";
+          torchSetUI();
+        }
+        function torchOnStart() {
+          if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
+            navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+              var track = stream.getVideoTracks()[0];
+              var caps = (track && typeof track.getCapabilities === "function") ? track.getCapabilities() : {};
+              if (track && caps.torch) {
+                torchStream = stream; torchTrack = track;
+                track.applyConstraints({ advanced: [{ torch: true }] }).then(function () {
+                  torchKind = "camera"; torchOn = true;
+                  if (torchMode) torchMode.textContent = "CAMERA TORCH is on — using your phone's real flash.";
+                  torchSetUI();
+                }).catch(function () { torchStopCamera(); torchScreenOn(); });
+              } else {
+                stream.getTracks().forEach(function (t) { t.stop(); });
+                torchScreenOn();
+              }
+            }).catch(function () { torchScreenOn(); });
+          } else { torchScreenOn(); }
+        }
+        if (torchBtn) {
+          torchBtn.addEventListener("click", function () { if (torchOn) { torchOff(); } else { torchOnStart(); } });
+        }
+        var screenTorchOff = document.getElementById("screenTorchOff");
+        if (screenTorchOff) { screenTorchOff.addEventListener("click", torchOff); }
+
+        /* ---------- Stopwatch ---------- */
+        var swDisplay = document.getElementById("swDisplay");
+        var swToggle = document.getElementById("swToggle");
+        var swLaps = document.getElementById("swLaps");
+        var swElapsed = 0, swStartAt = 0, swTimer = null, swLapCount = 0;
+        function swFmt(ms) {
+          var t = Math.floor(ms / 100);
+          var m = Math.floor(t / 600), s = Math.floor((t % 600) / 10), d = t % 10;
+          return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + d;
+        }
+        function swNow() { return swElapsed + (swTimer ? (Date.now() - swStartAt) : 0); }
+        function swRender() { if (swDisplay) swDisplay.textContent = swFmt(swNow()); }
+        if (swToggle) {
+          swToggle.addEventListener("click", function () {
+            if (swTimer) {
+              swElapsed = swNow(); clearInterval(swTimer); swTimer = null;
+              swToggle.textContent = "Start";
+            } else {
+              swStartAt = Date.now();
+              swTimer = setInterval(swRender, 47);
+              swToggle.textContent = "Stop";
+            }
+            swRender();
+          });
+        }
+        var swLapBtn = document.getElementById("swLap");
+        if (swLapBtn) {
+          swLapBtn.addEventListener("click", function () {
+            swLapCount++;
+            var li = document.createElement("li");
+            li.textContent = "Lap " + swLapCount + " — " + swFmt(swNow());
+            if (swLaps) swLaps.appendChild(li);
+          });
+        }
+        var swResetBtn = document.getElementById("swReset");
+        if (swResetBtn) {
+          swResetBtn.addEventListener("click", function () {
+            if (swTimer) { clearInterval(swTimer); swTimer = null; }
+            swElapsed = 0; swLapCount = 0;
+            if (swToggle) swToggle.textContent = "Start";
+            if (swLaps) swLaps.innerHTML = "";
+            swRender();
+          });
+        }
+
+        /* ---------- Countdown timer ---------- */
+        var tmDisplay = document.getElementById("tmDisplay");
+        var tmMin = document.getElementById("tmMin");
+        var tmSec = document.getElementById("tmSec");
+        var tmToggle = document.getElementById("tmToggle");
+        var tmState = document.getElementById("tmState");
+        var tmLeft = null, tmTimer = null, tmEndAt = 0, audioCtx = null;
+        function tmFmt(totalSec) {
+          var m = Math.floor(totalSec / 60), s = totalSec % 60;
+          return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+        }
+        function tmInputSeconds() {
+          var m = parseInt(tmMin && tmMin.value, 10) || 0;
+          var s = parseInt(tmSec && tmSec.value, 10) || 0;
+          return Math.max(0, m * 60 + s);
+        }
+        function tmRender() {
+          if (!tmDisplay) return;
+          var v = (tmLeft === null) ? tmInputSeconds() : Math.max(0, Math.ceil((tmEndAt - Date.now()) / 1000));
+          if (tmTimer === null && tmLeft !== null) v = tmLeft;
+          tmDisplay.textContent = tmFmt(v);
+        }
+        function tmBeep() {
+          try {
+            if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+            if (!audioCtx) return;
+            if (audioCtx.state === "suspended") audioCtx.resume();
+            [0, 0.45, 0.9].forEach(function (off) {
+              var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+              o.type = "sine"; o.frequency.value = 880;
+              var t0 = audioCtx.currentTime + off;
+              g.gain.setValueAtTime(0.0001, t0);
+              g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03);
+              g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+              o.connect(g); g.connect(audioCtx.destination);
+              o.start(t0); o.stop(t0 + 0.4);
+            });
+          } catch (e) {}
+        }
+        function tmFinish() {
+          clearInterval(tmTimer); tmTimer = null; tmLeft = 0;
+          if (tmDisplay) { tmDisplay.textContent = "00:00"; tmDisplay.classList.add("finished"); }
+          if (tmState) { tmState.textContent = "⏰ FINISHED — time is up!"; tmState.classList.add("done"); }
+          if (tmToggle) tmToggle.textContent = "Start Timer";
+          tmBeep();
+        }
+        if (tmToggle) {
+          tmToggle.addEventListener("click", function () {
+            if (tmTimer) {
+              tmLeft = Math.max(0, Math.ceil((tmEndAt - Date.now()) / 1000));
+              clearInterval(tmTimer); tmTimer = null;
+              tmToggle.textContent = "Resume";
+              if (tmState) { tmState.textContent = "Paused."; tmState.classList.remove("done"); }
+              tmRender();
+              return;
+            }
+            if (tmLeft === null || tmLeft <= 0) {
+              tmLeft = tmInputSeconds();
+              if (tmLeft <= 0) {
+                if (tmState) tmState.textContent = "Set some minutes or seconds first.";
+                return;
+              }
+            }
+            if (tmDisplay) tmDisplay.classList.remove("finished");
+            if (tmState) { tmState.textContent = "Counting down…"; tmState.classList.remove("done"); }
+            tmEndAt = Date.now() + tmLeft * 1000;
+            tmTimer = setInterval(function () {
+              if (Date.now() >= tmEndAt) { tmFinish(); } else { tmRender(); }
+            }, 200);
+            tmToggle.textContent = "Pause";
+            tmRender();
+          });
+        }
+        var tmResetBtn = document.getElementById("tmReset");
+        if (tmResetBtn) {
+          tmResetBtn.addEventListener("click", function () {
+            if (tmTimer) clearInterval(tmTimer);
+            tmTimer = null; tmLeft = null;
+            if (tmDisplay) tmDisplay.classList.remove("finished");
+            if (tmState) { tmState.textContent = ""; tmState.classList.remove("done"); }
+            if (tmToggle) tmToggle.textContent = "Start Timer";
+            tmRender();
+          });
+        }
+        if (tmMin) tmMin.addEventListener("input", function () { if (!tmTimer && tmLeft === null) tmRender(); });
+        if (tmSec) tmSec.addEventListener("input", function () { if (!tmTimer && tmLeft === null) tmRender(); });
+        tmRender();
+
+        /* ---------- Unit converter ---------- */
+        var cvCat = document.getElementById("cvCat");
+        var cvVal = document.getElementById("cvVal");
+        var cvFrom = document.getElementById("cvFrom");
+        var cvTo = document.getElementById("cvTo");
+        var cvResult = document.getElementById("cvResult");
+        var CV_UNITS = {
+          length: [
+            { id: "m", label: "Metres (m)", factor: 1 },
+            { id: "km", label: "Kilometres (km)", factor: 1000 },
+            { id: "mi", label: "Miles (mi)", factor: 1609.344 }
+          ],
+          weight: [
+            { id: "kg", label: "Kilograms (kg)", factor: 1 },
+            { id: "lb", label: "Pounds (lb)", factor: 0.45359237 }
+          ],
+          temp: [
+            { id: "c", label: "Celsius (°C)" },
+            { id: "f", label: "Fahrenheit (°F)" }
+          ]
+        };
+        var CV_SHORT = { m: "m", km: "km", mi: "mi", kg: "kg", lb: "lb", c: "°C", f: "°F" };
+        function cvFillUnits() {
+          var units = CV_UNITS[cvCat.value];
+          cvFrom.innerHTML = ""; cvTo.innerHTML = "";
+          units.forEach(function (u, i) {
+            var o1 = document.createElement("option"); o1.value = u.id; o1.textContent = u.label;
+            var o2 = document.createElement("option"); o2.value = u.id; o2.textContent = u.label;
+            cvFrom.appendChild(o1); cvTo.appendChild(o2);
+          });
+          cvFrom.selectedIndex = 0;
+          cvTo.selectedIndex = units.length > 1 ? 1 : 0;
+        }
+        function cvNum(n) {
+          if (!isFinite(n)) return "—";
+          var r = Math.round(n * 1e6) / 1e6;
+          return String(r);
+        }
+        function cvConvert() {
+          var v = parseFloat(cvVal.value);
+          var cat = cvCat.value, from = cvFrom.value, to = cvTo.value;
+          if (isNaN(v)) { cvResult.textContent = "Type a number to convert."; return; }
+          var out;
+          if (cat === "temp") {
+            var c = (from === "c") ? v : (v - 32) * 5 / 9;
+            out = (to === "c") ? c : c * 9 / 5 + 32;
+          } else {
+            var units = CV_UNITS[cat], fF = null, fT = null;
+            units.forEach(function (u) { if (u.id === from) fF = u.factor; if (u.id === to) fT = u.factor; });
+            out = v * fF / fT;
+          }
+          cvResult.innerHTML = "";
+          var span = document.createElement("span");
+          span.className = "mono";
+          span.textContent = cvNum(v) + " " + CV_SHORT[from] + "  =  " + cvNum(out) + " " + CV_SHORT[to];
+          cvResult.appendChild(span);
+        }
+        if (cvCat) {
+          cvCat.addEventListener("change", function () { cvFillUnits(); cvConvert(); });
+          cvVal.addEventListener("input", cvConvert);
+          cvFrom.addEventListener("change", cvConvert);
+          cvTo.addEventListener("change", cvConvert);
+          var cvSwap = document.getElementById("cvSwap");
+          if (cvSwap) cvSwap.addEventListener("click", function () {
+            var i = cvFrom.selectedIndex; cvFrom.selectedIndex = cvTo.selectedIndex; cvTo.selectedIndex = i;
+            cvConvert();
+          });
+          cvFillUnits(); cvConvert();
+        }
+
+        /* ---------- SG Files & Recycle Bin (this page session only) ---------- */
+        var fileForm = document.getElementById("fileForm");
+        var fileTitle = document.getElementById("fileTitle");
+        var fileText = document.getElementById("fileText");
+        var fileList = document.getElementById("fileList");
+        var binPanel = document.getElementById("binPanel");
+        var binList = document.getElementById("binList");
+        var binCount = document.getElementById("binCount");
+        var binToggle = document.getElementById("binToggle");
+        var files = [], bin = [], fileSeq = 0;
+        function escHtml(s) {
+          return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+        function renderFiles() {
+          if (!fileList) return;
+          fileList.innerHTML = "";
+          if (!files.length) {
+            var p = document.createElement("p");
+            p.className = "empty-note";
+            p.textContent = "No files on the desk yet — write your first note above.";
+            fileList.appendChild(p);
+          }
+          files.forEach(function (f) {
+            var card = document.createElement("div");
+            card.className = "file-card";
+            var icon = document.createElement("span");
+            icon.className = "fi"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "📄";
+            var body = document.createElement("div");
+            body.className = "fb";
+            var t = document.createElement("p");
+            t.className = "ft"; t.textContent = f.title;
+            var x = document.createElement("p");
+            x.className = "fx"; x.textContent = f.text;
+            body.appendChild(t); body.appendChild(x);
+            var del = document.createElement("button");
+            del.type = "button"; del.className = "u-btn danger"; del.textContent = "🗑️ Delete";
+            del.setAttribute("aria-label", "Delete " + f.title + " to the Recycle Bin");
+            del.addEventListener("click", function () {
+              files = files.filter(function (g) { return g.id !== f.id; });
+              bin.push(f);
+              renderFiles(); renderBin();
+            });
+            card.appendChild(icon); card.appendChild(body); card.appendChild(del);
+            fileList.appendChild(card);
+          });
+        }
+        function renderBin() {
+          if (binCount) binCount.textContent = bin.length + (bin.length === 1 ? " file in bin" : " files in bin");
+          if (!binList) return;
+          binList.innerHTML = "";
+          if (!bin.length) {
+            var p = document.createElement("p");
+            p.className = "empty-note";
+            p.textContent = "The bin is empty. Deleted files land here first — nothing is gone until you say so.";
+            binList.appendChild(p);
+          }
+          bin.forEach(function (f) {
+            var card = document.createElement("div");
+            card.className = "bin-card";
+            var t = document.createElement("span");
+            t.className = "bt"; t.textContent = "🗑️ " + f.title;
+            var restore = document.createElement("button");
+            restore.type = "button"; restore.className = "u-btn"; restore.textContent = "Restore";
+            restore.setAttribute("aria-label", "Restore " + f.title);
+            restore.addEventListener("click", function () {
+              bin = bin.filter(function (g) { return g.id !== f.id; });
+              files.push(f);
+              renderFiles(); renderBin();
+            });
+            var forever = document.createElement("button");
+            forever.type = "button"; forever.className = "u-btn danger"; forever.textContent = "Delete Forever";
+            forever.setAttribute("aria-label", "Delete " + f.title + " forever");
+            forever.addEventListener("click", function () {
+              bin = bin.filter(function (g) { return g.id !== f.id; });
+              renderBin();
+            });
+            card.appendChild(t); card.appendChild(restore); card.appendChild(forever);
+            binList.appendChild(card);
+          });
+        }
+        if (fileForm) {
+          fileForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+            var title = (fileTitle.value || "").trim() || "Untitled note";
+            var text = (fileText.value || "").trim();
+            fileSeq++;
+            files.push({ id: fileSeq, title: title, text: text || "(no text)" });
+            fileTitle.value = ""; fileText.value = "";
+            renderFiles();
+            fileTitle.focus();
+          });
+        }
+        if (binToggle) {
+          binToggle.addEventListener("click", function () {
+            var open = binPanel.hidden;
+            binPanel.hidden = !open;
+            binToggle.textContent = open ? "Close Bin" : "Open Bin";
+            binToggle.setAttribute("aria-expanded", open ? "true" : "false");
+          });
+        }
+        var binEmpty = document.getElementById("binEmpty");
+        if (binEmpty) {
+          binEmpty.addEventListener("click", function () { bin = []; renderBin(); });
+        }
+        /* one starter file so the desk is alive on arrival */
+        fileSeq++;
+        files.push({ id: fileSeq, title: "Welcome to SG FILES", text: "This is your desk inside ORGANOS. Save notes as files, delete them into the Recycle Bin, and restore them any time — all while this page is open." });
+        renderFiles(); renderBin();
+      })();
+    </script>
+</body>
+</html>
