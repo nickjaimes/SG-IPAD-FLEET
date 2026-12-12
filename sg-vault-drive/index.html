@@ -1,0 +1,985 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG VAULT DRIVE</title>
+    <style>
+      :root{
+        --bg:#050f1f;
+        --bg-deep:#030a16;
+        --panel:#0a2142;
+        --panel-2:#0d2a52;
+        --panel-3:#123363;
+        --line:#2e6ea8;
+        --line-soft:#1d4a75;
+        --ice:#a9dcf7;
+        --ice-bright:#e8f6ff;
+        --white:#f4faff;
+        --dim:#cfe9fa;
+        --gold:#ffd873;
+        --bottom-pad: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:
+          radial-gradient(1100px 500px at 50% -80px, #123a6b 0%, rgba(18,58,107,0) 60%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-attachment: fixed;
+        color:var(--white);
+        font-family:"Segoe UI", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+        font-size:20px;
+        line-height:1.55;
+        padding-bottom:var(--bottom-pad);
+      }
+      img{ max-width:100%; display:block; }
+      a{ color:var(--ice); }
+
+      /* ---------- sticky top bar ---------- */
+      .topbar{
+        position:sticky; top:0; z-index:50;
+        display:flex; align-items:center; justify-content:space-between; gap:12px;
+        padding:10px 14px;
+        background:rgba(4,13,26,.92);
+        border-bottom:2px solid var(--line);
+        backdrop-filter: blur(6px);
+      }
+      .concept-chip{
+        font-weight:800; letter-spacing:.14em; font-size:.95rem;
+        color:#081a30; background:var(--gold);
+        padding:8px 14px; border-radius:8px; white-space:nowrap;
+      }
+      .lang-switch{ display:flex; gap:10px; }
+      .lang-btn{
+        min-height:48px; min-width:104px; padding:10px 18px;
+        font-size:1.05rem; font-weight:800; letter-spacing:.06em;
+        color:var(--ice); background:var(--panel);
+        border:2px solid var(--line); border-radius:10px; cursor:pointer;
+      }
+      .lang-btn[aria-pressed="true"]{
+        background:linear-gradient(180deg,#bfe6ff,#6db9ec);
+        color:#06203c; border-color:var(--ice-bright);
+      }
+      .lang-btn:focus-visible, a:focus-visible, .board-btn:focus-visible, .nav-btn:focus-visible{
+        outline:3px solid var(--gold); outline-offset:2px;
+      }
+
+      .wrap{ max-width:1180px; margin:0 auto; padding:0 18px 40px; }
+
+      /* ---------- concept banner ---------- */
+      .banner{
+        margin:22px 0 8px;
+        border:3px solid var(--gold); border-radius:14px;
+        background:linear-gradient(180deg,#12283f,#0b1c30);
+        padding:20px 22px;
+      }
+      .banner h2{
+        margin:0 0 8px; font-size:clamp(1.5rem,4.5vw,2.1rem);
+        letter-spacing:.1em; color:var(--gold); text-transform:uppercase;
+      }
+      .banner p{ margin:0; font-size:clamp(1.05rem,2.6vw,1.3rem); color:var(--ice-bright); }
+
+      /* ---------- hero ---------- */
+      .hero{ text-align:center; padding:28px 0 6px; }
+      .hero-frame{
+        display:inline-block; padding:12px;
+        border:3px solid var(--line); border-radius:18px;
+        background:linear-gradient(180deg,var(--panel-2),var(--panel));
+        box-shadow:0 0 0 6px rgba(46,110,168,.18), 0 18px 50px rgba(0,0,0,.5);
+      }
+      .hero-frame img{ width:min(400px,78vw); border-radius:10px; }
+      .hero h1{
+        margin:26px 0 6px;
+        font-size:clamp(2.7rem,9vw,5.6rem); line-height:1.05;
+        letter-spacing:.04em; color:var(--ice-bright);
+        text-shadow:0 0 26px rgba(110,190,245,.45);
+      }
+      .hero .declaration{
+        margin:6px 0 10px; font-size:clamp(1.4rem,4.6vw,2.2rem);
+        font-weight:700; color:var(--ice);
+      }
+      .hero .sub{ margin:0 auto; max-width:820px; font-size:clamp(1.05rem,2.8vw,1.3rem); color:var(--dim); }
+
+      /* ---------- nav ---------- */
+      .nav{
+        display:flex; flex-wrap:wrap; gap:12px; justify-content:center;
+        margin:30px 0 6px;
+      }
+      .nav-btn{
+        display:inline-flex; align-items:center; justify-content:center;
+        min-height:56px; padding:12px 20px;
+        font-size:1.1rem; font-weight:800; letter-spacing:.03em;
+        color:var(--ice-bright); text-decoration:none;
+        background:linear-gradient(180deg,var(--panel-3),var(--panel));
+        border:2px solid var(--line); border-radius:12px;
+      }
+      .nav-btn:active{ transform:translateY(1px); }
+
+      /* ---------- halls ---------- */
+      .hall{
+        margin:38px 0 0; padding:28px 24px 30px;
+        background:linear-gradient(180deg, rgba(18,51,99,.55), rgba(10,33,66,.75));
+        border:2px solid var(--line); border-radius:18px;
+        box-shadow:inset 0 0 0 4px rgba(5,15,31,.55);
+      }
+      .hall-head{ display:flex; gap:20px; align-items:flex-start; flex-wrap:wrap; }
+      .hall-head .txt{ flex:1 1 420px; min-width:260px; }
+      .hall-no{
+        display:inline-block; font-size:.95rem; font-weight:800; letter-spacing:.22em;
+        color:var(--gold); text-transform:uppercase; margin-bottom:6px;
+      }
+      .hall h2{
+        margin:0 0 10px; font-size:clamp(1.8rem,5vw,3rem); line-height:1.15;
+        color:var(--ice-bright); letter-spacing:.02em;
+      }
+      .hall .intro{ margin:0; font-size:clamp(1.08rem,2.7vw,1.3rem); color:var(--dim); max-width:820px; }
+      .hall-board{
+        flex:0 1 240px; max-width:280px;
+        border:2px solid var(--line); border-radius:12px; padding:8px;
+        background:var(--panel);
+      }
+      .hall-board img{ border-radius:7px; width:100%; }
+      .hall-board.wide{ flex-basis:340px; max-width:400px; }
+
+      .cards{ display:grid; gap:16px; margin-top:24px; }
+      .cards.c2{ grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); }
+      .cards.c3{ grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); }
+      .card{
+        background:var(--panel); border:2px solid var(--line-soft); border-radius:14px;
+        padding:20px 20px 18px;
+      }
+      .card h3{ margin:0 0 8px; font-size:clamp(1.3rem,3.4vw,1.6rem); color:var(--ice); }
+      .card p{ margin:0; font-size:clamp(1.05rem,2.6vw,1.22rem); color:var(--white); }
+      .card .tag{
+        display:inline-block; margin-bottom:10px; padding:4px 12px; border-radius:999px;
+        border:2px solid var(--gold); color:var(--gold);
+        font-size:.9rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase;
+      }
+      .subhead{
+        margin:30px 0 4px; font-size:clamp(1.35rem,3.8vw,1.8rem);
+        color:var(--ice-bright); letter-spacing:.05em;
+      }
+      .note{
+        margin-top:22px; padding:16px 18px; border-radius:12px;
+        border:2px dashed var(--line); background:rgba(10,33,66,.6);
+        font-size:clamp(1.02rem,2.6vw,1.2rem); color:var(--ice);
+      }
+      .note strong{ color:var(--gold); }
+
+      /* runtime diagram */
+      .planes{ display:grid; gap:16px; margin-top:24px; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); }
+      .plane{ background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:18px; }
+      .plane h3{ margin:0 0 12px; font-size:1.35rem; color:var(--ice-bright); text-align:center; letter-spacing:.04em; }
+      .plane ul{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+      .plane li{
+        text-align:center; padding:10px 8px; border-radius:9px;
+        background:var(--panel-3); border:1px solid var(--line-soft);
+        font-size:1.08rem; font-weight:700;
+      }
+      .bar{
+        margin-top:16px; text-align:center; padding:14px 10px; border-radius:12px;
+        background:var(--panel-2); border:2px solid var(--line);
+        font-size:clamp(1.15rem,3vw,1.45rem); font-weight:800; letter-spacing:.08em; color:var(--ice);
+      }
+      .api-list{ display:flex; flex-wrap:wrap; gap:12px; margin-top:16px; }
+      .api{
+        font-family:ui-monospace, "SF Mono", Consolas, monospace;
+        font-size:1.1rem; font-weight:700; color:var(--ice-bright);
+        background:#04101f; border:2px solid var(--line); border-radius:10px; padding:12px 16px;
+      }
+
+      /* roadmap + flows */
+      .flow{ display:grid; gap:0; margin-top:24px; }
+      .step{
+        display:flex; gap:18px; align-items:flex-start;
+        background:var(--panel); border:2px solid var(--line-soft); border-radius:14px; padding:20px;
+      }
+      .step .v{
+        flex:0 0 auto; font-size:clamp(1.7rem,4.5vw,2.4rem); font-weight:900; color:var(--ice);
+        min-width:76px;
+      }
+      .step h3{ margin:0 0 4px; font-size:clamp(1.35rem,3.6vw,1.7rem); color:var(--ice-bright); letter-spacing:.03em; }
+      .step p{ margin:0; font-size:clamp(1.05rem,2.6vw,1.22rem); }
+      .arrow{ text-align:center; font-size:1.7rem; color:var(--line-bright,#7cc4f2); padding:6px 0; line-height:1; }
+      .flow-h{ grid-template-columns:1fr; }
+      @media (min-width:900px){
+        .flow-h{ grid-template-columns:1fr auto 1fr auto 1fr auto 1fr; align-items:stretch; }
+        .flow-h .arrow{ align-self:center; transform:rotate(-90deg); padding:0 4px; }
+        .flow-h .step{ flex-direction:column; gap:8px; }
+      }
+
+      /* proclamation */
+      .proclamation{
+        margin-top:24px; text-align:center; padding:30px 22px;
+        border:3px solid var(--line); border-radius:16px;
+        background:linear-gradient(180deg,var(--panel-2),var(--panel));
+      }
+      .proclamation blockquote{
+        margin:0 auto; max-width:860px;
+        font-size:clamp(1.3rem,3.8vw,1.9rem); line-height:1.6; font-weight:600; color:var(--ice-bright);
+      }
+      .motto{
+        margin:26px 0 8px; font-size:clamp(1.3rem,4.4vw,2rem); font-weight:900;
+        letter-spacing:.14em; color:var(--gold);
+      }
+      .signature{ margin-top:14px; }
+      .signature .name{ font-size:clamp(1.4rem,4vw,2rem); font-weight:800; color:var(--white); letter-spacing:.03em; }
+      .signature .role{ font-size:clamp(1.05rem,3vw,1.3rem); color:var(--ice); letter-spacing:.14em; text-transform:uppercase; }
+
+      /* ---------- connections doors ---------- */
+      .doors{ display:grid; gap:16px; margin-top:24px; }
+      @media (min-width:900px){ .doors{ grid-template-columns:repeat(3,1fr); } }
+      .door{
+        display:flex; flex-direction:column; gap:10px;
+        min-height:180px; padding:24px 22px;
+        text-decoration:none; color:var(--white);
+        background:linear-gradient(180deg,var(--panel-3),var(--panel));
+        border:2px solid var(--line); border-radius:14px;
+      }
+      .door:active{ transform:translateY(1px); }
+      .door .door-name{
+        font-size:clamp(1.45rem,3.6vw,1.8rem); font-weight:900; line-height:1.2;
+        color:var(--ice-bright); letter-spacing:.02em;
+      }
+      .door .door-desc{ font-size:clamp(1.05rem,2.6vw,1.22rem); color:var(--dim); flex:1; }
+      .door .door-go{
+        font-size:1.1rem; font-weight:800; letter-spacing:.08em; color:var(--gold);
+      }
+
+      /* ---------- film hall ---------- */
+      .film-grid{ display:grid; gap:22px; margin-top:24px; grid-template-columns:1fr; }
+      @media (min-width:900px){ .film-grid{ grid-template-columns:1fr 1fr; } }
+      figure.film{ margin:0; background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:12px; }
+      figure.film video{
+        width:100%; aspect-ratio:16/9; display:block;
+        border-radius:8px; background:#000;
+      }
+      figure.film figcaption{ padding:12px 4px 4px; font-size:1.2rem; font-weight:800; color:var(--ice-bright); }
+      figure.film figcaption .no{ color:var(--gold); letter-spacing:.1em; margin-right:8px; }
+
+      /* ---------- gallery ---------- */
+      .gallery{ display:grid; gap:22px; margin-top:24px; grid-template-columns:repeat(auto-fit,minmax(290px,1fr)); }
+      figure.board{ margin:0; background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:12px; }
+      .board-btn{ display:block; width:100%; padding:0; border:0; background:none; cursor:pointer; }
+      .board-btn img{ width:100%; border-radius:8px; }
+      figcaption{ padding:12px 4px 4px; font-size:1.12rem; font-weight:700; color:var(--ice-bright); }
+      figcaption .no{ color:var(--gold); letter-spacing:.1em; margin-right:8px; }
+
+      /* ---------- lightbox ---------- */
+      .lightbox{
+        position:fixed; inset:0; z-index:100; display:none;
+        background:rgba(2,7,15,.94); padding:18px;
+        align-items:center; justify-content:center; flex-direction:column; gap:14px;
+      }
+      .lightbox.open{ display:flex; }
+      .lightbox img{ max-height:calc(100vh - 140px); max-width:min(96vw,900px); border:2px solid var(--line); border-radius:10px; }
+      .lightbox .cap{ font-size:1.15rem; font-weight:700; color:var(--ice-bright); text-align:center; }
+      .close-btn{
+        min-height:56px; min-width:170px; padding:12px 26px;
+        font-size:1.15rem; font-weight:800; color:#06203c;
+        background:linear-gradient(180deg,#bfe6ff,#6db9ec);
+        border:2px solid var(--ice-bright); border-radius:12px; cursor:pointer;
+      }
+
+      /* ---------- footer ---------- */
+      footer{
+        margin-top:44px; padding:26px 6px calc(10px + var(--bottom-pad));
+        border-top:2px solid var(--line); text-align:center;
+      }
+      footer p{ margin:8px 0; font-size:1.08rem; color:var(--dim); }
+      footer .credit{ font-size:1.15rem; font-weight:700; color:var(--ice-bright); }
+      .feedback{
+        display:inline-flex; align-items:center; justify-content:center;
+        min-height:52px; padding:10px 24px; margin:6px 0 10px;
+        font-size:1.1rem; font-weight:800; color:var(--ice-bright); text-decoration:none;
+        border:2px solid var(--line); border-radius:12px; background:var(--panel);
+      }
+
+      @media (max-width:520px){
+        .topbar{ flex-wrap:wrap; justify-content:center; }
+        .concept-chip{ font-size:.82rem; padding:7px 10px; }
+        .lang-btn{ min-width:0; padding:10px 14px; font-size:1rem; }
+      }
+      @media (min-width:1600px){
+        body{ font-size:24px; }
+        .wrap{ max-width:1500px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        html{ scroll-behavior:auto; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <div class="topbar">
+      <span class="concept-chip" data-i18n="chip">CONCEPT ONLY</span>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" id="btn-en" aria-pressed="true">ENGLISH</button>
+        <button type="button" class="lang-btn" id="btn-ja" aria-pressed="false">日本語</button>
+      </div>
+    </div>
+
+    <div class="wrap">
+
+      <section class="banner" aria-label="Concept notice">
+        <h2 data-i18n="bannerTitle">Concept Only — A Design Vision</h2>
+        <p data-i18n="bannerText">This is a design vision. No device exists — nothing has been built, tested, or validated. Every capacity, speed, and lifetime on this page is the design's own claim, carried as a claim. The company names are the design's candidate materials and parts — not suppliers, and not endorsements.</p>
+      </section>
+
+      <header class="hero">
+        <div class="hero-frame">
+          <img src="assets/img-01.jpg" alt="Board 7 — the SG VAULT DRIVE emblem: a blue crystal standing inside a shield, over the words SG VAULT DRIVE and SAFEWAY GUARDIAN" />
+        </div>
+        <h1>SG VAULT DRIVE</h1>
+        <p class="declaration" data-i18n="declaration">A new foundation of SAFEWAY GUARDIAN.</p>
+        <p class="sub" data-i18n="heroSub">The complete concept package — the founder's ten design boards, and the halls built from the boards' own words.</p>
+      </header>
+
+      <!-- FILM HALL -->
+      <section class="hall" id="film">
+        <span class="hall-no" data-i18n="filmNo">The Film</span>
+        <h2 data-i18n="filmTitle">THE FILM — PROCLAMATION OF FOUNDATION</h2>
+        <p class="intro" data-i18n="filmIntro">Two cuts of the founding film. Tap a film to play it.</p>
+        <div class="film-grid">
+          <figure class="film">
+            <video controls playsinline preload="none" src="https://nickjaimes.github.io/QUENNE-FILMS/sg-vault-drive-film-1.mp4" aria-label="Film 1"></video>
+            <figcaption><span class="no">01</span><span data-i18n="film1">Film 1</span></figcaption>
+          </figure>
+          <figure class="film">
+            <video controls playsinline preload="none" src="https://nickjaimes.github.io/QUENNE-FILMS/sg-vault-drive-film-2.mp4" aria-label="Film 2"></video>
+            <figcaption><span class="no">02</span><span data-i18n="film2">Film 2</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <nav class="nav" aria-label="Halls">
+        <a class="nav-btn" href="#hall1" data-i18n="nav1">1 · The Drive</a>
+        <a class="nav-btn" href="#hall2" data-i18n="nav2">2 · Design</a>
+        <a class="nav-btn" href="#hall3" data-i18n="nav3">3 · Runtime</a>
+        <a class="nav-btn" href="#hall4" data-i18n="nav4">4 · Parts</a>
+        <a class="nav-btn" href="#hall5" data-i18n="nav5">5 · Roadmap</a>
+        <a class="nav-btn" href="#hall-e2" data-i18n="navE2">Edition 2 · The Achievable Road</a>
+        <a class="nav-btn" href="#hall6" data-i18n="nav6">6 · Lineup</a>
+        <a class="nav-btn" href="#hall7" data-i18n="nav7">7 · Ecosystem</a>
+        <a class="nav-btn" href="#connections" data-i18n="navConn">Connections</a>
+        <a class="nav-btn" href="#hall8" data-i18n="nav8">8 · Proclamation</a>
+        <a class="nav-btn" href="#gallery" data-i18n="nav9">The Ten Boards</a>
+      </nav>
+
+      <!-- HALL 1 -->
+      <section class="hall" id="hall1">
+        <div class="hall-head">
+          <div class="txt">
+            <span class="hall-no" data-i18n="hall1No">Hall 1 · Board 1</span>
+            <h2 data-i18n="hall1Title">THE DRIVE</h2>
+            <p class="intro" data-i18n="hall1Intro">Board 1 sets out what the drive is meant to be — five characteristics and three technologies, in plain words.</p>
+          </div>
+          <div class="hall-board">
+            <img src="assets/img-02.jpg" alt="Board 1 — QUVACY DRIVE characteristics board: crystal in a shield, with characteristics and technologies lists" loading="lazy" />
+          </div>
+        </div>
+        <div class="cards c2">
+          <div class="card"><h3 data-i18n="c1t">Durability</h3><p data-i18n="c1b">No moving parts. Data kept for centuries.</p></div>
+          <div class="card"><h3 data-i18n="c2t">Capacity</h3><p data-i18n="c2b">Petabytes in a compact form.</p></div>
+          <div class="card"><h3 data-i18n="c3t">Speed</h3><p data-i18n="c3b">Instant access, with light and quantum processes.</p></div>
+          <div class="card"><h3 data-i18n="c4t">Power</h3><p data-i18n="c4b">Extremely low energy use.</p></div>
+          <div class="card"><h3 data-i18n="c5t">Simplicity</h3><p data-i18n="c5b">Easy to manufacture. Plug-and-play.</p></div>
+        </div>
+        <h3 class="subhead" data-i18n="techHead">The Three Technologies</h3>
+        <div class="cards c3">
+          <div class="card"><h3 data-i18n="t1t">DNA Storage</h3><p data-i18n="t1b">Synthetic DNA strand encoding.</p></div>
+          <div class="card"><h3 data-i18n="t2t">Holographic Storage</h3><p data-i18n="t2b">3D data storage in crystals and polymers.</p></div>
+          <div class="card"><h3 data-i18n="t3t">Quantum Storage</h3><p data-i18n="t3b">Quantum-state based data encoding.</p></div>
+        </div>
+        <p class="note" data-i18n="quvacyNote"><strong>Honest note:</strong> the founding board (Board 1) names this drive <strong>QUVACY DRIVE</strong>. The other nine boards and the signed proclamation name it SG VAULT DRIVE.</p>
+      </section>
+
+      <!-- HALL 2 -->
+      <section class="hall" id="hall2">
+        <div class="hall-head">
+          <div class="txt">
+            <span class="hall-no" data-i18n="hall2No">Hall 2 · Board 3</span>
+            <h2 data-i18n="hall2Title">DESIGN &amp; CONSTRUCTION</h2>
+            <p class="intro" data-i18n="hall2Intro">Three layers, one inside the next — drawn on Board 3.</p>
+          </div>
+          <div class="hall-board">
+            <img src="assets/img-03.jpg" alt="Board 3 — SG VAULT DRIVE design and construction: nested glass cubes with core, AI and shield layer labels" loading="lazy" />
+          </div>
+        </div>
+        <div class="cards c3">
+          <div class="card"><h3 data-i18n="l1t">Core Layer</h3><p data-i18n="l1b">Glass / crystal storage medium — the heart that holds the data.</p></div>
+          <div class="card"><h3 data-i18n="l2t">AI Layer</h3><p data-i18n="l2b">TRIAD AI + FPGA controller — the mind that manages the core.</p></div>
+          <div class="card"><h3 data-i18n="l3t">Shield Layer</h3><p data-i18n="l3b">Titanium-carbon composite case — the armor around it all.</p></div>
+        </div>
+        <div class="note" data-i18n="portNote"><strong data-i18n="portT">Connectivity port:</strong> <span data-i18n="portB">a single port on the base connects the drive to the world.</span></div>
+      </section>
+
+      <!-- HALL 3 -->
+      <section class="hall" id="hall3">
+        <div class="hall-head">
+          <div class="txt">
+            <span class="hall-no" data-i18n="hall3No">Hall 3 · Board 8</span>
+            <h2 data-i18n="hall3Title">THE RUNTIME — SG-VDR</h2>
+            <p class="intro" data-i18n="hall3Intro">Board 8 draws SG-VDR, the software runtime that would run inside the drive: three planes over a micro-kernel, with governance beneath.</p>
+          </div>
+          <div class="hall-board">
+            <img src="assets/img-04.jpg" alt="Board 8 — SG-VDR runtime diagram: assistant, intelligence and security planes over a micro-kernel and HAL" loading="lazy" />
+          </div>
+        </div>
+        <div class="planes">
+          <div class="plane">
+            <h3 data-i18n="p1t">Assistant Plane</h3>
+            <ul>
+              <li data-i18n="p1a">AI Virtual Assistant</li>
+              <li data-i18n="p1b">Connectivity &amp; Exchange</li>
+            </ul>
+          </div>
+          <div class="plane">
+            <h3 data-i18n="p2t">Intelligence Plane</h3>
+            <ul>
+              <li>TRIAD AI</li>
+              <li data-i18n="p2b">SG Cyber Shields</li>
+              <li data-i18n="p2c">Content Addressed Store</li>
+              <li>HotCache</li>
+              <li>CrystalCore FS</li>
+            </ul>
+          </div>
+          <div class="plane">
+            <h3 data-i18n="p3t">Security Plane</h3>
+            <ul>
+              <li data-i18n="p3a">SG Shield-3 (Ops)</li>
+              <li data-i18n="p3b">SG Shield-2 (Data)</li>
+            </ul>
+          </div>
+        </div>
+        <div class="bar" data-i18n="barKernel">MICRO-KERNEL &amp; HAL</div>
+        <div class="bar" data-i18n="barGov">GOVERNANCE</div>
+        <h3 class="subhead" data-i18n="coreHead">Core Layers</h3>
+        <div class="cards c2">
+          <div class="card"><h3 data-i18n="k1t">Cache SSD / NAND</h3><p data-i18n="k1b">The fast front layer for data on the move.</p></div>
+          <div class="card"><h3 data-i18n="k2t">Crystal Glass Core</h3><p data-i18n="k2b">The crystal heart where the data rests.</p></div>
+          <div class="card"><h3>TPM / SE</h3><p data-i18n="k3b">The trusted hardware guard for keys and identity.</p></div>
+          <div class="card"><h3 data-i18n="k4t">USB / Optical / Wi-Fi / Li-Fi</h3><p data-i18n="k4b">Four roads in and out of the drive.</p></div>
+        </div>
+        <h3 class="subhead" data-i18n="apiHead">Public APIs</h3>
+        <div class="api-list">
+          <span class="api">/objects PUT/GET</span>
+          <span class="api">/assist/run</span>
+          <span class="api">/policy/apply</span>
+          <span class="api">/shield/attest</span>
+          <span class="api">/health</span>
+        </div>
+      </section>
+
+      <!-- HALL 4 -->
+      <section class="hall" id="hall4">
+        <div class="hall-head">
+          <div class="txt">
+            <span class="hall-no" data-i18n="hall4No">Hall 4 · Board 6</span>
+            <h2 data-i18n="hall4Title">PARTS &amp; MATERIALS</h2>
+            <p class="intro" data-i18n="hall4Intro">Board 6 lists the parts and materials the design would need. Every name here is a candidate only.</p>
+          </div>
+          <div class="hall-board">
+            <img src="assets/img-05.jpg" alt="Board 6 — SG VAULT DRIVE parts and materials board: storage medium, AI unit, shield, shell, connectivity and security lists" loading="lazy" />
+          </div>
+        </div>
+        <div class="cards c2">
+          <div class="card"><span class="tag" data-i18n="candTag">Candidate</span><h3 data-i18n="m1t">Storage Medium</h3><p data-i18n="m1b">Fused silica glass — or an advanced crystal polymer.</p></div>
+          <div class="card"><span class="tag" data-i18n="candTag">Candidate</span><h3 data-i18n="m2t">AI Processing</h3><p data-i18n="m2b">NVIDIA / Intel / ARM-class processing, or a custom FPGA / SoC.</p></div>
+          <div class="card"><span class="tag" data-i18n="candTag">Candidate</span><h3 data-i18n="m3t">Protective Shield</h3><p data-i18n="m3b">Toray / Hexcel-class titanium-carbon composite casing.</p></div>
+          <div class="card"><span class="tag" data-i18n="candTag">Candidate</span><h3 data-i18n="m4t">Outer Shell</h3><p data-i18n="m4b">Corning / Kyocera / Schott-class transparent sapphire glass shell.</p></div>
+          <div class="card"><span class="tag" data-i18n="candTag">Candidate</span><h3 data-i18n="m5t">Connectivity &amp; Power</h3><p data-i18n="m5b">USB4, optical and wireless links (Broadcom / TE Connectivity class), with a solid-state micro-battery.</p></div>
+          <div class="card"><span class="tag" data-i18n="candTag">Candidate</span><h3 data-i18n="m6t">Security &amp; Optimization</h3><p data-i18n="m6b">TRIAD AI + SG CODE — the Safeway Guardian layer.</p></div>
+        </div>
+        <p class="note" data-i18n="candNote"><strong>Candidates only:</strong> no company named here has supplied, endorsed, or been contacted about this design.</p>
+      </section>
+
+      <!-- HALL 5 -->
+      <section class="hall" id="hall5">
+        <div class="hall-head">
+          <div class="txt">
+            <span class="hall-no" data-i18n="hall5No">Hall 5 · Board 9</span>
+            <h2 data-i18n="hall5Title">THE ROADMAP</h2>
+            <p class="intro" data-i18n="hall5Intro">Board 9 draws the road in four versions — each step a thousand times the last.</p>
+          </div>
+          <div class="hall-board">
+            <img src="assets/img-06.jpg" alt="Board 9 — SG VAULT DRIVE roadmap: V1 terabytes, V2 petabytes, V3 exabytes, V4 zettabytes" loading="lazy" />
+          </div>
+        </div>
+        <div class="flow">
+          <div class="step"><div class="v">V1</div><div><h3 data-i18n="r1t">TERABYTES</h3><p data-i18n="r1b">Prototype device.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div class="v">V2</div><div><h3 data-i18n="r2t">PETABYTES</h3><p data-i18n="r2b">Petabyte module.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div class="v">V3</div><div><h3 data-i18n="r3t">EXABYTES</h3><p data-i18n="r3b">Exabyte-scale rack.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div class="v">V4</div><div><h3 data-i18n="r4t">ZETTABYTES+</h3><p data-i18n="r4b">Zettabyte network.</p></div></div>
+        </div>
+      </section>
+
+      <!-- EDITION 2 -->
+      <section class="hall" id="hall-e2">
+        <span class="hall-no" data-i18n="e2No">Edition 2</span>
+        <h2 data-i18n="e2Title">EDITION 2 — THE ACHIEVABLE EDITION</h2>
+        <p class="intro" data-i18n="e2Intro">The founding boards above are the vision. This hall is the realistic road beside it — the same dream, drawn the way real science can already walk it. The CONCEPT ONLY frame covers this hall too.</p>
+        <div class="proclamation">
+          <h3 class="subhead" style="margin-top:0" data-i18n="lawHead">THE FIRST LAW OF THE VAULT</h3>
+          <blockquote data-i18n="lawQuote">“The crystal obeys physics, not software.”</blockquote>
+          <p style="margin:18px auto 0; max-width:820px; font-size:clamp(1.05rem,2.6vw,1.25rem); color:var(--dim);" data-i18n="lawB">If TRIAD AI dies, the memory must still be readable by a simpler machine. The mind serves the vault — never the other way around.</p>
+        </div>
+        <div class="cards c2">
+          <div class="card"><h3 data-i18n="rosT">The Rosetta Layer</h3><p data-i18n="rosB">The first layer of every crystal carries its own reading instructions — the format, the error-correction, and a picture guide to building a reader. Whoever finds the crystal in 500 years can read it from the crystal itself. No software, no company, no key.</p></div>
+          <div class="card"><h3 data-i18n="v1T">V1, As It Can Truly Be Built</h3><p data-i18n="v1B">Fused silica glass plates — the road real silica research already walks. Write once, keep forever: an ark, not a working desk. Terabytes per plate set. Near-zero power at rest, because glass needs no energy to remember.</p></div>
+          <div class="card"><h3 data-i18n="spdT">Speed, Honestly</h3><p data-i18n="spdB">Writing is slow, and it is done once. The HotCache — an ordinary SSD — answers instantly for everyday reads; the crystal answers in seconds. Instant lives in the cache; eternal lives in the glass.</p></div>
+          <div class="card"><h3 data-i18n="aiT">TRIAD AI's Realistic Job</h3><p data-i18n="aiB">The librarian, not the lock: the catalog, scheduled integrity audits, and access control — running on a replaceable controller module. If it fails, swap the module; the crystal does not notice.</p></div>
+          <div class="card"><h3 data-i18n="twoT">The Two-Plate Rule</h3><p data-i18n="twoB">Every archive is written to two plates, kept in two places. A vault that can burn is not a vault.</p></div>
+          <div class="card"><h3 data-i18n="bayT">The Future Media Bay</h3><p data-i18n="bayB">DNA and quantum storage are horizons, not roads — so the cabinet has a standard bay where future media will slot in when they mature. Design the dock, not the miracle.</p></div>
+          <div class="card"><h3 data-i18n="mfgT">Manufacturing, Honestly</h3><p data-i18n="mfgB">V1 is specialist equipment for institutions — embassies, libraries, disaster agencies, and SAFEWAY GUARDIAN's own archive. Plug-and-play for everyone is a V3 promise, not a V1 claim.</p></div>
+        </div>
+        <div class="note">
+          <strong data-i18n="v0Head">THE VAULT TODAY — V0</strong><br />
+          <span data-i18n="v0B">“Google Drive is our SG VAULT.” The crystal drive is the vault's future body; the vault itself already lives today — Nick's Google Drive: the Engine Room's ten guarded rooms, the nightly QUENNE BACKUP, and the fleet's films and keepsakes, sealed by Vault protection — 2-Step Verification, owner-only rooms, the fingerprint manifest, and the weekly integrity patrol.</span>
+        </div>
+        <h3 class="subhead" data-i18n="e2RoadHead">The Realistic Roadmap</h3>
+        <div class="flow">
+          <div class="step"><div class="v">V0</div><div><h3 data-i18n="e2r0t">THE LIVING VAULT</h3><p data-i18n="e2r0b">Google Drive, guarded today.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div class="v">V1</div><div><h3 data-i18n="e2r1t">TERABYTES</h3><p data-i18n="e2r1b">Plate set + reader.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div class="v">V2</div><div><h3 data-i18n="e2r2t">PETABYTES</h3><p data-i18n="e2r2b">Library cabinet.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div class="v">V3</div><div><h3 data-i18n="e2r3t">EXABYTES</h3><p data-i18n="e2r3b">Archive centers.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div class="v">V4</div><div><h3 data-i18n="e2r4t">ZETTABYTES+</h3><p data-i18n="e2r4b">A horizon — named as a horizon.</p></div></div>
+        </div>
+      </section>
+
+      <!-- HALL 6 -->
+      <section class="hall" id="hall6">
+        <div class="hall-head">
+          <div class="txt">
+            <span class="hall-no" data-i18n="hall6No">Hall 6 · Board 10</span>
+            <h2 data-i18n="hall6Title">THE SG STORAGE LINEUP</h2>
+            <p class="intro" data-i18n="hall6Intro">Board 10 draws the family the drive belongs to — from a card in a phone to the vault itself.</p>
+          </div>
+          <div class="hall-board wide">
+            <img src="assets/img-07.jpg" alt="Board 10 — SG storage future product lineup: SG Card, SG USB Drive, Portable SG Vault, SG Vault Drive" loading="lazy" />
+          </div>
+        </div>
+        <div class="flow flow-h">
+          <div class="step"><div><h3>SG CARD</h3><p data-i18n="s1b">Durable micro crystal / glass memory — for phones, drones, wearables.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div><h3>SG USB DRIVE</h3><p data-i18n="s2b">High-speed NVMe + crystal module.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div><h3 data-i18n="s3t">PORTABLE SG VAULT</h3><p data-i18n="s3b">Resilient shielded storage.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div><h3>SG VAULT DRIVE</h3><p data-i18n="s4b">AI + crystal core, cloud-connected.</p></div></div>
+        </div>
+      </section>
+
+      <!-- HALL 7 -->
+      <section class="hall" id="hall7">
+        <div class="hall-head">
+          <div class="txt">
+            <span class="hall-no" data-i18n="hall7No">Hall 7 · Board 2</span>
+            <h2 data-i18n="hall7Title">THE ECOSYSTEM TIMELINE</h2>
+            <p class="intro" data-i18n="hall7Intro">Board 2 places the drive inside the wider Safeway Guardian ecosystem — the third step of four.</p>
+          </div>
+          <div class="hall-board wide">
+            <img src="assets/img-08.jpg" alt="Board 2 — Safeway Guardian ecosystem timeline: SGOS, SG Code, SG Vault Drive, SG Pulse" loading="lazy" />
+          </div>
+        </div>
+        <div class="flow flow-h">
+          <div class="step"><div><h3>SGOS</h3><p data-i18n="e1b">Secure Operating System.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div><h3>SG CODE</h3><p data-i18n="e2b">Cypher Security Technology.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div><h3>SG VAULT DRIVE</h3><p data-i18n="e3b">Durable Futuristic Storage.</p></div></div>
+          <div class="arrow" aria-hidden="true">▼</div>
+          <div class="step"><div><h3>SG PULSE</h3><p data-i18n="e4b">Life Monitoring System.</p></div></div>
+        </div>
+      </section>
+
+      <!-- CONNECTIONS -->
+      <section class="hall" id="connections">
+        <span class="hall-no" data-i18n="connNo">Connections</span>
+        <h2 data-i18n="connTitle">ONE WEB — EACH HELPING THE OTHER</h2>
+        <p class="intro" data-i18n="connIntro">Everything must be interconnected — each one helps the other. These doors lead to the Vault's family.</p>
+        <div class="doors">
+          <a class="door" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener">
+            <span class="door-name">SAFEWAY GUARDIAN</span>
+            <span class="door-desc" data-i18n="conn1b">The flagship this foundation serves.</span>
+            <span class="door-go" data-i18n="connGo">OPEN →</span>
+          </a>
+          <a class="door" href="https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc" target="_blank" rel="noopener">
+            <span class="door-name">SG CORE OS</span>
+            <span class="door-desc" data-i18n="conn2b">The SGOS station of the ecosystem timeline — the Vault's elder sibling.</span>
+            <span class="door-go" data-i18n="connGo">OPEN →</span>
+          </a>
+          <a class="door" href="https://github.com/nickjaimes/SG-VAULT-DRIVE" target="_blank" rel="noopener">
+            <span class="door-name" data-i18n="conn3t">THE PROJECT VAULT (GitHub)</span>
+            <span class="door-desc" data-i18n="conn3b">The drive's programs, codes and boards.</span>
+            <span class="door-go" data-i18n="connGo">OPEN →</span>
+          </a>
+        </div>
+      </section>
+
+      <!-- HALL 8 -->
+      <section class="hall" id="hall8">
+        <div class="hall-head">
+          <div class="txt">
+            <span class="hall-no" data-i18n="hall8No">Hall 8 · Boards 4 &amp; 5</span>
+            <h2 data-i18n="hall8Title">THE PROCLAMATION</h2>
+            <p class="intro" data-i18n="hall8Intro">Boards 4 and 5 carry the founding words. They are carried here word for word.</p>
+          </div>
+          <div class="hall-board">
+            <img src="assets/img-09.jpg" alt="Board 5 — Establishment Proclamation of the SG VAULT DRIVE, signed Nicholas E. Santiago, Founder and Leader" loading="lazy" />
+          </div>
+        </div>
+        <div class="proclamation">
+          <blockquote data-i18n="quote">“Whereby the SG VAULT DRIVE is hereby declared a new foundation of SAFEWAY GUARDIAN, comprising an unbreachable optical-crystal memory optimized by artificial intelligence and shielded for eternity; it shall store humanity's knowledge and data as unbreakable intelligence guiding future generations.”</blockquote>
+          <p class="motto" data-i18n="motto">INDESTRUCTIBLE · INTELLIGENT · ETERNAL</p>
+          <div class="signature">
+            <div class="name">Nicholas E. Santiago</div>
+            <div class="role" data-i18n="sigRole">Founder and Leader</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GALLERY -->
+      <section class="hall" id="gallery">
+        <span class="hall-no" data-i18n="galNo">The Gallery</span>
+        <h2 data-i18n="galTitle">THE TEN BOARDS</h2>
+        <p class="intro" data-i18n="galIntro">The founder's ten design boards, filed unaltered, in their numbered order. Tap any board to see it large.</p>
+        <div class="gallery">
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-10.jpg" data-cap="g1"><img src="assets/img-11.jpg" alt="Board 1 — QUVACY DRIVE characteristics board" loading="lazy" /></button>
+            <figcaption><span class="no">01</span><span data-i18n="g1">The Characteristics — QUVACY DRIVE</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-12.jpg" data-cap="g2"><img src="assets/img-13.jpg" alt="Board 2 — Safeway Guardian ecosystem timeline" loading="lazy" /></button>
+            <figcaption><span class="no">02</span><span data-i18n="g2">Ecosystem Timeline</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-14.jpg" data-cap="g3"><img src="assets/img-15.jpg" alt="Board 3 — design and construction" loading="lazy" /></button>
+            <figcaption><span class="no">03</span><span data-i18n="g3">Design &amp; Construction</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-16.jpg" data-cap="g4"><img src="assets/img-17.jpg" alt="Board 4 — Proclamation of Foundation" loading="lazy" /></button>
+            <figcaption><span class="no">04</span><span data-i18n="g4">Proclamation of Foundation</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-18.jpg" data-cap="g5"><img src="assets/img-19.jpg" alt="Board 5 — Establishment Proclamation" loading="lazy" /></button>
+            <figcaption><span class="no">05</span><span data-i18n="g5">Establishment Proclamation</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-20.jpg" data-cap="g6"><img src="assets/img-21.jpg" alt="Board 6 — parts and materials needed" loading="lazy" /></button>
+            <figcaption><span class="no">06</span><span data-i18n="g6">Parts &amp; Materials</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-22.jpg" data-cap="g7"><img src="assets/img-23.jpg" alt="Board 7 — the cover emblem: crystal in a shield" loading="lazy" /></button>
+            <figcaption><span class="no">07</span><span data-i18n="g7">The Cover Emblem</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-24.jpg" data-cap="g8"><img src="assets/img-25.jpg" alt="Board 8 — SG-VDR runtime diagram" loading="lazy" /></button>
+            <figcaption><span class="no">08</span><span data-i18n="g8">SG-VDR — The Runtime</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-26.jpg" data-cap="g9"><img src="assets/img-27.jpg" alt="Board 9 — the roadmap, V1 to V4" loading="lazy" /></button>
+            <figcaption><span class="no">09</span><span data-i18n="g9">The Roadmap</span></figcaption>
+          </figure>
+          <figure class="board">
+            <button type="button" class="board-btn" data-full="assets/img-28.jpg" data-cap="g10"><img src="assets/img-29.jpg" alt="Board 10 — SG storage future product lineup" loading="lazy" /></button>
+            <figcaption><span class="no">10</span><span data-i18n="g10">The Storage Lineup</span></figcaption>
+          </figure>
+        </div>
+        <p class="note" data-i18n="galNote">A few lines in the AI-drawn artwork itself are garbled (for example, one sub-line on Board 1). The boards are shown exactly as filed — glitches noted, never retouched.</p>
+      </section>
+
+      <footer>
+        <a class="feedback" href="mailto:safewayguardian@gmail.com" data-i18n="feedback">Feedback</a>
+        <p data-i18n="footNote">SG VAULT DRIVE is a concept design. Nothing on this page is a product, a promise, or a test result.</p>
+        <p class="credit">© 2026 Nick Santiago · QUENNE Initiative</p>
+      </footer>
+    </div>
+
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Board viewer">
+      <img id="lb-img" alt="" />
+      <div class="cap" id="lb-cap"></div>
+      <button type="button" class="close-btn" id="lb-close" data-i18n="closeBtn">CLOSE</button>
+    </div>
+
+    <script>
+      var I18N = {
+        en: {
+          chip: "CONCEPT ONLY",
+          bannerTitle: "Concept Only — A Design Vision",
+          bannerText: "This is a design vision. No device exists — nothing has been built, tested, or validated. Every capacity, speed, and lifetime on this page is the design's own claim, carried as a claim. The company names are the design's candidate materials and parts — not suppliers, and not endorsements.",
+          declaration: "A new foundation of SAFEWAY GUARDIAN.",
+          heroSub: "The complete concept package — the founder's ten design boards, and the halls built from the boards' own words.",
+          filmNo: "The Film",
+          filmTitle: "THE FILM — PROCLAMATION OF FOUNDATION",
+          filmIntro: "Two cuts of the founding film. Tap a film to play it.",
+          film1: "Film 1", film2: "Film 2",
+          nav1: "1 · The Drive", nav2: "2 · Design", nav3: "3 · Runtime", nav4: "4 · Parts",
+          nav5: "5 · Roadmap", navE2: "Edition 2 · The Achievable Road", nav6: "6 · Lineup", nav7: "7 · Ecosystem", navConn: "Connections", nav8: "8 · Proclamation", nav9: "The Ten Boards",
+          hall1No: "Hall 1 · Board 1", hall1Title: "THE DRIVE",
+          hall1Intro: "Board 1 sets out what the drive is meant to be — five characteristics and three technologies, in plain words.",
+          c1t: "Durability", c1b: "No moving parts. Data kept for centuries.",
+          c2t: "Capacity", c2b: "Petabytes in a compact form.",
+          c3t: "Speed", c3b: "Instant access, with light and quantum processes.",
+          c4t: "Power", c4b: "Extremely low energy use.",
+          c5t: "Simplicity", c5b: "Easy to manufacture. Plug-and-play.",
+          techHead: "The Three Technologies",
+          t1t: "DNA Storage", t1b: "Synthetic DNA strand encoding.",
+          t2t: "Holographic Storage", t2b: "3D data storage in crystals and polymers.",
+          t3t: "Quantum Storage", t3b: "Quantum-state based data encoding.",
+          quvacyNote: "Honest note: the founding board (Board 1) names this drive QUVACY DRIVE. The other nine boards and the signed proclamation name it SG VAULT DRIVE.",
+          hall2No: "Hall 2 · Board 3", hall2Title: "DESIGN & CONSTRUCTION",
+          hall2Intro: "Three layers, one inside the next — drawn on Board 3.",
+          l1t: "Core Layer", l1b: "Glass / crystal storage medium — the heart that holds the data.",
+          l2t: "AI Layer", l2b: "TRIAD AI + FPGA controller — the mind that manages the core.",
+          l3t: "Shield Layer", l3b: "Titanium-carbon composite case — the armor around it all.",
+          portT: "Connectivity port:", portB: "a single port on the base connects the drive to the world.",
+          hall3No: "Hall 3 · Board 8", hall3Title: "THE RUNTIME — SG-VDR",
+          hall3Intro: "Board 8 draws SG-VDR, the software runtime that would run inside the drive: three planes over a micro-kernel, with governance beneath.",
+          p1t: "Assistant Plane", p1a: "AI Virtual Assistant", p1b: "Connectivity & Exchange",
+          p2t: "Intelligence Plane", p2b: "SG Cyber Shields", p2c: "Content Addressed Store",
+          p3t: "Security Plane", p3a: "SG Shield-3 (Ops)", p3b: "SG Shield-2 (Data)",
+          barKernel: "MICRO-KERNEL & HAL", barGov: "GOVERNANCE",
+          coreHead: "Core Layers",
+          k1t: "Cache SSD / NAND", k1b: "The fast front layer for data on the move.",
+          k2t: "Crystal Glass Core", k2b: "The crystal heart where the data rests.",
+          k3b: "The trusted hardware guard for keys and identity.",
+          k4t: "USB / Optical / Wi-Fi / Li-Fi", k4b: "Four roads in and out of the drive.",
+          apiHead: "Public APIs",
+          hall4No: "Hall 4 · Board 6", hall4Title: "PARTS & MATERIALS",
+          hall4Intro: "Board 6 lists the parts and materials the design would need. Every name here is a candidate only.",
+          candTag: "Candidate",
+          m1t: "Storage Medium", m1b: "Fused silica glass — or an advanced crystal polymer.",
+          m2t: "AI Processing", m2b: "NVIDIA / Intel / ARM-class processing, or a custom FPGA / SoC.",
+          m3t: "Protective Shield", m3b: "Toray / Hexcel-class titanium-carbon composite casing.",
+          m4t: "Outer Shell", m4b: "Corning / Kyocera / Schott-class transparent sapphire glass shell.",
+          m5t: "Connectivity & Power", m5b: "USB4, optical and wireless links (Broadcom / TE Connectivity class), with a solid-state micro-battery.",
+          m6t: "Security & Optimization", m6b: "TRIAD AI + SG CODE — the Safeway Guardian layer.",
+          candNote: "Candidates only: no company named here has supplied, endorsed, or been contacted about this design.",
+          hall5No: "Hall 5 · Board 9", hall5Title: "THE ROADMAP",
+          hall5Intro: "Board 9 draws the road in four versions — each step a thousand times the last.",
+          r1t: "TERABYTES", r1b: "Prototype device.",
+          r2t: "PETABYTES", r2b: "Petabyte module.",
+          r3t: "EXABYTES", r3b: "Exabyte-scale rack.",
+          r4t: "ZETTABYTES+", r4b: "Zettabyte network.",
+          e2No: "Edition 2", e2Title: "EDITION 2 — THE ACHIEVABLE EDITION",
+          e2Intro: "The founding boards above are the vision. This hall is the realistic road beside it — the same dream, drawn the way real science can already walk it. The CONCEPT ONLY frame covers this hall too.",
+          lawHead: "THE FIRST LAW OF THE VAULT",
+          lawQuote: "“The crystal obeys physics, not software.”",
+          lawB: "If TRIAD AI dies, the memory must still be readable by a simpler machine. The mind serves the vault — never the other way around.",
+          rosT: "The Rosetta Layer", rosB: "The first layer of every crystal carries its own reading instructions — the format, the error-correction, and a picture guide to building a reader. Whoever finds the crystal in 500 years can read it from the crystal itself. No software, no company, no key.",
+          v1T: "V1, As It Can Truly Be Built", v1B: "Fused silica glass plates — the road real silica research already walks. Write once, keep forever: an ark, not a working desk. Terabytes per plate set. Near-zero power at rest, because glass needs no energy to remember.",
+          spdT: "Speed, Honestly", spdB: "Writing is slow, and it is done once. The HotCache — an ordinary SSD — answers instantly for everyday reads; the crystal answers in seconds. Instant lives in the cache; eternal lives in the glass.",
+          aiT: "TRIAD AI's Realistic Job", aiB: "The librarian, not the lock: the catalog, scheduled integrity audits, and access control — running on a replaceable controller module. If it fails, swap the module; the crystal does not notice.",
+          twoT: "The Two-Plate Rule", twoB: "Every archive is written to two plates, kept in two places. A vault that can burn is not a vault.",
+          bayT: "The Future Media Bay", bayB: "DNA and quantum storage are horizons, not roads — so the cabinet has a standard bay where future media will slot in when they mature. Design the dock, not the miracle.",
+          mfgT: "Manufacturing, Honestly", mfgB: "V1 is specialist equipment for institutions — embassies, libraries, disaster agencies, and SAFEWAY GUARDIAN's own archive. Plug-and-play for everyone is a V3 promise, not a V1 claim.",
+          v0Head: "THE VAULT TODAY — V0",
+          v0B: "“Google Drive is our SG VAULT.” The crystal drive is the vault's future body; the vault itself already lives today — Nick's Google Drive: the Engine Room's ten guarded rooms, the nightly QUENNE BACKUP, and the fleet's films and keepsakes, sealed by Vault protection — 2-Step Verification, owner-only rooms, the fingerprint manifest, and the weekly integrity patrol.",
+          e2RoadHead: "The Realistic Roadmap",
+          e2r0t: "THE LIVING VAULT", e2r0b: "Google Drive, guarded today.",
+          e2r1t: "TERABYTES", e2r1b: "Plate set + reader.",
+          e2r2t: "PETABYTES", e2r2b: "Library cabinet.",
+          e2r3t: "EXABYTES", e2r3b: "Archive centers.",
+          e2r4t: "ZETTABYTES+", e2r4b: "A horizon — named as a horizon.",
+          hall6No: "Hall 6 · Board 10", hall6Title: "THE SG STORAGE LINEUP",
+          hall6Intro: "Board 10 draws the family the drive belongs to — from a card in a phone to the vault itself.",
+          s1b: "Durable micro crystal / glass memory — for phones, drones, wearables.",
+          s2b: "High-speed NVMe + crystal module.",
+          s3t: "PORTABLE SG VAULT", s3b: "Resilient shielded storage.",
+          s4b: "AI + crystal core, cloud-connected.",
+          hall7No: "Hall 7 · Board 2", hall7Title: "THE ECOSYSTEM TIMELINE",
+          hall7Intro: "Board 2 places the drive inside the wider Safeway Guardian ecosystem — the third step of four.",
+          e1b: "Secure Operating System.", e2b: "Cypher Security Technology.",
+          e3b: "Durable Futuristic Storage.", e4b: "Life Monitoring System.",
+          connNo: "Connections", connTitle: "ONE WEB — EACH HELPING THE OTHER",
+          connIntro: "Everything must be interconnected — each one helps the other. These doors lead to the Vault's family.",
+          conn1b: "The flagship this foundation serves.",
+          conn2b: "The SGOS station of the ecosystem timeline — the Vault's elder sibling.",
+          conn3t: "THE PROJECT VAULT (GitHub)", conn3b: "The drive's programs, codes and boards.",
+          connGo: "OPEN →",
+          hall8No: "Hall 8 · Boards 4 & 5", hall8Title: "THE PROCLAMATION",
+          hall8Intro: "Boards 4 and 5 carry the founding words. They are carried here word for word.",
+          quote: "“Whereby the SG VAULT DRIVE is hereby declared a new foundation of SAFEWAY GUARDIAN, comprising an unbreachable optical-crystal memory optimized by artificial intelligence and shielded for eternity; it shall store humanity's knowledge and data as unbreakable intelligence guiding future generations.”",
+          motto: "INDESTRUCTIBLE · INTELLIGENT · ETERNAL",
+          sigRole: "Founder and Leader",
+          galNo: "The Gallery", galTitle: "THE TEN BOARDS",
+          galIntro: "The founder's ten design boards, filed unaltered, in their numbered order. Tap any board to see it large.",
+          g1: "The Characteristics — QUVACY DRIVE", g2: "Ecosystem Timeline", g3: "Design & Construction",
+          g4: "Proclamation of Foundation", g5: "Establishment Proclamation", g6: "Parts & Materials",
+          g7: "The Cover Emblem", g8: "SG-VDR — The Runtime", g9: "The Roadmap", g10: "The Storage Lineup",
+          galNote: "A few lines in the AI-drawn artwork itself are garbled (for example, one sub-line on Board 1). The boards are shown exactly as filed — glitches noted, never retouched.",
+          feedback: "Feedback",
+          footNote: "SG VAULT DRIVE is a concept design. Nothing on this page is a product, a promise, or a test result.",
+          closeBtn: "CLOSE"
+        },
+        ja: {
+          chip: "コンセプトのみ",
+          bannerTitle: "コンセプトのみ ― デザインの構想",
+          bannerText: "これはデザインの構想です。実物は存在しません ― 作られても、テストされても、確かめられてもいません。このページの容量・速さ・寿命はすべてデザイン側の主張であり、主張としてそのまま載せています。会社名はデザインの候補素材・候補部品であり、供給元でも推薦でもありません。",
+          declaration: "SAFEWAY GUARDIAN の新しい基盤。",
+          heroSub: "完全コンセプトパッケージ ― 創設者の10枚のデザインボードと、そのボード自身の言葉から建てたホール。",
+          filmNo: "フィルム",
+          filmTitle: "フィルム ― 創設の宣言",
+          filmIntro: "創設フィルムの2つの編集版です。タップすると再生します。",
+          film1: "フィルム 1", film2: "フィルム 2",
+          nav1: "1 · ドライブ", nav2: "2 · 設計", nav3: "3 · ランタイム", nav4: "4 · 部品",
+          nav5: "5 · ロードマップ", navE2: "第2版 · 実現できる道", nav6: "6 · ラインナップ", nav7: "7 · エコシステム", navConn: "つながり", nav8: "8 · 宣言", nav9: "10枚のボード",
+          hall1No: "ホール1 · ボード1", hall1Title: "ザ・ドライブ",
+          hall1Intro: "ボード1は、このドライブが目指す姿 ― 5つの特徴と3つの技術 ― をやさしい言葉で示しています。",
+          c1t: "耐久性", c1b: "動く部品なし。データを何世紀も保持。",
+          c2t: "容量", c2b: "コンパクトな形にペタバイト級。",
+          c3t: "速さ", c3b: "光と量子のプロセスで即時アクセス。",
+          c4t: "電力", c4b: "きわめて低いエネルギー消費。",
+          c5t: "シンプルさ", c5b: "製造が簡単。つなぐだけですぐ使える（プラグアンドプレイ）。",
+          techHead: "3つの技術",
+          t1t: "DNAストレージ", t1b: "合成DNA鎖への符号化。",
+          t2t: "ホログラフィック・ストレージ", t2b: "結晶とポリマーの中に3Dデータを保存。",
+          t3t: "量子ストレージ", t3b: "量子状態によるデータ符号化。",
+          quvacyNote: "正直な注記：創設ボード（ボード1）はこのドライブを QUVACY DRIVE と名づけています。他の9枚のボードと署名入りの宣言は SG VAULT DRIVE と名づけています。",
+          hall2No: "ホール2 · ボード3", hall2Title: "設計と構造",
+          hall2Intro: "ボード3に描かれた、入れ子の3層構造。",
+          l1t: "コア層", l1b: "ガラス／結晶の記憶媒体 ― データを抱く心臓部。",
+          l2t: "AI層", l2b: "TRIAD AI + FPGAコントローラー ― コアを管理する頭脳。",
+          l3t: "シールド層", l3b: "チタン・カーボン複合ケース ― 全体を包む鎧。",
+          portT: "接続ポート：", portB: "底面の1つのポートで世界とつながります。",
+          hall3No: "ホール3 · ボード8", hall3Title: "ランタイム ― SG-VDR",
+          hall3Intro: "ボード8は、ドライブの中で動くソフトウェア基盤 SG-VDR を描いています。マイクロカーネルの上に3つの層、下にガバナンス。",
+          p1t: "アシスタント層", p1a: "AIバーチャルアシスタント", p1b: "接続と交換",
+          p2t: "インテリジェンス層", p2b: "SGサイバーシールド", p2c: "コンテンツアドレス・ストア",
+          p3t: "セキュリティ層", p3a: "SGシールド3（運用）", p3b: "SGシールド2（データ）",
+          barKernel: "マイクロカーネル & HAL", barGov: "ガバナンス",
+          coreHead: "コア層",
+          k1t: "キャッシュ SSD / NAND", k1b: "行き交うデータのための高速な前面層。",
+          k2t: "結晶ガラス・コア", k2b: "データが眠る結晶の心臓部。",
+          k3b: "鍵と身元を守る、信頼できるハードウェアの番人。",
+          k4t: "USB / 光 / Wi-Fi / Li-Fi", k4b: "ドライブへの出入りの4つの道。",
+          apiHead: "公開API",
+          hall4No: "ホール4 · ボード6", hall4Title: "部品と素材",
+          hall4Intro: "ボード6は、デザインに必要な部品と素材のリストです。ここにある名前はすべて候補にすぎません。",
+          candTag: "候補",
+          m1t: "記憶媒体", m1b: "溶融シリカガラス ― または先進の結晶ポリマー。",
+          m2t: "AI処理", m2b: "NVIDIA / Intel / ARM級の処理、または専用FPGA / SoC。",
+          m3t: "保護シールド", m3b: "Toray / Hexcel級のチタン・カーボン複合ケース。",
+          m4t: "外側シェル", m4b: "Corning / Kyocera / Schott級の透明サファイアガラス・シェル。",
+          m5t: "接続と電源", m5b: "USB4、光、無線リンク（Broadcom / TE Connectivity級）と、固体マイクロバッテリー。",
+          m6t: "セキュリティと最適化", m6b: "TRIAD AI + SG CODE ― SAFEWAY GUARDIANの層。",
+          candNote: "候補のみ：ここに名前のある会社は、このデザインへの供給・推薦・連絡のいずれも行っていません。",
+          hall5No: "ホール5 · ボード9", hall5Title: "ロードマップ",
+          hall5Intro: "ボード9は4つのバージョンの道を描きます ― 1ステップごとに1000倍。",
+          r1t: "テラバイト", r1b: "試作デバイス。",
+          r2t: "ペタバイト", r2b: "ペタバイト・モジュール。",
+          r3t: "エクサバイト", r3b: "エクサバイト級ラック。",
+          r4t: "ゼタバイト以上", r4b: "ゼタバイト・ネットワーク。",
+          e2No: "第2版", e2Title: "第2版 ― 実現できる版",
+          e2Intro: "上の創設ボードはビジョンです。このホールは、そのそばに立つ現実の道 ― 同じ夢を、いまの科学がすでに歩ける形で描いたものです。「コンセプトのみ」の枠はこのホールにも当てはまります。",
+          lawHead: "金庫の第一法則",
+          lawQuote: "「結晶はソフトウェアではなく、物理に従う。」",
+          lawB: "TRIAD AI が死んでも、記憶はもっと単純な機械で読めなければなりません。頭脳は金庫に仕えるもの ― その逆は決してありません。",
+          rosT: "ロゼッタ層", rosB: "すべての結晶の最初の層には、読み方そのものが刻まれています ― データ形式、誤り訂正、そして読み取り機の作り方を描いた絵の手引き。500年後に結晶を見つけた人は、結晶そのものから読み方を学べます。ソフトウェアも、会社も、鍵も要りません。",
+          v1T: "V1 ― 本当に作れる姿", v1B: "溶融シリカのガラス板 ― 実際のシリカ研究がすでに歩いている道です。一度書いて、永遠に保つ。作業机ではなく、方舟です。1セットでテラバイト級。止まっているときの電力はほぼゼロ ― ガラスは覚えているのにエネルギーを要しないからです。",
+          spdT: "速さ ― 正直に", spdB: "書き込みは遅く、一度きりです。日常の読み取りには HotCache（普通の SSD）が即座に答え、結晶は数秒で答えます。「即時」はキャッシュに宿り、「永遠」はガラスに宿ります。",
+          aiT: "TRIAD AI の現実の仕事", aiB: "鍵ではなく、司書です ― 目録、定期的な完全性チェック、読み取りの許可管理。それらは交換できるコントローラー・モジュールの上で動きます。壊れたらモジュールを交換するだけ。結晶は気づきもしません。",
+          twoT: "2枚の板のルール", twoB: "すべての記録は2枚の板に書き、2つの場所に保管します。燃える金庫は、金庫ではありません。",
+          bayT: "未来メディア・ベイ", bayB: "DNAストレージと量子ストレージは、地平線であって道ではありません ― だからキャビネットには標準のベイを用意し、未来のメディアが成熟したらそのまま差し込めるようにします。奇跡ではなく、受け口を設計するのです。",
+          mfgT: "製造 ― 正直に", mfgB: "V1 は機関向けの専門機器です ― 大使館、図書館、防災機関、そして SAFEWAY GUARDIAN 自身の記録庫。誰もがつなぐだけですぐ使える姿は V3 の約束であり、V1 の主張ではありません。",
+          v0Head: "今日の金庫 ― V0",
+          v0B: "「Google Drive は私たちの SG VAULT です。」結晶ドライブは金庫の未来の姿ですが、金庫そのものは今日すでに生きています ― Nick の Google Drive です。エンジンルームの守られた10の部屋、毎晩の QUENNE BACKUP、そして艦隊の映像と宝物。そのすべては金庫の守りで封じられています ― 2段階認証、所有者だけの部屋、指紋マニフェスト、毎週の完全性パトロール。",
+          e2RoadHead: "現実のロードマップ",
+          e2r0t: "生きている金庫", e2r0b: "Google Drive ― 今日も守られています。",
+          e2r1t: "テラバイト", e2r1b: "板のセット + 読み取り機。",
+          e2r2t: "ペタバイト", e2r2b: "ライブラリー・キャビネット。",
+          e2r3t: "エクサバイト", e2r3b: "アーカイブ・センター。",
+          e2r4t: "ゼタバイト以上", e2r4b: "地平線 ― 地平線として名づける。",
+          hall6No: "ホール6 · ボード10", hall6Title: "SGストレージ・ラインナップ",
+          hall6Intro: "ボード10は、このドライブが属する家族を描きます ― スマホの中のカードから、金庫そのものまで。",
+          s1b: "耐久性の高い小型結晶／ガラスメモリー ― スマホ、ドローン、ウェアラブル向け。",
+          s2b: "高速NVMe + 結晶モジュール。",
+          s3t: "ポータブル SG VAULT", s3b: "堅牢なシールド付きストレージ。",
+          s4b: "AI + 結晶コア、クラウド接続。",
+          hall7No: "ホール7 · ボード2", hall7Title: "エコシステム・タイムライン",
+          hall7Intro: "ボード2は、より大きなSAFEWAY GUARDIANエコシステムの中にドライブを位置づけます ― 4ステップの3番目。",
+          e1b: "セキュアOS。", e2b: "暗号セキュリティ技術。",
+          e3b: "耐久性の高い未来型ストレージ。", e4b: "ライフ・モニタリング・システム。",
+          connNo: "つながり", connTitle: "一つのウェブ ― 互いに助け合う",
+          connIntro: "すべてはつながり合わなければなりません ― 互いに助け合うために。これらの扉は、金庫の家族へ通じています。",
+          conn1b: "この基盤が仕える旗艦。",
+          conn2b: "エコシステム・タイムラインのSGOSステーション ― 金庫の兄貴分。",
+          conn3t: "プロジェクト金庫（GitHub）", conn3b: "ドライブのプログラム、コード、ボード。",
+          connGo: "開く →",
+          hall8No: "ホール8 · ボード4と5", hall8Title: "宣言",
+          hall8Intro: "ボード4と5には創設の言葉があります。ここに一言一句そのまま載せます。",
+          quote: "「ここに宣言する。SG VAULT DRIVE は SAFEWAY GUARDIAN の新しい基盤である。それは人工知能によって最適化され、永遠に守られる、破ることのできない光結晶メモリーからなる。人類の知識とデータを、未来の世代を導く、壊れることのない知性として蓄えるものとする。」",
+          motto: "壊れない · 賢い · 永遠",
+          sigRole: "創設者でありリーダー",
+          galNo: "ギャラリー", galTitle: "10枚のボード",
+          galIntro: "創設者の10枚のデザインボード。手を加えず、番号順に収めました。タップすると大きく見られます。",
+          g1: "特徴 ― QUVACY DRIVE", g2: "エコシステム・タイムライン", g3: "設計と構造",
+          g4: "創設の宣言", g5: "設立宣言", g6: "部品と素材",
+          g7: "表紙の紋章", g8: "SG-VDR ― ランタイム", g9: "ロードマップ", g10: "ストレージ・ラインナップ",
+          galNote: "AIが描いたアートワーク自体に、文字の乱れが数か所あります（例：ボード1の小見出し行）。ボードは収められたままの姿で載せています ― 乱れは注記のみで、修正はしていません。",
+          feedback: "フィードバック",
+          footNote: "SG VAULT DRIVE はコンセプトデザインです。このページの内容は、製品でも、約束でも、テスト結果でもありません。",
+          closeBtn: "閉じる"
+        }
+      };
+
+      function setLang(lang) {
+        var dict = I18N[lang];
+        document.documentElement.lang = (lang === "ja") ? "ja" : "en";
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+        }
+        document.getElementById("btn-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        document.getElementById("btn-ja").setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+      }
+      document.getElementById("btn-en").addEventListener("click", function () { setLang("en"); });
+      document.getElementById("btn-ja").addEventListener("click", function () { setLang("ja"); });
+
+      /* Lightbox */
+      var lb = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lb-img");
+      var lbCap = document.getElementById("lb-cap");
+      var lbClose = document.getElementById("lb-close");
+      var lastFocus = null;
+      function currentLang() { return document.documentElement.lang === "ja" ? "ja" : "en"; }
+      function openBoard(btn) {
+        lastFocus = btn;
+        lbImg.src = btn.getAttribute("data-full");
+        var key = btn.getAttribute("data-cap");
+        var img = btn.querySelector("img");
+        lbImg.alt = img ? img.alt : "";
+        lbCap.textContent = I18N[currentLang()][key] || "";
+        lb.classList.add("open");
+        lbClose.focus();
+      }
+      function closeBoard() {
+        lb.classList.remove("open");
+        lbImg.removeAttribute("src");
+        if (lastFocus) lastFocus.focus();
+      }
+      var boardBtns = document.querySelectorAll(".board-btn");
+      for (var j = 0; j < boardBtns.length; j++) {
+        boardBtns[j].addEventListener("click", function () { openBoard(this); });
+      }
+      lbClose.addEventListener("click", closeBoard);
+      lb.addEventListener("click", function (e) { if (e.target === lb) closeBoard(); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && lb.classList.contains("open")) closeBoard();
+      });
+    </script>
+  </body>
+</html>
