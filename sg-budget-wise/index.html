@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light only" />
+    <link rel="icon" href="data:," />
+    <title>SG BUDGET WISE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#eef3ec;
+        --panel:#ffffff;
+        --panel2:#e3ecdd;
+        --ink:#132219;
+        --ink-soft:#3d5546;
+        --line:#c9d8c2;
+        --green:#1e6b41;
+        --green-bright:#2e9e5b;
+        --gold:#b9821e;
+        --gold-soft:#f3e3bd;
+        --red:#b3372a;
+        --red-soft:#f7ddd7;
+        --amber:#9a6a12;
+        --amber-soft:#f6ead0;
+        --shadow:0 10px 28px rgba(19,34,25,.12);
+        --radius:18px;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; overflow-x:clip; }
+      body{
+        margin:0; overflow-x:clip; background:var(--bg); color:var(--ink);
+        font-family:"Public Sans", system-ui, sans-serif;
+        font-size:18px; line-height:1.5;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"],[type="radio"]){ min-height:2.25rem; }
+      button{ font-family:inherit; cursor:pointer; }
+      input{ font-family:inherit; }
+      .wrap{ max-width:1100px; margin:0 auto; padding:20px 16px 64px; }
+
+      /* ---------- top row : language + currency ---------- */
+      .toprow{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+      .seg{ display:flex; gap:6px; flex-wrap:wrap; }
+      .seg button{
+        border:2px solid var(--line); background:var(--panel); color:var(--ink);
+        font-weight:800; font-size:16px; padding:8px 16px; border-radius:999px; min-height:44px;
+      }
+      .seg button.on{ background:var(--green); border-color:var(--green); color:#fff; }
+      .seg.gold button.on{ background:var(--gold); border-color:var(--gold); color:#fff; }
+
+      /* ---------- hero ---------- */
+      .hero{ margin:6px 0 22px; }
+      .hero h1{
+        font-family:"Bricolage Grotesque","Public Sans",sans-serif;
+        font-size:clamp(38px,7vw,58px); line-height:1.02; margin:0 0 8px; letter-spacing:-.01em;
+      }
+      .hero h1 .wise{ color:var(--green); }
+      .hero p{ margin:0; font-size:clamp(18px,2.6vw,22px); color:var(--ink-soft); max-width:640px; }
+
+      /* ---------- cards ---------- */
+      .card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px; margin-bottom:20px; }
+      .card h2{ font-family:"Bricolage Grotesque","Public Sans",sans-serif; font-size:24px; margin:0 0 14px; letter-spacing:.01em; }
+      .card h2 .step{
+        display:inline-flex; align-items:center; justify-content:center;
+        width:34px; height:34px; border-radius:50%; background:var(--gold); color:#fff;
+        font-size:19px; margin-right:10px; vertical-align:2px;
+      }
+
+      /* ---------- budget input ---------- */
+      .budgetrow{ display:flex; gap:12px; align-items:stretch; flex-wrap:wrap; }
+      .moneybox{
+        flex:1 1 240px; min-width:0; width:100%; display:flex; align-items:center; gap:8px;
+        border:3px solid var(--green); border-radius:14px; padding:6px 16px; background:var(--panel);
+      }
+      .moneybox .sym{ font-size:30px; font-weight:800; color:var(--green); }
+      .moneybox input{
+        flex:1; min-width:0; width:100%; border:0; background:transparent; color:var(--ink);
+        font-size:clamp(30px,6vw,40px); font-weight:800; outline:none; font-variant-numeric:tabular-nums;
+      }
+      .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:14px; }
+      .chips button{
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        font-weight:700; font-size:17px; padding:8px 16px; border-radius:999px; min-height:44px;
+        font-variant-numeric:tabular-nums;
+      }
+      .chips button:active{ transform:scale(.97); }
+
+      /* ---------- scenarios ---------- */
+      .scenarios{ display:grid; grid-template-columns:repeat(auto-fill,minmax(138px,1fr)); gap:10px; }
+      .scen{
+        display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left;
+        border:2px solid var(--line); background:var(--panel); color:var(--ink);
+        border-radius:14px; padding:14px; min-height:96px; font-size:17px; font-weight:700; line-height:1.25;
+      }
+      .scen .emo{ font-size:30px; line-height:1; }
+      .scen.on{ border-color:var(--gold); background:var(--gold-soft); box-shadow:inset 0 0 0 1px var(--gold); }
+      .scen:active{ transform:scale(.98); }
+
+      /* ---------- main grid ---------- */
+      .grid{ display:grid; grid-template-columns:1fr; gap:0; }
+      @media (min-width:920px){
+        .grid{ grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr); gap:20px; align-items:start; }
+        .grid .card{ margin-bottom:20px; }
+        .side{ position:sticky; top:16px; }
+      }
+
+      /* ---------- stacked bar ---------- */
+      .stackbar{ display:flex; height:30px; border-radius:9px; overflow:hidden; border:1px solid var(--line); margin-bottom:18px; background:var(--panel2); }
+      .stackbar div{ height:100%; transition:width .25s ease; }
+
+      /* ---------- category rows ---------- */
+      .cat{ border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:12px; background:var(--panel); }
+      .cat-top{ display:flex; gap:8px; align-items:center; }
+      .dot{ width:16px; height:16px; border-radius:5px; flex:0 0 auto; }
+      .cat-name{
+        flex:1; min-width:0; border:0; background:transparent; color:var(--ink);
+        font-size:19px; font-weight:700; padding:6px 4px; border-bottom:2px dashed transparent; outline:none;
+      }
+      .cat-name:focus{ border-bottom-color:var(--gold); }
+      .prio{
+        flex:0 0 auto; border:0; border-radius:999px; padding:8px 13px; min-height:40px;
+        font-size:14px; font-weight:800; letter-spacing:.04em;
+      }
+      .prio.must{ background:var(--green); color:#fff; }
+      .prio.should{ background:var(--gold-soft); color:var(--amber); border:1.5px solid var(--gold); }
+      .prio.nice{ background:var(--panel2); color:var(--ink-soft); border:1.5px solid var(--line); }
+      .iconbtn{
+        flex:0 0 auto; width:44px; height:44px; border-radius:12px; border:2px solid var(--line);
+        background:var(--panel); color:var(--ink-soft); font-size:19px; display:flex; align-items:center; justify-content:center;
+      }
+      .iconbtn.locked{ background:var(--gold-soft); border-color:var(--gold); color:var(--amber); }
+      .cat-mid{ display:flex; gap:12px; align-items:center; margin-top:10px; }
+      .cat-mid input[type="range"]{ flex:1; min-width:0; accent-color:var(--green); height:36px; }
+      .pctbox{ flex:0 0 auto; display:flex; align-items:center; gap:2px; font-weight:800; font-size:19px; font-variant-numeric:tabular-nums; }
+      .pctbox input{ width:64px; border:2px solid var(--line); border-radius:10px; background:var(--panel); color:var(--ink); font-size:19px; font-weight:800; text-align:right; padding:6px 8px; font-variant-numeric:tabular-nums; }
+      .cat-amt{ margin-top:4px; font-size:21px; font-weight:800; color:var(--green); font-variant-numeric:tabular-nums; }
+      .cat-amt small{ color:var(--ink-soft); font-weight:600; font-size:15px; }
+
+      .actions{ display:flex; flex-wrap:wrap; gap:10px; margin-top:6px; }
+      .btn{
+        border-radius:14px; padding:13px 20px; font-size:18px; font-weight:800; min-height:52px;
+        border:2px solid var(--line); background:var(--panel); color:var(--ink);
+      }
+      .btn:active{ transform:scale(.98); }
+      .btn.primary{ background:var(--green); border-color:var(--green); color:#fff; }
+      .btn.goldb{ background:var(--gold); border-color:var(--gold); color:#fff; }
+      .btn.wide{ width:100%; }
+
+      .tightrow{ display:flex; gap:12px; align-items:flex-start; margin-top:16px; padding:14px; border:2px dashed var(--gold); border-radius:14px; background:var(--gold-soft); }
+      .tightrow .tt{ font-weight:800; font-size:18px; }
+      .tightrow .th{ color:var(--ink-soft); font-size:16px; }
+      .switch{ flex:0 0 auto; display:block; line-height:0; }
+      .switch input{
+        appearance:none; -webkit-appearance:none;
+        width:64px; height:38px; margin:0; border-radius:999px; cursor:pointer;
+        background:var(--panel2); border:2px solid var(--line);
+        position:relative; transition:background .2s;
+      }
+      .switch input::after{ content:""; position:absolute; top:3px; left:3px; width:26px; height:26px; border-radius:50%; background:var(--panel); border:2px solid var(--line); transition:left .2s; }
+      .switch input:checked{ background:var(--gold); border-color:var(--gold); }
+      .switch input:checked::after{ left:29px; }
+      .switch input:focus-visible{ outline:3px solid var(--green); outline-offset:2px; }
+
+      /* ---------- summary side ---------- */
+      .donutwrap{ display:flex; justify-content:center; margin:4px 0 10px; }
+      .totals{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
+      .tot{ background:var(--panel2); border-radius:12px; padding:12px 14px; }
+      .tot .lab{ font-size:14px; font-weight:800; letter-spacing:.05em; color:var(--ink-soft); text-transform:uppercase; }
+      .tot .val{ font-size:25px; font-weight:800; font-variant-numeric:tabular-nums; margin-top:2px; }
+      .tot.full{ grid-column:1 / -1; }
+      .verdict{ margin-top:14px; border-radius:12px; padding:14px 16px; font-size:18px; font-weight:700; }
+      .verdict.ok{ background:var(--panel2); color:var(--green); border:1.5px solid var(--green); }
+      .verdict.over{ background:var(--red-soft); color:var(--red); border:1.5px solid var(--red); }
+      .verdict.under{ background:var(--amber-soft); color:var(--amber); border:1.5px solid var(--gold); }
+      .legend{ margin-top:12px; font-size:16px; }
+      .legend div{ display:flex; align-items:center; gap:8px; padding:3px 0; }
+      .legend .dot{ width:13px; height:13px; }
+      .legend .amt{ margin-left:auto; font-weight:700; font-variant-numeric:tabular-nums; }
+
+      .tips{ list-style:none; margin:0; padding:0; }
+      .tips li{ display:flex; gap:10px; padding:10px 0; border-bottom:1px solid var(--line); font-size:17px; }
+      .tips li:last-child{ border-bottom:0; }
+      .tips .tic{ flex:0 0 auto; font-size:21px; }
+
+      .rules{ display:grid; grid-template-columns:1fr; gap:12px; }
+      @media (min-width:700px){ .rules{ grid-template-columns:1fr 1fr; } }
+      .rule{ border:1px solid var(--line); border-radius:14px; padding:16px; background:var(--panel); }
+      .rule .rn{ font-family:"Bricolage Grotesque",sans-serif; font-size:30px; font-weight:800; color:var(--gold); line-height:1; }
+      .rule h3{ margin:6px 0 4px; font-size:19px; }
+      .rule p{ margin:0; color:var(--ink-soft); font-size:16px; }
+
+      .toast{
+        position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(80px);
+        background:var(--green); color:#fff; font-weight:800; font-size:18px;
+        padding:14px 24px; border-radius:999px; box-shadow:var(--shadow); opacity:0; transition:all .3s ease; z-index:50;
+      }
+      .toast.show{ transform:translateX(-50%) translateY(0); opacity:1; }
+      .foot{ text-align:center; color:var(--ink-soft); font-size:16px; margin-top:8px; }
+
+      /* ---------- overflow guard: nothing forces sideways scroll ---------- */
+      .card, .grid > *, .side, .tot, .rule, .scen, .cat{ min-width:0; }
+      h1, h2, h3, p, .tot .val, .tot .lab, .verdict, .cat-amt, .legend, .tips li,
+      .scen, .btn, .chips button, .seg button, .foot{ overflow-wrap:anywhere; }
+      .totals{ grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+      .scenarios{ grid-template-columns:repeat(auto-fill,minmax(min(138px,100%),1fr)); }
+      .legend .amt{ flex:0 0 auto; }
+      .toast{ max-width:calc(100vw - 32px); text-align:center; }
+      @media (prefers-reduced-motion: reduce){
+        *{ transition:none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <div class="toprow">
+        <div class="seg" role="group" aria-label="Language">
+          <button type="button" data-lang="en" class="on">ENGLISH</button>
+          <button type="button" data-lang="ja">日本語</button>
+          <button type="button" data-lang="es">ESPAÑOL</button>
+        </div>
+        <div class="seg gold" role="group" aria-label="Currency">
+          <button type="button" data-cur="JPY" class="on">¥ JPY</button>
+          <button type="button" data-cur="PHP">₱ PHP</button>
+          <button type="button" data-cur="USD">$ USD</button>
+        </div>
+      </div>
+
+      <header class="hero">
+        <h1>SG BUDGET <span class="wise">WISE</span> 🧭</h1>
+        <p data-i18n="tagline">Big or small, every budget deserves a wise plan. Tell it the money and the mission — it divides the money with intelligence.</p>
+      </header>
+
+      <section class="card" aria-labelledby="h-budget">
+        <h2 id="h-budget"><span class="step">1</span><span data-i18n="totalLabel">Your total budget</span></h2>
+        <div class="budgetrow">
+          <div class="moneybox">
+            <span class="sym" id="curSym">¥</span>
+            <input id="totalInput" type="number" inputmode="numeric" min="0" step="100" value="50000" aria-label="Total budget" />
+          </div>
+        </div>
+        <div class="chips" id="quickChips"></div>
+      </section>
+
+      <section class="card" aria-labelledby="h-scen">
+        <h2 id="h-scen"><span class="step">2</span><span data-i18n="planFor">What is the money for?</span></h2>
+        <div class="scenarios" id="scenarios"></div>
+      </section>
+
+      <div class="grid">
+        <section class="card" aria-labelledby="h-alloc">
+          <h2 id="h-alloc"><span class="step">3</span><span data-i18n="allocTitle">The allocation</span></h2>
+          <div class="stackbar" id="stackbar" aria-hidden="true"></div>
+          <div id="catList"></div>
+          <div class="actions">
+            <button type="button" class="btn" id="addBtn">＋ <span data-i18n="addCat">Add an item</span></button>
+            <button type="button" class="btn" id="resetBtn">↺ <span data-i18n="rebalance">Back to the plan</span></button>
+          </div>
+          <div class="tightrow">
+            <label class="switch">
+              <input type="checkbox" id="tightToggle" aria-label="Tight-budget mode" />
+            </label>
+            <div>
+              <div class="tt" data-i18n="tight">Tight-budget mode</div>
+              <div class="th" data-i18n="tightHint">For small budgets: cuts the nice-to-haves first, protects the musts and the safety cushion.</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="side">
+          <section class="card" aria-labelledby="h-sum">
+            <h2 id="h-sum"><span data-i18n="summary">The picture</span></h2>
+            <div class="donutwrap">
+              <svg id="donut" width="190" height="190" viewBox="0 0 190 190" role="img" aria-label="Budget chart"></svg>
+            </div>
+            <div class="totals">
+              <div class="tot"><div class="lab" data-i18n="totalLab">Budget</div><div class="val" id="sumTotal">—</div></div>
+              <div class="tot"><div class="lab" data-i18n="allocated">Planned</div><div class="val" id="sumAlloc">—</div></div>
+              <div class="tot"><div class="lab" data-i18n="leftLab">Still unplanned</div><div class="val" id="sumLeft">—</div></div>
+              <div class="tot"><div class="lab" data-i18n="cushion">Safety cushion</div><div class="val" id="sumCushion">—</div></div>
+            </div>
+            <div class="verdict ok" id="verdict"></div>
+            <div class="legend" id="legend"></div>
+            <div class="actions" style="margin-top:16px;">
+              <button type="button" class="btn primary wide" id="smartBtn">✨ <span data-i18n="smart">Smart Allocate</span></button>
+              <button type="button" class="btn wide" id="copyBtn">📋 <span data-i18n="copy">Copy my plan</span></button>
+              <button type="button" class="btn wide" id="dlBtn">⬇ <span data-i18n="download">Download my plan</span></button>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="h-tips">
+            <h2 id="h-tips">💡 <span data-i18n="tipsTitle">Wise moves</span></h2>
+            <ul class="tips" id="tips"></ul>
+          </section>
+        </div>
+      </div>
+
+      <section class="card" aria-labelledby="h-rules">
+        <h2 id="h-rules">📜 <span data-i18n="rulesTitle">The four golden rules</span></h2>
+        <div class="rules" id="rules"></div>
+      </section>
+
+      <p class="foot" data-i18n="foot">SG BUDGET WISE · A wise plan beats a big wallet. · Created by Nick Santiago</p>
+    </main>
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+    "use strict";
+    var COLORS = ["#2e9e5b","#d9a441","#3f7fbf","#c65b39","#7a5fb5","#3aa79b","#b5487d","#6b8f3a","#8a6d3b","#5b7fa6","#a0522d","#4a7c59"];
+
+    var I18N = {
+      en: {
+        tagline: "Big or small, every budget deserves a wise plan. Tell it the money and the mission — it divides the money with intelligence.",
+        totalLabel: "Your total budget", planFor: "What is the money for?", allocTitle: "The allocation",
+        addCat: "Add an item", rebalance: "Back to the plan",
+        tight: "Tight-budget mode", tightHint: "For small budgets: cuts the nice-to-haves first, protects the musts and the safety cushion.",
+        summary: "The picture", totalLab: "Budget", allocated: "Planned", leftLab: "Still unplanned", cushion: "Safety cushion",
+        smart: "Smart Allocate", copy: "Copy my plan", download: "Download my plan", copied: "Plan copied ✓",
+        tipsTitle: "Wise moves", rulesTitle: "The four golden rules",
+        foot: "SG BUDGET WISE · A wise plan beats a big wallet. · Created by Nick Santiago",
+        must: "MUST", should: "SHOULD", nice: "NICE",
+        ofBudget: "of the budget", newItem: "New item",
+        verdictOk: "Balanced — every coin has a job. Wise!",
+        verdictOver: "Over budget by {x}. Trim the NICE items first — never the musts.",
+        verdictUnder: "{x} is still unplanned. Give every coin a job — or grow the cushion.",
+        tipCushionLow: "Your safety cushion is under 10%. Wise budgets always keep a cushion — surprises are part of every plan.",
+        tipCushionGood: "Cushion protected at {x}%. If something goes wrong, the plan bends instead of breaking.",
+        tipNiceHigh: "Nice-to-haves are taking {x}% of the money. If the budget ever tightens, that is the first place to cut.",
+        tipSmall: "Small budget? That is where wisdom matters most. Fund the MUST items fully before a single coin goes to nice-to-haves.",
+        tipOver: "You are over budget. Smart Allocate will trim nice-to-haves first, then the should-haves — the musts stay whole.",
+        tipLock: "Tap 🔒 to lock an item at its amount. Smart Allocate will never move a locked item.",
+        tipPrio: "Tap a MUST / SHOULD / NICE badge to change an item's priority. Smart Allocate protects MUST items first.",
+        planHead: "SG BUDGET WISE — MY PLAN", planForLine: "Plan for", planTotal: "Total budget",
+        rules: [
+          ["Fund the musts first", "Needs before wants, always. A budget that covers the musts can survive almost anything."],
+          ["Keep a 10% cushion", "Prices rise, things break, guests multiply. The cushion is what turns a surprise into a small story, not a disaster."],
+          ["Small is not weak", "A small budget divided wisely beats a big budget spent blindly. Intelligence is the real currency."],
+          ["Review before you spend", "Read the plan once more before the first coin moves. Five quiet minutes save more than five hours of regret."]
+        ]
+      },
+      ja: {
+        tagline: "大きくても小さくても、すべての予算には賢い計画がふさわしい。金額と目的を入れれば、お金を知恵で割り振ります。",
+        totalLabel: "予算の総額", planFor: "何のためのお金ですか？", allocTitle: "割り振り",
+        addCat: "項目を追加", rebalance: "計画に戻す",
+        tight: "節約モード", tightHint: "小さな予算のために：まず「あったらいいもの」を削り、「必須」と安全クッションを守ります。",
+        summary: "全体像", totalLab: "予算", allocated: "計画済み", leftLab: "未計画", cushion: "安全クッション",
+        smart: "スマート配分", copy: "計画をコピー", download: "計画をダウンロード", copied: "コピーしました ✓",
+        tipsTitle: "賢い一手", rulesTitle: "4つの黄金ルール",
+        foot: "SG BUDGET WISE · 賢い計画は大きな財布に勝る · Created by Nick Santiago",
+        must: "必須", should: "大切", nice: "贅沢",
+        ofBudget: "（予算比）", newItem: "新しい項目",
+        verdictOk: "バランス良好 — すべてのお金に役割があります。賢い！",
+        verdictOver: "{x} オーバーです。まず「贅沢」を削りましょう — 「必須」は守ります。",
+        verdictUnder: "{x} がまだ未計画です。すべてのお金に役割を — またはクッションを増やしましょう。",
+        tipCushionLow: "安全クッションが10%未満です。賢い予算は必ずクッションを残します — 予想外は計画の一部です。",
+        tipCushionGood: "クッションは {x}% 確保されています。何か起きても、計画は折れずに曲がります。",
+        tipNiceHigh: "「贅沢」が全体の {x}% を占めています。予算が苦しくなったら、最初に削るのはここです。",
+        tipSmall: "小さな予算こそ、知恵が一番大切です。「贅沢」に1円回す前に、「必須」を完全にまかないましょう。",
+        tipOver: "予算オーバーです。スマート配分は「贅沢」→「大切」の順に削り、「必須」は守ります。",
+        tipLock: "🔒 を押すと項目の金額が固定されます。スマート配分は固定した項目を動かしません。",
+        tipPrio: "必須／大切／贅沢 のバッジを押すと優先度が変わります。スマート配分は「必須」を最優先で守ります。",
+        planHead: "SG BUDGET WISE — 私の計画", planForLine: "目的", planTotal: "予算総額",
+        rules: [
+          ["必須を最初にまかなう", "欲しいものより必要なものを先に。必須をまかなえた予算は、ほとんど何にでも耐えられます。"],
+          ["10%のクッションを残す", "値上がり、故障、人数の増加。クッションがあれば、予想外は災害ではなく小さな出来事で済みます。"],
+          ["小さいは弱くない", "賢く割り振った小さな予算は、やみくもに使った大きな予算に勝ります。本当の通貨は知恵です。"],
+          ["使う前に見直す", "最初のお金が動く前に、計画をもう一度読みましょう。静かな5分が、後悔の5時間を救います。"]
+        ]
+      },
+      es: {
+        tagline: "Grande o pequeño, todo presupuesto merece un plan sabio. Dile el dinero y la misión: reparte el dinero con inteligencia.",
+        totalLabel: "Tu presupuesto total", planFor: "¿Para qué es el dinero?", allocTitle: "La distribución",
+        addCat: "Añadir un rubro", rebalance: "Volver al plan",
+        tight: "Modo presupuesto ajustado", tightHint: "Para presupuestos pequeños: recorta primero los gustos y protege lo indispensable y el colchón de seguridad.",
+        summary: "El panorama", totalLab: "Presupuesto", allocated: "Planificado", leftLab: "Sin planificar", cushion: "Colchón de seguridad",
+        smart: "Distribución inteligente", copy: "Copiar mi plan", download: "Descargar mi plan", copied: "Plan copiado ✓",
+        tipsTitle: "Movidas sabias", rulesTitle: "Las cuatro reglas de oro",
+        foot: "SG BUDGET WISE · Un plan sabio vence a una billetera grande. · Created by Nick Santiago",
+        must: "DEBE", should: "CONVIENE", nice: "GUSTO",
+        ofBudget: "del presupuesto", newItem: "Nuevo rubro",
+        verdictOk: "Equilibrado: cada moneda tiene un trabajo. ¡Sabio!",
+        verdictOver: "Te pasas por {x}. Recorta primero los GUSTOS, nunca lo indispensable.",
+        verdictUnder: "Aún quedan {x} sin planificar. Dale un trabajo a cada moneda, o haz crecer el colchón.",
+        tipCushionLow: "Tu colchón de seguridad está por debajo del 10%. Todo presupuesto sabio guarda un colchón: las sorpresas son parte de todo plan.",
+        tipCushionGood: "Colchón protegido con {x}%. Si algo sale mal, el plan se dobla en vez de romperse.",
+        tipNiceHigh: "Los gustos ocupan el {x}% del dinero. Si el presupuesto aprieta, ese es el primer lugar para recortar.",
+        tipSmall: "¿Presupuesto pequeño? Ahí la sabiduría importa más. Cubre por completo lo que DEBE ir antes de dar una sola moneda a los gustos.",
+        tipOver: "Estás sobre el presupuesto. La distribución inteligente recorta gustos primero, luego lo que conviene; lo indispensable queda intacto.",
+        tipLock: "Toca 🔒 para fijar un rubro en su monto. La distribución inteligente nunca moverá un rubro fijado.",
+        tipPrio: "Toca la etiqueta DEBE / CONVIENE / GUSTO para cambiar la prioridad. La distribución inteligente protege primero lo que DEBE ir.",
+        planHead: "SG BUDGET WISE — MI PLAN", planForLine: "Plan para", planTotal: "Presupuesto total",
+        rules: [
+          ["Cubre primero lo indispensable", "Necesidades antes que deseos, siempre. Un presupuesto que cubre lo indispensable sobrevive a casi todo."],
+          ["Guarda un colchón del 10%", "Los precios suben, las cosas se rompen, los invitados se multiplican. El colchón convierte una sorpresa en una anécdota, no en un desastre."],
+          ["Pequeño no es débil", "Un presupuesto pequeño repartido con sabiduría vence a uno grande gastado a ciegas. La verdadera moneda es la inteligencia."],
+          ["Revisa antes de gastar", "Lee el plan una vez más antes de que se mueva la primera moneda. Cinco minutos tranquilos ahorran cinco horas de arrepentimiento."]
+        ]
+      }
+    };
+
+    function N(en, ja, es){ return { en: en, ja: ja, es: es }; }
+    function C(name, pct, prio, cushion){ return { name: name, pct: pct, prio: prio, cushion: !!cushion }; }
+
+    var SCENARIOS = [
+      { id: "party", emo: "🎂", name: N("Birthday / Party", "誕生日・パーティー", "Cumpleaños / Fiesta"),
+        tip: N("Food is the memory guests take home — fund it first, decorate with what is left.", "料理はゲストが持ち帰る思い出です。まず料理をまかない、飾りは残りで。", "La comida es el recuerdo que los invitados se llevan: fíndala primero y decora con lo que quede."),
+        cats: [
+          C(N("Food & drinks", "食べ物と飲み物", "Comida y bebidas"), 35, "must"),
+          C(N("Venue / place", "会場", "Lugar del evento"), 15, "should"),
+          C(N("Cake", "ケーキ", "Pastel"), 10, "must"),
+          C(N("Decorations", "飾り付け", "Decoración"), 10, "nice"),
+          C(N("Music & fun", "音楽と余興", "Música y diversión"), 10, "nice"),
+          C(N("Games & prizes", "ゲームと賞品", "Juegos y premios"), 5, "nice"),
+          C(N("Photo & video", "写真と動画", "Foto y video"), 5, "should"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "wedding", emo: "💒", name: N("Wedding", "結婚式", "Boda"),
+        tip: N("Guests remember three things: the food, the music and the joy. Fund those before the fancy extras.", "ゲストが覚えているのは料理、音楽、そして幸せな空気。高級な小物より先にこの3つを。", "Los invitados recuerdan tres cosas: la comida, la música y la alegría. Financia eso antes que los lujos."),
+        cats: [
+          C(N("Venue & catering", "会場と料理", "Lugar y banquete"), 40, "must"),
+          C(N("Clothes & attire", "衣装", "Vestuario"), 12, "must"),
+          C(N("Photo & video", "写真と動画", "Foto y video"), 10, "must"),
+          C(N("Rings", "指輪", "Anillos"), 6, "must"),
+          C(N("Flowers & decor", "花と装飾", "Flores y decoración"), 8, "should"),
+          C(N("Music", "音楽", "Música"), 5, "should"),
+          C(N("Cake", "ケーキ", "Pastel"), 4, "should"),
+          C(N("Invitations", "招待状", "Invitaciones"), 3, "nice"),
+          C(N("Favours & extras", "引き出物とその他", "Recuerdos y extras"), 2, "nice"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "trip", emo: "✈️", name: N("Travel Trip", "旅行", "Viaje"),
+        tip: N("Book transport and the bed first — a trip with no way home is not a trip, it is a trap.", "まず交通と宿を確保しましょう。帰り道のない旅行は、旅行ではなく罠です。", "Reserva primero el transporte y la cama: un viaje sin forma de volver no es un viaje, es una trampa."),
+        cats: [
+          C(N("Transport", "交通費", "Transporte"), 30, "must"),
+          C(N("Place to stay", "宿泊", "Alojamiento"), 25, "must"),
+          C(N("Food", "食費", "Comida"), 18, "must"),
+          C(N("Activities & sights", "観光と体験", "Actividades y visitas"), 12, "should"),
+          C(N("Shopping & souvenirs", "買い物とお土産", "Compras y recuerdos"), 5, "nice"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "home", emo: "🏠", name: N("Monthly Home", "毎月の家計", "Hogar mensual"),
+        tip: N("Pay the roof, the food and the lights first. A calm home is built on boring bills paid on time.", "まず家賃、食費、光熱費。落ち着いた暮らしは、地味な支払いを期日通りに払うことから生まれます。", "Paga primero el techo, la comida y los servicios. Un hogar tranquilo se construye con cuentas aburridas pagadas a tiempo."),
+        cats: [
+          C(N("Rent / home", "家賃・住宅", "Renta / vivienda"), 30, "must"),
+          C(N("Food & groceries", "食費と日用品", "Comida y mercado"), 20, "must"),
+          C(N("Utilities", "光熱費・通信", "Servicios"), 10, "must"),
+          C(N("Savings", "貯金", "Ahorro"), 10, "must"),
+          C(N("Transport", "交通費", "Transporte"), 8, "must"),
+          C(N("Health", "健康・医療", "Salud"), 7, "must"),
+          C(N("Fun & eating out", "楽しみと外食", "Diversión y salidas"), 5, "nice"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "emergency", emo: "🚨", name: N("Emergency Ready", "防災の備え", "Listo para emergencias"),
+        tip: N("Cash and water outrank gadgets. In a disaster, the simplest supplies are the most precious.", "現金と水はガジェットより上位です。災害時、一番シンプルな備えが一番貴重です。", "El efectivo y el agua superan a los aparatos. En un desastre, lo más simple es lo más valioso."),
+        cats: [
+          C(N("Cash reserve", "現金の備え", "Reserva en efectivo"), 30, "must"),
+          C(N("Food & water stock", "食料と水の備蓄", "Reserva de comida y agua"), 25, "must"),
+          C(N("Medicine & first aid", "薬と救急用品", "Medicinas y primeros auxilios"), 15, "must"),
+          C(N("Power & light", "電源と明かり", "Energía y luz"), 10, "should"),
+          C(N("Documents & copies", "書類とコピー", "Documentos y copias"), 5, "should"),
+          C(N("Family & pet needs", "家族とペット", "Familia y mascotas"), 5, "should"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "business", emo: "💼", name: N("Small Business", "小さなビジネス", "Pequeño negocio"),
+        tip: N("Stock that sells beats ads that shout. Fill the shelves first, then tell the world.", "叫ぶ広告より、売れる在庫。まず棚を満たしてから、世界に知らせましょう。", "El inventario que se vende vence a la publicidad que grita. Llena los estantes primero, luego avisa al mundo."),
+        cats: [
+          C(N("Stock & supplies", "在庫と材料", "Inventario y materiales"), 35, "must"),
+          C(N("Tools & equipment", "道具と機材", "Herramientas y equipo"), 15, "must"),
+          C(N("Fees & permits", "手数料と許可", "Cuotas y permisos"), 10, "must"),
+          C(N("Marketing", "宣伝", "Publicidad"), 10, "should"),
+          C(N("Delivery", "配送", "Entregas"), 8, "should"),
+          C(N("Packaging", "包装", "Empaque"), 7, "should"),
+          C(N("Savings", "積み立て", "Ahorro"), 5, "should"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "school", emo: "🎓", name: N("School & Study", "学校と勉強", "Escuela y estudio"),
+        tip: N("Fees and books open the door; gadgets just decorate it. Fund the door first.", "学費と本が扉を開きます。ガジェットは扉の飾りです。まず扉をまかないましょう。", "Las cuotas y los libros abren la puerta; los aparatos solo la decoran. Financia la puerta primero."),
+        cats: [
+          C(N("Fees & tuition", "学費", "Cuotas y matrícula"), 40, "must"),
+          C(N("Books & materials", "本と教材", "Libros y materiales"), 15, "must"),
+          C(N("Uniform / clothes", "制服と服", "Uniforme / ropa"), 10, "must"),
+          C(N("Transport", "通学費", "Transporte"), 10, "must"),
+          C(N("Food allowance", "食費", "Dinero para comida"), 10, "must"),
+          C(N("Gadgets", "ガジェット", "Aparatos"), 5, "nice"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "holiday", emo: "🎄", name: N("Holidays & Gifts", "祝日と贈り物", "Fiestas y regalos"),
+        tip: N("Write the gift list before the shops write it for you. A list is a budget's best friend.", "お店に決められる前に、贈り物リストを書きましょう。リストは予算の最良の友です。", "Escribe la lista de regalos antes de que las tiendas la escriban por ti. Una lista es la mejor amiga del presupuesto."),
+        cats: [
+          C(N("Gifts", "贈り物", "Regalos"), 35, "must"),
+          C(N("Festive food", "ごちそう", "Comida festiva"), 25, "must"),
+          C(N("Travel home", "帰省の交通費", "Viaje a casa"), 12, "should"),
+          C(N("Decorations", "飾り付け", "Decoración"), 8, "nice"),
+          C(N("Giving & charity", "寄付と分かち合い", "Donaciones"), 5, "should"),
+          C(N("New clothes", "新しい服", "Ropa nueva"), 5, "nice"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "camera", emo: "📷", name: N("Camera & Project", "カメラと作品作り", "Cámara y proyecto"),
+        tip: N("The best gear is the gear you can also afford to protect, power and feed with memory cards.", "最高の機材は、守れて、電源とカードも買える機材です。", "El mejor equipo es el que también puedes proteger, alimentar y surtir de tarjetas de memoria."),
+        cats: [
+          C(N("Main gear", "メイン機材", "Equipo principal"), 40, "must"),
+          C(N("Lens & accessories", "レンズと付属品", "Lentes y accesorios"), 20, "must"),
+          C(N("Memory & batteries", "メモリーと電池", "Memoria y baterías"), 8, "must"),
+          C(N("Bag & protection", "バッグと保護", "Bolso y protección"), 7, "should"),
+          C(N("Storage & software", "保存とソフト", "Almacenamiento y software"), 5, "should"),
+          C(N("Repairs reserve", "修理の備え", "Reserva para reparaciones"), 5, "should"),
+          C(N("Learning", "学び", "Aprendizaje"), 5, "nice"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] },
+      { id: "custom", emo: "✏️", name: N("My Own Plan", "自分の計画", "Mi propio plan"),
+        tip: N("Rename the items, set the priorities, and let Smart Allocate do the heavy lifting.", "項目名を変えて、優先度を決めれば、あとはスマート配分におまかせです。", "Renombra los rubros, fija las prioridades y deja que la distribución inteligente haga el trabajo pesado."),
+        cats: [
+          C(N("First thing", "いちばん大切なもの", "Lo primero"), 45, "must"),
+          C(N("Second thing", "二番目のもの", "Lo segundo"), 30, "should"),
+          C(N("Third thing", "三番目のもの", "Lo tercero"), 15, "nice"),
+          C(N("Safety cushion", "安全クッション", "Colchón de seguridad"), 10, "must", true)
+        ] }
+    ];
+
+    var QUICK = {
+      JPY: [5000, 10000, 30000, 50000, 100000, 300000],
+      PHP: [1000, 3000, 5000, 10000, 30000, 50000],
+      USD: [100, 300, 500, 1000, 3000, 5000]
+    };
+    var SYM = { JPY: "¥", PHP: "₱", USD: "$" };
+    var SMALL_LIMIT = { JPY: 20000, PHP: 5000, USD: 300 };
+
+    /* ================= state ================= */
+    var uid = 0;
+    var state = { lang: "en", cur: "JPY", total: 50000, scenId: "party", tight: false, cats: [] };
+
+    function t(key){ return I18N[state.lang][key] || I18N.en[key] || key; }
+    function fmt(n){
+      return new Intl.NumberFormat("en-US", { style: "currency", currency: state.cur, maximumFractionDigits: 0 }).format(Math.round(n));
+    }
+    function scenById(id){ for (var i = 0; i < SCENARIOS.length; i++) if (SCENARIOS[i].id === id) return SCENARIOS[i]; return SCENARIOS[0]; }
+    function loadScenario(id){
+      var s = scenById(id);
+      state.scenId = id;
+      state.cats = s.cats.map(function(c){
+        uid++;
+        return { uid: uid, name: c.name, custom: null, pct: c.pct, base: c.pct, prio: c.prio, cushion: c.cushion, locked: false };
+      });
+    }
+    function catName(c){ return c.custom !== null ? c.custom : c.name[state.lang]; }
+    function sumPct(){ return state.cats.reduce(function(a, c){ return a + c.pct; }, 0); }
+    function cushionPct(){
+      var s = 0; state.cats.forEach(function(c){ if (c.cushion) s += c.pct; }); return s;
+    }
+    function nicePct(){
+      var s = 0; state.cats.forEach(function(c){ if (c.prio === "nice") s += c.pct; }); return s;
+    }
+    function amt(c){ return state.total * c.pct / 100; }
+
+    /* ================= allocation intelligence ================= */
+    function smartAllocate(){
+      var total = sumPct();
+      var free = state.cats.filter(function(c){ return !c.locked; });
+      if (!free.length) return;
+      if (total > 100.01){
+        var over = total - 100;
+        var order = ["nice", "should", "must"];
+        for (var o = 0; o < order.length && over > 0.001; o++){
+          var group = free.filter(function(c){ return c.prio === order[o]; });
+          var gsum = group.reduce(function(a, c){ return a + c.pct; }, 0);
+          if (gsum <= 0) continue;
+          var cut = Math.min(over, gsum);
+          group.forEach(function(c){ c.pct = Math.max(0, c.pct - cut * (c.pct / gsum)); });
+          over -= cut;
+        }
+      } else if (total < 99.99){
+        var under = 100 - total;
+        var cush = free.filter(function(c){ return c.cushion; });
+        var musts = free.filter(function(c){ return c.prio === "must" && !c.cushion; });
+        if (cush.length){
+          var csum = cush.reduce(function(a, c){ return a + c.pct; }, 0);
+          var target = Math.max(csum, 10);
+          var toCush = Math.min(under, Math.max(0, target - csum) + under * 0.5);
+          cush.forEach(function(c){ c.pct += toCush * (csum > 0 ? c.pct / csum : 1 / cush.length); });
+          under -= toCush;
+        }
+        if (under > 0.001){
+          var pool = musts.length ? musts : free;
+          var psum = pool.reduce(function(a, c){ return a + c.pct; }, 0);
+          pool.forEach(function(c){ c.pct += under * (psum > 0 ? c.pct / psum : 1 / pool.length); });
+        }
+      }
+      normalize();
+    }
+    function normalize(){
+      var total = sumPct();
+      if (total <= 0) return;
+      var diff = 100 - total;
+      if (Math.abs(diff) < 0.6){
+        var best = null;
+        state.cats.forEach(function(c){ if (!c.locked && (best === null || c.pct > best.pct)) best = c; });
+        if (best) best.pct = Math.max(0, best.pct + diff);
+      }
+    }
+    function applyTight(on){
+      state.cats.forEach(function(c){
+        if (c.locked) return;
+        if (on){
+          if (c.cushion) c.pct = Math.max(c.pct, 10);
+          else if (c.prio === "nice") c.pct = c.base * 0.4;
+          else if (c.prio === "should") c.pct = c.base * 0.75;
+          else c.pct = c.base;
+        } else {
+          c.pct = c.base;
+        }
+      });
+      if (on) smartAllocate(); else normalize();
+    }
+
+    /* ================= rendering ================= */
+    var $ = function(id){ return document.getElementById(id); };
+
+    function renderStatic(){
+      document.querySelectorAll("[data-i18n]").forEach(function(el){ el.textContent = t(el.getAttribute("data-i18n")); });
+      document.documentElement.lang = state.lang;
+      var rules = $("rules"); rules.innerHTML = "";
+      t("rules") && I18N[state.lang].rules.forEach(function(r, i){
+        var d = document.createElement("div"); d.className = "rule";
+        d.innerHTML = '<div class="rn">' + (i + 1) + '</div><h3></h3><p></p>';
+        d.querySelector("h3").textContent = r[0];
+        d.querySelector("p").textContent = r[1];
+        rules.appendChild(d);
+      });
+      renderChips(); renderScenarios();
+    }
+    function renderChips(){
+      var box = $("quickChips"); box.innerHTML = "";
+      QUICK[state.cur].forEach(function(v){
+        var b = document.createElement("button"); b.type = "button";
+        b.textContent = fmt(v);
+        b.addEventListener("click", function(){ state.total = v; $("totalInput").value = v; refresh(); });
+        box.appendChild(b);
+      });
+    }
+    function renderScenarios(){
+      var box = $("scenarios"); box.innerHTML = "";
+      SCENARIOS.forEach(function(s){
+        var b = document.createElement("button"); b.type = "button";
+        b.className = "scen" + (s.id === state.scenId ? " on" : "");
+        var emo = document.createElement("span"); emo.className = "emo"; emo.textContent = s.emo;
+        var nm = document.createElement("span"); nm.textContent = s.name[state.lang];
+        b.appendChild(emo); b.appendChild(nm);
+        b.addEventListener("click", function(){
+          loadScenario(s.id);
+          state.tight = false; $("tightToggle").checked = false;
+          renderScenarios(); renderCats(); refresh();
+        });
+        box.appendChild(b);
+      });
+    }
+    function renderCats(){
+      var list = $("catList"); list.innerHTML = "";
+      state.cats.forEach(function(c, idx){
+        var row = document.createElement("div"); row.className = "cat"; row.dataset.uid = c.uid;
+
+        var top = document.createElement("div"); top.className = "cat-top";
+        var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[idx % COLORS.length];
+        var name = document.createElement("input"); name.className = "cat-name"; name.type = "text";
+        name.value = catName(c); name.setAttribute("aria-label", "Item name");
+        name.addEventListener("input", function(){ c.custom = name.value; refreshLegendOnly(); });
+        var prio = document.createElement("button"); prio.type = "button";
+        prio.className = "prio " + c.prio; prio.textContent = t(c.prio);
+        prio.title = t("tipPrio");
+        prio.addEventListener("click", function(){
+          c.prio = c.prio === "must" ? "should" : (c.prio === "should" ? "nice" : "must");
+          renderCats(); refresh();
+        });
+        var lock = document.createElement("button"); lock.type = "button";
+        lock.className = "iconbtn" + (c.locked ? " locked" : ""); lock.textContent = c.locked ? "🔒" : "🔓";
+        lock.title = t("tipLock");
+        lock.addEventListener("click", function(){ c.locked = !c.locked; renderCats(); refresh(); });
+        var del = document.createElement("button"); del.type = "button";
+        del.className = "iconbtn"; del.textContent = "✕"; del.setAttribute("aria-label", "Remove item");
+        del.addEventListener("click", function(){
+          state.cats = state.cats.filter(function(x){ return x.uid !== c.uid; });
+          renderCats(); refresh();
+        });
+        top.appendChild(dot); top.appendChild(name); top.appendChild(prio); top.appendChild(lock); top.appendChild(del);
+
+        var mid = document.createElement("div"); mid.className = "cat-mid";
+        var range = document.createElement("input"); range.type = "range"; range.min = "0"; range.max = "100"; range.step = "0.5";
+        range.value = c.pct; range.setAttribute("aria-label", "Percent");
+        var pctbox = document.createElement("div"); pctbox.className = "pctbox";
+        var pctIn = document.createElement("input"); pctIn.type = "number"; pctIn.min = "0"; pctIn.max = "100"; pctIn.step = "0.5";
+        pctIn.value = Math.round(c.pct * 10) / 10; pctIn.setAttribute("aria-label", "Percent value");
+        var pctSym = document.createElement("span"); pctSym.textContent = "%";
+        pctbox.appendChild(pctIn); pctbox.appendChild(pctSym);
+        mid.appendChild(range); mid.appendChild(pctbox);
+
+        var amtLine = document.createElement("div"); amtLine.className = "cat-amt";
+
+        range.addEventListener("input", function(){
+          c.pct = parseFloat(range.value) || 0;
+          pctIn.value = Math.round(c.pct * 10) / 10;
+          refresh();
+        });
+        pctIn.addEventListener("change", function(){
+          c.pct = Math.min(100, Math.max(0, parseFloat(pctIn.value) || 0));
+          range.value = c.pct;
+          refresh();
+        });
+
+        row.appendChild(top); row.appendChild(mid); row.appendChild(amtLine);
+        list.appendChild(row);
+      });
+    }
+    function refreshLegendOnly(){ refresh(true); }
+
+    function refresh(skipRows){
+      var total = sumPct();
+      var allocated = state.total * total / 100;
+      var left = state.total - allocated;
+      $("sumTotal").textContent = fmt(state.total);
+      $("sumAlloc").textContent = fmt(allocated);
+      $("sumLeft").textContent = fmt(left);
+      $("sumCushion").textContent = fmt(state.total * cushionPct() / 100) + " · " + (Math.round(cushionPct() * 10) / 10) + "%";
+
+      var v = $("verdict");
+      if (Math.abs(total - 100) <= 0.6){ v.className = "verdict ok"; v.textContent = "✅ " + t("verdictOk"); }
+      else if (total > 100){ v.className = "verdict over"; v.textContent = "⚠️ " + t("verdictOver").replace("{x}", fmt(state.total * (total - 100) / 100)); }
+      else { v.className = "verdict under"; v.textContent = "🧭 " + t("verdictUnder").replace("{x}", fmt(left)); }
+
+      /* stacked bar */
+      var bar = $("stackbar"); bar.innerHTML = "";
+      state.cats.forEach(function(c, i){
+        if (c.pct <= 0) return;
+        var d = document.createElement("div");
+        d.style.width = Math.min(100, c.pct) + "%"; d.style.background = COLORS[i % COLORS.length];
+        bar.appendChild(d);
+      });
+
+      /* donut */
+      var svg = $("donut"); var NS = "http://www.w3.org/2000/svg";
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var cx = 95, cy = 95, r = 74, sw = 26, circ = 2 * Math.PI * r;
+      var bg = document.createElementNS(NS, "circle");
+      bg.setAttribute("cx", cx); bg.setAttribute("cy", cy); bg.setAttribute("r", r);
+      bg.setAttribute("fill", "none"); bg.setAttribute("stroke", "var(--panel2)"); bg.setAttribute("stroke-width", sw);
+      svg.appendChild(bg);
+      var acc = 0;
+      state.cats.forEach(function(c, i){
+        if (c.pct <= 0) return;
+        var frac = Math.min(c.pct, 100) / 100;
+        var seg = document.createElementNS(NS, "circle");
+        seg.setAttribute("cx", cx); seg.setAttribute("cy", cy); seg.setAttribute("r", r);
+        seg.setAttribute("fill", "none");
+        seg.setAttribute("stroke", COLORS[i % COLORS.length]);
+        seg.setAttribute("stroke-width", sw);
+        seg.setAttribute("stroke-dasharray", (frac * circ) + " " + circ);
+        seg.setAttribute("stroke-dashoffset", -acc * circ);
+        seg.setAttribute("transform", "rotate(-90 " + cx + " " + cy + ")");
+        svg.appendChild(seg);
+        acc += frac;
+      });
+      var tc = document.createElementNS(NS, "text");
+      tc.setAttribute("x", cx); tc.setAttribute("y", cy - 2); tc.setAttribute("text-anchor", "middle");
+      tc.setAttribute("font-size", "25"); tc.setAttribute("font-weight", "800"); tc.setAttribute("fill", "var(--ink)");
+      tc.textContent = (Math.round(total * 10) / 10) + "%";
+      svg.appendChild(tc);
+      var ts = document.createElementNS(NS, "text");
+      ts.setAttribute("x", cx); ts.setAttribute("y", cy + 20); ts.setAttribute("text-anchor", "middle");
+      ts.setAttribute("font-size", "12.5"); ts.setAttribute("font-weight", "700"); ts.setAttribute("fill", "var(--ink-soft)");
+      ts.textContent = t("allocated").toUpperCase();
+      svg.appendChild(ts);
+
+      /* legend + row amounts */
+      var leg = $("legend"); leg.innerHTML = "";
+      state.cats.forEach(function(c, i){
+        var d = document.createElement("div");
+        var dot = document.createElement("span"); dot.className = "dot"; dot.style.background = COLORS[i % COLORS.length];
+        var nm = document.createElement("span"); nm.textContent = catName(c);
+        var am = document.createElement("span"); am.className = "amt"; am.textContent = fmt(amt(c));
+        d.appendChild(dot); d.appendChild(nm); d.appendChild(am);
+        leg.appendChild(d);
+      });
+      if (!skipRows){
+        document.querySelectorAll("#catList .cat").forEach(function(row){
+          var c = null;
+          state.cats.forEach(function(x){ if (String(x.uid) === row.dataset.uid) c = x; });
+          if (!c) return;
+          var line = row.querySelector(".cat-amt");
+          line.textContent = "";
+          line.appendChild(document.createTextNode(fmt(amt(c)) + "  "));
+          var sm = document.createElement("small");
+          sm.textContent = "· " + (Math.round(c.pct * 10) / 10) + "% " + t("ofBudget");
+          line.appendChild(sm);
+        });
+      }
+      renderTips(total);
+    }
+
+    function renderTips(total){
+      var tips = [];
+      var s = scenById(state.scenId);
+      tips.push({ icon: s.emo, text: s.tip[state.lang] });
+      if (total > 100.6) tips.push({ icon: "⚠️", text: t("tipOver") });
+      if (state.total > 0 && state.total <= SMALL_LIMIT[state.cur]) tips.push({ icon: "🪙", text: t("tipSmall") });
+      if (cushionPct() < 9.4) tips.push({ icon: "🛟", text: t("tipCushionLow") });
+      else tips.push({ icon: "🛟", text: t("tipCushionGood").replace("{x}", String(Math.round(cushionPct() * 10) / 10)) });
+      if (nicePct() > 25) tips.push({ icon: "🍰", text: t("tipNiceHigh").replace("{x}", String(Math.round(nicePct()))) });
+      tips.push({ icon: "🔒", text: t("tipLock") });
+      tips.push({ icon: "🏷️", text: t("tipPrio") });
+      var ul = $("tips"); ul.innerHTML = "";
+      tips.slice(0, 5).forEach(function(tp){
+        var li = document.createElement("li");
+        var ic = document.createElement("span"); ic.className = "tic"; ic.textContent = tp.icon;
+        var tx = document.createElement("span"); tx.textContent = tp.text;
+        li.appendChild(ic); li.appendChild(tx);
+        ul.appendChild(li);
+      });
+    }
+
+    /* ================= plan export ================= */
+    function planText(){
+      var s = scenById(state.scenId);
+      var lines = [];
+      lines.push(t("planHead"));
+      lines.push(t("planForLine") + ": " + s.name[state.lang]);
+      lines.push(t("planTotal") + ": " + fmt(state.total));
+      lines.push("--------------------------------");
+      state.cats.forEach(function(c){
+        lines.push("• " + catName(c) + " [" + t(c.prio) + "] — " + fmt(amt(c)) + " (" + (Math.round(c.pct * 10) / 10) + "%)");
+      });
+      lines.push("--------------------------------");
+      lines.push(t("allocated") + ": " + fmt(state.total * sumPct() / 100) + " · " + t("cushion") + ": " + fmt(state.total * cushionPct() / 100));
+      return lines.join("\n");
+    }
+    var toastTimer = null;
+    function toast(msg){
+      var el = $("toast"); el.textContent = msg; el.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2400);
+    }
+
+    /* ================= events ================= */
+    document.querySelectorAll("[data-lang]").forEach(function(b){
+      b.addEventListener("click", function(){
+        state.lang = b.getAttribute("data-lang");
+        document.querySelectorAll("[data-lang]").forEach(function(x){ x.classList.toggle("on", x === b); });
+        renderStatic(); renderCats(); refresh();
+      });
+    });
+    document.querySelectorAll("[data-cur]").forEach(function(b){
+      b.addEventListener("click", function(){
+        state.cur = b.getAttribute("data-cur");
+        document.querySelectorAll("[data-cur]").forEach(function(x){ x.classList.toggle("on", x === b); });
+        $("curSym").textContent = SYM[state.cur];
+        renderChips(); refresh();
+      });
+    });
+    $("totalInput").addEventListener("input", function(){
+      state.total = Math.max(0, parseFloat(this.value) || 0);
+      refresh();
+    });
+    $("smartBtn").addEventListener("click", function(){ smartAllocate(); renderCats(); refresh(); });
+    $("resetBtn").addEventListener("click", function(){
+      var keepTight = state.tight;
+      loadScenario(state.scenId);
+      if (keepTight) applyTight(true);
+      renderCats(); refresh();
+    });
+    $("addBtn").addEventListener("click", function(){
+      uid++;
+      state.cats.push({ uid: uid, name: N("New item", "新しい項目", "Nuevo rubro"), custom: t("newItem"), pct: 0, base: 10, prio: "should", cushion: false, locked: false });
+      renderCats(); refresh();
+      var inputs = document.querySelectorAll("#catList .cat-name");
+      var last = inputs[inputs.length - 1];
+      if (last){ last.focus(); last.select(); }
+    });
+    $("tightToggle").addEventListener("change", function(){
+      state.tight = this.checked;
+      applyTight(state.tight);
+      renderCats(); refresh();
+    });
+    $("copyBtn").addEventListener("click", function(){
+      var text = planText();
+      function done(){ toast(t("copied")); }
+      if (navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
+      } else fallback();
+      function fallback(){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); done(); } catch (e) {}
+        document.body.removeChild(ta);
+      }
+    });
+    $("dlBtn").addEventListener("click", function(){
+      var blob = new Blob([planText()], { type: "text/plain;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "sg-budget-wise-plan.txt";
+      document.body.appendChild(a); a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+    });
+
+    /* ================= init ================= */
+    loadScenario("party");
+    renderStatic();
+    renderCats();
+    refresh();
+    </script>
+  </body>
+</html>
