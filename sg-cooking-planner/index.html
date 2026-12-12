@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:," />
+<title>SG COOKING PLANNER</title>
+<style>
+:root{
+  --bg:#FAF7F1; --surface:#FFFFFF; --surface2:#F1EADF;
+  --ink:#1C2420; --ink2:#43514A; --line:#DCD3C2;
+  --green:#1B4332; --green2:#2D6A4F; --gold:#B7791F; --goldbg:#FBF0D3;
+  --red:#B3261E; --redbg:#FDECEA; --ok:#1E7A34; --okbg:#E4F3E6;
+  --chip:#EFE9DC; --shadow:0 2px 10px rgba(27,67,50,.10);
+}
+*{box-sizing:border-box}
+html{font-size:19px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP","Segoe UI",Roboto,sans-serif;line-height:1.5}
+h1,h2,h3{font-family:Georgia,"Hiragino Mincho ProN","Times New Roman",serif;line-height:1.2;margin:0}
+button,input,select{font:inherit}
+button,[role="button"],select,input:not([type="checkbox"]){min-height:48px}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 64px}
+.hero{position:relative;border-radius:0 0 20px 20px;overflow:hidden;margin:0 -16px}
+.hero img{width:100%;height:300px;object-fit:cover;display:block}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,25,17,.25),rgba(10,25,17,.82))}
+.hero .txt{position:absolute;left:20px;right:20px;bottom:18px;color:#FFF8E7}
+.hero h1{font-size:2rem;letter-spacing:.5px}
+.hero p{margin:6px 0 0;font-size:1.05rem;color:#F3E9CF}
+.langbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px}
+.langbar button{flex:1;min-width:100px;border:3px solid var(--green);background:var(--surface);color:var(--ink);border-radius:12px;font-weight:800;padding:10px;cursor:pointer}
+.langbar button.on{background:var(--green);color:#FFF8E7}
+section{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:20px;box-shadow:var(--shadow)}
+section h2{font-size:1.45rem;color:var(--green);margin-bottom:6px}
+.sub{color:var(--ink2);margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}.hero h1{font-size:1.6rem}.hero img{height:230px}}
+label.flabel{display:block;font-weight:700;margin-bottom:6px}
+input[type=number],input[type=text],select{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chips button{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:700;cursor:pointer}
+.chips button.on{background:var(--green);border-color:var(--green);color:#FFF8E7}
+.currbar{display:flex;gap:10px}
+.currbar button{flex:1;border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font-weight:800;cursor:pointer;padding:8px}
+.currbar button.on{border-color:var(--gold);background:var(--goldbg)}
+.bigbtn{display:block;width:100%;border:none;border-radius:14px;background:var(--green);color:#FFF8E7;font-weight:800;font-size:1.1rem;padding:14px;cursor:pointer;margin-top:14px}
+.bigbtn.gold{background:var(--gold);color:#221A05}
+.bigbtn:active{transform:translateY(2px)}
+.verdict{border-radius:12px;padding:14px 16px;font-weight:700;margin-top:14px;font-size:1.05rem}
+.verdict.ok{background:var(--okbg);color:var(--ok)}
+.verdict.over{background:var(--redbg);color:var(--red)}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media(max-width:640px){.statrow{grid-template-columns:1fr}}
+.stat{background:var(--surface2,#F1EADF);background:var(--goldbg);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.35rem}
+.inggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ing{display:flex;align-items:center;gap:10px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;background:var(--surface);min-height:56px;font-weight:600;text-align:left;width:100%;color:var(--ink)}
+.ing .box{flex:0 0 28px;height:28px;border-radius:8px;border:3px solid var(--ink2);display:flex;align-items:center;justify-content:center;font-size:1rem;color:transparent}
+.ing.have{border-color:var(--green);background:var(--okbg)}
+.ing.have .box{background:var(--green);border-color:var(--green);color:#fff}
+.cat{font-weight:800;color:var(--gold);margin:16px 0 8px;font-size:.95rem;letter-spacing:.4px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+.filters button{border:2px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:800;cursor:pointer}
+.filters button.on{background:var(--gold);border-color:var(--gold);color:#221A05}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}
+.card{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.card img{width:100%;height:180px;object-fit:cover;display:block}
+.card .body{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card h3{font-size:1.25rem}
+.meta{display:flex;gap:8px;flex-wrap:wrap}
+.tag{background:var(--chip);border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:700}
+.tag.cost{background:var(--goldbg);color:var(--gold)}
+.tag.match{background:var(--okbg);color:var(--ok)}
+.desc{color:var(--ink2);margin:0}
+.inglist{font-size:.92rem;margin:0;padding-left:20px}
+.inglist .miss{color:var(--red);font-weight:700}
+.inglist .have{color:var(--ok)}
+details{border-top:1px dashed var(--line);padding-top:8px}
+summary{cursor:pointer;font-weight:800;color:var(--green);min-height:48px;display:flex;align-items:center}
+details ol{margin:6px 0 4px;padding-left:22px}
+.card .add{margin-top:auto;border:none;border-radius:12px;background:var(--green);color:#FFF8E7;font-weight:800;padding:12px;cursor:pointer;font-size:1.02rem}
+.card .add.inplan{background:var(--gold);color:#221A05}
+.planitem{display:flex;justify-content:space-between;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:10px}
+.planitem button{border:none;background:var(--redbg);color:var(--red);border-radius:10px;font-weight:800;padding:8px 14px;cursor:pointer}
+.shop li{margin-bottom:6px}
+.empty{color:var(--ink2);font-style:italic}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--green)}
+.rules li{margin-bottom:10px}
+.foot{color:var(--ink2);font-size:.9rem;text-align:center;margin-top:28px}
+.note{background:var(--goldbg);border-radius:12px;padding:12px 16px;margin-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <img src="assets/img-01.jpg" alt="Fresh vegetables and ingredients laid out on a kitchen table, ready for home cooking" />
+    <div class="shade"></div>
+    <div class="txt">
+      <h1>SG COOKING PLANNER</h1>
+      <p data-i="tagline">Good food on YOUR budget — cook first from what you already have.</p>
+    </div>
+  </div>
+
+  <div class="langbar" role="group" aria-label="Language">
+    <button id="lang-en" class="on" onclick="setLang('en')">ENGLISH</button>
+    <button id="lang-ja" onclick="setLang('ja')">日本語</button>
+    <button id="lang-es" onclick="setLang('es')">ESPAÑOL</button>
+  </div>
+
+  <!-- SETUP -->
+  <section>
+    <h2 data-i="setupT">1 · Your plan</h2>
+    <p class="sub" data-i="setupS">Set your food budget, then tell the planner what is already in your kitchen. It does the thinking from there.</p>
+    <div class="grid2">
+      <div>
+        <label class="flabel" data-i="currL">Currency</label>
+        <div class="currbar">
+          <button id="cur-JPY" class="on" onclick="setCur('JPY')">¥ JPY</button>
+          <button id="cur-PHP" onclick="setCur('PHP')">₱ PHP</button>
+          <button id="cur-USD" onclick="setCur('USD')">$ USD</button>
+        </div>
+      </div>
+      <div>
+        <label class="flabel" for="budgetIn" data-i="budgetL">Budget for this plan</label>
+        <input type="number" id="budgetIn" min="0" step="any" value="10000" oninput="onBudget()" />
+      </div>
+      <div>
+        <label class="flabel" data-i="quickL">Quick budgets</label>
+        <div class="chips" id="quickChips"></div>
+      </div>
+      <div>
+        <label class="flabel" for="servSel" data-i="servL">People eating (servings per dish)</label>
+        <select id="servSel" onchange="onServ()">
+          <option value="1">1</option><option value="2">2</option>
+          <option value="3" selected>3</option><option value="4">4</option>
+          <option value="5">5</option><option value="6">6</option>
+        </select>
+      </div>
+    </div>
+    <div class="statrow">
+      <div class="stat"><span data-i="stBudget">Budget</span><b id="stBudget">—</b></div>
+      <div class="stat"><span data-i="stPlan">Plan cost</span><b id="stPlan">—</b></div>
+      <div class="stat"><span data-i="stLeft">Left over</span><b id="stLeft">—</b></div>
+    </div>
+    <div class="verdict ok" id="verdict"></div>
+  </section>
+
+  <!-- PANTRY -->
+  <section>
+    <h2 data-i="pantryT">2 · What do you already have?</h2>
+    <p class="sub" data-i="pantryS">Tap every ingredient that is in your kitchen right now. Recipes re-rank instantly — the best match rises to the top, and your shopping list only buys what is missing.</p>
+    <div id="pantryBox"></div>
+    <button class="bigbtn gold" onclick="clearPantry()" data-i="clearPantry">Clear all</button>
+  </section>
+
+  <!-- RECIPES -->
+  <section>
+    <h2 data-i="recT">3 · Recipes that fit</h2>
+    <p class="sub" data-i="recS">Costs are honest home-cooking estimates for a Tokyo-area supermarket, for the servings you chose. Match % = how much of the recipe you can already cook from your kitchen.</p>
+    <div class="filters" id="filters"></div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <!-- PLAN + SHOPPING -->
+  <section>
+    <h2 data-i="planT">4 · My plan &amp; shopping list</h2>
+    <p class="sub" data-i="planS">Add dishes above. The shopping list below buys ONLY the ingredients you do not have — nothing wasted, nothing bought twice.</p>
+    <div id="planBox"></div>
+    <h3 style="margin:18px 0 8px" data-i="shopT">Shopping list (missing only)</h3>
+    <ul class="shop" id="shopBox"></ul>
+    <div class="note" id="saveNote"></div>
+    <button class="bigbtn" onclick="copyPlan()" data-i="copyBtn">Copy my plan &amp; shopping list</button>
+    <button class="bigbtn gold" onclick="downloadPlan()" data-i="dlBtn">Download as text file</button>
+    <p id="copyMsg" style="font-weight:700;color:var(--ok)"></p>
+  </section>
+
+  <!-- SWAPS -->
+  <section>
+    <h2 data-i="swapT">5 · No ingredient? Swap it</h2>
+    <p class="sub" data-i="swapS">A missing ingredient should never kill a meal. These swaps are the ones home cooks in Japan and the Philippines actually use.</p>
+    <div style="overflow-x:auto">
+    <table>
+      <thead><tr><th data-i="swIf">If you miss…</th><th data-i="swUse">Use instead</th></tr></thead>
+      <tbody id="swapBody"></tbody>
+    </table>
+    </div>
+  </section>
+
+  <!-- RULES -->
+  <section>
+    <h2 data-i="rulesT">6 · The Four Golden Rules of budget cooking</h2>
+    <ol class="rules" id="rulesList"></ol>
+  </section>
+
+  <p class="foot" data-i="foot">Prices are planning estimates, not shop promises — check your local store. Cook what you have first; buy only what the dish truly needs.</p>
+</div>
+
+<script>
+/* ============ DATA ============ */
+var RATES = { JPY:{r:1,sym:'¥',round:10}, PHP:{r:0.43,sym:'₱',round:10}, USD:{r:0.0067,sym:'$',round:0.5} };
+
+var ING = {
+ chicken:{en:'Chicken',ja:'鶏肉',es:'Pollo',cat:'protein',price:600},
+ pork:{en:'Pork',ja:'豚肉',es:'Cerdo',cat:'protein',price:550},
+ liver:{en:'Chicken liver',ja:'鶏レバー',es:'Hígado de pollo',cat:'protein',price:300},
+ fish:{en:'Fish (mackerel / salmon)',ja:'魚（サバ・鮭）',es:'Pescado',cat:'protein',price:500},
+ egg:{en:'Eggs',ja:'卵',es:'Huevos',cat:'protein',price:280},
+ tofu:{en:'Tofu',ja:'豆腐',es:'Tofu',cat:'protein',price:100},
+ onion:{en:'Onion',ja:'玉ねぎ',es:'Cebolla',cat:'veg',price:150},
+ garlic:{en:'Garlic',ja:'にんにく',es:'Ajo',cat:'veg',price:120},
+ ginger:{en:'Ginger',ja:'しょうが',es:'Jengibre',cat:'veg',price:150},
+ tomato:{en:'Tomato',ja:'トマト',es:'Tomate',cat:'veg',price:200},
+ potato:{en:'Potato',ja:'じゃがいも',es:'Papa',cat:'veg',price:180},
+ carrot:{en:'Carrot',ja:'にんじん',es:'Zanahoria',cat:'veg',price:150},
+ cabbage:{en:'Cabbage',ja:'キャベツ',es:'Repollo',cat:'veg',price:180},
+ eggplant:{en:'Eggplant',ja:'なす',es:'Berenjena',cat:'veg',price:200},
+ greens:{en:'Leafy greens',ja:'葉物野菜',es:'Verduras de hoja',cat:'veg',price:180},
+ pepper:{en:'Bell pepper',ja:'ピーマン',es:'Pimiento',cat:'veg',price:200},
+ rice:{en:'Rice',ja:'米',es:'Arroz',cat:'pantry',price:450},
+ noodles:{en:'Noodles (pancit / yakisoba)',ja:'麺（焼きそば等）',es:'Fideos',cat:'pantry',price:250},
+ soysauce:{en:'Soy sauce',ja:'しょうゆ',es:'Salsa de soja',cat:'pantry',price:250},
+ vinegar:{en:'Vinegar',ja:'酢',es:'Vinagre',cat:'pantry',price:180},
+ miso:{en:'Miso paste',ja:'味噌',es:'Pasta de miso',cat:'pantry',price:300},
+ curry:{en:'Curry roux',ja:'カレールー',es:'Curry en bloque',cat:'pantry',price:280},
+ oil:{en:'Cooking oil',ja:'油',es:'Aceite',cat:'pantry',price:300},
+ tamarind:{en:'Sinigang / tamarind mix',ja:'シニガンスープの素',es:'Mezcla de tamarindo',cat:'pantry',price:200}
+};
+
+var RECIPES = [
+ {id:'adobo',img:'assets/img-02.jpg',alt:'Filipino chicken adobo simmering in a dark savory sauce',cuisine:'filipino',time:40,cost:780,
+  name:{en:'Chicken Adobo',ja:'チキンアドボ',es:'Adobo de pollo'},
+  desc:{en:'The Filipino national dish — chicken braised in soy sauce, vinegar and garlic. Cheap, forgiving, and better the next day.',ja:'しょうゆ・酢・にんにくで煮込むフィリピンの国民食。安くて失敗しにくく、翌日はもっとおいしい。',es:'El plato nacional filipino: pollo guisado en salsa de soja, vinagre y ajo. Barato, fácil y aún mejor al día siguiente.'},
+  ings:['chicken','garlic','soysauce','vinegar','onion','oil','rice'],
+  steps:[{en:'Brown the chicken in oil, skin side down.',ja:'油で鶏肉を皮目から焼く。',es:'Dora el pollo en aceite, piel hacia abajo.'},
+   {en:'Add garlic and onion; cook 2 minutes.',ja:'にんにくと玉ねぎを加え2分炒める。',es:'Añade ajo y cebolla; cocina 2 minutos.'},
+   {en:'Pour in soy sauce, vinegar and a cup of water. Do not stir for 5 minutes.',ja:'しょうゆ・酢・水1カップを入れ、5分は混ぜない。',es:'Vierte soja, vinagre y una taza de agua. No remuevas por 5 minutos.'},
+   {en:'Simmer 25 minutes until the sauce shines. Serve over rice.',ja:'25分煮て照りが出たら、ご飯にのせて完成。',es:'Cocina 25 minutos hasta que la salsa brille. Sirve con arroz.'}]},
+ {id:'atay',img:'assets/img-03.jpg',alt:'Adobong atay — chicken liver adobo in a glossy dark sauce in a white bowl',cuisine:'filipino',time:25,cost:480,badge:'solo',
+  name:{en:'Adobong Atay (Chicken Liver Adobo)',ja:'アドボン・アタイ（鶏レバーのアドボ）',es:'Adobong atay (hígado de pollo)'},
+  desc:{en:'Nick\u2019s personal favourite — rich chicken liver in adobo sauce. Liver is one of the cheapest, most nutritious cuts in the shop, and this dish is sized for one happy cook.',ja:'ニックのお気に入り。鶏レバーは安くて栄養たっぷり。これは作る人のための一皿。',es:'El favorito personal de Nick: hígado de pollo en salsa adobo. El hígado es de lo más barato y nutritivo de la tienda; este plato es para un cocinero feliz.'},
+  ings:['liver','garlic','soysauce','vinegar','onion','oil','rice'],
+  steps:[{en:'Rinse the liver gently and drain well.',ja:'レバーをやさしく洗い、水気を切る。',es:'Enjuaga el hígado con cuidado y escúrrelo bien.'},
+   {en:'Sauté garlic and onion until soft.',ja:'にんにくと玉ねぎを柔らかくなるまで炒める。',es:'Sofríe ajo y cebolla hasta que estén blandos.'},
+   {en:'Add liver; sear 3 minutes without breaking it.',ja:'レバーを加え、崩さないように3分焼く。',es:'Añade el hígado; sella 3 minutos sin romperlo.'},
+   {en:'Add soy sauce and vinegar, simmer 8 minutes. Rest, then serve on rice.',ja:'しょうゆと酢を加え8分煮る。少し休ませてご飯に。',es:'Añade soja y vinagre, cocina 8 minutos. Reposa y sirve con arroz.'}]},
+ {id:'sinigang',img:'assets/img-04.jpg',alt:'Pork sinigang — Filipino sour soup with vegetables in a red bowl',cuisine:'filipino',time:45,cost:920,
+  name:{en:'Pork Sinigang',ja:'ポーク・シニガン',es:'Sinigang de cerdo'},
+  desc:{en:'Comforting sour soup with pork and lots of vegetables. One pot feeds the family, and the vegetables stretch a small amount of meat a long way.',ja:'豚肉と野菜たっぷりの酸っぱいスープ。一鍋で家族分、野菜で少量のお肉を賢く増やす。',es:'Sopa agria reconfortante con cerdo y muchas verduras. Una olla alimenta a la familia y las verduras rinden poca carne.'},
+  ings:['pork','tamarind','tomato','onion','eggplant','greens','rice'],
+  steps:[{en:'Boil pork in water 20 minutes; skim the foam.',ja:'豚肉を20分ゆで、アクを取る。',es:'Hierve el cerdo 20 minutos; retira la espuma.'},
+   {en:'Add tomato and onion; cook 5 minutes.',ja:'トマトと玉ねぎを加え5分煮る。',es:'Añade tomate y cebolla; cocina 5 minutos.'},
+   {en:'Add eggplant, then the sinigang mix; simmer 8 minutes.',ja:'なすとシニガンの素を加え8分煮る。',es:'Añade berenjena y la mezcla sinigang; cocina 8 minutos.'},
+   {en:'Add greens last, 1 minute. Taste — sour first, salt second.',ja:'葉物は最後に1分。味見は「酸味→塩」の順で。',es:'Las hojas al final, 1 minuto. Prueba: primero agrio, luego sal.'}]},
+ {id:'tinola',img:'assets/img-05.jpg',alt:'Chicken tinola — clear ginger chicken soup with greens',cuisine:'filipino',time:35,cost:720,
+  name:{en:'Chicken Tinola',ja:'チキン・ティノーラ',es:'Tinola de pollo'},
+  desc:{en:'Clear ginger chicken soup — light, warming, and kind to a tired body after a long shift. Ginger does the heavy lifting.',ja:'しょうが香る澄んだ鶏スープ。仕事終わりの体にやさしい一杯。',es:'Sopa clara de pollo con jengibre: ligera, cálida y amable tras un turno largo.'},
+  ings:['chicken','ginger','garlic','onion','greens','rice'],
+  steps:[{en:'Sauté ginger, garlic and onion until fragrant.',ja:'しょうが・にんにく・玉ねぎを香りが出るまで炒める。',es:'Sofríe jengibre, ajo y cebolla hasta que perfumen.'},
+   {en:'Add chicken; cook until lightly golden.',ja:'鶏肉を加え、うっすら焼き色をつける。',es:'Añade el pollo; cocina hasta dorar ligeramente.'},
+   {en:'Add 5 cups water; simmer 25 minutes.',ja:'水5カップを加え25分煮る。',es:'Añade 5 tazas de agua; cocina 25 minutos.'},
+   {en:'Add greens for the last 2 minutes. Serve hot with rice.',ja:'葉物は最後の2分。熱々をご飯と一緒に。',es:'Las hojas los últimos 2 minutos. Sirve caliente con arroz.'}]},
+ {id:'pancit',img:'assets/img-06.jpg',alt:'Pancit canton — Filipino stir-fried noodles with vegetables',cuisine:'filipino',time:25,cost:680,
+  name:{en:'Pancit Canton',ja:'パンシット・カントン',es:'Pancit cantón'},
+  desc:{en:'Stir-fried noodles loaded with vegetables. The party dish that feeds many for little — vegetables are the star, meat is just a guest.',ja:'野菜たっぷりの焼きそば風ヌードル。野菜が主役、お肉はゲスト。安く大勢を満たす一皿。',es:'Fideos salteados con muchas verduras. Las verduras son la estrella; la carne solo es invitada.'},
+  ings:['noodles','cabbage','carrot','onion','garlic','soysauce','oil','chicken'],
+  steps:[{en:'Soak or boil noodles until just soft; drain.',ja:'麺をやわらかく戻し、水気を切る。',es:'Remoja o hierve los fideos hasta que estén suaves; escurre.'},
+   {en:'Stir-fry chicken, garlic and onion in a hot pan.',ja:'熱いフライパンで鶏肉・にんにく・玉ねぎを炒める。',es:'Saltea pollo, ajo y cebolla en sartén caliente.'},
+   {en:'Add carrot and cabbage; cook 3 minutes, keep the crunch.',ja:'にんじんとキャベツを加え3分、歯ごたえを残す。',es:'Añade zanahoria y repollo; 3 minutos, que queden crujientes.'},
+   {en:'Toss in noodles and soy sauce; mix well for 2 minutes.',ja:'麺としょうゆを加え2分よく混ぜる。',es:'Mezcla los fideos y la soja; revuelve 2 minutos.'}]},
+ {id:'curry',img:'assets/img-07.jpg',alt:'Japanese curry rice with potato and carrot in a striped bowl',cuisine:'japanese',time:40,cost:840,
+  name:{en:'Japanese Curry Rice',ja:'カレーライス',es:'Curry japonés con arroz'},
+  desc:{en:'The great budget extender — potato and carrot carry the dish, curry roux makes a little meat taste like a feast. Freezes beautifully for busy weeks.',ja:'節約の味方。じゃがいもとにんじんが主役で、少量のお肉がごちそうに。冷凍もできる。',es:'El gran aliado del presupuesto: papa y zanahoria llevan el plato y poco de carne sabe a fiesta. Se congela muy bien.'},
+  ings:['curry','potato','carrot','onion','pork','rice','oil'],
+  steps:[{en:'Stir-fry pork and onion in oil 5 minutes.',ja:'豚肉と玉ねぎを油で5分炒める。',es:'Saltea cerdo y cebolla en aceite 5 minutos.'},
+   {en:'Add potato, carrot and 4 cups water; simmer 15 minutes.',ja:'じゃがいも・にんじん・水4カップを加え15分煮る。',es:'Añade papa, zanahoria y 4 tazas de agua; 15 minutos.'},
+   {en:'Turn off the heat, melt in the curry roux.',ja:'火を止めてルーを溶かす。',es:'Apaga el fuego y disuelve el curry.'},
+   {en:'Simmer 5 more minutes until thick. Serve over rice.',ja:'さらに5分煮てとろみがついたらご飯に。',es:'Cocina 5 minutos más hasta espesar. Sirve con arroz.'}]},
+ {id:'yasai',img:'assets/img-08.jpg',alt:'Yasai itame — Japanese stir-fried vegetables with pork and rice',cuisine:'japanese',time:15,cost:590,
+  name:{en:'Yasai Itame (Vegetable Stir-Fry)',ja:'野菜炒め',es:'Yasai itame (verduras salteadas)'},
+  desc:{en:'The fastest dinner in Japan — whatever vegetables are cheap this week, stir-fried hot with a little pork. The true \u201ccook what you have\u201d dish.',ja:'今週安い野菜を強火で炒めるだけ。「あるもので作る」の代表格。',es:'La cena más rápida de Japón: las verduras baratas de la semana, salteadas con un poco de cerdo.'},
+  ings:['cabbage','carrot','pepper','onion','pork','oil','soysauce','rice'],
+  steps:[{en:'Cut everything before you start — this cooks fast.',ja:'炒め始める前に全部切っておく。',es:'Corta todo antes de empezar: se cocina rápido.'},
+   {en:'Hot pan, oil, pork first — 3 minutes.',ja:'熱いフライパンに油、まず豚肉3分。',es:'Sartén caliente, aceite, primero el cerdo: 3 minutos.'},
+   {en:'Add hard vegetables (carrot, onion), then soft ones (cabbage, pepper).',ja:'硬い野菜→柔らかい野菜の順に加える。',es:'Añade primero las verduras duras, luego las blandas.'},
+   {en:'Splash of soy sauce, 1 more minute. Serve on rice.',ja:'しょうゆを回しかけ1分。ご飯にのせて完成。',es:'Un chorro de soja, 1 minuto más. Sirve con arroz.'}]},
+ {id:'chahan',img:'assets/img-09.jpg',alt:'Chahan — Japanese fried rice with green onions in a patterned bowl',cuisine:'japanese',time:15,cost:420,
+  name:{en:'Chahan (Fried Rice)',ja:'チャーハン',es:'Chahan (arroz frito)'},
+  desc:{en:'Yesterday\u2019s rice becomes today\u2019s feast. Egg and whatever is left in the fridge — the cheapest delicious dinner there is.',ja:'昨日のご飯が今日のごちそうに。卵と冷蔵庫の残りで作る、最安でおいしい夕食。',es:'El arroz de ayer se vuelve fiesta hoy. Huevo y lo que quede en la nevera: la cena rica más barata.'},
+  ings:['rice','egg','onion','carrot','oil','soysauce'],
+  steps:[{en:'Use cold, day-old rice — it fries, fresh rice steams.',ja:'冷えたご飯を使うこと。新米ご飯は蒸れてしまう。',es:'Usa arroz frío del día anterior: el fresco se cuece al vapor.'},
+   {en:'Scramble the egg in hot oil; set aside.',ja:'熱い油で卵を炒め、一度取り出す。',es:'Revuelve el huevo en aceite caliente; reserva.'},
+   {en:'Fry onion and carrot, then the rice — press, toss, press.',ja:'玉ねぎ・にんじん、次にご飯を炒める。',es:'Fríe cebolla y zanahoria, luego el arroz.'},
+   {en:'Return the egg, soy sauce around the pan edge. Done.',ja:'卵を戻し、鍋肌にしょうゆ。完成。',es:'Vuelve el huevo y la soja por el borde. Listo.'}]},
+ {id:'fish',img:'assets/img-10.jpg',alt:'Japanese grilled fish set meal with rice, miso soup and pickles on a tray',cuisine:'japanese',time:25,cost:880,
+  name:{en:'Grilled Fish Set (Yakizakana)',ja:'焼き魚定食',es:'Pescado a la parrilla (set japonés)'},
+  desc:{en:'Japan\u2019s classic set meal — grilled fish, rice, miso and greens. Buy the fish that is discounted at closing time and it becomes a bargain feast.',ja:'焼き魚・ご飯・味噌汁の定番定食。閉店前の割引魚を狙えばごちそうが節約価格に。',es:'El clásico set japonés: pescado, arroz, miso y verduras. El pescado rebajado al cierre lo vuelve un festín barato.'},
+  ings:['fish','rice','miso','tofu','greens'],
+  steps:[{en:'Salt the fish 10 minutes before grilling.',ja:'焼く10分前に魚に塩をする。',es:'Sala el pescado 10 minutos antes de asarlo.'},
+   {en:'Grill skin-side down until crisp, then flip once.',ja:'皮目から焼き、パリッとしたら一度だけ返す。',es:'Asa piel hacia abajo hasta que cruja; voltea una vez.'},
+   {en:'Simmer miso soup with tofu — never boil after adding miso.',ja:'豆腐の味噌汁は、味噌を入れたら沸騰させない。',es:'La sopa de miso con tofu no debe hervir tras añadir el miso.'},
+   {en:'Serve as a set: fish, rice, soup, greens.',ja:'魚・ご飯・味噌汁・青菜を定食に並べる。',es:'Sirve el set: pescado, arroz, sopa y verduras.'}]},
+ {id:'miso',img:'assets/img-11.jpg',alt:'A steaming bowl of tofu miso soup with green onions',cuisine:'japanese',time:10,cost:260,
+  name:{en:'Tofu Miso Soup + Egg Rice',ja:'豆腐の味噌汁＋卵かけご飯',es:'Sopa de miso con tofu + arroz con huevo'},
+  desc:{en:'The ¥-saver light meal — warm miso soup with tofu and a simple egg rice bowl. For the nights when the budget (and the cook) needs a rest.',ja:'節約の軽い一食。予算も作る人も休みたい夜に。',es:'La comida ligera que salva el bolsillo: sopa de miso con tofu y arroz con huevo, para noches de descanso.'},
+  ings:['miso','tofu','greens','egg','rice'],
+  steps:[{en:'Heat 3 cups water with tofu cubes.',ja:'水3カップに豆腐を入れて温める。',es:'Calienta 3 tazas de agua con cubos de tofu.'},
+   {en:'Add greens for 1 minute, then turn off the heat.',ja:'葉物を1分入れて火を止める。',es:'Añade las hojas 1 minuto y apaga el fuego.'},
+   {en:'Stir miso in off the heat — boiling kills its flavour.',ja:'火を止めてから味噌を溶く。',es:'Disuelve el miso fuera del fuego: hervir mata su sabor.'},
+   {en:'Beat a raw or soft egg over hot rice with a drop of soy sauce.',ja:'熱いご飯に卵としょうゆ少々。',es:'Huevo sobre arroz caliente con una gota de soja.'}]}
+];
+
+var SWAPS = [
+ {if:{en:'Vinegar',ja:'酢',es:'Vinagre'},use:{en:'Lemon or calamansi juice, a little less',ja:'レモン汁（少し少なめ）',es:'Jugo de limón, un poco menos'}},
+ {if:{en:'Sinigang mix',ja:'シニガンの素',es:'Mezcla sinigang'},use:{en:'Tamarind, or lemon juice + a tomato',ja:'タマリンド、またはレモン汁＋トマト',es:'Tamarindo, o limón + un tomate'}},
+ {if:{en:'Fresh fish',ja:'生魚',es:'Pescado fresco'},use:{en:'Canned mackerel (saba) — cheap in Japan and already cooked',ja:'サバ缶（安くて調理済み）',es:'Caballa en lata: barata y ya cocida'}},
+ {if:{en:'Pork',ja:'豚肉',es:'Cerdo'},use:{en:'Chicken, tofu, or egg — whichever is on sale',ja:'鶏肉・豆腐・卵（安い方で）',es:'Pollo, tofu o huevo, lo que esté en oferta'}},
+ {if:{en:'Leafy greens',ja:'葉物野菜',es:'Verduras de hoja'},use:{en:'Cabbage or frozen spinach — both keep longer',ja:'キャベツや冷凍ほうれん草（長持ち）',es:'Repollo o espinaca congelada: duran más'}},
+ {if:{en:'Curry roux',ja:'カレールー',es:'Curry en bloque'},use:{en:'Curry powder + a spoon of flour to thicken',ja:'カレー粉＋小麦粉少々でとろみ',es:'Curry en polvo + una cucharada de harina'}},
+ {if:{en:'Pancit noodles',ja:'パンシット麺',es:'Fideos pancit'},use:{en:'Yakisoba noodles or thin spaghetti, broken in half',ja:'焼きそば麺、または細めのパスタを半分に',es:'Fideos yakisoba o espagueti fino partido'}}
+];
+
+var I18N = {
+ en:{tagline:'Good food on YOUR budget — cook first from what you already have.',setupT:'1 · Your plan',setupS:'Set your food budget, then tell the planner what is already in your kitchen. It does the thinking from there.',currL:'Currency',budgetL:'Budget for this plan',quickL:'Quick budgets',servL:'People eating (servings per dish)',stBudget:'Budget',stPlan:'Plan cost',stLeft:'Left over',pantryT:'2 · What do you already have?',pantryS:'Tap every ingredient that is in your kitchen right now. Recipes re-rank instantly — the best match rises to the top, and your shopping list only buys what is missing.',clearPantry:'Clear all',recT:'3 · Recipes that fit',recS:'Costs are honest home-cooking estimates for a Tokyo-area supermarket, for the servings you chose. Match % = how much of the recipe you can already cook from your kitchen.',planT:'4 · My plan & shopping list',planS:'Add dishes above. The shopping list below buys ONLY the ingredients you do not have — nothing wasted, nothing bought twice.',shopT:'Shopping list (missing only)',copyBtn:'Copy my plan & shopping list',dlBtn:'Download as text file',swapT:'5 · No ingredient? Swap it',swapS:'A missing ingredient should never kill a meal. These swaps are the ones home cooks in Japan and the Philippines actually use.',swIf:'If you miss…',swUse:'Use instead',rulesT:'6 · The Four Golden Rules of budget cooking',foot:'Prices are planning estimates, not shop promises — check your local store. Cook what you have first; buy only what the dish truly needs.',
+  catProtein:'PROTEIN',catVeg:'VEGETABLES',catPantry:'PANTRY STAPLES',fAll:'All',fMatch:'Cook from my kitchen',fCheap:'Budget heroes',fFil:'Filipino',fJap:'Japanese',fQuick:'Quick (≤ 25 min)',
+  min:'min',match:'you have',missing:'missing',have:'in your kitchen',need:'to buy',add:'+ Add to plan',added:'✓ In my plan',remove:'Remove',emptyPlan:'No dishes yet — tap \u201cAdd to plan\u201d on any recipe above.',emptyShop:'Nothing to buy. Your kitchen covers the whole plan!',emptyYet:'Nothing to buy yet — add a dish first.',shopTotal:'Estimated shopping total',saveA:'Cooking from your kitchen saves about',saveB:'on this plan — ingredients you already own are never bought twice.',verdictOk:'Within budget — good planning!',verdictOver:'Over budget — remove a dish, or pick a Budget hero below.',verdictEmpty:'Add dishes to your plan and watch this space.',copied:'Copied! Paste it anywhere.',perDish:'per dish',soloTag:'FOR ONE — cook\u2019s treat',
+  rules:['Cook what you HAVE before you buy what you want. The pantry check comes first, the shop second.','Let vegetables carry the dish and meat play a supporting role — the flavour stays, the bill shrinks.','Cook once, eat twice: adobo, curry and sinigang all taste better tomorrow. Freeze the extra portion.','Buy the closing-time discount (waribiki) fish and meat, cook it the same night, and never pay full price for protein.']},
+ ja:{tagline:'予算の中でおいしく — まず家にあるものから作ろう。',setupT:'1 · あなたのプラン',setupS:'食費の予算を決めて、家にある食材を教えてください。あとはプランナーが考えます。',currL:'通貨',budgetL:'このプランの予算',quickL:'クイック予算',servL:'食べる人数（1品あたり）',stBudget:'予算',stPlan:'プランの費用',stLeft:'残り',pantryT:'2 · 家にあるものは？',pantryS:'今キッチンにある食材を全部タップしてください。レシピが瞬時に並び替えられ、買い物リストには足りないものだけが出ます。',clearPantry:'全部クリア',recT:'3 · 合うレシピ',recS:'費用は東京近郊のスーパーでの正直な目安（選んだ人数分）。マッチ％＝家にあるもので作れる割合です。',planT:'4 · マイプラン＆買い物リスト',planS:'上の料理を追加してください。買い物リストは「持っていないもの」だけを買います。無駄なし、二度買いなし。',shopT:'買い物リスト（足りないものだけ）',copyBtn:'プランと買い物リストをコピー',dlBtn:'テキストでダウンロード',swapT:'5 · 材料がない？代用しよう',swapS:'材料が1つないだけで料理を諦めない。日本とフィリピンの家庭で実際に使われる代用法です。',swIf:'ない場合は…',swUse:'代わりに',rulesT:'6 · 節約料理の黄金ルール4つ',foot:'価格は計画用の目安です。お店で確認してください。まず家にあるものから作り、本当に必要なものだけ買おう。',
+  catProtein:'タンパク質',catVeg:'野菜',catPantry:'常備品',fAll:'全部',fMatch:'家にあるもので',fCheap:'節約ヒーロー',fFil:'フィリピン',fJap:'日本',fQuick:'時短（25分以内）',
+  min:'分',match:'所持',missing:'不足',have:'家にあり',need:'要購入',add:'＋ プランに追加',added:'✓ プラン入り',remove:'外す',emptyPlan:'まだ料理がありません。上のレシピで「プランに追加」をタップ。',emptyShop:'買うものなし。プラン全部が家にあるもので作れます！',emptyYet:'まだ買うものはありません — まず料理を追加してください。',shopTotal:'買い物合計（目安）',saveA:'家にあるものから作ると約',saveB:'節約できます — 持っている材料は二度買いしません。',verdictOk:'予算内 — いい計画です！',verdictOver:'予算オーバー — 1品外すか、下の節約ヒーローを選ぼう。',verdictEmpty:'料理を追加すると、ここに結果が出ます。',copied:'コピーしました！',perDish:'1品あたり',soloTag:'一人のためのごちそう',
+  rules:['買う前に、まず家にあるものから作る。順番は「冷蔵庫チェック→買い物」。','野菜を主役に、お肉は脇役に。味はそのまま、出費は小さく。','一度作って二度食べる：アドボ・カレー・シニガンは翌日がおいしい。余りは冷凍。','閉店前の割引（半額シール）の魚と肉を買い、その夜のうちに調理する。タンパク質に定価は払わない。']},
+ es:{tagline:'Buena comida con TU presupuesto: cocina primero con lo que ya tienes.',setupT:'1 · Tu plan',setupS:'Fija tu presupuesto de comida y dile al planificador qué hay ya en tu cocina. Él piensa el resto.',currL:'Moneda',budgetL:'Presupuesto para este plan',quickL:'Presupuestos rápidos',servL:'Personas (porciones por plato)',stBudget:'Presupuesto',stPlan:'Costo del plan',stLeft:'Sobra',pantryT:'2 · ¿Qué tienes ya?',pantryS:'Toca cada ingrediente que esté ahora en tu cocina. Las recetas se reordenan al instante y la lista solo compra lo que falta.',clearPantry:'Borrar todo',recT:'3 · Recetas que encajan',recS:'Los costos son estimaciones honestas de un supermercado cerca de Tokio, para las porciones elegidas. % = cuánto puedes cocinar ya desde tu cocina.',planT:'4 · Mi plan y lista de compras',planS:'Añade platos arriba. La lista compra SOLO los ingredientes que no tienes: nada se desperdicia ni se compra dos veces.',shopT:'Lista de compras (solo lo que falta)',copyBtn:'Copiar mi plan y lista',dlBtn:'Descargar como texto',swapT:'5 · ¿Falta un ingrediente? Sustitúyelo',swapS:'Un ingrediente faltante nunca debe matar una comida. Estos cambios son los que usan los cocineros caseros en Japón y Filipinas.',swIf:'Si te falta…',swUse:'Usa en su lugar',rulesT:'6 · Las cuatro reglas de oro de la cocina económica',foot:'Los precios son estimaciones para planear, no promesas de tienda. Cocina primero lo que tienes; compra solo lo que el plato necesita.',
+  catProtein:'PROTEÍNA',catVeg:'VERDURAS',catPantry:'DESPENSA',fAll:'Todo',fMatch:'Desde mi cocina',fCheap:'Héroes del presupuesto',fFil:'Filipino',fJap:'Japonés',fQuick:'Rápido (≤ 25 min)',
+  min:'min',match:'tienes',missing:'faltan',have:'en tu cocina',need:'a comprar',add:'+ Añadir al plan',added:'✓ En mi plan',remove:'Quitar',emptyPlan:'Aún no hay platos: toca «Añadir al plan» en cualquier receta.',emptyShop:'¡Nada que comprar! Tu cocina cubre todo el plan.',emptyYet:'Nada que comprar aún: añade primero un plato.',shopTotal:'Total estimado de compras',saveA:'Cocinar desde tu cocina ahorra unos',saveB:'en este plan: lo que ya tienes nunca se compra dos veces.',verdictOk:'Dentro del presupuesto: ¡buen plan!',verdictOver:'Sobre el presupuesto: quita un plato o elige un héroe del presupuesto.',verdictEmpty:'Añade platos a tu plan y mira este espacio.',copied:'¡Copiado! Pégalo donde quieras.',perDish:'por plato',soloTag:'PARA UNO — gusto del cocinero',
+  rules:['Cocina lo que TIENES antes de comprar lo que quieres. Primero la despensa, después la tienda.','Que las verduras lleven el plato y la carne acompañe: el sabor queda, la cuenta baja.','Cocina una vez, come dos: adobo, curry y sinigang saben mejor mañana. Congela la porción extra.','Compra el pescado y la carne rebajados al cierre, cocínalos esa misma noche y nunca pagues precio completo por la proteína.']}
+};
+
+/* ============ STATE ============ */
+var lang='en', cur='JPY', budgetJPY=10000, servings=3, filter='all';
+var pantry={rice:true,oil:true,soysauce:true,garlic:true,onion:true,egg:true}; var plan=[]; // starter staples most home kitchens hold — tap to change
+
+function fmt(jpy){ var R=RATES[cur]; var v=jpy*R.r; v=Math.round(v/R.round)*R.round; return R.sym + v.toLocaleString('en-US'); }
+function dishCost(r){ return Math.round(r.cost * servings/3 / 10)*10; }
+function haveCount(r){ var n=0; r.ings.forEach(function(i){ if(pantry[i]) n++; }); return n; }
+function t(k){ return I18N[lang][k]; }
+function ingName(id){ return ING[id][lang]; }
+
+/* ============ SETUP UI ============ */
+function renderQuick(){
+  var presets=[3000,5000,10000,20000,50000];
+  document.getElementById('quickChips').innerHTML = presets.map(function(p){
+    return '<button class="'+(budgetJPY===p?'on':'')+'" onclick="setBudget('+p+')">'+fmt(p)+'</button>';
+  }).join('');
+}
+function setBudget(jpy){ budgetJPY=jpy; syncBudgetInput(); renderAll(); }
+function syncBudgetInput(){ var R=RATES[cur]; document.getElementById('budgetIn').value = Math.round(budgetJPY*R.r*100)/100; }
+function onBudget(){ var v=parseFloat(document.getElementById('budgetIn').value)||0; budgetJPY = v / RATES[cur].r; renderStats(); renderQuick(); renderCards(); }
+function onServ(){ servings=parseInt(document.getElementById('servSel').value,10); renderAll(); }
+function setCur(c){ cur=c; ['JPY','PHP','USD'].forEach(function(x){ document.getElementById('cur-'+x).className = (x===c?'on':''); }); syncBudgetInput(); renderAll(); }
+function setLang(l){ lang=l; ['en','ja','es'].forEach(function(x){ document.getElementById('lang-'+x).className=(x===l?'on':''); });
+  document.querySelectorAll('[data-i]').forEach(function(el){ var k=el.getAttribute('data-i'); if(I18N[l][k]) el.innerHTML=I18N[l][k]; });
+  renderAll();
+}
+
+/* ============ PANTRY ============ */
+function renderPantry(){
+  var cats=[['protein','catProtein'],['veg','catVeg'],['pantry','catPantry']];
+  var html='';
+  cats.forEach(function(c){
+    html+='<div class="cat">'+t(c[1])+'</div><div class="inggrid">';
+    Object.keys(ING).forEach(function(id){ if(ING[id].cat===c[0]){
+      html+='<button class="ing'+(pantry[id]?' have':'')+'" onclick="toggleIng(\''+id+'\')"><span class="box">✓</span><span>'+ingName(id)+'</span></button>';
+    }});
+    html+='</div>';
+  });
+  document.getElementById('pantryBox').innerHTML=html;
+}
+function toggleIng(id){ pantry[id]=!pantry[id]; if(!pantry[id]) delete pantry[id]; renderAll(); }
+function clearPantry(){ pantry={}; renderAll(); }
+
+/* ============ RECIPES ============ */
+function renderFilters(){
+  var fs=[['all','fAll'],['match','fMatch'],['cheap','fCheap'],['filipino','fFil'],['japanese','fJap'],['quick','fQuick']];
+  document.getElementById('filters').innerHTML = fs.map(function(f){
+    return '<button class="'+(filter===f[0]?'on':'')+'" onclick="setFilter(\''+f[0]+'\')">'+t(f[1])+'</button>';
+  }).join('');
+}
+function setFilter(f){ filter=f; renderCards(); renderFilters(); }
+function passFilter(r){
+  if(filter==='all') return true;
+  if(filter==='match') return haveCount(r) >= Math.ceil(r.ings.length*0.6);
+  if(filter==='cheap') return dishCost(r) <= 600;
+  if(filter==='filipino') return r.cuisine==='filipino';
+  if(filter==='japanese') return r.cuisine==='japanese';
+  if(filter==='quick') return r.time<=25;
+  return true;
+}
+function renderCards(){
+  var list = RECIPES.filter(passFilter).slice().sort(function(a,b){
+    return (haveCount(b)/b.ings.length) - (haveCount(a)/a.ings.length) || dishCost(a)-dishCost(b);
+  });
+  var html='';
+  list.forEach(function(r){
+    var hc=haveCount(r), pct=Math.round(hc/r.ings.length*100), inPlan=plan.indexOf(r.id)>=0;
+    html+='<article class="card"><img src="'+r.img+'" alt="'+r.alt+'" loading="lazy" /><div class="body">';
+    html+='<h3>'+r.name[lang]+'</h3>';
+    if(r.badge==='solo') html+='<div class="meta"><span class="tag" style="background:var(--goldbg);color:var(--gold)">'+t('soloTag')+'</span></div>';
+    html+='<div class="meta"><span class="tag cost">'+fmt(dishCost(r))+' '+t('perDish')+'</span><span class="tag">⏱ '+r.time+' '+t('min')+'</span><span class="tag match">'+pct+'% '+t('match')+'</span></div>';
+    html+='<p class="desc">'+r.desc[lang]+'</p><ul class="inglist">';
+    r.ings.forEach(function(i){ var has=!!pantry[i]; html+='<li class="'+(has?'have':'miss')+'">'+(has?'✓ ':'✗ ')+ingName(i)+'</li>'; });
+    html+='</ul><details><summary>'+ (lang==='ja'?'作り方':(lang==='es'?'Cómo cocinarlo':'How to cook it')) +'</summary><ol>';
+    r.steps.forEach(function(s){ html+='<li>'+s[lang]+'</li>'; });
+    html+='</ol></details>';
+    html+='<button class="add'+(inPlan?' inplan':'')+'" onclick="togglePlan(\''+r.id+'\')">'+(inPlan?t('added'):t('add'))+'</button>';
+    html+='</div></article>';
+  });
+  document.getElementById('cards').innerHTML = html || '<p class="empty">'+t('emptyPlan')+'</p>';
+}
+function togglePlan(id){ var i=plan.indexOf(id); if(i>=0) plan.splice(i,1); else plan.push(id); renderAll(); }
+
+/* ============ PLAN / STATS / SHOP ============ */
+function planCost(){ return plan.reduce(function(s,id){ var r=RECIPES.filter(function(x){return x.id===id})[0]; return s+dishCost(r); },0); }
+function missingSet(){ var m={}; plan.forEach(function(id){ var r=RECIPES.filter(function(x){return x.id===id})[0]; r.ings.forEach(function(i){ if(!pantry[i]) m[i]=true; }); }); return m; }
+function renderStats(){
+  var pc=planCost(), left=budgetJPY-pc;
+  document.getElementById('stBudget').textContent=fmt(budgetJPY);
+  document.getElementById('stPlan').textContent=fmt(pc);
+  document.getElementById('stLeft').textContent=fmt(left);
+  var v=document.getElementById('verdict');
+  if(plan.length===0){ v.className='verdict ok'; v.textContent=t('verdictEmpty'); }
+  else if(pc<=budgetJPY){ v.className='verdict ok'; v.textContent='✓ '+t('verdictOk')+' ('+fmt(pc)+' / '+fmt(budgetJPY)+')'; }
+  else { v.className='verdict over'; v.textContent='⚠ '+t('verdictOver')+' ('+fmt(pc)+' / '+fmt(budgetJPY)+')'; }
+}
+function renderPlan(){
+  var box=document.getElementById('planBox');
+  if(plan.length===0){ box.innerHTML='<p class="empty">'+t('emptyPlan')+'</p>'; }
+  else box.innerHTML = plan.map(function(id){ var r=RECIPES.filter(function(x){return x.id===id})[0];
+    return '<div class="planitem"><span><b>'+r.name[lang]+'</b> — '+fmt(dishCost(r))+'</span><button onclick="togglePlan(\''+id+'\')">'+t('remove')+'</button></div>'; }).join('');
+  var miss=missingSet(), keys=Object.keys(miss);
+  var shop=document.getElementById('shopBox');
+  if(plan.length===0){ shop.innerHTML='<li class="empty">'+t('emptyYet')+'</li>'; }
+  else if(keys.length===0){ shop.innerHTML='<li class="empty">'+t('emptyShop')+'</li>'; }
+  else shop.innerHTML = keys.map(function(id){ return '<li>'+ingName(id)+' — <b>'+fmt(ING[id].price)+'</b></li>'; }).join('') + '<li style="list-style:none;margin-top:10px"><b>'+t('shopTotal')+': '+fmt(keys.reduce(function(s,id){return s+ING[id].price},0))+'</b></li>';
+  // savings: value of ingredients already owned that the plan uses
+  var usedHave={}; plan.forEach(function(id){ var r=RECIPES.filter(function(x){return x.id===id})[0]; r.ings.forEach(function(i){ if(pantry[i]) usedHave[i]=true; }); });
+  var saved=Object.keys(usedHave).reduce(function(s,id){return s+ING[id].price},0);
+  document.getElementById('saveNote').innerHTML = plan.length? (t('saveA')+' <b>'+fmt(saved)+'</b> '+t('saveB')) : t('emptyYet');
+}
+function planText(){
+  var lines=['SG COOKING PLANNER','Budget: '+fmt(budgetJPY)+' · Servings: '+servings,''];
+  plan.forEach(function(id){ var r=RECIPES.filter(function(x){return x.id===id})[0]; lines.push('• '+r.name[lang]+' — '+fmt(dishCost(r))); });
+  lines.push('', t('shopT')+':');
+  var keys=Object.keys(missingSet());
+  if(!keys.length) lines.push('- '+(plan.length? t('emptyShop') : t('emptyYet')));
+  keys.forEach(function(id){ lines.push('- '+ingName(id)+' — '+fmt(ING[id].price)); });
+  lines.push('', t('stPlan')+': '+fmt(planCost()));
+  return lines.join('\n');
+}
+function copyPlan(){
+  var txt=planText(), msg=document.getElementById('copyMsg');
+  function done(){ msg.textContent=t('copied'); setTimeout(function(){msg.textContent=''},3000); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done).catch(function(){ fallback(); }); } else fallback();
+  function fallback(){ var ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); done();}catch(e){} document.body.removeChild(ta); }
+}
+function downloadPlan(){
+  var blob=new Blob([planText()],{type:'text/plain'}); var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download='sg-cooking-plan.txt'; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+}
+
+/* ============ SWAPS & RULES ============ */
+function renderSwaps(){
+  document.getElementById('swapBody').innerHTML = SWAPS.map(function(s){ return '<tr><td><b>'+s.if[lang]+'</b></td><td>'+s.use[lang]+'</td></tr>'; }).join('');
+  document.getElementById('rulesList').innerHTML = I18N[lang].rules.map(function(r){ return '<li>'+r+'</li>'; }).join('');
+}
+function renderAll(){ renderQuick(); renderStats(); renderPantry(); renderFilters(); renderCards(); renderPlan(); renderSwaps(); }
+renderAll();
+</script>
+</body>
+</html>
