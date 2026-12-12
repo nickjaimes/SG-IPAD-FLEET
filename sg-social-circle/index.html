@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>SG SOCIAL CIRCLE</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;700;800&family=Noto+Sans+JP:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root {
+        --accent: #17704c;
+        --accent-ink: #ffffff;
+        --accent-soft: #e2f0e8;
+        --bg: #f6f7f4;
+        --surface: #ffffff;
+        --surface-2: #eef1ec;
+        --ink: #17211b;
+        --ink-2: #46544b;
+        --line: #d8ded6;
+        --gold: #b07d1e;
+        --danger: #b3372a;
+        --safe: #17704c;
+        --shadow: 0 2px 10px rgba(20, 40, 28, .08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --accent-soft: #173528;
+          --bg: #101511;
+          --surface: #1a211c;
+          --surface-2: #232c26;
+          --ink: #eef3ee;
+          --ink-2: #b3c0b5;
+          --line: #334036;
+          --gold: #e0aa3e;
+          --danger: #e07a6a;
+          --safe: #4cc38a;
+          --shadow: 0 2px 10px rgba(0,0,0,.4);
+        }
+      }
+      body[data-accent="pine"]      { --accent: #17704c; }
+      body[data-accent="terracotta"]{ --accent: #bc4b26; }
+      body[data-accent="ocean"]     { --accent: #1d6fa5; }
+      body[data-accent="gold"]      { --accent: #9a6d14; }
+      @media (prefers-color-scheme: dark) {
+        body[data-accent="pine"]      { --accent: #2f9e6e; }
+        body[data-accent="terracotta"]{ --accent: #e0703f; }
+        body[data-accent="ocean"]     { --accent: #4aa3d8; }
+        body[data-accent="gold"]      { --accent: #d9a83f; }
+      }
+
+      * { box-sizing: border-box; }
+      html { font-size: 18px; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Libre Franklin", "Noto Sans JP", system-ui, sans-serif;
+        line-height: 1.55;
+      }
+      img { max-width: 100%; display: block; }
+      button { font: inherit; cursor: pointer; }
+      input, textarea, select { font: inherit; color: var(--ink); }
+
+      .wrap { max-width: 1280px; margin: 0 auto; padding: 0 16px 48px; }
+
+      /* ── top bar ─────────────────────────── */
+      .topbar {
+        display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+        padding: 18px 0 10px;
+      }
+      .rings { flex: none; width: 46px; height: 46px; }
+      .brand h1 { font-size: 1.45rem; margin: 0; letter-spacing: .01em; font-weight: 800; }
+      .brand p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+      .topbar .spacer { flex: 1; }
+      .lang-toggle { display: flex; border: 2px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--surface); }
+      .lang-toggle button {
+        border: 0; background: transparent; color: var(--ink-2);
+        padding: 8px 18px; font-weight: 700; min-height: 44px;
+      }
+      .lang-toggle button.on { background: var(--accent); color: var(--accent-ink); }
+
+      /* ── own-your-data banner ────────────── */
+      .principle {
+        background: var(--accent); color: #fff; border-radius: 18px;
+        padding: 26px 28px; margin: 10px 0 18px; box-shadow: var(--shadow);
+      }
+      .principle h2 { margin: 0 0 6px; font-size: 1.6rem; line-height: 1.25; font-weight: 800; }
+      .principle p { margin: 0 0 14px; font-size: 1.05rem; max-width: 62ch; }
+      .storage-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .storage-chip {
+        display: inline-flex; align-items: center; gap: 8px;
+        background: rgba(255,255,255,.16); border: 1.5px solid rgba(255,255,255,.55);
+        border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .95rem;
+      }
+      .principle .note {
+        margin-top: 14px; font-size: .92rem; background: rgba(0,0,0,.18);
+        border-radius: 10px; padding: 10px 14px; max-width: 78ch;
+      }
+
+      /* ── guardian check-in ───────────────── */
+      .guardian {
+        background: var(--surface); border: 2px solid var(--accent); border-radius: 18px;
+        padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow);
+        display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+      }
+      .guardian h2 { margin: 0 0 4px; font-size: 1.25rem; }
+      .guardian p { margin: 0; color: var(--ink-2); }
+      .guardian .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+      .btn-safe {
+        background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 12px;
+        padding: 12px 26px; font-weight: 800; font-size: 1.05rem; min-height: 52px;
+      }
+      .btn-help {
+        background: transparent; color: var(--danger); border: 2px solid var(--danger);
+        border-radius: 12px; padding: 12px 20px; font-weight: 800; min-height: 52px;
+      }
+      .safe-status { font-weight: 700; color: var(--safe); }
+      .help-box {
+        display: none; width: 100%; background: var(--surface-2); border-radius: 12px;
+        padding: 12px 16px; font-size: 1rem;
+      }
+      .help-box.show { display: block; }
+
+      /* ── layout ──────────────────────────── */
+      .layout { display: grid; grid-template-columns: 320px minmax(0,1fr) 320px; gap: 18px; align-items: start; }
+      @media (max-width: 1080px) { .layout { grid-template-columns: 300px minmax(0,1fr); } .rail-right { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; } }
+      @media (max-width: 720px) { .layout { grid-template-columns: minmax(0,1fr); } .rail-right { display: block; } html { font-size: 17px; } }
+
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+        padding: 18px; margin-bottom: 18px; box-shadow: var(--shadow);
+      }
+      .card h2 { font-size: 1.1rem; margin: 0 0 12px; font-weight: 800; }
+      .card h3 { font-size: 1rem; margin: 16px 0 8px; }
+      .muted { color: var(--ink-2); }
+      .small { font-size: .9rem; }
+
+      /* profile */
+      .profile-head { display: flex; gap: 14px; align-items: center; }
+      .avatar {
+        width: 62px; height: 62px; border-radius: 50%; flex: none;
+        background: var(--accent); color: #fff; display: grid; place-items: center;
+        font-size: 1.5rem; font-weight: 800;
+      }
+      .profile-head .name { font-size: 1.15rem; font-weight: 800; }
+      .stat-row { display: flex; gap: 18px; margin-top: 14px; }
+      .stat-row div b { display: block; font-size: 1.2rem; }
+      .stat-row div span { color: var(--ink-2); font-size: .88rem; }
+
+      /* customize */
+      .field label { display: block; font-weight: 700; margin-bottom: 6px; font-size: .95rem; }
+      .field input[type="text"] {
+        width: 100%; padding: 10px 12px; border: 2px solid var(--line); border-radius: 10px;
+        background: var(--surface); min-height: 48px;
+      }
+      .swatches { display: flex; gap: 10px; flex-wrap: wrap; }
+      .swatch {
+        width: 52px; height: 52px; border-radius: 50%; border: 3px solid transparent;
+        display: grid; place-items: center; color: #fff; font-size: .68rem; font-weight: 800;
+      }
+      .swatch.on { border-color: var(--ink); }
+      .sw-pine { background: #17704c; } .sw-terracotta { background: #bc4b26; }
+      .sw-ocean { background: #1d6fa5; } .sw-gold { background: #9a6d14; }
+      .btn {
+        background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px;
+        padding: 10px 18px; font-weight: 700; min-height: 48px;
+      }
+      .btn.block { width: 100%; margin-top: 10px; }
+
+      /* circles */
+      .circle-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+      .circle-item:last-child { border-bottom: 0; }
+      .circle-dot { width: 40px; height: 40px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--accent-soft); font-size: 1.05rem; }
+      .circle-item .meta { flex: 1; min-width: 0; }
+      .circle-item .meta b { display: block; }
+      .circle-item .meta span { color: var(--ink-2); font-size: .88rem; }
+      .join-btn {
+        border: 2px solid var(--accent); background: transparent; color: var(--accent);
+        border-radius: 999px; padding: 6px 16px; font-weight: 700; min-height: 40px; flex: none;
+      }
+      .join-btn.joined { background: var(--accent); color: var(--accent-ink); }
+      .mine-tag { font-size: .75rem; font-weight: 800; color: var(--gold); letter-spacing: .04em; }
+
+      /* composer + feed */
+      .composer textarea {
+        width: 100%; border: 2px solid var(--line); border-radius: 12px; padding: 12px;
+        background: var(--surface); resize: vertical; min-height: 84px;
+      }
+      .composer .row { display: flex; gap: 10px; align-items: center; margin-top: 10px; flex-wrap: wrap; }
+      .composer select { padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); min-height: 48px; }
+      .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+      .chip {
+        border: 2px solid var(--line); background: var(--surface); color: var(--ink-2);
+        border-radius: 999px; padding: 8px 18px; font-weight: 700; min-height: 44px;
+      }
+      .chip.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .post { padding: 0; overflow: hidden; }
+      .post-in { padding: 18px; }
+      .post-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+      .post-head .avatar { width: 48px; height: 48px; font-size: 1.1rem; }
+      .post-head b { display: block; }
+      .post-head span { color: var(--ink-2); font-size: .88rem; }
+      .sample-tag {
+        margin-left: auto; font-size: .72rem; font-weight: 800; letter-spacing: .06em;
+        border: 1.5px solid var(--gold); color: var(--gold); border-radius: 6px; padding: 2px 8px; flex: none;
+      }
+      .post p { margin: 0 0 6px; font-size: 1.02rem; }
+      .post img.photo { width: 100%; max-height: 420px; object-fit: cover; }
+      .post-actions { display: flex; gap: 8px; padding: 12px 18px 16px; }
+      .like-btn {
+        border: 2px solid var(--line); background: var(--surface); color: var(--ink);
+        border-radius: 999px; padding: 8px 18px; font-weight: 700; min-height: 44px;
+      }
+      .like-btn.liked { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+      .kind-safety { border-top: 5px solid var(--accent); }
+
+      /* announcements */
+      .ann { padding: 12px 0; border-bottom: 1px solid var(--line); }
+      .ann:last-child { border-bottom: 0; }
+      .ann b { display: block; }
+      .ann .when { color: var(--accent); font-weight: 700; font-size: .9rem; }
+
+      /* journey */
+      .journey { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-weight: 800; }
+      .journey .step { background: var(--accent-soft); border-radius: 999px; padding: 8px 16px; }
+      .journey .arrow { color: var(--ink-2); }
+      /* ── feedback ────────────────────────── */
+      .feedback {
+        background: var(--surface); border: 2px solid var(--accent); border-radius: 18px;
+        padding: 22px; margin: 0 0 18px; box-shadow: var(--shadow);
+      }
+      .feedback h2 { margin: 0 0 8px; font-size: 1.5rem; font-weight: 800; overflow-wrap: anywhere; }
+      .feedback .fb-invite { margin: 0 0 16px; font-size: 1.08rem; max-width: 62ch; }
+      .feedback .fb-label { margin: 0 0 8px; font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+      .fb-stars { display: flex; flex-wrap: wrap; gap: 10px; }
+      .fb-star {
+        min-width: 54px; min-height: 54px; padding: 4px 8px;
+        font-size: 2rem; line-height: 1; color: var(--ink-2);
+        background: var(--surface-2); border: 2px solid var(--line); border-radius: 12px;
+      }
+      .fb-star.on { color: var(--gold); border-color: var(--gold); }
+      .fb-thanks { margin: 12px 0 0; font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+      .fb-thanks[hidden] { display: none; }
+      .fb-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+      .fb-chip {
+        min-height: 54px; padding: 8px 20px; border: 2px solid var(--line); border-radius: 999px;
+        background: var(--surface); color: var(--ink); font-weight: 700; font-size: 1.05rem;
+        max-width: 100%; overflow-wrap: anywhere;
+      }
+      .fb-chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+      .fb-message {
+        display: block; width: 100%; margin-top: 16px; min-height: 7.5rem; padding: 12px 14px;
+        font-size: 1.1rem; line-height: 1.55; color: var(--ink);
+        background: var(--surface); border: 2px solid var(--line); border-radius: 12px; resize: vertical;
+      }
+      .fb-message::placeholder { color: var(--ink-2); }
+      .fb-send {
+        display: inline-flex; align-items: center; min-height: 54px; margin-top: 16px;
+        padding: 10px 26px; background: var(--accent); color: var(--accent-ink);
+        font-weight: 800; font-size: 1.15rem; border: 2px solid var(--accent); border-radius: 12px;
+        max-width: 100%; overflow-wrap: anywhere;
+      }
+      .fb-honest { margin: 12px 0 0; font-size: 1rem; color: var(--ink-2); }
+      .fb-direct { margin: 6px 0 0; font-size: 1.05rem; font-weight: 700; color: var(--accent); overflow-wrap: anywhere; }
+
+      footer { text-align: center; color: var(--ink-2); padding: 8px 0 0; font-size: .95rem; }
+      .toast {
+        position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(80px);
+        background: var(--ink); color: var(--bg); padding: 12px 22px; border-radius: 999px;
+        font-weight: 700; opacity: 0; transition: all .25s ease; z-index: 50; max-width: 92vw; text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce) { .toast { transition: none; } }
+    </style>
+  </head>
+  <body data-accent="pine">
+    <div class="wrap">
+
+      <header class="topbar">
+        <svg class="rings" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" fill="none" stroke="var(--accent)" stroke-width="3"/>
+          <circle cx="24" cy="24" r="13.5" fill="none" stroke="var(--gold)" stroke-width="3"/>
+          <circle cx="24" cy="24" r="6" fill="var(--accent)"/>
+        </svg>
+        <div class="brand">
+          <h1 id="brandName">SG SOCIAL CIRCLE</h1>
+          <p data-i18n="tagline">Our own social home — from Like to Family.</p>
+        </div>
+        <div class="spacer"></div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button id="langEn" class="on" type="button">EN</button>
+          <button id="langJp" type="button">日本語</button>
+        </div>
+      </header>
+
+      <section class="principle" aria-labelledby="principleH">
+        <h2 id="principleH" data-i18n="principleH">Your circle, your data.</h2>
+        <p data-i18n="principleP">Every family and community can have its own social home here — your name, your colors, your circles. Your posts and photos are stored in your own Google Drive, your computer, or your device. Never on a big company's server.</p>
+        <div class="storage-row">
+          <span class="storage-chip" data-i18n="chipDrive">☁ My Google Drive</span>
+          <span class="storage-chip" data-i18n="chipPc">💻 My computer</span>
+          <span class="storage-chip" data-i18n="chipDevice">📱 My device</span>
+        </div>
+        <p class="note" data-i18n="principleNote">First Edition: your circle lives on this device for this visit. Connecting your own Google Drive as your circle's storage is the designed next step — the SG fleet already runs on a Drive-as-storage engine.</p>
+      </section>
+
+      <section class="guardian" aria-labelledby="guardianH">
+        <div>
+          <h2 id="guardianH" data-i18n="guardianH">Guardian check-in</h2>
+          <p><span data-i18n="guardianP">In an emergency, one tap tells your circle you are safe.</span>
+          <span class="safe-status" id="safeCount"></span></p>
+          <p id="myStatus" class="muted small"></p>
+        </div>
+        <div class="actions">
+          <button class="btn-safe" id="btnSafe" type="button" data-i18n="btnSafe">✓ I'm Safe</button>
+          <button class="btn-help" id="btnHelp" type="button" data-i18n="btnHelp">I need help</button>
+        </div>
+        <div class="help-box" id="helpBox" data-i18n="helpBox">If you are in danger now, call 110 (police) or 119 (fire / ambulance) in Japan first — then post here so your circle can come to you.</div>
+      </section>
+
+      <div class="layout">
+
+        <!-- LEFT RAIL -->
+        <div class="rail-left">
+          <section class="card" aria-label="Profile">
+            <div class="profile-head">
+              <div class="avatar" id="avatarInit">N</div>
+              <div>
+                <div class="name" id="profileName">Nick Santiago</div>
+                <div class="muted small" data-i18n="profilePlace">Asaka City, Saitama · Circle founder</div>
+              </div>
+            </div>
+            <div class="stat-row">
+              <div><b id="statPosts">0</b><span data-i18n="statPosts">Posts</span></div>
+              <div><b id="statCircles">0</b><span data-i18n="statCircles">Circles</span></div>
+              <div><b id="statLikes">0</b><span data-i18n="statLikes">Likes given</span></div>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="customH">
+            <h2 id="customH" data-i18n="customH">Make it your own</h2>
+            <div class="field">
+              <label for="circleNameInput" data-i18n="nameLabel">Your circle's name</label>
+              <input type="text" id="circleNameInput" maxlength="40" value="SG SOCIAL CIRCLE" />
+            </div>
+            <h3 data-i18n="colorLabel">Circle color</h3>
+            <div class="swatches" id="swatches">
+              <button type="button" class="swatch sw-pine on" data-accent="pine" data-i18n="swPine">Pine</button>
+              <button type="button" class="swatch sw-terracotta" data-accent="terracotta" data-i18n="swTerra">Clay</button>
+              <button type="button" class="swatch sw-ocean" data-accent="ocean" data-i18n="swOcean">Ocean</button>
+              <button type="button" class="swatch sw-gold" data-accent="gold" data-i18n="swGold">Gold</button>
+            </div>
+            <h3 data-i18n="newCircleLabel">Start a new circle</h3>
+            <div class="field">
+              <input type="text" id="newCircleInput" maxlength="40" data-i18n-ph="newCirclePh" placeholder="e.g. Santiago Family, Asaka Neighbors…" />
+            </div>
+            <button class="btn block" id="btnCreateCircle" type="button" data-i18n="btnCreateCircle">＋ Create circle</button>
+            <p class="muted small" data-i18n="customNote">Your name, color and circles are yours — saved in your own storage, not ours.</p>
+          </section>
+
+          <section class="card" aria-labelledby="myCirclesH">
+            <h2 id="myCirclesH" data-i18n="myCirclesH">My circles</h2>
+            <div id="myCircles"></div>
+          </section>
+        </div>
+
+        <!-- CENTER FEED -->
+        <main>
+          <section class="card composer" aria-labelledby="composerH">
+            <h2 id="composerH" data-i18n="composerH">Share with your circle</h2>
+            <textarea id="composerText" data-i18n-ph="composerPh" placeholder="What's happening, Nick?"></textarea>
+            <div class="row">
+              <label class="small muted" for="composerCircle" data-i18n="postTo">Post to</label>
+              <select id="composerCircle"></select>
+              <span style="flex:1"></span>
+              <button class="btn" id="btnPost" type="button" data-i18n="btnPost">Post</button>
+            </div>
+            <p class="muted small" data-i18n="composerNote">First Edition: posts live on this device for this visit — your own storage, your own rules.</p>
+          </section>
+
+          <div class="filters" id="filters" role="group" aria-label="Feed filters">
+            <button type="button" class="chip on" data-filter="all" data-i18n="fAll">All</button>
+            <button type="button" class="chip" data-filter="photo" data-i18n="fPhotos">Photos</button>
+            <button type="button" class="chip" data-filter="safety" data-i18n="fSafety">Safety</button>
+            <button type="button" class="chip" data-filter="mine" data-i18n="fMine">My posts</button>
+          </div>
+
+          <div id="feed"></div>
+        </main>
+
+        <!-- RIGHT RAIL -->
+        <div class="rail-right">
+          <section class="card" aria-labelledby="discoverH">
+            <h2 id="discoverH" data-i18n="discoverH">Circles to join</h2>
+            <div id="circleDirectory"></div>
+          </section>
+
+          <section class="card" aria-labelledby="annH">
+            <h2 id="annH" data-i18n="annH">Announcements</h2>
+            <div id="announcements"></div>
+          </section>
+
+          <section class="card" aria-labelledby="journeyH">
+            <h2 id="journeyH" data-i18n="journeyH">How our circle grows</h2>
+            <div class="journey">
+              <span class="step" data-i18n="j1">Like</span><span class="arrow">→</span>
+              <span class="step" data-i18n="j2">Love</span><span class="arrow">→</span>
+              <span class="step" data-i18n="j3">Marry</span><span class="arrow">→</span>
+              <span class="step" data-i18n="j4">Family</span>
+            </div>
+            <p class="muted small" data-i18n="journeyP">First a hello, then real value, then commitment — until the circle is family. That is the SAFEWAY way, since the founding poster.</p>
+          </section>
+        </div>
+
+      </div>
+
+      <section class="feedback" aria-labelledby="feedback-title">
+        <h2 id="feedback-title" data-i18n="fbH">💬 Your Voice — Feedback</h2>
+        <p class="fb-invite" data-i18n="fbInvite">This circle grows by its members' voices. Every message is read by the founder, Nick Santiago.</p>
+        <p class="fb-label" id="fb-star-label" data-i18n="fbStarLabel">Tap a star to rate</p>
+        <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+          <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+          <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+          <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+          <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+          <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+        </div>
+        <p class="fb-thanks" id="fb-thanks" hidden data-i18n="fbThanks">Thank you for your rating!</p>
+        <div class="fb-chips" role="group" aria-label="Topic / トピック">
+          <button type="button" class="fb-chip" data-topic="love" aria-pressed="false"><span data-i18n="fbLove">I love it</span></button>
+          <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false"><span data-i18n="fbIdea">An idea for you</span></button>
+          <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false"><span data-i18n="fbBug">I found a bug</span></button>
+        </div>
+        <textarea class="fb-message" id="fb-message" rows="5" data-i18n-ph="fbPh" placeholder="Write your message here…"></textarea>
+        <button type="button" class="fb-send" id="fb-send" data-i18n="fbSend">📩 SEND FEEDBACK</button>
+        <p class="fb-honest" data-i18n="fbHonest">The button opens your mail app — nothing is sent until you press send there.</p>
+        <p class="fb-direct" data-i18n="fbDirect">Or write to us directly: safewayguardian@gmail.com</p>
+      </section>
+
+      <footer>
+        <p data-i18n="footer">SG SOCIAL CIRCLE · First Edition — a social home owned by its members.</p>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      "use strict";
+
+      /* ── i18n ─────────────────────────────── */
+      var I18N = {
+        en: {
+          tagline: "Our own social home — from Like to Family.",
+          principleH: "Your circle, your data.",
+          principleP: "Every family and community can have its own social home here — your name, your colors, your circles. Your posts and photos are stored in your own Google Drive, your computer, or your device. Never on a big company's server.",
+          chipDrive: "☁ My Google Drive", chipPc: "💻 My computer", chipDevice: "📱 My device",
+          principleNote: "First Edition: your circle lives on this device for this visit. Connecting your own Google Drive as your circle's storage is the designed next step — the SG fleet already runs on a Drive-as-storage engine.",
+          guardianH: "Guardian check-in",
+          guardianP: "In an emergency, one tap tells your circle you are safe.",
+          btnSafe: "✓ I'm Safe", btnHelp: "I need help",
+          helpBox: "If you are in danger now, call 110 (police) or 119 (fire / ambulance) in Japan first — then post here so your circle can come to you.",
+          safeCount: function (n) { return n + " members checked in safe today."; },
+          myStatusSafe: "You checked in: SAFE ✓ — your circle can see it in the feed.",
+          myStatusNone: "You have not checked in yet today.",
+          profilePlace: "Asaka City, Saitama · Circle founder",
+          statPosts: "Posts", statCircles: "Circles", statLikes: "Likes given",
+          customH: "Make it your own",
+          nameLabel: "Your circle's name",
+          colorLabel: "Circle color",
+          swPine: "Pine", swTerra: "Clay", swOcean: "Ocean", swGold: "Gold",
+          newCircleLabel: "Start a new circle",
+          newCirclePh: "e.g. Santiago Family, Asaka Neighbors…",
+          btnCreateCircle: "＋ Create circle",
+          customNote: "Your name, color and circles are yours — saved in your own storage, not ours.",
+          myCirclesH: "My circles",
+          composerH: "Share with your circle",
+          composerPh: "What's happening, Nick?",
+          postTo: "Post to", btnPost: "Post",
+          composerNote: "First Edition: posts live on this device for this visit — your own storage, your own rules.",
+          fAll: "All", fPhotos: "Photos", fSafety: "Safety", fMine: "My posts",
+          discoverH: "Circles to join",
+          annH: "Announcements",
+          journeyH: "How our circle grows",
+          j1: "Like", j2: "Love", j3: "Marry", j4: "Family",
+          journeyP: "First a hello, then real value, then commitment — until the circle is family. That is the SAFEWAY way, since the founding poster.",
+          footer: "SG SOCIAL CIRCLE · First Edition — a social home owned by its members.",
+          fbH: "💬 Your Voice — Feedback",
+          fbInvite: "This circle grows by its members' voices. Every message is read by the founder, Nick Santiago.",
+          fbStarLabel: "Tap a star to rate",
+          fbThanks: "Thank you for your rating!",
+          fbLove: "I love it", fbIdea: "An idea for you", fbBug: "I found a bug",
+          fbPh: "Write your message here…",
+          fbSend: "📩 SEND FEEDBACK",
+          fbHonest: "The button opens your mail app — nothing is sent until you press send there.",
+          fbDirect: "Or write to us directly: safewayguardian@gmail.com",
+          join: "Join", joined: "Joined",
+          members: function (n) { return n + " members"; },
+          mineTag: "YOUR CIRCLE",
+          like: "♥ Like", liked: "♥ Liked",
+          sample: "SAMPLE",
+          justNow: "Just now",
+          toastPosted: "Posted to your circle ✓",
+          toastSafe: "Check-in shared: you are SAFE ✓",
+          toastCircle: "Your new circle is ready ✓",
+          toastRenamed: "Circle renamed ✓",
+          emptyFeed: "Nothing here yet — be the first to post.",
+          safePost: "checked in with the Guardian: I am SAFE ✓",
+          circleCreatedPost: "started a new circle — everyone is welcome to join!"
+        },
+        jp: {
+          tagline: "私たち自身のソーシャルホーム — 「いいね」から家族へ。",
+          principleH: "あなたのサークル、あなたのデータ。",
+          principleP: "どの家族も、どのコミュニティも、ここに自分だけのソーシャルホームを持てます。名前も、色も、サークルも自由。投稿や写真は、あなた自身のGoogleドライブ、パソコン、または端末に保存されます。大企業のサーバーには決して置きません。",
+          chipDrive: "☁ 私のGoogleドライブ", chipPc: "💻 私のパソコン", chipDevice: "📱 私の端末",
+          principleNote: "ファーストエディション：このサークルは今回の訪問の間、この端末に保存されます。あなた自身のGoogleドライブをサークルの保存先につなぐことが、設計された次のステップです。SGフリートはすでにドライブ保存エンジンで動いています。",
+          guardianH: "ガーディアン安否確認",
+          guardianP: "緊急時、ワンタップでサークル全員に無事を知らせられます。",
+          btnSafe: "✓ 無事です", btnHelp: "助けが必要です",
+          helpBox: "今すぐ危険な場合は、まず110番（警察）または119番（消防・救急）に電話してください。そのあとここに投稿すれば、サークルが駆けつけられます。",
+          safeCount: function (n) { return "今日、" + n + "人が無事を確認済みです。"; },
+          myStatusSafe: "あなたの確認：無事 ✓ — フィードでサークル全員が見られます。",
+          myStatusNone: "今日はまだ安否確認をしていません。",
+          profilePlace: "埼玉県朝霞市 · サークル創設者",
+          statPosts: "投稿", statCircles: "サークル", statLikes: "送ったいいね",
+          customH: "自分らしくカスタマイズ",
+          nameLabel: "あなたのサークルの名前",
+          colorLabel: "サークルの色",
+          swPine: "松", swTerra: "土", swOcean: "海", swGold: "金",
+          newCircleLabel: "新しいサークルを作る",
+          newCirclePh: "例：サンティアゴ家、朝霞ご近所さん…",
+          btnCreateCircle: "＋ サークルを作る",
+          customNote: "名前も色もサークルも、あなたのもの。保存先は私たちではなく、あなた自身のストレージです。",
+          myCirclesH: "私のサークル",
+          composerH: "サークルに投稿する",
+          composerPh: "ニックさん、近況をどうぞ",
+          postTo: "投稿先", btnPost: "投稿する",
+          composerNote: "ファーストエディション：投稿は今回の訪問の間、この端末に保存されます。あなたの保存先、あなたのルールです。",
+          fAll: "すべて", fPhotos: "写真", fSafety: "安全", fMine: "自分の投稿",
+          discoverH: "参加できるサークル",
+          annH: "お知らせ",
+          journeyH: "サークルの育ち方",
+          j1: "いいね", j2: "大好き", j3: "結ばれる", j4: "家族",
+          journeyP: "まず挨拶、次に本当の価値、そして約束 — やがてサークルは家族になります。創設ポスター以来のSAFEWAYの道です。",
+          footer: "SGソーシャルサークル · ファーストエディション — メンバー自身が所有するソーシャルホーム。",
+          fbH: "💬 あなたの声 — フィードバック",
+          fbInvite: "このサークルは、メンバーの皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。",
+          fbStarLabel: "星をタップして評価してください",
+          fbThanks: "評価ありがとうございます！",
+          fbLove: "大好きです", fbIdea: "アイデアがあります", fbBug: "バグを見つけました",
+          fbPh: "ここにメッセージを書いてください…",
+          fbSend: "📩 フィードバックを送る",
+          fbHonest: "ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。",
+          fbDirect: "または直接こちらへ：safewayguardian@gmail.com",
+          join: "参加", joined: "参加中",
+          members: function (n) { return n + "人のメンバー"; },
+          mineTag: "あなたのサークル",
+          like: "♥ いいね", liked: "♥ いいね済み",
+          sample: "サンプル",
+          justNow: "たった今",
+          toastPosted: "サークルに投稿しました ✓",
+          toastSafe: "安否確認を共有しました：無事です ✓",
+          toastCircle: "新しいサークルができました ✓",
+          toastRenamed: "サークル名を変更しました ✓",
+          emptyFeed: "まだ何もありません。最初の投稿をどうぞ。",
+          safePost: "ガーディアンで安否確認しました：無事です ✓",
+          circleCreatedPost: "新しいサークルを始めました — どなたでも参加できます！"
+        }
+      };
+
+      /* ── starter data (generic sample community) ── */
+      var CIRCLES = [
+        { id: "asaka",   icon: "🏘", en: "Asaka Neighbors",        jp: "朝霞ご近所さん",       members: 128, joined: true },
+        { id: "filjap",  icon: "🇵🇭", en: "Filipino–Japan Family", jp: "フィリピン・日本ファミリー", members: 342, joined: true },
+        { id: "photo",   icon: "📷", en: "Photographers Circle",   jp: "写真サークル",         members: 86,  joined: false },
+        { id: "safety",  icon: "🛡", en: "Guardian Safety Watch",  jp: "ガーディアン見守り隊",   members: 210, joined: true },
+        { id: "food",    icon: "🍲", en: "Home Cooking Exchange",  jp: "家庭料理の交換会",       members: 154, joined: false },
+        { id: "garden",  icon: "🌷", en: "Garden & Flowers",       jp: "ガーデン＆花",         members: 67,  joined: false }
+      ];
+
+      var POSTS = [
+        {
+          id: 1, author: "Maria Santos", init: "M", circle: "filjap", kind: "photo", sample: true,
+          time: { en: "2 hours ago", jp: "2時間前" },
+          text: {
+            en: "The parade filled the street with color — Filipino dresses, Japanese friends marching beside us, flags everywhere. This is what our two homes look like together. 🇵🇭🇯🇵",
+            jp: "パレードで通りが色にあふれました。フィリピンの衣装、日本の友人たち、そして旗。私たちの二つの故郷が一緒にある姿です。🇵🇭🇯🇵"
+          },
+          img: "assets/img-01.jpg",
+          alt: { en: "Filipino cultural parade marching down a street in Japan", jp: "日本でフィリピン文化パレードが行進する様子" },
+          likes: 48
+        },
+        {
+          id: 2, author: "Kenji Watanabe", init: "K", circle: "safety", kind: "safety", sample: true,
+          time: { en: "3 hours ago", jp: "3時間前" },
+          text: {
+            en: "Earthquake drill reminder for Asaka: know your nearest evacuation area before you need it. Our circle's safety map is pinned in the Guardian Safety Watch circle. Stay ready, stay calm.",
+            jp: "朝霞の防災訓練リマインダー：必要になる前に、最寄りの避難場所を確認しておきましょう。サークルの安全マップは「ガーディアン見守り隊」に固定されています。備えて、落ち着いて。"
+          },
+          img: null, likes: 31
+        },
+        {
+          id: 3, author: "Ana Reyes", init: "A", circle: "food", kind: "photo", sample: true,
+          time: { en: "5 hours ago", jp: "5時間前" },
+          text: {
+            en: "Kamayan Sunday! Eating together from one banana leaf — no plates, no distance. Next month we teach our Japanese neighbors. Who is in?",
+            jp: "カマヤン・サンデー！バナナの葉からみんなで食べる — お皿なし、距離なし。来月は日本のご近所さんにも教えます。参加する人？"
+          },
+          img: "assets/img-02.jpg",
+          alt: { en: "A Filipino kamayan feast shared from banana leaves", jp: "バナナの葉で分かち合うフィリピンのカマヤン" },
+          likes: 57
+        },
+        {
+          id: 4, author: "Rosa Delgado", init: "R", circle: "asaka", kind: "photo", sample: true,
+          time: { en: "Yesterday", jp: "昨日" },
+          text: {
+            en: "Picnic by the river went perfectly — kids playing, grandmas laughing, too much food as always. Thank you to everyone who brought a dish. Same place next month!",
+            jp: "川辺のピクニックは大成功でした。子どもたちは遊び、おばあちゃんたちは笑い、料理はいつも通り多すぎるほど。持ってきてくれた皆さん、ありがとう。来月も同じ場所で！"
+          },
+          img: "assets/img-03.jpg",
+          alt: { en: "Friends enjoying a picnic under a tree in a park", jp: "公園の木陰でピクニックを楽しむ友人たち" },
+          likes: 39
+        }
+      ];
+
+      var ANNOUNCEMENTS = [
+        { when: { en: "This Saturday", jp: "今週の土曜日" },
+          title: { en: "Community photo walk — Asaka riverside", jp: "コミュニティ写真さんぽ — 朝霞の川辺" },
+          body: { en: "Bring any camera or phone. Beginners welcome; the Photographers Circle will share tips.", jp: "カメラでもスマホでもOK。初心者歓迎、写真サークルがコツを教えます。" } },
+        { when: { en: "Next week", jp: "来週" },
+          title: { en: "Own-your-data workshop", jp: "「自分のデータは自分のもの」ワークショップ" },
+          body: { en: "How this circle stores everything in your own Drive — bring your phone and we set it up together.", jp: "このサークルがあなたのドライブに全て保存する仕組みを、スマホを持って一緒に設定します。" } },
+        { when: { en: "Every morning", jp: "毎朝" },
+          title: { en: "Guardian morning check-in", jp: "ガーディアン朝の安否確認" },
+          body: { en: "One tap — “I'm Safe” — so your family starts the day knowing you are well.", jp: "ワンタップで「無事です」。家族が安心して一日を始められます。" } }
+      ];
+
+      /* ── state (this device, this visit only) ── */
+      var lang = "en";
+      var liked = {};
+      var likesGiven = 0;
+      var myPostCount = 0;
+      var safeChecked = false;
+      var safeMembersToday = 23;
+      var nextPostId = 100;
+      var nextCircleId = 1;
+      var filter = "all";
+
+      function t(key) { return I18N[lang][key]; }
+      function esc(s) {
+        return String(s).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      function circleById(id) {
+        for (var i = 0; i < CIRCLES.length; i++) if (CIRCLES[i].id === id) return CIRCLES[i];
+        return null;
+      }
+      function circleName(c) { return lang === "jp" ? c.jp : c.en; }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+      }
+
+      /* ── rendering ── */
+      function renderCircles() {
+        var dir = document.getElementById("circleDirectory");
+        var mine = document.getElementById("myCircles");
+        dir.innerHTML = ""; mine.innerHTML = "";
+        CIRCLES.forEach(function (c) {
+          var row = document.createElement("div");
+          row.className = "circle-item";
+          row.innerHTML =
+            '<div class="circle-dot" aria-hidden="true">' + c.icon + "</div>" +
+            '<div class="meta"><b>' + esc(circleName(c)) + (c.mine ? ' <span class="mine-tag">' + esc(t("mineTag")) + "</span>" : "") +
+            "</b><span>" + esc(t("members")(c.members)) + "</span></div>" +
+            '<button type="button" class="join-btn' + (c.joined ? " joined" : "") + '" data-join="' + c.id + '">' +
+            esc(c.joined ? t("joined") : t("join")) + "</button>";
+          dir.appendChild(row);
+          if (c.joined) {
+            var m = document.createElement("div");
+            m.className = "circle-item";
+            m.innerHTML = '<div class="circle-dot" aria-hidden="true">' + c.icon + "</div>" +
+              '<div class="meta"><b>' + esc(circleName(c)) + "</b><span>" + esc(t("members")(c.members)) + "</span></div>";
+            mine.appendChild(m);
+          }
+        });
+        var sel = document.getElementById("composerCircle");
+        var prev = sel.value;
+        sel.innerHTML = "";
+        CIRCLES.forEach(function (c) {
+          var o = document.createElement("option");
+          o.value = c.id; o.textContent = circleName(c);
+          sel.appendChild(o);
+        });
+        if (prev && circleById(prev)) sel.value = prev;
+        document.getElementById("statCircles").textContent =
+          CIRCLES.filter(function (c) { return c.joined; }).length;
+        dir.querySelectorAll("[data-join]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var c = circleById(btn.getAttribute("data-join"));
+            c.joined = !c.joined;
+            c.members += c.joined ? 1 : -1;
+            renderCircles();
+          });
+        });
+      }
+
+      function postVisible(p) {
+        if (filter === "all") return true;
+        if (filter === "photo") return !!p.img;
+        if (filter === "safety") return p.kind === "safety";
+        if (filter === "mine") return !!p.mine;
+        return true;
+      }
+
+      function renderFeed() {
+        var feed = document.getElementById("feed");
+        feed.innerHTML = "";
+        var shown = 0;
+        POSTS.forEach(function (p) {
+          if (!postVisible(p)) return;
+          shown++;
+          var c = circleById(p.circle);
+          var card = document.createElement("article");
+          card.className = "card post" + (p.kind === "safety" ? " kind-safety" : "");
+          var imgHtml = p.img ? '<img class="photo" src="' + p.img + '" alt="' + esc(p.alt ? p.alt[lang] : "") + '" loading="lazy" />' : "";
+          card.innerHTML =
+            '<div class="post-in"><div class="post-head">' +
+            '<div class="avatar" aria-hidden="true">' + esc(p.init) + "</div>" +
+            "<div><b>" + esc(p.author) + "</b><span>" +
+            (c ? esc(circleName(c)) + " · " : "") + esc(typeof p.time === "string" ? p.time : p.time[lang]) +
+            "</span></div>" +
+            (p.sample ? '<span class="sample-tag">' + esc(t("sample")) + "</span>" : "") +
+            "</div><p>" + esc(p.text[lang] || p.text.en) + "</p></div>" +
+            imgHtml +
+            '<div class="post-actions"><button type="button" class="like-btn' + (liked[p.id] ? " liked" : "") +
+            '" data-like="' + p.id + '">' + esc(liked[p.id] ? t("liked") : t("like")) + " · " + (p.likes + (liked[p.id] ? 1 : 0)) + "</button></div>";
+          feed.appendChild(card);
+        });
+        if (!shown) {
+          var empty = document.createElement("div");
+          empty.className = "card";
+          empty.innerHTML = "<p class='muted'>" + esc(t("emptyFeed")) + "</p>";
+          feed.appendChild(empty);
+        }
+        feed.querySelectorAll("[data-like]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-like");
+            if (liked[id]) { delete liked[id]; likesGiven--; }
+            else { liked[id] = true; likesGiven++; }
+            document.getElementById("statLikes").textContent = likesGiven;
+            renderFeed();
+          });
+        });
+      }
+
+      function renderAnnouncements() {
+        var box = document.getElementById("announcements");
+        box.innerHTML = "";
+        ANNOUNCEMENTS.forEach(function (a) {
+          var d = document.createElement("div");
+          d.className = "ann";
+          d.innerHTML = '<span class="when">' + esc(a.when[lang]) + "</span><b>" +
+            esc(a.title[lang]) + '</b><span class="muted small">' + esc(a.body[lang]) + "</span>";
+          box.appendChild(d);
+        });
+      }
+
+      function renderSafe() {
+        document.getElementById("safeCount").textContent =
+          " " + t("safeCount")(safeMembersToday + (safeChecked ? 1 : 0));
+        document.getElementById("myStatus").textContent =
+          safeChecked ? t("myStatusSafe") : t("myStatusNone");
+      }
+
+      function applyLang() {
+        document.querySelectorAll("[data-i18n]").forEach(function (el) {
+          var v = t(el.getAttribute("data-i18n"));
+          if (typeof v === "string") el.textContent = v;
+        });
+        document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+          var v = t(el.getAttribute("data-i18n-ph"));
+          if (typeof v === "string") el.setAttribute("placeholder", v);
+        });
+        document.getElementById("langEn").classList.toggle("on", lang === "en");
+        document.getElementById("langJp").classList.toggle("on", lang === "jp");
+        document.documentElement.lang = lang === "jp" ? "ja" : "en";
+        renderCircles(); renderFeed(); renderAnnouncements(); renderSafe();
+      }
+
+      /* ── events ── */
+      document.getElementById("langEn").addEventListener("click", function () { lang = "en"; applyLang(); });
+      document.getElementById("langJp").addEventListener("click", function () { lang = "jp"; applyLang(); });
+
+      document.getElementById("filters").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-filter]");
+        if (!btn) return;
+        filter = btn.getAttribute("data-filter");
+        document.querySelectorAll("#filters .chip").forEach(function (ch) {
+          ch.classList.toggle("on", ch === btn);
+        });
+        renderFeed();
+      });
+
+      document.getElementById("btnPost").addEventListener("click", function () {
+        var ta = document.getElementById("composerText");
+        var text = ta.value.trim();
+        if (!text) { ta.focus(); return; }
+        var name = document.getElementById("profileName").textContent;
+        POSTS.unshift({
+          id: nextPostId++, author: name, init: name.charAt(0).toUpperCase(),
+          circle: document.getElementById("composerCircle").value,
+          kind: "post", mine: true, time: t("justNow"),
+          text: { en: text, jp: text }, img: null, likes: 0
+        });
+        ta.value = "";
+        myPostCount++;
+        document.getElementById("statPosts").textContent = myPostCount;
+        filter = "all";
+        document.querySelectorAll("#filters .chip").forEach(function (ch) {
+          ch.classList.toggle("on", ch.getAttribute("data-filter") === "all");
+        });
+        renderFeed();
+        toast(t("toastPosted"));
+      });
+
+      document.getElementById("btnSafe").addEventListener("click", function () {
+        if (safeChecked) { toast(t("myStatusSafe")); return; }
+        safeChecked = true;
+        var name = document.getElementById("profileName").textContent;
+        POSTS.unshift({
+          id: nextPostId++, author: name, init: name.charAt(0).toUpperCase(),
+          circle: "safety", kind: "safety", mine: true, time: t("justNow"),
+          text: { en: name + " " + I18N.en.safePost, jp: name + "さんが" + I18N.jp.safePost },
+          img: null, likes: 0
+        });
+        renderSafe(); renderFeed();
+        toast(t("toastSafe"));
+      });
+
+      document.getElementById("btnHelp").addEventListener("click", function () {
+        document.getElementById("helpBox").classList.toggle("show");
+      });
+
+      /* customization */
+      document.getElementById("circleNameInput").addEventListener("change", function (e) {
+        var v = e.target.value.trim();
+        if (!v) { e.target.value = document.getElementById("brandName").textContent; return; }
+        document.getElementById("brandName").textContent = v.toUpperCase();
+        document.title = v.toUpperCase();
+        toast(t("toastRenamed"));
+      });
+
+      document.getElementById("swatches").addEventListener("click", function (e) {
+        var btn = e.target.closest("[data-accent]");
+        if (!btn) return;
+        document.body.setAttribute("data-accent", btn.getAttribute("data-accent"));
+        document.querySelectorAll("#swatches .swatch").forEach(function (s) {
+          s.classList.toggle("on", s === btn);
+        });
+      });
+
+      document.getElementById("btnCreateCircle").addEventListener("click", function () {
+        var input = document.getElementById("newCircleInput");
+        var name = input.value.trim();
+        if (!name) { input.focus(); return; }
+        var id = "mine" + (nextCircleId++);
+        CIRCLES.unshift({ id: id, icon: "✦", en: name, jp: name, members: 1, joined: true, mine: true });
+        input.value = "";
+        var me = document.getElementById("profileName").textContent;
+        POSTS.unshift({
+          id: nextPostId++, author: me, init: me.charAt(0).toUpperCase(),
+          circle: id, kind: "post", mine: true, time: t("justNow"),
+          text: { en: me + " " + I18N.en.circleCreatedPost + " (" + name + ")",
+                  jp: me + "さんが" + I18N.jp.circleCreatedPost + "（" + name + "）" },
+          img: null, likes: 0
+        });
+        renderCircles(); renderFeed();
+        toast(t("toastCircle"));
+      });
+
+      /* ── feedback (in-memory only) ── */
+      var fbRating = 0;
+      var fbTopic = "";
+      var FB_TOPICS = {
+        love: { en: I18N.en.fbLove, jp: I18N.jp.fbLove },
+        idea: { en: I18N.en.fbIdea, jp: I18N.jp.fbIdea },
+        bug: { en: I18N.en.fbBug, jp: I18N.jp.fbBug }
+      };
+      var fbMessage = document.getElementById("fb-message");
+
+      document.querySelectorAll(".fb-star").forEach(function (star) {
+        star.addEventListener("click", function () {
+          fbRating = parseInt(star.getAttribute("data-star"), 10);
+          document.querySelectorAll(".fb-star").forEach(function (s) {
+            s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+          });
+          document.getElementById("fb-thanks").hidden = false;
+        });
+      });
+
+      document.querySelectorAll(".fb-chip").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          fbTopic = chip.getAttribute("data-topic");
+          document.querySelectorAll(".fb-chip").forEach(function (c) {
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          if (!fbMessage.value) {
+            fbMessage.value = FB_TOPICS[fbTopic][lang] + " — ";
+            fbMessage.focus();
+          }
+        });
+      });
+
+      document.getElementById("fb-send").addEventListener("click", function () {
+        var subject = "SG SOCIAL CIRCLE — Feedback";
+        if (fbRating > 0) { subject += " (★" + fbRating + ")"; }
+        var msg = fbMessage.value;
+        var parts = [];
+        if (fbTopic) {
+          var topicText = FB_TOPICS[fbTopic][lang];
+          var prefix = topicText + " — ";
+          if (msg.indexOf(prefix) === 0) { msg = msg.slice(prefix.length); }
+          parts.push(topicText);
+        }
+        if (msg) { parts.push(msg); }
+        window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+      });
+
+      applyLang();
+    </script>
+  </body>
+</html>
