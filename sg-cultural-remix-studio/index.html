@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="only dark" />
+<link rel="icon" href="data:," />
+<title>SG CULTURAL REMIX STUDIO</title>
+<style>
+  :root{
+    --navy:#0a1428;
+    --navy2:#0e1d3a;
+    --navy3:#13264a;
+    --panel:#101f3d;
+    --line:#2a3f6b;
+    --gold:#d4a72c;
+    --gold2:#e8c766;
+    --gold-soft:#f3e3a1;
+    --ink:#f2ead2;
+    --muted:#b9c2d8;
+    --muted2:#8fa0c2;
+    --red:#c0392b;
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{overflow-x:clip}
+  body{
+    margin:0;
+    background:var(--navy);
+    color:var(--ink);
+    font-family: "Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:19px;
+    line-height:1.55;
+    overflow-x:clip;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px 18px 8px}
+  @media(min-width:1400px){.wrap{max-width:1320px}}
+
+  /* header */
+  .topbar{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
+  .brand small{display:block;letter-spacing:.14em;font-size:13px;color:var(--gold2);font-weight:700;text-transform:uppercase}
+  h1{font-family:Georgia,"Times New Roman","Hiragino Mincho ProN",serif;font-size:clamp(30px,5.4vw,52px);line-height:1.08;margin:6px 0 8px;color:#fff;font-weight:700}
+  h1 .gold{color:var(--gold2)}
+  .lede{color:var(--muted);font-size:19px;max-width:640px;margin:0}
+  .lang-toggle{display:flex;gap:8px;flex-shrink:0}
+  .lang-btn{
+    min-height:52px;min-width:92px;padding:10px 16px;border-radius:999px;
+    border:2px solid var(--line);background:var(--navy2);color:var(--muted);
+    font-size:17px;font-weight:700;cursor:pointer;
+  }
+  .lang-btn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#141005}
+
+  .honest{
+    margin-top:18px;border:1px solid var(--gold);border-radius:var(--radius);
+    background:#1a2a0e;background:linear-gradient(0deg, rgba(212,167,44,.10), rgba(212,167,44,.10)), var(--navy2);
+    padding:16px 18px;font-size:17.5px;color:var(--gold-soft);
+  }
+  .honest strong{color:#fff;letter-spacing:.06em}
+  .honest a{color:var(--gold2);font-weight:700}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:1fr;gap:18px;margin-top:22px}
+  @media(min-width:900px){.steps{grid-template-columns:1fr 1fr}}
+  .card{
+    background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;
+  }
+  .step-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .step-num{
+    width:44px;height:44px;border-radius:50%;background:var(--gold);color:#141005;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:21px;flex-shrink:0;
+  }
+  h2{font-size:24px;margin:0;color:#fff;line-height:1.25}
+  .card p{color:var(--muted);margin:8px 0 0;font-size:18px}
+
+  .photo-drop{
+    margin-top:14px;border:2px dashed #4a639c;border-radius:14px;padding:18px;text-align:center;background:var(--navy2);
+  }
+  .photo-drop img{max-width:100%;max-height:220px;border-radius:10px;display:none;margin:0 auto 10px}
+  .photo-drop.has-photo img{display:block}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    min-height:58px;padding:14px 22px;border-radius:14px;border:2px solid transparent;
+    font-size:19px;font-weight:800;cursor:pointer;text-decoration:none;text-align:center;
+    font-family:inherit;
+  }
+  .btn-gold{background:var(--gold);color:#171106;border-color:var(--gold)}
+  .btn-gold:active{background:var(--gold2)}
+  .btn-ghost{background:var(--navy3);color:var(--ink);border-color:var(--line)}
+  .btn-ghost:active{border-color:var(--gold)}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .btn-block{width:100%}
+  input[type="file"]{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .privacy-note{font-size:16.5px;color:var(--muted2);margin-top:10px;text-align:center}
+
+  /* seeds */
+  .seed-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+  @media(min-width:560px){.seed-grid{grid-template-columns:1fr 1fr}}
+  .seed-btn{
+    text-align:left;background:var(--navy2);border:3px solid var(--line);border-radius:16px;
+    padding:18px;cursor:pointer;color:var(--ink);font-family:inherit;min-height:120px;width:100%;
+  }
+  .seed-btn[aria-pressed="true"]{border-color:var(--gold);background:#1b2c52}
+  .seed-flag{font-size:38px;line-height:1;display:block;margin-bottom:8px}
+  .seed-name{font-size:21px;font-weight:800;color:#fff;display:block;line-height:1.3}
+  .seed-sub{font-size:16.5px;color:var(--muted);display:block;margin-top:4px;line-height:1.45}
+
+  /* studio */
+  .studio{margin-top:18px}
+  .studio-grid{display:grid;grid-template-columns:1fr;gap:18px}
+  @media(min-width:900px){.studio-grid{grid-template-columns:1.15fr .85fr}}
+  .canvas-frame{
+    background:#060b18;border:1px solid var(--line);border-radius:14px;padding:12px;
+  }
+  canvas#art{width:100%;height:auto;display:block;border-radius:6px;background:#0d1830;aspect-ratio:4/3}
+  .empty-note{color:var(--muted);font-size:17px;text-align:center;padding:6px 4px 2px;margin:0}
+
+  .poem-box{
+    background:var(--navy2);border:1px solid var(--line);border-radius:14px;padding:20px;
+  }
+  .poem-label{font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);font-weight:800;margin:0 0 10px}
+  .poem{
+    font-family:Georgia,"Times New Roman","Hiragino Mincho ProN",serif;
+    font-size:clamp(21px,2.6vw,26px);line-height:1.65;color:#fff;margin:0;white-space:pre-line;min-height:120px;
+  }
+  .poem-form{color:var(--muted);font-size:16.5px;margin:12px 0 0}
+
+  .remix-title{font-size:20px;font-weight:800;color:#fff;margin:20px 0 10px}
+  .remix-row{display:grid;grid-template-columns:1fr;gap:10px}
+  @media(min-width:560px){.remix-row{grid-template-columns:1fr 1fr 1fr}}
+  .remix-btn{min-height:62px;font-size:18px}
+  .sound-row{display:grid;grid-template-columns:1fr;gap:10px;margin-top:10px}
+  @media(min-width:560px){.sound-row{grid-template-columns:1fr 1fr}}
+  .status-line{font-size:16.5px;color:var(--gold-soft);min-height:26px;margin:10px 0 0}
+
+  /* provenance */
+  .prov-grid{display:grid;grid-template-columns:1fr;gap:0;margin-top:6px}
+  .prov-row{display:flex;gap:14px;padding:13px 2px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .prov-row:last-child{border-bottom:none}
+  .prov-key{font-weight:800;color:var(--gold2);min-width:150px;font-size:18px}
+  .prov-val{color:var(--ink);font-size:18px;flex:1;min-width:200px}
+  .prov-motto{font-family:Georgia,serif;font-style:italic;font-size:21px;color:#fff;margin:14px 0 0;text-align:center}
+
+  .download-card{margin-top:18px;text-align:center}
+  .download-card p{max-width:640px;margin:10px auto 0}
+
+  footer{
+    margin-top:34px;border-top:1px solid var(--line);padding:24px 18px 30px;text-align:center;color:var(--muted);
+  }
+  footer .f-line{font-size:17px;margin:4px 0}
+  footer .f-free{color:var(--gold2);font-weight:700;font-size:18px}
+  footer .f-name{color:#fff;font-weight:700}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  :focus-visible{outline:3px solid var(--gold2);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <small data-i18n="brandSmall">Safeway Guardian · QUENNE Initiative</small>
+      <h1>SG <span class="gold" data-i18n="titleA">Cultural Remix</span> <span data-i18n="titleB">Studio</span></h1>
+      <p class="lede" data-i18n="lede">Your photo, two cultures, one keepsake. Choose a tradition, and this studio weaves your picture into a styled artwork, a short poem, and a gentle soundscape.</p>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language / 言語">
+      <button type="button" class="lang-btn" id="langEn" aria-pressed="true">English</button>
+      <button type="button" class="lang-btn" id="langJa" aria-pressed="false">日本語</button>
+    </div>
+  </div>
+
+  <div class="honest" role="note">
+    <strong data-i18n="honestStrong">FIRST EDITION</strong>
+    <span data-i18n="honestBody"> — a small web taste of the Cultural Remix Studio concept. Your photo never leaves your device. The full installation is a concept package on GitHub (CULTURAL-REMIX-STUDIO).</span>
+  </div>
+
+  <div class="steps">
+    <!-- STEP 1 : PHOTO -->
+    <section class="card" aria-labelledby="h-step1">
+      <div class="step-head"><span class="step-num">1</span><h2 id="h-step1" data-i18n="step1Title">Add your photo</h2></div>
+      <p data-i18n="step1Body">Pick any photo you love — a face, a place, a memory. It is drawn and restyled right here, on your own device.</p>
+      <div class="photo-drop" id="photoDrop">
+        <img id="photoPreview" alt="" />
+        <label class="btn btn-gold" for="photoInput" id="photoBtn" data-i18n="photoBtn">Choose a photo</label>
+        <input type="file" id="photoInput" accept="image/*" />
+        <p class="privacy-note" data-i18n="privacyNote">Never uploaded. Never stored. It stays on this device only.</p>
+      </div>
+    </section>
+
+    <!-- STEP 2 : SEED -->
+    <section class="card" aria-labelledby="h-step2">
+      <div class="step-head"><span class="step-num">2</span><h2 id="h-step2" data-i18n="step2Title">Choose a cultural seed</h2></div>
+      <p data-i18n="step2Body">Two traditions the founder lives between. Each seed brings its own colours, poem form, motif, and sound.</p>
+      <div class="seed-grid">
+        <button type="button" class="seed-btn" id="seedPH" aria-pressed="true">
+          <span class="seed-flag" aria-hidden="true">🇵🇭</span>
+          <span class="seed-name" data-i18n="seedPhName">Filipino Heritage</span>
+          <span class="seed-sub" data-i18n="seedPhSub">Golden harvest light · tanaga poem · bamboo &amp; sea breeze</span>
+        </button>
+        <button type="button" class="seed-btn" id="seedJP" aria-pressed="false">
+          <span class="seed-flag" aria-hidden="true">🇯🇵</span>
+          <span class="seed-name" data-i18n="seedJpName">Japanese Wabi-Sabi</span>
+          <span class="seed-sub" data-i18n="seedJpSub">Quiet stone &amp; moss · haiku poem · still water &amp; pine</span>
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- STEP 3 : STUDIO -->
+  <section class="card studio" aria-labelledby="h-step3">
+    <div class="step-head"><span class="step-num">3</span><h2 id="h-step3" data-i18n="step3Title">Your artwork &amp; poem</h2></div>
+    <p data-i18n="step3Body">Press the big button and the studio paints. Then remix it — warmer, cooler, more abstract — until it feels like yours.</p>
+
+    <div style="margin-top:16px">
+      <button type="button" class="btn btn-gold btn-block" id="createBtn" style="min-height:68px;font-size:21px" data-i18n="createBtn">Create my artwork</button>
+      <p class="status-line" id="statusLine" aria-live="polite"></p>
+    </div>
+
+    <div class="studio-grid" style="margin-top:8px">
+      <div>
+        <div class="canvas-frame">
+          <canvas id="art" width="960" height="720"></canvas>
+        </div>
+        <p class="empty-note" id="emptyNote" data-i18n="emptyNote">Your artwork will appear here.</p>
+      </div>
+      <div>
+        <div class="poem-box">
+          <p class="poem-label" data-i18n="poemLabel">Your poem</p>
+          <p class="poem" id="poemText" data-i18n="poemWaiting">Your poem will bloom here, in the seed's own form.</p>
+          <p class="poem-form" id="poemForm"></p>
+        </div>
+
+        <p class="remix-title" data-i18n="remixTitle">Remix it</p>
+        <div class="remix-row">
+          <button type="button" class="btn btn-ghost remix-btn" id="btnWarmer" disabled data-i18n="btnWarmer">Warmer</button>
+          <button type="button" class="btn btn-ghost remix-btn" id="btnCooler" disabled data-i18n="btnCooler">Cooler</button>
+          <button type="button" class="btn btn-ghost remix-btn" id="btnAbstract" disabled data-i18n="btnAbstract">More Abstract</button>
+        </div>
+
+        <p class="remix-title" data-i18n="soundTitle">Hear the seed</p>
+        <div class="sound-row">
+          <button type="button" class="btn btn-ghost" id="btnSound" style="min-height:62px" data-i18n="btnSoundPlay">Play soundscape</button>
+          <button type="button" class="btn btn-ghost" id="btnNewPoem" disabled data-i18n="btnNewPoem">New poem</button>
+        </div>
+        <p class="status-line" id="soundLine" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROVENANCE -->
+  <section class="card" style="margin-top:18px" aria-labelledby="h-prov">
+    <div class="step-head"><span class="step-num" aria-hidden="true">✓</span><h2 id="h-prov" data-i18n="provTitle">Provenance — where every element came from</h2></div>
+    <p data-i18n="provBody">Nothing here is scraped from the internet. Every colour, line of poetry, motif, and sound was curated for this studio and is named below.</p>
+    <div class="prov-grid" id="provGrid"></div>
+    <p class="prov-motto" data-i18n="provMotto">“Curated, never scraped.”</p>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section class="card download-card" aria-labelledby="h-dl">
+    <h2 id="h-dl" data-i18n="dlTitle">Keep it</h2>
+    <p data-i18n="dlBody">Download your finished piece as a PNG keepsake card — the artwork, the poem, and its provenance line, together on one card.</p>
+    <div style="margin-top:16px">
+      <button type="button" class="btn btn-gold" id="btnDownload" disabled style="min-height:66px;font-size:20px" data-i18n="btnDownload">Download keepsake card (PNG)</button>
+    </div>
+    <p class="status-line" id="dlLine" aria-live="polite"></p>
+  </section>
+
+</div>
+
+<footer>
+  <p class="f-line f-free" data-i18n="footFree">Free for everyone · English / 日本語</p>
+  <p class="f-line"><span class="f-name" data-i18n="footCreated">Created by Nick Santiago</span></p>
+  <p class="f-line" data-i18n="footFounder">Founder, QUENNE Initiative · Powered by Muse AI</p>
+  <p class="f-line" data-i18n="footCopy">© 2026 Nick Santiago · Free to use</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ============ LANGUAGE ============ */
+  var I18N = {
+    en:{
+      brandSmall:"Safeway Guardian · QUENNE Initiative",
+      titleA:"Cultural Remix", titleB:"Studio",
+      lede:"Your photo, two cultures, one keepsake. Choose a tradition, and this studio weaves your picture into a styled artwork, a short poem, and a gentle soundscape.",
+      honestStrong:"FIRST EDITION",
+      honestBody:" — a small web taste of the Cultural Remix Studio concept. Your photo never leaves your device. The full installation is a concept package on GitHub (CULTURAL-REMIX-STUDIO).",
+      step1Title:"Add your photo",
+      step1Body:"Pick any photo you love — a face, a place, a memory. It is drawn and restyled right here, on your own device.",
+      photoBtn:"Choose a photo",
+      photoBtnAgain:"Choose a different photo",
+      privacyNote:"Never uploaded. Never stored. It stays on this device only.",
+      step2Title:"Choose a cultural seed",
+      step2Body:"Two traditions the founder lives between. Each seed brings its own colours, poem form, motif, and sound.",
+      seedPhName:"Filipino Heritage",
+      seedPhSub:"Golden harvest light · tanaga poem · bamboo & sea breeze",
+      seedJpName:"Japanese Wabi-Sabi",
+      seedJpSub:"Quiet stone & moss · haiku poem · still water & pine",
+      step3Title:"Your artwork & poem",
+      step3Body:"Press the big button and the studio paints. Then remix it — warmer, cooler, more abstract — until it feels like yours.",
+      createBtn:"Create my artwork",
+      emptyNote:"Your artwork will appear here.",
+      poemLabel:"Your poem",
+      poemWaiting:"Your poem will bloom here, in the seed's own form.",
+      remixTitle:"Remix it",
+      btnWarmer:"Warmer", btnCooler:"Cooler", btnAbstract:"More Abstract",
+      soundTitle:"Hear the seed",
+      btnSoundPlay:"Play soundscape", btnSoundStop:"Stop sound",
+      btnNewPoem:"New poem",
+      provTitle:"Provenance — where every element came from",
+      provBody:"Nothing here is scraped from the internet. Every colour, line of poetry, motif, and sound was curated for this studio and is named below.",
+      provMotto:"“Curated, never scraped.”",
+      dlTitle:"Keep it",
+      dlBody:"Download your finished piece as a PNG keepsake card — the artwork, the poem, and its provenance line, together on one card.",
+      btnDownload:"Download keepsake card (PNG)",
+      footFree:"Free for everyone · English / 日本語",
+      footCreated:"Created by Nick Santiago",
+      footFounder:"Founder, QUENNE Initiative · Powered by Muse AI",
+      footCopy:"© 2026 Nick Santiago · Free to use",
+      statusNeedPhoto:"First, add your photo in Step 1 — then the studio can paint.",
+      statusReady:"Your photo is ready. Now press “Create my artwork”.",
+      statusPainted:"Painted. Remix it, hear it, or keep it below.",
+      statusRemixed:"Remixed. The provenance panel below names everything used.",
+      statusNewPoem:"A new poem, from the same curated line bank.",
+      soundPlayingPH:"Playing: warm bamboo tones and a soft sea breeze, in the Filipino Heritage mood.",
+      soundPlayingJP:"Playing: sparse pine tones over still water, in the Wabi-Sabi mood.",
+      soundStopped:"Sound stopped.",
+      dlDone:"Your keepsake card is downloading.",
+      provSeed:"Cultural seed", provPalette:"Palette", provForm:"Poetic form", provMotif:"Motif", provSound:"Soundscape", provSource:"Source",
+      provSourceVal:"This studio's own curated line & colour banks — written for the Cultural Remix Studio, First Edition.",
+      cardTitle:"SG CULTURAL REMIX STUDIO",
+      cardProv:"Provenance: {seed} · {palette} · {form} · Motif: {motif} · Curated, never scraped.",
+      cardCredit:"Created by Nick Santiago · QUENNE Initiative · © 2026 · Free to use"
+    },
+    ja:{
+      brandSmall:"SAFEWAY GUARDIAN ・ QUENNE Initiative",
+      titleA:"カルチュラル・リミックス", titleB:"スタジオ",
+      lede:"あなたの写真と、二つの文化と、一つの記念品。伝統を選ぶと、このスタジオがあなたの写真を、様式化されたアート作品と短い詩、そして穏やかな音の風景へと織り上げます。",
+      honestStrong:"ファースト・エディション",
+      honestBody:" — Cultural Remix Studio コンセプトの小さなウェブ版です。あなたの写真がこの端末の外に出ることはありません。完全版のインスタレーションは GitHub 上のコンセプトパッケージです（CULTURAL-REMIX-STUDIO）。",
+      step1Title:"写真を加える",
+      step1Body:"お気に入りの写真を選んでください — 顔でも、場所でも、思い出でも。この端末の中で、その場で描き直し、様式化します。",
+      photoBtn:"写真を選ぶ",
+      photoBtnAgain:"別の写真を選ぶ",
+      privacyNote:"アップロードされません。保存されません。この端末の中だけに留まります。",
+      step2Title:"文化の種を選ぶ",
+      step2Body:"創設者がその間で生きる、二つの伝統です。それぞれの種が、独自の色と詩の形式、モチーフ、音をもたらします。",
+      seedPhName:"フィリピンの伝統",
+      seedPhSub:"黄金の収穫の光 ・ タナガの詩 ・ 竹と海の風",
+      seedJpName:"日本の侘び寂び",
+      seedJpSub:"静かな石と苔 ・ 俳句 ・ 静かな水と松",
+      step3Title:"あなたのアート作品と詩",
+      step3Body:"大きなボタンを押すと、スタジオが描き始めます。そのあと「暖かく」「涼しく」「もっと抽象的に」とリミックスして、あなたのものに仕上げてください。",
+      createBtn:"アート作品を作る",
+      emptyNote:"ここにあなたのアート作品が現れます。",
+      poemLabel:"あなたの詩",
+      poemWaiting:"種そのものの形式で、ここにあなたの詩が花開きます。",
+      remixTitle:"リミックスする",
+      btnWarmer:"暖かく", btnCooler:"涼しく", btnAbstract:"もっと抽象的に",
+      soundTitle:"種の音を聞く",
+      btnSoundPlay:"サウンドスケープを再生", btnSoundStop:"音を止める",
+      btnNewPoem:"新しい詩",
+      provTitle:"来歴 — すべての要素の出どころ",
+      provBody:"ここにあるものは、インターネットからかき集めたものではありません。すべての色、詩の行、モチーフ、音は、このスタジオのために厳選され、下に名前が記されています。",
+      provMotto:"「厳選されたものだけを。かき集めたものは、決して。」",
+      dlTitle:"手元に残す",
+      dlBody:"完成した作品を PNG の記念カードとしてダウンロードできます — アート作品と詩、その来歴が一枚のカードに収まります。",
+      btnDownload:"記念カードをダウンロード（PNG）",
+      footFree:"どなたでも無料 ・ English / 日本語",
+      footCreated:"Created by Nick Santiago",
+      footFounder:"Founder, QUENNE Initiative · Powered by Muse AI",
+      footCopy:"© 2026 Nick Santiago ・ 自由にお使いください",
+      statusNeedPhoto:"まずステップ1で写真を加えてください — そうすればスタジオが描けます。",
+      statusReady:"写真の準備ができました。「アート作品を作る」を押してください。",
+      statusPainted:"描き上がりました。リミックスしたり、音を聞いたり、下から保存したりできます。",
+      statusRemixed:"リミックスしました。下の来歴パネルに、使用したすべての要素が記されています。",
+      statusNewPoem:"同じ厳選された行のバンクから、新しい詩が生まれました。",
+      soundPlayingPH:"再生中：フィリピンの伝統の気分で、暖かな竹の音色と穏やかな海の風。",
+      soundPlayingJP:"再生中：侘び寂びの気分で、静かな水の上にまばらな松の音色。",
+      soundStopped:"音を止めました。",
+      dlDone:"記念カードをダウンロードしています。",
+      provSeed:"文化の種", provPalette:"パレット", provForm:"詩の形式", provMotif:"モチーフ", provSound:"サウンドスケープ", provSource:"出典",
+      provSourceVal:"このスタジオ独自の、厳選された行と色のバンク — Cultural Remix Studio ファースト・エディションのために書き下ろされました。",
+      cardTitle:"SG CULTURAL REMIX STUDIO",
+      cardProv:"来歴：{seed} ・ {palette} ・ {form} ・ モチーフ：{motif} ・ 厳選のみ、収集なし。",
+      cardCredit:"Created by Nick Santiago · QUENNE Initiative · © 2026 · Free to use"
+    }
+  };
+  var lang = "en";
+  function t(k){ return I18N[lang][k] || k; }
+
+  /* ============ SEEDS & POEM BANKS ============ */
+  // Curated line banks, written for this studio. Tanaga: 4 lines.
+  // Haiku: 3 lines. Each bank entry is one full poem so lines always sit well together.
+  var SEEDS = {
+    ph:{
+      id:"ph",
+      name:{en:"Filipino Heritage", ja:"フィリピンの伝統"},
+      paletteName:{en:"Harvest Gold & Deep Sea", ja:"収穫の金と深い海"},
+      palette:["#d4a72c","#b3402a","#e07b39","#1f6f6b","#f3e3a1"],
+      form:{en:"Tanaga-style quatrain (4 lines)", ja:"タナガ風の四行詩（4行）"},
+      motif:{en:"Sun over rice terraces, woven banig pattern", ja:"棚田に昇る太陽、織られたバニグ模様"},
+      soundName:{en:"Bamboo tones & sea breeze (synthesized on-device)", ja:"竹の音色と海の風（端末内で合成）"},
+      poems:{
+        en:[
+          "Golden fields at morning light,\nGrandmother's hands, warm and sure,\nWeave the harvest, gold and bright —\nHome is love that will endure.",
+          "Sea wind sings through bamboo tall,\nChildren laugh along the shore,\nEvery heart can hear the call —\nHome is here, forevermore.",
+          "Lanterns glow on rainy streets,\nStories rise like evening rice,\nEvery stranger that one meets\nCarries home, a small paradise.",
+          "Mango shade at high noon's rest,\nSongs the old ones used to sing,\nHeld forever to the chest —\nHome is our remembering.",
+          "River stones and fishing nets,\nDawn that gilds the barrio,\nWhat the faithful heart begets —\nHome in every afterglow."
+        ],
+        ja:[
+          "朝の光に 金の田よ、\n祖母の手は 温かく、\n収穫を織る 輝いて —\n故郷は 続く愛なり。",
+          "竹を渡る 海の風、\n岸辺に笑う 子らの声、\nどの心にも 届く呼び声 —\n故郷は ここにあり。",
+          "雨の通りに 灯る明かり、\n夕ごはんのように 立ち昇る話、\n出会う人みな 抱えている —\n小さな楽園、故郷を。",
+          "真昼のマンゴーの 木陰で、\n昔の人らの 歌を聞く、\n胸に抱きしめ いつまでも —\n故郷は 思い出なり。",
+          "川の石と 漁の網、\n集落を金に 染める夜明け、\n誠の心が 生むものは —\n残光ごとの 故郷なり。"
+        ]
+      }
+    },
+    jp:{
+      id:"jp",
+      name:{en:"Japanese Wabi-Sabi", ja:"日本の侘び寂び"},
+      paletteName:{en:"Stone, Moss & Indigo", ja:"石と苔と藍"},
+      palette:["#5b6b5a","#8a8f7a","#2e4057","#c9c2ae","#7a4a3a"],
+      form:{en:"Haiku (3 lines, 5–7–5)", ja:"俳句（3行、5・7・5）"},
+      motif:{en:"A single pine beside still water, worn stone step", ja:"静かな水辺の一本松、すり減った石段"},
+      soundName:{en:"Sparse pine tones over still water (synthesized on-device)", ja:"静かな水の上の松の音色（端末内で合成）"},
+      poems:{
+        en:[
+          "old stone, soft with moss —\na cracked bowl holds the morning tea;\nbeauty, being brief",
+          "pine shadow on still water —\nnothing here is finished,\nyet nothing is missing",
+          "rain on worn roof tiles —\nthe garden keeps its own time,\nand so, quietly, do I",
+          "one leaf lets go —\nthe pond accepts it gently,\nwithout a sound",
+          "chipped cup, warm hands —\nin this small imperfect light,\nenough is enough"
+        ],
+        ja:[
+          "苔むした 石の上 —\n欠けた茶碗に 朝の茶、\n短さこそ 美しさ",
+          "松の影 静かな水に —\n何も 完成せず、\n何も 欠けてはいない",
+          "古い瓦に 雨の音 —\n庭は 庭の時を刻み、\n私も 静かに そうする",
+          "一片の葉が 手を離す —\n池は 静かに 受け入れる、\n音もなく",
+          "欠けた湯呑み 温かな手 —\nこの小さな 不完全な光に、\nこれで 十分"
+        ]
+      }
+    }
+  };
+
+  var state = {
+    seed:"ph",
+    photoImg:null,      // HTMLImageElement, device-only
+    photoURL:null,
+    warm:0,             // -3..+3 cumulative remix
+    cool:0,
+    abstract:0,         // 0..4
+    poemIdx:0,
+    hasArt:false
+  };
+
+  /* ============ ELEMENTS ============ */
+  function $(id){ return document.getElementById(id); }
+  var photoInput=$("photoInput"), photoPreview=$("photoPreview"), photoDrop=$("photoDrop"), photoBtn=$("photoBtn");
+  var seedPH=$("seedPH"), seedJP=$("seedJP");
+  var createBtn=$("createBtn"), statusLine=$("statusLine");
+  var artCanvas=$("art"), artCtx=artCanvas.getContext("2d");
+  var emptyNote=$("emptyNote");
+  var poemText=$("poemText"), poemForm=$("poemForm");
+  var btnWarmer=$("btnWarmer"), btnCooler=$("btnCooler"), btnAbstract=$("btnAbstract");
+  var btnSound=$("btnSound"), btnNewPoem=$("btnNewPoem"), soundLine=$("soundLine");
+  var provGrid=$("provGrid");
+  var btnDownload=$("btnDownload"), dlLine=$("dlLine");
+
+  /* ============ LANGUAGE APPLY ============ */
+  function applyLang(){
+    document.documentElement.lang = (lang==="ja") ? "ja" : "en";
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for(var i=0;i<nodes.length;i++){
+      var key = nodes[i].getAttribute("data-i18n");
+      if(I18N[lang][key]) nodes[i].textContent = I18N[lang][key];
+    }
+    $("langEn").setAttribute("aria-pressed", lang==="en" ? "true":"false");
+    $("langJa").setAttribute("aria-pressed", lang==="ja" ? "true":"false");
+    if(state.photoImg) photoBtn.textContent = t("photoBtnAgain");
+    if(state.hasArt){ renderPoem(); }
+    renderProvenance();
+    updateSoundButton();
+  }
+  $("langEn").addEventListener("click", function(){ lang="en"; applyLang(); });
+  $("langJa").addEventListener("click", function(){ lang="ja"; applyLang(); });
+
+  /* ============ PHOTO ============ */
+  photoInput.addEventListener("change", function(){
+    var file = photoInput.files && photoInput.files[0];
+    if(!file) return;
+    if(state.photoURL) URL.revokeObjectURL(state.photoURL);
+    state.photoURL = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function(){
+      state.photoImg = img;
+      photoPreview.src = state.photoURL;
+      photoDrop.classList.add("has-photo");
+      photoBtn.textContent = t("photoBtnAgain");
+      statusLine.textContent = t("statusReady");
+      drawPlaceholder(false);
+    };
+    img.src = state.photoURL;
+  });
+
+  /* ============ SEED ============ */
+  function setSeed(id){
+    state.seed = id;
+    seedPH.setAttribute("aria-pressed", id==="ph" ? "true":"false");
+    seedJP.setAttribute("aria-pressed", id==="jp" ? "true":"false");
+    state.poemIdx = Math.floor(Math.random()*SEEDS[id].poems.en.length);
+    renderProvenance();
+    if(state.hasArt){ drawArt(); renderPoem(); }
+    if(soundOn){ stopSound(); startSound(); }
+  }
+  seedPH.addEventListener("click", function(){ setSeed("ph"); });
+  seedJP.addEventListener("click", function(){ setSeed("jp"); });
+
+  /* ============ ARTWORK DRAWING ============ */
+  function drawPlaceholder(clearOnly){
+    var W=artCanvas.width, H=artCanvas.height;
+    artCtx.fillStyle = "#0d1830";
+    artCtx.fillRect(0,0,W,H);
+    // quiet woven placeholder pattern in the seed palette
+    var pal = SEEDS[state.seed].palette;
+    artCtx.globalAlpha = 0.16;
+    var s=60;
+    for(var y=0;y<H;y+=s){
+      for(var x=0;x<W;x+=s){
+        artCtx.fillStyle = pal[((x+y)/s)%pal.length];
+        if(((x/s)+(y/s))%2===0) artCtx.fillRect(x,y,s,s);
+      }
+    }
+    artCtx.globalAlpha = 1;
+    if(!clearOnly){
+      artCtx.fillStyle = "rgba(242,234,210,.85)";
+      artCtx.font = "600 26px Georgia, serif";
+      artCtx.textAlign = "center";
+      artCtx.fillText(lang==="ja" ? "あなたの写真がここに描かれます" : "Your photo will be painted here", W/2, H/2);
+    }
+  }
+
+  function coverRect(img, W, H){
+    var scale = Math.max(W/img.naturalWidth, H/img.naturalHeight);
+    var w = img.naturalWidth*scale, h = img.naturalHeight*scale;
+    return { x:(W-w)/2, y:(H-h)/2, w:w, h:h };
+  }
+
+  function drawArt(){
+    if(!state.photoImg) return;
+    var W=artCanvas.width, H=artCanvas.height;
+    var seed = SEEDS[state.seed];
+
+    // --- work layer at abstract resolution ---
+    var steps = state.abstract; // 0..4
+    var scaleDown = [1, 0.5, 0.28, 0.16, 0.09][Math.min(steps,4)];
+    var tw = Math.max(8, Math.round(W*scaleDown)), th = Math.max(8, Math.round(H*scaleDown));
+    var work = document.createElement("canvas"); work.width=tw; work.height=th;
+    var wctx = work.getContext("2d");
+    var r = coverRect(state.photoImg, tw, th);
+    wctx.drawImage(state.photoImg, r.x, r.y, r.w, r.h);
+
+    // --- grade pixels: palette pull + warm/cool shift + posterize with abstract ---
+    var imgData = wctx.getImageData(0,0,tw,th);
+    var d = imgData.data;
+    var warmShift = (state.warm - state.cool) * 14; // red +, blue -
+    var posterLevels = steps>=2 ? 6 : (steps===1 ? 10 : 256);
+    // palette anchors as rgb
+    var anchors = seed.palette.map(function(hex){
+      return [parseInt(hex.slice(1,3),16), parseInt(hex.slice(3,5),16), parseInt(hex.slice(5,7),16)];
+    });
+    var pull = state.seed==="ph" ? 0.22 : 0.30; // wabi-sabi pulls harder toward quiet tones
+    if(steps>0) pull += steps*0.05;
+    for(var i=0;i<d.length;i+=4){
+      var rr=d[i], gg=d[i+1], bb=d[i+2];
+      // find nearest-ish anchor by luminance band (fast, stable)
+      var lum = (0.299*rr + 0.587*gg + 0.114*bb)/255;
+      var ai = Math.min(anchors.length-1, Math.floor(lum*anchors.length));
+      var a = anchors[ai];
+      rr = rr*(1-pull) + a[0]*pull;
+      gg = gg*(1-pull) + a[1]*pull;
+      bb = bb*(1-pull) + a[2]*pull;
+      // warm / cool
+      rr += warmShift; bb -= warmShift;
+      // gentle contrast
+      rr = (rr-128)*1.08+128; gg=(gg-128)*1.08+128; bb=(bb-128)*1.08+128;
+      // posterize
+      if(posterLevels<256){
+        var f = 255/(posterLevels-1);
+        rr = Math.round(rr/f)*f; gg = Math.round(gg/f)*f; bb = Math.round(bb/f)*f;
+      }
+      d[i]   = Math.max(0,Math.min(255,rr));
+      d[i+1] = Math.max(0,Math.min(255,gg));
+      d[i+2] = Math.max(0,Math.min(255,bb));
+    }
+    wctx.putImageData(imgData,0,0);
+
+    // --- compose to main canvas ---
+    artCtx.imageSmoothingEnabled = scaleDown>=0.5;
+    artCtx.fillStyle = "#060b18";
+    artCtx.fillRect(0,0,W,H);
+    var pad = 34;
+    artCtx.drawImage(work, pad, pad, W-pad*2, H-pad*2);
+
+    // --- grain ---
+    var grainCount = 2600 + steps*900;
+    artCtx.globalAlpha = 0.10;
+    for(var g=0; g<grainCount; g++){
+      var gx = pad + Math.random()*(W-pad*2), gy = pad + Math.random()*(H-pad*2);
+      artCtx.fillStyle = Math.random()>0.5 ? "#ffffff" : "#000000";
+      artCtx.fillRect(gx, gy, 1.6, 1.6);
+    }
+    artCtx.globalAlpha = 1;
+
+    // --- motif corner marks, per seed ---
+    artCtx.save();
+    if(state.seed==="ph"){
+      // small sun with rays, top-left inside frame
+      var cx=pad+44, cy=pad+44;
+      artCtx.strokeStyle = seed.palette[0]; artCtx.lineWidth=4;
+      artCtx.beginPath(); artCtx.arc(cx,cy,17,0,Math.PI*2); artCtx.stroke();
+      for(var k=0;k<8;k++){
+        var ang = k*Math.PI/4;
+        artCtx.beginPath();
+        artCtx.moveTo(cx+Math.cos(ang)*23, cy+Math.sin(ang)*23);
+        artCtx.lineTo(cx+Math.cos(ang)*33, cy+Math.sin(ang)*33);
+        artCtx.stroke();
+      }
+      // woven banig band along the bottom inside edge
+      artCtx.globalAlpha=0.55;
+      for(var bx=pad; bx<W-pad; bx+=26){
+        artCtx.fillStyle = ((bx/26)%2===0) ? seed.palette[1] : seed.palette[3];
+        artCtx.fillRect(bx, H-pad-14, 26, 14);
+      }
+      artCtx.globalAlpha=1;
+    } else {
+      // single pine branch, top-right: a line with needle strokes
+      var px=W-pad-120, py=pad+30;
+      artCtx.strokeStyle = seed.palette[0]; artCtx.lineWidth=4;
+      artCtx.beginPath(); artCtx.moveTo(px,py+34); artCtx.quadraticCurveTo(px+55,py+6,px+118,py+16); artCtx.stroke();
+      artCtx.lineWidth=2.4;
+      for(var n=0;n<9;n++){
+        var nx = px+14+n*12, ny = py+22 - n*1.4;
+        artCtx.beginPath(); artCtx.moveTo(nx,ny); artCtx.lineTo(nx-7,ny+17); artCtx.stroke();
+        artCtx.beginPath(); artCtx.moveTo(nx,ny); artCtx.lineTo(nx+7,ny+17); artCtx.stroke();
+      }
+      // enso-like open circle, bottom-left
+      artCtx.strokeStyle = seed.palette[3]; artCtx.lineWidth=5;
+      artCtx.beginPath(); artCtx.arc(pad+40, H-pad-40, 21, 0.5, Math.PI*1.85); artCtx.stroke();
+    }
+    artCtx.restore();
+
+    // --- frame ---
+    artCtx.strokeStyle = seed.palette[0]; artCtx.lineWidth = 6;
+    artCtx.strokeRect(pad-8, pad-8, W-(pad-8)*2, H-(pad-8)*2);
+    artCtx.strokeStyle = "rgba(242,234,210,.55)"; artCtx.lineWidth = 2;
+    artCtx.strokeRect(pad-16, pad-16, W-(pad-16)*2, H-(pad-16)*2);
+
+    state.hasArt = true;
+    emptyNote.style.display = "none";
+    btnWarmer.disabled = false; btnCooler.disabled = false; btnAbstract.disabled = false;
+    btnNewPoem.disabled = false; btnDownload.disabled = false;
+  }
+
+  /* ============ POEM ============ */
+  function currentPoem(){
+    var bank = SEEDS[state.seed].poems[lang];
+    return bank[state.poemIdx % bank.length];
+  }
+  function renderPoem(){
+    poemText.textContent = currentPoem();
+    poemForm.textContent = SEEDS[state.seed].form[lang] + " · " + SEEDS[state.seed].name[lang];
+  }
+  btnNewPoem.addEventListener("click", function(){
+    var len = SEEDS[state.seed].poems[lang].length;
+    var next = state.poemIdx;
+    while(next===state.poemIdx && len>1){ next = Math.floor(Math.random()*len); }
+    state.poemIdx = next;
+    renderPoem();
+    statusLine.textContent = t("statusNewPoem");
+  });
+
+  /* ============ CREATE & REMIX ============ */
+  createBtn.addEventListener("click", function(){
+    if(!state.photoImg){ statusLine.textContent = t("statusNeedPhoto"); return; }
+    state.poemIdx = Math.floor(Math.random()*SEEDS[state.seed].poems[lang].length);
+    drawArt();
+    renderPoem();
+    statusLine.textContent = t("statusPainted");
+  });
+  btnWarmer.addEventListener("click", function(){
+    state.warm = Math.min(3, state.warm+1); state.cool = Math.max(0, state.cool- (state.cool>0?1:0));
+    drawArt(); statusLine.textContent = t("statusRemixed");
+  });
+  btnCooler.addEventListener("click", function(){
+    state.cool = Math.min(3, state.cool+1); state.warm = Math.max(0, state.warm - (state.warm>0?1:0));
+    drawArt(); statusLine.textContent = t("statusRemixed");
+  });
+  btnAbstract.addEventListener("click", function(){
+    state.abstract = (state.abstract+1) % 5;
+    drawArt(); statusLine.textContent = t("statusRemixed");
+  });
+
+  /* ============ PROVENANCE ============ */
+  function renderProvenance(){
+    var s = SEEDS[state.seed];
+    var rows = [
+      [t("provSeed"), s.name[lang]],
+      [t("provPalette"), s.paletteName[lang] + " — " + s.palette.join(" · ")],
+      [t("provForm"), s.form[lang]],
+      [t("provMotif"), s.motif[lang]],
+      [t("provSound"), s.soundName[lang]],
+      [t("provSource"), t("provSourceVal")]
+    ];
+    provGrid.innerHTML = "";
+    rows.forEach(function(rw){
+      var row = document.createElement("div"); row.className="prov-row";
+      var k = document.createElement("span"); k.className="prov-key"; k.textContent = rw[0];
+      var v = document.createElement("span"); v.className="prov-val"; v.textContent = rw[1];
+      row.appendChild(k); row.appendChild(v);
+      provGrid.appendChild(row);
+    });
+  }
+
+  /* ============ SOUNDSCAPE (WebAudio, on-device) ============ */
+  var audioCtx=null, soundOn=false, soundNodes=[], soundTimer=null;
+  function ensureCtx(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC) return null;
+      audioCtx = new AC();
+    }
+    if(audioCtx.state==="suspended") audioCtx.resume();
+    return audioCtx;
+  }
+  function playTone(freq, time, dur, vol, type){
+    var ctx=audioCtx;
+    var osc=ctx.createOscillator(), gain=ctx.createGain();
+    osc.type=type||"sine"; osc.frequency.value=freq;
+    gain.gain.setValueAtTime(0.0001, time);
+    gain.gain.exponentialRampToValueAtTime(vol, time+0.08);
+    gain.gain.exponentialRampToValueAtTime(0.0001, time+dur);
+    osc.connect(gain); gain.connect(masterGain);
+    osc.start(time); osc.stop(time+dur+0.1);
+  }
+  var masterGain=null;
+  function startSound(){
+    var ctx = ensureCtx(); if(!ctx) { soundLine.textContent = t("soundStopped"); return; }
+    masterGain = ctx.createGain(); masterGain.gain.value = 0.5; masterGain.connect(ctx.destination);
+    soundNodes.push(masterGain);
+    // soft breeze / water noise bed
+    var bufLen = ctx.sampleRate*2;
+    var buffer = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    var data = buffer.getChannelData(0);
+    var last=0;
+    for(var i=0;i<bufLen;i++){ var white=Math.random()*2-1; last=(last+0.02*white)/1.02; data[i]=last*3.2; }
+    var noise = ctx.createBufferSource(); noise.buffer=buffer; noise.loop=true;
+    var nFilter = ctx.createBiquadFilter(); nFilter.type="lowpass"; nFilter.frequency.value = state.seed==="ph" ? 700 : 420;
+    var nGain = ctx.createGain(); nGain.gain.value = state.seed==="ph" ? 0.05 : 0.035;
+    noise.connect(nFilter); nFilter.connect(nGain); nGain.connect(masterGain);
+    noise.start();
+    soundNodes.push(noise);
+    // gentle note loop
+    var scalePH = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25]; // warm major pentatonic-ish
+    var scaleJP = [220.00, 261.63, 311.13, 392.00, 466.16];          // quiet minor pentatonic
+    var scale = state.seed==="ph" ? scalePH : scaleJP;
+    var interval = state.seed==="ph" ? 2600 : 4200;
+    function pluck(){
+      if(!soundOn) return;
+      var f = scale[Math.floor(Math.random()*scale.length)];
+      playTone(f, ctx.currentTime, state.seed==="ph"?2.2:3.4, 0.11, "sine");
+      if(Math.random()>0.5) playTone(f*2, ctx.currentTime+0.02, 1.4, 0.03, "triangle");
+      soundTimer = setTimeout(pluck, interval*(0.7+Math.random()*0.7));
+    }
+    soundOn = true;
+    pluck();
+    soundLine.textContent = state.seed==="ph" ? t("soundPlayingPH") : t("soundPlayingJP");
+    updateSoundButton();
+  }
+  function stopSound(){
+    soundOn = false;
+    if(soundTimer){ clearTimeout(soundTimer); soundTimer=null; }
+    soundNodes.forEach(function(n){ try{ if(n.stop) n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
+    soundNodes = []; masterGain=null;
+    soundLine.textContent = t("soundStopped");
+    updateSoundButton();
+  }
+  function updateSoundButton(){
+    btnSound.textContent = soundOn ? t("btnSoundStop") : t("btnSoundPlay");
+  }
+  btnSound.addEventListener("click", function(){
+    if(soundOn) stopSound(); else startSound();
+  });
+
+  /* ============ DOWNLOAD KEEPSAKE CARD ============ */
+  function wrapText(ctx, text, x, y, maxWidth, lineHeight){
+    var words = text.split(/\s+/), line="", yy=y;
+    // Japanese text has few spaces: fall back to char wrapping when a single token is too long
+    for(var n=0;n<words.length;n++){
+      var test = line ? line+" "+words[n] : words[n];
+      if(ctx.measureText(test).width > maxWidth && line){
+        ctx.fillText(line, x, yy); line = words[n]; yy += lineHeight;
+      } else if(ctx.measureText(test).width > maxWidth && !line){
+        var chunk="";
+        for(var c=0;c<words[n].length;c++){
+          var ch = words[n][c];
+          if(ctx.measureText(chunk+ch).width > maxWidth){ ctx.fillText(chunk, x, yy); yy+=lineHeight; chunk=ch; }
+          else chunk+=ch;
+        }
+        line = chunk;
+      } else { line = test; }
+    }
+    if(line){ ctx.fillText(line, x, yy); yy += lineHeight; }
+    return yy;
+  }
+  btnDownload.addEventListener("click", function(){
+    if(!state.hasArt) return;
+    var s = SEEDS[state.seed];
+    var CW=1080, CH=1420;
+    var card = document.createElement("canvas"); card.width=CW; card.height=CH;
+    var c = card.getContext("2d");
+    c.fillStyle = "#0a1428"; c.fillRect(0,0,CW,CH);
+    c.strokeStyle = "#d4a72c"; c.lineWidth=6; c.strokeRect(26,26,CW-52,CH-52);
+    c.strokeStyle = "rgba(242,234,210,.5)"; c.lineWidth=2; c.strokeRect(44,44,CW-88,CH-88);
+    c.fillStyle = "#e8c766"; c.textAlign="center";
+    c.font = "700 34px Georgia, serif";
+    c.fillText(t("cardTitle"), CW/2, 108);
+    c.fillStyle = "#f2ead2";
+    c.font = "600 26px Georgia, serif";
+    c.fillText(s.name[lang], CW/2, 148);
+    // artwork
+    c.drawImage(artCanvas, 90, 180, CW-180, (CW-180)*0.75);
+    var y = 180 + (CW-180)*0.75 + 78;
+    // poem
+    c.fillStyle = "#ffffff";
+    c.font = "italic 600 33px Georgia, 'Hiragino Mincho ProN', serif";
+    var lines = currentPoem().split("\n");
+    lines.forEach(function(ln){ c.fillText(ln, CW/2, y); y += 50; });
+    y += 26;
+    // provenance
+    c.fillStyle = "#b9c2d8";
+    c.font = "24px 'Hiragino Kaku Gothic ProN', sans-serif";
+    var prov = t("cardProv")
+      .replace("{seed}", s.name[lang])
+      .replace("{palette}", s.paletteName[lang])
+      .replace("{form}", s.form[lang])
+      .replace("{motif}", s.motif[lang]);
+    y = wrapText(c, prov, CW/2, y, CW-200, 36);
+    y += 18;
+    c.fillStyle = "#e8c766";
+    c.font = "600 23px Georgia, serif";
+    c.fillText(t("cardCredit"), CW/2, Math.min(y, CH-84));
+    var a = document.createElement("a");
+    a.download = "cultural-remix-keepsake.png";
+    a.href = card.toDataURL("image/png");
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    dlLine.textContent = t("dlDone");
+  });
+
+  /* ============ INIT ============ */
+  drawPlaceholder(true);
+  renderProvenance();
+  applyLang();
+})();
+</script>
+</body>
+</html>
