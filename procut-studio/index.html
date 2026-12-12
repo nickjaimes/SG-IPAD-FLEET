@@ -1,0 +1,1411 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>PROCUT STUDIO — Third Edition</title>
+    <style>
+      :root{
+        --bg:#081226;
+        --panel:#0e1c38;
+        --panel-2:#0a1730;
+        --line:#2c3d63;
+        --silver:#eef1f6;
+        --muted:#a9b7cf;
+        --gold:#d9a92c;
+        --gold-bright:#f4c94f;
+        --gold-dark:#9a7414;
+        --danger:#e5534b;
+        --ok:#3fb96f;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--silver);
+        font-family:"Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+        font-size:18px;
+        line-height:1.45;
+      }
+      .wrap{ max-width:980px; margin:0 auto; padding:18px 16px 40px; }
+
+      /* ---------- Header ---------- */
+      header.brand{
+        display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+        padding:10px 2px 18px;
+      }
+      .brand svg{ flex:0 0 auto; }
+      .brand h1{
+        margin:0; font-size:34px; letter-spacing:3px; font-weight:800; line-height:1.05; color:var(--gold-bright);
+      }
+      .brand h1 span{ display:block; font-size:19px; letter-spacing:9px; font-weight:600; color:var(--silver); }
+      .brand .tagline{ margin:4px 0 0; font-size:19px; color:var(--gold); letter-spacing:1px; }
+      .brand .edition{ margin:2px 0 0; font-size:15px; color:var(--muted); }
+
+      /* ---------- Panels ---------- */
+      section.panel{
+        background:var(--panel);
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:18px;
+        margin:0 0 18px;
+      }
+      section.panel h2{
+        margin:0 0 6px; font-size:23px; letter-spacing:1.5px; font-weight:800; color:var(--gold-bright);
+      }
+      section.panel h2 .step{ color:var(--gold); margin-right:8px; }
+      .hint{ margin:0 0 14px; color:var(--muted); font-size:16px; }
+
+      /* ---------- Buttons ---------- */
+      button{
+        font:inherit; font-weight:700; color:var(--silver);
+        background:#152747; border:1px solid var(--line); border-radius:12px;
+        min-height:52px; padding:10px 18px; cursor:pointer;
+      }
+      button:active{ transform:translateY(1px); }
+      button:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+      button.primary{ background:var(--gold); border-color:var(--gold-dark); color:#1a1206; }
+      button.primary:hover{ background:var(--gold-dark); color:#fff; }
+      button.big{ width:100%; font-size:21px; min-height:60px; letter-spacing:.5px; }
+      button.small{ min-height:44px; padding:6px 12px; font-size:16px; }
+      button.danger{ color:#ffb4ae; }
+      button.on{ background:var(--gold); border-color:var(--gold-dark); color:#1a1206; }
+
+      /* ---------- Preview stage ---------- */
+      .stage-shell{ background:#000; border-radius:12px; padding:10px; }
+      .stage{
+        position:relative; background:#000; margin:0 auto; overflow:hidden;
+        border-radius:8px; width:100%;
+      }
+      .stage.r169{ aspect-ratio:16/9; }
+      .stage.r916{ aspect-ratio:9/16; max-width:330px; }
+      .stage.r11{ aspect-ratio:1/1; max-width:520px; }
+      .stage video{
+        position:absolute; inset:0; width:100%; height:100%;
+        object-fit:contain; background:#000;
+      }
+      .stage .empty-msg{
+        position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+        text-align:center; padding:20px; color:var(--muted); font-size:21px; font-weight:600;
+      }
+      .overlay-title{
+        position:absolute; left:6%; right:6%; bottom:9%;
+        text-align:center; font-size:clamp(20px, 4.5vw, 34px); font-weight:800;
+        color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.9), 0 0 3px rgba(0,0,0,.9);
+        pointer-events:none; display:none; word-break:break-word;
+      }
+      .overlay-wm{
+        position:absolute; right:12px; bottom:10px;
+        font-size:13px; color:rgba(255,255,255,.65);
+        text-shadow:0 1px 4px rgba(0,0,0,.8);
+        pointer-events:none; display:none; font-style:italic;
+      }
+      .ratio-row{ display:flex; gap:10px; flex-wrap:wrap; margin:0 0 14px; }
+      .ratio-row button{ flex:1 1 100px; font-size:19px; }
+      .transport{ display:flex; gap:10px; flex-wrap:wrap; align-items:stretch; margin-top:14px; }
+      .transport button{ flex:1 1 180px; font-size:19px; }
+      .readout{
+        margin-top:12px; font-size:20px; font-weight:700; letter-spacing:.5px;
+        background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
+        padding:10px 14px; text-align:center;
+      }
+
+      /* ---------- Timeline ---------- */
+      .chips{ display:flex; flex-wrap:wrap; gap:12px; }
+      .chip{
+        background:var(--panel-2); border:2px solid var(--line); border-radius:12px;
+        padding:12px; width:230px; max-width:100%; cursor:pointer;
+      }
+      .chip.selected{ border-color:var(--gold); }
+      .chip .idx{
+        display:inline-block; background:var(--gold); color:#1a1206; font-weight:800;
+        border-radius:8px; padding:2px 10px; font-size:16px; margin-bottom:6px;
+      }
+      .chip .name{ font-weight:700; font-size:16px; word-break:break-all; margin:2px 0; }
+      .chip .meta{ color:var(--muted); font-size:15px; margin:2px 0 10px; }
+      .chip .row{ display:flex; gap:8px; }
+      .chip .row button{ flex:1; min-height:44px; padding:4px 6px; font-size:17px; }
+      .total-line{ margin-top:14px; font-size:19px; font-weight:700; }
+      .none-yet{ color:var(--muted); font-size:17px; }
+
+      /* ---------- Sliders ---------- */
+      .slider-block{ margin:0 0 18px; }
+      .slider-block label{
+        display:flex; justify-content:space-between; align-items:baseline;
+        font-size:19px; font-weight:700; margin-bottom:4px;
+      }
+      .slider-block label .val{ color:var(--gold); font-size:20px; font-variant-numeric:tabular-nums; }
+      input[type="range"]{
+        -webkit-appearance:none; appearance:none;
+        width:100%; height:44px; background:transparent; cursor:pointer; margin:0;
+      }
+      input[type="range"]::-webkit-slider-runnable-track{
+        height:8px; border-radius:4px;
+        background:linear-gradient(90deg, #7a5f16, var(--gold));
+      }
+      input[type="range"]::-webkit-slider-thumb{
+        -webkit-appearance:none; appearance:none;
+        width:30px; height:30px; border-radius:50%; margin-top:-11px;
+        background:var(--silver); border:3px solid var(--gold);
+      }
+      input[type="range"]::-moz-range-track{
+        height:8px; border-radius:4px; background:#7a5f16;
+      }
+      input[type="range"]::-moz-range-thumb{
+        width:26px; height:26px; border-radius:50%;
+        background:var(--silver); border:3px solid var(--gold);
+      }
+      input[type="range"]:disabled{ opacity:.4; cursor:not-allowed; }
+
+      /* ---------- Text inputs & toggle ---------- */
+      input[type="text"]{
+        width:100%; font:inherit; font-size:19px; color:var(--silver);
+        background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
+        padding:12px 14px; min-height:52px;
+      }
+      .toggle-row{
+        display:flex; align-items:center; gap:14px; margin-top:16px;
+        font-size:18px; font-weight:600; cursor:pointer; min-height:48px;
+      }
+      .toggle-row input[type="checkbox"]{ width:28px; height:28px; accent-color:var(--gold); flex:0 0 auto; }
+
+      /* ---------- Export ---------- */
+      .status{
+        margin-top:14px; font-size:18px; min-height:26px; color:var(--muted);
+      }
+      .status.good{ color:var(--ok); font-weight:700; }
+      .status.bad{ color:#ffb4ae; font-weight:700; }
+      a.download{
+        display:none; margin-top:12px; text-align:center;
+        background:var(--gold); color:#1a1206; font-weight:800; font-size:21px;
+        border-radius:12px; padding:16px; text-decoration:none; min-height:60px;
+      }
+
+      /* ---------- Agent Desk ---------- */
+      .steps{ display:flex; gap:12px; flex-wrap:wrap; margin:0 0 6px; }
+      .step-card{
+        flex:1 1 220px; background:var(--panel-2); border:1px solid var(--line);
+        border-radius:12px; padding:16px;
+      }
+      .step-card .num{ font-size:36px; font-weight:800; color:var(--gold); line-height:1; }
+      .step-card h3{ margin:10px 0 6px; font-size:20px; letter-spacing:.5px; }
+      .step-card p{ margin:0; color:var(--muted); font-size:16px; }
+      .field-label{ display:block; font-weight:700; font-size:19px; margin:18px 0 8px; }
+      .field-label:first-of-type{ margin-top:4px; }
+      textarea{
+        width:100%; font:inherit; font-size:18px; color:var(--silver);
+        background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
+        padding:12px 14px; min-height:96px; resize:vertical; line-height:1.5;
+      }
+      .preset-pick{ display:flex; gap:10px; flex-wrap:wrap; }
+      .preset-pick label{ flex:1 1 210px; position:relative; cursor:pointer; }
+      .preset-pick input{
+        position:absolute; top:16px; left:14px; width:26px; height:26px;
+        accent-color:var(--gold); margin:0; cursor:pointer;
+      }
+      .preset-pick span{
+        display:block; border:2px solid var(--line); border-radius:12px;
+        background:var(--panel-2); padding:14px 14px 14px 52px; font-weight:700; font-size:18px; min-height:60px;
+      }
+      .preset-pick span small{ display:block; font-weight:600; color:var(--muted); font-size:15px; margin-top:4px; }
+      .preset-pick input:checked + span{ border-color:var(--gold); background:#2a2110; }
+      .preset-pick input:focus-visible + span{ outline:2px solid var(--gold-bright); outline-offset:2px; }
+      .request-wrap{ display:none; margin-top:18px; }
+      .request-wrap.show{ display:block; }
+      textarea.request-text{ min-height:210px; font-size:17px; }
+      .copy-row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+      .copy-row .status{ margin-top:0; }
+      .preset-grid{ display:flex; gap:12px; flex-wrap:wrap; }
+      .preset-card{
+        flex:1 1 200px; background:var(--panel-2); border:1px solid var(--line);
+        border-radius:12px; padding:16px;
+      }
+      .preset-card h3{ margin:0 0 8px; font-size:19px; letter-spacing:.5px; }
+      .preset-card p{ margin:0; color:var(--muted); font-size:16px; }
+      .preset-card p strong{ color:var(--gold-bright); }
+      .big-print p{ font-size:19px; margin:0 0 14px; }
+      .big-print p:last-child{ margin-bottom:0; }
+      .proof{
+        background:var(--panel-2); border:1px solid var(--line); border-radius:12px;
+        padding:16px; font-size:18px; margin-top:6px;
+      }
+      /* ---------- Bench Desk (Third Edition) ---------- */
+      .bench-grid{ display:flex; gap:12px; flex-wrap:wrap; }
+      .power-card{
+        flex:1 1 300px; background:var(--panel-2); border:1px solid var(--line);
+        border-radius:12px; padding:16px; display:flex; flex-direction:column;
+      }
+      .power-card h3{ margin:0 0 8px; font-size:21px; letter-spacing:.5px; }
+      .power-card .badge{
+        display:inline-block; background:var(--gold); color:#1a1206; font-weight:800;
+        border-radius:8px; padding:2px 10px; font-size:15px; margin-bottom:10px; align-self:flex-start;
+      }
+      .power-card p{ margin:0 0 10px; color:var(--muted); font-size:16px; }
+      .power-card p strong{ color:var(--silver); }
+      .power-card .cmd{
+        font-family:ui-monospace, "Cascadia Mono", Consolas, monospace; font-size:16px;
+        color:var(--gold-bright); background:#081226; border:1px solid var(--line);
+        border-radius:8px; padding:8px 12px; margin:0 0 12px; word-break:break-all;
+      }
+      textarea.bench-text{ min-height:190px; font-size:16px; margin-top:auto; }
+      .power-card .copy-row{ margin-top:12px; }
+      .wall-list{ display:flex; flex-direction:column; gap:12px; margin-top:6px; }
+      .wall-item{
+        background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+      }
+      .wall-item h3{ margin:0 0 4px; font-size:19px; letter-spacing:.5px; color:#ffb4ae; }
+      .wall-item p{ margin:0; color:var(--muted); font-size:16px; }
+      .wall-item p strong{ color:var(--silver); }
+      .wall-close{ margin:16px 0 0; font-size:19px; font-weight:700; color:var(--gold-bright); }
+
+      .room-divider{ padding:10px 2px 4px; margin:26px 0 18px; border-top:2px solid var(--line); }
+      .room-divider h2{ margin:14px 0 6px; font-size:26px; letter-spacing:1.5px; font-weight:800; color:var(--gold-bright); }
+      .room-divider p{ margin:0; color:var(--muted); font-size:17px; }
+
+      /* ---------- Feedback ---------- */
+      .feedback .sec-head{ border-bottom:2px solid var(--line); padding-bottom:10px; }
+      .feedback .sec-head h2{ margin:0; font-size:28px; }
+      .feedback{
+        background:var(--panel); border:1px solid var(--line);
+        border-top:5px solid var(--gold); border-radius:14px;
+        padding:22px;
+      }
+      .fb-invite{ margin:14px 0 0; font-size:19px; color:var(--muted); overflow-wrap:anywhere; }
+      .fb-label{ margin:20px 0 10px; font-size:19px; font-weight:800; color:var(--gold-bright); }
+      .fb-stars{ display:flex; flex-wrap:wrap; gap:10px; }
+      .fb-star{
+        min-width:54px; min-height:54px; padding:4px 8px;
+        font-size:32px; line-height:1; color:var(--muted);
+        background:var(--panel-2); border:2px solid var(--line); border-radius:10px; cursor:pointer;
+      }
+      .fb-star.on{ color:var(--gold-bright); border-color:var(--gold); }
+      .fb-star:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-thanks{ margin:12px 0 0; font-size:19px; font-weight:800; color:var(--gold-bright); }
+      .fb-thanks[hidden]{ display:none; }
+      .fb-chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .fb-chip{
+        min-height:54px; padding:10px 22px; border-radius:999px;
+        border:2px solid var(--line); background:var(--panel-2); color:var(--silver);
+        font-size:18px; font-weight:700; cursor:pointer; max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-chip[aria-pressed="true"]{ background:var(--gold); color:#14213d; border-color:var(--gold-bright); }
+      .fb-chip:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-message{
+        display:block; width:100%; margin-top:18px; min-height:120px;
+        padding:12px 16px; font:inherit; font-size:19px; line-height:1.55;
+        color:var(--silver); background:var(--panel-2); border:2px solid var(--line); border-radius:10px;
+        resize:vertical;
+      }
+      .fb-message::placeholder{ color:var(--muted); }
+      .fb-message:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+      .fb-send{
+        display:inline-flex; align-items:center; min-height:60px; margin-top:16px;
+        padding:12px 28px; background:var(--gold); color:#14213d; border:0; border-radius:10px;
+        font-size:21px; font-weight:900; letter-spacing:.03em; cursor:pointer;
+        max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-send:hover{ background:var(--gold-bright); }
+      .fb-send:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+      .fb-honest{ margin:14px 0 0; font-size:16.5px; color:var(--muted); overflow-wrap:anywhere; }
+      .fb-direct{ margin:8px 0 0; font-size:18px; font-weight:700; color:var(--gold-bright); overflow-wrap:anywhere; }
+
+      @media (max-width:480px){
+        .feedback{ padding:16px; }
+        .fb-send{ width:100%; justify-content:center; }
+      }
+
+      footer{
+        color:var(--muted); font-size:15px; text-align:center; padding:8px 4px 0;
+      }
+      .sr{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= HEADER ================= -->
+      <header class="brand">
+        <svg width="64" height="72" viewBox="0 0 64 72" aria-hidden="true">
+          <path d="M32 3 L58 12 V34 C58 52 47 63 32 69 C17 63 6 52 6 34 V12 Z"
+                fill="none" stroke="#d9a92c" stroke-width="4" stroke-linejoin="round"/>
+          <path d="M26 24 L46 36 L26 48 Z" fill="#d9a92c"/>
+        </svg>
+        <div>
+          <h1>PROCUT <span>STUDIO</span></h1>
+          <p class="tagline">Cut. Create. Conquer.</p>
+          <p class="edition">Third Edition — the Bench Desk on top, with the Agent Desk and the Manual Room below.</p>
+        </div>
+      </header>
+
+      <!-- ================= THE BENCH DESK (Third Edition) ================= -->
+      <section class="panel" aria-label="The Bench Desk">
+        <h2><span class="step">🔬</span>THE BENCH DESK — Third Edition</h2>
+        <p class="hint">Four powers, tested and proven on the Kinocut bench on Dec 3, 2026. Each card writes a ready-made request — copy it, paste it to Muse in chat with your clip, and the bench does the work. Nothing here is promised that was not proven first.</p>
+
+        <div class="bench-grid">
+          <div class="power-card">
+            <span class="badge">✓ PROVEN</span>
+            <h3>✂️ AUTO SILENCE CUT</h3>
+            <p class="cmd">video-ai-remove-silence</p>
+            <p>For <strong>speech and talking-head clips</strong>. Proven on the bench: a <strong>40.0s</strong> test clip with planted silence came out <strong>25.4s</strong> — exactly the dead air removed, nothing else touched.</p>
+            <textarea class="bench-text" id="benchText1" aria-label="Auto Silence Cut request">🔬 PROCUT BENCH DESK — AUTO SILENCE CUT
+
+Here is my clip (attached / linked above). Please run the proven bench command video-ai-remove-silence on it and send me the silence-cut version, plus the before and after durations.
+
+Proven on the bench: a 40.0s test clip with planted silence came out 25.4s — exactly the dead air removed. This clip is speech / talking-head, the kind this power is made for.</textarea>
+            <div class="copy-row">
+              <button type="button" class="primary bench-copy" data-target="benchText1" data-status="benchStatus1">📋 COPY REQUEST</button>
+              <p class="status" id="benchStatus1" role="status"></p>
+            </div>
+          </div>
+
+          <div class="power-card">
+            <span class="badge">✓ PROVEN — WITH LIMITS</span>
+            <h3>🔍 PRE-EDIT QC REPORT</h3>
+            <p class="cmd">video-analyze</p>
+            <p>A check-up before you cut: <strong>chapters, silence map, loudness and quality</strong> — proven accurate to the exact frame. Its transcript and colours sections fail, and its report-file flags write nothing, so the report is read aloud in chat instead of promised as files.</p>
+            <textarea class="bench-text" id="benchText2" aria-label="Pre-Edit QC Report request">🔬 PROCUT BENCH DESK — PRE-EDIT QC REPORT
+
+Here is my clip (attached / linked above). Please run the proven bench command video-analyze on it and READ the analysis aloud to me here in chat — the chapters, the silence map, the loudness and the quality score.
+
+Honest limit, stated up front: its transcript and colours sections fail, and its report-file flags write nothing — so no files, please. Read it to me in chat.</textarea>
+            <div class="copy-row">
+              <button type="button" class="primary bench-copy" data-target="benchText2" data-status="benchStatus2">📋 COPY REQUEST</button>
+              <p class="status" id="benchStatus2" role="status"></p>
+            </div>
+          </div>
+
+          <div class="power-card">
+            <span class="badge">✓ PROVEN</span>
+            <h3>🎨 ONE-PASS GRADE</h3>
+            <p class="cmd">video-ai-color-grade</p>
+            <p>One pass of <strong>real preset-style filter grading</strong>. Stated plainly: it is preset grading, <strong>not a neural model</strong> — and it stands beside your house grade, never replacing your eye.</p>
+            <textarea class="bench-text" id="benchText3" aria-label="One-Pass Grade request">🔬 PROCUT BENCH DESK — ONE-PASS GRADE
+
+Here is my clip (attached / linked above). Please run the proven bench command video-ai-color-grade on it and send me the graded version.
+
+Honest note, stated plainly: this is preset-style filter grading, not a neural model. It stands beside my house grade — it never replaces my eye, and my house grade stays the quality path.</textarea>
+            <div class="copy-row">
+              <button type="button" class="primary bench-copy" data-target="benchText3" data-status="benchStatus3">📋 COPY REQUEST</button>
+              <p class="status" id="benchStatus3" role="status"></p>
+            </div>
+          </div>
+
+          <div class="power-card">
+            <span class="badge">✓ PROVEN</span>
+            <h3>🪝 HOOK BUILDER</h3>
+            <p class="cmd">hook-candidates</p>
+            <p>Opening-hook ideas for your film, from an <strong>offline template generator</strong>. The bench suggests — <strong>the human picks</strong>.</p>
+            <textarea class="bench-text" id="benchText4" aria-label="Hook Builder request">🔬 PROCUT BENCH DESK — HOOK BUILDER
+
+Here is my clip / film (attached / linked above). Please run the proven bench command hook-candidates for it and show me the opening-hook ideas it suggests.
+
+Honest note: it is an offline template generator — the bench suggests, and I pick. The final choice stays mine.</textarea>
+            <div class="copy-row">
+              <button type="button" class="primary bench-copy" data-target="benchText4" data-status="benchStatus4">📋 COPY REQUEST</button>
+              <p class="status" id="benchStatus4" role="status"></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= THE HONEST WALL ================= -->
+      <section class="panel" aria-label="The Honest Wall">
+        <h2><span class="step">⚠️</span>THE HONEST WALL</h2>
+        <p class="hint">What the bench cannot do today — and will not be promised. Tested, written down, and left standing in plain sight.</p>
+
+        <div class="wall-list">
+          <div class="wall-item">
+            <h3>🗣️ AUTO TRANSCRIPTION &amp; CAPTIONS</h3>
+            <p><strong>Whisper is not installed</strong> — and its engine is too heavy for this bench to carry. No speech-to-text captions until that changes.</p>
+          </div>
+          <div class="wall-item">
+            <h3>🎵 MUSIC STEM-SPLITTING</h3>
+            <p>Splitting a song into voice and music needs the <strong>same heavy engine</strong>. Same wall — not promised.</p>
+          </div>
+          <div class="wall-item">
+            <h3>🔍 AI UPSCALING</h3>
+            <p>It runs on the <strong>same broken stack that failed on the photo bench</strong>. Not installed, not promised.</p>
+          </div>
+          <div class="wall-item">
+            <h3>🎬 THE AI SCENE DETECTOR</h3>
+            <p>Tested — and it <strong>FAILED silently</strong>: it reported an empty scene while the plain core detector found the real cut. So the bench uses the <strong>core detector</strong>, stated plainly.</p>
+          </div>
+        </div>
+
+        <p class="wall-close">When a free engine light enough arrives, this wall gets a door. Until then — only proven powers wear the badge.</p>
+      </section>
+
+      <!-- ================= THE AGENT DESK ================= -->
+      <section class="panel" aria-label="The Agent Desk">
+        <h2><span class="step">🎬</span>THE AGENT DESK</h2>
+        <p class="hint">Describe the film. Muse cuts it in the cutting room. You approve the cut.</p>
+
+        <div class="steps">
+          <div class="step-card">
+            <div class="num">1</div>
+            <h3>DESCRIBE YOUR FILM</h3>
+            <p>Fill in the desk form below — what the film is, where the footage lives, and how you want it.</p>
+          </div>
+          <div class="step-card">
+            <div class="num">2</div>
+            <h3>THE CUTTING ROOM</h3>
+            <p>Muse runs the checked Kinocut pipeline with your house presets — grade, watermark, the right shape.</p>
+          </div>
+          <div class="step-card">
+            <div class="num">3</div>
+            <h3>YOU APPROVE THE CUT</h3>
+            <p>Watch the finished film. Approve it — or send it back with notes, and it gets cut again.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= DESCRIBE YOUR FILM ================= -->
+      <section class="panel" aria-label="Describe your film">
+        <h2><span class="step">✎</span>DESCRIBE YOUR FILM</h2>
+        <p class="hint">Answer in your own words. The desk writes it up as one clear edit request for Muse.</p>
+
+        <label class="field-label" for="deskTitle">What is the film? — title or purpose</label>
+        <input type="text" id="deskTitle" placeholder="e.g. Philippine Festival Tokyo 2026 — Day 2 highlights" maxlength="120" />
+
+        <label class="field-label" for="deskDrive">Where is the footage? — Google Drive folder link</label>
+        <input type="text" id="deskDrive" placeholder="Paste the Google Drive folder link here" maxlength="300" inputmode="url" />
+
+        <span class="field-label" id="presetLabel">Which shape?</span>
+        <div class="preset-pick" role="radiogroup" aria-labelledby="presetLabel">
+          <label>
+            <input type="radio" name="deskPreset" value="Vertical Social 9:16 (720 wide)" checked />
+            <span>📱 VERTICAL SOCIAL<small>9:16 — for Reels, TikTok and Shorts</small></span>
+          </label>
+          <label>
+            <input type="radio" name="deskPreset" value="Horizontal Event 16:9 (up to 1080p)" />
+            <span>🎬 HORIZONTAL EVENT<small>16:9 — full event films, up to 1080p</small></span>
+          </label>
+        </div>
+
+        <label class="field-label" for="deskMusic">Music wishes</label>
+        <input type="text" id="deskMusic" placeholder="e.g. The song I send you, faded in and out — or “no music”" maxlength="200" />
+
+        <label class="field-label" for="deskNotes">Anything else? — free notes</label>
+        <textarea id="deskNotes" placeholder="e.g. Start with the opening ceremony, save the finale for the end, keep it under two minutes…" maxlength="600"></textarea>
+
+        <div style="height:18px"></div>
+        <button type="button" id="composeBtn" class="primary big">✉ COMPOSE MY EDIT REQUEST</button>
+
+        <div class="request-wrap" id="requestWrap">
+          <label class="field-label" for="requestText">Your edit request — tap the box to select it all</label>
+          <textarea id="requestText" class="request-text" readonly></textarea>
+          <div class="copy-row">
+            <button type="button" id="copyBtn" class="primary">📋 COPY REQUEST</button>
+            <p class="status" id="copyStatus" role="status"></p>
+          </div>
+          <p class="hint" style="margin-top:14px; font-size:17px;">Paste this to Muse in chat — that's how the job reaches the cutting room. This page sends nothing anywhere by itself.</p>
+        </div>
+      </section>
+
+      <!-- ================= HOUSE PRESETS ================= -->
+      <section class="panel" aria-label="House presets">
+        <h2><span class="step">★</span>HOUSE PRESETS</h2>
+        <p class="hint">Your standing style, saved on the cutting-room bench. Every Agent Desk film is cut with these.</p>
+
+        <div class="preset-grid">
+          <div class="preset-card">
+            <h3>🎨 THE GRADE</h3>
+            <p>Gentle and natural, never overcooked — <strong>contrast 1.08</strong>, <strong>saturation 1.15</strong>.</p>
+          </div>
+          <div class="preset-card">
+            <h3>💧 THE WATERMARK</h3>
+            <p><strong>“Nick Santiago Photography”</strong> in gold serif, <strong>bottom-centre</strong> of every film.</p>
+          </div>
+          <div class="preset-card">
+            <h3>📱 VERTICAL SOCIAL</h3>
+            <p><strong>9:16</strong>, 720 wide — made for Reels, TikTok and Shorts.</p>
+          </div>
+          <div class="preset-card">
+            <h3>🎬 HORIZONTAL EVENT</h3>
+            <p><strong>16:9</strong>, up to <strong>1080p</strong> — full event films.</p>
+          </div>
+        </div>
+        <p class="hint" style="margin:14px 0 0;">Every film leaves the cutting room as <strong style="color:var(--silver)">H.264 video with AAC sound</strong> — the format that plays everywhere.</p>
+      </section>
+
+      <!-- ================= HOW IT WORKS ================= -->
+      <section class="panel big-print" aria-label="How it works">
+        <h2><span class="step">?</span>HOW IT WORKS — THE HONEST VERSION</h2>
+        <p>The cutting engine is <strong>Kinocut</strong> — free, open-source, and built on FFmpeg. It runs on <strong>Muse's computer</strong>, not inside this page and not on your phone.</p>
+        <p>Every edit is <strong>checked before it runs</strong>, and the finished cut comes back to you for approval before it counts as done.</p>
+        <p>The Manual Room below still works <strong>fully on this device</strong>, exactly as before — nothing about the First Edition editor changed.</p>
+        <div class="proof">🎞️ <strong>First real proof:</strong> the Philippine Festival Sunday promo — graded and watermarked by this very pipeline, in Nick's house style.</div>
+      </section>
+
+      <!-- ================= THE MANUAL ROOM ================= -->
+      <div class="room-divider">
+        <h2>🛠️ THE MANUAL ROOM</h2>
+        <p>The First Edition editor, untouched — cut by hand, right here on this device. Your clips never leave it.</p>
+      </div>
+
+      <!-- ================= PREVIEW ================= -->
+      <section class="panel" aria-label="Preview">
+        <h2><span class="step">▶</span>PREVIEW</h2>
+        <p class="hint">Pick the shape of your finished video, then play your whole sequence here.</p>
+
+        <div class="ratio-row" role="group" aria-label="Aspect ratio">
+          <button type="button" id="ratio169" class="on">16 : 9 Wide</button>
+          <button type="button" id="ratio916">9 : 16 Phone</button>
+          <button type="button" id="ratio11">1 : 1 Square</button>
+        </div>
+
+        <div class="stage-shell">
+          <div class="stage r169" id="stage">
+            <video id="preview" playsinline preload="metadata"></video>
+            <div class="empty-msg" id="emptyMsg">Add your first clip to begin</div>
+            <div class="overlay-title" id="overlayTitle"></div>
+            <div class="overlay-wm" id="overlayWm">Nick Santiago Photography</div>
+          </div>
+        </div>
+
+        <div class="transport">
+          <button type="button" id="playBtn" class="primary">▶ PLAY SEQUENCE</button>
+          <button type="button" id="pauseBtn">⏸ PAUSE</button>
+        </div>
+        <div class="readout" id="readout">No clips yet · 0:00 / 0:00</div>
+        <p class="status" id="playStatus" role="status" aria-live="polite"></p>
+      </section>
+
+      <!-- ================= ADD CLIPS / TIMELINE ================= -->
+      <section class="panel" aria-label="Clips and timeline">
+        <h2><span class="step">1</span>ADD CLIPS — TIMELINE</h2>
+        <p class="hint">Add video clips from this device. They play in order, top to bottom. Tap a clip to select it for trimming.</p>
+
+        <button type="button" id="addBtn" class="primary big">＋ ADD VIDEO CLIPS</button>
+        <input type="file" id="fileInput" class="sr" accept="video/*" multiple />
+
+        <div style="height:16px"></div>
+        <div class="chips" id="chips"><p class="none-yet" id="noClips">No clips yet — your timeline is empty.</p></div>
+        <p class="total-line" id="totalLine">Total length: 0:00</p>
+      </section>
+
+      <!-- ================= TRIM ================= -->
+      <section class="panel" aria-label="Trim">
+        <h2><span class="step">2</span>TRIM THE SELECTED CLIP</h2>
+        <p class="hint" id="trimHint">Select a clip above, then slide START and END to keep only the part you want.</p>
+
+        <div class="slider-block">
+          <label for="trimStart">START <span class="val" id="trimStartVal">0.0s</span></label>
+          <input type="range" id="trimStart" min="0" max="0" step="0.1" value="0" disabled />
+        </div>
+        <div class="slider-block">
+          <label for="trimEnd">END <span class="val" id="trimEndVal">0.0s</span></label>
+          <input type="range" id="trimEnd" min="0" max="0" step="0.1" value="0" disabled />
+        </div>
+        <button type="button" id="previewClipBtn" disabled>▶ Preview this clip</button>
+      </section>
+
+      <!-- ================= ADJUST ================= -->
+      <section class="panel" aria-label="Adjust">
+        <h2><span class="step">3</span>ADJUST — COLOUR &amp; LIGHT</h2>
+        <p class="hint">These apply to the whole video. Watch the preview change as you slide.</p>
+
+        <div class="slider-block">
+          <label for="adjBright">Brightness <span class="val" id="adjBrightVal">100%</span></label>
+          <input type="range" id="adjBright" min="50" max="150" step="1" value="100" />
+        </div>
+        <div class="slider-block">
+          <label for="adjContrast">Contrast <span class="val" id="adjContrastVal">100%</span></label>
+          <input type="range" id="adjContrast" min="50" max="150" step="1" value="100" />
+        </div>
+        <div class="slider-block">
+          <label for="adjSat">Saturation <span class="val" id="adjSatVal">100%</span></label>
+          <input type="range" id="adjSat" min="0" max="200" step="1" value="100" />
+        </div>
+        <button type="button" id="adjReset">RESET ADJUSTMENTS</button>
+      </section>
+
+      <!-- ================= TEXT ================= -->
+      <section class="panel" aria-label="Text">
+        <h2><span class="step">4</span>TITLE &amp; WATERMARK</h2>
+        <p class="hint">Your title appears big at the start of the video — the first 3 seconds.</p>
+
+        <label for="titleInput" style="font-weight:700; font-size:19px; display:block; margin-bottom:8px;">Title text</label>
+        <input type="text" id="titleInput" placeholder="e.g. Philippine Festival Tokyo 2026" maxlength="80" />
+
+        <label class="toggle-row">
+          <input type="checkbox" id="wmToggle" />
+          <span>Watermark — “Nick Santiago Photography” in the corner</span>
+        </label>
+      </section>
+
+      <!-- ================= EXPORT ================= -->
+      <section class="panel" aria-label="Export">
+        <h2><span class="step">5</span>EXPORT</h2>
+        <p class="hint">PROCUT builds your finished video right here on this device. It plays through once while recording — keep this page open.</p>
+
+        <button type="button" id="exportBtn" class="primary big">🎬 EXPORT VIDEO</button>
+        <p class="status" id="exportStatus" role="status"></p>
+        <a class="download" id="downloadLink" href="#" download="procut-studio.webm">⬇ DOWNLOAD YOUR VIDEO (WebM)</a>
+      </section>
+
+      <!-- ===== Feedback ===== -->
+      <section class="feedback" aria-labelledby="feedback-title">
+        <div class="sec-head">
+          <h2 id="feedback-title" data-en="💬 Your Voice — Feedback" data-ja="💬 あなたの声 — フィードバック">💬 Your Voice — Feedback</h2>
+        </div>
+        <p class="fb-invite" data-en="This studio grows by its visitors' voices. Every message is read by the founder, Nick Santiago." data-ja="このスタジオは、訪れる皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。">This studio grows by its visitors' voices. Every message is read by the founder, Nick Santiago.</p>
+        <p class="fb-label" id="fb-star-label" data-en="Tap a star to rate" data-ja="星をタップして評価してください">Tap a star to rate</p>
+        <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+          <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+          <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+          <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+          <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+          <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+        </div>
+        <p class="fb-thanks" id="fb-thanks" hidden data-en="Thank you for your rating!" data-ja="評価ありがとうございます！">Thank you for your rating!</p>
+        <div class="fb-chips" role="group" aria-label="Topic / トピック">
+          <button type="button" class="fb-chip" data-topic="love" aria-pressed="false" data-en="I love it" data-ja="大好きです">I love it</button>
+          <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false" data-en="An idea for you" data-ja="アイデアがあります">An idea for you</button>
+          <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false" data-en="I found a bug" data-ja="バグを見つけました">I found a bug</button>
+        </div>
+        <textarea class="fb-message" id="fb-message" rows="5"
+          data-en-ph="Write your message here…"
+          data-ja-ph="ここにメッセージを書いてください…"
+          placeholder="Write your message here…"
+          aria-label="Feedback message / フィードバックのメッセージ"></textarea>
+        <button type="button" class="fb-send" id="fb-send" data-en="📩 SEND FEEDBACK" data-ja="📩 フィードバックを送る">📩 SEND FEEDBACK</button>
+        <p class="fb-honest" data-en="The button opens your mail app — nothing is sent until you press send there." data-ja="ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。">The button opens your mail app — nothing is sent until you press send there.</p>
+        <p class="fb-direct" data-en="Or write to us directly: safewayguardian@gmail.com" data-ja="または直接こちらへ：safewayguardian@gmail.com">Or write to us directly: safewayguardian@gmail.com</p>
+      </section>
+
+      <footer>
+        Third Edition: the Bench Desk on top — four proven bench powers, with the Honest Wall beside them — then the Agent Desk: describe your film, Muse cuts it with Kinocut, you approve the cut — and the Manual Room below: timeline, trim, colour, titles, export, all on-device.<br />
+        Created by Nick Santiago
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+      /* ============================================================
+         PROCUT STUDIO — First Edition
+         All editing happens on this device. No uploads, no network.
+         ============================================================ */
+
+      var $ = function (id) { return document.getElementById(id); };
+
+      var preview   = $("preview");
+      var stage     = $("stage");
+      var emptyMsg  = $("emptyMsg");
+      var overlayTitle = $("overlayTitle");
+      var overlayWm = $("overlayWm");
+      var readout   = $("readout");
+
+      /* ---------------- State ---------------- */
+      var clips = [];            // {id, name, url, duration, start, end}
+      var nextId = 1;
+      var selected = -1;         // index into clips
+      var current = -1;          // clip index loaded in the preview
+      var mode = "idle";         // "idle" | "sequence" | "single"
+      var playing = false;
+      var exporting = false;
+      var ratio = "169";         // "169" | "916" | "11"
+      var adj = { bright: 100, contrast: 100, sat: 100 };
+
+      var EXPORT_SIZES = { "169": [1280, 720], "916": [720, 1280], "11": [960, 960] };
+
+      /* ---------------- Helpers ---------------- */
+      function fmt(sec) {
+        if (!isFinite(sec) || sec < 0) sec = 0;
+        var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
+        return m + ":" + (s < 10 ? "0" : "") + s;
+      }
+      function fmt1(sec) { return (Math.round(sec * 10) / 10).toFixed(1) + "s"; }
+      function trimLen(c) { return Math.max(0, c.end - c.start); }
+      function totalLen() {
+        var t = 0; for (var i = 0; i < clips.length; i++) t += trimLen(clips[i]);
+        return t;
+      }
+      function elapsedBefore(idx) {
+        var t = 0; for (var i = 0; i < idx && i < clips.length; i++) t += trimLen(clips[i]);
+        return t;
+      }
+      function filterString() {
+        return "brightness(" + adj.bright + "%) contrast(" + adj.contrast + "%) saturate(" + adj.sat + "%)";
+      }
+      function applyFilter() { preview.style.filter = filterString(); }
+
+      /* ---------------- Readout & overlays ---------------- */
+      function currentElapsed() {
+        if (current < 0 || !clips[current]) return 0;
+        var c = clips[current];
+        var within = preview.currentTime - c.start;
+        if (within < 0) within = 0;
+        if (within > trimLen(c)) within = trimLen(c);
+        return elapsedBefore(current) + within;
+      }
+      function updateReadout() {
+        if (!clips.length) { readout.textContent = "No clips yet · 0:00 / 0:00"; return; }
+        var idx = current >= 0 ? current : 0;
+        readout.textContent = "Clip " + (idx + 1) + " of " + clips.length +
+          " · " + fmt(currentElapsed()) + " / total " + fmt(totalLen());
+      }
+      function updateOverlays() {
+        var title = $("titleInput").value.trim();
+        var el = (mode === "sequence" || mode === "single") ? currentElapsed() : 0;
+        overlayTitle.textContent = title;
+        overlayTitle.style.display = (title && clips.length && el < 3) ? "block" : "none";
+        overlayWm.style.display = $("wmToggle").checked ? "block" : "none";
+      }
+      function refreshStage() {
+        emptyMsg.style.display = clips.length ? "none" : "flex";
+        updateReadout(); updateOverlays();
+      }
+
+      /* ---------------- Timeline chips ---------------- */
+      function renderChips() {
+        var box = $("chips");
+        box.innerHTML = "";
+        if (!clips.length) {
+          var p = document.createElement("p");
+          p.className = "none-yet"; p.textContent = "No clips yet — your timeline is empty.";
+          box.appendChild(p);
+        }
+        clips.forEach(function (c, i) {
+          var chip = document.createElement("div");
+          chip.className = "chip" + (i === selected ? " selected" : "");
+          chip.setAttribute("role", "button");
+          chip.setAttribute("tabindex", "0");
+          chip.setAttribute("aria-label", "Select clip " + (i + 1) + ": " + c.name);
+
+          var idx = document.createElement("span");
+          idx.className = "idx"; idx.textContent = "CLIP " + (i + 1);
+          var name = document.createElement("p");
+          name.className = "name"; name.textContent = c.name;
+          var meta = document.createElement("p");
+          meta.className = "meta";
+          meta.textContent = "Full: " + fmt(c.duration) + " · Kept: " + fmt(trimLen(c)) +
+            " (" + fmt1(c.start) + " – " + fmt1(c.end) + ")";
+
+          var row = document.createElement("div"); row.className = "row";
+          var bL = document.createElement("button"); bL.type = "button"; bL.textContent = "◀"; bL.title = "Move earlier";
+          var bR = document.createElement("button"); bR.type = "button"; bR.textContent = "▶"; bR.title = "Move later";
+          var bX = document.createElement("button"); bX.type = "button"; bX.textContent = "✕"; bX.title = "Remove clip"; bX.className = "danger";
+          bL.disabled = (i === 0); bR.disabled = (i === clips.length - 1);
+          bL.addEventListener("click", function (e) { e.stopPropagation(); moveClip(i, -1); });
+          bR.addEventListener("click", function (e) { e.stopPropagation(); moveClip(i, 1); });
+          bX.addEventListener("click", function (e) { e.stopPropagation(); removeClip(i); });
+          row.appendChild(bL); row.appendChild(bR); row.appendChild(bX);
+
+          chip.appendChild(idx); chip.appendChild(name); chip.appendChild(meta); chip.appendChild(row);
+          chip.addEventListener("click", function () { selectClip(i, true); });
+          chip.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); selectClip(i, true); } });
+          box.appendChild(chip);
+        });
+        $("totalLine").textContent = "Total length: " + fmt(totalLen()) +
+          (clips.length ? "  ·  " + clips.length + (clips.length === 1 ? " clip" : " clips") : "");
+        refreshStage();
+      }
+
+      function moveClip(i, dir) {
+        var j = i + dir;
+        if (j < 0 || j >= clips.length) return;
+        var tmp = clips[i]; clips[i] = clips[j]; clips[j] = tmp;
+        if (selected === i) selected = j; else if (selected === j) selected = i;
+        if (current === i) current = j; else if (current === j) current = i;
+        renderChips(); syncTrimPanel();
+      }
+
+      function removeClip(i) {
+        stopPlayback();
+        var removed = clips.splice(i, 1)[0];
+        try { URL.revokeObjectURL(removed.url); } catch (e) {}
+        if (selected >= clips.length) selected = clips.length - 1;
+        if (i === selected || selected < 0) selected = clips.length ? Math.min(i, clips.length - 1) : -1;
+        current = -1;
+        preview.removeAttribute("src"); preview.load();
+        if (clips.length && selected >= 0) loadIntoPreview(selected, false);
+        renderChips(); syncTrimPanel();
+      }
+
+      /* ---------------- Loading clips ---------------- */
+      function loadIntoPreview(idx, autoplay) {
+        return new Promise(function (resolve) {
+          var c = clips[idx];
+          if (!c) { resolve(); return; }
+          current = idx;
+          var startAt = function () {
+            try { preview.currentTime = c.start; } catch (e) {}
+            if (autoplay) { var p = preview.play(); if (p && p.catch) p.catch(function () {}); }
+            updateReadout(); updateOverlays();
+            resolve();
+          };
+          if (preview.dataset.clipId !== String(c.id)) {
+            preview.dataset.clipId = String(c.id);
+            var onMeta = function () {
+              preview.removeEventListener("loadedmetadata", onMeta);
+              startAt();
+            };
+            preview.addEventListener("loadedmetadata", onMeta);
+            preview.src = c.url;
+          } else {
+            startAt();
+          }
+        });
+      }
+
+      function selectClip(i, showInPreview) {
+        selected = i;
+        renderChips(); syncTrimPanel();
+        if (showInPreview && clips[i]) { mode = "idle"; playing = false; loadIntoPreview(i, false); }
+      }
+
+      /* ---------------- Add clips ---------------- */
+      $("addBtn").addEventListener("click", function () { $("fileInput").click(); });
+      $("fileInput").addEventListener("change", function () {
+        var files = Array.prototype.slice.call(this.files || []);
+        this.value = "";
+        if (!files.length) return;
+        var pending = files.length;
+        files.forEach(function (file) {
+          var url = URL.createObjectURL(file);
+          var probe = document.createElement("video");
+          probe.preload = "metadata"; probe.muted = true; probe.playsInline = true;
+          probe.addEventListener("loadedmetadata", function () {
+            var dur = isFinite(probe.duration) ? probe.duration : 0;
+            clips.push({ id: nextId++, name: file.name, url: url, duration: dur, start: 0, end: dur });
+            probe.removeAttribute("src"); probe.load();
+            if (--pending === 0) afterAdd();
+          });
+          probe.addEventListener("error", function () {
+            try { URL.revokeObjectURL(url); } catch (e) {}
+            if (--pending === 0) afterAdd();
+          });
+          probe.src = url;
+        });
+        function afterAdd() {
+          if (clips.length) {
+            var ps = document.getElementById("playStatus");
+            if (ps) { ps.textContent = ""; ps.className = "status"; }
+          }
+          if (selected < 0 && clips.length) selected = 0;
+          if (current < 0 && clips.length) loadIntoPreview(0, false);
+          renderChips(); syncTrimPanel();
+        }
+      });
+
+      /* ---------------- Trim panel ---------------- */
+      var trimStart = $("trimStart"), trimEnd = $("trimEnd");
+      function syncTrimPanel() {
+        var c = clips[selected];
+        var has = !!c;
+        trimStart.disabled = !has; trimEnd.disabled = !has;
+        $("previewClipBtn").disabled = !has;
+        if (!has) {
+          $("trimStartVal").textContent = "0.0s";
+          $("trimEndVal").textContent = "0.0s";
+          $("trimHint").textContent = "Select a clip above, then slide START and END to keep only the part you want.";
+          return;
+        }
+        $("trimHint").textContent = "Trimming CLIP " + (selected + 1) + " — " + c.name +
+          " (full length " + fmt(c.duration) + "). Kept part: " + fmt(trimLen(c)) + ".";
+        trimStart.min = "0"; trimStart.max = String(c.duration); trimStart.value = String(c.start);
+        trimEnd.min = "0"; trimEnd.max = String(c.duration); trimEnd.value = String(c.end);
+        $("trimStartVal").textContent = fmt1(c.start);
+        $("trimEndVal").textContent = fmt1(c.end);
+      }
+      trimStart.addEventListener("input", function () {
+        var c = clips[selected]; if (!c) return;
+        var v = parseFloat(trimStart.value);
+        if (v > c.end - 0.2) v = Math.max(0, c.end - 0.2);
+        c.start = v; trimStart.value = String(v);
+        $("trimStartVal").textContent = fmt1(v);
+        if (current === selected) { try { preview.currentTime = v; } catch (e) {} }
+        renderChips(); syncTrimHintOnly();
+      });
+      trimEnd.addEventListener("input", function () {
+        var c = clips[selected]; if (!c) return;
+        var v = parseFloat(trimEnd.value);
+        if (v < c.start + 0.2) v = Math.min(c.duration, c.start + 0.2);
+        c.end = v; trimEnd.value = String(v);
+        $("trimEndVal").textContent = fmt1(v);
+        renderChips(); syncTrimHintOnly();
+      });
+      function syncTrimHintOnly() {
+        var c = clips[selected]; if (!c) return;
+        $("trimHint").textContent = "Trimming CLIP " + (selected + 1) + " — " + c.name +
+          " (full length " + fmt(c.duration) + "). Kept part: " + fmt(trimLen(c)) + ".";
+      }
+      $("previewClipBtn").addEventListener("click", function () {
+        if (selected < 0 || !clips[selected] || exporting) return;
+        resumeAudio();
+        mode = "single"; playing = true;
+        loadIntoPreview(selected, true);
+      });
+
+      /* ---------------- Sequence playback ---------------- */
+      function stopPlayback() {
+        playing = false; mode = "idle";
+        try { preview.pause(); } catch (e) {}
+      }
+      var playStatus = $("playStatus");
+      function setPlayStatus(msg, cls) {
+        if (!playStatus) return;
+        playStatus.textContent = msg || "";
+        playStatus.className = "status" + (cls ? " " + cls : "");
+      }
+      $("playBtn").addEventListener("click", function () {
+        if (exporting) return;
+        if (!clips.length) {
+          setPlayStatus("Add a clip first — tap ＋ ADD VIDEO CLIPS below to add one, then play your sequence.", "bad");
+          var addBtn = $("addBtn");
+          if (addBtn) addBtn.scrollIntoView({ block: "nearest", behavior: "smooth" });
+          return;
+        }
+        setPlayStatus("");
+        resumeAudio();
+        if (mode !== "sequence" || current < 0 || current >= clips.length) {
+          mode = "sequence"; playing = true;
+          loadIntoPreview(0, true);
+        } else {
+          playing = true;
+          var c = clips[current];
+          if (preview.currentTime >= c.end - 0.05 || preview.currentTime < c.start) {
+            loadIntoPreview(current, true);
+          } else {
+            var p = preview.play(); if (p && p.catch) p.catch(function () {});
+          }
+        }
+        updateReadout(); updateOverlays();
+      });
+      $("pauseBtn").addEventListener("click", function () {
+        playing = false;
+        try { preview.pause(); } catch (e) {}
+        updateReadout();
+      });
+
+      function advance() {
+        if (mode === "single") {
+          stopPlayback();
+          if (current >= 0) { try { preview.currentTime = clips[current].start; } catch (e) {} }
+          updateReadout(); updateOverlays();
+          return;
+        }
+        if (mode !== "sequence") return;
+        if (current + 1 < clips.length) {
+          loadIntoPreview(current + 1, true);
+        } else {
+          stopPlayback();
+          current = 0;
+          if (clips[0]) {
+            preview.dataset.clipId = "";
+            loadIntoPreview(0, false);
+          }
+          updateReadout(); updateOverlays();
+        }
+      }
+      preview.addEventListener("timeupdate", function () {
+        if (exporting) return;
+        if (playing && current >= 0 && clips[current]) {
+          if (preview.currentTime >= clips[current].end - 0.03) { advance(); return; }
+        }
+        updateReadout(); updateOverlays();
+      });
+      preview.addEventListener("ended", function () {
+        if (exporting) return;
+        if (playing) advance();
+      });
+      preview.addEventListener("pause", function () { if (!exporting) updateOverlays(); });
+
+      /* ---------------- Ratio ---------------- */
+      function setRatio(r) {
+        ratio = r;
+        stage.className = "stage " + (r === "169" ? "r169" : r === "916" ? "r916" : "r11");
+        $("ratio169").className = r === "169" ? "on" : "";
+        $("ratio916").className = r === "916" ? "on" : "";
+        $("ratio11").className = r === "11" ? "on" : "";
+      }
+      $("ratio169").addEventListener("click", function () { setRatio("169"); });
+      $("ratio916").addEventListener("click", function () { setRatio("916"); });
+      $("ratio11").addEventListener("click", function () { setRatio("11"); });
+
+      /* ---------------- Adjust ---------------- */
+      function bindAdjust(id, valId, key) {
+        $(id).addEventListener("input", function () {
+          adj[key] = parseInt(this.value, 10);
+          $(valId).textContent = adj[key] + "%";
+          applyFilter();
+        });
+      }
+      bindAdjust("adjBright", "adjBrightVal", "bright");
+      bindAdjust("adjContrast", "adjContrastVal", "contrast");
+      bindAdjust("adjSat", "adjSatVal", "sat");
+      $("adjReset").addEventListener("click", function () {
+        adj = { bright: 100, contrast: 100, sat: 100 };
+        $("adjBright").value = "100"; $("adjContrast").value = "100"; $("adjSat").value = "100";
+        $("adjBrightVal").textContent = "100%"; $("adjContrastVal").textContent = "100%"; $("adjSatVal").textContent = "100%";
+        applyFilter();
+      });
+
+      /* ---------------- Text ---------------- */
+      $("titleInput").addEventListener("input", updateOverlays);
+      $("wmToggle").addEventListener("change", updateOverlays);
+
+      /* ---------------- Audio routing for export ----------------
+         Created lazily, once. If anything fails, export is video-only
+         and the status line says so.                                   */
+      var audioCtx = null, audioDest = null, audioTried = false, audioOK = false;
+      function setupAudio() {
+        if (audioTried) return audioOK;
+        audioTried = true;
+        try {
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          audioCtx = new AC();
+          var src = audioCtx.createMediaElementSource(preview);
+          audioDest = audioCtx.createMediaStreamDestination();
+          src.connect(audioDest);
+          src.connect(audioCtx.destination);
+          audioOK = true;
+        } catch (e) { audioOK = false; }
+        return audioOK;
+      }
+      function resumeAudio() {
+        if (audioCtx && audioCtx.state === "suspended") {
+          var p = audioCtx.resume(); if (p && p.catch) p.catch(function () {});
+        }
+      }
+
+      /* ---------------- Export ---------------- */
+      var exportStatus = $("exportStatus");
+      var downloadLink = $("downloadLink");
+      var lastExportURL = null;
+
+      function setStatus(msg, cls) {
+        exportStatus.textContent = msg;
+        exportStatus.className = "status" + (cls ? " " + cls : "");
+      }
+
+      function drawFrame(ctx, W, H, elapsed) {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, W, H);
+        var vw = preview.videoWidth, vh = preview.videoHeight;
+        if (vw && vh) {
+          try { ctx.filter = filterString(); } catch (e) {}
+          var scale = Math.max(W / vw, H / vh);
+          var dw = vw * scale, dh = vh * scale;
+          try { ctx.drawImage(preview, (W - dw) / 2, (H - dh) / 2, dw, dh); } catch (e) {}
+          try { ctx.filter = "none"; } catch (e) {}
+        }
+        var title = $("titleInput").value.trim();
+        if (title && elapsed < 3) {
+          ctx.save();
+          ctx.font = "800 " + Math.round(H * 0.055) + "px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "center"; ctx.textBaseline = "bottom";
+          ctx.shadowColor = "rgba(0,0,0,0.9)"; ctx.shadowBlur = 12;
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(title, W / 2, H - Math.round(H * 0.09), W * 0.88);
+          ctx.restore();
+        }
+        if ($("wmToggle").checked) {
+          ctx.save();
+          ctx.font = "italic 400 " + Math.round(H * 0.026) + "px 'Segoe UI', system-ui, sans-serif";
+          ctx.textAlign = "right"; ctx.textBaseline = "bottom";
+          ctx.shadowColor = "rgba(0,0,0,0.8)"; ctx.shadowBlur = 5;
+          ctx.fillStyle = "rgba(255,255,255,0.65)";
+          ctx.fillText("Nick Santiago Photography", W - 14, H - 10);
+          ctx.restore();
+        }
+      }
+
+      function playSegment(idx, onFrame) {
+        return loadIntoPreview(idx, false).then(function () {
+          return new Promise(function (resolve) {
+            var c = clips[idx];
+            var p = preview.play();
+            if (p && p.catch) p.catch(function () {});
+            function frame() {
+              onFrame();
+              if (preview.ended || preview.currentTime >= c.end - 0.03) { resolve(); return; }
+              requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+          });
+        });
+      }
+
+      $("exportBtn").addEventListener("click", function () {
+        if (exporting) return;
+        if (!clips.length) { setStatus("Add at least one clip first, then export.", "bad"); return; }
+
+        if (typeof MediaRecorder === "undefined" || !HTMLCanvasElement.prototype.captureStream) {
+          setStatus("Export is not supported in this browser — please try Chrome on desktop.", "bad");
+          return;
+        }
+
+        exporting = true;
+        stopPlayback();
+        $("exportBtn").disabled = true;
+        $("playBtn").disabled = true;
+        $("pauseBtn").disabled = true;
+        downloadLink.style.display = "none";
+        if (lastExportURL) { try { URL.revokeObjectURL(lastExportURL); } catch (e) {} lastExportURL = null; }
+
+        var size = EXPORT_SIZES[ratio];
+        var W = size[0], H = size[1];
+        var canvas = document.createElement("canvas");
+        canvas.width = W; canvas.height = H;
+        var ctx = canvas.getContext("2d");
+
+        var withAudio = setupAudio();
+        resumeAudio();
+
+        var stream;
+        try {
+          var canvasStream = canvas.captureStream(30);
+          if (withAudio && audioDest) {
+            var tracks = canvasStream.getVideoTracks().concat(audioDest.stream.getAudioTracks());
+            stream = new MediaStream(tracks);
+          } else {
+            stream = canvasStream;
+          }
+        } catch (e) {
+          exporting = false;
+          $("exportBtn").disabled = false; $("playBtn").disabled = false; $("pauseBtn").disabled = false;
+          setStatus("Export is not supported in this browser — please try Chrome on desktop.", "bad");
+          return;
+        }
+
+        var mime = "";
+        var candidates = ["video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+        for (var i = 0; i < candidates.length; i++) {
+          try { if (MediaRecorder.isTypeSupported(candidates[i])) { mime = candidates[i]; break; } } catch (e) {}
+        }
+        var recorder;
+        try {
+          recorder = mime ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 6000000 })
+                           : new MediaRecorder(stream);
+        } catch (e) {
+          exporting = false;
+          $("exportBtn").disabled = false; $("playBtn").disabled = false; $("pauseBtn").disabled = false;
+          setStatus("Export is not supported in this browser — please try Chrome on desktop.", "bad");
+          return;
+        }
+
+        var chunks = [];
+        recorder.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+        recorder.onstop = function () {
+          exporting = false;
+          $("exportBtn").disabled = false; $("playBtn").disabled = false; $("pauseBtn").disabled = false;
+          var blob = new Blob(chunks, { type: "video/webm" });
+          lastExportURL = URL.createObjectURL(blob);
+          downloadLink.href = lastExportURL;
+          downloadLink.style.display = "block";
+          setStatus(withAudio
+            ? "Done! Your video is ready — tap DOWNLOAD below. (" + fmt(totalLen()) + ", with sound)"
+            : "Done! Your video is ready — tap DOWNLOAD below. (Video only — sound could not be captured in this browser.)", "good");
+          current = -1; preview.dataset.clipId = "";
+          if (clips.length) loadIntoPreview(0, false);
+          updateReadout(); updateOverlays();
+        };
+
+        setStatus("Exporting clip 1 of " + clips.length + "… keep this page open.");
+        recorder.start(250);
+
+        var elapsed = 0;
+        var chain = Promise.resolve();
+        clips.forEach(function (c, idx) {
+          chain = chain.then(function () {
+            setStatus("Exporting clip " + (idx + 1) + " of " + clips.length + "…");
+            var segStart = elapsed;
+            return playSegment(idx, function () {
+              var within = Math.max(0, preview.currentTime - c.start);
+              drawFrame(ctx, W, H, segStart + within);
+            }).then(function () {
+              try { preview.pause(); } catch (e) {}
+              elapsed += trimLen(c);
+            });
+          });
+        });
+        chain.then(function () {
+          setStatus("Finishing your video…");
+          setTimeout(function () { try { recorder.stop(); } catch (e) {} }, 150);
+        }).catch(function () {
+          try { recorder.stop(); } catch (e) {}
+        });
+      });
+
+      /* ---------------- Init ---------------- */
+      applyFilter();
+      renderChips();
+      syncTrimPanel();
+      refreshStage();
+
+      /* ---------- Feedback (in-memory only, nothing is saved) ---------- */
+      var fbRating = 0;
+      var fbTopic = "";
+      var FB_TOPICS = {
+        love: { en: "I love it", ja: "大好きです" },
+        idea: { en: "An idea for you", ja: "アイデアがあります" },
+        bug:  { en: "I found a bug", ja: "バグを見つけました" }
+      };
+      var fbMessage = document.getElementById("fb-message");
+
+      document.querySelectorAll(".fb-star").forEach(function(star){
+        star.addEventListener("click", function(){
+          fbRating = parseInt(star.getAttribute("data-star"), 10);
+          document.querySelectorAll(".fb-star").forEach(function(s){
+            s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+          });
+          document.getElementById("fb-thanks").hidden = false;
+        });
+      });
+
+      document.querySelectorAll(".fb-chip").forEach(function(chip){
+        chip.addEventListener("click", function(){
+          fbTopic = chip.getAttribute("data-topic");
+          document.querySelectorAll(".fb-chip").forEach(function(c){
+            c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+          });
+          if(!fbMessage.value){
+            fbMessage.value = FB_TOPICS[fbTopic]["en"] + " — ";
+            fbMessage.focus();
+          }
+        });
+      });
+
+      document.getElementById("fb-send").addEventListener("click", function(){
+        var subject = "PROCUT STUDIO — Feedback";
+        if(fbRating > 0){ subject += " (★" + fbRating + ")"; }
+        var msg = fbMessage.value;
+        var parts = [];
+        if(fbTopic){
+          var topicText = FB_TOPICS[fbTopic]["en"];
+          var prefix = topicText + " — ";
+          if(msg.indexOf(prefix) === 0){ msg = msg.slice(prefix.length); }
+          parts.push(topicText);
+        }
+        if(msg){ parts.push(msg); }
+        window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+      });
+
+    </script>
+
+    <script>
+      "use strict";
+      /* ============================================================
+         THE AGENT DESK — compose an edit request from the form.
+         This page sends nothing anywhere: the request is shown as
+         text for Nick to copy and paste to Muse in chat.
+         ============================================================ */
+      (function () {
+        var $ = function (id) { return document.getElementById(id); };
+        var wrap = $("requestWrap");
+        var out = $("requestText");
+        var status = $("copyStatus");
+
+        function field(id) {
+          var el = $(id);
+          return el ? el.value.trim() : "";
+        }
+        function chosenPreset() {
+          var radios = document.getElementsByName("deskPreset");
+          for (var i = 0; i < radios.length; i++) {
+            if (radios[i].checked) return radios[i].value;
+          }
+          return "Vertical Social 9:16 (720 wide)";
+        }
+
+        $("composeBtn").addEventListener("click", function () {
+          var title = field("deskTitle");
+          var drive = field("deskDrive");
+          var music = field("deskMusic");
+          var notes = field("deskNotes");
+          var lines = [
+            "🎬 PROCUT STUDIO — EDIT REQUEST",
+            "",
+            "FILM: " + (title || "(not named yet)"),
+            "FOOTAGE (Google Drive folder): " + (drive || "(link to come)"),
+            "PRESET: " + chosenPreset(),
+            "MUSIC: " + (music || "(no preference)"),
+            "NOTES: " + (notes || "(none)"),
+            "",
+            "House style: gentle natural grade (contrast 1.08, saturation 1.15), gold “Nick Santiago Photography” watermark bottom-centre, H.264/AAC."
+          ];
+          out.value = lines.join("\n");
+          wrap.className = "request-wrap show";
+          status.textContent = "";
+          status.className = "status";
+          out.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        });
+
+        out.addEventListener("click", function () { out.select(); });
+        out.addEventListener("focus", function () { out.select(); });
+
+        $("copyBtn").addEventListener("click", function () {
+          var text = out.value;
+          function done(ok) {
+            status.textContent = ok
+              ? "Copied ✓ — now paste it to Muse in chat."
+              : "Copy didn't work here — tap the box to select the text, then copy it by hand.";
+            status.className = "status " + (ok ? "good" : "bad");
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+              out.select();
+              var ok = false;
+              try { ok = document.execCommand("copy"); } catch (e) {}
+              done(ok);
+            });
+          } else {
+            out.select();
+            var ok2 = false;
+            try { ok2 = document.execCommand("copy"); } catch (e) {}
+            done(ok2);
+          }
+        });
+      })();
+    </script>
+
+    <script>
+      "use strict";
+      /* ============================================================
+         THE BENCH DESK (Third Edition) — copy-ready requests for the
+         four proven bench powers. This page sends nothing anywhere:
+         each request is text for Nick to paste to Muse in chat.
+         ============================================================ */
+      (function () {
+        var buttons = document.querySelectorAll(".bench-copy");
+        Array.prototype.forEach.call(buttons, function (btn) {
+          btn.addEventListener("click", function () {
+            var out = document.getElementById(btn.getAttribute("data-target"));
+            var status = document.getElementById(btn.getAttribute("data-status"));
+            if (!out || !status) return;
+            function done(ok) {
+              status.textContent = ok
+                ? "Copied ✓ — now paste it to Muse in chat with your clip."
+                : "Copy didn't work here — tap the box to select the text, then copy it by hand.";
+              status.className = "status " + (ok ? "good" : "bad");
+            }
+            var text = out.value;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () { done(true); }, function () {
+                out.select();
+                var ok = false;
+                try { ok = document.execCommand("copy"); } catch (e) {}
+                done(ok);
+              });
+            } else {
+              out.select();
+              var ok2 = false;
+              try { ok2 = document.execCommand("copy"); } catch (e) {}
+              done(ok2);
+            }
+          });
+        });
+        Array.prototype.forEach.call(document.querySelectorAll("textarea.bench-text"), function (ta) {
+          ta.addEventListener("click", function () { ta.select(); });
+        });
+      })();
+    </script>
+  </body>
+</html>
