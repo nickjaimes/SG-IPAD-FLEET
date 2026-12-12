@@ -1,0 +1,1104 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only light" />
+    <link rel="icon" href="data:," />
+    <title>BP Diary — Public Edition</title>
+    <style>
+      :root{
+        color-scheme: only light;
+        --bg:#eef6fc;
+        --panel:#ffffff;
+        --panel2:#f7fbff;
+        --ink:#12314d;
+        --ink-soft:#3d5a75;
+        --line:#bcd9ef;
+        --sky:#2f8fd6;
+        --sky-deep:#1668a8;
+        --sky-darkbtn:#0f4f82;
+        --pink:#f9dde6;
+        --pink-line:#eec3d1;
+        --rose:#c24e78;
+        --rose-deep:#9c3560;
+        --yellow:#fff3bf;
+        --yellow-line:#e8cf6a;
+        --yellow-ink:#5c4a08;
+        --shadow:0 4px 14px rgba(18,64,105,.10);
+        --btn-shadow:0 6px 0 var(--sky-darkbtn);
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",system-ui,-apple-system,"Segoe UI",sans-serif;
+        font-size:20px;
+        line-height:1.55;
+      }
+      main{ max-width:780px; margin:0 auto; padding:18px 16px 56px; }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height:2rem; }
+      button{ font-family:inherit; cursor:pointer; }
+      input{ font-family:inherit; }
+      .num{ font-variant-numeric:tabular-nums; }
+
+      /* ---------- language toggle ---------- */
+      .langbar{ display:flex; gap:10px; margin-bottom:16px; }
+      .langbar button{
+        flex:1; min-height:56px; border-radius:14px; border:3px solid var(--line);
+        background:var(--panel); color:var(--ink-soft); font-size:21px; font-weight:700;
+        padding:10px 6px;
+      }
+      .langbar button.on{
+        background:var(--sky); border-color:var(--sky-deep); color:#fff;
+        box-shadow:0 4px 0 var(--sky-darkbtn);
+      }
+      .langbar button:active{ transform:translateY(3px); box-shadow:none; }
+
+      /* ---------- hero ---------- */
+      .hero{
+        background:var(--sky); color:#fff; border-radius:22px; padding:26px 22px 24px;
+        box-shadow:var(--shadow);
+      }
+      .hero h1{ margin:0; font-size:52px; line-height:1.05; letter-spacing:.01em; font-weight:800; }
+      .hero .edition{ margin:10px 0 0; font-size:23px; font-weight:800; letter-spacing:.05em; background:rgba(255,255,255,.22); border:2px solid rgba(255,255,255,.55); border-radius:999px; display:inline-block; padding:4px 18px; }
+      .hero .jp-title{ margin:4px 0 0; font-size:30px; font-weight:700; opacity:.95; }
+      .hero .tagline{ margin:14px 0 0; font-size:21px; line-height:1.5; }
+      .privacy{
+        margin-top:16px; background:rgba(255,255,255,.16); border:2px solid rgba(255,255,255,.45);
+        border-radius:14px; padding:12px 14px; font-size:19px; line-height:1.5;
+      }
+      .today{
+        margin-top:16px; background:var(--panel); color:var(--ink); border-radius:16px; padding:16px;
+      }
+      .today h2{ margin:0 0 12px; font-size:23px; }
+      .today-grid{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      @media (max-width:480px){ .today-grid{ grid-template-columns:1fr; } }
+      .today-cell{
+        border:3px solid var(--line); border-radius:14px; padding:14px; font-size:21px; font-weight:700;
+        display:flex; align-items:center; gap:12px; background:var(--panel2);
+      }
+      .today-cell .dot{
+        flex:0 0 auto; width:40px; height:40px; border-radius:50%; display:grid; place-items:center;
+        font-size:24px; border:3px solid var(--line); background:var(--panel); color:var(--ink-soft);
+      }
+      .today-cell.done{ border-color:var(--sky); }
+      .today-cell.done .dot{ background:var(--sky); border-color:var(--sky-deep); color:#fff; }
+      .today-cell small{ display:block; font-size:18px; font-weight:600; color:var(--ink-soft); }
+
+      /* ---------- sections ---------- */
+      section.card{
+        background:var(--panel); border:2px solid var(--line); border-radius:22px;
+        padding:22px 18px; margin-top:22px; box-shadow:var(--shadow);
+      }
+      section.card > h2{ margin:0 0 6px; font-size:31px; line-height:1.25; }
+      section.card > p.sub{ margin:0 0 16px; color:var(--ink-soft); font-size:20px; }
+
+      /* ---------- form ---------- */
+      label.flabel{ display:block; font-size:21px; font-weight:700; margin:18px 0 8px; }
+      input[type="date"]{
+        width:100%; font-size:24px; font-weight:700; color:var(--ink);
+        background:var(--panel2); border:3px solid var(--line); border-radius:14px; padding:14px;
+        min-height:60px;
+      }
+      .period-toggle{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+      .period-toggle button{
+        min-height:72px; border-radius:16px; font-size:25px; font-weight:800; padding:12px 8px;
+        border:3px solid var(--line); background:var(--panel2); color:var(--ink-soft);
+      }
+      .period-toggle button.on-am{ background:var(--sky); border-color:var(--sky-deep); color:#fff; box-shadow:0 5px 0 var(--sky-darkbtn); }
+      .period-toggle button.on-pm{ background:var(--rose); border-color:var(--rose-deep); color:#fff; box-shadow:0 5px 0 var(--rose-deep); }
+      .period-toggle button:active{ transform:translateY(3px); box-shadow:none; }
+
+      fieldset.reading{
+        border:3px solid var(--line); border-radius:18px; padding:16px 14px 18px; margin:20px 0 0;
+        background:var(--panel2);
+      }
+      fieldset.reading legend{ font-size:23px; font-weight:800; padding:0 8px; }
+      .fields{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; }
+      @media (max-width:560px){ .fields{ grid-template-columns:1fr; } }
+      .field label{ display:block; font-size:19px; font-weight:700; margin-bottom:6px; line-height:1.35; }
+      .field label .unit{ color:var(--ink-soft); font-weight:600; font-size:17px; }
+      .field input{
+        width:100%; font-size:34px; font-weight:800; text-align:center; color:var(--ink);
+        background:var(--panel); border:3px solid var(--line); border-radius:14px; padding:12px 6px;
+        min-height:72px; font-variant-numeric:tabular-nums;
+      }
+      .field input:focus{ outline:4px solid var(--sky); outline-offset:1px; border-color:var(--sky-deep); }
+
+      .med-btn{
+        width:100%; margin-top:22px; min-height:76px; border-radius:16px; padding:14px;
+        border:3px solid var(--pink-line); background:var(--pink); color:var(--ink);
+        font-size:24px; font-weight:800; display:flex; align-items:center; gap:14px; text-align:left;
+      }
+      .med-btn .box{
+        flex:0 0 auto; width:46px; height:46px; border-radius:12px; border:3px solid var(--rose);
+        background:#fff; color:var(--rose-deep); display:grid; place-items:center; font-size:30px; line-height:1;
+      }
+      .med-btn small{ display:block; font-size:18px; font-weight:600; color:var(--ink-soft); }
+      .med-btn:active{ transform:translateY(3px); }
+
+      .save-btn{
+        width:100%; margin-top:18px; min-height:84px; border:none; border-radius:18px;
+        background:var(--sky); color:#fff; font-size:29px; font-weight:800; letter-spacing:.02em;
+        box-shadow:var(--btn-shadow); padding:16px;
+      }
+      .save-btn:active{ transform:translateY(5px); box-shadow:0 1px 0 var(--sky-darkbtn); }
+      .form-msg{ margin-top:16px; font-size:21px; font-weight:700; display:none; }
+      .form-msg.show{ display:block; }
+      .form-msg.err{ color:var(--rose-deep); }
+      .avg-preview{
+        display:none; margin-top:16px; background:var(--yellow); border:3px solid var(--yellow-line);
+        color:var(--yellow-ink); border-radius:16px; padding:16px; font-size:22px; font-weight:700;
+      }
+      .avg-preview.show{ display:block; }
+      .avg-preview .big{ font-size:32px; font-weight:800; }
+
+      /* ---------- chart ---------- */
+      .chart-block{ margin-top:18px; }
+      .chart-block h3{ margin:0 0 4px; font-size:23px; }
+      .chart-wrap{ width:100%; }
+      .chart-wrap svg{ width:100%; height:auto; display:block; }
+      .legend{ display:flex; flex-wrap:wrap; gap:10px 22px; margin:10px 0 4px; font-size:19px; font-weight:700; }
+      .legend .sw{ display:inline-block; width:30px; height:8px; border-radius:4px; vertical-align:middle; margin-right:8px; }
+      .target-note{
+        margin-top:14px; background:var(--panel2); border:2px dashed var(--sky);
+        border-radius:14px; padding:13px 15px; font-size:20px; font-weight:700;
+      }
+      .empty-note{ font-size:21px; color:var(--ink-soft); padding:14px 4px; }
+
+      /* ---------- summary cards ---------- */
+      .avg-cards{ display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:6px; }
+      @media (max-width:560px){ .avg-cards{ grid-template-columns:1fr; } }
+      .avg-card{
+        background:var(--yellow); border:3px solid var(--yellow-line); color:var(--yellow-ink);
+        border-radius:18px; padding:18px;
+      }
+      .avg-card h3{ margin:0 0 10px; font-size:24px; }
+      .avg-card .row{ font-size:21px; font-weight:700; margin-top:6px; }
+      .avg-card .row .big{ font-size:29px; font-weight:800; }
+      .avg-card .note{ font-size:17px; font-weight:600; margin-top:10px; opacity:.85; }
+
+      /* ---------- history ---------- */
+      .entry{
+        border:3px solid var(--line); border-radius:18px; padding:16px; margin-top:14px; background:var(--panel2);
+      }
+      .entry.pm{ border-color:var(--pink-line); }
+      .entry-head{ display:flex; flex-wrap:wrap; align-items:baseline; gap:8px 14px; }
+      .entry-head .date{ font-size:24px; font-weight:800; }
+      .entry-head .per{
+        font-size:19px; font-weight:800; padding:4px 12px; border-radius:999px; color:#fff; background:var(--sky);
+      }
+      .entry.pm .entry-head .per{ background:var(--rose); }
+      .entry-head .med{ font-size:19px; font-weight:700; color:var(--ink-soft); }
+      .entry table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:20px; }
+      .entry th, .entry td{ padding:7px 6px; text-align:center; border-bottom:2px solid var(--line); }
+      .entry th{ font-size:17px; color:var(--ink-soft); font-weight:700; }
+      .entry td{ font-weight:700; font-variant-numeric:tabular-nums; }
+      .entry tr.avg-row td{
+        background:var(--yellow); color:var(--yellow-ink); font-weight:800; font-size:22px;
+        border-bottom:none;
+      }
+      .entry-actions{ display:flex; gap:12px; margin-top:14px; }
+      .entry-actions button{
+        flex:1; min-height:58px; border-radius:14px; font-size:21px; font-weight:800; padding:10px;
+        border:3px solid var(--sky-deep); background:var(--panel); color:var(--sky-deep);
+      }
+      .entry-actions button.del{ border-color:var(--rose-deep); color:var(--rose-deep); }
+      .entry-actions button.confirm{ background:var(--rose); border-color:var(--rose-deep); color:#fff; }
+      .entry-actions button:active{ transform:translateY(3px); }
+
+      /* ---------- doctor ---------- */
+      .doctor-btn{
+        width:100%; min-height:80px; border:none; border-radius:18px; padding:16px;
+        background:var(--sky-deep); color:#fff; font-size:26px; font-weight:800;
+        box-shadow:0 6px 0 var(--sky-darkbtn);
+      }
+      .doctor-btn:active{ transform:translateY(5px); box-shadow:0 1px 0 var(--sky-darkbtn); }
+      #summaryBox{
+        width:100%; margin-top:16px; font-size:20px; line-height:1.6; color:var(--ink);
+        background:var(--panel2); border:3px solid var(--line); border-radius:14px; padding:16px;
+        min-height:190px; display:none; font-family:inherit;
+      }
+      #summaryBox.show{ display:block; }
+      .copy-btn{
+        width:100%; margin-top:12px; min-height:64px; border-radius:16px; display:none;
+        border:3px solid var(--sky-deep); background:var(--panel); color:var(--sky-deep);
+        font-size:23px; font-weight:800; padding:12px;
+      }
+      .copy-btn.show{ display:block; }
+      .copy-btn:active{ transform:translateY(3px); }
+      .copy-msg{ margin-top:10px; font-size:20px; font-weight:700; color:var(--sky-deep); display:none; }
+      .copy-msg.show{ display:block; }
+
+      /* ---------- import / backup ---------- */
+      .example-line{
+        background:var(--panel2); border:3px dashed var(--sky); border-radius:14px;
+        padding:13px 15px; font-size:19px; font-weight:700; margin-bottom:14px;
+        white-space:pre-wrap; word-break:break-all;
+      }
+      textarea.lines-box{
+        width:100%; font-size:18px; line-height:1.55; color:var(--ink);
+        background:var(--panel2); border:3px solid var(--line); border-radius:14px; padding:14px;
+        min-height:170px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+        display:none;
+      }
+      textarea.lines-box.show{ display:block; }
+      #importBox{ display:block; }
+      .import-result{
+        margin-top:16px; font-size:25px; font-weight:800; line-height:1.45; display:none;
+      }
+      .import-result.show{ display:block; }
+      .skipped-wrap{ display:none; margin-top:14px; }
+      .skipped-wrap.show{ display:block; }
+      .skipped-title{ font-size:21px; font-weight:800; color:var(--rose-deep); margin:0 0 8px; }
+      .skipped-list{
+        margin:0; background:var(--pink); border:3px solid var(--pink-line); border-radius:14px;
+        padding:14px; font-size:17px; line-height:1.55; white-space:pre-wrap; word-break:break-all;
+        font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--ink);
+      }
+      .divider{ border:none; border-top:3px solid var(--line); margin:26px 0 20px; }
+      .backup-btn{
+        width:100%; min-height:72px; border-radius:16px; padding:14px;
+        border:3px solid var(--sky-deep); background:var(--panel); color:var(--sky-deep);
+        font-size:24px; font-weight:800;
+      }
+      .backup-btn:active{ transform:translateY(3px); }
+      .backup-note{ margin:12px 0 14px; color:var(--ink-soft); font-size:20px; }
+
+      /* ---------- footer ---------- */
+      .honest{
+        margin-top:22px; background:var(--panel); border:3px solid var(--pink-line); border-radius:22px;
+        padding:22px 18px; font-size:21px; line-height:1.6;
+      }
+      .honest strong{ font-size:23px; }
+      footer{ margin-top:20px; text-align:center; color:var(--ink-soft); font-size:19px; font-weight:600; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <!-- Language toggle -->
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" id="langEn">ENGLISH</button>
+        <button type="button" id="langJa">日本語</button>
+      </div>
+
+      <!-- 1) HERO -->
+      <div class="hero">
+        <h1>BP DIARY</h1>
+        <p class="edition">Public Edition · 公開版</p>
+        <p class="jp-title">血圧日記</p>
+        <p class="tagline" id="tagline"></p>
+        <div class="privacy" id="privacyLine"></div>
+        <div class="today">
+          <h2 id="todayTitle"></h2>
+          <div class="today-grid">
+            <div class="today-cell" id="todayAm">
+              <span class="dot" id="todayAmDot">○</span>
+              <span><span id="todayAmLabel"></span><small id="todayAmState"></small></span>
+            </div>
+            <div class="today-cell" id="todayPm">
+              <span class="dot" id="todayPmDot">○</span>
+              <span><span id="todayPmLabel"></span><small id="todayPmState"></small></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2) NEW ENTRY -->
+      <section class="card" id="entryCard">
+        <h2 id="entryTitle"></h2>
+        <p class="sub" id="entrySub"></p>
+
+        <label class="flabel" for="dateInput" id="dateLabel"></label>
+        <input type="date" id="dateInput" />
+
+        <span class="flabel" id="periodLabel"></span>
+        <div class="period-toggle">
+          <button type="button" id="btnAm"></button>
+          <button type="button" id="btnPm"></button>
+        </div>
+
+        <fieldset class="reading">
+          <legend id="r1Legend"></legend>
+          <div class="fields">
+            <div class="field">
+              <label for="r1sys"><span class="lbl-sys"></span> <span class="unit">mmHg</span></label>
+              <input type="number" id="r1sys" inputmode="numeric" min="40" max="300" placeholder="—" />
+            </div>
+            <div class="field">
+              <label for="r1dia"><span class="lbl-dia"></span> <span class="unit">mmHg</span></label>
+              <input type="number" id="r1dia" inputmode="numeric" min="20" max="200" placeholder="—" />
+            </div>
+            <div class="field">
+              <label for="r1pulse"><span class="lbl-pulse"></span> <span class="unit" id="pulseUnit1"></span></label>
+              <input type="number" id="r1pulse" inputmode="numeric" min="20" max="220" placeholder="—" />
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="reading">
+          <legend id="r2Legend"></legend>
+          <div class="fields">
+            <div class="field">
+              <label for="r2sys"><span class="lbl-sys"></span> <span class="unit">mmHg</span></label>
+              <input type="number" id="r2sys" inputmode="numeric" min="40" max="300" placeholder="—" />
+            </div>
+            <div class="field">
+              <label for="r2dia"><span class="lbl-dia"></span> <span class="unit">mmHg</span></label>
+              <input type="number" id="r2dia" inputmode="numeric" min="20" max="200" placeholder="—" />
+            </div>
+            <div class="field">
+              <label for="r2pulse"><span class="lbl-pulse"></span> <span class="unit" id="pulseUnit2"></span></label>
+              <input type="number" id="r2pulse" inputmode="numeric" min="20" max="220" placeholder="—" />
+            </div>
+          </div>
+        </fieldset>
+
+        <button type="button" class="med-btn" id="medBtn" aria-pressed="false">
+          <span class="box" id="medBox"></span>
+          <span><span id="medLabel"></span><small id="medSub"></small></span>
+        </button>
+
+        <button type="button" class="save-btn" id="saveBtn"></button>
+        <p class="form-msg" id="formMsg" role="status"></p>
+        <div class="avg-preview" id="avgPreview"></div>
+      </section>
+
+      <!-- 3) CHART -->
+      <section class="card">
+        <h2 id="chartTitle"></h2>
+        <p class="sub" id="chartSub"></p>
+        <div id="chartArea"></div>
+        <div class="target-note" id="targetNote"></div>
+      </section>
+
+      <!-- 4) HISTORY -->
+      <section class="card">
+        <h2 id="historyTitle"></h2>
+        <div class="avg-cards">
+          <div class="avg-card">
+            <h3 id="weekTitle"></h3>
+            <div class="row"><span id="weekAmLabel"></span> <span class="big num" id="weekAm"></span></div>
+            <div class="row"><span id="weekPmLabel"></span> <span class="big num" id="weekPm"></span></div>
+            <p class="note" id="avgNote1"></p>
+          </div>
+          <div class="avg-card">
+            <h3 id="monthTitle"></h3>
+            <div class="row"><span id="monthAmLabel"></span> <span class="big num" id="monthAm"></span></div>
+            <div class="row"><span id="monthPmLabel"></span> <span class="big num" id="monthPm"></span></div>
+            <p class="note" id="avgNote2"></p>
+          </div>
+        </div>
+        <div id="historyList"></div>
+      </section>
+
+      <!-- 5) BRING THE PAPER BOOK IN -->
+      <section class="card">
+        <h2 id="importTitle"></h2>
+        <p class="sub" id="importSub"></p>
+        <div class="example-line num">2026-11-25 | AM | 110 | 67 | 67 | 120 | 85 | 85 | Y</div>
+        <textarea class="lines-box" id="importBox" rows="7" spellcheck="false"></textarea>
+        <button type="button" class="save-btn" id="loadBtn"></button>
+        <p class="import-result" id="importResult" role="status"></p>
+        <div class="skipped-wrap" id="skippedWrap">
+          <p class="skipped-title" id="skippedTitle"></p>
+          <pre class="skipped-list" id="skippedList"></pre>
+        </div>
+        <hr class="divider" />
+        <button type="button" class="backup-btn" id="backupBtn"></button>
+        <p class="backup-note" id="backupNote"></p>
+        <textarea class="lines-box" id="backupBox" readonly></textarea>
+        <button type="button" class="copy-btn" id="backupCopyBtn"></button>
+        <p class="copy-msg" id="backupCopyMsg"></p>
+      </section>
+
+      <!-- 6) FOR THE DOCTOR -->
+      <section class="card">
+        <h2 id="doctorTitle"></h2>
+        <p class="sub" id="doctorSub"></p>
+        <button type="button" class="doctor-btn" id="doctorBtn"></button>
+        <textarea id="summaryBox" readonly></textarea>
+        <button type="button" class="copy-btn" id="copyBtn"></button>
+        <p class="copy-msg" id="copyMsg"></p>
+      </section>
+
+      <!-- 7) HONEST FOOTER -->
+      <div class="honest" id="honestPanel"></div>
+      <footer id="creditLine"></footer>
+    </main>
+
+    <script>
+      "use strict";
+      var KEY = "bp_diary_v1";
+
+      var I18N = {
+        en: {
+          tagline: "Your morning numbers, kept faithfully — the paper book, now in your pocket.",
+          privacy: "🔒 Your numbers live only in this phone, like the paper book lives only in your drawer.",
+          todayTitle: "Today",
+          morning: "Morning", evening: "Evening",
+          done: "Recorded ✓", notYet: "Not yet",
+          entryTitle: "✍️ New Entry",
+          entryEditTitle: "✍️ Edit Entry",
+          entrySub: "Measure twice, like the paper book. One reading alone is fine too — leave the rest blank.",
+          dateLabel: "Date",
+          periodLabel: "Morning or evening?",
+          btnAm: "☀️ MORNING", btnPm: "🌙 EVENING",
+          r1: "Reading 1", r2: "Reading 2",
+          sys: "TOP number (systolic)", dia: "BOTTOM number (diastolic)", pulse: "PULSE",
+          pulseUnit: "/min",
+          med: "💊 MEDICINE TAKEN", medSub: "Tap if you took your blood-pressure medicine",
+          save: "💾 SAVE ENTRY", saveEdit: "💾 SAVE CHANGES",
+          errEmpty: "Please type at least one number first.",
+          savedNew: "Saved ✓ Your average is below.",
+          savedUpdated: "Updated ✓ Your average is below.",
+          avgWord: "Average", avgOf2: "average of the two readings", avgOf1: "your reading",
+          medYes: "Medicine: taken ✓", medNo: "Medicine: not ticked",
+          chartTitle: "📈 The Chart — Last 30 Days",
+          chartSub: "Dots are your daily averages, joined by lines. Morning in blue, evening in pink.",
+          chartSysTitle: "TOP number (systolic) — mmHg",
+          chartDiaTitle: "BOTTOM number (diastolic) — mmHg",
+          chartEmpty: "No entries yet. When you save a reading, your chart will grow here, day by day.",
+          targetNote: "Home target 125/75 mmHg — the line printed in your paper booklet.",
+          historyTitle: "📖 History",
+          weekTitle: "🗓️ This Week", monthTitle: "🗓️ This Month",
+          avgNote: "A simple average of your entry averages.",
+          noData: "—",
+          noEntries: "No entries yet. Your saved readings will appear here, newest first.",
+          colReading: "", colSys: "TOP", colDia: "BOTTOM", colPulse: "PULSE",
+          row1: "1st", row2: "2nd", rowAvg: "Average",
+          edit: "✏️ EDIT", del: "🗑️ DELETE", delConfirm: "TAP AGAIN TO DELETE",
+          importTitle: "📥 Bring the Paper Book In",
+          importSub: "Paste the lines Muse prepared from your paper book, then tap LOAD MY BOOK. One line per entry, in this shape:",
+          importPh: "Paste your lines here…",
+          loadBtn: "📥 LOAD MY BOOK",
+          loadedFmt: "Loaded {n} entries · Replaced {m} · Skipped {k} lines",
+          skippedTitle: "These lines could not be read — show them to Muse:",
+          backupBtn: "📤 BACKUP MY DIARY",
+          backupNote: "Copy this and keep it in your Notes — it is your whole diary in one page of text. Paste it back here any time to restore.",
+          backupCopy: "📋 COPY BACKUP",
+          backupCopied: "Copied ✓ Keep it safe in your Notes.",
+          backupEmpty: "No entries yet — there is nothing to back up.",
+          doctorTitle: "🩺 For the Doctor",
+          doctorSub: "One clean summary of your diary — show it at your check-up, or send it ahead.",
+          doctorBtn: "📋 COMPOSE MY SUMMARY",
+          copy: "📋 COPY SUMMARY", copied: "Copied ✓ Show it to your doctor.",
+          copyFail: "Tap the box above, select all, and copy.",
+          honest: "<strong>This diary records. Your doctor interprets.</strong><br>It does not judge your numbers and it is not medical advice — bring it to your check-ups, the way you bring the paper book.",
+          credit: "Created by Nick Santiago.",
+          sumTitle: "BP DIARY — Summary for my doctor",
+          sumPeriod: "Period covered", sumEntries: "Entries", sumMorningAvg: "Morning average",
+          sumEveningAvg: "Evening average", sumLatest: "Latest entry",
+          sumMedYes: "medicine taken", sumMedNo: "medicine not ticked",
+          sumNone: "No entries yet — save your first reading and the summary will write itself.",
+          times: "readings"
+        },
+        ja: {
+          tagline: "毎朝の数字を、まじめに記録 — 紙の日記が、ポケットの中に。",
+          privacy: "🔒 あなたの数字はこのスマホの中だけにあります。紙の日記が引き出しの中だけにあるのと同じです。",
+          todayTitle: "今日",
+          morning: "朝", evening: "晩",
+          done: "記録ずみ ✓", notYet: "まだです",
+          entryTitle: "✍️ 新しい記録",
+          entryEditTitle: "✍️ 記録をなおす",
+          entrySub: "紙の日記と同じく、2回測りましょう。1回だけでも大丈夫です — 残りは空欄で。",
+          dateLabel: "日付",
+          periodLabel: "朝ですか、晩ですか？",
+          btnAm: "☀️ 朝（あさ）", btnPm: "🌙 晩（ばん）",
+          r1: "1回目", r2: "2回目",
+          sys: "上の数字（収縮期）", dia: "下の数字（拡張期）", pulse: "脈拍（みゃくはく）",
+          pulseUnit: "/分",
+          med: "💊 お薬を飲んだ", medSub: "血圧のお薬を飲んだらタップ（お薬チェック）",
+          save: "💾 保存する", saveEdit: "💾 変更を保存する",
+          errEmpty: "まず数字を少なくとも1つ入力してください。",
+          savedNew: "保存しました ✓ 平均は下にあります。",
+          savedUpdated: "更新しました ✓ 平均は下にあります。",
+          avgWord: "平均", avgOf2: "2回の平均", avgOf1: "今回の数字",
+          medYes: "お薬：飲んだ ✓", medNo: "お薬：チェックなし",
+          chartTitle: "📈 グラフ — 最近30日",
+          chartSub: "点は1日の平均です。朝は青、晩はピンクの線でつながります。",
+          chartSysTitle: "上の数字（収縮期）— mmHg",
+          chartDiaTitle: "下の数字（拡張期）— mmHg",
+          chartEmpty: "まだ記録がありません。保存すると、ここにグラフが1日ずつ育ちます。",
+          targetNote: "家庭での目標 125/75 mmHg — 紙の日記に印刷されているラインです。",
+          historyTitle: "📖 履歴（りれき）",
+          weekTitle: "🗓️ 今週", monthTitle: "🗓️ 今月",
+          avgNote: "各記録の平均を、単純に平均したものです。",
+          noData: "—",
+          noEntries: "まだ記録がありません。保存した記録が、新しい順にここに並びます。",
+          colReading: "", colSys: "上", colDia: "下", colPulse: "脈拍",
+          row1: "1回目", row2: "2回目", rowAvg: "平均",
+          edit: "✏️ なおす", del: "🗑️ 消す", delConfirm: "もう一度タップで削除",
+          importTitle: "📥 紙の日記を取り込む",
+          importSub: "紙の日記からClaudeが作った行を貼り付けて、「本を取り込む」をタップしてください。1行に1件、次の形で：",
+          importPh: "ここに行を貼り付けてください…",
+          loadBtn: "📥 本を取り込む",
+          loadedFmt: "{n}件を読み込みました · {m}件を置き換え · スキップ {k} 行",
+          skippedTitle: "読み取れなかった行です — Claudeに見せてください：",
+          backupBtn: "📤 日記をバックアップ",
+          backupNote: "これをコピーしてメモに保存してください — 日記ぜんぶが1ページのテキストです。いつでもここに貼り直せば元に戻ります。",
+          backupCopy: "📋 バックアップをコピー",
+          backupCopied: "コピーしました ✓ メモに大切に保存してください。",
+          backupEmpty: "まだ記録がありません — バックアップするものがありません。",
+          doctorTitle: "🩺 先生のために",
+          doctorSub: "日記のきれいな要約です — 診察で見せるか、先に送ってください。",
+          doctorBtn: "📋 要約をつくる",
+          copy: "📋 要約をコピー", copied: "コピーしました ✓ 先生に見せてください。",
+          copyFail: "上の欄をタップして、全部選んでコピーしてください。",
+          honest: "<strong>この日記は記録するだけです。判断するのは先生です。</strong><br>数字を良い・悪いと決めるものではなく、医療アドバイスでもありません — 紙の日記と同じように、診察に持って行ってください。",
+          credit: "Created by Nick Santiago.",
+          sumTitle: "血圧日記 — 先生への要約",
+          sumPeriod: "期間", sumEntries: "記録の数", sumMorningAvg: "朝の平均",
+          sumEveningAvg: "晩の平均", sumLatest: "最新の記録",
+          sumMedYes: "お薬を飲んだ", sumMedNo: "お薬チェックなし",
+          sumNone: "まだ記録がありません — 最初の記録を保存すると、要約が自動で書けます。",
+          times: "回分"
+        }
+      };
+
+      /* ---------------- state ---------------- */
+      var store = loadStore();
+      var lang = store.lang || "en";
+      var entries = store.entries || [];
+      var formPeriod = autoPeriod();
+      var medTaken = false;
+      var editingId = null;
+      var pendingDeleteId = null;
+
+      function loadStore(){
+        try {
+          var raw = localStorage.getItem(KEY);
+          if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object") return p; }
+        } catch (e) {}
+        return { lang: "en", entries: [] };
+      }
+      function persist(){
+        try { localStorage.setItem(KEY, JSON.stringify({ lang: lang, entries: entries })); } catch (e) {}
+      }
+      function t(){ return I18N[lang]; }
+      function $(id){ return document.getElementById(id); }
+      function autoPeriod(){ var h = new Date().getHours(); return h < 15 ? "am" : "pm"; }
+      function toISO(d){
+        var m = String(d.getMonth() + 1).padStart(2, "0");
+        var day = String(d.getDate()).padStart(2, "0");
+        return d.getFullYear() + "-" + m + "-" + day;
+      }
+      function todayISO(){ return toISO(new Date()); }
+      function parseISO(s){ var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+      function fmtDate(iso){
+        var d = parseISO(iso);
+        if (lang === "ja") return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+        var months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+        var days = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+        return days[d.getDay()] + " " + d.getDate() + " " + months[d.getMonth()] + " " + d.getFullYear();
+      }
+      function numVal(id){
+        var v = $(id).value.trim();
+        if (v === "") return null;
+        var n = Number(v);
+        return isFinite(n) ? n : null;
+      }
+      function avgOf(vals){
+        var present = vals.filter(function(v){ return v !== null && v !== undefined; });
+        if (!present.length) return null;
+        var s = 0; present.forEach(function(v){ s += v; });
+        return Math.round(s / present.length);
+      }
+      function entryAvg(e){
+        return {
+          sys: avgOf([e.r1.sys, e.r2.sys]),
+          dia: avgOf([e.r1.dia, e.r2.dia]),
+          pulse: avgOf([e.r1.pulse, e.r2.pulse]),
+          count: (hasReading(e.r1) ? 1 : 0) + (hasReading(e.r2) ? 1 : 0)
+        };
+      }
+      function hasReading(r){ return r.sys !== null || r.dia !== null || r.pulse !== null; }
+      function fmtBP(a){
+        if (!a || (a.sys === null && a.dia === null)) return t().noData;
+        var s = (a.sys === null ? "—" : a.sys) + " / " + (a.dia === null ? "—" : a.dia);
+        if (a.pulse !== null && a.pulse !== undefined) s += " · " + (lang === "ja" ? "脈 " : "pulse ") + a.pulse;
+        return s;
+      }
+      function esc(s){
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      /* ---------------- language ---------------- */
+      function setLang(l){
+        lang = l; persist();
+        hideMsg();
+        $("avgPreview").className = "avg-preview";
+        $("summaryBox").className = "";
+        $("summaryBox").value = "";
+        $("copyBtn").className = "copy-btn";
+        $("copyMsg").className = "copy-msg";
+        $("importResult").className = "import-result";
+        $("skippedWrap").className = "skipped-wrap";
+        $("backupBox").className = "lines-box";
+        $("backupBox").value = "";
+        $("backupCopyBtn").className = "copy-btn";
+        $("backupCopyMsg").className = "copy-msg";
+        renderAll();
+      }
+      $("langEn").addEventListener("click", function(){ setLang("en"); });
+      $("langJa").addEventListener("click", function(){ setLang("ja"); });
+
+      /* ---------------- form ---------------- */
+      $("btnAm").addEventListener("click", function(){ formPeriod = "am"; renderPeriodButtons(); });
+      $("btnPm").addEventListener("click", function(){ formPeriod = "pm"; renderPeriodButtons(); });
+      $("medBtn").addEventListener("click", function(){
+        medTaken = !medTaken;
+        $("medBtn").setAttribute("aria-pressed", medTaken ? "true" : "false");
+        $("medBox").textContent = medTaken ? "✓" : "";
+      });
+      function renderPeriodButtons(){
+        var bA = $("btnAm"), bP = $("btnPm");
+        bA.className = formPeriod === "am" ? "on-am" : "";
+        bP.className = formPeriod === "pm" ? "on-pm" : "";
+      }
+      function clearForm(){
+        ["r1sys","r1dia","r1pulse","r2sys","r2dia","r2pulse"].forEach(function(id){ $(id).value = ""; });
+        medTaken = false;
+        $("medBtn").setAttribute("aria-pressed", "false");
+        $("medBox").textContent = "";
+        editingId = null;
+        $("dateInput").value = todayISO();
+        formPeriod = autoPeriod();
+        renderPeriodButtons();
+        $("entryTitle").textContent = t().entryTitle;
+        $("saveBtn").textContent = t().save;
+      }
+      function showMsg(text, isErr){
+        var m = $("formMsg");
+        m.textContent = text;
+        m.className = "form-msg show" + (isErr ? " err" : "");
+      }
+      function hideMsg(){ $("formMsg").className = "form-msg"; }
+
+      $("saveBtn").addEventListener("click", function(){
+        var r1 = { sys: numVal("r1sys"), dia: numVal("r1dia"), pulse: numVal("r1pulse") };
+        var r2 = { sys: numVal("r2sys"), dia: numVal("r2dia"), pulse: numVal("r2pulse") };
+        if (!hasReading(r1) && !hasReading(r2)) { showMsg(t().errEmpty, true); $("avgPreview").className = "avg-preview"; return; }
+        var date = $("dateInput").value || todayISO();
+        var wasEdit = !!editingId;
+        var id = editingId || ("e" + Date.now());
+        var existingIdx = -1;
+        entries.forEach(function(e, i){ if (e.id === id) existingIdx = i; });
+        if (existingIdx < 0) {
+          // Same date + period already in the book: update that page, like rewriting the line.
+          entries.forEach(function(e, i){ if (e.date === date && e.period === formPeriod) existingIdx = i; });
+          if (existingIdx >= 0) id = entries[existingIdx].id;
+        }
+        var entry = { id: id, date: date, period: formPeriod, r1: r1, r2: r2, med: medTaken };
+        if (existingIdx >= 0) entries[existingIdx] = entry; else entries.push(entry);
+        persist();
+        var a = entryAvg(entry);
+        var pv = $("avgPreview");
+        pv.innerHTML = esc(t().avgWord) + " (" + esc(a.count === 2 ? t().avgOf2 : t().avgOf1) + "): " +
+          "<span class='big num'>" + esc(fmtBP(a)) + "</span><br>" + esc(entry.med ? t().medYes : t().medNo);
+        pv.className = "avg-preview show";
+        showMsg(wasEdit || existingIdx >= 0 ? t().savedUpdated : t().savedNew, false);
+        editingId = null;
+        $("entryTitle").textContent = t().entryTitle;
+        $("saveBtn").textContent = t().save;
+        renderToday(); renderChart(); renderAverages(); renderHistory();
+      });
+
+      /* ---------------- today status ---------------- */
+      function renderToday(){
+        var iso = todayISO();
+        var am = entries.some(function(e){ return e.date === iso && e.period === "am"; });
+        var pm = entries.some(function(e){ return e.date === iso && e.period === "pm"; });
+        $("todayAm").className = "today-cell" + (am ? " done" : "");
+        $("todayPm").className = "today-cell" + (pm ? " done" : "");
+        $("todayAmDot").textContent = am ? "✓" : "○";
+        $("todayPmDot").textContent = pm ? "✓" : "○";
+        $("todayAmState").textContent = am ? t().done : t().notYet;
+        $("todayPmState").textContent = pm ? t().done : t().notYet;
+      }
+
+      /* ---------------- chart ---------------- */
+      function buildChart(field, yMin, yMax, targetY, title){
+        var W = 720, H = 300, padL = 58, padR = 16, padT = 18, padB = 40;
+        var iw = W - padL - padR, ih = H - padT - padB;
+        var end = new Date(); end.setHours(0, 0, 0, 0);
+        var start = new Date(end.getTime() - 29 * 86400000);
+        function xFor(date){ return padL + ((date - start) / (29 * 86400000)) * iw; }
+        function yFor(v){ return padT + (1 - (v - yMin) / (yMax - yMin)) * ih; }
+        var byKey = {};
+        entries.forEach(function(e){
+          var d = parseISO(e.date);
+          if (d >= start && d <= end) byKey[e.date + "|" + e.period] = entryAvg(e);
+        });
+        function series(period){
+          var pts = [];
+          for (var i = 0; i < 30; i++) {
+            var d = new Date(start.getTime() + i * 86400000);
+            var a = byKey[toISO(d) + "|" + period];
+            if (a && a[field] !== null) pts.push({ x: xFor(d), y: yFor(a[field]) });
+          }
+          return pts;
+        }
+        var amPts = series("am"), pmPts = series("pm");
+        var s = "";
+        s += "<div class='chart-block'><h3>" + esc(title) + "</h3><div class='chart-wrap'>";
+        s += "<svg viewBox='0 0 " + W + " " + H + "' role='img' aria-label='" + esc(title) + "'>";
+        // gridlines
+        var step = field === "sys" ? 20 : 10;
+        for (var gv = Math.ceil(yMin / step) * step; gv <= yMax; gv += step) {
+          var gy = yFor(gv);
+          s += "<line x1='" + padL + "' y1='" + gy + "' x2='" + (W - padR) + "' y2='" + gy + "' stroke='var(--line)' stroke-width='1'/>";
+          s += "<text x='" + (padL - 8) + "' y='" + (gy + 6) + "' text-anchor='end' font-size='17' fill='var(--ink-soft)' font-weight='700'>" + gv + "</text>";
+        }
+        // target dashed line
+        var ty = yFor(targetY);
+        s += "<line x1='" + padL + "' y1='" + ty + "' x2='" + (W - padR) + "' y2='" + ty + "' stroke='var(--ink-soft)' stroke-width='2.5' stroke-dasharray='9 7'/>";
+        s += "<text x='" + (W - padR) + "' y='" + (ty - 8) + "' text-anchor='end' font-size='17' fill='var(--ink-soft)' font-weight='800'>" + targetY + "</text>";
+        // date labels: first / middle / last
+        [0, 15, 29].forEach(function(i){
+          var d = new Date(start.getTime() + i * 86400000);
+          var lbl = (d.getMonth() + 1) + "/" + d.getDate();
+          var anchor = i === 0 ? "start" : (i === 29 ? "end" : "middle");
+          s += "<text x='" + xFor(d) + "' y='" + (H - 10) + "' text-anchor='" + anchor + "' font-size='17' fill='var(--ink-soft)' font-weight='700'>" + lbl + "</text>";
+        });
+        function drawSeries(pts, color){
+          if (!pts.length) return "";
+          var out = "";
+          if (pts.length > 1) {
+            out += "<polyline fill='none' stroke='" + color + "' stroke-width='3.5' stroke-linejoin='round' stroke-linecap='round' points='" +
+              pts.map(function(p){ return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ") + "'/>";
+          }
+          pts.forEach(function(p){
+            out += "<circle cx='" + p.x.toFixed(1) + "' cy='" + p.y.toFixed(1) + "' r='6.5' fill='" + color + "' stroke='var(--panel)' stroke-width='2'/>";
+          });
+          return out;
+        }
+        s += drawSeries(amPts, "#2f8fd6");
+        s += drawSeries(pmPts, "#d2608c");
+        s += "</svg></div></div>";
+        return s;
+      }
+      function renderChart(){
+        var area = $("chartArea");
+        if (!entries.length) {
+          area.innerHTML = "<p class='empty-note'>" + esc(t().chartEmpty) + "</p>";
+          return;
+        }
+        var html = "";
+        html += "<div class='legend'>" +
+          "<span><span class='sw' style='background:#2f8fd6'></span>" + esc(t().morning) + "</span>" +
+          "<span><span class='sw' style='background:#d2608c'></span>" + esc(t().evening) + "</span></div>";
+        html += buildChart("sys", 60, 200, 125, t().chartSysTitle);
+        html += buildChart("dia", 30, 120, 75, t().chartDiaTitle);
+        area.innerHTML = html;
+      }
+
+      /* ---------------- averages ---------------- */
+      function periodAverages(days){
+        var end = new Date(); end.setHours(0, 0, 0, 0);
+        var start = new Date(end.getTime() - (days - 1) * 86400000);
+        var res = { am: null, pm: null };
+        ["am", "pm"].forEach(function(per){
+          var list = entries.filter(function(e){
+            var d = parseISO(e.date);
+            return e.period === per && d >= start && d <= end;
+          }).map(entryAvg);
+          if (!list.length) { res[per] = null; return; }
+          res[per] = {
+            sys: avgOf(list.map(function(a){ return a.sys; })),
+            dia: avgOf(list.map(function(a){ return a.dia; })),
+            pulse: avgOf(list.map(function(a){ return a.pulse; }))
+          };
+        });
+        return res;
+      }
+      function renderAverages(){
+        var w = periodAverages(7), m = periodAverages(30);
+        $("weekAm").textContent = fmtBP(w.am);
+        $("weekPm").textContent = fmtBP(w.pm);
+        $("monthAm").textContent = fmtBP(m.am);
+        $("monthPm").textContent = fmtBP(m.pm);
+      }
+
+      /* ---------------- history ---------------- */
+      function renderHistory(){
+        var list = $("historyList");
+        if (!entries.length) {
+          list.innerHTML = "<p class='empty-note'>" + esc(t().noEntries) + "</p>";
+          return;
+        }
+        var sorted = entries.slice().sort(function(a, b){
+          if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+          if (a.period !== b.period) return a.period === "am" ? 1 : -1;
+          return 0;
+        });
+        var html = "";
+        sorted.forEach(function(e){
+          var a = entryAvg(e);
+          function cell(v){ return v === null ? "—" : v; }
+          html += "<div class='entry" + (e.period === "pm" ? " pm" : "") + "'>";
+          html += "<div class='entry-head'><span class='date'>" + esc(fmtDate(e.date)) + "</span>" +
+            "<span class='per'>" + esc(e.period === "am" ? t().morning : t().evening) + "</span>" +
+            "<span class='med'>" + esc(e.med ? t().medYes : t().medNo) + "</span></div>";
+          html += "<table><tr><th></th><th>" + esc(t().colSys) + "</th><th>" + esc(t().colDia) + "</th><th>" + esc(t().colPulse) + "</th></tr>";
+          if (hasReading(e.r1)) html += "<tr><td>" + esc(t().row1) + "</td><td>" + cell(e.r1.sys) + "</td><td>" + cell(e.r1.dia) + "</td><td>" + cell(e.r1.pulse) + "</td></tr>";
+          if (hasReading(e.r2)) html += "<tr><td>" + esc(t().row2) + "</td><td>" + cell(e.r2.sys) + "</td><td>" + cell(e.r2.dia) + "</td><td>" + cell(e.r2.pulse) + "</td></tr>";
+          html += "<tr class='avg-row'><td>" + esc(t().rowAvg) + "</td><td>" + cell(a.sys) + "</td><td>" + cell(a.dia) + "</td><td>" + cell(a.pulse) + "</td></tr>";
+          html += "</table>";
+          html += "<div class='entry-actions'>" +
+            "<button type='button' data-edit='" + e.id + "'>" + esc(t().edit) + "</button>" +
+            "<button type='button' class='del" + (pendingDeleteId === e.id ? " confirm" : "") + "' data-del='" + e.id + "'>" +
+            esc(pendingDeleteId === e.id ? t().delConfirm : t().del) + "</button></div>";
+          html += "</div>";
+        });
+        list.innerHTML = html;
+        list.querySelectorAll("[data-edit]").forEach(function(btn){
+          btn.addEventListener("click", function(){ startEdit(btn.getAttribute("data-edit")); });
+        });
+        list.querySelectorAll("[data-del]").forEach(function(btn){
+          btn.addEventListener("click", function(){
+            var id = btn.getAttribute("data-del");
+            if (pendingDeleteId !== id) { pendingDeleteId = id; renderHistory(); return; }
+            entries = entries.filter(function(e){ return e.id !== id; });
+            pendingDeleteId = null;
+            if (editingId === id) clearForm();
+            persist();
+            renderToday(); renderChart(); renderAverages(); renderHistory();
+          });
+        });
+      }
+      function startEdit(id){
+        var e = null;
+        entries.forEach(function(x){ if (x.id === id) e = x; });
+        if (!e) return;
+        editingId = id;
+        pendingDeleteId = null;
+        $("dateInput").value = e.date;
+        formPeriod = e.period;
+        renderPeriodButtons();
+        function setF(fid, v){ $(fid).value = v === null ? "" : v; }
+        setF("r1sys", e.r1.sys); setF("r1dia", e.r1.dia); setF("r1pulse", e.r1.pulse);
+        setF("r2sys", e.r2.sys); setF("r2dia", e.r2.dia); setF("r2pulse", e.r2.pulse);
+        medTaken = !!e.med;
+        $("medBtn").setAttribute("aria-pressed", medTaken ? "true" : "false");
+        $("medBox").textContent = medTaken ? "✓" : "";
+        $("entryTitle").textContent = t().entryEditTitle;
+        $("saveBtn").textContent = t().saveEdit;
+        hideMsg();
+        $("avgPreview").className = "avg-preview";
+        renderHistory();
+        $("entryCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      /* ---------------- import / backup ---------------- */
+      function parseImportLine(raw){
+        var parts = raw.split("|").map(function(s){ return s.trim(); });
+        if (parts.length !== 9) return null;
+        var date = parts[0];
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+        var d = parseISO(date);
+        if (isNaN(d.getTime()) || toISO(d) !== date) return null;
+        var per = parts[1].toUpperCase();
+        if (per !== "AM" && per !== "PM") return null;
+        var ranges = [[40, 280], [20, 200], [25, 220], [40, 280], [20, 200], [25, 220]];
+        var vals = [];
+        for (var i = 0; i < 6; i++) {
+          var v = parts[2 + i];
+          if (v === "") { vals.push(null); continue; }
+          if (!/^\d+$/.test(v)) return null;
+          var n = parseInt(v, 10);
+          if (n < ranges[i][0] || n > ranges[i][1]) return null;
+          vals.push(n);
+        }
+        if (vals.every(function(v){ return v === null; })) return null;
+        var med = parts[8].toUpperCase();
+        if (med !== "Y" && med !== "N") return null;
+        return {
+          date: date, period: per.toLowerCase(),
+          r1: { sys: vals[0], dia: vals[1], pulse: vals[2] },
+          r2: { sys: vals[3], dia: vals[4], pulse: vals[5] },
+          med: med === "Y"
+        };
+      }
+      $("loadBtn").addEventListener("click", function(){
+        var lines = $("importBox").value.split(/\r?\n/);
+        var loaded = 0, replaced = 0, skipped = [];
+        lines.forEach(function(line){
+          if (line.trim() === "") return;
+          var parsed = parseImportLine(line.trim());
+          if (!parsed) { skipped.push(line); return; }
+          var idx = -1;
+          entries.forEach(function(e, i){ if (e.date === parsed.date && e.period === parsed.period) idx = i; });
+          var entry = {
+            id: idx >= 0 ? entries[idx].id : ("e" + Date.now() + "-" + loaded + "-" + Math.floor(Math.random() * 1e6)),
+            date: parsed.date, period: parsed.period, r1: parsed.r1, r2: parsed.r2, med: parsed.med
+          };
+          if (idx >= 0) { entries[idx] = entry; replaced++; } else entries.push(entry);
+          loaded++;
+        });
+        if (loaded > 0) {
+          persist();
+          renderToday(); renderChart(); renderAverages(); renderHistory();
+        }
+        var res = $("importResult");
+        res.textContent = t().loadedFmt.replace("{n}", loaded).replace("{m}", replaced).replace("{k}", skipped.length);
+        res.className = "import-result show";
+        if (skipped.length) {
+          $("skippedList").textContent = skipped.join("\n");
+          $("skippedWrap").className = "skipped-wrap show";
+        } else {
+          $("skippedWrap").className = "skipped-wrap";
+        }
+      });
+      function entryToLine(e){
+        function v(x){ return x === null || x === undefined ? "" : x; }
+        return [e.date, e.period.toUpperCase(),
+          v(e.r1.sys), v(e.r1.dia), v(e.r1.pulse),
+          v(e.r2.sys), v(e.r2.dia), v(e.r2.pulse),
+          e.med ? "Y" : "N"].join(" | ");
+      }
+      $("backupBtn").addEventListener("click", function(){
+        var box = $("backupBox");
+        if (!entries.length) {
+          box.value = t().backupEmpty;
+        } else {
+          var sorted = entries.slice().sort(function(a, b){
+            if (a.date !== b.date) return a.date < b.date ? -1 : 1;
+            if (a.period !== b.period) return a.period === "am" ? -1 : 1;
+            return 0;
+          });
+          box.value = sorted.map(entryToLine).join("\n");
+        }
+        box.className = "lines-box show";
+        $("backupCopyBtn").className = "copy-btn show";
+        $("backupCopyMsg").className = "copy-msg";
+      });
+      $("backupBox").addEventListener("click", function(){ this.select(); });
+      $("backupCopyBtn").addEventListener("click", function(){
+        var box = $("backupBox");
+        function done(){ $("backupCopyMsg").textContent = t().backupCopied; $("backupCopyMsg").className = "copy-msg show"; }
+        function fail(){ box.focus(); box.select(); $("backupCopyMsg").textContent = t().copyFail; $("backupCopyMsg").className = "copy-msg show"; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(done, fail);
+        } else { fail(); }
+      });
+
+      /* ---------------- doctor summary ---------------- */
+      function allPeriodAverage(per){
+        var list = entries.filter(function(e){ return e.period === per; }).map(entryAvg);
+        if (!list.length) return null;
+        return {
+          sys: avgOf(list.map(function(a){ return a.sys; })),
+          dia: avgOf(list.map(function(a){ return a.dia; })),
+          pulse: avgOf(list.map(function(a){ return a.pulse; }))
+        };
+      }
+      $("doctorBtn").addEventListener("click", function(){
+        var box = $("summaryBox");
+        if (!entries.length) {
+          box.value = t().sumNone;
+        } else {
+          var dates = entries.map(function(e){ return e.date; }).sort();
+          var latest = entries.slice().sort(function(a, b){
+            if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+            return a.period === "am" ? 1 : -1;
+          })[0];
+          var la = entryAvg(latest);
+          var lines = [];
+          lines.push(t().sumTitle);
+          lines.push(t().sumPeriod + ": " + fmtDate(dates[0]) + " – " + fmtDate(dates[dates.length - 1]));
+          lines.push(t().sumEntries + ": " + entries.length);
+          lines.push(t().sumMorningAvg + ": " + fmtBP(allPeriodAverage("am")));
+          lines.push(t().sumEveningAvg + ": " + fmtBP(allPeriodAverage("pm")));
+          lines.push(t().sumLatest + ": " + fmtDate(latest.date) + " · " +
+            (latest.period === "am" ? t().morning : t().evening) + " — " + fmtBP(la) +
+            " (" + la.count + " " + t().times + ") · " + (latest.med ? t().sumMedYes : t().sumMedNo));
+          box.value = lines.join("\n");
+        }
+        box.className = "show";
+        $("copyBtn").className = "copy-btn show";
+        $("copyMsg").className = "copy-msg";
+      });
+      $("summaryBox").addEventListener("click", function(){ this.select(); });
+      $("copyBtn").addEventListener("click", function(){
+        var box = $("summaryBox");
+        function done(){ $("copyMsg").textContent = t().copied; $("copyMsg").className = "copy-msg show"; }
+        function fail(){ box.focus(); box.select(); $("copyMsg").textContent = t().copyFail; $("copyMsg").className = "copy-msg show"; }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(box.value).then(done, fail);
+        } else { fail(); }
+      });
+
+      /* ---------------- static text render ---------------- */
+      function renderTexts(){
+        var d = t();
+        document.documentElement.lang = lang === "ja" ? "ja" : "en";
+        $("langEn").className = lang === "en" ? "on" : "";
+        $("langJa").className = lang === "ja" ? "on" : "";
+        $("tagline").textContent = d.tagline;
+        $("privacyLine").textContent = d.privacy;
+        $("todayTitle").textContent = d.todayTitle + " — " + fmtDate(todayISO());
+        $("todayAmLabel").textContent = d.morning;
+        $("todayPmLabel").textContent = d.evening;
+        if (!editingId) $("entryTitle").textContent = d.entryTitle;
+        else $("entryTitle").textContent = d.entryEditTitle;
+        $("entrySub").textContent = d.entrySub;
+        $("dateLabel").textContent = d.dateLabel;
+        $("periodLabel").textContent = d.periodLabel;
+        $("btnAm").textContent = d.btnAm;
+        $("btnPm").textContent = d.btnPm;
+        $("r1Legend").textContent = d.r1;
+        $("r2Legend").textContent = d.r2;
+        document.querySelectorAll(".lbl-sys").forEach(function(el){ el.textContent = d.sys; });
+        document.querySelectorAll(".lbl-dia").forEach(function(el){ el.textContent = d.dia; });
+        document.querySelectorAll(".lbl-pulse").forEach(function(el){ el.textContent = d.pulse; });
+        $("pulseUnit1").textContent = d.pulseUnit;
+        $("pulseUnit2").textContent = d.pulseUnit;
+        $("medLabel").textContent = d.med;
+        $("medSub").textContent = d.medSub;
+        $("saveBtn").textContent = editingId ? d.saveEdit : d.save;
+        $("chartTitle").textContent = d.chartTitle;
+        $("chartSub").textContent = d.chartSub;
+        $("targetNote").textContent = d.targetNote;
+        $("historyTitle").textContent = d.historyTitle;
+        $("weekTitle").textContent = d.weekTitle;
+        $("monthTitle").textContent = d.monthTitle;
+        $("weekAmLabel").textContent = d.morning + ":";
+        $("weekPmLabel").textContent = d.evening + ":";
+        $("monthAmLabel").textContent = d.morning + ":";
+        $("monthPmLabel").textContent = d.evening + ":";
+        $("avgNote1").textContent = d.avgNote;
+        $("avgNote2").textContent = d.avgNote;
+        $("importTitle").textContent = d.importTitle;
+        $("importSub").textContent = d.importSub;
+        $("importBox").placeholder = d.importPh;
+        $("loadBtn").textContent = d.loadBtn;
+        $("skippedTitle").textContent = d.skippedTitle;
+        $("backupBtn").textContent = d.backupBtn;
+        $("backupNote").textContent = d.backupNote;
+        $("backupCopyBtn").textContent = d.backupCopy;
+        $("doctorTitle").textContent = d.doctorTitle;
+        $("doctorSub").textContent = d.doctorSub;
+        $("doctorBtn").textContent = d.doctorBtn;
+        $("copyBtn").textContent = d.copy;
+        $("honestPanel").innerHTML = d.honest;
+        $("creditLine").textContent = d.credit;
+      }
+      function renderAll(){
+        renderTexts();
+        renderPeriodButtons();
+        renderToday();
+        renderChart();
+        renderAverages();
+        renderHistory();
+      }
+
+      /* ---------------- init ---------------- */
+      $("dateInput").value = todayISO();
+      renderAll();
+    </script>
+  </body>
+</html>
