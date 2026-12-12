@@ -1,0 +1,3695 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Nick Santiago — App Dashboard</title>
+    <style>
+      :root {
+        --bg: #0a0a0c;
+        --bg-soft: #121216;
+        --panel: #16161c;
+        --line: #2a2a33;
+        --gold: #d4af37;
+        --gold-soft: #e8cf7a;
+        --ink: #f4f1e8;
+        --ink-dim: #c9c4b4;
+        --ink-faint: #9b968a;
+        --serif: "Playfair Display", "Didot", "Bodoni MT", Georgia, "Times New Roman", serif;
+        --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 500px at 50% -120px, rgba(212, 175, 55, 0.10), transparent 60%),
+          var(--bg);
+        color: var(--ink);
+        font-family: var(--sans);
+        font-size: 19px;
+        line-height: 1.5;
+      }
+      .wrap {
+        max-width: 920px;
+        margin: 0 auto;
+        padding: 40px 20px 56px;
+      }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; padding-bottom: 8px; }
+      .rule {
+        display: flex; align-items: center; gap: 14px;
+        margin: 0 auto 26px; max-width: 420px;
+      }
+      .rule::before, .rule::after {
+        content: ""; flex: 1; height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .rule span { color: var(--gold); font-size: 15px; letter-spacing: 4px; }
+      h1 {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: clamp(42px, 10vw, 68px);
+        letter-spacing: 0.06em;
+        margin: 0;
+        color: var(--gold-soft);
+        text-shadow: 0 2px 24px rgba(212, 175, 55, 0.25);
+      }
+      .subtitle {
+        margin: 12px 0 0;
+        font-size: clamp(18px, 4.6vw, 22px);
+        color: var(--ink-dim);
+        letter-spacing: 0.04em;
+      }
+      .clock-block { margin-top: 28px; }
+      .clock {
+        font-family: var(--serif);
+        font-size: clamp(40px, 11vw, 58px);
+        font-weight: 600;
+        color: var(--ink);
+        letter-spacing: 0.04em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.1;
+      }
+      .clock .sec { font-size: 0.55em; color: var(--gold); }
+      .date-line {
+        margin-top: 6px;
+        font-size: clamp(17px, 4.4vw, 21px);
+        color: var(--ink-dim);
+        letter-spacing: 0.03em;
+      }
+
+      /* ---------- Stat strip ---------- */
+      .stats {
+        margin: 34px 0 6px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+      }
+      @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); } }
+      .stat {
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-top: 2px solid var(--gold);
+        border-radius: 10px;
+        padding: 16px 10px 14px;
+        text-align: center;
+      }
+      .stat b {
+        display: block;
+        font-family: var(--serif);
+        font-size: 34px;
+        line-height: 1.1;
+        color: var(--gold-soft);
+        font-variant-numeric: tabular-nums;
+      }
+      .stat span {
+        display: block;
+        margin-top: 5px;
+        font-size: 14px;
+        letter-spacing: 0.14em;
+        color: var(--ink-faint);
+        text-transform: uppercase;
+      }
+
+      /* ---------- Sections ---------- */
+      .section-title {
+        font-family: var(--serif);
+        font-size: clamp(28px, 7vw, 36px);
+        font-weight: 700;
+        letter-spacing: 0.10em;
+        color: var(--ink);
+        margin: 48px 0 6px;
+        display: flex; align-items: center; gap: 16px;
+      }
+      .section-title::after {
+        content: ""; flex: 1; height: 1px;
+        background: linear-gradient(90deg, var(--gold), transparent);
+      }
+      .section-sub { margin: 0 0 22px; color: var(--ink-faint); font-size: 17px; }
+
+      .cards { display: grid; grid-template-columns: 1fr; gap: 20px; }
+      @media (min-width: 760px) { .cards { grid-template-columns: 1fr 1fr; } }
+
+      .card {
+        border-radius: 16px;
+        padding: 26px 24px 24px;
+        display: flex; flex-direction: column;
+        border: 1px solid var(--line);
+        background: var(--panel);
+      }
+      .card-head { display: flex; align-items: center; gap: 18px; }
+      .icon-tile {
+        flex: 0 0 auto;
+        width: 78px; height: 78px;
+        border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 42px;
+        line-height: 1;
+      }
+      .card h3 {
+        margin: 0;
+        font-size: clamp(23px, 5.6vw, 27px);
+        font-weight: 800;
+        letter-spacing: 0.02em;
+        line-height: 1.2;
+      }
+      .tagline {
+        margin: 5px 0 0;
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: 19px;
+      }
+      .card .desc {
+        margin: 16px 0 22px;
+        font-size: 18px;
+        color: var(--ink-dim);
+        flex: 1;
+      }
+      .open-btn {
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 64px;
+        padding: 14px 20px;
+        border-radius: 12px;
+        font-size: 21px;
+        font-weight: 800;
+        letter-spacing: 0.10em;
+        text-decoration: none;
+        text-align: center;
+        transition: transform 0.08s ease, filter 0.15s ease;
+      }
+      .open-btn:active { transform: scale(0.98); }
+      .open-btn:focus-visible, .sub-link:focus-visible {
+        outline: 3px solid var(--gold-soft); outline-offset: 3px;
+      }
+      .sub-link {
+        display: inline-flex; align-items: center;
+        min-height: 44px;
+        margin-top: 14px;
+        font-size: 17px;
+        font-weight: 600;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+        align-self: flex-start;
+      }
+
+      /* ---------- Per-app brand styling ---------- */
+      /* 1 · SAFEWAY GUARDIAN — gold & shield, scarlet SOS accent */
+      .card-guardian {
+        background: linear-gradient(160deg, #1a1608, #12100a 55%, #0d0d0d);
+        border-color: #6d5a1e;
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.15), 0 10px 30px rgba(0,0,0,0.45);
+      }
+      .card-guardian .icon-tile { background: #241d08; border: 1px solid var(--gold); }
+      .card-guardian h3 { color: var(--gold-soft); }
+      .card-guardian .tagline { color: #f0d98c; }
+      .card-guardian .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #191300; }
+      .sos-chip {
+        display: inline-block;
+        margin-left: 8px;
+        padding: 2px 10px;
+        border-radius: 999px;
+        background: #c8102e;
+        color: #fff;
+        font-size: 13px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        vertical-align: middle;
+      }
+
+      /* 2 · PROCUT STUDIO — dark navy & silver */
+      .card-procut {
+        background: linear-gradient(160deg, #101a30, #0b1220 60%, #090d16);
+        border-color: #33456b;
+      }
+      .card-procut .icon-tile { background: #16233d; border: 1px solid #5b729e; }
+      .card-procut h3 { color: #dfe7f2; }
+      .card-procut .tagline { color: #aebdd2; }
+      .card-procut .open-btn { background: linear-gradient(180deg, #e6ebf2, #aeb9c9); color: #0b1220; }
+
+      /* 3 · SnapMagic — purple → pink → blue */
+      .card-snapmagic {
+        background: linear-gradient(150deg, #2a1450, #3d1040 45%, #101d4d);
+        border-color: #7a3fa0;
+      }
+      .card-snapmagic .icon-tile {
+        background: linear-gradient(140deg, #7b2ff7, #f72fa7 55%, #2f7bf7);
+        border: 1px solid rgba(255,255,255,0.35);
+      }
+      .card-snapmagic h3 { color: #ffffff; }
+      .card-snapmagic .tagline { color: #ffd7f2; }
+      .card-snapmagic .open-btn {
+        background: linear-gradient(90deg, #7b2ff7, #f72fa7 55%, #2f7bf7);
+        color: #ffffff;
+      }
+
+      /* 4 · GitHub Universe — deep space, stars & gold */
+      .card-universe {
+        background:
+          radial-gradient(1.5px 1.5px at 5% 6%, #ffffff 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 95% 5%, #ffe9a8 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 97% 94%, #ffffff 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 3% 95%, #cfd8ff 50%, transparent 51%),
+          radial-gradient(1px 1px at 50% 3%, #ffffff 50%, transparent 51%),
+          radial-gradient(1px 1px at 50% 97%, #ffe9a8 50%, transparent 51%),
+          linear-gradient(160deg, #0a1030, #060a20 60%, #04060f);
+        border-color: #3a4470;
+      }
+      .card-universe .icon-tile { background: #131c44; border: 1px solid var(--gold); }
+      .card-universe h3 { color: #f2e3ae; }
+      .card-universe .tagline { color: #d9c877; }
+      .card-universe .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #141002; }
+      .card-universe .sub-link { color: #aebdf5; }
+
+      /* 5 · SG AI BAND — dark navy, orange → teal gradient accent */
+      .card-band {
+        background: linear-gradient(160deg, #14213d, #0e1626 60%, #0a101d);
+        border-color: #35506e;
+        position: relative;
+        overflow: hidden;
+      }
+      .card-band::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #f5852a, #e8b23a 45%, #2ec4a6);
+      }
+      .card-band .icon-tile {
+        background: linear-gradient(140deg, #f5852a, #2ec4a6);
+        border: 1px solid rgba(255,255,255,0.35);
+      }
+      .card-band h3 { color: #ffffff; }
+      .card-band .tagline { color: #f7b267; }
+      .card-band .open-btn { background: linear-gradient(90deg, #f5852a, #2ec4a6); color: #ffffff; }
+      .soon-badge {
+        align-self: flex-start;
+        padding: 12px 18px;
+        border: 1px solid var(--gold);
+        border-radius: 999px;
+        background: rgba(212, 175, 55, 0.10);
+        color: var(--gold-soft);
+        font-size: 15px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-align: center;
+      }
+      .num-badge {
+        margin-left: auto;
+        align-self: flex-start;
+        flex: 0 0 auto;
+        padding: 6px 13px;
+        border: 1px solid var(--gold);
+        border-radius: 999px;
+        background: rgba(212, 175, 55, 0.10);
+        color: var(--gold-soft);
+        font-family: var(--serif);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        line-height: 1.2;
+        white-space: nowrap;
+      }
+
+      /* 6 · EVENT STUDIO — cinematic charcoal & gold */
+      .card-event {
+        background: linear-gradient(160deg, #232326, #141416 55%, #0c0c0e);
+        border-color: #6d5a1e;
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.12), 0 10px 30px rgba(0,0,0,0.45);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-event::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-event .icon-tile { background: #1d1a10; border: 1px solid var(--gold); }
+      .card-event h3 { color: var(--gold-soft); }
+      .card-event .tagline { color: #f0d98c; }
+      .card-event .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #191300; }
+
+      /* 7 · SG CYBER SHIELD X — near-black, electric cyan */
+      .card-cyber {
+        background: linear-gradient(160deg, #0b1214, #060a0b 55%, #040607);
+        border-color: #1e6f7a;
+        box-shadow: inset 0 0 0 1px rgba(45, 226, 230, 0.14), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-cyber::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #2de2e6, transparent);
+      }
+      .card-cyber .icon-tile { background: #0a1e22; border: 1px solid #2de2e6; }
+      .card-cyber h3 { color: #d9fbff; }
+      .card-cyber .tagline { color: #7fe7ec; }
+      .card-cyber .open-btn { background: linear-gradient(180deg, #5ff0f4, #17b8c4); color: #03262b; }
+
+      /* 8 · BUSINESS ARCHITECT / ENGINEER — deep blueprint navy, white lines & gold */
+      .card-architect {
+        background:
+          linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px),
+          linear-gradient(160deg, #142a52, #0b1a36 55%, #060f24);
+        background-size: 28px 28px, 28px 28px, auto;
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(255,255,255,0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-architect::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-architect .icon-tile { background: #1a3566; border: 1px solid rgba(255,255,255,0.9); }
+      .card-architect h3 { color: #ffffff; }
+      .card-architect .tagline { color: var(--gold-soft); }
+      .card-architect .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0a1832; }
+
+      /* 9 · HERBAL GUARDIAN — deep leaf-green, warm cream & earth-gold */
+      .card-herbal {
+        background: linear-gradient(160deg, #1c3a22, #122718 55%, #0a1a0e);
+        border-color: #8a6a24;
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.14), 0 10px 30px rgba(0,0,0,0.45);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-herbal::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #c9a227, transparent);
+      }
+      .card-herbal .icon-tile { background: #1e4028; border: 1px solid #c9a227; }
+      .card-herbal h3 { color: #f6efdc; }
+      .card-herbal .tagline { color: #e8cf7a; }
+      .card-herbal .desc { color: #e3dcc4; }
+      .card-herbal .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #12240f; }
+
+      /* 10 · CALAMITY REPORT — dark slate, signal green / scarlet / amber */
+      .card-calamity {
+        background: linear-gradient(160deg, #232a33, #171c22 55%, #101418);
+        border-color: #4a5561;
+        box-shadow: inset 0 0 0 1px rgba(240, 180, 60, 0.14), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-calamity::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #2fae5f, #c8102e 50%, #f0b43c);
+      }
+      .card-calamity .icon-tile { background: #20262d; border: 1px solid #f0b43c; }
+      .card-calamity h3 { color: #f2f5f7; }
+      .card-calamity .tagline { color: #f0b43c; }
+      .card-calamity .desc { color: #d3d9de; }
+      .card-calamity .open-btn { background: linear-gradient(180deg, #f4f7f9, #c3ccd4); color: #171c22; }
+
+      /* 11 · COMPUTER MEDIC — deep teal clinic, red-cross accent */
+      .card-medic {
+        background: linear-gradient(160deg, #0e2e33, #0a2126 55%, #061619);
+        border-color: #1f7a86;
+        box-shadow: inset 0 0 0 1px rgba(45, 212, 230, 0.14), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-medic::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #c8102e, transparent);
+      }
+      .card-medic .icon-tile { background: #0d3038; border: 1px solid #2de2e6; }
+      .card-medic h3 { color: #e6fbff; }
+      .card-medic .tagline { color: #7fe7ec; }
+      .card-medic .desc { color: #cfe3e6; }
+      .card-medic .open-btn { background: linear-gradient(180deg, #f4f7f9, #c3ccd4); color: #0a2126; }
+
+      /* 12 · BP DIARY — Public Edition — sky blue & white, soft pink accent */
+      .card-bpdiary {
+        background: linear-gradient(160deg, #1b3d5e, #122a44 55%, #0b1e33);
+        border-color: #7db8e8;
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-bpdiary::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #f7a8c4, transparent);
+      }
+      .card-bpdiary .icon-tile { background: #eaf4fd; border: 1px solid #f7a8c4; }
+      .card-bpdiary h3 { color: #ffffff; }
+      .card-bpdiary .desc { color: #d7e9f7; }
+      .card-bpdiary .open-btn { background: linear-gradient(180deg, #ffffff, #bfe0f7); color: #0d2a44; }
+
+      /* 13 · SG BUILDMASTER — deep blueprint navy, faint grid & construction amber */
+      .card-buildmaster {
+        background:
+          linear-gradient(rgba(255,255,255,0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+          linear-gradient(160deg, #0e2242, #081730 55%, #050f22);
+        background-size: 28px 28px, 28px 28px, auto;
+        border-color: #b96a12;
+        box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.20), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-buildmaster::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: repeating-linear-gradient(45deg, #f59e0b 0 14px, #14100a 14px 28px);
+      }
+      .card-buildmaster .icon-tile { background: #12294d; border: 1px solid #f59e0b; }
+      .card-buildmaster h3 { color: #ffffff; }
+      .card-buildmaster .desc { color: #cfd9e8; }
+      .card-buildmaster .open-btn { background: linear-gradient(180deg, #ffb03a, #e07f0e); color: #241300; }
+
+      /* 14 · SG JOB FINDER — deep teal, warm sunrise-amber accents */
+      .card-jobfinder {
+        background: linear-gradient(160deg, #0d3336, #082426 55%, #05191b);
+        border-color: #b96a12;
+        box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-jobfinder::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #f5a623, transparent);
+      }
+      .card-jobfinder .icon-tile { background: #0f3d40; border: 1px solid #f5a623; }
+      .card-jobfinder h3 { color: #ffffff; }
+      .card-jobfinder .desc { color: #cfe6e3; }
+      .card-jobfinder .open-btn { background: linear-gradient(180deg, #ffb03a, #e07f0e); color: #241300; }
+
+      /* 15 · SG TRAVEL — deep sky navy, warm sunset-coral accents */
+      .card-travel {
+        background: linear-gradient(160deg, #10253f, #0a1a2e 55%, #060f1c);
+        border-color: #c2533f;
+        box-shadow: inset 0 0 0 1px rgba(255, 122, 89, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-travel::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #ff7a59, transparent);
+      }
+      .card-travel .icon-tile { background: #122e4d; border: 1px solid #ff7a59; }
+      .card-travel h3 { color: #ffffff; }
+      .card-travel .desc { color: #d3e2f0; }
+      .card-travel .open-btn { background: linear-gradient(180deg, #ff8f6b, #e8553a); color: #2b0d05; }
+
+      /* 16 · SG MARKET RADAR — near-black deep green, phosphor radar-green, amber honest line */
+      .card-radar {
+        background: linear-gradient(160deg, #071a10, #04120a 55%, #020a05);
+        border-color: #1d6b3a;
+        box-shadow: inset 0 0 0 1px rgba(57, 255, 106, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-radar::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #f5a623, transparent);
+      }
+      .card-radar .icon-tile { background: #062314; border: 1px solid #39ff6a; }
+      .card-radar h3 { color: #e9fff0; }
+      .card-radar .desc { color: #c4e6cd; }
+      .card-radar .open-btn { background: linear-gradient(180deg, #5dff8a, #1db954); color: #03170b; }
+
+      /* 17 · SG DAYBOOK — warm cream paper, deep indigo & gold */
+      .card-daybook {
+        background: linear-gradient(160deg, #fdf6e0, #f7ecd2 55%, #f0dfba);
+        border-color: #b8962e;
+        box-shadow: inset 0 0 0 1px rgba(184, 150, 46, 0.28), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-daybook::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #c9a227, transparent);
+      }
+      .card-daybook .icon-tile { background: #23265d; border: 1px solid #c9a227; }
+      .card-daybook h3 { color: #23265d; }
+      .card-daybook .desc { color: #4a4436; }
+      .card-daybook .open-btn { background: linear-gradient(180deg, #2e3272, #23265d); color: #fdf6e0; }
+
+      /* 18 · SG LEARN PROGRAMMING — dark code-editor charcoal, soft syntax green & amber */
+      .card-learnprog {
+        background: linear-gradient(160deg, #252526, #1e1e1e 55%, #161616);
+        border-color: #4a4a4a;
+        box-shadow: inset 0 0 0 1px rgba(126, 231, 135, 0.14), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-learnprog::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #7ee787, #d7ba7d);
+      }
+      .card-learnprog .icon-tile { background: #1e1e1e; border: 1px solid #7ee787; }
+      .card-learnprog h3 { color: #e6edf3; }
+      .card-learnprog .desc { color: #c9d1c4; }
+      .card-learnprog .open-btn { background: linear-gradient(180deg, #7ee787, #3fb950); color: #0d1a0f; }
+
+      /* 19 · SG CAREER ADVISER — deep indigo, gold accents */
+      .card-career {
+        background: linear-gradient(160deg, #2e3272, #23265d 55%, #191b45);
+        border-color: #b8962e;
+        box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-career::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-career .icon-tile { background: #1c1e4a; border: 1px solid var(--gold); }
+      .card-career h3 { color: #ffffff; }
+      .card-career .desc { color: #d8daf0; }
+      .card-career .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #191b45; }
+
+      /* 20 · SG FAMILY TREE ARCHIVE — warm deep brown, cream & gold */
+      .card-familytree {
+        background: linear-gradient(160deg, #3d2716, #2a1a0d 55%, #1c1006);
+        border-color: #8a6a24;
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-familytree::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-familytree .icon-tile { background: #2e1e0f; border: 1px solid var(--gold); }
+      .card-familytree h3 { color: #f6efdc; }
+      .card-familytree .desc { color: #e3dcc4; }
+      .card-familytree .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #241503; }
+
+      /* 21 · SG KNOWLEDGE ATLAS — oxblood burgundy, cream & gold */
+      .card-atlas {
+        background: linear-gradient(160deg, #4a1520, #330e17 55%, #220810);
+        border-color: #8a6a24;
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-atlas::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-atlas .icon-tile { background: #3a1019; border: 1px solid var(--gold); }
+      .card-atlas h3 { color: #f6efdc; }
+      .card-atlas .desc { color: #e8d9c9; }
+      .card-atlas .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #2b0812; }
+
+      /* 22 · SG LEDGER — banker's deep green, cream & gold */
+      .card-ledger {
+        background: linear-gradient(160deg, #123524, #0b2417 55%, #06170e);
+        border-color: #8a6a24;
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-ledger::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-ledger .icon-tile { background: #0e2c1d; border: 1px solid var(--gold); }
+      .card-ledger h3 { color: #f6efdc; }
+      .card-ledger .desc { color: #dce6d2; }
+      .card-ledger .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0b2417; }
+
+      /* 23 · SG LEGAL COMPASS — midnight slate, parchment-cream & brass-gold */
+      .card-legal {
+        background: linear-gradient(160deg, #2e3442, #232833 55%, #191d26);
+        border-color: #b08d3e;
+        box-shadow: inset 0 0 0 1px rgba(200, 162, 75, 0.20), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-legal::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #c8a24b, transparent);
+      }
+      .card-legal .icon-tile { background: #1e232e; border: 1px solid #c8a24b; }
+      .card-legal h3 { color: #f4ecd8; }
+      .card-legal .desc { color: #e9e2cf; }
+      .card-legal .open-btn { background: linear-gradient(180deg, #dcb964, #b08d3e); color: #191d26; }
+
+      /* 24 · SG HEALTH DESK — clean clinical teal, white & soft green */
+      .card-health {
+        background: linear-gradient(160deg, #0f4c52, #0a363c 55%, #06262b);
+        border-color: #2f9e8f;
+        box-shadow: inset 0 0 0 1px rgba(140, 230, 200, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-health::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7fe3c0, transparent);
+      }
+      .card-health .icon-tile { background: #f2fbfa; border: 1px solid #7fe3c0; }
+      .card-health h3 { color: #ffffff; }
+      .card-health .desc { color: #d9f2ec; }
+      .card-health .open-btn { background: linear-gradient(180deg, #ffffff, #b9ecd9); color: #06333a; }
+
+      /* 25 · SG PROMO DESK — warm poster-orange, deep charcoal & cream */
+      .card-promo {
+        background: linear-gradient(160deg, #ff8a3d, #f26522 55%, #d94f10);
+        border-color: #2b2320;
+        box-shadow: inset 0 0 0 1px rgba(253, 243, 227, 0.28), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-promo::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #2b2320, transparent);
+      }
+      .card-promo .icon-tile { background: #2b2320; border: 1px solid #fdf3e3; }
+      .card-promo h3 { color: #241a12; }
+      .card-promo .desc { color: #3d2412; }
+      .card-promo .open-btn { background: linear-gradient(180deg, #33291f, #241a12); color: #fdf3e3; }
+
+      /* 26 · SG SHOPPING BUDDY — cheerful market red, cream & basket-brown */
+      .card-shopping {
+        background: linear-gradient(160deg, #d42b2b, #b91c1c 55%, #8f1616);
+        border-color: #7c2d12;
+        box-shadow: inset 0 0 0 1px rgba(255, 247, 230, 0.28), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-shopping::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #fff7e6, transparent);
+      }
+      .card-shopping .icon-tile { background: #fff7e6; border: 1px solid #92400e; }
+      .card-shopping h3 { color: #fff7e6; }
+      .card-shopping .desc { color: #fdeadb; }
+      .card-shopping .open-btn { background: linear-gradient(180deg, #fff7e6, #f5deb8); color: #7c2d12; }
+
+      /* 27 · SG DIY MASSAGE TUTORIAL — warm pine green, terracotta accents */
+      .card-massage {
+        background: linear-gradient(160deg, #2e4a38, #1e3327 55%, #132219);
+        border-color: #c96f4a;
+        box-shadow: inset 0 0 0 1px rgba(233, 150, 110, 0.20), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-massage::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #d97b54, transparent);
+      }
+      .card-massage .icon-tile { background: #22392b; border: 1px solid #d97b54; }
+      .card-massage h3 { color: #f3ede2; }
+      .card-massage .desc { color: #d8e2d4; }
+      .card-massage .open-btn { background: linear-gradient(180deg, #e08a5f, #c4532f); color: #fff7ee; }
+
+      /* 28 · SG COOKING TUTORIAL — deep tomato red, golden-yellow accents */
+      .card-cooking {
+        background: linear-gradient(160deg, #7a1f14, #5c150d 55%, #3d0d07);
+        border-color: #d4a017;
+        box-shadow: inset 0 0 0 1px rgba(245, 197, 66, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-cooking::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #f5c542, transparent);
+      }
+      .card-cooking .icon-tile { background: #f5c542; border: 1px solid #fff3c4; }
+      .card-cooking h3 { color: #fff7e6; }
+      .card-cooking .desc { color: #fde8d8; }
+      .card-cooking .open-btn { background: linear-gradient(180deg, #ffd95e, #e8a91c); color: #3d0d07; }
+
+      /* 29 · SG NIHONGO & KANJI — deep indigo blue, vermillion-red accents (a Japanese schoolbook) */
+      .card-nihongo {
+        background: linear-gradient(160deg, #25306b, #1a2250 55%, #11173a);
+        border-color: #e03c31;
+        box-shadow: inset 0 0 0 1px rgba(224, 60, 49, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-nihongo::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #e03c31, transparent);
+      }
+      .card-nihongo .icon-tile { background: #f7f3e8; border: 1px solid #e03c31; }
+      .card-nihongo h3 { color: #ffffff; }
+      .card-nihongo .desc { color: #d5daf2; }
+      .card-nihongo .open-btn { background: linear-gradient(180deg, #ef5546, #c22e23); color: #ffffff; }
+
+      /* 30 · SG CAMERA TREASURES — deep sepia & amber, dark leather brown, brass-gold */
+      .card-camera {
+        background: linear-gradient(160deg, #4a2f18, #33200f 55%, #211305);
+        border-color: #b08d3e;
+        box-shadow: inset 0 0 0 1px rgba(216, 178, 90, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-camera::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #d8b25a, transparent);
+      }
+      .card-camera .icon-tile { background: #2a1a0a; border: 1px solid #d8b25a; }
+      .card-camera h3 { color: #f6ead0; }
+      .card-camera .desc { color: #e8d9bc; }
+      .card-camera .open-btn { background: linear-gradient(180deg, #dcb964, #b08d3e); color: #241503; }
+
+      /* 31 · SG FASHION DESIGN — atelier ivory, crimson & brass */
+      .card-fashion {
+        background: linear-gradient(160deg, #faf3e3, #f3e8d0 55%, #eadbbd);
+        border-color: #b08d3e;
+        box-shadow: inset 0 0 0 1px rgba(176, 141, 62, 0.30), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-fashion::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #b3122e, transparent);
+      }
+      .card-fashion .icon-tile { background: #b3122e; border: 1px solid #b08d3e; }
+      .card-fashion h3 { color: #5c0d1a; }
+      .card-fashion .desc { color: #4a3a22; }
+      .card-fashion .open-btn { background: linear-gradient(180deg, #c8102e, #8f0b20); color: #faf3e3; }
+
+      /* 32 · SG SHOOTER'S EYE — warm paper, amber & camera-LCD black */
+      .card-shootereye {
+        background: linear-gradient(160deg, #f8eed6, #f1e2c0 55%, #e7d3a6);
+        border-color: #b45309;
+        box-shadow: inset 0 0 0 1px rgba(180, 83, 9, 0.30), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-shootereye::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #14120e, #f5a623, #14120e);
+      }
+      .card-shootereye .icon-tile { background: #14120e; border: 1px solid #f5a623; }
+      .card-shootereye h3 { color: #1c1710; }
+      .card-shootereye .desc { color: #4a3a22; }
+      .card-shootereye .open-btn { background: linear-gradient(180deg, #2a251c, #14120e); color: #f5b942; }
+
+      /* 33 · SG JAPAN TRAVEL BUDDY — deep indigo, sunrise red & warm cream */
+      .card-travelbuddy {
+        background: linear-gradient(160deg, #2b2f6e, #1e2150 55%, #14163a);
+        border-color: #d43d2a;
+        box-shadow: inset 0 0 0 1px rgba(255, 107, 74, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-travelbuddy::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #ff6b4a, transparent);
+      }
+      .card-travelbuddy .icon-tile { background: #fdf3e3; border: 1px solid #d43d2a; }
+      .card-travelbuddy h3 { color: #fdf3e3; }
+      .card-travelbuddy .desc { color: #e6e2f2; }
+      .card-travelbuddy .open-btn { background: linear-gradient(180deg, #ff6b4a, #c92e1c); color: #fdf3e3; }
+
+      /* 34 · SG PHILIPPINES TRAVEL BUDDY — flag blue, red & gold */
+      .card-philbuddy {
+        background: linear-gradient(160deg, #10306e, #0a2050 55%, #061638);
+        border-color: #b8962e;
+        box-shadow: inset 0 0 0 1px rgba(252, 209, 22, 0.20), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-philbuddy::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #0038a8, #ce1126 55%, #fcd116);
+      }
+      .card-philbuddy .icon-tile { background: #fdf3e3; border: 1px solid #fcd116; }
+      .card-philbuddy h3 { color: #fdf3e3; }
+      .card-philbuddy .desc { color: #dbe4f7; }
+      .card-philbuddy .open-btn { background: linear-gradient(180deg, #ffd94d, #e8a91c); color: #0a2050; }
+
+      /* 35 · SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE — navy & gold */
+      .card-eventguide {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-eventguide::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-eventguide .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-eventguide h3 { color: var(--gold-soft); }
+      .card-eventguide .desc { color: #dbe4f7; }
+      .card-eventguide .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 36 · SG CAMERA DIY MAINTENANCE — warm paper & brass */
+      .card-cameradiy {
+        background: linear-gradient(160deg, #fdf6e0, #f7ecd2 55%, #eedcb8);
+        border-color: #b08d3e;
+        box-shadow: inset 0 0 0 1px rgba(176, 141, 62, 0.30), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-cameradiy::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #b08d3e, transparent);
+      }
+      .card-cameradiy .icon-tile { background: #3a2a12; border: 1px solid #b08d3e; }
+      .card-cameradiy h3 { color: #2e2110; }
+      .card-cameradiy .desc { color: #4a3a22; }
+      .card-cameradiy .open-btn { background: linear-gradient(180deg, #dcb964, #b08d3e); color: #241a08; }
+
+      /* 37 · SG STANDOUT CAMERA — warm charcoal & gold */
+      .card-standout {
+        background: linear-gradient(160deg, #2b2721, #1c1a16 55%, #121110);
+        border-color: #6d5a1e;
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-standout::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-standout .icon-tile { background: #241f14; border: 1px solid var(--gold); }
+      .card-standout h3 { color: var(--gold-soft); }
+      .card-standout .desc { color: #ddd6c4; }
+      .card-standout .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #191300; }
+
+      /* 38 · SG SHOOTER'S MAP JAPAN — deep indigo & gold */
+      .card-shootersmap {
+        background: linear-gradient(160deg, #23265d, #191b45 55%, #10122e);
+        border-color: #b8962e;
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-shootersmap::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-shootersmap .icon-tile { background: #14163a; border: 1px solid var(--gold); }
+      .card-shootersmap h3 { color: var(--gold-soft); }
+      .card-shootersmap .desc { color: #d8daf0; }
+      .card-shootersmap .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #14163a; }
+
+      /* 39 · SG PROPERTY COMPASS — deep navy & gold */
+      .card-propertycompass {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-propertycompass::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-propertycompass .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-propertycompass h3 { color: var(--gold-soft); }
+      .card-propertycompass .desc { color: #dbe4f7; }
+      .card-propertycompass .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 40 · SG BUDGET WISE — warm green & gold */
+      .card-budgetwise {
+        background: linear-gradient(160deg, #1e4d2e, #14361f 55%, #0c2414);
+        border-color: #b8962e;
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-budgetwise::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-budgetwise .icon-tile { background: #1a4028; border: 1px solid var(--gold); }
+      .card-budgetwise h3 { color: var(--gold-soft); }
+      .card-budgetwise .desc { color: #dce6d2; }
+      .card-budgetwise .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0c2414; }
+
+      /* 41 · SG WORLD TRAVEL BUDDY — deep navy & gold */
+      .card-worldtravel {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-worldtravel::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-worldtravel .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-worldtravel h3 { color: var(--gold-soft); }
+      .card-worldtravel .desc { color: #dbe4f7; }
+      .card-worldtravel .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 42 · SG COOKING PLANNER — warm tomato & cream kitchen */
+      .card-cookingplanner {
+        background: linear-gradient(160deg, #fdf3e3, #f9e6cd 55%, #f2d5b0);
+        border-color: #c63a24;
+        box-shadow: inset 0 0 0 1px rgba(198, 58, 36, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-cookingplanner::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #d6452c, transparent);
+      }
+      .card-cookingplanner .icon-tile { background: #d6452c; border: 1px solid #fdf3e3; }
+      .card-cookingplanner h3 { color: #7c2415; }
+      .card-cookingplanner .desc { color: #5a3a26; }
+      .card-cookingplanner .open-btn { background: linear-gradient(180deg, #e0502f, #c63a24); color: #fdf3e3; }
+
+      /* 43 · SG RETIREMENT PLANNER — deep navy & gold */
+      .card-retirement {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-retirement::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-retirement .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-retirement h3 { color: var(--gold-soft); }
+      .card-retirement .desc { color: #dbe4f7; }
+      .card-retirement .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 44 · SG PEOPLE CIRCLE — deep navy & gold */
+      .card-peoplecircle {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-peoplecircle::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-peoplecircle .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-peoplecircle h3 { color: var(--gold-soft); }
+      .card-peoplecircle .desc { color: #dbe4f7; }
+      .card-peoplecircle .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 45 · SG STORM CHASER — deep navy & gold, SAFEWAY GUARDIAN family */
+      .card-stormchaser {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-stormchaser::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-stormchaser .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-stormchaser h3 { color: var(--gold-soft); }
+      .card-stormchaser .desc { color: #dbe4f7; }
+      .card-stormchaser .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 46 · SG BUDGET TICKET CHASER — deep navy & gold */
+      .card-ticketchaser {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-ticketchaser::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-ticketchaser .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-ticketchaser h3 { color: var(--gold-soft); }
+      .card-ticketchaser .desc { color: #dbe4f7; }
+      .card-ticketchaser .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 47 · SG eLIBRARY — professional navy & gold library */
+      .card-elibrary {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-elibrary::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-elibrary .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-elibrary h3 { color: var(--gold-soft); }
+      .card-elibrary .desc { color: #dbe4f7; }
+      .card-elibrary .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 48 · SG MORNING BOARD — navy & gold morning board */
+      .card-morningboard {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-morningboard::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-morningboard .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-morningboard h3 { color: var(--gold-soft); }
+      .card-morningboard .tagline { color: #f0d98c; }
+      .card-morningboard .desc { color: #dbe4f7; }
+      .card-morningboard .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 49 · SG OFFICE — navy & gold office desk */
+      .card-office {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-office::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-office .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-office h3 { color: var(--gold-soft); }
+      .card-office .desc { color: #dbe4f7; }
+      .card-office .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 50 · SG HEALTH RISK AWARENESS — navy & gold public-health campaign */
+      .card-healthrisk {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-healthrisk::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-healthrisk .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-healthrisk h3 { color: var(--gold-soft); }
+      .card-healthrisk .desc { color: #dbe4f7; }
+      .card-healthrisk .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 51 · SG DIGITAL FRONTLINE — navy & gold cyber newsroom */
+      .card-frontline {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-frontline::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-frontline .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-frontline h3 { color: var(--gold-soft); }
+      .card-frontline .desc { color: #dbe4f7; }
+      .card-frontline .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 52 · SG CORE OS — navy & gold founding vision */
+      .card-coreos {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-coreos::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-coreos .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-coreos h3 { color: var(--gold-soft); }
+      .card-coreos .tagline { color: #f0d98c; }
+      .card-coreos .desc { color: #dbe4f7; }
+      .card-coreos .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 53 · SG HOLIDAY PLANNER — navy & gold holiday planner */
+      .card-holidayplanner {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-holidayplanner::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-holidayplanner .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-holidayplanner h3 { color: var(--gold-soft); }
+      .card-holidayplanner .desc { color: #dbe4f7; }
+      .card-holidayplanner .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 54 · SG LOOKBOOK — navy & gold style guide */
+      .card-lookbook {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-lookbook::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-lookbook .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-lookbook h3 { color: var(--gold-soft); }
+      .card-lookbook .desc { color: #dbe4f7; }
+      .card-lookbook .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 55 · QUANTUM GUARDIAN PRO — navy & gold security console */
+      .card-quantum {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-quantum::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-quantum .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-quantum h3 { color: var(--gold-soft); }
+      .card-quantum .desc { color: #dbe4f7; }
+      .card-quantum .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 56 · SG QUANTUM OS — navy & gold protection-first OS */
+      .card-quantumos {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-quantumos::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-quantumos .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-quantumos h3 { color: var(--gold-soft); }
+      .card-quantumos .desc { color: #dbe4f7; }
+      .card-quantumos .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 57 · SAFEWAY-OS — navy & gold triarchic intelligence OS */
+      .card-safewayos {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-safewayos::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-safewayos .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-safewayos h3 { color: var(--gold-soft); }
+      .card-safewayos .tagline { color: #f0d98c; }
+      .card-safewayos .desc { color: #dbe4f7; }
+      .card-safewayos .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 58 · AEGIS-OS — navy & gold adaptive intelligence OS */
+      .card-aegisos {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-aegisos::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-aegisos .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-aegisos h3 { color: var(--gold-soft); }
+      .card-aegisos .desc { color: #dbe4f7; }
+      .card-aegisos .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 59 · SG OS GATE — navy & gold doorway to every living OS */
+      .card-osgate {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-osgate::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-osgate .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-osgate h3 { color: var(--gold-soft); }
+      .card-osgate .desc { color: #dbe4f7; }
+      .card-osgate .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 60 · AETHERMIND-OS — navy & gold quantum-biological fusion OS */
+      .card-aethermind {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-aethermind::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-aethermind .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-aethermind h3 { color: var(--gold-soft); }
+      .card-aethermind .desc { color: #dbe4f7; }
+      .card-aethermind .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 61 · PENTARCHON-OS — navy & gold elemental computing OS */
+      .card-pentarchon {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-pentarchon::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-pentarchon .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-pentarchon h3 { color: var(--gold-soft); }
+      .card-pentarchon .desc { color: #dbe4f7; }
+      .card-pentarchon .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 62 · ELEMENTS-OS — navy & gold Wu Xing elemental OS, five-element top bar */
+      .card-elements {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-elements::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #4caf50, #e53935, #c9a227, #cfd8dc, #2196f3);
+      }
+      .card-elements .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-elements h3 { color: var(--gold-soft); }
+      .card-elements .desc { color: #dbe4f7; }
+      .card-elements .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 63 · QUENNE-AI-OS — navy & gold cognitive OS, crown top bar */
+      .card-quenneaios {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-quenneaios::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-quenneaios .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-quenneaios h3 { color: var(--gold-soft); }
+      .card-quenneaios .desc { color: #dbe4f7; }
+      .card-quenneaios .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 64 · TRI-ARCH-AI-OS — navy & gold meta-OS, three-domain top bar */
+      .card-triarch {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-triarch::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #8a95a5 0 33%, #e8cf7a 33% 66%, #7fe7ec 66% 100%);
+      }
+      .card-triarch .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-triarch h3 { color: var(--gold-soft); }
+      .card-triarch .desc { color: #dbe4f7; }
+      .card-triarch .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 65 · TRIFORM-INTELLIGENCE-OS — deep living green, gold & tri-form top bar */
+      .card-triform {
+        background: linear-gradient(160deg, #1c3a22, #122718 55%, #0a1a0e);
+        border-color: #8a6a24;
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-triform::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #e8cf7a 0 33%, #7fe7a0 33% 66%, #5fc46a 66% 100%);
+      }
+      .card-triform .icon-tile { background: #1e4028; border: 1px solid #c9a227; }
+      .card-triform h3 { color: #f6efdc; }
+      .card-triform .desc { color: #e3dcc4; }
+      .card-triform .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #12240f; }
+
+      /* 66 · SG-TRINITY-OS — deep navy, gold & trinity tri-bar */
+      .card-trinity {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-trinity::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #e8cf7a 0 33%, #7fe7ec 33% 66%, #7fe7a0 66% 100%);
+      }
+      .card-trinity .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-trinity h3 { color: var(--gold-soft); }
+      .card-trinity .desc { color: #dbe4f7; }
+      .card-trinity .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 67 · QUANTUM-BIOLOGICAL-OS — deep bio-teal, living green & gold helix bar */
+      .card-quantumbio {
+        background: linear-gradient(160deg, #0d2b26, #081d1a 55%, #04120f);
+        border-color: #2f9e7a;
+        box-shadow: inset 0 0 0 1px rgba(127, 231, 192, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-quantumbio::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #7fe7c0 0 33%, #e8cf7a 33% 66%, #5fc4d6 66% 100%);
+      }
+      .card-quantumbio .icon-tile { background: #0f352c; border: 1px solid #7fe7c0; }
+      .card-quantumbio h3 { color: #e9fff5; }
+      .card-quantumbio .desc { color: #cfe9dd; }
+      .card-quantumbio .open-btn { background: linear-gradient(180deg, #7fe7c0, #2f9e7a); color: #04150f; }
+
+      /* 68 · QUANTUM-6G-AI-OS — deep signal navy, quantum cyan & gold wave bar */
+      .card-quantum6g {
+        background: linear-gradient(160deg, #0a1e3d, #061428 55%, #030c1c);
+        border-color: #2f6f9e;
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-quantum6g::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #7fd4e7 0 33%, #e8cf7a 33% 66%, #5f8fd6 66% 100%);
+      }
+      .card-quantum6g .icon-tile { background: #0d2a4d; border: 1px solid #7fd4e7; }
+      .card-quantum6g h3 { color: #eaf7ff; }
+      .card-quantum6g .desc { color: #cfdff0; }
+      .card-quantum6g .open-btn { background: linear-gradient(180deg, #7fd4e7, #2f7ab8); color: #04101f; }
+
+      /* 69 · DUAL-CORE-OS — twin-heart graphite, fusion cyan & booster amber halves */
+      .card-dualcore {
+        background: linear-gradient(160deg, #1b1e26, #12141a 55%, #0b0c10);
+        border-color: #5a6472;
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.14), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-dualcore::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #7fd4e7 0 50%, #f5a623 50% 100%);
+      }
+      .card-dualcore .icon-tile { background: #191d26; border: 1px solid #7fd4e7; }
+      .card-dualcore h3 { color: #eef3f8; }
+      .card-dualcore .desc { color: #ccd4de; }
+      .card-dualcore .open-btn { background: linear-gradient(90deg, #7fd4e7, #f5a623); color: #10131a; }
+
+      /* 70 · QUENNE-LINUX-AI-OS — terminal charcoal, kernel green & penguin gold */
+      .card-linux {
+        background: linear-gradient(160deg, #151a12, #0e120c 55%, #090b08);
+        border-color: #5a6b2e;
+        box-shadow: inset 0 0 0 1px rgba(140, 220, 90, 0.14), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-linux::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #8cdc5a, #f5a623, transparent);
+      }
+      .card-linux .icon-tile { background: #141a10; border: 1px solid #8cdc5a; }
+      .card-linux h3 { color: #eef6e4; }
+      .card-linux .desc { color: #cfdcc2; }
+      .card-linux .open-btn { background: linear-gradient(180deg, #a8e063, #5a9e2f); color: #0d1705; }
+
+      /* 71 · STELLARIS — deep space indigo, starlight silver & gold */
+      .card-stellaris {
+        background:
+          radial-gradient(1.5px 1.5px at 8% 12%, #ffffff 50%, transparent 51%),
+          radial-gradient(1px 1px at 88% 8%, #ffe9a8 50%, transparent 51%),
+          radial-gradient(1.5px 1.5px at 94% 88%, #ffffff 50%, transparent 51%),
+          radial-gradient(1px 1px at 6% 92%, #cfd8ff 50%, transparent 51%),
+          linear-gradient(160deg, #141038, #0c0a26 55%, #060514);
+        border-color: #4a3f8f;
+        box-shadow: inset 0 0 0 1px rgba(180, 170, 255, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-stellaris::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #c9b8ff, var(--gold), transparent);
+      }
+      .card-stellaris .icon-tile { background: #1c1748; border: 1px solid #c9b8ff; }
+      .card-stellaris h3 { color: #f0ecff; }
+      .card-stellaris .desc { color: #d3cef2; }
+      .card-stellaris .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #171233; }
+
+      /* 72 · ORGANOS — living organism green, bioluminescent teal & warm gold */
+      .card-organos {
+        background: linear-gradient(160deg, #12351e, #0a2414 55%, #051709);
+        border-color: #2f8f57;
+        box-shadow: inset 0 0 0 1px rgba(124, 240, 178, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-organos::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7cf0b2, var(--gold), transparent);
+      }
+      .card-organos .icon-tile { background: #0e2c1a; border: 1px solid #7cf0b2; }
+      .card-organos h3 { color: #eafff2; }
+      .card-organos .desc { color: #cdeeda; }
+      .card-organos .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0a2414; }
+
+      /* 73 · SG-STALLION-OS — ember orange & iron grey, forge-fire accent */
+      .card-stallion {
+        background: linear-gradient(160deg, #2e2420, #1d1713 55%, #120d0a);
+        border-color: #8a4a1e;
+        box-shadow: inset 0 0 0 1px rgba(255, 122, 45, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-stallion::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #ff7a2d, #8f969e, transparent);
+      }
+      .card-stallion .icon-tile { background: #241a12; border: 1px solid #ff7a2d; }
+      .card-stallion h3 { color: #ffe9d6; }
+      .card-stallion .desc { color: #ddd0c2; }
+      .card-stallion .open-btn { background: linear-gradient(180deg, #ff8a3d, #d95d14); color: #241203; }
+
+      /* 74 · SG-HIS-OS — deep orbit navy, fusion cyan & gold */
+      .card-hisos {
+        background: linear-gradient(160deg, #13233f, #0b1628 55%, #060d1a);
+        border-color: #3a7ca5;
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-hisos::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7fd4e7, var(--gold), transparent);
+      }
+      .card-hisos .icon-tile { background: #122a44; border: 1px solid #7fd4e7; }
+      .card-hisos h3 { color: #eaf6ff; }
+      .card-hisos .desc { color: #d3e2f0; }
+      .card-hisos .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 75 · QUENNE-Space-OS — deep orbit navy, orbital cyan & gold */
+      .card-quennespace {
+        background: linear-gradient(160deg, #13233f, #0b1628 55%, #060d1a);
+        border-color: #3a7ca5;
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-quennespace::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7fd4e7, var(--gold), transparent);
+      }
+      .card-quennespace .icon-tile { background: #122a44; border: 1px solid #7fd4e7; }
+      .card-quennespace h3 { color: #eaf6ff; }
+      .card-quennespace .desc { color: #d3e2f0; }
+      .card-quennespace .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 76 · SG PEOPLE CIRCLE + SAFEWAY GUARDIAN — deep navy & gold, circle and shield together */
+      .card-circleguardian {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-circleguardian::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-circleguardian .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-circleguardian h3 { color: var(--gold-soft); }
+      .card-circleguardian .tagline { color: #f0d98c; }
+      .card-circleguardian .desc { color: #dbe4f7; }
+      .card-circleguardian .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 77 · QUENNE-MED-AI-OS — deep medical teal & calm cyan, care with a pulse */
+      .card-quennemed {
+        background: linear-gradient(160deg, #0e3238, #082227 55%, #05161a);
+        border-color: #2e8b94;
+        box-shadow: inset 0 0 0 1px rgba(126, 224, 220, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-quennemed::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7ee0dc, var(--gold), transparent);
+      }
+      .card-quennemed .icon-tile { background: #0d2f36; border: 1px solid #7ee0dc; }
+      .card-quennemed h3 { color: #eafcff; }
+      .card-quennemed .desc { color: #d2e8ea; }
+      .card-quennemed .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 78 · CORONA-PROTOCOL-OS — deep alert crimson & warm amber, vigilance with a pulse */
+      .card-corona {
+        background: linear-gradient(160deg, #3d1420, #26090f 55%, #180408);
+        border-color: #a03a4a;
+        box-shadow: inset 0 0 0 1px rgba(255, 176, 138, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-corona::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #ffb08a, var(--gold), transparent);
+      }
+      .card-corona .icon-tile { background: #33101a; border: 1px solid #ffb08a; }
+      .card-corona h3 { color: #fff3ec; }
+      .card-corona .desc { color: #f0dcd4; }
+      .card-corona .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 79 · SG REALTIME EVENT SCHEDULER — broadcast charcoal, signal-red LIVE accent & warm amber */
+      .card-scheduler {
+        background: linear-gradient(160deg, #1e1e26, #13131a 55%, #0b0b10);
+        border-color: #7a2b33;
+        box-shadow: inset 0 0 0 1px rgba(230, 57, 70, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-scheduler::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #e63946, #f5a623, transparent);
+      }
+      .card-scheduler .icon-tile { background: #261016; border: 1px solid #e63946; }
+      .card-scheduler h3 { color: #ffffff; }
+      .card-scheduler .desc { color: #dcdce2; }
+      .card-scheduler .open-btn { background: linear-gradient(180deg, #f0564f, #c22e23); color: #ffffff; }
+
+      /* 80 · SG WEB APP UNIVERSITY — academic ivy green, parchment cream & gold */
+      .card-university {
+        background: linear-gradient(160deg, #173d2c, #0f2c1f 55%, #081f15);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-university::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-university .icon-tile { background: #123325; border: 1px solid var(--gold); }
+      .card-university h3 { color: var(--gold-soft); }
+      .card-university .tagline { color: #f0d98c; }
+      .card-university .desc { color: #dce6d2; }
+      .card-university .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0b2417; }
+
+      /* 81 · SG UNIVERSITY ANALYTICS — deep navy & gold counting house */
+      .card-analytics {
+        background: linear-gradient(160deg, #0f1f3d, #0a162c 55%, #081426);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-analytics::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-analytics .icon-tile { background: #13294f; border: 1px solid var(--gold); }
+      .card-analytics h3 { color: var(--gold-soft); }
+      .card-analytics .desc { color: #dbe4f7; }
+      .card-analytics .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 82 · QUENNE-ENERGOS — deep energy navy, solar amber & gold */
+      .card-energos {
+        background: linear-gradient(160deg, #1c1a2e, #100f22 55%, #0a0a18);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(255, 176, 58, 0.20), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-energos::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #ff8a2d, var(--gold), transparent);
+      }
+      .card-energos .icon-tile { background: #241a08; border: 1px solid #ffb03a; }
+      .card-energos h3 { color: var(--gold-soft); }
+      .card-energos .desc { color: #dbe4f7; }
+      .card-energos .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 83 · QUENNE-MED BIO-FACTORY — deep teal clinic & gold */
+      .card-biofactory {
+        background: linear-gradient(160deg, #0d3336, #082426 55%, #05191b);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-biofactory::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #2de2c4, var(--gold), transparent);
+      }
+      .card-biofactory .icon-tile { background: #0f3d40; border: 1px solid var(--gold); }
+      .card-biofactory h3 { color: var(--gold-soft); }
+      .card-biofactory .tagline { color: #8fe8d8; }
+      .card-biofactory .desc { color: #d3ece8; }
+      .card-biofactory .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #06282b; }
+
+      /* 84 · SG MARKETPLACE — market hall deep green & gold */
+      .card-marketplace {
+        background: linear-gradient(160deg, #173324, #0f2418 55%, #081a10);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-marketplace::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #2ec4a6, var(--gold), transparent);
+      }
+      .card-marketplace .icon-tile { background: #143026; border: 1px solid var(--gold); }
+      .card-marketplace h3 { color: var(--gold-soft); }
+      .card-marketplace .tagline { color: #8fe8c8; }
+      .card-marketplace .desc { color: #d3ece0; }
+      .card-marketplace .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0a1f12; }
+
+      /* 85 · SG SOCIAL CIRCLE — deep community navy, warm gold & circle teal */
+      .card-socialcircle {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-socialcircle::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #2ec4a6, var(--gold), transparent);
+      }
+      .card-socialcircle .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-socialcircle h3 { color: var(--gold-soft); }
+      .card-socialcircle .tagline { color: #8fe8c8; }
+      .card-socialcircle .desc { color: #dbe4f7; }
+      .card-socialcircle .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 86 · QUENNE SUPERCOMPUTER — deep compute charcoal, quantum cyan & gold */
+      .card-supercomputer {
+        background: linear-gradient(160deg, #101828, #0a1220 55%, #060a14);
+        border-color: #3a7ca5;
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-supercomputer::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7fd4e7, var(--gold), transparent);
+      }
+      .card-supercomputer .icon-tile { background: #122a44; border: 1px solid #7fd4e7; }
+      .card-supercomputer h3 { color: #eaf6ff; }
+      .card-supercomputer .desc { color: #d3e2f0; }
+      .card-supercomputer .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 87 · MUSEUM OF LIGHT — GENESIS HALL — warm museum bronze, ivory & gold */
+      .card-museum {
+        background: linear-gradient(160deg, #2e2110, #1e1608 55%, #120d05);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-museum::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #fff3c4, var(--gold), transparent);
+      }
+      .card-museum .icon-tile { background: #2a1e0a; border: 1px solid var(--gold); }
+      .card-museum h3 { color: var(--gold-soft); }
+      .card-museum .tagline { color: #f0d98c; }
+      .card-museum .desc { color: #e8dcc0; }
+      .card-museum .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #1e1608; }
+
+      /* 88 · THE EXPANDED ARCHIVE — deep archive burgundy, parchment cream & gold */
+      .card-archive {
+        background: linear-gradient(160deg, #3a1522, #260e18 55%, #180810);
+        border-color: #8a6a24;
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-archive::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-archive .icon-tile { background: #2e1019; border: 1px solid var(--gold); }
+      .card-archive h3 { color: #f6efdc; }
+      .card-archive .tagline { color: #f0d98c; }
+      .card-archive .desc { color: #e8d9c9; }
+      .card-archive .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #260e18; }
+
+      /* 89 · SG CHANNEL — broadcast navy, signal-red LIVE accent & gold */
+      .card-sgchannel {
+        background: linear-gradient(160deg, #0f1f3d, #0a162c 55%, #060f22);
+        border-color: #7a2b33;
+        box-shadow: inset 0 0 0 1px rgba(230, 57, 70, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-sgchannel::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #e63946, var(--gold), transparent);
+      }
+      .card-sgchannel .icon-tile { background: #1a142e; border: 1px solid var(--gold); }
+      .card-sgchannel h3 { color: var(--gold-soft); }
+      .card-sgchannel .tagline { color: #ffb3ab; }
+      .card-sgchannel .desc { color: #dbe4f7; }
+      .card-sgchannel .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 90 · SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL — the Trio, navy, jewel tricolor & gold */
+      .card-trio {
+        background: linear-gradient(160deg, #12264d, #0b1832 55%, #060d1f);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-trio::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #e63946 0 33%, #2ec4a6 33% 66%, var(--gold) 66% 100%);
+      }
+      .card-trio .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-trio h3 { color: var(--gold-soft); }
+      .card-trio .tagline { color: #f0d98c; }
+      .card-trio .desc { color: #dbe4f7; }
+      .card-trio .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 91 · SG WEB BROWSER — deep browser navy, gold bar & globe cyan */
+      .card-webbrowser {
+        background: linear-gradient(160deg, #0f2145, #0a1730 55%, #060e20);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-webbrowser::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7fd4e7, var(--gold), transparent);
+      }
+      .card-webbrowser .icon-tile { background: #122a52; border: 1px solid var(--gold); }
+      .card-webbrowser h3 { color: var(--gold-soft); }
+      .card-webbrowser .tagline { color: #f0d98c; }
+      .card-webbrowser .desc { color: #dbe4f7; }
+      .card-webbrowser .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 92 · AEROWELL — deep water teal, airy cyan & gold */
+      .card-aerowell {
+        background: linear-gradient(160deg, #0d3040, #08222f 55%, #05161f);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.20), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-aerowell::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7fd4e7, var(--gold), transparent);
+      }
+      .card-aerowell .icon-tile { background: #0e3547; border: 1px solid #7fd4e7; }
+      .card-aerowell h3 { color: var(--gold-soft); }
+      .card-aerowell .tagline { color: #aee6f2; }
+      .card-aerowell .desc { color: #d3e9ef; }
+      .card-aerowell .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 93 · QUENNE GAMES — deep arcade violet, bright play colours & gold */
+      .card-quennegames {
+        background: linear-gradient(160deg, #2a1450, #1c0f3a 55%, #120826);
+        border-color: #7a3fa0;
+        box-shadow: inset 0 0 0 1px rgba(232, 207, 122, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-quennegames::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #f72fa7, #e8cf7a, #2ec4a6);
+      }
+      .card-quennegames .icon-tile { background: #241048; border: 1px solid var(--gold); }
+      .card-quennegames h3 { color: #ffffff; }
+      .card-quennegames .tagline { color: #f0d98c; }
+      .card-quennegames .desc { color: #ddd6f2; }
+      .card-quennegames .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #241048; }
+
+      /* 94 · TRINITY TNMC-AI — deep circuit navy, signal cyan & gold */
+      .card-trinity {
+        background: linear-gradient(160deg, #0d1b33, #081426 55%, #050c18);
+        border-color: #2f7ea6;
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-trinity::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #7fd4e7, var(--gold), transparent);
+      }
+      .card-trinity .icon-tile { background: #0c2138; border: 1px solid #7fd4e7; }
+      .card-trinity h3 { color: var(--gold-soft); }
+      .card-trinity .tagline { color: #aee6f2; }
+      .card-trinity .desc { color: #d3e4ef; }
+      .card-trinity .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0d1b33; }
+
+      /* 95 · SG EARTH GUARDIAN — deep earth navy, living green & gold */
+      .card-earthguardian {
+        background: linear-gradient(160deg, #0d2b33, #081e26 55%, #050f18);
+        border-color: #2f7ea6;
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.18), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-earthguardian::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #2ec4a6, var(--gold), transparent);
+      }
+      .card-earthguardian .icon-tile { background: #0c2a30; border: 1px solid var(--gold); }
+      .card-earthguardian h3 { color: var(--gold-soft); }
+      .card-earthguardian .tagline { color: #aee6d8; }
+      .card-earthguardian .desc { color: #d3e9ef; }
+      .card-earthguardian .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0d1b33; }
+
+      /* 96 · SG MULTIMODAL DISCOVERY ENGINE — deep space navy, prism gold & signal cyan */
+      .card-discovery {
+        background: linear-gradient(160deg, #101a33, #0a1224 55%, #060a16);
+        border-color: #2f6f8a;
+        box-shadow: inset 0 0 0 1px rgba(127, 212, 231, 0.16), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-discovery::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), #7fd4e7, transparent);
+      }
+      .card-discovery .icon-tile { background: #0e1c33; border: 1px solid var(--gold); }
+      .card-discovery h3 { color: var(--gold-soft); }
+      .card-discovery .tagline { color: #aee6f2; }
+      .card-discovery .desc { color: #d3e4ef; }
+      .card-discovery .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0d1b33; }
+
+      /* 97 · SG CONNECT — deep navy, golden line & video-call gold */
+      .card-connect {
+        background: linear-gradient(160deg, #16294f, #0e1c3d 55%, #081226);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-connect::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-connect .icon-tile { background: #1a2f58; border: 1px solid var(--gold); }
+      .card-connect h3 { color: var(--gold-soft); }
+      .card-connect .tagline { color: #f0d98c; }
+      .card-connect .desc { color: #dbe4f7; }
+      .card-connect .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 98 · SG GOLDEN PATH — deep charcoal-green, one golden path */
+      .card-goldenpath {
+        background: linear-gradient(160deg, #23230f, #141405 55%, #0a0a03);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.24), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-goldenpath::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), #8fce62, transparent);
+      }
+      .card-goldenpath .icon-tile { background: #1e1e0c; border: 1px solid var(--gold); }
+      .card-goldenpath h3 { color: var(--gold-soft); }
+      .card-goldenpath .tagline { color: #f0d98c; }
+      .card-goldenpath .desc { color: #ecead2; }
+      .card-goldenpath .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #17170a; }
+
+      /* 99 · SAFEWAY GUARDIAN — THE RESCUE SYSTEM — deep rescue navy, lifeline cyan */
+      .card-rescue {
+        background: linear-gradient(160deg, #0d2f47, #082136 55%, #04141f);
+        border-color: #2e7ea6;
+        box-shadow: inset 0 0 0 1px rgba(94, 200, 235, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-rescue::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #5ec8eb, var(--gold), transparent);
+      }
+      .card-rescue .icon-tile { background: #0a2a40; border: 1px solid #5ec8eb; }
+      .card-rescue h3 { color: var(--gold-soft); }
+      .card-rescue .tagline { color: #aee3f5; }
+      .card-rescue .desc { color: #d9ecf5; }
+      .card-rescue .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0a1c28; }
+
+      /* 100 · AERO-DUO — deep sky navy, lifeline cyan & gold (same family as № 99) */
+      .card-aeroduo {
+        background: linear-gradient(160deg, #0d2f47, #082136 55%, #04141f);
+        border-color: #2e7ea6;
+        box-shadow: inset 0 0 0 1px rgba(94, 200, 235, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-aeroduo::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #5ec8eb, var(--gold), transparent);
+      }
+      .card-aeroduo .icon-tile { background: #0a2a40; border: 1px solid #5ec8eb; }
+      .card-aeroduo h3 { color: var(--gold-soft); }
+      .card-aeroduo .tagline { color: #aee3f5; }
+      .card-aeroduo .desc { color: #d9ecf5; }
+      .card-aeroduo .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0a1c28; }
+
+      /* FOUNDATION · SG VAULT DRIVE — deep vault navy, crystal blue & gold (unnumbered, beside the roster) */
+      .vault-door {
+        display: block;
+        margin-top: 20px;
+        text-decoration: none;
+        color: var(--ink);
+        background: linear-gradient(160deg, #0d2f47, #082136 55%, #04141f);
+        border: 1px solid var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(94, 200, 235, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.08s ease, filter 0.15s ease;
+      }
+      .vault-door::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #5ec8eb, var(--gold), transparent);
+      }
+      .vault-door:active { transform: scale(0.99); }
+      .vault-door:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 3px; }
+      .vault-door .icon-tile { background: #0a2a40; border: 1px solid #5ec8eb; }
+      .vault-door h3 { color: var(--gold-soft); }
+      .vault-door .tagline { color: #aee3f5; }
+      .vault-door .desc { color: #d9ecf5; }
+      .vault-door .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0a1c28; }
+
+      /* NEW WORK · SG MAP — deep map navy, gold pins & gold (unnumbered, beside the roster) */
+      .map-door {
+        display: block;
+        margin-top: 20px;
+        text-decoration: none;
+        color: var(--ink);
+        background: linear-gradient(160deg, #0d2f47, #082136 55%, #04141f);
+        border: 1px solid var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(94, 200, 235, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.08s ease, filter 0.15s ease;
+      }
+      .map-door::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #5ec8eb, var(--gold), transparent);
+      }
+      .map-door:active { transform: scale(0.99); }
+      .map-door:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 3px; }
+      .map-door .icon-tile { background: #0a2a40; border: 1px solid var(--gold); }
+      .map-door h3 { color: var(--gold-soft); }
+      .map-door .desc { color: #d9ecf5; }
+      .map-door .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0a1c28; }
+
+      /* NEW WORK · SG CONVERTER — deep map navy, gold pins & gold (unnumbered, beside the roster) */
+      .converter-door {
+        display: block;
+        margin-top: 20px;
+        text-decoration: none;
+        color: var(--ink);
+        background: linear-gradient(160deg, #0d2f47, #082136 55%, #04141f);
+        border: 1px solid var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(94, 200, 235, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.08s ease, filter 0.15s ease;
+      }
+      .converter-door::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #5ec8eb, var(--gold), transparent);
+      }
+      .converter-door:active { transform: scale(0.99); }
+      .converter-door:focus-visible { outline: 3px solid var(--gold-soft); outline-offset: 3px; }
+      .converter-door .icon-tile { background: #0a2a40; border: 1px solid var(--gold); }
+      .converter-door h3 { color: var(--gold-soft); }
+      .converter-door .desc { color: #d9ecf5; }
+      .converter-door .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #0a1c28; }
+
+      /* THE REPO CREW — Overall Report — deep charcoal, steel & gold */
+      .card-repocrew {
+        background: linear-gradient(160deg, #232329, #17171c 55%, #101014);
+        border-color: #6d5a1e;
+        box-shadow: inset 0 0 0 1px rgba(138, 149, 165, 0.22), 0 10px 30px rgba(0,0,0,0.5);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-repocrew::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #8a95a5, var(--gold), #8a95a5);
+      }
+      .card-repocrew .icon-tile { background: #1e1e24; border: 1px solid #8a95a5; }
+      .card-repocrew h3 { color: var(--gold-soft); }
+      .card-repocrew .desc { color: #d6d9de; }
+      .card-repocrew .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #17171c; }
+
+      /* Featured · QUENNE INITIATIVE — flagship, deep navy & gold */
+      .card-quenne {
+        background: linear-gradient(160deg, #12264d, #0b1832 55%, #060d1f);
+        border-color: var(--gold);
+        box-shadow: inset 0 0 0 1px rgba(212,175,55,0.28), 0 12px 34px rgba(0,0,0,0.55);
+        position: relative;
+        overflow: hidden;
+      }
+      @media (min-width: 760px) { .card-quenne { grid-column: 1 / -1; } }
+      .card-quenne::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      }
+      .card-quenne .icon-tile { background: #16294f; border: 1px solid var(--gold); }
+      .card-quenne h3 { color: var(--gold-soft); letter-spacing: 0.06em; }
+      .card-quenne .tagline { color: #f0d98c; }
+      .card-quenne .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #131a2e; }
+
+      /* 6 · Philippine Festival — fiesta red, blue & gold */
+      .card-festival {
+        background: linear-gradient(160deg, #2a0d14, #141021 60%, #0c0c12);
+        border-color: #7c2d3e;
+      }
+      .card-festival .icon-tile { background: #33101c; border: 1px solid #d4af37; }
+      .card-festival h3 { color: #ffd9a0; }
+      .card-festival .open-btn { background: linear-gradient(90deg, #b3122e, #27408b); color: #ffffff; }
+
+      /* 6 · Documentary Day 1 — rainy teal */
+      .card-doc1 {
+        background: linear-gradient(160deg, #0d2426, #0a1618 60%, #080d0e);
+        border-color: #2e5a5e;
+      }
+      .card-doc1 .icon-tile { background: #123336; border: 1px solid #4d8a90; }
+      .card-doc1 h3 { color: #bfe8ea; }
+      .card-doc1 .open-btn { background: linear-gradient(180deg, #7fc6cc, #3d8a91); color: #06282b; }
+
+      /* 7 · Day 2 — sunshine to sunset */
+      .card-doc2 {
+        background: linear-gradient(160deg, #33160a, #1d1024 60%, #0e0a12);
+        border-color: #8a4a22;
+      }
+      .card-doc2 .icon-tile { background: #3a1c0d; border: 1px solid #e08a3c; }
+      .card-doc2 h3 { color: #ffd2a3; }
+      .card-doc2 .open-btn { background: linear-gradient(90deg, #f2a03c, #d94f70); color: #24100a; }
+
+      /* 8 · eLIBRARY — warm shelf brown & gold */
+      .card-library {
+        background: linear-gradient(160deg, #241708, #17100a 60%, #100c08);
+        border-color: #6d4d1e;
+      }
+      .card-library .icon-tile { background: #2e1f0b; border: 1px solid var(--gold); }
+      .card-library h3 { color: var(--gold-soft); }
+      .card-library .open-btn { background: linear-gradient(180deg, #e8cf7a, #c9a227); color: #191300; }
+
+      /* 9 · JP CHANNEL — Japan × Philippines, deep red & blue */
+      .card-jpchannel {
+        background: linear-gradient(160deg, #2b0f16, #17102a 55%, #0b1226);
+        border-color: #7c2d3e;
+        position: relative;
+        overflow: hidden;
+      }
+      .card-jpchannel::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, #c8102e, #27408b);
+      }
+      .card-jpchannel .icon-tile { background: #1c1430; border: 1px solid #8a9cc8; }
+      .card-jpchannel h3 { color: #ffd9a0; }
+      .card-jpchannel .open-btn { background: linear-gradient(90deg, #b3122e, #27408b); color: #ffffff; }
+
+      /* Daily Work Routine — warm sunrise gold */
+      .card-routine {
+        background: linear-gradient(160deg, #2b1d07, #1c1408 55%, #120d05);
+        border-color: #8a6a24;
+        box-shadow: inset 0 0 0 1px rgba(232, 178, 58, 0.18), 0 10px 30px rgba(0,0,0,0.45);
+        position: relative;
+        overflow: hidden;
+      }
+      .card-routine::before {
+        content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+        background: linear-gradient(90deg, transparent, #e8b23a, transparent);
+      }
+      .card-routine .icon-tile { background: #2e2008; border: 1px solid #e8b23a; }
+      .card-routine h3 { color: var(--gold-soft); }
+      .card-routine .open-btn { background: linear-gradient(180deg, #f2cd6e, #d9a521); color: #241a02; }
+
+      /* ---------- Feedback ---------- */
+      .feedback {
+        margin-top: 48px;
+        background: var(--panel);
+        border: 1px solid var(--gold);
+        border-radius: 16px;
+        padding: 28px 24px 26px;
+      }
+      .feedback h2 {
+        margin: 0 0 10px;
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: clamp(28px, 7vw, 36px);
+        letter-spacing: 0.04em;
+        color: var(--gold-soft);
+        overflow-wrap: anywhere;
+      }
+      .feedback .fb-invite { margin: 0 0 22px; font-size: 19px; color: var(--ink-dim); }
+      .feedback .fb-label {
+        margin: 0 0 10px;
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--gold-soft);
+      }
+      .fb-stars { display: flex; flex-wrap: wrap; gap: 10px; }
+      .fb-star {
+        min-width: 56px;
+        min-height: 56px;
+        padding: 4px 8px;
+        font: inherit;
+        font-size: 34px;
+        line-height: 1;
+        color: var(--ink-faint);
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .fb-star.on { color: var(--gold); border-color: var(--gold); }
+      .fb-star:focus-visible, .fb-chip:focus-visible, .fb-send:focus-visible, .fb-message:focus-visible {
+        outline: 3px solid var(--gold-soft); outline-offset: 3px;
+      }
+      .fb-thanks {
+        margin: 12px 0 0;
+        font-size: 19px;
+        font-weight: 700;
+        color: var(--gold-soft);
+      }
+      .fb-thanks[hidden] { display: none; }
+      .fb-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+      .fb-chip {
+        min-height: 56px;
+        padding: 8px 20px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--bg-soft);
+        color: var(--ink);
+        font: inherit;
+        font-size: 18px;
+        font-weight: 700;
+        cursor: pointer;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .fb-chip[aria-pressed="true"] {
+        background: linear-gradient(180deg, #e8cf7a, #c9a227);
+        color: #191300;
+        border-color: var(--gold);
+      }
+      .fb-message {
+        display: block;
+        width: 100%;
+        margin-top: 20px;
+        min-height: 130px;
+        padding: 14px 16px;
+        font: inherit;
+        font-size: 19px;
+        line-height: 1.55;
+        color: var(--ink);
+        background: var(--bg-soft);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        resize: vertical;
+      }
+      .fb-message::placeholder { color: var(--ink-faint); }
+      .fb-send {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 64px;
+        margin-top: 20px;
+        padding: 14px 28px;
+        background: linear-gradient(180deg, #e8cf7a, #c9a227);
+        color: #191300;
+        font: inherit;
+        font-weight: 800;
+        font-size: 21px;
+        letter-spacing: 0.06em;
+        border: 1px solid var(--gold);
+        border-radius: 12px;
+        cursor: pointer;
+        max-width: 100%;
+        overflow-wrap: anywhere;
+      }
+      .fb-send:active { transform: scale(0.98); }
+      .fb-honest { margin: 14px 0 0; font-size: 17px; color: var(--ink-faint); }
+      .fb-direct { margin: 8px 0 0; font-size: 18px; font-weight: 700; color: var(--gold-soft); overflow-wrap: anywhere; }
+      @media (prefers-reduced-motion: reduce) {
+        .fb-send { transition: none; }
+      }
+
+      /* ---------- Footer ---------- */
+      footer {
+        margin-top: 60px;
+        text-align: center;
+        border-top: 1px solid var(--line);
+        padding-top: 34px;
+      }
+      .closing {
+        font-family: var(--serif);
+        font-style: italic;
+        font-size: clamp(21px, 5.4vw, 26px);
+        color: var(--gold-soft);
+        max-width: 640px;
+        margin: 0 auto;
+        line-height: 1.55;
+      }
+      .credit {
+        margin-top: 20px;
+        font-size: 16px;
+        letter-spacing: 0.08em;
+        color: var(--ink-faint);
+      }
+      .seal {
+        margin-top: 10px;
+        font-size: 14px;
+        letter-spacing: 0.04em;
+        color: var(--ink-faint);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .open-btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header>
+        <div class="rule" aria-hidden="true"><span>✦ ✦ ✦</span></div>
+        <h1>NICK SANTIAGO</h1>
+        <p class="subtitle">Photographer · Creator — Tokyo, Japan</p>
+        <div class="clock-block">
+          <div class="clock" id="clock" aria-label="Current time in Tokyo">--:--<span class="sec">:--</span></div>
+          <div class="date-line" id="dateline">Tokyo, Japan</div>
+        </div>
+      </header>
+
+      <section class="stats" aria-label="At a glance">
+        <div class="stat"><b>100</b><span>Apps</span></div>
+        <div class="stat"><b>372</b><span>Repositories</span></div>
+        <div class="stat"><b>14</b><span>Books</span></div>
+        <div class="stat"><b>2</b><span>Festival Days Documented</span></div>
+      </section>
+
+      <h2 class="section-title">MY APPS</h2>
+      <p class="section-sub">One hundred apps, built by hand — tap OPEN to step inside.</p>
+
+      <div class="cards">
+
+        <article class="card card-guardian">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🛡️</div>
+            <div>
+              <h3>SAFEWAY GUARDIAN<span class="sos-chip">SOS</span></h3>
+              <p class="tagline">“Every second counts. Stay safe.”</p>
+            </div>
+          </div>
+          <p class="desc">Free disaster-safety guide for Japan — SOS, evacuation, live earthquake feed, voice command, EN / JA / ES.</p>
+          <a class="open-btn" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-procut">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🎬</div>
+            <div>
+              <h3>PROCUT STUDIO</h3>
+              <p class="tagline">“Cut. Create. Conquer.”</p>
+            </div>
+          </div>
+          <p class="desc">Third Edition — THE BENCH DESK on top: four bench-tested powers (auto silence cut, pre-edit QC, one-pass grade, hook builder) above the Agent Desk and the full manual editor. Cut. Create. Conquer.</p>
+          <a class="open-btn" href="https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-snapmagic">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">✨</div>
+            <div>
+              <h3>SnapMagic</h3>
+              <p class="tagline">“Edit Smarter. Create Faster.”</p>
+            </div>
+          </div>
+          <p class="desc">Photo editor — one-tap enhance, filters, before/after, photos into videos, social sizes. First Edition.</p>
+          <a class="open-btn" href="https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-universe">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌌</div>
+            <div>
+              <h3>Nick's GitHub Universe</h3>
+              <p class="tagline">“372 experiments · one imagination.”</p>
+            </div>
+          </div>
+          <p class="desc">Every public repository, grouped into 14 worlds — the foundation for future technology.</p>
+          <a class="open-btn" href="https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+          <a class="sub-link" href="https://github.com/nickjaimes" target="_blank" rel="noopener">GitHub profile: github.com/nickjaimes&nbsp;↗</a>
+        </article>
+
+        <article class="card card-band">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🎸</div>
+            <div>
+              <h3>SG AI BAND</h3>
+              <p class="tagline">“Can't sing? Can't write? Can't play? No problem.”</p>
+            </div>
+          </div>
+          <p class="desc">Your story becomes a song — real composed lyrics, a real generated melody, Lyric Voice, and Sing With The Band.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-event">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🎥</div>
+            <div>
+              <h3>EVENT STUDIO</h3>
+              <p class="tagline">“The studio that knows it's a festival.”</p>
+            </div>
+          </div>
+          <p class="desc">Fourth Edition — THE DIRECTOR'S BOARD lays out program templates for festivals, weddings and more, and the RUN SHEET builds itself from your program. New film powers: transitions in Gentle Fade, Dip to Black or Straight Cut, and Photo Fit — Show Whole Photo, nothing cropped.</p>
+          <a class="open-btn" href="https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-cyber">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🛡️</div>
+            <div>
+              <h3>SG CYBER SHIELD X</h3>
+              <p class="tagline">“AI-Assisted Hybrid Cyber Defense.”</p>
+            </div>
+          </div>
+          <p class="desc">Second Edition — Shield Score rises as you complete your baseline, the on-device Scam Shield checks suspicious messages for HIGH DANGER / WATCH OUT / NO RED FLAGS verdicts, Lockdown Mode opens official recovery doors, and the Weekly Shield Check-Up keeps you ready. Your security alerts in one incident timeline, explained in plain words — and containment steps only you approve.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-architect">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📐</div>
+            <div>
+              <h3>BUSINESS ARCHITECT / ENGINEER</h3>
+              <p class="tagline">“Design the business. Engineer the system.”</p>
+            </div>
+          </div>
+          <p class="desc">Second Edition — Drop &amp; Agent: drop a business proposal in one box, and the Agent draws the full blueprint — seven pillars, money, risks, and the 90-day build order.</p>
+          <a class="open-btn" href="https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-herbal">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌿</div>
+            <div>
+              <h3>HERBAL GUARDIAN</h3>
+              <p class="tagline">“The plants are near, when the hospital is far.”</p>
+            </div>
+          </div>
+          <p class="desc">Tell the problem — in English or Tagalog — and traditional herbal options appear, from the Philippine DOH's 10 approved medicinal plants. With preparation steps, honest cautions, and red flags that send you to the health center.</p>
+          <a class="open-btn" href="https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-calamity">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📍</div>
+            <div>
+              <h3>CALAMITY REPORT</h3>
+              <p class="tagline">“So your loved ones know.”</p>
+            </div>
+          </div>
+          <p class="desc">For the Philippines and Japan, in English, Tagalog and Japanese: tap I'M SAFE, I NEED HELP, or LOOKING FOR SOMEONE, add your location, and get a clean report and status card to publish where your family is searching.</p>
+          <a class="open-btn" href="https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-medic">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🩺</div>
+            <div>
+              <h3>COMPUTER MEDIC</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — first aid for a slow Mac. Tell the symptom, run safe copy-paste check-ups, then compose a case file for Muse to read. Born from Nick's own tired old Mac — and the friend who taught him, line by line.</p>
+          <a class="open-btn" href="https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-bpdiary">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">💓</div>
+            <div>
+              <h3>BP DIARY — Public Edition</h3>
+            </div>
+          </div>
+          <p class="desc">Public Edition — the blood-pressure diary for everyone. Record morning and evening readings; it computes the averages for you. Your numbers live only in your own phone.</p>
+          <a class="open-btn" href="https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-buildmaster">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🏗️</div>
+            <div>
+              <h3>SG BUILDMASTER</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — drop a house, building or infrastructure project, and the Agent assembles the full professional crew and draws the complete proposal plan.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-jobfinder">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🔎</div>
+            <div>
+              <h3>SG JOB FINDER</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — the compass for job hunters. The best doors mapped plainly, the fastest honest roads to work, and a Finder Desk where the Agent searches today's real openings. Part-time, full-time — food on the table first.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-travel">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">✈️</div>
+            <div>
+              <h3>SG TRAVEL</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — every journey planned before your feet leave the ground. Describe the trip and the Agent draws it day by day, with the real booking doors and a packing room.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-radar">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📡</div>
+            <div>
+              <h3>SG MARKET RADAR</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — see the whole market from above. Stocks, ETFs, NISA, gold and more, mapped plainly in English and Japanese — guidance and education only; this radar never buys or sells.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-daybook">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📖</div>
+            <div>
+              <h3>SG DAYBOOK</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — scheduler and diary bound in one book. Today's plans and today's page, with voice writing, photos, and links to your Drive and social treasures. It cannot ring, but it never forgets.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-learnprog">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">💻</div>
+            <div>
+              <h3>SG LEARN PROGRAMMING</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — learn programming from basic to professional. The Ladder, language doors for HTML, CSS, JavaScript and Python, real starter lessons, and a JavaScript playground that runs right in the page.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-career">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🧭</div>
+            <div>
+              <h3>SG CAREER ADVISER</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — find the work that fits the life. The Compass, six Roads, the Level-Up Ladder, and BEFORE YOU PAY — the Money Guard that tests a road before you buy the shoes.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-familytree">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌳</div>
+            <div>
+              <h3>SG FAMILY TREE ARCHIVE</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — the family archive for vast, scattered Filipino families. Five generations on one tree, memorial cards for those who passed, and reunion cards for the ones still lost.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-atlas">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌏</div>
+            <div>
+              <h3>SG KNOWLEDGE ATLAS</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — an encyclopedia that maps its knowledge honestly: 23 plain-words entries on its shelves, doors to Wikipedia and the great free libraries, and a Knowledge Desk that never invents a fact.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-ledger">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📒</div>
+            <div>
+              <h3>SG LEDGER</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — every yen written down, nothing hides. Income and expenses on your own phone, monthly totals that add themselves, and a tax-time summary ready for your 税理士.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-legal">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">⚖️</div>
+            <div>
+              <h3>SG LEGAL COMPASS</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — know the door before you need it. Plain-words orientation for work, money, contract, housing, family and trouble problems, the real free doors of Japan (法テラス, 188, #9110), and a Law Desk that never invents a law.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-health">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🩺</div>
+            <div>
+              <h3>SG HEALTH DESK</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — information calms, doctors heal. Red flags first with a giant 119 button, the #7119 nurse line, plain-words orientation for everyday troubles, and a Health Desk that listens — text and voice.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-promo">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📣</div>
+            <div>
+              <h3>SG PROMO DESK</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — a true story, told loudly. An honest advertiser for products, events, groups, services and apps: an Instant Draft announcement from your own true facts, the free channels map, and a campaign week that works.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-shopping">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🧺</div>
+            <div>
+              <h3>SG SHOPPING BUDDY</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — the friend who walks beside you in the store. Where everything lives in Japan's shops, what to look for before you buy, the two expiry dates, price sense — and a shopping list that rides in your pocket.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-massage">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🖐️</div>
+            <div>
+              <h3>SG DIY MASSAGE TUTORIAL</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — when pain strikes at work or on the go, your own two hands are the first clinic. Eight step-by-step tutorials with true pressure points, six styles from Shiatsu to Hilot, a relief timer — in English, Japanese and Spanish.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-cooking">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🍳</div>
+            <div>
+              <h3>SG COOKING TUTORIAL</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — a whole cooking school in your pocket. Seventeen real recipes from two homes, shelves by mood, homeland, occasion, region and what's in your fridge — plus the Lucky Pot and the Founder's Table. In English, Japanese and Spanish.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-nihongo">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🈁</div>
+            <div>
+              <h3>SG NIHONGO &amp; KANJI</h3>
+            </div>
+          </div>
+          <p class="desc">First Edition — learn the writing of the country you live in. Full hiragana and katakana charts, a flashcard deck, a ladder of 40 first kanji, survival phrases and the free roads to fluency.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-camera">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📷</div>
+            <div>
+              <h3>SG CAMERA TREASURES</h3>
+            </div>
+          </div>
+          <p class="desc">The hunter's guide to Japan's second-hand camera kingdom — the famous shops, the honest grades, and the checks before you fall in love.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-fashion">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">👗</div>
+            <div>
+              <h3>SG FASHION DESIGN</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual atelier — Philippine and Japanese heritage cloths, silhouettes, colour palettes, and a Design Desk that writes tailor-ready briefs.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-shootereye">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">👁️</div>
+            <div>
+              <h3>SG SHOOTER'S EYE</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual school of photography and videography — the exposure triangle with a working simulator, composition, stage and video craft, and the founder's own field kit.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-travelbuddy">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🧳</div>
+            <div>
+              <h3>SG JAPAN TRAVEL BUDDY</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual companion for travelling in Japan — trains and IC cards, seven destinations, food, manners, seasons, and a Trip Desk that writes your day-by-day plan.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-philbuddy">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🇵🇭</div>
+            <div>
+              <h3>SG PHILIPPINES TRAVEL BUDDY</h3>
+            </div>
+          </div>
+          <p class="desc">The Japan Buddy's mirror — trilingual (English · Filipino · 日本語), seven destinations from Manila &amp; Intramuros to Cebu, Boracay, Palawan–El Nido, Bohol, Baguio and Siargao, a Trip Desk that writes day-by-day plans, Words for the Road, and help doors for 911 and Red Cross 143.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-eventguide">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📸</div>
+            <div>
+              <h3>SG EVENT PHOTOGRAPHERS/<wbr>VIDEOGRAPHERS GUIDE</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual field guide (English · 日本語 · Español) teaching Nick's own method — Photo &amp; Video Playbooks, a tap-to-pack Gear Checklist, a Shot List Builder, On the Day, and After the Event.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-cameradiy">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🔧</div>
+            <div>
+              <h3>SG CAMERA DIY MAINTENANCE</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual bench book (English · 日本語 · Español) for safe DIY camera care — three Brand Desks (Nikon · Canon · Sony) with each maker's true sensor-cleaning menu paths, step-by-step jobs, a tap-to-tick Care Schedule, and the Know Your Limit red list.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-standout">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📸</div>
+            <div>
+              <h3>SG STANDOUT CAMERA</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual guide (English · 日本語 · Español) answering which camera stands out for every event, location and scenario — a working Camera Finder (event × light × photo/video), a 12-card Scenario Board, the Five Camera Classes, Nick's Own Kit, and Six Rules Before You Spend.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-shootersmap">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🗾</div>
+            <div>
+              <h3>SG SHOOTER'S MAP JAPAN</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual shooter's map of Japan (English · 日本語 · Español) — a real map with 17 proven shooting locations (Chureito Pagoda, Fushimi Inari, Shirakawa-go, the snow monkeys and more), each with the shot to hunt, best hour, best season, gear tip and Directions buttons, plus Shoot-by-Season and Shooter's Manners.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-propertycompass">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🧭</div>
+            <div>
+              <h3>SG PROPERTY COMPASS</h3>
+            </div>
+          </div>
+          <p class="desc">A tutorial guide to buying property, new or second-hand, in Japan and the Philippines — an interactive compass (country × buyer × property) giving plain verdicts, the Japan and Philippines buying roads with true costs, New vs Second-hand, Red Flags, and Papers &amp; Words.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-property-compass-ixk6orxlxe2hi8/5u3Vnwo5copyEvl-4TbT-u0EDbhMfCS6hq9A3HKYQtM" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-budgetwise">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">💰</div>
+            <div>
+              <h3>SG BUDGET WISE</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual budget planner (English · 日本語 · Español) for any situation or event — ten ready plans (wedding, travel, monthly home, emergency, small business and more), Smart Allocate that trims nice-to-haves first and feeds the safety cushion, Tight-Budget Mode for small budgets, in ¥ / ₱ / $.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-worldtravel">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌍</div>
+            <div>
+              <h3>SG WORLD TRAVEL BUDDY</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual world travel companion (English · 日本語 · Español) — 11 destinations with real photos, each showing ✓ THE GOOD and ⚠ BE AWARE panels, a World Awareness Room of universal scams, live world clocks, a currency converter, a budget estimator and a packing planner.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-cookingplanner">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🍳</div>
+            <div>
+              <h3>SG COOKING PLANNER</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual cooking planner (English · 日本語 · Español) built on budget and ingredient availability — set a budget in ¥ / ₱ / $, tap what's in your kitchen, and 10 Filipino &amp; Japanese dishes re-rank by match %, building a plan with a within/over-budget verdict and a shopping list that buys only what's missing.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-retirement">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌅</div>
+            <div>
+              <h3>SG RETIREMENT PLANNER</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual retirement planner (English · 日本語 · Español) for people worried about a small pension and sickness — a Pension Check calculator that shows the monthly gap and how to close it, six honest levers, a Health Shield sickness-readiness checklist, an Enjoy Life room, and a decade-by-decade roadmap.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk9y6Q1VSKN90TVM0Pr5AeKuksew" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-peoplecircle">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">⭕</div>
+            <div>
+              <h3>SG PEOPLE CIRCLE</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual members tracker (English · 日本語 · Español) for every circle of life — Family, Community, Society and Company rooms with live member counts, member cards with tap-to-call and tap-to-email, a Birthdays countdown room, and Back Up &amp; Restore; each visitor's roster lives only on their own device.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-stormchaser">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">⛈️</div>
+            <div>
+              <h3>SG STORM CHASER</h3>
+            </div>
+          </div>
+          <p class="desc">A trilingual live storm-tracking companion (English · 日本語 · Español) — live Open-Meteo instruments for 11 Japanese cities plus GPS and search, wind dial and Beaufort scale, gusts and pressure trend, a colour-coded storm status banner, 24-hour chart, Typhoon Desk doors to JMA / Windy / JTWC and SAFEWAY GUARDIAN, storm safety rules and a Chaser's Field Log.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-ticketchaser">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🎫</div>
+            <div>
+              <h3>SG BUDGET TICKET CHASER</h3>
+            </div>
+          </div>
+          <p class="desc">A big-print fare hunter across all four ways to travel — airlines, bullet trains, ships/ferries and highway buses — with a Chase Board comparing routes against your budget, real booking doors, discount tricks (EX Hayatoku, Ekinet Tokudane, ferry early-bird, night-bus bargains) and a Chase List that tracks target prices and total savings; no invented prices, every fare checked live on the operator's own site.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-elibrary">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📚</div>
+            <div>
+              <h3>SG eLIBRARY</h3>
+            </div>
+          </div>
+          <p class="desc">A professional navy-and-gold business library where every one of Nick's 46 apps is bound as its own book — 46 volumes, 6 collections, 184 chapters — with SAFEWAY GUARDIAN as featured Book of the Collection, search and collection filters, a full book reader, and a downloadable catalogue.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-morningboard">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">☀️</div>
+            <div>
+              <h3>SG MORNING BOARD</h3>
+              <p class="tagline">“Where everyone feels relaxed and energetic for the day's battle.”</p>
+            </div>
+          </div>
+          <p class="desc">Your whole morning on one screen — a big live clock with a personal greeting, live weather, NHK World headlines, your work schedule with a live shift status, a latest-earthquake glance and the morning BP reminder — fully customizable (name, weather city or GPS, your own shift, panel switches, light/dark theme), sized for phone, computer and smart TV.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-office">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🏢</div>
+            <div>
+              <h3>SG OFFICE</h3>
+            </div>
+          </div>
+          <p class="desc">One desk with eight working tools — Quick Notes with four templates (Meeting Notes, Daily Report, Email Draft, Business Letter), a Task Board, a Focus Timer, a big-button Calculator, Text Tools, a Meetings &amp; Deadlines planner, a Converter, and Office Doors to Drive, Docs, Sheets, Slides, Gmail, Calendar, Meet, Translate and Keep.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-healthrisk">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🩺</div>
+            <div>
+              <h3>SG HEALTH RISK AWARENESS</h3>
+            </div>
+          </div>
+          <p class="desc">A national public-health awareness campaign in big clear print — red flags with tap-to-call 119, then Know the Risk (lifestyle risks + infectious diseases incl. COVID-19 and flu), Spot the Signs (stroke F.A.S.T.), Protect Yourself &amp; Others, and When to Seek Care (119 / #7119 / clinic / 保健所), plus a BP checker, BMI calculator and Daily Habits Self-Check. Education only, never a diagnosis.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-frontline">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🖥️</div>
+            <div>
+              <h3>SG DIGITAL FRONTLINE</h3>
+            </div>
+          </div>
+          <p class="desc">A cyber technology breaking-news board in big clear print — real tech headlines across the Cyber, AI, Gadgets and Policy desks, a Cyber Alert Board with current threats and severity scores, a Protect Yourself guide, and Newsroom Doors to the live sources. This edition is an honestly-stamped snapshot gathered Dec 4, 2026.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-digital-frontline-wc6oxb9xoeleq/31o9sbL682cpgimAF05P1tnRoc_6QR-bUkLZRV68oKo" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-coreos">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">💠</div>
+            <div>
+              <h3>SG CORE OS</h3>
+              <p class="tagline">“Easy to understand, built to serve.”</p>
+            </div>
+          </div>
+          <p class="desc">The founding dream from more than a year ago, now standing in line with the whole fleet — the human-centric OS vision: sgcsd at the core, TRINITY AI as the mind, EAGLE EYE sensors, SG CYBER SHIELD X security, and Observe / Protect / Lockdown modes. A working SG-command console, the seven SG modules, the Evolution of Linux essay, the full fleet with OPEN links, and a gallery of Nick's three original dream boards.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-holidayplanner">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🏖️</div>
+            <div>
+              <h3>SG HOLIDAY PLANNER</h3>
+            </div>
+          </div>
+          <p class="desc">A big-print holiday planner — a live countdown to the next holiday, Japan 2026–2027 and Philippines 2026 calendars with real official data, a Stretch Your Leave tool that turns paid-leave days into the longest possible break, and a My Holiday Plan board with a budget-and-savings tracker, a day-by-day itinerary and packing checklists.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-lookbook">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">👗</div>
+            <div>
+              <h3>SG LOOKBOOK</h3>
+            </div>
+          </div>
+          <p class="desc">A big-print style guide for every event — complete looks for 10 occasions with outfits, hairstyles for her and him, and matching nail colours and styles, plus a Hair Studio, a Nail Bar, a Dress Code Decoder, and a Build My Look card maker.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-quantum">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🔐</div>
+            <div>
+              <h3>QUANTUM GUARDIAN PRO</h3>
+            </div>
+          </div>
+          <p class="desc">The GUI dashboard of Nick's GitHub security engine — a live watcher console running the real TRINITY fusion risk maths, Scan a File, the Quarantine Vault, and adjustable thresholds.</p>
+          <a class="open-btn" href="https://muse.ai/s/quantum-guardian-pro-gxd6oxixdxtgc9w/t36ahOCRvsQXhS35bIjNQUJk5izDiqvFCi91B66bavI" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-quantumos">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">⚛️</div>
+            <div>
+              <h3>SG QUANTUM OS</h3>
+            </div>
+          </div>
+          <p class="desc">Nick's protection-first OS from his GitHub line — Ten Core Qualities, a working Elemental Balance Monitor, QUANTUM GUARDIAN PRO as its security core.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-quantum-os-kc6oxjxxxiexguxg/HPf52O4YEDNe0tknh6dIODdWpOxYdx2D8G8Moaj1xGw" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-safewayos">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🐎</div>
+            <div>
+              <h3>SAFEWAY-OS</h3>
+              <p class="tagline">The Triarchic Intelligence OS — Three Brains, One System (Stallion · Ant · Crow)</p>
+            </div>
+          </div>
+          <p class="desc">Nick's Triarchic Intelligence OS — three brains thinking as one system: the Stallion for sovereign power, the Ant for collective intelligence, and the Crow for adaptive innovation, held together by the Orchestrator.</p>
+          <a class="open-btn" href="https://muse.ai/s/safeway-os-cv6oxmixywxkkxw/PIrxTzdbWS-addP30ByU-kDdhbjRQAXrpX4aQAEeBoo" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-aegisos">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🛡️</div>
+            <div>
+              <h3>AEGIS-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The living edition of the AEGIS repo — Adaptive Evolutionary General Intelligence System: Trinity AI Core (Analytical · Creative · Ethical), Smart Adapt, FECORA Core and the Ten Sectors.</p>
+          <a class="open-btn" href="https://muse.ai/s/aegis-os-xfxh6oxy5xpxjxyxd9/iB1ShcDBAycyZiRtfhxZIg84Sc6msijwROxG2QplPao" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-osgate">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🚪</div>
+            <div>
+              <h3>SG OS GATE</h3>
+            </div>
+          </div>
+          <p class="desc">One screen, every living OS — big doors to SG CORE OS, SG QUANTUM OS, SAFEWAY-OS and AEGIS-OS. Tap one to enter, come back, choose again.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-aethermind">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🧠</div>
+            <div>
+              <h3>AETHERMIND-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The Quantum-Biological Fusion OS — Trinity AI Core, Eagle Eye Vision, the Four Elemental Framework and Seven Layers, running every world's apps.</p>
+          <a class="open-btn" href="https://muse.ai/s/aethermind-os-xgxb6ox0xgxwxvtja/o0b3ia27IKO9oSfS1tVDlmPfVJqFfRodpU2tO-ga8fc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-pentarchon">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌍</div>
+            <div>
+              <h3>PENTARCHON-OS</h3>
+            </div>
+          </div>
+          <p class="desc">Elemental Computing — Earth, Water, Fire, Air and Quintessence, the Triad of Michael, Gabriel and Raphael. From Many Platforms, One Intelligence.</p>
+          <a class="open-btn" href="https://muse.ai/s/pentarchon-os-xkh6p03ixvskxm/2QrBCyVUI-arRHgJSngNNICENCRivnpI7yYY7Yl_Oy0" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-elements">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🔥</div>
+            <div>
+              <h3>ELEMENTS-OS</h3>
+            </div>
+          </div>
+          <p class="desc">Wu Xing computing — Wood, Fire, Earth, Metal and Water in balance. Computing in harmony with nature, not against it.</p>
+          <a class="open-btn" href="https://muse.ai/s/elements-os-ixf6p0textx06xu/6xNCwZm52jcCs_tyP93yCG_ZuufyIkGeUpOf8fMKcqM" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-quenneaios">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">👑</div>
+            <div>
+              <h3>QUENNE-AI-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The Quantum-Edge-Neuromorphic Engine — the cognitive OS for embodied intelligence. The future is not artificial. It is cognitive.</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-ai-os-jq6p0xkaymed/bXlntfb7DLubKmVOW7NjVVTW_5TJMm9cwuN_8a3GZiQ" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-triarch">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🏛️</div>
+            <div>
+              <h3>TRI-ARCH-AI-OS</h3>
+            </div>
+          </div>
+          <p class="desc">TAOS, the distributed meta-OS — Classical, Photonic AI and Quantum computing under one coherence-aware scheduler.</p>
+          <a class="open-btn" href="https://muse.ai/s/tri-arch-ai-os-hg6p1exuxkxoc3/oqOsIrqqj9uZL2BOZcj3Dk9Iiw39FZfd0ORM63cPprU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-triform">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌿</div>
+            <div>
+              <h3>TRIFORM-INTELLIGENCE-OS</h3>
+            </div>
+          </div>
+          <p class="desc">T-OS, the biological operating system — Stallion leads, Crow investigates, Ants heal: self-adapting, self-healing computing.</p>
+          <a class="open-btn" href="https://muse.ai/s/triform-intelligence-os-xub6p3xw3xwxcqxk/U5I64Ok3gJqtNCZ_9rdiysqS7vV73117ZKyFO-fRI_w" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-trinity">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🔺</div>
+            <div>
+              <h3>SG-TRINITY-OS</h3>
+            </div>
+          </div>
+          <p class="desc">TRINITY OS — alive, aware, intelligent: three minds in council, Eagle Eye watching, ant colonies healing, five elements in harmony.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-trinity-os-df6p4bxyqxoxw7/SLMa9lzYoiv-fbfWgPsmIeTJat9QgW1rDnD2fp6HABU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-quantumbio">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🧬</div>
+            <div>
+              <h3>QUANTUM-BIOLOGICAL-OS</h3>
+            </div>
+          </div>
+          <p class="desc">Quantum computing fused with living systems — a computer that works like the human body: organs, homeostasis, and an immune response that heals itself.</p>
+          <a class="open-btn" href="https://muse.ai/s/quantum-biological-os-sf6p5n9bxoxz8/qGmqy-eaYhfkobZl-Its_vAnCArzwyF6RszeJCQ8rqc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-quantum6g">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📡</div>
+            <div>
+              <h3>QUANTUM-6G-AI-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The quantum-native operating system for the 6G era — networks that think at the speed of light: Triad Intelligence, five elemental forces, and universal protection for all consciousness.</p>
+          <a class="open-btn" href="https://muse.ai/s/quantum-6g-ai-os-lv6p5xg8xyq5xn/wPGeSsHygTmXiziwtRttlQZEU7yY2bIRg8IV5VRJqNg" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-dualcore">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">⚖️</div>
+            <div>
+              <h3>DUAL-CORE-OS</h3>
+            </div>
+          </div>
+          <p class="desc">Two cores, one system — Fusion Core α and Booster Core β beating as one, with the Trinity AI of Analytical, Emotional and Creative minds. When data fuses, intelligence ignites.</p>
+          <a class="open-btn" href="https://muse.ai/s/dual-core-os-wxl6p5xynnxtxh0/QBehl-UMILwDZLyaz8gukERapnMv9YfS-BzED2znwvQ" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-linux">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🐧</div>
+            <div>
+              <h3>QUENNE-LINUX-AI-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The QUENNE family's Linux-hearted edition — an enhanced kernel governed by the TRIAD AI: Michael the Ethical, Gabriel the Strategic, Rafael the Protective, over a neuromorphic fabric of 1,024 cores.</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-linux-ai-os-hz6p7xwxndxoxxxr/LrV6LTLjRYhvVhcVU0EyTvHZB7nTnlOeTLBzmhvQoSw" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-stellaris">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">⭐</div>
+            <div>
+              <h3>STELLARIS</h3>
+            </div>
+          </div>
+          <p class="desc">The star-born edition — the Conscious Starship Initiative: a Quantum-Neuromorphic-Classical Trinity, the CELEBRA-Q ecosystem of living programs, a self-healing hull and warp navigation. “We go not merely to explore new worlds, but to become new kinds of minds.”</p>
+          <a class="open-btn" href="https://muse.ai/s/stellaris-xcf6p8iowxduk/oZdaWgv68wRZFH-s4OZXbeAp0uD-Njn67PXmT4bRa18" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-organos">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌱</div>
+            <div>
+              <h3>ORGANOS</h3>
+            </div>
+          </div>
+          <p class="desc">The organic edition — the Digital Organism OS: a Metabolic Kernel feeding processes from its ATP energy pool, a Homeostatic Core, a two-layer Immune System and an Epigenetic Filesystem, under the Digital Organism Rights Charter. “Biology is not a feature — it's the foundation.”</p>
+          <a class="open-btn" href="https://muse.ai/s/organos-rh6p97iflpj/qdjoPSa7JhNivZn4PxWj3czNNXyHDXT1c63nlrzIL0g" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-stallion">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🐎</div>
+            <div>
+              <h3>SG-STALLION-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The power edition — the supreme power engine of the Safeway Guardian Ecosystem: “The MUSCLE of SG QUANTUM OS v3.0,” running on an immutable Fedora Core foundation, with TRINITY AI, EAGLE EYE and SG CYBER SHIELD modules — and the Gallop Chamber, where the stallion surges to full power.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-stallion-os-es6p9xqbxkxcdxk/VfQTAb4tpksydWVCLLZLhZFyeSF1Kcd1K-bLRsIaJH4" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-hisos">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🛰️</div>
+            <div>
+              <h3>SG-HIS-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The hybrid edition — the next-generation AI-native OS for Hybrid Intelligent Systems: Quantum, Neuromorphic, Classical and Symbolic minds fused in one system, deciding together in the Fusion Chamber — with its Resident Mind, SG-HIS-LLM, beside it from day one.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-his-os-nxq6pkxpdl8bz/pdyQKzw3dGPfoUP5ofVrCspHWguMebimph9VMP0_u1s" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-quennespace">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🛰️</div>
+            <div>
+              <h3>QUENNE-Space-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The orbital edition — “The Orbital Operating System for Humanity”: the QUENNE family's space operating system, waking the orbit itself — with its Resident Mind beside it from day one.</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-space-os-xhxl6pyxjxgdxkaxf/dmAS9l5HfcwN1ut097rTGl_XYHRVAdnWkU_qgFOtpI8" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-circleguardian">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">👥</div>
+            <div>
+              <h3>SG PEOPLE CIRCLE + SAFEWAY GUARDIAN</h3>
+              <p class="tagline">“Every circle. Every member.”</p>
+            </div>
+          </div>
+          <p class="desc">Two doors in one, bilingual EN / 日本語 — sign up as ADMINISTRATOR or MEMBER to run your circle, with the full SAFEWAY GUARDIAN built in: SOS calls, I'm Safe, lifelines, evacuation and live Asaka weather. Sponsored by JP CHANNEL.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-people-circle-safeway-guardian-xexo6pxnxbv5hxkxo/-h7VsXIUPofixkrvhTgGNd8OIlBnLd09wEBQLBigmQk" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-quennemed">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🏥</div>
+            <div>
+              <h3>QUENNE-MED-AI-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The medical edition — a quantum-neuromorphic medical AI operating system design, bilingual EN / 日本語 and education-only: how a caring medical OS could perceive, reason and keep people safe — learning and warning, never diagnosing.</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-med-ai-os-lb6pxtjxjrx03d/KwNdepkTMBE3MToz4AOFuC1aKDb5bmU2c33HqzWwbcg" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-corona">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🦠</div>
+            <div>
+              <h3>CORONA-PROTOCOL-OS</h3>
+            </div>
+          </div>
+          <p class="desc">The pandemic edition — a coronavirus protocol operating system design, bilingual EN / 日本語 and education-only: born from the founder's own COVID experience, reverse-engineering the problem to help people — preparedness and protection, never diagnosing.</p>
+          <a class="open-btn" href="https://muse.ai/s/corona-protocol-os-zxr6pxu0vxtcrxd/ZGDl6soaWtyqJDE6mkBVeINMnVbPO41BUlMI3NsPOeQ" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-scheduler">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📋</div>
+            <div>
+              <h3>SG REALTIME EVENT SCHEDULER</h3>
+            </div>
+          </div>
+          <p class="desc">The live program board — a bilingual EN / 日本語 event board any organizer can run: set the event's name, date and venue, add timed sessions per stage, and the board shows what is on NOW, what is NEXT with a live countdown, and dims what's finished — with a stage filter, a print view, and a hotline corner: Police 110 and Ambulance / Fire 119 tap-to-call, plus the organizer's own contacts.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-realtime-event-scheduler-xdh6q5cxgxyhyxj/kMvr31Cl5FCJf-i5eLG-PstVzVRHi1MdWCtMK9QahLY" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-university">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🎓</div>
+            <div>
+              <h3>SG WEB APP UNIVERSITY</h3>
+            </div>
+          </div>
+          <p class="desc">The public learning hall of the QUENNE Initiative — where every project is a lesson: all the apps, OSes and works of the fleet, gathered as courses anyone can walk through and learn from.</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-web-app-university-bxn6q6pdxsaxvb/StN419kGs-LnSJSHH95x736qVAdTVcuN1b0mzRU5fsg" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-analytics">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📊</div>
+            <div>
+              <h3>SG UNIVERSITY ANALYTICS</h3>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — The University's own counting house — 79 lessons in 7 faculties, the fleet, the student minds, and the LinkedIn debut, counted honestly from real records.<br />大学自身の集計所——79レッスン・7学部、艦隊、学生マインド、LinkedInデビューを実記録から正直に集計。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-university-analytics-efgh0r/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-energos">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">⚡</div>
+            <div>
+              <h3>QUENNE-ENERGOS</h3>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — The energy edition, the 23rd awakened OS — the Quantum Edge Neuromorphic Energy Operating System: a planetary-scale energy intelligence platform, guided by the Vulcan · Sol · Terra Triad — with its Resident Mind beside it from day one.<br />2026年12月7日——エネルギー版、23番目に目覚めたOS——量子エッジ・ニューロモーフィック・エネルギーOS：Vulcan・Sol・Terraの三位一体に導かれる、惑星規模のエネルギー知能プラットフォーム——レジデント・マインドと共に初日から。</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-energos-xexl6q9xhxxmxjeq/KDt9eWqT2pOX4XhVHM3eGtbhrWw91FgMv5D0j_ZnE3c" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-biofactory">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🫀</div>
+            <div>
+              <h3>QUENNE-MED BIO-FACTORY</h3>
+              <p class="tagline">Autonomous Living-Organ Manufacturing Facility (Concept Edition)</p>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — The bio-factory edition — QUENNE-MED BIO-FACTORY — Autonomous Living-Organ Manufacturing Facility (Concept Edition): a founder's vision of a future facility that could grow living organs — honestly a vision and design concept, for education only; it grows no organs and offers no medical service.<br />2026年12月7日——バイオファクトリー版——QUENNE-MED BIO-FACTORY — 自律型生体臓器製造施設（コンセプト版）：生きた臓器を育てる未来の施設を描く創設者のビジョン——正直に、ビジョンとデザインのコンセプトであり、教育専用です。臓器を育てるものでも、医療サービスでもありません。</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-med-bio-factory-xsb6qbxljk61e/xM96feeNgoCrEnkksx_t1eHTIYcrDKwO6evWZTo0--A" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-marketplace">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🏪</div>
+            <div>
+              <h3>SG MARKETPLACE</h3>
+              <p class="tagline">Post it. Find it. Give it a new home.</p>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — Post merchandise in a professional presentation, browse and search to find what to buy, or advertise products, services and anything — with Giveaways for free items in Japan, bilingual EN / 日本語.<br />2026年12月7日——商品をプロフェッショナルに掲載、探して購入、商品・サービス・何でも宣伝——日本向けの無料譲渡（Giveaways）付き、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-marketplace-vxr6qeyxaxqxqxq9/qQ1pxyArgyvzXeWEbPveas7rk_x_3e9k5-gIfEDi9lY" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-socialcircle">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">👥</div>
+            <div>
+              <h3>SG SOCIAL CIRCLE</h3>
+              <p class="tagline">Your circle. Your data.</p>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — Your own social circle for family and community — your name, your colours, your people, with your data staying on your own device and storage, bilingual EN / 日本語.<br />2026年12月7日——家族とコミュニティのための自分だけのソーシャルサークル——名前も色も仲間も自分で決め、データは自分の端末とストレージに、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-social-circle-xzq6qkxtk8xrpp/Ftrmo7DhS5rz9HD_9ktRxak7pYwBsGIc55bqWTnGu9w" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-supercomputer">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🖥️</div>
+            <div>
+              <h3>QUENNE SUPERCOMPUTER</h3>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — The QUENNE family's supercomputing vision — planetary-scale compute for the awakened OS fleet, bilingual EN / 日本語.<br />2026年12月7日——QUENNEファミリーのスーパーコンピュータ構想——目覚めたOS艦隊のための惑星規模の計算基盤、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-supercomputer-nq6qkxtqxurxyt/5SCQb3M-f8TmBY_shfo4LsTkpRJ1qVbwuvcOlHSV7EA" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-museum">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">💡</div>
+            <div>
+              <h3>MUSEUM OF LIGHT — GENESIS HALL</h3>
+              <p class="tagline">Where light is kept.</p>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — A museum of light you can walk through — the Genesis Hall, with a 3D walk through the founding visions, bilingual EN / 日本語.<br />2026年12月7日——歩いて巡れる光の博物館——創世のホール、創設ビジョンを巡る3Dウォーク付き、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/museum-of-light-genesis-hall-yxj6qkxtw68tu/ldqL2s9EVGjjHhlMpi65lHw13vqQlxNZwviVAswcArQ" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-archive">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🗂️</div>
+            <div>
+              <h3>THE EXPANDED ARCHIVE</h3>
+              <p class="tagline">The gold mine, refined.</p>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — Seven founding visions expounded beside the real world — QTSP, AETHER, Photonic Engine, TCA-AI, Seraph Stack and Orbital Habitat, every number sourced, bilingual EN / 日本語.<br />2026年12月7日——7つの創設ビジョンを現実と並べて詳述——QTSP、AETHER、フォトニックエンジン、TCA-AI、セラフスタック、軌道ハビタット、出典付き、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/the-expanded-archive-xrb6qkxttajuxp/aPkdTGPX9RLOA4bgJwWpgD8CtfH7deBh-eYNV4LCzuo" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-sgchannel">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📺</div>
+            <div>
+              <h3>SG CHANNEL</h3>
+              <p class="tagline">Immediate news when disaster strikes.</p>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — Disaster news and preparedness for Japan, the Philippines and the world, with IMMEDIATE NEWS one tap to JMA, PAGASA, PHIVOLCS, GDACS, USGS and NHK, bilingual EN / 日本語.<br />2026年12月7日——日本・フィリピン・世界のための防災ニュースと備え、IMMEDIATE NEWSで気象庁・PAGASA・PHIVOLCS・GDACS・USGS・NHKへ1タップ、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-channel-xmxj6qkxtmxcxi5c/WJ8DwlZ04YWFV1HQYVH0VZTH235BEGPL5iE97jSi5Co" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-trio">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🔱</div>
+            <div>
+              <h3>SG PEOPLE CIRCLE + SAFEWAY GUARDIAN + SG CHANNEL</h3>
+              <p class="tagline">“Interconnected. Each one helps the other.”</p>
+            </div>
+          </div>
+          <p class="desc">December 7, 2026 — The Trio in one page, bilingual EN / 日本語 — SG CHANNEL's region-aware IMMEDIATE NEWS on top, SG PEOPLE CIRCLE's sign-up, check-in and proof of life in the middle, and the full SAFEWAY GUARDIAN shield underneath: the eyes, the people and the shield, standing together.<br />2026年12月7日——3つが1つのページに、英語／日本語対応——SG CHANNELの地域対応IMMEDIATE NEWSが上に、SG PEOPLE CIRCLEの登録・チェックイン・無事確認が真ん中に、そしてSAFEWAY GUARDIANの盾が土台に：目と、人と、盾が共に立ちます。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-people-circle-safeway-9c75231d-xjxn6qq6uxgiv5/tTXa_5P_iohjV5Bz5nFbN0nViMShBY9qfPqs6AWi9zA" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-webbrowser">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌐</div>
+            <div>
+              <h3>SG WEB BROWSER</h3>
+              <p class="tagline">One bar. Twenty doors.</p>
+            </div>
+          </div>
+          <p class="desc">December 8, 2026 — The fleet's own browser — one big bar, twenty doors, EN / 日本語.<br />2026年12月8日——艦隊専用ブラウザ——大きなバー1つ、20のドア、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-web-browser-xiw6qxexkj2uaxc/okpYvBVAaLd0agSlt4sEu8rnWDPX30bsOoVAsyQ8BXA" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-aerowell">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">💧</div>
+            <div>
+              <h3>AEROWELL</h3>
+              <p class="tagline">Water, shaped by the air — an atmospheric-water concept: humid air → condensation → filtration + UV-C → clean tank. Home, Trail and Community editions, bilingual EN/日本語.</p>
+            </div>
+          </div>
+          <a class="open-btn" href="https://muse.ai/s/aerowell-xpxo6qxsxpxcxqj7xl/p50cSxusnLweA_77swGc1Pmd7-M4Ja0m4-AsfLid6Bg" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-quennegames">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🎮</div>
+            <div>
+              <h3>QUENNE GAMES</h3>
+              <p class="tagline">Ten games. One hall. Learn while you play.</p>
+            </div>
+            <span class="num-badge">№ 93</span>
+          </div>
+          <p class="desc">December 9, 2026 — A bilingual games hall of ten educational games — Quiz, Mini Sudoku, Crossword, Guess the Word, Memory Match, Math Practice, Unscramble, Flags of the World, True or False: Safety Sense and Sequences, EN / 日本語.<br />2026年12月9日——10の教育ゲームが集まるバイリンガルのゲームホール——クイズ、ミニ数独、クロスワード、単語あて、メモリーマッチ、計算れんしゅう、文字ならべかえ、世界の国旗、○×安全センス、数列、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-games-xwm6rmxvxvxkdfxg/OLEEh0qq76ykErT-xmlkvtNTmywI0EDc467xdrqVTAM" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-trinity">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🔷</div>
+            <div>
+              <h3>TRINITY TNMC-AI</h3>
+              <p class="tagline">A tiny chip with a guardian's heart.</p>
+            </div>
+            <span class="num-badge">№ 94</span>
+          </div>
+          <p class="desc">December 9, 2026 — A bilingual learning page about the tiny guardian chip concept — what TRINITY TNMC-AI is, how it could watch over people, and where the idea stands today, honestly labelled concept-stage, EN / 日本語.<br />2026年12月9日——小さな守護チップのコンセプトを学ぶバイリンガルページ——TRINITY TNMC-AIとは何か、どう人を見守れるか、今どこまで来ているかを正直に「コンセプト段階」と明記、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/trinity-tnmc-ai-bxj6rns69jxixn/TAfAM6YgAuuca0Z4yw2jjaZjyH78QD6IgVMrj_dmotU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-earthguardian">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌍</div>
+            <div>
+              <h3>SG EARTH GUARDIAN</h3>
+              <p class="tagline">A Guardian's Earth — spin it, speak to it, see its places.</p>
+            </div>
+            <span class="num-badge">№ 95</span>
+          </div>
+          <p class="desc">December 9, 2026 — A Guardian's Earth you can spin, speak to, and see its places — gold pins, live earthquake lights and voice commands, EN / 日本語.<br />2026年12月9日——回して、話しかけて、場所が見える守護者の地球——金のピン、ライブ地震ライト、音声コマンド、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-earth-guardian-xqp6ruf9axtxkq/UAyqY8oQQ0sj9sGJxDE-4eRoMdw1BmcIzhMjiE32OGg" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-discovery">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🔭</div>
+            <div>
+              <h3>SG MULTIMODAL DISCOVERY ENGINE</h3>
+              <p class="tagline">Many eyes, one understanding.</p>
+            </div>
+            <span class="num-badge">№ 96</span>
+          </div>
+          <p class="desc">December 10, 2026 — The discovery engine that reads papers and code with many eyes — its first real scan is public: neuromorphic computing, papers + code, 71 confirmed signals, EN / 日本語.<br />2026年12月10日——論文とコードを多くの目で読む発見エンジン——最初の実スキャンを公開：ニューロモルフィック・コンピューティング、論文＋コード、71の確認済みシグナル、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-multimodal-discovery-engine-zi6s2piejwxn/VQE0qWhS5GlNCSGGM6r1KfZ2zfqz-87AwMuPLFjpkuc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-connect">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📞</div>
+            <div>
+              <h3>SG CONNECT</h3>
+              <p class="tagline">Two devices, one golden line.</p>
+            </div>
+            <span class="num-badge">№ 97</span>
+          </div>
+          <p class="desc">December 10, 2026 — Two devices joined by a golden line — video calls and file transfer, no sign-up; tested live Dec 10, 2026, EN / 日本語.<br />2026年12月10日——黄金の線でつながる2台のデバイス——ビデオ通話とファイル転送、登録不要；2026年12月10日に実地テスト済み、英語／日本語対応。</p>
+          <a class="open-btn" href="https://nickjaimes.github.io/SG-CONNECT/" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-goldenpath">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🧩</div>
+            <div>
+              <h3>SG GOLDEN PATH</h3>
+              <p class="tagline">One path. Every cell.</p>
+            </div>
+            <span class="num-badge">№ 98</span>
+          </div>
+          <p class="desc">December 10, 2026 — The path puzzle — connect the numbers in order and fill every cell; 9 boards from gentle to master, EN / 日本語.<br />2026年12月10日——パスパズル——数字を順番につなぎ、すべてのマスを埋めよう；やさしい盤からマスター盤まで9つの盤、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/sg-golden-path-exh6s9hqxcxmje/LlNUtoC6aIL_UeO-4JkxNIPPyRrHtZCUGGkQLMcN13o" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-rescue">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🛟</div>
+            <div>
+              <h3>SAFEWAY GUARDIAN — THE RESCUE SYSTEM</h3>
+              <p class="tagline">Find them. Reach them. Keep them alive.</p>
+            </div>
+            <span class="num-badge">№ 99</span>
+          </div>
+          <p class="desc">December 11, 2026 — The chain of rescue in one page — the drone finds them, the robot reaches them, the Cocoon keeps them alive, the base camp shelters them, and the Lifeline Bar feeds them; all six projects with their ingredients and all ten founder posters, honestly labelled vision stage, EN / 日本語.<br />2026年12月11日——救助の連鎖を1ページに——ドローンが見つけ、ロボットがたどり着き、コクーンが命を守り、ベースキャンプが守り、ライフライン・バーが養う；6つのプロジェクトとその材料、創設者のポスター全10枚を収録、正直に「ビジョン段階」と明記、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/safeway-guardian-rescue-system-tb6sslxvxoxbm3/bHLZ_SsYYKLMrPZNJ5wEzmHvGduultpekINQBCwJ8SA" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-aeroduo">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🚁</div>
+            <div>
+              <h3>AERO-DUO</h3>
+              <p class="tagline">Designed to land anywhere — on land or water.</p>
+            </div>
+            <span class="num-badge">№ 100</span>
+          </div>
+          <p class="desc">December 11, 2026 — The two-person eVTOL concept showcase — four ducted rotors, the friendly AERO-AI copilot, a whole-aircraft parachute, battery safety and obstacle sensing, with landing gear for rough rock or calm water; all ten founder boards and the films inside, honestly labelled concept only — testing and certification required, EN / 日本語.<br />2026年12月11日——2人乗りeVTOLのコンセプト・ショーケース——4つのダクテッドローター、フレンドリーなAERO-AI副操縦士、機体全体を守るパラシュート、バッテリー安全と障害物検知、岩場にも穏やかな水面にも着陸できる脚；創設者のボード全10枚と映画を収録、正直に「コンセプトのみ——試験と認証が必要」と明記、英語／日本語対応。</p>
+          <a class="open-btn" href="https://muse.ai/s/aero-duo-xjxm6sxbxwum5xdxb/7X5fBthReo4d6QSGAEX1Gl_himfRqrsjIDGsvcqwhyU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+      </div>
+
+      <a class="card converter-door" href="https://muse.ai/s/sg-converter-lg6tib0cx059/DajVc74VBsklic_fI9fdA2QcMBDbev1BwVmq0GnLZMY" target="_blank" rel="noopener">
+        <div class="card-head">
+          <div class="icon-tile" aria-hidden="true">🔄</div>
+          <div>
+            <h3>SG CONVERTER</h3>
+          </div>
+          <span class="num-badge">№ 101</span>
+        </div>
+        <p class="desc">The fleet's converter toolkit — heavy files pressed light, full quality kept.<br />艦隊の変換ツールキット——重いファイルを軽く圧縮し、品質はそのままに保ちます。</p>
+        <span class="open-btn">OPEN&nbsp;→</span>
+      </a>
+
+      <a class="card vault-door" href="https://muse.ai/s/sg-vault-drive-xzxz6tbxksqxpjx0/HCK8shwC_r-Fyah94Im3OCqCVnxwlvVxwFP4xrRz8WE" target="_blank" rel="noopener">
+        <div class="card-head">
+          <div class="icon-tile" aria-hidden="true">💎</div>
+          <div>
+            <h3>SG VAULT DRIVE — the durable futuristic storage foundation</h3>
+            <p class="tagline">Indestructible · Intelligent · Eternal</p>
+          </div>
+          <span class="num-badge">№ 104</span>
+        </div>
+        <p class="desc">December 12, 2026 — The fleet's foundation stone, standing beside the roster: an optical-crystal memory guarded by TRIAD AI, proclaimed to preserve humanity's knowledge and data as unbreakable intelligence for future generations — with its founding boards, films, Edition 2 and connections inside, EN / 日本語.<br />2026年12月12日——名簿の脇に立つ、艦隊の礎石：TRIAD AIに守られた光学クリスタルメモリ。人類の知識とデータを、壊れることのない知性として未来の世代へ受け継ぐために宣言されました——創設ボード、映画、Edition 2、コネクションを収録、英語／日本語対応。</p>
+        <span class="open-btn">OPEN&nbsp;→</span>
+      </a>
+
+      <a class="card map-door" href="https://muse.ai/s/sg-map-ii6te1xaxgpqxy/NPg8Z1nFFvYSPbyJsHA5FiceKDby461F0bXmifJNY1c" target="_blank" rel="noopener">
+        <div class="card-head">
+          <div class="icon-tile" aria-hidden="true">🗺️</div>
+          <div>
+            <h3>SG MAP</h3>
+          </div>
+          <span class="num-badge">№ 105</span>
+        </div>
+        <p class="desc">The guardian's own map — gold pins, directions for driving, walking and cycling, offline streets.<br />守護者自身の地図——金のピン、車・徒歩・自転車の道案内、オフラインでも使える街並み。</p>
+        <span class="open-btn">OPEN&nbsp;→</span>
+      </a>
+
+      <h2 class="section-title">MY WORKS</h2>
+      <p class="section-sub">The festival, documented in full — and the books on one shelf.</p>
+
+      <div class="cards">
+
+        <article class="card card-quenne">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🏛️</div>
+            <div>
+              <h3>QUENNE INITIATIVE</h3>
+              <p class="tagline">The founder's home</p>
+            </div>
+          </div>
+          <p class="desc">Hybrid Intelligence &amp; Future Infrastructure Innovation — the founder's home: the idea, the flagship SAFEWAY GUARDIAN, the working apps and the drawing board.</p>
+          <a class="open-btn" href="https://muse.ai/s/quenne-initiative-gb6ljhxz61xqxo/KeYCb1membJrJDMcRqMdd6pCqXQpEqVW7thyHuCIGEU" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-repocrew">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🛠️</div>
+            <div>
+              <h3>THE REPO CREW — Overall Report</h3>
+            </div>
+          </div>
+          <p class="desc">December 3, 2026 — the fleet-wide mission report: 285 public repositories audited, 265 of 266 working repos tended across seven waves, ten code packages rescued and verified, zero content lost. What remains waits on one key.</p>
+          <a class="open-btn" href="https://muse.ai/s/repo-crew-overall-report-vxd6nxnxioxn0xdz/ON-gbtwbpjxChYwQjZ1a9iODQdGLDl6fz5MvVkA4gg0" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-festival">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🎉</div>
+            <div>
+              <h3>Philippine Festival Tokyo 2026 — The Complete Documentation</h3>
+            </div>
+          </div>
+          <p class="desc">Rebuilt in SAFEWAY GUARDIAN style — DAY 1 and DAY 2 doors, a room for every performer, starring the Nikon camera photos, with the full Google Drive album.</p>
+          <a class="open-btn" href="https://muse.ai/s/philippine-festival-schedule-xlv6ixixixsipxfn/i9ng7Nrx1FZuM5hewSppI3MqCjt-myFZymAG09M5JRc" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-doc1">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🎞️</div>
+            <div>
+              <h3>PhilFest Media — Documentary (Day 1)</h3>
+            </div>
+          </div>
+          <p class="desc">64 photographs and 13 films in 8 chapters, from the rainy preparations to the finale.</p>
+          <a class="open-btn" href="https://muse.ai/s/philfest-media-documentary-xexf6jxzxbw0os2/gzhC8Vy2SrYolSkcOk0dOEi9N5ykwzrXE8hdSMG4ZV0" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-doc2">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌅</div>
+            <div>
+              <h3>Day 2 — From Sunshine to Sunset</h3>
+            </div>
+          </div>
+          <p class="desc">The Sunday story in 8 chapters, closing with the sunset thank-you.</p>
+          <a class="open-btn" href="https://muse.ai/s/philfest-day-2-the-whole-story-yr6k1bxzhxdexu/wEAchr1J0ux5i-tYLb5saBOX_VtBhXbH57RsqdP_B7U" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-library">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📚</div>
+            <div>
+              <h3>eLIBRARY</h3>
+            </div>
+          </div>
+          <p class="desc">His books on one shelf — the QUENNE Master Architecture Book and its publishing set, 14 documents (opens Google Drive).</p>
+          <a class="open-btn" href="https://drive.google.com/drive/folders/12AhKuNKsylVJyJtj2NOLT_FTxxYQ1-yq" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-jpchannel">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">📺</div>
+            <div>
+              <h3>JP CHANNEL — Japan × Philippines</h3>
+            </div>
+          </div>
+          <p class="desc">Two cultures, one place to stay connected — bilingual stories, sports, culture and community, with his Philippine Festival films, HABI coverage and Filipiniana Royal Collection.</p>
+          <a class="open-btn" href="https://jp-channel-private.lemonyhoop4.chatgpt.site/" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+        <article class="card card-routine">
+          <div class="card-head">
+            <div class="icon-tile" aria-hidden="true">🌅</div>
+            <div>
+              <h3>Daily Work Routine</h3>
+            </div>
+          </div>
+          <p class="desc">His weekday journey from home to the Toshiba Elevator factory — bicycle, sunrise, and the quiet ten-minute walk — told in his own photos and his own words.</p>
+          <a class="open-btn" href="https://muse.ai/s/daily-work-routine-xoxt6lxhxjxghxv84/ntPgc-JBUkEdtfHxJV5IrvhsS-J948lWM-hchZKX67Y" target="_blank" rel="noopener">OPEN&nbsp;→</a>
+        </article>
+
+      </div>
+
+      <section class="feedback" aria-labelledby="feedback-title">
+        <h2 id="feedback-title">💬 Your Voice — Feedback</h2>
+        <p class="fb-invite">Every message is read by the founder, Nick Santiago.</p>
+        <p class="fb-label" id="fb-star-label">Tap a star to rate</p>
+        <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+          <button type="button" class="fb-star" data-star="1" aria-label="1 star">★</button>
+          <button type="button" class="fb-star" data-star="2" aria-label="2 stars">★</button>
+          <button type="button" class="fb-star" data-star="3" aria-label="3 stars">★</button>
+          <button type="button" class="fb-star" data-star="4" aria-label="4 stars">★</button>
+          <button type="button" class="fb-star" data-star="5" aria-label="5 stars">★</button>
+        </div>
+        <p class="fb-thanks" id="fb-thanks" hidden>Thank you for your rating!</p>
+        <div class="fb-chips" role="group" aria-label="Topic">
+          <button type="button" class="fb-chip" data-topic="love" aria-pressed="false">I love it</button>
+          <button type="button" class="fb-chip" data-topic="idea" aria-pressed="false">An idea for you</button>
+          <button type="button" class="fb-chip" data-topic="bug" aria-pressed="false">I found a bug</button>
+        </div>
+        <textarea class="fb-message" id="fb-message" rows="5" placeholder="Write your message here…"></textarea>
+        <button type="button" class="fb-send" id="fb-send">📩 SEND FEEDBACK</button>
+        <p class="fb-honest">The button opens your mail app — nothing is sent until you press send there.</p>
+        <p class="fb-direct">Or write to us directly: safewayguardian@gmail.com</p>
+      </section>
+
+      <footer>
+        <p class="closing">“I may not materialize them all — but someday they can become a foundation for advanced technology.”</p>
+        <p class="credit">Created by Nick Santiago · Nick Santiago Photography</p>
+        <p class="seal">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed</p>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        var clockEl = document.getElementById('clock');
+        var dateEl = document.getElementById('dateline');
+        var timeFmt = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Tokyo', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false
+        });
+        var dateFmt = new Intl.DateTimeFormat('en-US', {
+          timeZone: 'Asia/Tokyo', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+        });
+        function tick() {
+          var now = new Date();
+          var parts = timeFmt.formatToParts(now);
+          var h = '', m = '', s = '';
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].type === 'hour') h = parts[i].value;
+            if (parts[i].type === 'minute') m = parts[i].value;
+            if (parts[i].type === 'second') s = parts[i].value;
+          }
+          clockEl.innerHTML = h + ':' + m + '<span class="sec">:' + s + '</span>';
+          dateEl.textContent = dateFmt.format(now) + ' · Tokyo, Japan';
+        }
+        tick();
+        setInterval(tick, 1000);
+      })();
+    </script>
+
+    <script>
+      /* ---------- Feedback (in-memory only) ---------- */
+      (function () {
+        var fbRating = 0;
+        var fbTopic = "";
+        var FB_TOPICS = {
+          love: "I love it",
+          idea: "An idea for you",
+          bug: "I found a bug"
+        };
+        var fbMessage = document.getElementById("fb-message");
+
+        Array.prototype.forEach.call(document.querySelectorAll(".fb-star"), function (star) {
+          star.addEventListener("click", function () {
+            fbRating = parseInt(star.getAttribute("data-star"), 10);
+            Array.prototype.forEach.call(document.querySelectorAll(".fb-star"), function (s) {
+              s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+            });
+            document.getElementById("fb-thanks").hidden = false;
+          });
+        });
+
+        Array.prototype.forEach.call(document.querySelectorAll(".fb-chip"), function (chip) {
+          chip.addEventListener("click", function () {
+            fbTopic = chip.getAttribute("data-topic");
+            Array.prototype.forEach.call(document.querySelectorAll(".fb-chip"), function (c) {
+              c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+            });
+            if (!fbMessage.value) {
+              fbMessage.value = FB_TOPICS[fbTopic] + " — ";
+              fbMessage.focus();
+            }
+          });
+        });
+
+        document.getElementById("fb-send").addEventListener("click", function () {
+          var subject = "NICK SANTIAGO APP DASHBOARD — Feedback";
+          if (fbRating > 0) { subject += " (★" + fbRating + ")"; }
+          var msg = fbMessage.value;
+          var parts = [];
+          if (fbTopic) {
+            var topicText = FB_TOPICS[fbTopic];
+            var prefix = topicText + " — ";
+            if (msg.indexOf(prefix) === 0) { msg = msg.slice(prefix.length); }
+            parts.push(topicText);
+          }
+          if (msg) { parts.push(msg); }
+          window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+        });
+      })();
+    </script>
+  </body>
+</html>
