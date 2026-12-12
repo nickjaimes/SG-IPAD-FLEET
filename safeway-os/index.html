@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>SAFEWAY-OS — Three Brains, One System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,700;9..144,900&family=Public+Sans:wght@400;600;700;800&family=IBM+Plex+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#0a1633; --navy2:#0f214f; --navy3:#162a5e;
+  --gold:#c9a227; --gold2:#e8c547; --gold-soft:#f5e6b8;
+  --bg:#f2f0e8; --surface:#ffffff; --surface2:#eef0f7;
+  --ink:#101a33; --muted:#4a5570; --line:#d8dbe6;
+  --stallion:#d94f30; --ant:#2e8b57; --crow:#5b4bc4;
+  --radius:18px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#070d1f; --surface:#0f214f; --surface2:#13265c; --ink:#f2ead0; --muted:#b9c0d8; --line:#2a3a6e; }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Public Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);font-size:19px;line-height:1.55}
+a{color:inherit}
+button,[role="button"]{min-height:48px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+h1,h2,h3{font-family:"Fraunces",serif;line-height:1.05;margin:0}
+.mono{font-family:"IBM Plex Mono",monospace}
+
+/* HERO */
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 55%,#1a356e 100%);color:#fff;padding:52px 0 44px;border-bottom:6px solid var(--gold)}
+.hero .kicker{font-family:"IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:var(--gold2);font-weight:700}
+.hero h1{font-size:clamp(52px,10vw,96px);font-weight:900;letter-spacing:-.02em;margin:10px 0 6px;color:#fff}
+.hero h1 span{color:var(--gold2)}
+.hero .tagline{font-size:clamp(20px,3.4vw,28px);font-weight:700;line-height:1.3;max-width:820px;color:#eef0ff}
+.hero .creed{font-size:clamp(19px,2.8vw,24px);font-style:italic;color:var(--gold-soft);max-width:760px;margin-top:16px;line-height:1.4}
+.hero .credit{margin-top:22px;display:flex;flex-wrap:wrap;gap:10px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#fff;padding:10px 16px;border-radius:999px;font-size:16px;font-weight:700}
+.pill.gold{background:var(--gold);border-color:var(--gold);color:#0a1633}
+.hero nav{margin-top:26px;display:flex;flex-wrap:wrap;gap:10px}
+.hero nav a{background:#fff;color:#0a1633;text-decoration:none;font-weight:800;padding:14px 18px;border-radius:12px;font-size:17px;min-height:52px;display:inline-flex;align-items:center}
+.hero nav a.alt{background:transparent;color:#fff;border:2px solid #fff}
+
+/* SECTIONS */
+section{padding:44px 0}
+.sec-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.sec-num{flex:0 0 auto;width:52px;height:52px;border-radius:50%;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:20px;border:2px solid var(--gold)}
+@media (prefers-color-scheme: dark){.sec-num{background:var(--gold);color:#0a1633;border-color:var(--gold)}}
+.sec-head h2{font-size:clamp(30px,5vw,44px);font-weight:900}
+.sec-head p{margin:6px 0 0;color:var(--muted);font-size:19px;max-width:720px}
+
+/* COLLAPSIBLE WINDOWS — every room starts closed, title only */
+section.closed{padding-top:14px;padding-bottom:14px}
+.sec-head{cursor:pointer;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:16px 20px;align-items:center;user-select:none;-webkit-user-select:none}
+.sec-head:hover{border-color:var(--gold)}
+.sec-head:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.sec-chev{flex:0 0 auto;margin-left:auto;width:52px;height:52px;border-radius:50%;background:var(--gold);border:2px solid #0a1633;display:grid;place-items:center;transition:transform .25s ease}
+.sec-chev svg{width:26px;height:26px;display:block}
+section:not(.closed) .sec-chev{transform:rotate(180deg)}
+section.closed .sec-head{margin-bottom:0}
+section.closed .sec-head p{display:none}
+section.closed .sec-body{display:none}
+@media (prefers-reduced-motion: reduce){.sec-chev{transition:none}}
+
+/* DESKTOP / GAUGES */
+.desktop{background:var(--navy);color:#fff;border-radius:22px;padding:26px;border:2px solid var(--gold);box-shadow:0 18px 40px rgba(10,22,51,.25)}
+.clock-row{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px;border-bottom:1px solid rgba(255,255,255,.18);padding-bottom:18px;margin-bottom:20px}
+.clock{font-family:"IBM Plex Mono",monospace;font-size:clamp(36px,7vw,56px);font-weight:700;line-height:1;color:#fff}
+.clock small{display:block;font-size:16px;letter-spacing:.08em;color:var(--gold2);margin-top:6px;font-weight:700}
+.orch-status{background:rgba(232,197,71,.14);border:1.5px solid var(--gold);color:#fff;padding:14px 18px;border-radius:14px;font-weight:700;font-size:18px;max-width:420px}
+.gauges{display:grid;grid-template-columns:1fr;gap:16px}
+@media(min-width:700px){.gauges{grid-template-columns:repeat(3,1fr)}}
+.gauge{background:#fff;color:#0a1633;border-radius:16px;padding:20px}
+.gauge-top{display:flex;justify-content:space-between;align-items:center}
+.gauge-emoji{font-size:40px;line-height:1}
+.gauge-name{font-weight:800;font-size:20px;letter-spacing:.02em}
+.gauge-sub{font-size:15px;color:#5a657f;font-weight:600}
+.gauge-pct{font-family:"IBM Plex Mono",monospace;font-size:36px;font-weight:700}
+.bar{height:18px;background:#e6e8f0;border-radius:999px;overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;border-radius:999px;transition:width .8s ease}
+.bar.stallion i{background:var(--stallion)} .bar.ant i{background:var(--ant)} .bar.crow i{background:var(--crow)}
+.door-line{margin-top:20px;background:var(--gold);color:#0a1633;border-radius:14px;padding:18px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.door-line strong{font-size:21px}
+.door-line a{background:#0a1633;color:#fff;text-decoration:none;font-weight:800;padding:14px 20px;border-radius:10px;min-height:52px;display:inline-flex;align-items:center;font-size:18px}
+
+/* BRAIN CARDS */
+.brains{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:800px){.brains{grid-template-columns:repeat(3,1fr)}}
+.brain-card{background:var(--surface);border:1.5px solid var(--line);border-top:8px solid var(--gold);border-radius:var(--radius);padding:24px}
+.brain-card.s{border-top-color:var(--stallion)} .brain-card.a{border-top-color:var(--ant)} .brain-card.c{border-top-color:var(--crow)}
+.brain-card .emoji{font-size:48px}
+.brain-card h3{font-size:26px;margin:10px 0 4px}
+.brain-card .motto{font-weight:800;color:var(--navy);font-size:18px}
+@media (prefers-color-scheme: dark){.brain-card .motto{color:var(--gold2)}}
+.brain-card .role{color:var(--muted);font-weight:700;font-size:16px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:12px}
+.brain-card ul{margin:0;padding-left:20px}
+.brain-card li{margin:8px 0;font-size:18px}
+.orch-box{margin-top:18px;background:var(--navy);color:#fff;border-radius:var(--radius);padding:24px;border:2px solid var(--gold)}
+.orch-box h3{font-size:26px;color:var(--gold2)}
+.orch-tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.orch-tags span{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);padding:10px 14px;border-radius:999px;font-weight:700}
+.contrast{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}
+@media(min-width:800px){.contrast{grid-template-columns:1fr 1fr}}
+.contrast-card{border-radius:var(--radius);padding:22px;border:1.5px solid var(--line);background:var(--surface2)}
+.contrast-card.good{background:var(--navy);color:#fff;border-color:var(--gold)}
+.contrast-card h3{font-size:22px;margin-bottom:12px}
+.contrast-card ul{margin:0;padding-left:20px} .contrast-card li{margin:7px 0}
+
+/* SIM */
+.sim-note{background:#fff7d6;border:1.5px solid var(--gold);color:#3d2f00;padding:14px 18px;border-radius:12px;font-weight:700;font-size:18px;margin-bottom:18px}
+@media (prefers-color-scheme: dark){.sim-note{background:#2a2305;color:#f5e6b8}}
+.scenarios{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+@media(min-width:800px){.scenarios{grid-template-columns:repeat(4,1fr)}}
+.scenario{border:2px solid var(--navy);background:var(--surface);color:var(--ink);border-radius:16px;padding:18px 14px;font-weight:800;font-size:19px;cursor:pointer;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
+.scenario small{font-weight:600;font-size:15px;color:var(--muted)}
+.scenario:active{transform:translateY(2px)}
+.scenario.active{background:var(--navy);color:#fff;border-color:var(--gold)}
+.scenario.active small{color:var(--gold-soft)}
+.log{background:#0a1633;color:#d6f5d6;border-radius:16px;padding:20px;font-family:"IBM Plex Mono",monospace;font-size:17px;line-height:1.6;min-height:130px;border:1.5px solid var(--gold)}
+.log .log-title{color:var(--gold2);font-weight:700;letter-spacing:.08em;font-size:14px;text-transform:uppercase;margin-bottom:8px}
+.log p{margin:4px 0}
+
+/* INNOVATIONS */
+.innov{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:700px){.innov{grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.innov{grid-template-columns:repeat(3,1fr)}}
+.innov-card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px}
+.innov-card .ic{font-size:36px}
+.innov-card h3{font-size:22px;margin:8px 0 6px}
+.innov-card p{margin:0;color:var(--muted);font-size:18px}
+
+/* FLEET */
+.fleet-tools{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:18px;align-items:center}
+.fleet-tools input{flex:1;min-width:220px;padding:16px 18px;font-size:19px;border-radius:12px;border:2px solid var(--navy);background:var(--surface);color:var(--ink)}
+.fleet-count{font-weight:800;font-size:18px}
+.fleet-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+@media(min-width:600px){.fleet-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){.fleet-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1400px){.fleet-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:14px;align-items:center;min-width:0}
+.tile-num{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:var(--navy);color:var(--gold2);display:grid;place-items:center;font-weight:800;font-family:"IBM Plex Mono",monospace;font-size:16px}
+.tile-body{flex:1;min-width:0}
+.tile-name{font-weight:800;font-size:17px;line-height:1.25;overflow-wrap:anywhere;min-width:0}
+.tile a{flex:0 0 auto;background:var(--gold);color:#0a1633;text-decoration:none;font-weight:800;padding:12px 16px;border-radius:10px;min-height:48px;display:inline-flex;align-items:center;font-size:16px;border:1.5px solid #0a1633}
+.no-results{display:none;padding:20px;font-weight:700;font-size:19px}
+
+/* LINEAGE */
+.lineage{display:grid;grid-template-columns:1fr;gap:14px}
+@media(min-width:800px){.lineage{grid-template-columns:repeat(3,1fr)}}
+.door{background:var(--navy);color:#fff;border-radius:var(--radius);padding:24px;border:2px solid var(--gold);text-decoration:none;display:block}
+.door h3{font-size:22px;color:#fff;margin-bottom:6px}
+.door p{color:#cdd4ee;margin:0 0 16px;font-size:17px}
+.door span{display:inline-block;background:var(--gold);color:#0a1633;font-weight:800;padding:12px 18px;border-radius:10px}
+.history{margin-top:18px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px;font-size:19px}
+footer{background:var(--navy);color:#fff;padding:34px 0;border-top:6px solid var(--gold);text-align:center}
+footer strong{font-size:22px}
+footer .powered{font-size:15px;color:var(--gold2);margin:4px 0 0;font-weight:600}
+footer .seal{font-size:14px;color:#9aa6c8;margin:12px 0 0}
+footer p{color:#cdd4ee;margin:6px 0 0}
+
+/* TV */
+@media(min-width:1800px){
+  body{font-size:24px} .wrap{max-width:1600px}
+  .hero h1{font-size:120px} .fleet-grid{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .tile-name{font-size:20px}
+}
+@media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} .bar i{transition:none} }
+
+/* UTILITIES */
+.util-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+@media(min-width:700px){.util-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1100px){.util-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.util-card{background:var(--surface);border:1.5px solid var(--line);border-radius:var(--radius);padding:22px;min-width:0}
+.util-card h3{font-size:23px;margin:0 0 4px;overflow-wrap:break-word}
+.util-card .u-sub{color:var(--muted);font-size:16px;font-weight:600;margin:0 0 14px}
+.u-btn{background:var(--navy);color:#fff;border:2px solid var(--navy);border-radius:12px;font-weight:800;font-size:18px;padding:12px 16px;min-height:52px;cursor:pointer;font-family:inherit}
+.u-btn.gold{background:var(--gold);color:#0a1633;border-color:var(--gold)}
+.u-btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.u-btn.small{min-height:48px;padding:8px 12px;font-size:16px}
+.u-btn:active{transform:translateY(2px)}
+.u-btnrow{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.u-readout{background:#0a1633;color:#fff;font-family:"IBM Plex Mono",monospace;font-weight:700;text-align:center;padding:14px;border-radius:12px;overflow-wrap:anywhere}
+.calc-display{background:#0a1633;color:#fff;font-family:"IBM Plex Mono",monospace;font-size:30px;font-weight:700;text-align:right;padding:16px;border-radius:12px;min-height:74px;overflow-wrap:anywhere;word-break:break-all}
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.calc-grid button{min-height:56px;font-size:22px;font-weight:800;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);color:var(--ink);cursor:pointer;font-family:inherit;min-width:0}
+.calc-grid button.op{background:var(--gold);color:#0a1633;border-color:var(--gold)}
+.calc-grid button.eq{background:var(--navy);color:#fff;border-color:var(--navy)}
+.calc-grid button:active{transform:translateY(2px)}
+.compass-wrap{text-align:center}
+.compass-svg{width:min(220px,72vw);height:auto}
+.u-input,.u-select{width:100%;padding:14px;font-size:19px;border-radius:12px;border:2px solid var(--navy);background:var(--surface);color:var(--ink);font-family:inherit;min-width:0}
+.u-field{margin-bottom:10px;min-width:0}
+.u-field label{display:block;font-weight:700;font-size:16px;margin-bottom:6px}
+.u-2col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.sw-display{font-size:40px}
+.tm-display{font-size:40px}
+.lap-list,.file-list{list-style:none;margin:12px 0 0;padding:0}
+.lap-list li{font-family:"IBM Plex Mono",monospace;font-size:16px;padding:6px 0;border-bottom:1px solid var(--line)}
+.file-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.file-info{flex:1;min-width:0}
+.file-name{font-weight:700;font-size:17px;overflow-wrap:anywhere}
+.file-size{color:var(--muted);font-size:14px;font-weight:600}
+.u-count{font-weight:800;font-size:17px;margin:0 0 6px}
+.u-empty{color:var(--muted);font-weight:600;padding:8px 0}
+#uLightOverlay{position:fixed;inset:0;background:#ffffff;z-index:9999;display:none;place-items:center;cursor:pointer;text-align:center;padding:24px}
+#uLightOverlay.on{display:grid}
+#uLightOverlay .lo-inner{color:#0a1633;font-weight:800;font-size:26px;line-height:1.4}
+#uLightOverlay .lo-inner small{display:block;font-size:18px;font-weight:600;margin-top:10px}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">App № 57 · Kernel Triarchic 1.0 · Open Triarchic License · December 7, 2025</div>
+    <h1>SAFEWAY<span>-OS</span></h1>
+    <p class="tagline">The World's First Triarchic Intelligence Operating System — Three Brains, One System • Nature-Inspired • Quantum-Ready</p>
+    <p class="creed">“We don't just run programs — we understand them, optimize them, and evolve with them.”</p>
+    <div class="credit">
+      <span class="pill gold">🐎 🐜 🐦‍⬛ Three Brains, One System</span>
+      <span class="pill">Developed by Nicolas E. Santiago · Saitama, Japan</span>
+    </div>
+    <nav aria-label="Rooms">
+      <a href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk">⌂ OS GATE</a>
+      <a href="#desktop">🖥️ Desktop</a>
+      <a href="#brains" class="alt">🧠 Three Brains</a>
+      <a href="#orchestrator" class="alt">🎼 Orchestrator</a>
+      <a href="#innovations" class="alt">✦ Innovations</a>
+      <a href="#fleet">🚀 Fleet Dock — 74 Apps</a>
+      <a href="#lineage" class="alt">📜 Lineage</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ROOM 1 -->
+<section id="desktop" class="closed">
+  <div class="wrap">
+    <div class="sec-head" role="button" tabindex="0" aria-expanded="false" aria-controls="body-desktop"><div class="sec-num">1</div><div><h2>Triarchic Desktop</h2><p>Your living desktop — the clock runs, the three brains breathe, and the Orchestrator holds the balance.</p></div><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8l8 8 8-8" stroke="#0a1633" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="sec-body" id="body-desktop">
+    <div class="desktop">
+      <div class="clock-row">
+        <div class="clock"><span id="clockTime">--:--:--</span><small id="clockDate">SAITAMA, JAPAN</small></div>
+        <div class="orch-status">🎼 ORCHESTRATOR<br><span id="orchLine">Balance: Dynamic · All three brains in concert</span></div>
+      </div>
+      <div class="gauges" id="desktopGauges">
+        <div class="gauge"><div class="gauge-top"><div><div class="gauge-emoji">🐎</div><div class="gauge-name">STALLION</div><div class="gauge-sub">Real-time Emergency Kernel</div></div><div class="gauge-pct" data-pct="stallion">34%</div></div><div class="bar stallion"><i data-bar="stallion" style="width:34%"></i></div></div>
+        <div class="gauge"><div class="gauge-top"><div><div class="gauge-emoji">🐜</div><div class="gauge-name">ANT</div><div class="gauge-sub">Swarm Intelligence Kernel</div></div><div class="gauge-pct" data-pct="ant">33%</div></div><div class="bar ant"><i data-bar="ant" style="width:33%"></i></div></div>
+        <div class="gauge"><div class="gauge-top"><div><div class="gauge-emoji">🐦‍⬛</div><div class="gauge-name">CROW</div><div class="gauge-sub">Learning Intelligence Kernel</div></div><div class="gauge-pct" data-pct="crow">33%</div></div><div class="bar crow"><i data-bar="crow" style="width:33%"></i></div></div>
+      </div>
+      <div class="door-line"><strong>🚀 74 apps installed in this OS</strong><a href="#fleet">Open the Fleet Dock ↓</a></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROOM 2 -->
+<section id="brains" class="closed" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head" role="button" tabindex="0" aria-expanded="false" aria-controls="body-brains"><div class="sec-num">2</div><div><h2>The Three Brains</h2><p>The repo's architecture, faithfully — three specialized kernels, each inspired by nature, working as one system.</p></div><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8l8 8 8-8" stroke="#0a1633" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="sec-body" id="body-brains">
+    <div class="brains">
+      <article class="brain-card s"><div class="emoji">🐎</div><h3>STALLION KERNEL</h3><div class="motto">Sovereign Power &amp; Controlled Strength</div><div class="role">Real-time Emergency Kernel</div><ul><li>µs-scale emergency response — <strong>200µs vs 50ms in Linux</strong></li><li>Deterministic real-time scheduling</li><li>Hardware-level isolation and protection</li><li>Graceful degradation under extreme load</li><li>Emergency power management</li></ul></article>
+      <article class="brain-card a"><div class="emoji">🐜</div><h3>ANT COLONY KERNEL</h3><div class="motto">Collective Intelligence &amp; Distributed Optimization</div><div class="role">Swarm Intelligence Kernel</div><ul><li>Swarm process management — <strong>10M+ concurrent agents</strong></li><li>Self-organizing resource allocation</li><li>Digital pheromone communication</li><li>Emergent optimization algorithms</li><li>Automatic self-healing systems</li></ul></article>
+      <article class="brain-card c"><div class="emoji">🐦‍⬛</div><h3>CROW INTELLIGENCE KERNEL</h3><div class="motto">Adaptive Innovation &amp; Boundary-Pushing</div><div class="role">Learning Intelligence Kernel</div><ul><li>Neural-symbolic hybrid learning</li><li>Predictive resource allocation</li><li>Anomaly detection and explanation</li><li>Cross-domain knowledge transfer</li><li>Innovation through constraint inversion</li></ul></article>
+    </div>
+    <div class="orch-box"><h3>🎼 THE ORCHESTRATOR</h3><p style="margin:6px 0 0;color:#dfe4ff;font-size:19px">The conductor above the three kernels — holding power, swarm and learning in dynamic balance.</p><div class="orch-tags"><span>Dynamic Balance</span><span>Conflict Resolution</span><span>Cross-Learning</span><span>Performance Monitoring</span></div></div>
+    <div class="contrast">
+      <div class="contrast-card"><h3>Traditional OS — the honest contrast</h3><ul><li><strong>Monolithic</strong> — fast but brittle</li><li><strong>Microkernel</strong> — resilient but slow</li><li><strong>Hybrid</strong> — compromise, not innovation</li></ul></div>
+      <div class="contrast-card good"><h3 style="color:var(--gold2)">Safeway OS — three brains in concert</h3><ul><li>Three specialized kernels working in concert</li><li>Dynamic intelligence balancing</li><li>Self-optimizing through continuous learning</li><li>Quantum-ready from day one</li></ul></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- ROOM 3 -->
+<section id="orchestrator" class="closed" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head" role="button" tabindex="0" aria-expanded="false" aria-controls="body-orchestrator"><div class="sec-num">3</div><div><h2>The Orchestrator at Work</h2><p>Tap a scenario and watch the Orchestrator shift the balance between the three brains.</p></div><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8l8 8 8-8" stroke="#0a1633" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="sec-body" id="body-orchestrator">
+    <div class="sim-note">ℹ️ A living simulation of the repo's dynamic balancing — not a real kernel. It shows the idea, in plain words.</div>
+    <div class="scenarios">
+      <button class="scenario" data-scenario="emergency">🚨 EMERGENCY<small>Stallion leads · 200µs</small></button>
+      <button class="scenario" data-scenario="load">🐜 HEAVY LOAD<small>Ant swarm rises</small></button>
+      <button class="scenario" data-scenario="pattern">🧠 NEW PATTERN<small>Crow learns &amp; predicts</small></button>
+      <button class="scenario" data-scenario="balance">⚖️ EVERYDAY BALANCE<small>All three in concert</small></button>
+    </div>
+    <div class="gauges" id="simGauges" style="margin-bottom:16px">
+      <div class="gauge" style="border:1.5px solid var(--line)"><div class="gauge-top"><div><div class="gauge-emoji">🐎</div><div class="gauge-name">STALLION</div></div><div class="gauge-pct" data-spct="stallion">34%</div></div><div class="bar stallion"><i data-sbar="stallion" style="width:34%"></i></div></div>
+      <div class="gauge" style="border:1.5px solid var(--line)"><div class="gauge-top"><div><div class="gauge-emoji">🐜</div><div class="gauge-name">ANT</div></div><div class="gauge-pct" data-spct="ant">33%</div></div><div class="bar ant"><i data-sbar="ant" style="width:33%"></i></div></div>
+      <div class="gauge" style="border:1.5px solid var(--line)"><div class="gauge-top"><div><div class="gauge-emoji">🐦‍⬛</div><div class="gauge-name">CROW</div></div><div class="gauge-pct" data-spct="crow">33%</div></div><div class="bar crow"><i data-sbar="crow" style="width:33%"></i></div></div>
+    </div>
+    <div class="log" aria-live="polite"><div class="log-title">🎼 Orchestrator Log</div><div id="logBody"><p>› System in everyday balance. Tap a scenario above to see the Orchestrator work.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ROOM 4 -->
+<section id="innovations" class="closed" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head" role="button" tabindex="0" aria-expanded="false" aria-controls="body-innovations"><div class="sec-num">4</div><div><h2>System-Wide Innovations</h2><p>From the repo — the inventions that run across the whole system, not just one kernel.</p></div><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8l8 8 8-8" stroke="#0a1633" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="sec-body" id="body-innovations">
+    <div class="innov">
+      <div class="innov-card"><div class="ic">🗂️</div><h3>Triarchic File System (TriFS)</h3><p>Three-layer intelligent storage with automatic migration, predictive caching, and self-healing files.</p></div>
+      <div class="innov-card"><div class="ic">🌐</div><h3>Triarchic Network Stack (TriNet)</h3><p>Adaptive protocol selection — the network chooses the right way to carry every message.</p></div>
+      <div class="innov-card"><div class="ic">🛡️</div><h3>Immune System Security</h3><p>Bio-inspired threat response — the system defends itself the way a living body does.</p></div>
+      <div class="innov-card"><div class="ic">⚛️</div><h3>Quantum Bridge</h3><p>Seamless quantum-classical integration — ready for quantum hardware from day one.</p></div>
+      <div class="innov-card"><div class="ic">🔧</div><h3>Self-Optimizing Drivers</h3><p>Hardware that learns to optimize itself — drivers that improve with use.</p></div>
+      <div class="innov-card"><div class="ic">🎼</div><h3>Dynamic Balancing</h3><p>The Orchestrator continuously re-balances power, swarm and learning as conditions change.</p></div>
+    </div>
+    </div>
+  </div>
+</section>
+
+<!-- UTILITIES -->
+<section id="utilities" class="closed" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head" role="button" tabindex="0" aria-expanded="false" aria-controls="body-utilities"><div class="sec-num">🧰</div><div><h2>SG UTILITIES</h2><p>The everyday toolbox inside SAFEWAY-OS — six working tools, all on-device and in-memory only.</p></div><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8l8 8 8-8" stroke="#0a1633" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="sec-body" id="body-utilities">
+    <div class="util-grid">
+
+      <div class="util-card">
+        <h3>🧮 Calculator</h3>
+        <p class="u-sub">Full arithmetic — chains, brackets and decimals.</p>
+        <div class="calc-display" id="uCalcDisplay">0</div>
+        <div class="calc-grid" id="uCalcGrid">
+          <button data-k="C" class="op">C</button><button data-k="(" class="op">(</button><button data-k=")" class="op">)</button><button data-k="back" class="op">⌫</button>
+          <button data-k="7">7</button><button data-k="8">8</button><button data-k="9">9</button><button data-k="/" class="op">÷</button>
+          <button data-k="4">4</button><button data-k="5">5</button><button data-k="6">6</button><button data-k="*" class="op">×</button>
+          <button data-k="1">1</button><button data-k="2">2</button><button data-k="3">3</button><button data-k="-" class="op">−</button>
+          <button data-k="0">0</button><button data-k=".">.</button><button data-k="=" class="eq">=</button><button data-k="+" class="op">+</button>
+        </div>
+      </div>
+
+      <div class="util-card">
+        <h3>🧭 Compass</h3>
+        <p class="u-sub">A rendered dial that follows your phone's compass sensor where one is available.</p>
+        <div class="compass-wrap">
+          <svg class="compass-svg" viewBox="0 0 200 200" role="img" aria-label="Compass dial">
+            <circle cx="100" cy="100" r="97" fill="#0a1633"/>
+            <circle cx="100" cy="100" r="89" fill="none" stroke="#c9a227" stroke-width="2"/>
+            <g stroke="#8fa0cc" stroke-width="2">
+              <line x1="100" y1="14" x2="100" y2="26"/><line x1="100" y1="174" x2="100" y2="186"/>
+              <line x1="14" y1="100" x2="26" y2="100"/><line x1="174" y1="100" x2="186" y2="100"/>
+              <line x1="139" y1="22" x2="146" y2="31"/><line x1="54" y1="169" x2="61" y2="178"/>
+              <line x1="178" y1="139" x2="169" y2="146"/><line x1="31" y1="54" x2="22" y2="61"/>
+            </g>
+            <g id="uNeedle">
+              <polygon points="100,26 111,100 89,100" fill="#d94f30"/>
+              <polygon points="100,174 111,100 89,100" fill="#e8c547"/>
+            </g>
+            <circle cx="100" cy="100" r="8" fill="#ffffff" stroke="#0a1633" stroke-width="2"/>
+            <text x="100" y="46" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="17" fill="#e8c547">N</text>
+            <text x="158" y="106" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="15" fill="#ffffff">E</text>
+            <text x="100" y="164" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="15" fill="#ffffff">S</text>
+            <text x="42" y="106" text-anchor="middle" font-family="IBM Plex Mono,monospace" font-weight="700" font-size="15" fill="#ffffff">W</text>
+          </svg>
+        </div>
+        <div class="u-readout" id="uCompassRead" style="margin-top:12px">N · 0° — pointing North</div>
+        <div class="u-btnrow"><button class="u-btn gold" id="uCompassBtn" type="button">Enable Compass</button></div>
+      </div>
+
+      <div class="util-card">
+        <h3>🔦 Flashlight</h3>
+        <p class="u-sub">Turns your whole screen into a bright white light.</p>
+        <div class="u-readout" id="uLightState">LIGHT OFF</div>
+        <div class="u-btnrow"><button class="u-btn gold" id="uLightBtn" type="button">💡 Turn Light ON</button></div>
+      </div>
+
+      <div class="util-card">
+        <h3>⏱️ Stopwatch &amp; Timer</h3>
+        <p class="u-sub">Stopwatch with laps, and a countdown timer with an alarm beep.</p>
+        <div class="u-readout sw-display" id="uSwDisplay">00:00.00</div>
+        <div class="u-btnrow">
+          <button class="u-btn gold" id="uSwToggle" type="button">Start</button>
+          <button class="u-btn ghost" id="uSwLap" type="button">Lap</button>
+          <button class="u-btn ghost" id="uSwReset" type="button">Reset</button>
+        </div>
+        <ul class="lap-list" id="uLapList"></ul>
+        <div style="height:18px"></div>
+        <div class="u-readout tm-display" id="uTmDisplay">05:00</div>
+        <div class="u-2col" style="margin-top:12px">
+          <div class="u-field"><label for="uTmMin">Minutes</label><input class="u-input" id="uTmMin" type="number" min="0" max="999" value="5"></div>
+          <div class="u-field"><label for="uTmSec">Seconds</label><input class="u-input" id="uTmSec" type="number" min="0" max="59" value="0"></div>
+        </div>
+        <div class="u-btnrow">
+          <button class="u-btn gold" id="uTmToggle" type="button">Start Timer</button>
+          <button class="u-btn ghost" id="uTmReset" type="button">Reset</button>
+        </div>
+      </div>
+
+      <div class="util-card">
+        <h3>🔁 Unit Converter</h3>
+        <p class="u-sub">Length, weight and temperature — converted live as you type.</p>
+        <div class="u-field"><label for="uConvCat">Measure</label>
+          <select class="u-select" id="uConvCat"><option value="length">Length</option><option value="weight">Weight</option><option value="temp">Temperature</option></select></div>
+        <div class="u-field"><label for="uConvVal">Amount</label><input class="u-input" id="uConvVal" type="number" value="1"></div>
+        <div class="u-2col">
+          <div class="u-field"><label for="uConvFrom">From</label><select class="u-select" id="uConvFrom"></select></div>
+          <div class="u-field"><label for="uConvTo">To</label><select class="u-select" id="uConvTo"></select></div>
+        </div>
+        <div class="u-readout" id="uConvResult">—</div>
+      </div>
+
+      <div class="util-card">
+        <h3>🗂️ SG FILES</h3>
+        <p class="u-sub">A small in-memory file shelf — it lives only while this page is open and resets when the page closes.</p>
+        <p class="u-count" id="uFileCount"></p>
+        <ul class="file-list" id="uFileList" style="list-style:none;margin:0;padding:0"></ul>
+        <div class="u-2col" style="margin-top:14px">
+          <div class="u-field" style="margin:0"><label for="uNewFile">New file name</label><input class="u-input" id="uNewFile" type="text" placeholder="e.g. Field Notes.txt"></div>
+          <div class="u-field" style="margin:0;display:flex;align-items:flex-end"><button class="u-btn gold" id="uAddFile" type="button" style="width:100%">＋ Add File</button></div>
+        </div>
+        <h3 style="margin-top:22px">🗑️ Recycle Bin</h3>
+        <p class="u-count" id="uBinCount"></p>
+        <ul class="file-list" id="uBinList" style="list-style:none;margin:0;padding:0"></ul>
+        <div class="u-btnrow"><button class="u-btn ghost" id="uEmptyBin" type="button">Empty Bin</button></div>
+      </div>
+
+    </div>
+    </div>
+  </div>
+  <div id="uLightOverlay" role="button" aria-label="Flashlight on — tap to turn off"><div class="lo-inner">💡 LIGHT ON<small>Tap anywhere to turn it off</small></div></div>
+</section>
+
+<!-- ROOM 5 -->
+<section id="fleet" class="closed" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head" role="button" tabindex="0" aria-expanded="false" aria-controls="body-fleet"><div class="sec-num">5</div><div><h2>The Fleet Dock</h2><p><strong>74 APPS INSTALLED IN THIS OS</strong> — every other app in Nick's fleet, № 1 to № 75, each with its own door.</p></div><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8l8 8 8-8" stroke="#0a1633" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="sec-body" id="body-fleet">
+    <div class="fleet-tools"><input id="fleetSearch" type="search" placeholder="🔍 Search the 74 apps… e.g. Guardian, Travel, Camera" aria-label="Search apps"><span class="fleet-count" id="fleetCount">Showing 74 of 74 apps</span></div>
+    <div class="fleet-grid" id="fleetGrid"></div>
+    <div class="no-results" id="noResults">No app matches that search — try another word.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ROOM 6 -->
+<section id="lineage" class="closed" style="padding-top:8px">
+  <div class="wrap">
+    <div class="sec-head" role="button" tabindex="0" aria-expanded="false" aria-controls="body-lineage"><div class="sec-num">6</div><div><h2>The Lineage</h2><p>Where SAFEWAY-OS comes from — the original repos, and the Guardian that started it all.</p></div><span class="sec-chev" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 8l8 8 8-8" stroke="#0a1633" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+    <div class="sec-body" id="body-lineage">
+    <div class="lineage">
+      <a class="door" href="https://github.com/nickjaimes/SAFEWAY-OS" target="_blank" rel="noopener"><h3>🐎 SAFEWAY-OS — GitHub</h3><p>The original repository — README, whitepaper, Kernel Triarchic 1.0, Open Triarchic License.</p><span>OPEN REPO →</span></a>
+      <a class="door" href="https://github.com/nickjaimes/SAFEWAY-OS-PENTOLOGIC-EDITION-" target="_blank" rel="noopener"><h3>✦ SAFEWAY-OS — Pentologic Edition</h3><p>The companion edition of the SAFEWAY-OS line on GitHub.</p><span>OPEN REPO →</span></a>
+      <a class="door" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener"><h3>🛡️ SAFEWAY GUARDIAN — App № 1</h3><p>The flagship that began the fleet — the Guardian this OS is named for.</p><span>OPEN GUARDIAN →</span></a>
+    </div>
+    <div class="history"><strong>📜 The repo's own history:</strong> the SAFEWAY-OS concept was developed with DeepSeek AI research technology (as the repo README states) and is now built alive as this web edition with Muse. Kernel Triarchic 1.0 · Open Triarchic License · Saitama, Japan · December 7, 2025.</div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><strong>Created by Nick Santiago</strong><p class="powered">Powered by Muse AI</p><p>SAFEWAY-OS · App № 57 · Three Brains, One System — Stallion · Ant · Crow, held by the Orchestrator.</p><p>Developed by Nicolas E. Santiago · Saitama, Japan</p><p class="seal">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed</p></div></footer>
+
+<script>
+var APPS=[
+[1,"SAFEWAY GUARDIAN","https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo"],
+[2,"PROCUT STUDIO","https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc"],
+[3,"SnapMagic","https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8"],
+[4,"SG AI BAND","https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE"],
+[5,"EVENT STUDIO","https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo"],
+[6,"Nick's GitHub Universe","https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8"],
+[7,"SG CYBER SHIELD X","https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU"],
+[8,"BUSINESS ARCHITECT / ENGINEER","https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0"],
+[9,"HERBAL GUARDIAN","https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik"],
+[10,"CALAMITY REPORT","https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM"],
+[11,"COMPUTER MEDIC","https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w"],
+[12,"BP DIARY — Public Edition","https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY"],
+[13,"SG BUILDMASTER","https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo"],
+[14,"SG JOB FINDER","https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU"],
+[15,"SG TRAVEL","https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M"],
+[16,"SG MARKET RADAR","https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c"],
+[17,"SG DAYBOOK","https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE"],
+[18,"SG LEARN PROGRAMMING","https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms"],
+[19,"SG CAREER ADVISER","https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek"],
+[20,"SG FAMILY TREE ARCHIVE","https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU"],
+[21,"SG KNOWLEDGE ATLAS","https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc"],
+[22,"SG LEDGER","https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ"],
+[23,"SG LEGAL COMPASS","https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho"],
+[24,"SG HEALTH DESK","https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo"],
+[25,"SG PROMO DESK","https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU"],
+[26,"SG SHOPPING BUDDY","https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU"],
+[27,"SG DIY MASSAGE TUTORIAL","https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ"],
+[28,"SG COOKING TUTORIAL","https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY"],
+[29,"SG NIHONGO & KANJI","https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo"],
+[30,"SG CAMERA TREASURES","https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A"],
+[31,"SG FASHION DESIGN","https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ"],
+[32,"SG SHOOTER'S EYE","https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI"],
+[33,"SG JAPAN TRAVEL BUDDY","https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A"],
+[34,"SG PHILIPPINES TRAVEL BUDDY","https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o"],
+[35,"SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE","https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc"],
+[36,"SG CAMERA DIY MAINTENANCE (NIKON, CANON, SONY)","https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0"],
+[37,"SG STANDOUT CAMERA","https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80"],
+[38,"SG SHOOTER'S MAP JAPAN","https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs"],
+[39,"SG PROPERTY COMPASS","https://muse.ai/s/sg-property-compass-ixk6orxlxe2hi8/5u3Vnwo5copyEvl-4TbT-u0EDbhMfCS6hq9A3HKYQtM"],
+[40,"SG BUDGET WISE","https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0"],
+[41,"SG WORLD TRAVEL BUDDY","https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho"],
+[42,"SG COOKING PLANNER","https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk"],
+[43,"SG RETIREMENT PLANNER","https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk9y6Q1VSKN90TVM0Pr5AeKuksew"],
+[44,"SG PEOPLE CIRCLE","https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ"],
+[45,"SG STORM CHASER","https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4"],
+[46,"SG BUDGET TICKET CHASER","https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4"],
+[47,"SG eLIBRARY","https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI"],
+[48,"SG MORNING BOARD","https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o"],
+[49,"SG OFFICE","https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc"],
+[50,"SG HEALTH RISK AWARENESS","https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI"],
+[51,"SG DIGITAL FRONTLINE","https://muse.ai/s/sg-digital-frontline-wc6oxb9xoeleq/31o9sbL682cpgimAF05P1tnRoc_6QR-bUkLZRV68oKo"],
+[52,"SG CORE OS","https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc"],
+[53,"SG HOLIDAY PLANNER","https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks"],
+[54,"SG LOOKBOOK","https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek"],
+[55,"QUANTUM GUARDIAN PRO","https://muse.ai/s/quantum-guardian-pro-gxd6oxixdxtgc9w/t36ahOCRvsQXhS35bIjNQUJk5izDiqvFCi91B66bavI"],
+[56,"SG QUANTUM OS","https://muse.ai/s/sg-quantum-os-kc6oxjxxxiexguxg/HPf52O4YEDNe0tknh6dIODdWpOxYdx2D8G8Moaj1xGw"],
+[58,"AEGIS-OS","https://muse.ai/s/aegis-os-xfxh6oxy5xpxjxyxd9/iB1ShcDBAycyZiRtfhxZIg84Sc6msijwROxG2QplPao"],
+[59,"SG OS GATE","https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk"],
+[60,"AETHERMIND-OS","https://muse.ai/s/aethermind-os-xgxb6ox0xgxwxvtja/o0b3ia27IKO9oSfS1tVDlmPfVJqFfRodpU2tO-ga8fc"],
+[61,"PENTARCHON-OS","https://muse.ai/s/pentarchon-os-xkh6p03ixvskxm/2QrBCyVUI-arRHgJSngNNICENCRivnpI7yYY7Yl_Oy0"],
+[62,"ELEMENTS-OS","https://muse.ai/s/elements-os-ixf6p0textx06xu/6xNCwZm52jcCs_tyP93yCG_ZuufyIkGeUpOf8fMKcqM"],
+[63,"QUENNE-AI-OS","https://muse.ai/s/quenne-ai-os-jq6p0xkaymed/bXlntfb7DLubKmVOW7NjVVTW_5TJMm9cwuN_8a3GZiQ"],
+[64,"TRI-ARCH-AI-OS","https://muse.ai/s/tri-arch-ai-os-hg6p1exuxkxoc3/oqOsIrqqj9uZL2BOZcj3Dk9Iiw39FZfd0ORM63cPprU"],
+[65,"TRIFORM-INTELLIGENCE-OS","https://muse.ai/s/triform-intelligence-os-xub6p3xw3xwxcqxk/U5I64Ok3gJqtNCZ_9rdiysqS7vV73117ZKyFO-fRI_w"],
+[66,"SG-TRINITY-OS","https://muse.ai/s/sg-trinity-os-df6p4bxyqxoxw7/SLMa9lzYoiv-fbfWgPsmIeTJat9QgW1rDnD2fp6HABU"],
+[67,"QUANTUM-BIOLOGICAL-OS","https://muse.ai/s/quantum-biological-os-sf6p5n9bxoxz8/qGmqy-eaYhfkobZl-Its_vAnCArzwyF6RszeJCQ8rqc"],
+[68,"QUANTUM-6G-AI-OS","https://muse.ai/s/quantum-6g-ai-os-lv6p5xg8xyq5xn/wPGeSsHygTmXiziwtRttlQZEU7yY2bIRg8IV5VRJqNg"],
+[69,"DUAL-CORE-OS","https://muse.ai/s/dual-core-os-wxl6p5xynnxtxh0/QBehl-UMILwDZLyaz8gukERapnMv9YfS-BzED2znwvQ"],
+[70,"QUENNE-LINUX-AI-OS","https://muse.ai/s/quenne-linux-ai-os-hz6p7xwxndxoxxxr/LrV6LTLjRYhvVhcVU0EyTvHZB7nTnlOeTLBzmhvQoSw"],
+[71,"STELLARIS","https://muse.ai/s/stellaris-xcf6p8iowxduk/oZdaWgv68wRZFH-s4OZXbeAp0uD-Njn67PXmT4bRa18"],
+[72,"ORGANOS","https://muse.ai/s/organos-rh6p97iflpj/qdjoPSa7JhNivZn4PxWj3czNNXyHDXT1c63nlrzIL0g"],
+[73,"SG-STALLION-OS","https://muse.ai/s/sg-stallion-os-es6p9xqbxkxcdxk/VfQTAb4tpksydWVCLLZLhZFyeSF1Kcd1K-bLRsIaJH4"],
+[74,"SG-HIS-OS","https://muse.ai/s/sg-his-os-nxq6pkxpdl8bz/pdyQKzw3dGPfoUP5ofVrCspHWguMebimph9VMP0_u1s"],
+[75,"QUENNE-Space-OS","https://muse.ai/s/quenne-space-os-xhxl6pyxjxgdxkaxf/dmAS9l5HfcwN1ut097rTGl_XYHRVAdnWkU_qgFOtpI8"]
+];
+var grid=document.getElementById('fleetGrid');
+APPS.forEach(function(a){
+  var d=document.createElement('div'); d.className='tile'; d.setAttribute('data-name',a[1].toLowerCase());
+  d.innerHTML='<div class="tile-num">'+a[0]+'</div><div class="tile-body"><div class="tile-name">№ '+a[0]+' · '+a[1]+'</div></div><a href="'+a[2]+'" target="_blank" rel="noopener">OPEN →</a>';
+  grid.appendChild(d);
+});
+document.getElementById('fleetSearch').addEventListener('input',function(e){
+  var q=e.target.value.trim().toLowerCase(),shown=0;
+  document.querySelectorAll('.tile').forEach(function(t){var m=!q||t.getAttribute('data-name').indexOf(q)>-1;t.style.display=m?'flex':'none';if(m)shown++;});
+  document.getElementById('fleetCount').textContent='Showing '+shown+' of 74 apps';
+  document.getElementById('noResults').style.display=shown?'none':'block';
+});
+
+/* Clock */
+function tickClock(){
+  var now=new Date();
+  var p=function(n){return (n<10?'0':'')+n;};
+  document.getElementById('clockTime').textContent=p(now.getHours())+':'+p(now.getMinutes())+':'+p(now.getSeconds());
+  var days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('clockDate').textContent=days[now.getDay()]+' · '+months[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear()+' · SAITAMA, JAPAN';
+}
+tickClock(); setInterval(tickClock,1000);
+
+/* Desktop gauges — gentle breathing */
+var base={stallion:34,ant:33,crow:33}, phase=0, simActive=false;
+function renderDesktop(){
+  phase+=0.35;
+  var s=Math.round(base.stallion+Math.sin(phase)*4);
+  var a=Math.round(base.ant+Math.sin(phase+2.1)*4);
+  var c=100-s-a; if(c<18){c=18;a=100-s-c;} if(c>48){c=48;a=100-s-c;}
+  setGauge('stallion',s); setGauge('ant',a); setGauge('crow',c);
+}
+function setGauge(k,v){
+  var pct=document.querySelector('[data-pct="'+k+'"]'), bar=document.querySelector('[data-bar="'+k+'"]');
+  if(pct)pct.textContent=v+'%'; if(bar)bar.style.width=v+'%';
+}
+setInterval(function(){ if(!simActive) renderDesktop(); },1400); renderDesktop();
+
+/* Simulation */
+var SCEN={
+  emergency:{s:82,a:10,c:8,line:'Balance: Emergency · Stallion in command',log:['› 🚨 Emergency signal received. Orchestrator hands command to the STALLION.','› 🐎 Stallion surges to 82% — deterministic scheduling, response in 200µs.','› 🐜 Ant steps back to support only. 🐦‍⬛ Crow watches and records.','› Threat handled first — speed and certainty before everything else.']},
+  load:{s:18,a:68,c:14,line:'Balance: Heavy Load · Ant swarm organizing',log:['› 🐜 Workload floods in. Orchestrator wakes the ANT COLONY.','› Ant rises to 68% — 10M+ agents self-organize the load.','› Digital pheromones route every task to the freest path.','› 🐎 Stallion stands guard. 🐦‍⬛ Crow notes the pattern for next time.']},
+  pattern:{s:16,a:20,c:64,line:'Balance: Learning · Crow leading discovery',log:['› 🧠 Something new appears — a pattern the system has never seen.','› 🐦‍⬛ Crow rises to 64% — neural-symbolic learning engages.','› Crow predicts what resources will be needed next.','› What Crow learns is shared with Stallion and Ant — cross-learning complete.']},
+  balance:{s:34,a:33,c:33,line:'Balance: Dynamic · All three brains in concert',log:['› ⚖️ Everyday balance restored by the Orchestrator.','› 🐎 Stallion 34% · 🐜 Ant 33% · 🐦‍⬛ Crow 33% — no brain dominates.','› Power, swarm and learning move together, in concert.']}
+};
+var settleTimer=null;
+function setSim(k,v){
+  var pct=document.querySelector('[data-spct="'+k+'"]'), bar=document.querySelector('[data-sbar="'+k+'"]');
+  if(pct)pct.textContent=v+'%'; if(bar)bar.style.width=v+'%';
+}
+document.querySelectorAll('.scenario').forEach(function(btn){
+  btn.addEventListener('click',function(){
+    document.querySelectorAll('.scenario').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active'); simActive=true;
+    var sc=SCEN[btn.getAttribute('data-scenario')];
+    setSim('stallion',sc.s); setSim('ant',sc.a); setSim('crow',sc.c);
+    setGauge('stallion',sc.s); setGauge('ant',sc.a); setGauge('crow',sc.c);
+    document.getElementById('orchLine').textContent=sc.line;
+    var lb=document.getElementById('logBody'); lb.innerHTML='';
+    sc.log.forEach(function(line,i){ setTimeout(function(){var p=document.createElement('p');p.textContent=line;lb.appendChild(p);}, i*450); });
+    if(settleTimer) clearTimeout(settleTimer);
+    settleTimer=setTimeout(function(){
+      setSim('stallion',34); setSim('ant',33); setSim('crow',33);
+      document.getElementById('orchLine').textContent='Balance: Dynamic · All three brains in concert';
+      var p=document.createElement('p'); p.textContent='› ⚖️ Scenario complete — gauges settle back toward everyday balance.'; lb.appendChild(p);
+      document.querySelectorAll('.scenario').forEach(function(b){b.classList.remove('active');});
+      simActive=false;
+    }, 7000);
+  });
+});
+
+/* Collapsible windows — every room starts closed, title only; tap the title to open or close */
+function setSection(sec,open){
+  sec.classList.toggle('closed',!open);
+  var head=sec.querySelector('.sec-head');
+  if(head)head.setAttribute('aria-expanded',open?'true':'false');
+}
+function toggleSection(sec){ setSection(sec, sec.classList.contains('closed')); }
+document.querySelectorAll('main section').forEach(function(sec){
+  var head=sec.querySelector('.sec-head');
+  if(!head)return;
+  head.addEventListener('click',function(){ toggleSection(sec); });
+  head.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggleSection(sec); }
+  });
+});
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(){
+    var sec=document.getElementById(a.getAttribute('href').slice(1));
+    if(sec&&sec.tagName==='SECTION') setSection(sec,true);
+  });
+});
+(function(){
+  var id=location.hash?location.hash.slice(1):'';
+  if(!id)return;
+  var sec=document.getElementById(id);
+  if(sec&&sec.tagName==='SECTION') setSection(sec,true);
+})();
+</script>
+
+<script>
+/* ===== SG UTILITIES — all on-device, in-memory only ===== */
+function uPad(n){return (n<10?'0':'')+n;}
+
+/* Calculator */
+var uCalcExpr='', uCalcFresh=false;
+var uCalcDisp=document.getElementById('uCalcDisplay');
+function uCalcShow(){
+  if(!uCalcExpr){uCalcDisp.textContent='0';return;}
+  uCalcDisp.textContent=uCalcExpr.replace(/\*/g,'×').replace(/\//g,'÷').replace(/-/g,'−');
+}
+function uCalcEval(src){
+  var tokens=[],i=0,ch,num;
+  while(i<src.length){
+    ch=src[i];
+    if((ch>='0'&&ch<='9')||ch==='.'){num='';while(i<src.length&&(((src[i]>='0'&&src[i]<='9')||src[i]==='.'))){num+=src[i];i++;}tokens.push(parseFloat(num));}
+    else if('+-*/()'.indexOf(ch)>-1){tokens.push(ch);i++;}
+    else{i++;}
+  }
+  var pos=0;
+  function peek(){return tokens[pos];}
+  function parseExpr(){var v=parseTerm();while(peek()==='+'||peek()==='-'){var op=tokens[pos++];var r=parseTerm();v=(op==='+')?v+r:v-r;}return v;}
+  function parseTerm(){var v=parseFactor();while(peek()==='*'||peek()==='/'){var op=tokens[pos++];var r=parseFactor();v=(op==='*')?v*r:v/r;}return v;}
+  function parseFactor(){var t=tokens[pos++];if(t==='('){var v=parseExpr();if(peek()===')')pos++;return v;}if(t==='-')return -parseFactor();if(t==='+')return parseFactor();return t;}
+  var result=parseExpr();
+  if(typeof result!=='number'||isNaN(result)||!isFinite(result))throw new Error('bad');
+  return Math.round(result*1e10)/1e10;
+}
+document.getElementById('uCalcGrid').addEventListener('click',function(e){
+  var b=e.target.closest('button'); if(!b)return;
+  var k=b.getAttribute('data-k');
+  if(k==='C'){uCalcExpr='';uCalcFresh=false;}
+  else if(k==='back'){uCalcExpr=uCalcExpr.slice(0,-1);uCalcFresh=false;}
+  else if(k==='='){
+    if(!uCalcExpr)return;
+    try{uCalcExpr=String(uCalcEval(uCalcExpr));uCalcFresh=true;}
+    catch(err){uCalcDisp.textContent='Error — tap C';uCalcExpr='';uCalcFresh=false;return;}
+  }
+  else{
+    if(uCalcFresh&&((k>='0'&&k<='9')||k==='.'||k==='(')){uCalcExpr='';}
+    uCalcFresh=false;uCalcExpr+=k;
+  }
+  uCalcShow();
+});
+
+/* Compass */
+var uNeedle=document.getElementById('uNeedle'), uCompassRead=document.getElementById('uCompassRead'), uCompassOn=false;
+var uDirs=['N','NE','E','SE','S','SW','W','NW'];
+function uCompassSet(h){
+  h=((Math.round(h)%360)+360)%360;
+  uNeedle.setAttribute('transform','rotate('+(-h)+' 100 100)');
+  uCompassRead.textContent=uDirs[Math.round(h/45)%8]+' · '+h+'°';
+}
+function uCompassHandler(e){
+  var h=null;
+  if(typeof e.webkitCompassHeading==='number')h=e.webkitCompassHeading;
+  else if(typeof e.alpha==='number')h=360-e.alpha;
+  if(h===null)return;
+  uCompassSet(h);
+}
+document.getElementById('uCompassBtn').addEventListener('click',function(){
+  var btn=this;
+  function start(){window.addEventListener('deviceorientation',uCompassHandler,true);uCompassOn=true;btn.textContent='🧭 Compass Live — move your phone';uCompassRead.textContent='Listening… turn your phone and watch the needle.';}
+  if(window.DeviceOrientationEvent&&typeof window.DeviceOrientationEvent.requestPermission==='function'){
+    window.DeviceOrientationEvent.requestPermission().then(function(r){if(r==='granted')start();else{uCompassRead.textContent='Compass permission was not granted — the dial stays pointing North.';}}).catch(function(){uCompassRead.textContent='Compass is not available on this device — the dial stays pointing North.';});
+  }else if(window.DeviceOrientationEvent){start();}
+  else{uCompassRead.textContent='No compass sensor on this device — the dial stays pointing North.';}
+});
+
+/* Flashlight */
+var uOverlay=document.getElementById('uLightOverlay'), uLightState=document.getElementById('uLightState'), uLightBtn=document.getElementById('uLightBtn');
+function uLight(on){
+  uOverlay.classList.toggle('on',on);
+  uLightState.textContent=on?'LIGHT ON':'LIGHT OFF';
+  uLightBtn.textContent=on?'💡 Turn Light OFF':'💡 Turn Light ON';
+}
+uLightBtn.addEventListener('click',function(){uLight(!uOverlay.classList.contains('on'));});
+uOverlay.addEventListener('click',function(){uLight(false);});
+
+/* Stopwatch */
+var swMs=0,swStart=0,swInt=null,swRun=false,swLaps=0;
+var uSwDisplay=document.getElementById('uSwDisplay'), uSwToggle=document.getElementById('uSwToggle');
+function uSwFmt(ms){var cs=Math.floor(ms/10)%100,s=Math.floor(ms/1000)%60,m=Math.floor(ms/60000);return uPad(m)+':'+uPad(s)+'.'+uPad(cs);}
+uSwToggle.addEventListener('click',function(){
+  if(swRun){clearInterval(swInt);swMs+=Date.now()-swStart;swRun=false;uSwToggle.textContent='Start';}
+  else{swStart=Date.now();swInt=setInterval(function(){uSwDisplay.textContent=uSwFmt(swMs+Date.now()-swStart);},31);swRun=true;uSwToggle.textContent='Pause';}
+});
+document.getElementById('uSwReset').addEventListener('click',function(){
+  clearInterval(swInt);swRun=false;swMs=0;swLaps=0;uSwDisplay.textContent='00:00.00';uSwToggle.textContent='Start';document.getElementById('uLapList').innerHTML='';
+});
+document.getElementById('uSwLap').addEventListener('click',function(){
+  var cur=swRun?swMs+Date.now()-swStart:swMs; if(cur===0)return;
+  swLaps++;var li=document.createElement('li');li.textContent='Lap '+swLaps+' — '+uSwFmt(cur);document.getElementById('uLapList').appendChild(li);
+});
+
+/* Timer */
+var tmLeft=0,tmInt=null,tmRun=false;
+var uTmDisplay=document.getElementById('uTmDisplay'), uTmToggle=document.getElementById('uTmToggle'), uAudio=null;
+function uTmFmt(s){return uPad(Math.floor(s/60))+':'+uPad(s%60);}
+function uTmReadInputs(){var m=parseInt(document.getElementById('uTmMin').value,10)||0,s=parseInt(document.getElementById('uTmSec').value,10)||0;return Math.max(0,m*60+s);}
+function uBeep(){
+  try{
+    uAudio=uAudio||new (window.AudioContext||window.webkitAudioContext)();
+    if(uAudio.state==='suspended')uAudio.resume();
+    var t=uAudio.currentTime;
+    for(var i=0;i<3;i++){var o=uAudio.createOscillator(),g=uAudio.createGain();o.frequency.value=880;o.connect(g);g.connect(uAudio.destination);g.gain.setValueAtTime(0.001,t+i*0.35);g.gain.exponentialRampToValueAtTime(0.4,t+i*0.35+0.02);g.gain.exponentialRampToValueAtTime(0.001,t+i*0.35+0.3);o.start(t+i*0.35);o.stop(t+i*0.35+0.32);}
+  }catch(e){}
+}
+uTmToggle.addEventListener('click',function(){
+  if(tmRun){clearInterval(tmInt);tmRun=false;uTmToggle.textContent='Resume Timer';return;}
+  if(tmLeft<=0){tmLeft=uTmReadInputs();if(tmLeft<=0){uTmDisplay.textContent='Set a time first';return;}}
+  tmRun=true;uTmToggle.textContent='Pause Timer';uTmDisplay.textContent=uTmFmt(tmLeft);
+  tmInt=setInterval(function(){
+    tmLeft--;
+    if(tmLeft<=0){clearInterval(tmInt);tmRun=false;tmLeft=0;uTmDisplay.textContent='⏰ TIME UP';uTmToggle.textContent='Start Timer';uBeep();return;}
+    uTmDisplay.textContent=uTmFmt(tmLeft);
+  },1000);
+});
+document.getElementById('uTmReset').addEventListener('click',function(){
+  clearInterval(tmInt);tmRun=false;tmLeft=0;uTmToggle.textContent='Start Timer';uTmDisplay.textContent=uTmFmt(uTmReadInputs());
+});
+function uTmSync(){if(!tmRun&&tmLeft<=0)uTmDisplay.textContent=uTmFmt(uTmReadInputs());}
+document.getElementById('uTmMin').addEventListener('input',uTmSync);
+document.getElementById('uTmSec').addEventListener('input',uTmSync);
+
+/* Unit Converter */
+var UCONV={
+  length:{m:['Metres',1],km:['Kilometres',1000],cm:['Centimetres',0.01],mm:['Millimetres',0.001],mi:['Miles',1609.344],yd:['Yards',0.9144],ft:['Feet',0.3048],'in':['Inches',0.0254]},
+  weight:{kg:['Kilograms',1],g:['Grams',0.001],t:['Tonnes',1000],lb:['Pounds',0.45359237],oz:['Ounces',0.028349523125]},
+  temp:{c:['°C Celsius',0],f:['°F Fahrenheit',0],k:['K Kelvin',0]}
+};
+var uCat=document.getElementById('uConvCat'),uFrom=document.getElementById('uConvFrom'),uTo=document.getElementById('uConvTo'),uVal=document.getElementById('uConvVal'),uRes=document.getElementById('uConvResult');
+function uFillUnits(){
+  var units=UCONV[uCat.value],html='';
+  for(var k in units){html+='<option value="'+k+'">'+units[k][0]+'</option>';}
+  uFrom.innerHTML=html;uTo.innerHTML=html;
+  uTo.selectedIndex=(uCat.value==='temp')?1:1;
+  uConvert();
+}
+function uConvert(){
+  var v=parseFloat(uVal.value);
+  if(isNaN(v)){uRes.textContent='Type an amount above';return;}
+  var cat=uCat.value,from=uFrom.value,to=uTo.value,out;
+  if(cat==='temp'){
+    var c=(from==='c')?v:(from==='f')?(v-32)*5/9:v-273.15;
+    out=(to==='c')?c:(to==='f')?c*9/5+32:c+273.15;
+  }else{
+    out=v*UCONV[cat][from][1]/UCONV[cat][to][1];
+  }
+  var nice=Math.round(out*1e6)/1e6;
+  uRes.textContent=v+' '+UCONV[cat][from][0]+' = '+nice+' '+UCONV[cat][to][0];
+}
+uCat.addEventListener('change',uFillUnits);
+uFrom.addEventListener('change',uConvert);
+uTo.addEventListener('change',uConvert);
+uVal.addEventListener('input',uConvert);
+uFillUnits();
+
+/* SG FILES + Recycle Bin — in-memory only */
+var uFiles=[
+  {name:'Guardian Field Notes.txt',size:'12 KB'},
+  {name:'Festival Program 2026.pdf',size:'1.4 MB'},
+  {name:'Saitama Weather Log.csv',size:'48 KB'},
+  {name:'Triarchic Whitepaper.pdf',size:'2.1 MB'}
+];
+var uBin=[];
+var uFileList=document.getElementById('uFileList'),uBinList=document.getElementById('uBinList');
+function uFileRow(f,idx,inBin){
+  var li=document.createElement('li');li.className='file-row';
+  var info=document.createElement('div');info.className='file-info';
+  var nm=document.createElement('div');nm.className='file-name';nm.textContent=(inBin?'🗑️ ':'📄 ')+f.name;
+  var sz=document.createElement('div');sz.className='file-size';sz.textContent=f.size;
+  info.appendChild(nm);info.appendChild(sz);li.appendChild(info);
+  if(!inBin){
+    var del=document.createElement('button');del.type='button';del.className='u-btn small ghost';del.textContent='Delete';
+    del.addEventListener('click',function(){uBin.push(uFiles.splice(idx,1)[0]);uRenderFiles();});
+    li.appendChild(del);
+  }else{
+    var res=document.createElement('button');res.type='button';res.className='u-btn small gold';res.textContent='Restore';
+    res.addEventListener('click',function(){uFiles.push(uBin.splice(idx,1)[0]);uRenderFiles();});
+    var kill=document.createElement('button');kill.type='button';kill.className='u-btn small ghost';kill.textContent='Delete forever';
+    kill.addEventListener('click',function(){uBin.splice(idx,1);uRenderFiles();});
+    li.appendChild(res);li.appendChild(kill);
+  }
+  return li;
+}
+function uRenderFiles(){
+  uFileList.innerHTML='';uBinList.innerHTML='';
+  if(!uFiles.length){var e=document.createElement('li');e.className='u-empty';e.textContent='No files on the shelf — add one below.';uFileList.appendChild(e);}
+  uFiles.forEach(function(f,i){uFileList.appendChild(uFileRow(f,i,false));});
+  if(!uBin.length){var b=document.createElement('li');b.className='u-empty';b.textContent='The bin is empty.';uBinList.appendChild(b);}
+  uBin.forEach(function(f,i){uBinList.appendChild(uFileRow(f,i,true));});
+  document.getElementById('uFileCount').textContent=uFiles.length+(uFiles.length===1?' file':' files')+' on the shelf';
+  document.getElementById('uBinCount').textContent=uBin.length+(uBin.length===1?' file':' files')+' in the bin';
+}
+document.getElementById('uAddFile').addEventListener('click',function(){
+  var inp=document.getElementById('uNewFile'),name=inp.value.trim();
+  if(!name){inp.focus();return;}
+  var kb=4+((name.length*37)%900);
+  uFiles.push({name:name,size:kb>=1024?(Math.round(kb/102.4)/10)+' MB':kb+' KB'});
+  inp.value='';uRenderFiles();
+});
+document.getElementById('uNewFile').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('uAddFile').click();}});
+document.getElementById('uEmptyBin').addEventListener('click',function(){uBin=[];uRenderFiles();});
+uRenderFiles();
+</script>
+</body>
+</html>
