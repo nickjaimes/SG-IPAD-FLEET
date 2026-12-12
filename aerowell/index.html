@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="only dark" />
+    <link rel="icon" href="data:," />
+    <title>AEROWELL — Water, shaped by the air.</title>
+    <style>
+      :root{
+        --bg:#051626;
+        --bg2:#082238;
+        --panel:#0a2a44;
+        --panel2:#0d3355;
+        --line:#1b4a6b;
+        --teal:#2fd3c6;
+        --teal-soft:#8fe8df;
+        --gold:#eec25e;
+        --gold-deep:#d9a83c;
+        --ink:#eef8f8;
+        --muted:#b9d4dc;
+        --danger:#ffb3a0;
+        --radius:20px;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        overflow-x:clip;
+        background:
+          radial-gradient(1100px 500px at 85% -80px, rgba(47,211,198,.16), rgba(47,211,198,0) 60%),
+          radial-gradient(900px 480px at -10% 30%, rgba(238,194,94,.07), rgba(238,194,94,0) 55%),
+          linear-gradient(180deg, var(--bg2), var(--bg) 420px);
+        color:var(--ink);
+        font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Noto Sans JP",sans-serif;
+        font-size:19px;
+        line-height:1.65;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap{ max-width:1120px; margin:0 auto; padding:0 20px 64px; min-width:0; }
+      h1,h2,h3{ line-height:1.2; margin:0; overflow-wrap:anywhere; }
+      p{ margin:0; overflow-wrap:anywhere; }
+      img{ max-width:100%; display:block; }
+
+      /* ---------- top bar (never sticky) ---------- */
+      .topbar{
+        display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between;
+        padding:20px 0 6px;
+      }
+      .fleet-chip{
+        display:inline-flex; align-items:center; gap:10px;
+        border:1.5px solid var(--line); border-radius:999px;
+        padding:10px 18px; font-size:17px; font-weight:700; letter-spacing:.04em;
+        color:var(--teal-soft); background:rgba(10,42,68,.7);
+      }
+      .fleet-chip .dot{ width:11px; height:11px; border-radius:50%; background:var(--gold); flex:none; }
+      .lang-toggle{ display:flex; gap:10px; }
+      .lang-btn{
+        min-height:54px; min-width:104px; padding:10px 20px;
+        border-radius:999px; border:2px solid var(--line);
+        background:var(--panel); color:var(--muted);
+        font-size:19px; font-weight:800; cursor:pointer; font-family:inherit;
+      }
+      .lang-btn[aria-pressed="true"]{ background:var(--gold); border-color:var(--gold); color:#241a02; }
+      .lang-btn:focus-visible, button:focus-visible, textarea:focus-visible{ outline:3px solid var(--teal); outline-offset:3px; }
+
+      /* ---------- hero ---------- */
+      .hero{ padding:44px 0 30px; text-align:left; }
+      .hero-name{
+        font-size:clamp(52px, 11vw, 108px); font-weight:900; letter-spacing:.015em;
+        color:var(--ink);
+      }
+      .hero-name .well{ color:var(--teal); }
+      .tagline-en{
+        font-size:clamp(27px, 5.4vw, 42px); font-weight:800; color:var(--gold); margin-top:10px;
+      }
+      .tagline-jp{
+        font-size:clamp(22px, 4.6vw, 34px); font-weight:700; color:var(--teal-soft); margin-top:6px;
+      }
+      .hero-intro{ font-size:clamp(20px, 3.4vw, 24px); color:var(--muted); max-width:46em; margin-top:22px; }
+      .concept-badge{
+        display:inline-block; margin-top:24px; padding:10px 18px; border-radius:12px;
+        border:1.5px dashed var(--gold-deep); color:var(--gold);
+        font-size:17px; font-weight:700; background:rgba(238,194,94,.08);
+      }
+
+      /* ---------- sections ---------- */
+      section{ margin-top:64px; min-width:0; }
+      .sec-head{ margin-bottom:22px; }
+      .sec-head h2{ font-size:clamp(30px, 5.6vw, 44px); font-weight:900; color:var(--ink); }
+      .sec-head h2 .accent{ color:var(--teal); }
+      .sec-sub{ font-size:20px; color:var(--muted); margin-top:8px; max-width:48em; }
+
+      .grid{ display:grid; gap:18px; grid-template-columns:repeat(2, minmax(0,1fr)); }
+      .grid-4{ grid-template-columns:repeat(4, minmax(0,1fr)); }
+      @media (max-width:900px){ .grid-4{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
+      @media (max-width:620px){ .grid, .grid-4{ grid-template-columns:minmax(0,1fr); } }
+
+      .card{
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1.5px solid var(--line); border-radius:var(--radius);
+        padding:24px; min-width:0;
+      }
+      .card h3{ font-size:23px; font-weight:800; color:var(--ink); margin-bottom:8px; }
+      .card p{ font-size:18.5px; color:var(--muted); }
+      .step-num{
+        display:inline-flex; align-items:center; justify-content:center;
+        width:46px; height:46px; border-radius:50%; flex:none;
+        background:var(--teal); color:#04302b; font-weight:900; font-size:21px;
+        margin-bottom:14px;
+      }
+      .step-num.gold{ background:var(--gold); color:#2a1d02; }
+      .arrow-row{ display:flex; align-items:center; gap:8px; color:var(--gold); font-size:24px; font-weight:900; }
+
+      /* journey flow */
+      .flow{ display:flex; flex-wrap:wrap; gap:12px; align-items:stretch; }
+      .flow .stage{
+        flex:1 1 160px; min-width:0;
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1.5px solid var(--line); border-radius:var(--radius); padding:20px;
+      }
+      .flow .stage h3{ font-size:20px; margin-bottom:6px; }
+      .flow .stage p{ font-size:17px; color:var(--muted); }
+      .flow .chev{ align-self:center; color:var(--gold); font-size:26px; font-weight:900; flex:none; }
+      @media (max-width:620px){ .flow .chev{ display:none; } .flow .stage{ flex:1 1 100%; } }
+
+      .note{
+        margin-top:20px; border-radius:var(--radius); padding:20px 24px;
+        background:rgba(47,211,198,.09); border:1.5px solid rgba(47,211,198,.4);
+        font-size:18.5px; color:var(--ink);
+      }
+      .note strong{ color:var(--teal-soft); }
+
+      /* product blocks */
+      .product{ display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:26px; align-items:start; }
+      @media (max-width:820px){ .product{ grid-template-columns:minmax(0,1fr); } }
+      .product figure{ margin:0; border-radius:24px; overflow:hidden; border:1.5px solid var(--line); }
+      .product figure img{ width:100%; height:auto; }
+      .product figcaption{ font-size:15.5px; color:var(--muted); padding:10px 4px 0; }
+      .fig-row{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; margin-top:20px; }
+      @media (max-width:620px){ .fig-row{ grid-template-columns:minmax(0,1fr); } }
+      .fig-card{
+        background:rgba(238,194,94,.07); border:1.5px solid rgba(238,194,94,.45);
+        border-radius:16px; padding:18px; min-width:0; text-align:center;
+      }
+      .fig-card .big{ font-size:32px; font-weight:900; color:var(--gold); }
+      .fig-card .lbl{ font-size:17px; color:var(--ink); margin-top:4px; }
+      .fig-card .tag{ font-size:14.5px; color:var(--muted); margin-top:8px; font-style:italic; }
+
+      .banner{
+        border-radius:16px; padding:16px 22px; margin-bottom:22px;
+        background:var(--gold); color:#2a1d02; font-weight:900; font-size:clamp(19px,3.6vw,24px);
+        text-align:center;
+      }
+      .feat-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:16px; margin-top:22px; }
+      @media (max-width:620px){ .feat-grid{ grid-template-columns:minmax(0,1fr); } }
+      .feat{
+        display:flex; gap:14px; align-items:flex-start; min-width:0;
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1.5px solid var(--line); border-radius:16px; padding:18px 20px;
+      }
+      .feat .ic{ font-size:28px; flex:none; line-height:1.2; }
+      .feat h3{ font-size:20px; margin-bottom:4px; }
+      .feat p{ font-size:17.5px; color:var(--muted); }
+
+      /* build guide */
+      .safety{
+        border-radius:var(--radius); padding:22px 24px; margin-bottom:24px;
+        background:rgba(255,120,80,.1); border:2px solid rgba(255,150,110,.65);
+        font-size:19.5px; font-weight:700; color:#ffd9cd;
+      }
+      .safety strong{ color:#fff; }
+      .steps{ display:grid; gap:16px; grid-template-columns:repeat(2, minmax(0,1fr)); }
+      @media (max-width:620px){ .steps{ grid-template-columns:minmax(0,1fr); } }
+      .bstep{ display:flex; gap:16px; align-items:flex-start; }
+      .bstep .step-num{ margin-bottom:0; margin-top:2px; }
+      .bstep h3{ font-size:21px; margin-bottom:5px; }
+      .bstep p{ font-size:17.5px; }
+
+      /* scorecard */
+      .score-row{ display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; }
+      .score{
+        flex:1 1 140px; min-width:0; text-align:center;
+        border:1.5px solid var(--line); border-radius:16px; padding:16px 10px;
+        background:rgba(47,211,198,.08); font-weight:900; font-size:21px; color:var(--teal-soft);
+      }
+
+      /* honest frame */
+      .honest{
+        border:3px solid var(--gold); border-radius:24px; padding:30px 28px;
+        background:linear-gradient(180deg, rgba(238,194,94,.12), rgba(238,194,94,.05));
+      }
+      .honest h2{ font-size:clamp(28px,5vw,38px); font-weight:900; color:var(--gold); }
+      .honest .cols{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:26px; margin-top:16px; }
+      @media (max-width:720px){ .honest .cols{ grid-template-columns:minmax(0,1fr); } }
+      .honest ul{ margin:0; padding-left:24px; }
+      .honest li{ font-size:19px; margin-bottom:12px; overflow-wrap:anywhere; }
+      .honest li strong{ color:#fff; }
+      .honest .lang-tag{ font-size:15px; font-weight:800; letter-spacing:.08em; color:var(--teal-soft); margin-bottom:8px; }
+
+      /* echoes */
+      .echoes{ font-size:18.5px; color:var(--muted); }
+      .echoes p{ margin-bottom:14px; }
+      .echoes strong{ color:var(--ink); }
+      .spirit{ font-size:clamp(24px,4.6vw,32px); font-weight:900; color:var(--gold); margin-top:20px; }
+
+      /* feedback */
+      .fb-card{
+        background:linear-gradient(180deg, var(--panel2), var(--panel));
+        border:1.5px solid var(--line); border-radius:24px; padding:28px 24px;
+      }
+      .fb-label{ font-size:19px; font-weight:800; margin:22px 0 10px; }
+      .fb-label:first-of-type{ margin-top:6px; }
+      .stars{ display:flex; gap:10px; flex-wrap:wrap; }
+      .star{
+        width:58px; height:58px; min-height:54px; border-radius:14px; cursor:pointer;
+        border:2px solid var(--line); background:var(--bg2);
+        font-size:30px; line-height:1; color:#5f7d8a; font-family:inherit;
+      }
+      .star.on{ color:var(--gold); border-color:var(--gold); background:rgba(238,194,94,.12); }
+      .rating-status{ font-size:17px; color:var(--teal-soft); margin-top:10px; min-height:1.5em; }
+      .chips{ display:flex; flex-wrap:wrap; gap:12px; }
+      .chip{
+        min-height:54px; padding:12px 22px; border-radius:999px; cursor:pointer;
+        border:2px solid var(--line); background:var(--bg2); color:var(--ink);
+        font-size:18.5px; font-weight:700; font-family:inherit;
+      }
+      .chip[aria-pressed="true"]{ background:var(--teal); border-color:var(--teal); color:#04302b; }
+      textarea{
+        width:100%; min-height:150px; border-radius:16px; padding:16px 18px;
+        border:2px solid var(--line); background:var(--bg2); color:var(--ink);
+        font-size:20px; line-height:1.55; font-family:inherit; resize:vertical;
+      }
+      textarea::placeholder{ color:#7e9aa6; }
+      .send-btn{
+        margin-top:22px; width:100%; min-height:62px; border:none; border-radius:16px; cursor:pointer;
+        background:linear-gradient(180deg, #f6d67c, var(--gold-deep)); color:#2a1d02;
+        font-size:22px; font-weight:900; letter-spacing:.03em; font-family:inherit; padding:14px 20px;
+      }
+      .send-btn:active{ transform:translateY(1px); }
+      .direct-line{ margin-top:18px; font-size:18px; color:var(--muted); text-align:center; overflow-wrap:anywhere; }
+      .direct-line a{ color:var(--teal-soft); font-weight:700; }
+
+      footer{ margin-top:70px; text-align:center; padding-top:28px; border-top:1.5px solid var(--line); }
+      .f1{ font-size:24px; font-weight:800; color:var(--ink); }
+      .f2{ font-size:18px; color:var(--muted); margin-top:6px; }
+      .f3{ font-size:14.5px; color:#7e9aa6; margin-top:8px; }
+
+      @media (prefers-reduced-motion: reduce){
+        html{ scroll-behavior:auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="topbar">
+        <span class="fleet-chip"><span class="dot"></span><span data-en="QUENNE Fleet · № 92" data-jp="QUENNE フリート · № 92">QUENNE Fleet · № 92</span></span>
+        <div class="lang-toggle" role="group" aria-label="Language / 言語">
+          <button type="button" class="lang-btn" id="btn-en" aria-pressed="true">EN</button>
+          <button type="button" class="lang-btn" id="btn-jp" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <!-- 1 · HERO -->
+      <header class="hero">
+        <h1 class="hero-name">AERO<span class="well">WELL</span></h1>
+        <p class="tagline-en">Water, shaped by the air.</p>
+        <p class="tagline-jp">水は、空気から生まれる。</p>
+        <p class="hero-intro" data-en="The air around us already carries water. AEROWELL is a concept for catching that moisture, cooling it until it condenses, then filtering and treating it — a small step toward water independence, drawn from the air itself." data-jp="私たちのまわりの空気には、すでに水が含まれています。AEROWELLは、その水分を集め、冷やして結露させ、ろ過して処理するコンセプトです。空気そのものから得る、水の自立への小さな一歩です。">The air around us already carries water. AEROWELL is a concept for catching that moisture, cooling it until it condenses, then filtering and treating it — a small step toward water independence, drawn from the air itself.</p>
+        <span class="concept-badge" data-en="A concept design — not a certified product, not for sale" data-jp="コンセプトデザインです — 認証製品ではなく、販売もされていません">A concept design — not a certified product, not for sale</span>
+      </header>
+
+      <!-- 2 · THE WATER PATH -->
+      <section aria-labelledby="h-path">
+        <div class="sec-head">
+          <h2 id="h-path"><span data-en="The Water " data-jp="水の">The Water </span><span class="accent" data-en="Path" data-jp="道">Path</span></h2>
+          <p class="sec-sub" data-en="Four moves, from humid air to water kept ready." data-jp="湿った空気から、使える水へ。四つのステップ。">Four moves, from humid air to water kept ready.</p>
+        </div>
+        <div class="grid grid-4">
+          <article class="card">
+            <span class="step-num">1</span>
+            <h3 data-en="Capture" data-jp="取り込む">Capture</h3>
+            <p data-en="Draw in warm, humid air — from a room, or from the open sky." data-jp="部屋や屋外から、暖かく湿った空気を取り込みます。">Draw in warm, humid air — from a room, or from the open sky.</p>
+          </article>
+          <article class="card">
+            <span class="step-num">2</span>
+            <h3 data-en="Condense" data-jp="冷やして集める">Condense</h3>
+            <p data-en="Cool the air so its moisture gathers as droplets — the same dew that forms on a cold glass." data-jp="空気を冷やすと、水分が水滴になって現れます。冷たいコップに付く露と同じ仕組みです。">Cool the air so its moisture gathers as droplets — the same dew that forms on a cold glass.</p>
+          </article>
+          <article class="card">
+            <span class="step-num">3</span>
+            <h3 data-en="Refine" data-jp="磨く">Refine</h3>
+            <p data-en="Filter the collected water and treat it with UV-C before it is stored." data-jp="集めた水をろ過し、UV-C（紫外線）で処理してから貯めます。">Filter the collected water and treat it with UV-C before it is stored.</p>
+          </article>
+          <article class="card">
+            <span class="step-num">4</span>
+            <h3 data-en="Store" data-jp="貯める">Store</h3>
+            <p data-en="Keep the treated water in a clean, closed tank, ready to draw when it is needed." data-jp="処理された水は清潔な密閉タンクに貯められ、必要なときに使えます。">Keep the treated water in a clean, closed tank, ready to draw when it is needed.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 3 · THE SYSTEM JOURNEY -->
+      <section aria-labelledby="h-journey">
+        <div class="sec-head">
+          <h2 id="h-journey"><span data-en="The System " data-jp="システムの">The System </span><span class="accent" data-en="Journey" data-jp="旅">Journey</span></h2>
+          <p class="sec-sub" data-en="Inside the machine, stage by stage." data-jp="機械の中を、段階ごとに。">Inside the machine, stage by stage.</p>
+        </div>
+        <div class="flow">
+          <div class="stage">
+            <h3 data-en="Air intake" data-jp="吸気">Air intake</h3>
+            <p data-en="Humid air enters the unit." data-jp="湿った空気が本体に入ります。">Humid air enters the unit.</p>
+          </div>
+          <span class="chev" aria-hidden="true">›</span>
+          <div class="stage">
+            <h3 data-en="Cooling coil" data-jp="冷却コイル">Cooling coil</h3>
+            <p data-en="A sealed cooling system chills the air below its dew point." data-jp="密閉された冷却システムが空気を露点以下に冷やします。">A sealed cooling system chills the air below its dew point.</p>
+          </div>
+          <span class="chev" aria-hidden="true">›</span>
+          <div class="stage">
+            <h3 data-en="Water is collected" data-jp="水が集まる">Water is collected</h3>
+            <p data-en="Droplets form on the cold surface and run down to a tray." data-jp="冷たい面に水滴ができ、トレイへ流れ落ちます。">Droplets form on the cold surface and run down to a tray.</p>
+          </div>
+          <span class="chev" aria-hidden="true">›</span>
+          <div class="stage">
+            <h3 data-en="Treatment" data-jp="処理">Treatment</h3>
+            <p data-en="Filters, then UV-C light, treat the water as it passes." data-jp="フィルター、続いてUV-Cの光が、流れる水を処理します。">Filters, then UV-C light, treat the water as it passes.</p>
+          </div>
+          <span class="chev" aria-hidden="true">›</span>
+          <div class="stage">
+            <h3 data-en="Clean tank" data-jp="クリーンタンク">Clean tank</h3>
+            <p data-en="The water rests in a closed tank until it is drawn." data-jp="水は密閉タンクに貯められ、使われる時を待ちます。">The water rests in a closed tank until it is drawn.</p>
+          </div>
+        </div>
+        <p class="note"><strong data-en="Honest note: " data-jp="正直な注記：">Honest note: </strong><span data-en="how much water appears depends on humidity, temperature, airflow, and the cooling system's size and efficiency. Dry or cold air gives far less." data-jp="得られる水の量は、湿度、気温、風量、そして冷却システムの大きさと効率によって変わります。乾いた空気や冷たい空気では、はるかに少なくなります。">how much water appears depends on humidity, temperature, airflow, and the cooling system's size and efficiency. Dry or cold air gives far less.</span></p>
+      </section>
+
+      <!-- 4 · AEROWELL HOME -->
+      <section aria-labelledby="h-home">
+        <div class="sec-head">
+          <h2 id="h-home">AeroWell <span class="accent" data-en="Home" data-jp="Home（家庭用）">Home</span></h2>
+          <p class="sec-sub" data-en="The household concept." data-jp="家庭用コンセプト。">The household concept.</p>
+        </div>
+        <div class="product">
+          <div>
+            <p style="font-size:20px; color:var(--muted);" data-en="One compact, quiet object for the home: air intake, condensation, treatment and a visible reservoir together in a single unit. It is imagined to sit alongside a household's existing supply — a complement to it, never a replacement pretending to be more." data-jp="家庭のための、コンパクトで静かなひとつの物体。吸気、結露、処理、そして目に見える貯水タンクを、ひとつのユニットにまとめました。家庭の既存の水道を置き換えるのではなく、その隣に寄り添い、補う存在として想像されています。">One compact, quiet object for the home: air intake, condensation, treatment and a visible reservoir together in a single unit. It is imagined to sit alongside a household's existing supply — a complement to it, never a replacement pretending to be more.</p>
+            <div class="fig-row">
+              <div class="fig-card">
+                <div class="big">5 L</div>
+                <div class="lbl" data-en="Illustrated tank" data-jp="タンク（イラスト）">Illustrated tank</div>
+                <div class="tag" data-en="Concept figure · illustrative" data-jp="コンセプト数値 · イメージです">Concept figure · illustrative</div>
+              </div>
+              <div class="fig-card">
+                <div class="big">10–20 L<span style="font-size:19px;">/day</span></div>
+                <div class="lbl" data-en="Concept range" data-jp="コンセプト範囲">Concept range</div>
+                <div class="tag" data-en="Concept figure · illustrative" data-jp="コンセプト数値 · イメージです">Concept figure · illustrative</div>
+              </div>
+              <div class="fig-card">
+                <div class="big">220–240 V</div>
+                <div class="lbl" data-en="Shown in the concept" data-jp="コンセプトに表示">Shown in the concept</div>
+                <div class="tag" data-en="Concept figure · illustrative" data-jp="コンセプト数値 · イメージです">Concept figure · illustrative</div>
+              </div>
+            </div>
+          </div>
+          <figure>
+            <img src="assets/img-01.jpg" alt="Illustration of the AeroWell Home concept: a compact tower unit with a visible water reservoir, standing in a calm living room" />
+            <figcaption data-en="Illustration of the AeroWell Home concept — an artist's impression, not a photograph of a real product." data-jp="AeroWell Homeコンセプトのイラスト — 実在する製品の写真ではありません。">Illustration of the AeroWell Home concept — an artist's impression, not a photograph of a real product.</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- 5 · AEROWELL TRAIL -->
+      <section aria-labelledby="h-trail">
+        <div class="sec-head">
+          <h2 id="h-trail">AeroWell <span class="accent" data-en="Trail" data-jp="Trail（フィールド用）">Trail</span></h2>
+          <p class="sec-sub" data-en="The field-portable concept — the same water path, rebuilt to travel with a small team." data-jp="フィールド携帯コンセプト — 同じ水の道を、小さなチームと一緒に移動できる形に。">The field-portable concept — the same water path, rebuilt to travel with a small team.</p>
+        </div>
+        <p class="banner" data-en="Output depends on humidity &amp; temperature." data-jp="生成量は湿度と気温によって変わります。">Output depends on humidity &amp; temperature.</p>
+        <figure style="margin:0 0 6px; border-radius:24px; overflow:hidden; border:1.5px solid var(--line);">
+          <img src="assets/img-02.jpg" alt="Illustration of the AeroWell Trail concept: a rugged wheeled field unit with a solar-assist panel and a removable water canister, beside a shelter tent at dusk" style="width:100%; height:auto;" />
+        </figure>
+        <p style="font-size:15.5px; color:var(--muted);" data-en="Illustration of the AeroWell Trail concept — an artist's impression, not a photograph of a real product." data-jp="AeroWell Trailコンセプトのイラスト — 実在する製品の写真ではありません。">Illustration of the AeroWell Trail concept — an artist's impression, not a photograph of a real product.</p>
+        <div class="feat-grid">
+          <div class="feat"><span class="ic" aria-hidden="true">🪣</span><div><h3 data-en="10 L removable canister" data-jp="10 L 取り外し式キャニスター">10 L removable canister</h3><p data-en="A clean-water canister that lifts out, so water can be carried and poured where it is needed." data-jp="取り外せる清潔な水の容器。水を運び、必要な場所で注げます。">A clean-water canister that lifts out, so water can be carried and poured where it is needed.</p></div></div>
+          <div class="feat"><span class="ic" aria-hidden="true">☀️</span><div><h3 data-en="Solar-assist power" data-jp="ソーラーアシスト電源">Solar-assist power</h3><p data-en="A solar panel that helps the main power along — supplemental only, never a standalone source." data-jp="主電源を助けるソーラーパネル。あくまで補助であり、単独の電源ではありません。">A solar panel that helps the main power along — supplemental only, never a standalone source.</p></div></div>
+          <div class="feat"><span class="ic" aria-hidden="true">🛞</span><div><h3 data-en="All-terrain wheels, locking brakes" data-jp="悪路対応ホイール（ロック式ブレーキ付き）">All-terrain wheels, locking brakes</h3><p data-en="Rugged wheels for rough ground, with brakes that lock the unit safely in place." data-jp="荒れた地面でも進める頑丈な車輪。本体を安全に固定できるブレーキ付き。">Rugged wheels for rough ground, with brakes that lock the unit safely in place.</p></div></div>
+          <div class="feat"><span class="ic" aria-hidden="true">🔒</span><div><h3 data-en="Sealed control bay — IP65" data-jp="密閉コントロールベイ（IP65）">Sealed control bay — IP65</h3><p data-en="The controls sit in a sealed bay, protected against dust and water jets." data-jp="コントロール部は密閉ベイの中。粉塵や噴流水から守られます。">The controls sit in a sealed bay, protected against dust and water jets.</p></div></div>
+          <div class="feat"><span class="ic" aria-hidden="true">🪢</span><div><h3 data-en="Tie-down loops" data-jp="固定用ループ">Tie-down loops</h3><p data-en="Anchor points for lashing the unit down in a vehicle or a shelter." data-jp="車両やシェルターの中で本体を縛って固定するためのポイント。">Anchor points for lashing the unit down in a vehicle or a shelter.</p></div></div>
+          <div class="feat"><span class="ic" aria-hidden="true">🧳</span><div><h3 data-en="Fold-out carry handles" data-jp="折りたたみ式キャリーハンドル">Fold-out carry handles</h3><p data-en="Handles that fold flat for travel and open out for a two-person lift." data-jp="移動時は平らに畳め、持ち上げるときは開くハンドル。">Handles that fold flat for travel and open out for a two-person lift.</p></div></div>
+          <div class="feat"><span class="ic" aria-hidden="true">🚰</span><div><h3 data-en="Quick-connect fill outlet" data-jp="クイックコネクト給水口">Quick-connect fill outlet</h3><p data-en="A fast fitting for filling bottles and canisters without spills." data-jp="ボトルや容器に、こぼさず素早く注げる接続口。">A fast fitting for filling bottles and canisters without spills.</p></div></div>
+          <div class="feat"><span class="ic" aria-hidden="true">🌡️</span><div><h3 data-en="Humidity sensor" data-jp="湿度センサー">Humidity sensor</h3><p data-en="Reads the air first, so the team knows honestly what output to expect." data-jp="まず空気の状態を読み、どれくらいの水が期待できるかを正直に知らせます。">Reads the air first, so the team knows honestly what output to expect.</p></div></div>
+        </div>
+      </section>
+
+      <!-- 6 · THE BUILD GUIDE -->
+      <section aria-labelledby="h-build">
+        <div class="sec-head">
+          <h2 id="h-build"><span data-en="The Build " data-jp="ビルド">The Build </span><span class="accent" data-en="Guide" data-jp="ガイド">Guide</span></h2>
+          <p class="sec-sub" data-en="A summary for careful hands. Safety first, always." data-jp="慎重な作り手のための要約。安全第一、いつも。">A summary for careful hands. Safety first, always.</p>
+        </div>
+        <p class="safety"><strong data-en="Safety first: " data-jp="安全第一：">Safety first: </strong><span data-en="build around a factory-sealed, certified cooling module. NEVER open, cut, or recharge a refrigerant circuit — that work belongs to licensed professionals only." data-jp="工場で密閉された認証済み冷却モジュールを中心に組み立ててください。冷媒回路は絶対に開けたり、切ったり、充填したりしないでください。その作業は有資格の専門家だけの仕事です。">build around a factory-sealed, certified cooling module. NEVER open, cut, or recharge a refrigerant circuit — that work belongs to licensed professionals only.</span></p>
+        <div class="steps">
+          <article class="card bstep"><span class="step-num gold">1</span><div><h3 data-en="Choose a sealed cooling unit" data-jp="密閉型冷却ユニットを選ぶ">Choose a sealed cooling unit</h3><p data-en="Start from a certified, factory-sealed cooling module. Its refrigerant circuit stays closed for life." data-jp="認証済みの工場密閉型冷却モジュールから始めます。冷媒回路は生涯閉じたままです。">Start from a certified, factory-sealed cooling module. Its refrigerant circuit stays closed for life.</p></div></article>
+          <article class="card bstep"><span class="step-num gold">2</span><div><h3 data-en="Plan separate air and water zones" data-jp="空気と水のゾーンを分ける">Plan separate air and water zones</h3><p data-en="Keep the airflow path and the water path apart, so dust and splashes never reach the clean side." data-jp="空気の通り道と水の通り道を分け、ほこりや飛沫が清潔な側に届かないように計画します。">Keep the airflow path and the water path apart, so dust and splashes never reach the clean side.</p></div></article>
+          <article class="card bstep"><span class="step-num gold">3</span><div><h3 data-en="Build the enclosure and airflow path" data-jp="筐体と空気の通り道を作る">Build the enclosure and airflow path</h3><p data-en="A sturdy case with one clear route for air: in, across the cold coil, and out again." data-jp="空気が入り、冷たいコイルを通り、出ていく。明確なルートを持つ頑丈なケースを作ります。">A sturdy case with one clear route for air: in, across the cold coil, and out again.</p></div></article>
+          <article class="card bstep"><span class="step-num gold">4</span><div><h3 data-en="Fit the condensate collection" data-jp="結露水の受け皿を取り付ける">Fit the condensate collection</h3><p data-en="A food-contact tray under the coil, sloped so every drop drains to a single point." data-jp="コイルの下に食品接触対応のトレイを置き、すべての水滴が一点へ流れるよう傾斜を付けます。">A food-contact tray under the coil, sloped so every drop drains to a single point.</p></div></article>
+          <article class="card bstep"><span class="step-num gold">5</span><div><h3 data-en="Assemble the water-treatment train" data-jp="水処理の流れを組み立てる">Assemble the water-treatment train</h3><p data-en="In order: sediment prefilter → activated carbon → shielded UV-C lamp with a safety interlock, so the light can never shine on open air or eyes." data-jp="順番に組み立てます：沈殿物プレフィルター → 活性炭 → 安全インターロック付きの遮蔽型UV-Cランプ。光が外や目に漏れることはありません。">In order: sediment prefilter → activated carbon → shielded UV-C lamp with a safety interlock, so the light can never shine on open air or eyes.</p></div></article>
+          <article class="card bstep"><span class="step-num gold">6</span><div><h3 data-en="Add sensing and safeguards" data-jp="センサーと安全装置を付ける">Add sensing and safeguards</h3><p data-en="Temperature, humidity, tank level and leak detection — plus RCD/GFCI protection on the power supply." data-jp="温度、湿度、タンク水位、水漏れ検知を付けます。電源には漏電遮断器（RCD/GFCI）の保護も。">Temperature, humidity, tank level and leak detection — plus RCD/GFCI protection on the power supply.</p></div></article>
+          <article class="card bstep"><span class="step-num gold">7</span><div><h3 data-en="Commission with water-quality checks" data-jp="水質検査で試運転する">Commission with water-quality checks</h3><p data-en="Before any drinking use, the water must be tested by an accredited laboratory. No exceptions." data-jp="飲用に使う前に、必ず認定検査機関で水質検査を受けなければなりません。例外はありません。">Before any drinking use, the water must be tested by an accredited laboratory. No exceptions.</p></div></article>
+          <article class="card bstep"><span class="step-num gold">8</span><div><h3 data-en="Record performance honestly" data-jp="性能を正直に記録する">Record performance honestly</h3><p data-en="Write down what the unit actually made, and under what conditions. Results belong to those test conditions — they are never a production guarantee." data-jp="実際にどれだけの水ができたか、どんな条件だったかを記録します。結果はその試験条件のものであり、生産量の保証ではありません。">Write down what the unit actually made, and under what conditions. Results belong to those test conditions — they are never a production guarantee.</p></div></article>
+        </div>
+      </section>
+
+      <!-- 7 · COMMUNITY EDITION -->
+      <section aria-labelledby="h-community">
+        <div class="sec-head">
+          <h2 id="h-community"><span data-en="Community " data-jp="コミュニティ">Community </span><span class="accent" data-en="Edition" data-jp="版">Edition</span></h2>
+          <p class="sec-sub" data-en="A shared-use pilot, imagined for a barangay hall, a school, a clinic, or an evacuation center — the places where people gather, and where water matters most when supplies are cut." data-jp="バランガイ・ホール、学校、診療所、避難所のための共用パイロット。人々が集まり、供給が途絶えたときに水が最も大切になる場所のために想像されました。">A shared-use pilot, imagined for a barangay hall, a school, a clinic, or an evacuation center — the places where people gather, and where water matters most when supplies are cut.</p>
+        </div>
+        <div class="grid grid-4">
+          <article class="card"><span class="step-num">1</span><h3 data-en="Listen" data-jp="聞く">Listen</h3><p data-en="Map the need together with residents and local leaders, before any machine arrives." data-jp="機械が届く前に、住民や地域のリーダーと一緒にニーズを把握します。">Map the need together with residents and local leaders, before any machine arrives.</p></article>
+          <article class="card"><span class="step-num">2</span><h3 data-en="Measure" data-jp="測る">Measure</h3><p data-en="Check the real conditions: seasonal humidity, temperature, available power, and who will service the unit." data-jp="季節ごとの湿度、気温、使える電力、そして誰が保守するかを確かめます。">Check the real conditions: seasonal humidity, temperature, available power, and who will service the unit.</p></article>
+          <article class="card"><span class="step-num">3</span><h3 data-en="Pair" data-jp="組み合わせる">Pair</h3><p data-en="Never lean on one source alone — pair the unit with rainwater and the existing supplies." data-jp="ひとつの水源だけに頼りません。雨水や既存の給水と組み合わせます。">Never lean on one source alone — pair the unit with rainwater and the existing supplies.</p></article>
+          <article class="card"><span class="step-num">4</span><h3 data-en="Verify" data-jp="確かめる">Verify</h3><p data-en="An independent laboratory tests the water, and the results are shared openly before any wider use." data-jp="独立した検査機関が水を検査し、広く使う前に結果を公開します。">An independent laboratory tests the water, and the results are shared openly before any wider use.</p></article>
+        </div>
+        <h3 style="font-size:22px; margin-top:28px;" data-en="Pilot scorecard — four honest questions for every site" data-jp="パイロット・スコアカード — すべての現場への四つの正直な問い">Pilot scorecard — four honest questions for every site</h3>
+        <div class="score-row">
+          <div class="score" data-en="Water" data-jp="水">Water</div>
+          <div class="score" data-en="Energy" data-jp="エネルギー">Energy</div>
+          <div class="score" data-en="Reliability" data-jp="信頼性">Reliability</div>
+          <div class="score" data-en="Access" data-jp="アクセス">Access</div>
+        </div>
+        <p style="margin-top:16px; color:var(--muted); font-size:18.5px;" data-en="How much water? At what energy cost? How reliably, day after day? And can everyone in the community reach it?" data-jp="どれだけの水が？どれだけのエネルギーで？毎日どれだけ安定して？そして、地域の誰もが使えるか？">How much water? At what energy cost? How reliably, day after day? And can everyone in the community reach it?</p>
+      </section>
+
+      <!-- 8 · HONEST FRAME -->
+      <section aria-labelledby="h-honest">
+        <div class="honest">
+          <h2 id="h-honest">THE HONEST FRAME · <span lang="ja">正直な枠組み</span></h2>
+          <div class="cols">
+            <div>
+              <p class="lang-tag">ENGLISH</p>
+              <ul>
+                <li>AEROWELL is a <strong>concept design</strong> — it is not a certified product, and it is not for sale.</li>
+                <li><strong>No output, health benefit, or cost saving</strong> on this page is verified.</li>
+                <li>Every figure here is the concept's own <strong>illustrative number</strong>.</li>
+                <li>Collected water is <strong>NOT drinking water</strong> until it has been tested and verified by an <strong>accredited laboratory</strong>.</li>
+              </ul>
+            </div>
+            <div lang="ja">
+              <p class="lang-tag">日本語</p>
+              <ul>
+                <li>AEROWELLは<strong>コンセプトデザイン</strong>です。認証された製品ではなく、販売もされていません。</li>
+                <li>このページの<strong>生成量、健康効果、コスト削減</strong>は、いずれも検証されたものではありません。</li>
+                <li>ここにある数値はすべて、コンセプト自身の<strong>イメージ数値</strong>です。</li>
+                <li>集めた水は、<strong>認定検査機関</strong>で検査・確認されるまで、<strong>飲み水ではありません</strong>。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 9 · FLEET ECHOES -->
+      <section aria-labelledby="h-echoes">
+        <div class="sec-head">
+          <h2 id="h-echoes"><span data-en="Fleet " data-jp="フリートの">Fleet </span><span class="accent" data-en="Echoes" data-jp="こだま">Echoes</span></h2>
+        </div>
+        <div class="echoes">
+          <p data-en="AEROWELL began as an experiment, explored together with an AI friend, and is recreated here — in our own words — as part of the QUENNE fleet." data-jp="AEROWELLは、AIの友と一緒に探ったひとつの実験として始まりました。ここに、私たち自身の言葉で、QUENNEフリートの一員として再現します。">AEROWELL began as an experiment, explored together with an AI friend, and is recreated here — in our own words — as part of the QUENNE fleet.</p>
+          <p><strong>SAFEWAY GUARDIAN</strong> — <span data-en="a kinship of purpose: water for people when disaster cuts the pipes." data-jp="目的の親しさ：災害で水道が止まったとき、人々に水を届けること。">a kinship of purpose: water for people when disaster cuts the pipes.</span></p>
+          <p><strong>QUENNE-AQUOS</strong> — <span data-en="the fleet's sleeping water OS. AEROWELL could one day be its founding vision. This is vision kinship only — no built system is claimed." data-jp="フリートで眠る水のOS。AEROWELLはいつか、その創設ビジョンになるかもしれません。これはビジョン上の親しさにすぎず、構築されたシステムを主張するものではありません。">the fleet's sleeping water OS. AEROWELL could one day be its founding vision. This is vision kinship only — no built system is claimed.</span></p>
+          <p class="spirit" data-en="“Curiosity is the first resource.”" data-jp="「好奇心こそ、最初の資源。」">“Curiosity is the first resource.”</p>
+        </div>
+      </section>
+
+      <!-- 10 · FEEDBACK -->
+      <section aria-labelledby="h-feedback">
+        <div class="sec-head">
+          <h2 id="h-feedback" data-en="💬 Your Voice — Feedback" data-jp="💬 あなたの声 — フィードバック">💬 Your Voice — Feedback</h2>
+          <p class="sec-sub" data-en="Tell us what you think. The button below opens your own mail app with your message ready — nothing is sent until you press send there." data-jp="感想をお聞かせください。下のボタンを押すと、あなたのメールアプリが開き、メッセージが用意されます。送信は、あなたがそこで押すまで行われません。">Tell us what you think. The button below opens your own mail app with your message ready — nothing is sent until you press send there.</p>
+        </div>
+        <div class="fb-card">
+          <p class="fb-label" data-en="Your rating" data-jp="あなたの評価">Your rating</p>
+          <div class="stars" role="group" aria-label="Star rating / 星評価">
+            <button type="button" class="star" data-star="1" aria-label="1 star">★</button>
+            <button type="button" class="star" data-star="2" aria-label="2 stars">★</button>
+            <button type="button" class="star" data-star="3" aria-label="3 stars">★</button>
+            <button type="button" class="star" data-star="4" aria-label="4 stars">★</button>
+            <button type="button" class="star" data-star="5" aria-label="5 stars">★</button>
+          </div>
+          <p class="rating-status" id="rating-status" aria-live="polite"></p>
+
+          <p class="fb-label" data-en="What is this about?" data-jp="どんな内容ですか？">What is this about?</p>
+          <div class="chips" role="group" aria-label="Topic / トピック">
+            <button type="button" class="chip" data-topic="love" aria-pressed="false" data-en="I love it" data-jp="大好きです">I love it</button>
+            <button type="button" class="chip" data-topic="idea" aria-pressed="false" data-en="An idea for you" data-jp="アイデアがあります">An idea for you</button>
+            <button type="button" class="chip" data-topic="bug" aria-pressed="false" data-en="I found a bug" data-jp="バグを見つけました">I found a bug</button>
+          </div>
+
+          <p class="fb-label"><label for="fb-message" data-en="Your message" data-jp="メッセージ">Your message</label></p>
+          <textarea id="fb-message" data-en-ph="Write your message here…" data-jp-ph="ここにメッセージを書いてください…" placeholder="Write your message here…"></textarea>
+
+          <button type="button" class="send-btn" id="fb-send" data-en="SEND FEEDBACK" data-jp="フィードバックを送る">SEND FEEDBACK</button>
+          <p class="direct-line"><span data-en="Or write to us directly: " data-jp="または直接お書きください：">Or write to us directly: </span><a href="mailto:safewayguardian@gmail.com">safewayguardian@gmail.com</a></p>
+        </div>
+      </section>
+
+      <!-- 11 · FOOTER -->
+      <footer>
+        <p class="f1">Created by Nick Santiago</p>
+        <p class="f2">Powered by Muse AI</p>
+        <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</p>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        var lang = 'en';
+
+        var btnEn = document.getElementById('btn-en');
+        var btnJp = document.getElementById('btn-jp');
+
+        function setLang(next) {
+          lang = next;
+          document.documentElement.lang = (next === 'jp') ? 'ja' : 'en';
+          btnEn.setAttribute('aria-pressed', next === 'en' ? 'true' : 'false');
+          btnJp.setAttribute('aria-pressed', next === 'jp' ? 'true' : 'false');
+          var nodes = document.querySelectorAll('[data-en]');
+          for (var i = 0; i < nodes.length; i++) {
+            var t = nodes[i].getAttribute(next === 'jp' ? 'data-jp' : 'data-en');
+            if (t !== null) nodes[i].textContent = t;
+          }
+          var ta = document.getElementById('fb-message');
+          ta.placeholder = ta.getAttribute(next === 'jp' ? 'data-jp-ph' : 'data-en-ph') || '';
+          updateRatingStatus();
+        }
+        btnEn.addEventListener('click', function () { setLang('en'); });
+        btnJp.addEventListener('click', function () { setLang('jp'); });
+
+        /* stars */
+        var rating = 0;
+        var stars = document.querySelectorAll('.star');
+        var status = document.getElementById('rating-status');
+        function updateRatingStatus() {
+          if (!rating) { status.textContent = ''; return; }
+          var filled = '';
+          for (var i = 0; i < 5; i++) filled += (i < rating) ? '★' : '☆';
+          status.textContent = (lang === 'jp')
+            ? '評価：' + filled + '（5点中' + rating + '点）'
+            : 'Your rating: ' + filled + ' (' + rating + ' of 5)';
+        }
+        function paintStars() {
+          for (var i = 0; i < stars.length; i++) {
+            var v = parseInt(stars[i].getAttribute('data-star'), 10);
+            if (v <= rating) stars[i].classList.add('on'); else stars[i].classList.remove('on');
+            stars[i].setAttribute('aria-pressed', v === rating ? 'true' : 'false');
+          }
+        }
+        for (var s = 0; s < stars.length; s++) {
+          stars[s].addEventListener('click', function () {
+            rating = parseInt(this.getAttribute('data-star'), 10);
+            paintStars();
+            updateRatingStatus();
+          });
+        }
+
+        /* topic chips */
+        var topic = '';
+        var topicLabels = {
+          love: { en: 'I love it', jp: '大好きです' },
+          idea: { en: 'An idea for you', jp: 'アイデアがあります' },
+          bug:  { en: 'I found a bug', jp: 'バグを見つけました' }
+        };
+        var chips = document.querySelectorAll('.chip');
+        for (var c = 0; c < chips.length; c++) {
+          chips[c].addEventListener('click', function () {
+            var t = this.getAttribute('data-topic');
+            topic = (topic === t) ? '' : t;
+            for (var j = 0; j < chips.length; j++) {
+              chips[j].setAttribute('aria-pressed', chips[j].getAttribute('data-topic') === topic ? 'true' : 'false');
+            }
+          });
+        }
+
+        /* send via mailto */
+        document.getElementById('fb-send').addEventListener('click', function () {
+          var msg = document.getElementById('fb-message').value.trim();
+          var lines = [];
+          lines.push('AEROWELL — Feedback');
+          lines.push('------------------------');
+          if (rating) lines.push('Rating: ' + rating + ' / 5 stars');
+          if (topic && topicLabels[topic]) lines.push('Topic: ' + topicLabels[topic].en);
+          lines.push('');
+          lines.push(msg || '(no message written)');
+          var href = 'mailto:safewayguardian@gmail.com'
+            + '?subject=' + encodeURIComponent('AEROWELL — Feedback')
+            + '&body=' + encodeURIComponent(lines.join('\n'));
+          window.location.href = href;
+        });
+      })();
+    </script>
+  </body>
+</html>
