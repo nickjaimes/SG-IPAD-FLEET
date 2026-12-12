@@ -1,0 +1,1528 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG People Circle + Safeway Guardian</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800;900&family=Noto+Sans+JP:wght@500;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --navy:#0a1c3f;
+        --navy-2:#0d2450;
+        --ink:#06080f;
+        --panel:#0c1a36;
+        --panel-2:#101f42;
+        --gold:#e3b341;
+        --gold-deep:#b8860b;
+        --gold-soft:rgba(227,179,65,.14);
+        --paper:#f6f1e3;
+        --text:#f2efe6;
+        --muted:#b9c2d8;
+        --line:rgba(227,179,65,.38);
+        --line-soft:rgba(185,194,216,.22);
+        --red:#c1272d;
+        --red-deep:#7e161c;
+        --blue:#1d4f91;
+        --blue-deep:#123a6e;
+        --green:#1e7a46;
+        --radius:16px;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        background:var(--ink);
+        color:var(--text);
+        font-family:"Source Sans 3","Noto Sans JP",system-ui,sans-serif;
+        font-size:19px;
+        line-height:1.5;
+      }
+      /* Poster frame, echoing the gold edge lines on both posters */
+      .frame{
+        max-width:1120px;
+        margin:0 auto;
+        padding:14px 14px 40px;
+      }
+      .frame-inner{
+        border:3px solid var(--gold);
+        outline:1px solid rgba(246,241,227,.55);
+        outline-offset:6px;
+        background:linear-gradient(180deg,#081226 0%,#06080f 340px);
+        padding:26px 20px 34px;
+      }
+      @media (min-width:760px){
+        .frame{ padding:22px 22px 56px; }
+        .frame-inner{ padding:40px 44px 48px; }
+      }
+      h1,h2,h3,.display{ font-family:"Montserrat","Noto Sans JP",sans-serif; }
+      h2{
+        font-size:clamp(26px,4.6vw,36px);
+        font-weight:900;
+        letter-spacing:.01em;
+        margin:0 0 6px;
+        text-transform:uppercase;
+      }
+      h3{
+        font-size:21px;
+        font-weight:800;
+        margin:0 0 8px;
+        text-transform:uppercase;
+        letter-spacing:.02em;
+      }
+      p{ margin:0 0 12px; }
+      .muted{ color:var(--muted); }
+      .jp{ font-family:"Noto Sans JP",sans-serif; }
+
+      /* ---------- Buttons: big, chunky, visible press-in ---------- */
+      .btn{
+        display:flex; align-items:center; justify-content:center; gap:12px;
+        width:100%;
+        min-height:64px;
+        padding:14px 18px;
+        border:none; border-radius:14px;
+        font-family:"Montserrat",sans-serif;
+        font-size:20px; font-weight:800; letter-spacing:.02em;
+        text-transform:uppercase; text-decoration:none; text-align:center;
+        cursor:pointer; color:var(--ink);
+        background:var(--gold);
+        box-shadow:0 6px 0 var(--gold-deep);
+        transition:transform .05s ease, box-shadow .05s ease;
+        -webkit-tap-highlight-color:transparent;
+      }
+      .btn:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--gold-deep); }
+      .btn:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible{
+        outline:3px solid #fff; outline-offset:2px;
+      }
+      .btn .sub{ display:block; font-family:"Source Sans 3",sans-serif; font-size:15px; font-weight:600; text-transform:none; letter-spacing:0; opacity:.85; }
+      .btn-red{ background:#c1272d; color:#fff; box-shadow:0 6px 0 #7e161c; }
+      .btn-red:active{ box-shadow:0 2px 0 #7e161c; }
+      .btn-blue{ background:#232a8a; color:#fff; box-shadow:0 6px 0 #141a5c; }
+      .btn-blue:active{ box-shadow:0 2px 0 #141a5c; }
+      .btn-ghost{
+        background:transparent; color:var(--gold);
+        border:2px solid var(--gold); box-shadow:none;
+      }
+      .btn-ghost:active{ box-shadow:none; transform:translateY(2px); }
+      .btn-navy{ background:var(--navy-2); color:var(--paper); box-shadow:0 6px 0 #04102a; border:1px solid var(--line); }
+      .btn-navy:active{ box-shadow:0 2px 0 #04102a; }
+      /* --- Colour-coded fills (white text on every fill) --- */
+      .btn-green{ background:#14783e; color:#fff; box-shadow:0 6px 0 #0b4d26; }
+      .btn-green:active{ box-shadow:0 2px 0 #0b4d26; }
+      .btn-sky{ background:#1778a8; color:#fff; box-shadow:0 6px 0 #0d4d6d; }
+      .btn-sky:active{ box-shadow:0 2px 0 #0d4d6d; }
+      .btn-medical{ background:#a81e26; color:#fff; box-shadow:0 6px 0 #671118; }
+      .btn-medical:active{ box-shadow:0 2px 0 #671118; }
+      .btn-steel{ background:#234e7a; color:#fff; box-shadow:0 6px 0 #132f4d; }
+      .btn-steel:active{ box-shadow:0 2px 0 #132f4d; }
+      .btn-orange{ background:#bc5808; color:#fff; box-shadow:0 6px 0 #753604; }
+      .btn-orange:active{ box-shadow:0 2px 0 #753604; }
+      .btn-violet{ background:#6b2fb3; color:#fff; box-shadow:0 6px 0 #421b73; }
+      .btn-violet:active{ box-shadow:0 2px 0 #421b73; }
+      .btn-teal{ background:#0e7c7b; color:#fff; box-shadow:0 6px 0 #084f4e; }
+      .btn-teal:active{ box-shadow:0 2px 0 #084f4e; }
+      .btn-plum{ background:#931d63; color:#fff; box-shadow:0 6px 0 #5c113e; }
+      .btn-plum:active{ box-shadow:0 2px 0 #5c113e; }
+      .btn-soslight{ background:#cf3a0d; color:#fff; box-shadow:0 6px 0 #7e2408; }
+      .btn-soslight:active{ box-shadow:0 2px 0 #7e2408; }
+      .btn-member-teal{ background:#146c8a; color:#fff; box-shadow:0 6px 0 #0b4256; }
+      .btn-member-teal:active{ box-shadow:0 2px 0 #0b4256; }
+
+      /* ---------- Sign-up view ---------- */
+      .brand{ text-align:center; padding:8px 0 4px; }
+      .brand svg{ width:104px; height:104px; }
+      .brand .app-name{
+        font-family:"Montserrat",sans-serif; font-weight:900;
+        font-size:clamp(30px,6.4vw,52px); line-height:1.08;
+        text-transform:uppercase; margin:14px 0 4px; color:var(--paper);
+      }
+      .brand .app-name .gold{ color:var(--gold); }
+      .brand .plus{ color:var(--gold); font-weight:900; }
+      .taglines{
+        font-family:"Montserrat",sans-serif; font-weight:800; text-transform:uppercase;
+        color:var(--gold); font-size:clamp(16px,3.4vw,22px); letter-spacing:.06em; margin-top:10px;
+      }
+      .taglines .white{ color:var(--paper); }
+      .brand-rule{ width:180px; height:3px; background:var(--gold); margin:18px auto 0; border:none; }
+
+      .sos-strip{
+        border:2px solid var(--red); border-radius:var(--radius);
+        background:rgba(193,39,45,.12);
+        padding:16px; margin:0 0 26px;
+      }
+      .sos-strip .sos-label{
+        font-family:"Montserrat",sans-serif; font-weight:900; text-transform:uppercase;
+        font-size:19px; letter-spacing:.04em; text-align:center; margin-bottom:12px; color:#ffb3b6;
+      }
+      .sos-row{ display:grid; grid-template-columns:1fr; gap:14px; }
+      @media (min-width:640px){ .sos-row{ grid-template-columns:1fr 1fr; } }
+
+      .signup-card{
+        background:var(--panel);
+        border:1px solid var(--line);
+        border-radius:20px;
+        padding:24px 20px 28px;
+        margin-top:28px;
+      }
+      @media (min-width:760px){ .signup-card{ padding:32px 34px 36px; } }
+      .signup-card h2{ text-align:center; }
+      .signup-card .lede{ text-align:center; color:var(--muted); font-size:19px; }
+      form{ margin-top:10px; }
+      label.field{ display:block; margin:18px 0 0; }
+      label.field .lab{
+        display:block; font-family:"Montserrat",sans-serif; font-weight:700;
+        font-size:16px; text-transform:uppercase; letter-spacing:.05em; margin-bottom:8px; color:var(--paper);
+      }
+      input[type="text"], input[type="email"], input[type="tel"], textarea, select{
+        width:100%; min-height:58px;
+        font-size:20px; font-family:inherit;
+        color:var(--text); background:#081226;
+        border:2px solid var(--line-soft); border-radius:12px;
+        padding:12px 14px;
+      }
+      textarea{ min-height:96px; resize:vertical; }
+      input::placeholder, textarea::placeholder{ color:#7f8aa5; }
+
+      fieldset{ border:none; margin:24px 0 0; padding:0; min-width:0; }
+      .role-grid, .role-card, .role-top, .role-name{ min-width:0; }
+      legend{
+        font-family:"Montserrat",sans-serif; font-weight:700; font-size:16px;
+        text-transform:uppercase; letter-spacing:.05em; color:var(--paper); padding:0; margin-bottom:6px;
+      }
+      .role-help{ color:var(--muted); font-size:17px; margin-bottom:14px; }
+      .role-grid{ display:grid; grid-template-columns:1fr; gap:16px; }
+      @media (min-width:640px){ .role-grid{ grid-template-columns:1fr 1fr; } }
+      .role-card{
+        display:block; cursor:pointer; position:relative;
+        border:3px solid var(--line-soft); border-radius:18px;
+        background:#081226; padding:22px 56px 20px 20px; min-height:44px;
+      }
+      .role-card input{
+        position:absolute; top:20px; right:18px;
+        width:32px; height:32px; margin:0; cursor:pointer;
+        accent-color:var(--gold);
+      }
+      .role-card .role-top{ display:flex; align-items:center; gap:14px; margin-bottom:10px; }
+      .role-card .role-ico{
+        flex:0 0 auto; width:56px; height:56px; border-radius:50%;
+        border:2px solid var(--gold); display:flex; align-items:center; justify-content:center;
+        background:var(--gold-soft);
+      }
+      .role-card .role-name{
+        font-family:"Montserrat",sans-serif; font-weight:900; font-size:24px;
+        text-transform:uppercase; letter-spacing:.02em; color:var(--paper);
+      }
+      .role-card .role-desc{ color:var(--muted); font-size:17.5px; line-height:1.45; }
+      .role-card .role-pick{
+        display:none; margin-top:14px;
+        font-family:"Montserrat",sans-serif; font-weight:800; font-size:15px;
+        text-transform:uppercase; letter-spacing:.08em; color:var(--gold);
+      }
+      .role-card:has(input:checked){
+        border-color:var(--gold); background:rgba(227,179,65,.09);
+        box-shadow:0 0 0 2px rgba(227,179,65,.35);
+      }
+      .role-card-member .role-ico{ border-color:#2aa8b5; background:rgba(20,124,123,.22); }
+      .role-card-member .role-ico svg{ stroke:#4ec3cf; }
+      .role-card-member .role-ico svg *{ stroke:#4ec3cf; }
+      .role-card-member input{ accent-color:#1a9aaa; }
+      .role-card-member .role-pick{ color:#4ec3cf; }
+      .role-card-member:has(input:checked){
+        border-color:#2aa8b5; background:rgba(20,124,123,.16);
+        box-shadow:0 0 0 2px rgba(42,168,181,.4);
+      }
+      .role-card:has(input:checked) .role-pick{ display:block; }
+      .role-card:has(input:focus-visible){ outline:3px solid #fff; outline-offset:2px; }
+      .form-err{
+        display:none; margin-top:16px; padding:12px 14px; border-radius:10px;
+        background:rgba(193,39,45,.18); border:1px solid var(--red); color:#ffd7d9; font-weight:600;
+      }
+      .join-btn{ margin-top:26px; font-size:23px; min-height:74px; }
+      .fineprint{ text-align:center; color:var(--muted); font-size:16.5px; margin-top:16px; }
+
+      /* ---------- Hub view ---------- */
+      .hidden{ display:none !important; }
+      .hub-head{
+        display:flex; flex-wrap:wrap; align-items:center; gap:16px;
+        background:var(--panel); border:1px solid var(--line); border-radius:18px;
+        padding:18px 20px; margin-bottom:20px;
+      }
+      .avatar{
+        flex:0 0 auto; width:64px; height:64px; border-radius:50%;
+        background:var(--gold); color:var(--ink);
+        display:flex; align-items:center; justify-content:center;
+        font-family:"Montserrat",sans-serif; font-weight:900; font-size:28px;
+      }
+      .hub-head .who{ flex:1 1 220px; min-width:0; }
+      .hub-head .who .name{ font-family:"Montserrat",sans-serif; font-weight:900; font-size:25px; line-height:1.15; }
+      .hub-head .who .circle{ color:var(--muted); font-size:17px; }
+      .badge{
+        display:inline-block; padding:5px 14px; border-radius:999px;
+        font-family:"Montserrat",sans-serif; font-weight:800; font-size:14.5px;
+        text-transform:uppercase; letter-spacing:.07em; vertical-align:middle;
+      }
+      .badge-admin{ background:var(--gold); color:var(--ink); }
+      .badge-member{ background:#146c8a; color:#fff; border:2px solid #2aa8b5; }
+      .signout{
+        min-height:52px; padding:10px 20px; border-radius:12px; cursor:pointer;
+        background:transparent; color:var(--paper); border:2px solid var(--line-soft);
+        font-family:"Montserrat",sans-serif; font-weight:700; font-size:16px; text-transform:uppercase;
+      }
+      .signout:active{ transform:translateY(2px); }
+
+      .weather-strip{
+        display:flex; flex-wrap:wrap; gap:10px 26px; align-items:baseline;
+        background:var(--panel-2); border:1px solid var(--line-soft); border-radius:14px;
+        padding:14px 20px; margin-bottom:20px; font-size:18.5px;
+      }
+      .weather-strip .w-big{ font-family:"Montserrat",sans-serif; font-weight:800; font-size:22px; }
+      .storm-banner{
+        border:3px solid var(--red); background:#5c1015; color:#fff;
+        border-radius:14px; padding:16px 20px; margin-bottom:20px;
+        font-family:"Montserrat",sans-serif; font-weight:800; font-size:20px; text-transform:uppercase;
+      }
+
+      section.block{
+        background:var(--panel); border:1px solid var(--line); border-radius:20px;
+        padding:24px 20px 28px; margin-bottom:24px;
+      }
+      @media (min-width:760px){ section.block{ padding:30px 32px 34px; } }
+      .block-head{ display:flex; align-items:center; gap:14px; margin-bottom:6px; }
+      .block-head .b-ico{
+        flex:0 0 auto; width:52px; height:52px; border-radius:14px;
+        background:var(--gold-soft); border:1px solid var(--line);
+        display:flex; align-items:center; justify-content:center;
+      }
+      .block-sub{ color:var(--muted); margin-bottom:18px; }
+
+      .grid-2{ display:grid; grid-template-columns:1fr; gap:16px; }
+      @media (min-width:700px){ .grid-2{ grid-template-columns:1fr 1fr; } }
+      .grid-3{ display:grid; grid-template-columns:1fr; gap:14px; }
+      @media (min-width:700px){ .grid-3{ grid-template-columns:1fr 1fr; } }
+      @media (min-width:1000px){ .grid-3{ grid-template-columns:1fr 1fr 1fr; } }
+
+      .safe-panel{
+        margin-top:18px; border:1px solid var(--line); border-radius:14px;
+        background:#081226; padding:18px;
+      }
+      .loc-panel{
+        border:2px solid var(--line); border-radius:16px;
+        background:#081226; padding:20px; margin:4px 0 24px;
+      }
+      .loc-panel h3{ color:var(--gold); }
+      .loc-note{ color:var(--muted); font-size:17px; margin:14px 0 0; }
+      .proof-media{ width:100%; max-height:420px; object-fit:contain; border-radius:12px; background:#000; display:block; }
+      label.btn{ cursor:pointer; }
+      input[type="file"].visually-hidden{ position:absolute; width:1px; height:1px; opacity:0; overflow:hidden; }
+      .safe-msg{
+        width:100%; min-height:110px; font-size:18.5px; line-height:1.5;
+        background:#0c1a36; color:var(--text); border:1px solid var(--line-soft);
+        border-radius:10px; padding:12px; font-family:inherit;
+      }
+      .safe-actions{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:14px; }
+      @media (min-width:640px){ .safe-actions{ grid-template-columns:1fr 1fr; } }
+      .copied-note{ color:#8fe3ae; font-weight:700; margin-top:10px; display:none; }
+
+      .info-card{
+        border:1px solid var(--line-soft); border-radius:14px; background:#081226; padding:18px;
+      }
+      .info-card .big-num{
+        font-family:"Montserrat",sans-serif; font-weight:900; font-size:40px; color:var(--gold); line-height:1;
+      }
+
+      .phrase-list{ list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+      @media (min-width:700px){ .phrase-list{ grid-template-columns:1fr 1fr; } }
+      .phrase-list li{
+        border:1px solid var(--line-soft); border-radius:12px; background:#081226; padding:14px 16px;
+      }
+      .phrase-list .jp-text{ font-size:23px; font-weight:700; }
+      .phrase-list .romaji{ color:var(--gold); font-weight:600; }
+      .phrase-list .en{ color:var(--muted); }
+
+      .gobag{ list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+      @media (min-width:700px){ .gobag{ grid-template-columns:1fr 1fr; } }
+      .gobag li{
+        display:flex; gap:12px; align-items:flex-start;
+        border:1px solid var(--line-soft); border-radius:12px; background:#081226; padding:13px 15px;
+        font-size:18.5px;
+      }
+      .gobag .n{
+        flex:0 0 auto; width:30px; height:30px; border-radius:50%;
+        background:var(--gold); color:var(--ink); font-weight:800; font-size:16px;
+        display:flex; align-items:center; justify-content:center; margin-top:1px;
+        font-family:"Montserrat",sans-serif;
+      }
+
+      /* People circle */
+      .stat-row{ display:flex; flex-wrap:wrap; gap:14px; margin:6px 0 20px; }
+      .stat{
+        flex:1 1 150px; border:1px solid var(--line-soft); border-radius:14px; background:#081226; padding:14px 16px;
+      }
+      .stat .num{ font-family:"Montserrat",sans-serif; font-weight:900; font-size:32px; color:var(--gold); line-height:1.1; }
+      .stat .lab{ color:var(--muted); font-size:16px; text-transform:uppercase; letter-spacing:.05em; font-weight:600; }
+      .roster{ list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+      .roster li{
+        display:flex; align-items:center; gap:14px;
+        border:1px solid var(--line-soft); border-radius:14px; background:#081226; padding:12px 14px;
+      }
+      .roster .avatar{ width:52px; height:52px; font-size:22px; }
+      .roster .r-who{ flex:1 1 auto; min-width:0; }
+      .roster .r-name{ font-weight:700; font-size:20px; }
+      .roster .r-you{ color:var(--gold); font-weight:700; font-size:15px; text-transform:uppercase; letter-spacing:.06em; }
+      .remove-btn{
+        flex:0 0 auto; min-width:52px; min-height:52px; border-radius:12px; cursor:pointer;
+        background:transparent; border:2px solid var(--red); color:#ff9a9e;
+        font-family:"Montserrat",sans-serif; font-weight:800; font-size:15px; padding:8px 12px;
+      }
+      .ann-list{ list-style:none; margin:0; padding:0; display:grid; gap:12px; }
+      .ann-list li{
+        border:1px solid var(--line-soft); border-left:6px solid var(--gold);
+        border-radius:10px; background:#081226; padding:14px 16px;
+      }
+      .ann-list .a-meta{ color:var(--muted); font-size:15.5px; margin-bottom:4px; }
+      .ann-list .a-text{ font-size:19px; }
+      .admin-box{
+        border:2px dashed var(--line); border-radius:16px; padding:20px; margin-top:22px; background:rgba(227,179,65,.05);
+      }
+      .admin-box h3{ color:var(--gold); }
+      .inline-form{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:6px; }
+      @media (min-width:700px){
+        .inline-form{ grid-template-columns:1fr 200px auto; align-items:end; }
+        .inline-form .btn{ width:auto; padding-left:26px; padding-right:26px; }
+      }
+      .empty-note{ color:var(--muted); font-size:18px; padding:8px 0; }
+
+      /* SOS light overlay */
+      .strobe{
+        position:fixed; inset:0; z-index:60; display:none;
+        align-items:center; justify-content:center; flex-direction:column; gap:22px;
+        background:#fff; color:#000; text-align:center; padding:24px;
+      }
+      .strobe.on{ display:flex; animation:strobeflash .7s steps(1) infinite; }
+      @keyframes strobeflash{ 0%{ background:#fff; color:#000; } 50%{ background:#c1272d; color:#fff; } }
+      .strobe .sos-word{ font-family:"Montserrat",sans-serif; font-weight:900; font-size:clamp(60px,18vw,140px); letter-spacing:.08em; }
+      .strobe .stop-btn{
+        min-height:70px; padding:14px 42px; border-radius:14px; border:3px solid currentColor;
+        background:transparent; color:inherit; font-family:"Montserrat",sans-serif;
+        font-weight:900; font-size:22px; cursor:pointer; text-transform:uppercase;
+      }
+      @media (prefers-reduced-motion: reduce){
+        .strobe.on{ animation:none; background:#fff; color:#000; }
+        .btn{ transition:none; }
+      }
+
+      /* ---------- Feedback ---------- */
+      .feedback{
+        margin-top:34px;
+        background:var(--panel);
+        border:2px solid var(--gold);
+        border-radius:var(--radius);
+        padding:26px 22px 28px;
+      }
+      .feedback h2{
+        margin:0 0 10px; color:var(--paper);
+        font-family:"Montserrat","Noto Sans JP",sans-serif; font-weight:900;
+        font-size:clamp(24px,4.5vw,34px); overflow-wrap:anywhere;
+      }
+      .feedback .fb-invite{ margin:0 0 18px; font-size:19px; color:var(--text); }
+      .feedback .fb-label{ margin:0 0 8px; font-size:18px; font-weight:700; color:var(--gold); }
+      .fb-stars{ display:flex; flex-wrap:wrap; gap:10px; }
+      .fb-star{
+        min-width:56px; min-height:56px; padding:4px 8px;
+        font:inherit; font-size:32px; line-height:1;
+        color:var(--muted); background:var(--navy-2);
+        border:2px solid var(--line-soft); border-radius:12px; cursor:pointer;
+      }
+      .fb-star.on{ color:var(--gold); border-color:var(--gold); }
+      .fb-thanks{ margin:12px 0 0; font-size:19px; font-weight:700; color:var(--gold); }
+      .fb-thanks[hidden]{ display:none; }
+      .fb-chips{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .fb-chip{
+        min-height:56px; padding:8px 20px;
+        border:2px solid var(--line-soft); border-radius:999px;
+        background:var(--navy-2); color:var(--paper);
+        font:inherit; font-size:18px; font-weight:700; cursor:pointer;
+        max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-chip[aria-pressed="true"]{
+        background:var(--gold); color:var(--ink); border-color:var(--gold);
+      }
+      .fb-message{
+        display:block; width:100%; margin-top:18px; min-height:130px;
+        padding:14px 16px; font:inherit; font-size:19px; line-height:1.55;
+        color:var(--text); background:var(--navy);
+        border:2px solid var(--line-soft); border-radius:12px; resize:vertical;
+      }
+      .fb-message::placeholder{ color:var(--muted); }
+      .fb-send{
+        display:inline-flex; align-items:center; min-height:60px; margin-top:18px;
+        padding:10px 28px; background:var(--gold); color:var(--ink);
+        font:inherit; font-weight:700; font-size:21px;
+        border:2px solid var(--gold-deep); border-radius:12px; cursor:pointer;
+        box-shadow:0 6px 0 var(--gold-deep);
+        max-width:100%; overflow-wrap:anywhere;
+      }
+      .fb-send:active{ transform:translateY(4px); box-shadow:0 2px 0 var(--gold-deep); }
+      .fb-honest{ margin:14px 0 0; font-size:17px; color:var(--muted); }
+      .fb-direct{ margin:8px 0 0; font-size:18px; font-weight:700; color:var(--gold); overflow-wrap:anywhere; }
+
+      footer{
+        text-align:center; margin-top:34px; color:var(--muted); font-size:17px;
+      }
+      footer .sponsor-line{ font-size:18px; color:var(--paper); margin-bottom:12px; }
+      footer .jp-btn{ max-width:420px; margin:0 auto 20px; }
+      footer .credit{
+        font-family:"Montserrat",sans-serif; font-weight:800; color:var(--gold);
+        text-transform:uppercase; letter-spacing:.05em; font-size:16.5px; margin-top:18px;
+      }
+      /* ---------- Language toggle ---------- */
+      .lang-toggle{
+        display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:20px;
+      }
+      .lang-btn{
+        min-height:64px; padding:12px 10px; border-radius:14px; cursor:pointer;
+        font-family:"Montserrat","Noto Sans JP",sans-serif; font-weight:900; font-size:22px;
+        letter-spacing:.03em; text-transform:uppercase; text-align:center;
+        background:var(--navy-2); color:var(--paper); border:2px solid var(--line);
+        box-shadow:0 6px 0 #04102a;
+      }
+      .lang-btn:active{ transform:translateY(4px); box-shadow:0 2px 0 #04102a; }
+      .lang-btn.active{ background:var(--gold); color:var(--ink); border-color:var(--gold); box-shadow:0 6px 0 var(--gold-deep); }
+      .lang-btn.active:active{ box-shadow:0 2px 0 var(--gold-deep); }
+      .lang-btn .lang-sub{ display:block; font-family:"Source Sans 3","Noto Sans JP",sans-serif; font-size:15px; font-weight:700; text-transform:none; letter-spacing:0; opacity:.85; margin-top:2px; }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="frame-inner">
+
+        <!-- ================= LANGUAGE TOGGLE ================= -->
+        <div class="lang-toggle" role="group" aria-label="Language / 言語">
+          <button type="button" class="lang-btn active" id="lang-en" aria-pressed="true">English<span class="lang-sub">英語</span></button>
+          <button type="button" class="lang-btn" id="lang-ja" aria-pressed="false">日本語<span class="lang-sub">Japanese</span></button>
+        </div>
+
+        <!-- ================= SIGN-UP VIEW ================= -->
+        <div id="view-signup">
+          <div class="sos-strip" role="region" aria-label="Emergency calls, no sign-up needed">
+            <div class="sos-label" data-i18n="emergencyNow">Emergency? Call now — no sign-up needed</div>
+            <div class="sos-row">
+              <a class="btn btn-blue" href="tel:110"><span data-i18n="police110">Police · 110</span><span class="sub" data-i18n="policeSub">Tap to call the police</span></a>
+              <a class="btn btn-red" href="tel:119"><span data-i18n="fire119">Fire &amp; Ambulance · 119</span><span class="sub" data-i18n="fireSub">Tap to call fire or an ambulance</span></a>
+            </div>
+          </div>
+
+          <div class="brand">
+            <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <g fill="none" stroke="#e3b341" stroke-width="4">
+                <circle cx="60" cy="60" r="34"/>
+              </g>
+              <g fill="#e3b341">
+                <circle cx="60" cy="18" r="8"/><circle cx="96" cy="42" r="8"/><circle cx="96" cy="80" r="8"/>
+                <circle cx="60" cy="102" r="8"/><circle cx="24" cy="80" r="8"/><circle cx="24" cy="42" r="8"/>
+                <circle cx="60" cy="52" r="9"/>
+              </g>
+              <path d="M42 82c3-11 10-16 18-16s15 5 18 16" fill="none" stroke="#e3b341" stroke-width="5" stroke-linecap="round"/>
+            </svg>
+            <div class="app-name">SG People Circle<br /><span class="plus">+</span> <span class="gold">Safeway Guardian</span></div>
+            <div class="taglines"><span data-i18n="tagline1">Every circle. Every member.</span><br /><span class="white" data-i18n="tagline2">Every second counts. Stay safe.</span></div>
+            <hr class="brand-rule" />
+          </div>
+
+          <div class="signup-card">
+            <h2 data-i18n="signupTitle">Sign Up</h2>
+            <p class="lede" data-i18n="signupLede">Join your circle and keep the Guardian in your pocket. Choose your role — the Administrator builds and manages the circle; Members join it and stay connected.</p>
+
+            <form id="signup-form" novalidate>
+              <label class="field">
+                <span class="lab" data-i18n="labelName">Your full name</span>
+                <input type="text" id="f-name" autocomplete="name" placeholder="e.g. Nick Santiago" data-i18n-ph="phName" />
+              </label>
+              <label class="field">
+                <span class="lab" data-i18n="labelContact">Mobile number or email</span>
+                <input type="text" id="f-contact" autocomplete="email" placeholder="So your circle can reach you" data-i18n-ph="phContact" />
+              </label>
+              <label class="field">
+                <span class="lab" data-i18n="labelCircle">Circle name</span>
+                <input type="text" id="f-circle" placeholder="e.g. Asaka Community Circle" data-i18n-ph="phCircle" />
+              </label>
+
+              <fieldset>
+                <legend data-i18n="roleLegend">I am signing up as…</legend>
+                <p class="role-help" data-i18n="roleHelp">Tap one. You can see the difference right away — Administrators get the management board; Members get the circle view. Everyone gets the full Guardian.</p>
+                <div class="role-grid">
+                  <label class="role-card role-card-admin">
+                    <input type="radio" name="role" value="Administrator" />
+                    <span class="role-top">
+                      <span class="role-ico" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b341" stroke-width="2"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                      </span>
+                      <span class="role-name" data-i18n="roleAdmin">Administrator</span>
+                    </span>
+                    <span class="role-desc" data-i18n="roleAdminDesc">Sets up the circle, adds and removes members, posts announcements, and keeps the safety board ready for everyone.</span>
+                    <span class="role-pick" data-i18n="roleAdminPick">✓ Selected — Administrator</span>
+                  </label>
+                  <label class="role-card role-card-member">
+                    <input type="radio" name="role" value="Member" checked />
+                    <span class="role-top">
+                      <span class="role-ico" aria-hidden="true">
+                        <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b341" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M3.5 19c.8-3.2 2.9-5 5.5-5s4.7 1.8 5.5 5" stroke-linecap="round"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c2.3.2 4 1.8 4.7 4.3" stroke-linecap="round"/></svg>
+                      </span>
+                      <span class="role-name" data-i18n="roleMember">Member</span>
+                    </span>
+                    <span class="role-desc" data-i18n="roleMemberDesc">Joins the circle, sees the roster and announcements, and can reach the whole group fast when it matters.</span>
+                    <span class="role-pick" data-i18n="roleMemberPick">✓ Selected — Member</span>
+                  </label>
+                </div>
+              </fieldset>
+
+              <div class="form-err" id="form-err" role="alert"></div>
+              <button type="submit" class="btn join-btn" data-i18n="joinBtn">Join the Circle</button>
+              <p class="fineprint" data-i18n="fineprint">Free for everyone — the circle and the Guardian, together in one place.</p>
+            </form>
+          </div>
+        </div>
+
+        <!-- ================= MEMBER BAR (appears after sign-up) ================= -->
+        <div class="hub-head hidden" id="hub-head" style="margin-top:26px;">
+            <div class="avatar" id="h-avatar">N</div>
+            <div class="who">
+              <div class="name"><span id="h-name">Friend</span> <span class="badge badge-member" id="h-badge">Member</span></div>
+              <div class="circle" id="h-circle">My Circle</div>
+            </div>
+            <button type="button" class="signout" id="btn-signout" data-i18n="signOut">Sign out</button>
+          </div>
+
+          <div class="weather-strip" aria-live="polite">
+            <span class="w-big" id="w-place" data-i18n="weatherPlace">Asaka, Saitama</span>
+            <span id="w-time">—</span>
+            <span id="w-now" data-i18n="weatherLoading">Weather loading…</span>
+          </div>
+          <div class="storm-banner hidden" id="storm-banner" data-i18n="stormBanner">Storm warning — heavy rain or thunder in your area. Stay indoors and keep your phone charged.</div>
+
+          <!-- SAFEWAY GUARDIAN -->
+          <section class="block" aria-labelledby="guardian-h">
+            <div class="block-head">
+              <span class="b-ico" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b341" stroke-width="2"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6l7-3z"/><path d="M9 12l2 2 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </span>
+              <h2 id="guardian-h" data-i18n="guardianTitle">Safeway Guardian</h2>
+            </div>
+            <p class="block-sub" data-i18n="guardianSub">Evacuation · SOS · Lifelines · Weather — every second counts.</p>
+
+            <div class="sos-row">
+              <a class="btn btn-blue" href="tel:110"><span data-i18n="police110">Police · 110</span><span class="sub" data-i18n="policeSub">Tap to call the police</span></a>
+              <a class="btn btn-red" href="tel:119"><span data-i18n="fire119">Fire &amp; Ambulance · 119</span><span class="sub" data-i18n="fireSub">Tap to call fire or an ambulance</span></a>
+            </div>
+
+            <div class="grid-2" style="margin-top:16px;">
+              <button type="button" class="btn btn-green" id="btn-safe"><span data-i18n="imSafe">I'm Safe</span><span class="sub" data-i18n="imSafeSub">Send your circle a safety message with your location</span></button>
+              <button type="button" class="btn btn-soslight" id="btn-strobe"><span data-i18n="sosLight">SOS Light Signal</span><span class="sub" data-i18n="sosLightSub">Flash the screen so rescuers can find you</span></button>
+            </div>
+
+            <div class="safe-panel hidden" id="safe-panel">
+              <h3 data-i18n="safePanelTitle">Your "I'm Safe" message</h3>
+              <textarea class="safe-msg" id="safe-msg" readonly></textarea>
+              <div class="safe-actions">
+                <button type="button" class="btn" id="btn-copy" data-i18n="copyMsg">Copy message</button>
+                <a class="btn btn-navy" id="btn-sms" href="sms:" data-i18n="sendSms">Send by SMS</a>
+              </div>
+              <p class="copied-note" id="copied-note" data-i18n="copiedNote">Copied — paste it into any chat or message app.</p>
+            </div>
+
+            <h3 style="margin-top:28px;" data-i18n="lifelinesTitle">Lifelines — find help near you</h3>
+            <div class="grid-3">
+              <a class="btn btn-green" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=evacuation+site" data-i18n="lifeEvac">Find Evacuation Site</a>
+              <a class="btn btn-sky" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=tsunami+evacuation+building" data-i18n="lifeHigh">Go to High Ground</a>
+              <a class="btn btn-medical" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=hospital" data-i18n="lifeHospital">Hospitals Near Me</a>
+              <a class="btn btn-steel" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=police+station" data-i18n="lifePolice">Police Station</a>
+              <a class="btn btn-orange" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=convenience+store" data-i18n="lifeStore">Convenience Stores</a>
+              <a class="btn btn-violet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=public+toilet" data-i18n="lifeToilet">Public Toilets</a>
+            </div>
+
+            <div class="grid-2" style="margin-top:16px;">
+              <div class="info-card">
+                <div class="big-num">171</div>
+                <p style="margin-top:8px;" data-i18n="card171"><strong>Disaster Message Dial.</strong> In a big disaster, dial <strong>171</strong> to record or hear a voice message for family — the way to find each other when lines are jammed.</p>
+              </div>
+              <div class="info-card">
+                <div class="big-num jp">118</div>
+                <p style="margin-top:8px;" data-i18n="card118"><strong>Japan Coast Guard.</strong> Dial <strong>118</strong> for emergencies at sea or along the coast.</p>
+                <p style="margin-top:10px;">
+                  <a href="https://www.jma.go.jp/" target="_blank" rel="noopener" style="color:var(--gold); font-weight:700;" data-i18n="jmaLink">Japan Meteorological Agency</a> ·
+                  <a href="https://www3.nhk.or.jp/nhkworld/" target="_blank" rel="noopener" style="color:var(--gold); font-weight:700;" data-i18n="nhkLink">NHK World disaster news</a>
+                </p>
+              </div>
+            </div>
+
+            <h3 style="margin-top:28px;" data-i18n="phrasesTitle">Emergency phrases — Japanese</h3>
+            <ul class="phrase-list">
+              <li><div class="jp-text jp">助けてください</div><div class="romaji">Tasukete kudasai</div><div class="en" data-i18n="phrase1">Please help me.</div></li>
+              <li><div class="jp-text jp">救急車を呼んでください</div><div class="romaji">Kyūkyūsha o yonde kudasai</div><div class="en" data-i18n="phrase2">Please call an ambulance.</div></li>
+              <li><div class="jp-text jp">警察を呼んでください</div><div class="romaji">Keisatsu o yonde kudasai</div><div class="en" data-i18n="phrase3">Please call the police.</div></li>
+              <li><div class="jp-text jp">避難所はどこですか</div><div class="romaji">Hinanjo wa doko desu ka</div><div class="en" data-i18n="phrase4">Where is the evacuation shelter?</div></li>
+              <li><div class="jp-text jp">病院はどこですか</div><div class="romaji">Byōin wa doko desu ka</div><div class="en" data-i18n="phrase5">Where is the hospital?</div></li>
+              <li><div class="jp-text jp">私は大丈夫です</div><div class="romaji">Watashi wa daijōbu desu</div><div class="en" data-i18n="phrase6">I am okay.</div></li>
+            </ul>
+
+            <h3 style="margin-top:28px;" data-i18n="gobagTitle">Go-bag — the 12 essentials</h3>
+            <ul class="gobag">
+              <li><span class="n">1</span><span data-i18n="bag1">Drinking water (2 litres per person)</span></li>
+              <li><span class="n">2</span><span data-i18n="bag2">Ready-to-eat food for 3 days</span></li>
+              <li><span class="n">3</span><span data-i18n="bag3">Flashlight with spare batteries</span></li>
+              <li><span class="n">4</span><span data-i18n="bag4">Portable radio</span></li>
+              <li><span class="n">5</span><span data-i18n="bag5">Phone charger &amp; power bank</span></li>
+              <li><span class="n">6</span><span data-i18n="bag6">First-aid kit &amp; your medicines</span></li>
+              <li><span class="n">7</span><span data-i18n="bag7">Cash in small bills &amp; coins</span></li>
+              <li><span class="n">8</span><span data-i18n="bag8">Copies of ID, passport &amp; health card</span></li>
+              <li><span class="n">9</span><span data-i18n="bag9">Whistle — to signal for help</span></li>
+              <li><span class="n">10</span><span data-i18n="bag10">Masks, gloves &amp; wet wipes</span></li>
+              <li><span class="n">11</span><span data-i18n="bag11">Warm layer &amp; rain gear</span></li>
+              <li><span class="n">12</span><span data-i18n="bag12">Work gloves &amp; sturdy shoes by the door</span></li>
+            </ul>
+          </section>
+
+          <!-- PEOPLE CIRCLE -->
+          <section class="block" aria-labelledby="circle-h">
+            <div class="block-head">
+              <span class="b-ico" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 120 120"><g fill="none" stroke="#e3b341" stroke-width="6"><circle cx="60" cy="60" r="34"/></g><g fill="#e3b341"><circle cx="60" cy="18" r="9"/><circle cx="96" cy="42" r="9"/><circle cx="96" cy="80" r="9"/><circle cx="60" cy="102" r="9"/><circle cx="24" cy="80" r="9"/><circle cx="24" cy="42" r="9"/><circle cx="60" cy="52" r="10"/></g><path d="M42 84c3-11 10-17 18-17s15 6 18 17" fill="none" stroke="#e3b341" stroke-width="7" stroke-linecap="round"/></svg>
+              </span>
+              <h2 id="circle-h" data-i18n="circleTitle">People Circle</h2>
+            </div>
+            <p class="block-sub" data-i18n="circleSub">Every circle. Every member. Your people, one tap away.</p>
+
+            <div id="circle-locked">
+              <div class="admin-box" style="margin-top:4px;">
+                <h3 data-i18n="lockedTitle">Your circle opens when you sign up</h3>
+                <p class="muted" data-i18n="lockedText">Sign up at the top of this page — as <strong>Administrator</strong> to build and manage the circle, or as <strong>Member</strong> to join it. Your roster and announcements will appear here. The Guardian above never waits for a sign-up: it is open to everyone, always.</p>
+                <a class="btn" href="#view-signup" style="margin-top:8px;" data-i18n="goSignup">Go to sign-up</a>
+              </div>
+            </div>
+
+            <div id="circle-open" class="hidden">
+            <div class="stat-row">
+              <div class="stat"><div class="num" id="stat-members">1</div><div class="lab" data-i18n="statMembers">Members</div></div>
+              <div class="stat"><div class="num" id="stat-admins">0</div><div class="lab" data-i18n="statAdmins">Administrators</div></div>
+              <div class="stat"><div class="num" id="stat-ann">1</div><div class="lab" data-i18n="statAnn">Announcements</div></div>
+            </div>
+
+            <div class="loc-panel">
+              <h3 data-i18n="locTitle">Check in with your Administrator</h3>
+              <div class="grid-2">
+                <button type="button" class="btn btn-teal" id="btn-send-loc" style="font-size:22px; min-height:74px;"><span data-i18n="sendLocBtn">📍 Send my location to my Administrator</span></button>
+                <label class="btn btn-plum" for="proof-file" style="font-size:22px; min-height:74px;"><span data-i18n="proofBtn">📷 Send a photo / video — proof of life</span></label>
+                <input type="file" id="proof-file" class="visually-hidden" accept="image/*,video/*" />
+              </div>
+              <p class="loc-note" data-i18n="locNote">Your location is sent only when you tap this button — never automatically.</p>
+              <div class="safe-panel hidden" id="loc-panel">
+                <h3 data-i18n="locPanelTitle">Your location message for your Administrator</h3>
+                <textarea class="safe-msg" id="loc-msg" readonly></textarea>
+                <div class="safe-actions">
+                  <button type="button" class="btn" id="btn-copy-loc" data-i18n="copyMsg">Copy message</button>
+                  <a class="btn btn-navy" id="btn-sms-loc" href="sms:" data-i18n="sendSms">Send by SMS</a>
+                </div>
+                <p class="copied-note" id="loc-copied-note" data-i18n="copiedNote">Copied — paste it into any chat or message app.</p>
+              </div>
+              <div class="safe-panel hidden" id="proof-panel">
+                <h3 data-i18n="proofPanelTitle">Your proof of life</h3>
+                <img class="proof-media hidden" id="proof-img" alt="" />
+                <video class="proof-media hidden" id="proof-video" controls playsinline></video>
+                <div class="safe-actions">
+                  <button type="button" class="btn btn-plum" id="btn-share-proof" data-i18n="shareBtn">Share photo / video</button>
+                </div>
+                <p class="loc-note" data-i18n="proofNote">This page does not send the file itself — you send it with the Share button, or through your usual messaging app (LINE / SMS) to your Administrator.</p>
+                <p class="copied-note" id="proof-noshare" data-i18n="proofNoShare">Sharing isn't available on this device — open your usual messaging app (LINE / SMS) and attach this photo / video to send it to your Administrator.</p>
+              </div>
+            </div>
+
+            <h3 data-i18n="rosterTitle">Circle roster</h3>
+            <ul class="roster" id="roster"></ul>
+
+            <h3 style="margin-top:26px;" data-i18n="annTitle">Announcements</h3>
+            <ul class="ann-list" id="ann-list"></ul>
+
+            <div class="admin-box hidden" id="admin-box">
+              <h3 data-i18n="adminBoardTitle">Administrator board</h3>
+              <p class="muted" data-i18n="adminBoardText">Only Administrators see this board. Add the people in your circle and post the word everyone needs to hear.</p>
+
+              <form id="add-member-form">
+                <div class="inline-form">
+                  <label class="field" style="margin:0;">
+                    <span class="lab" data-i18n="addPerson">Add a person</span>
+                    <input type="text" id="m-name" placeholder="Full name" data-i18n-ph="phFullName" />
+                  </label>
+                  <label class="field" style="margin:0;">
+                    <span class="lab" data-i18n="theirRole">Their role</span>
+                    <select id="m-role">
+                      <option value="Member" selected data-i18n="optMember">Member</option>
+                      <option value="Administrator" data-i18n="optAdmin">Administrator</option>
+                    </select>
+                  </label>
+                  <button type="submit" class="btn" data-i18n="addBtn">Add</button>
+                </div>
+                <div class="form-err" id="member-err" role="alert"></div>
+              </form>
+
+              <form id="ann-form" style="margin-top:22px;">
+                <label class="field" style="margin:0;">
+                  <span class="lab" data-i18n="postAnn">Post an announcement</span>
+                  <textarea id="ann-text" placeholder="e.g. Circle check-in this Sunday, 10 a.m. — please reply that you are safe." data-i18n-ph="phAnn"></textarea>
+                </label>
+                <div class="form-err" id="ann-err" role="alert"></div>
+                <button type="submit" class="btn" style="margin-top:14px;" data-i18n="postBtn">Post to the circle</button>
+              </form>
+
+              <form id="sponsor-form" style="margin-top:28px; border-top:2px solid var(--line-soft); padding-top:22px;">
+                <h3 data-i18n="sponsorSettingTitle">Sponsor / Company / Group name</h3>
+                <p class="muted" data-i18n="sponsorSettingText">Change the name in the sponsor credit at the bottom of this page — the sponsor, company, or group supporting this circle. The name changes; the sponsor button and its link stay the same.</p>
+                <label class="field" style="margin:0;">
+                  <span class="lab" data-i18n="sponsorNameLabel">Sponsor / Company / Group name</span>
+                  <input type="text" id="sponsor-name-input" value="" placeholder="e.g. your company or group name" data-i18n-ph="phSponsorName" autocomplete="organization" />
+                </label>
+                <div class="form-err" id="sponsor-err" role="alert"></div>
+                <p class="copied-note" id="sponsor-saved" data-i18n="sponsorSaved">Saved — the sponsor credit now shows your new name.</p>
+                <button type="submit" class="btn" style="margin-top:14px; font-size:22px; min-height:70px;" data-i18n="sponsorSaveBtn">Save name</button>
+              </form>
+            </div>
+
+            <div class="admin-box hidden" id="member-note">
+              <h3 data-i18n="memberNoteTitle">You are a Member of this circle</h3>
+              <p class="muted" style="margin:0;" data-i18n="memberNoteText">Your Administrator manages the roster and posts announcements. Everything in the Guardian above is always yours — in an emergency, use it first and check in with the circle when you are safe.</p>
+            </div>
+            </div>
+          </section>
+
+        <section class="feedback" aria-labelledby="feedback-title">
+          <h2 id="feedback-title" data-i18n="fbTitle">💬 Your Voice — Feedback</h2>
+          <p class="fb-invite" data-i18n="fbInvite">This page grows by its visitors' voices. Every message is read by the founder, Nick Santiago.</p>
+          <p class="fb-label" id="fb-star-label" data-i18n="fbStarLabel">Tap a star to rate</p>
+          <div class="fb-stars" role="group" aria-labelledby="fb-star-label">
+            <button type="button" class="fb-star" data-star="1" aria-label="1 star / 星1つ">★</button>
+            <button type="button" class="fb-star" data-star="2" aria-label="2 stars / 星2つ">★</button>
+            <button type="button" class="fb-star" data-star="3" aria-label="3 stars / 星3つ">★</button>
+            <button type="button" class="fb-star" data-star="4" aria-label="4 stars / 星4つ">★</button>
+            <button type="button" class="fb-star" data-star="5" aria-label="5 stars / 星5つ">★</button>
+          </div>
+          <p class="fb-thanks" id="fb-thanks" hidden data-i18n="fbThanks">Thank you for your rating!</p>
+          <div class="fb-chips" role="group" aria-label="Topic / トピック">
+            <button type="button" class="fb-chip" data-topic="fbLove" aria-pressed="false" data-i18n="fbLove">I love it</button>
+            <button type="button" class="fb-chip" data-topic="fbIdea" aria-pressed="false" data-i18n="fbIdea">An idea for you</button>
+            <button type="button" class="fb-chip" data-topic="fbBug" aria-pressed="false" data-i18n="fbBug">I found a bug</button>
+          </div>
+          <textarea class="fb-message" id="fb-message" rows="5" placeholder="Write your message here…" data-i18n-ph="fbPh"></textarea>
+          <button type="button" class="fb-send" id="fb-send" data-i18n="fbSend">📩 SEND FEEDBACK</button>
+          <p class="fb-honest" data-i18n="fbHonest">The button opens your mail app — nothing is sent until you press send there.</p>
+          <p class="fb-direct"><span data-i18n="fbDirect">Or write to us directly:</span> <span id="fb-direct-addr">safewayguardian@gmail.com</span></p>
+        </section>
+
+        <footer>
+          <p class="sponsor-line hidden" id="sponsor-line"></p>
+          <a class="btn jp-btn hidden" id="sponsor-btn" target="_blank" rel="noopener" href="https://jp-channel-private.lemonyhoop4.chatgpt.site/"></a>
+          <p><span data-i18n="footerLine1">SG People Circle — every circle, every member.</span><br /><span data-i18n="footerLine2">Safeway Guardian — every second counts. Stay safe.</span></p>
+          <p class="credit" data-i18n="credit">Created by Nick Santiago</p>
+        </footer>
+
+      </div>
+    </div>
+
+    <!-- SOS light overlay -->
+    <div class="strobe" id="strobe" role="alertdialog" aria-label="SOS light signal">
+      <div class="sos-word">SOS</div>
+      <div style="font-size:20px; font-weight:700;" data-i18n="strobeText">Keep the screen facing out so rescuers can see it.</div>
+      <button type="button" class="stop-btn" id="btn-strobe-stop" data-i18n="strobeStop">Stop signal</button>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+        var $ = function (id) { return document.getElementById(id); };
+
+        var state = {
+          user: null,
+          members: [],
+          announcements: [],
+          sponsorName: ""
+        };
+        var currentLang = "en";
+        var lastWeatherCode = null;
+
+        var T = {
+          en: {
+            emergencyNow: "Emergency? Call now — no sign-up needed",
+            police110: "Police · 110", policeSub: "Tap to call the police",
+            fire119: "Fire & Ambulance · 119", fireSub: "Tap to call fire or an ambulance",
+            tagline1: "Every circle. Every member.", tagline2: "Every second counts. Stay safe.",
+            signupTitle: "Sign Up",
+            signupLede: "Join your circle and keep the Guardian in your pocket. Choose your role — the Administrator builds and manages the circle; Members join it and stay connected.",
+            labelName: "Your full name", labelContact: "Mobile number or email", labelCircle: "Circle name",
+            phName: "e.g. Nick Santiago", phContact: "So your circle can reach you", phCircle: "e.g. Asaka Community Circle",
+            roleLegend: "I am signing up as…",
+            roleHelp: "Tap one. You can see the difference right away — Administrators get the management board; Members get the circle view. Everyone gets the full Guardian.",
+            roleAdmin: "Administrator", roleMember: "Member",
+            roleAdminDesc: "Sets up the circle, adds and removes members, posts announcements, and keeps the safety board ready for everyone.",
+            roleMemberDesc: "Joins the circle, sees the roster and announcements, and can reach the whole group fast when it matters.",
+            roleAdminPick: "✓ Selected — Administrator", roleMemberPick: "✓ Selected — Member",
+            joinBtn: "Join the Circle", fineprint: "Free for everyone — the circle and the Guardian, together in one place.",
+            signOut: "Sign out", weatherPlace: "Asaka, Saitama", weatherLoading: "Weather loading…",
+            stormBanner: "Storm warning — heavy rain or thunder in your area. Stay indoors and keep your phone charged.",
+            guardianTitle: "Safeway Guardian", guardianSub: "Evacuation · SOS · Lifelines · Weather — every second counts.",
+            imSafe: "I'm Safe", imSafeSub: "Send your circle a safety message with your location",
+            sosLight: "SOS Light Signal", sosLightSub: "Flash the screen so rescuers can find you",
+            safePanelTitle: "Your \"I'm Safe\" message", copyMsg: "Copy message", sendSms: "Send by SMS",
+            copiedNote: "Copied — paste it into any chat or message app.",
+            lifelinesTitle: "Lifelines — find help near you",
+            lifeEvac: "Find Evacuation Site", lifeHigh: "Go to High Ground", lifeHospital: "Hospitals Near Me",
+            lifePolice: "Police Station", lifeStore: "Convenience Stores", lifeToilet: "Public Toilets",
+            card171: "<strong>Disaster Message Dial.</strong> In a big disaster, dial <strong>171</strong> to record or hear a voice message for family — the way to find each other when lines are jammed.",
+            card118: "<strong>Japan Coast Guard.</strong> Dial <strong>118</strong> for emergencies at sea or along the coast.",
+            jmaLink: "Japan Meteorological Agency", nhkLink: "NHK World disaster news",
+            phrasesTitle: "Emergency phrases — Japanese",
+            phrase1: "Please help me.", phrase2: "Please call an ambulance.", phrase3: "Please call the police.",
+            phrase4: "Where is the evacuation shelter?", phrase5: "Where is the hospital?", phrase6: "I am okay.",
+            gobagTitle: "Go-bag — the 12 essentials",
+            bag1: "Drinking water (2 litres per person)", bag2: "Ready-to-eat food for 3 days", bag3: "Flashlight with spare batteries",
+            bag4: "Portable radio", bag5: "Phone charger & power bank", bag6: "First-aid kit & your medicines",
+            bag7: "Cash in small bills & coins", bag8: "Copies of ID, passport & health card", bag9: "Whistle — to signal for help",
+            bag10: "Masks, gloves & wet wipes", bag11: "Warm layer & rain gear", bag12: "Work gloves & sturdy shoes by the door",
+            circleTitle: "People Circle", circleSub: "Every circle. Every member. Your people, one tap away.",
+            lockedTitle: "Your circle opens when you sign up",
+            lockedText: "Sign up at the top of this page — as <strong>Administrator</strong> to build and manage the circle, or as <strong>Member</strong> to join it. Your roster and announcements will appear here. The Guardian above never waits for a sign-up: it is open to everyone, always.",
+            goSignup: "Go to sign-up",
+            statMembers: "Members", statAdmins: "Administrators", statAnn: "Announcements",
+            locTitle: "Check in with your Administrator",
+            sendLocBtn: "📍 Send my location to my Administrator",
+            locNote: "Your location is sent only when you tap this button — never automatically.",
+            locPanelTitle: "Your location message for your Administrator",
+            proofBtn: "📷 Send a photo / video — proof of life",
+            proofPanelTitle: "Your proof of life",
+            shareBtn: "Share photo / video",
+            proofNote: "This page does not send the file itself — you send it with the Share button, or through your usual messaging app (LINE / SMS) to your Administrator.",
+            proofNoShare: "Sharing isn't available on this device — open your usual messaging app (LINE / SMS) and attach this photo / video to send it to your Administrator.",
+            rosterTitle: "Circle roster", annTitle: "Announcements",
+            adminBoardTitle: "Administrator board",
+            adminBoardText: "Only Administrators see this board. Add the people in your circle and post the word everyone needs to hear.",
+            addPerson: "Add a person", theirRole: "Their role", optMember: "Member", optAdmin: "Administrator", addBtn: "Add",
+            phFullName: "Full name", postAnn: "Post an announcement",
+            phAnn: "e.g. Circle check-in this Sunday, 10 a.m. — please reply that you are safe.",
+            postBtn: "Post to the circle",
+            memberNoteTitle: "You are a Member of this circle",
+            memberNoteText: "Your Administrator manages the roster and posts announcements. Everything in the Guardian above is always yours — in an emergency, use it first and check in with the circle when you are safe.",
+            sponsorLine: "Sponsored by",
+            sponsorSettingTitle: "Sponsor / Company / Group name",
+            sponsorSettingText: "Change the name in the sponsor credit at the bottom of this page — the sponsor, company, or group supporting this circle. The name changes; the sponsor button and its link stay the same.",
+            sponsorNameLabel: "Sponsor / Company / Group name",
+            phSponsorName: "e.g. your company or group name",
+            sponsorSaveBtn: "Save name",
+            sponsorSaved: "Saved — the sponsor credit now shows your new name.",
+            errNeedSponsor: "Type a sponsor, company, or group name first.",
+            footerLine1: "SG People Circle — every circle, every member.", footerLine2: "Safeway Guardian — every second counts. Stay safe.",
+            credit: "Created by Nick Santiago",
+            strobeText: "Keep the screen facing out so rescuers can see it.", strobeStop: "Stop signal",
+            thisIsYou: "This is you", remove: "Remove", noMembers: "No members yet.",
+            errNeedContact: "Please add your name and a mobile number or email, so your circle can reach you.",
+            errNeedName: "Type the person's name first.", errNeedAnn: "Write the announcement first.",
+            defaultCircleSuffix: "'s Circle",
+            weatherUnavailable: "Weather is unavailable right now — check JMA or NHK below.",
+            windLabel: "wind",
+            fbTitle: "💬 Your Voice — Feedback",
+            fbInvite: "This page grows by its visitors' voices. Every message is read by the founder, Nick Santiago.",
+            fbStarLabel: "Tap a star to rate",
+            fbThanks: "Thank you for your rating!",
+            fbLove: "I love it", fbIdea: "An idea for you", fbBug: "I found a bug",
+            fbPh: "Write your message here…",
+            fbSend: "📩 SEND FEEDBACK",
+            fbHonest: "The button opens your mail app — nothing is sent until you press send there.",
+            fbDirect: "Or write to us directly:"
+          },
+          ja: {
+            emergencyNow: "緊急ですか？今すぐ電話を — 登録は不要です",
+            police110: "警察 · 110", policeSub: "タップして警察に電話",
+            fire119: "消防・救急 · 119", fireSub: "タップして消防・救急に電話",
+            tagline1: "すべてのサークルに。すべてのメンバーに。", tagline2: "一秒が大切です。安全に過ごしてください。",
+            signupTitle: "新規登録",
+            signupLede: "サークルに参加して、ガーディアンをいつも手元に。役割を選んでください — 管理者はサークルを作り管理します。メンバーはサークルに参加してつながります。",
+            labelName: "お名前（フルネーム）", labelContact: "携帯番号またはメールアドレス", labelCircle: "サークル名",
+            phName: "例：Nick Santiago", phContact: "サークルから連絡できるように", phCircle: "例：朝霞コミュニティサークル",
+            roleLegend: "登録する役割を選んでください…",
+            roleHelp: "どちらか1つをタップしてください。管理者には管理ボードが、メンバーにはサークル画面が表示されます。全員がガーディアンの全機能を使えます。",
+            roleAdmin: "管理者", roleMember: "メンバー",
+            roleAdminDesc: "サークルを作成し、メンバーの追加・削除、お知らせの投稿を行い、みんなの安全ボードを整えます。",
+            roleMemberDesc: "サークルに参加し、名簿とお知らせを見て、必要なときにグループ全員へすばやく連絡できます。",
+            roleAdminPick: "✓ 選択中 — 管理者", roleMemberPick: "✓ 選択中 — メンバー",
+            joinBtn: "サークルに参加する", fineprint: "どなたでも無料 — サークルとガーディアンがひとつになりました。",
+            signOut: "サインアウト", weatherPlace: "埼玉県 朝霞市", weatherLoading: "天気を読み込み中…",
+            stormBanner: "暴風雨警報 — 大雨や雷が発生しています。室内で過ごし、携帯の充電をしてください。",
+            guardianTitle: "セーフウェイ・ガーディアン", guardianSub: "避難 · SOS · ライフライン · 天気 — 一秒が大切です。",
+            imSafe: "無事です", imSafeSub: "現在地と一緒に安否メッセージをサークルへ送る",
+            sosLight: "SOSライト信号", sosLightSub: "画面を点滅させて救助隊に知らせる",
+            safePanelTitle: "あなたの「無事です」メッセージ", copyMsg: "メッセージをコピー", sendSms: "SMSで送る",
+            copiedNote: "コピーしました — チャットやメッセージアプリに貼り付けてください。",
+            lifelinesTitle: "ライフライン — 近くの助けを探す",
+            lifeEvac: "避難場所を探す", lifeHigh: "高い場所へ行く", lifeHospital: "近くの病院",
+            lifePolice: "警察署", lifeStore: "コンビニ", lifeToilet: "公衆トイレ",
+            card171: "<strong>災害用伝言ダイヤル。</strong>大きな災害のときは <strong>171</strong> に電話して、家族への伝言を録音・再生できます。回線が混雑しても連絡を取り合う方法です。",
+            card118: "<strong>海上保安庁。</strong>海や沿岸での緊急時は <strong>118</strong> に電話してください。",
+            jmaLink: "気象庁", nhkLink: "NHKワールド 防災ニュース",
+            phrasesTitle: "緊急フレーズ — 日本語",
+            phrase1: "助けてください。", phrase2: "救急車を呼んでください。", phrase3: "警察を呼んでください。",
+            phrase4: "避難所はどこですか？", phrase5: "病院はどこですか？", phrase6: "私は大丈夫です。",
+            gobagTitle: "非常用持ち出し袋 — 12の必需品",
+            bag1: "飲料水（1人2リットル）", bag2: "3日分の保存食", bag3: "懐中電灯と予備電池",
+            bag4: "携帯ラジオ", bag5: "携帯充電器とモバイルバッテリー", bag6: "救急セットと常備薬",
+            bag7: "小額紙幣と小銭の現金", bag8: "身分証・パスポート・保険証のコピー", bag9: "ホイッスル — 助けを呼ぶため",
+            bag10: "マスク・手袋・ウェットティッシュ", bag11: "防寒着と雨具", bag12: "軍手と丈夫な靴を玄関に",
+            circleTitle: "ピープル・サークル", circleSub: "すべてのサークルに。すべてのメンバーに。大切な人へワンタップで。",
+            lockedTitle: "登録するとサークルが開きます",
+            lockedText: "このページの上部で登録してください — サークルを作り管理する<strong>管理者</strong>、または参加する<strong>メンバー</strong>として。名簿とお知らせがここに表示されます。上のガーディアンは登録不要で、いつでもどなたでも使えます。",
+            goSignup: "登録へ進む",
+            statMembers: "メンバー", statAdmins: "管理者", statAnn: "お知らせ",
+            locTitle: "管理者に安否を送る",
+            sendLocBtn: "📍 管理者に現在地を送る",
+            locNote: "現在地は、このボタンをタップしたときだけ送信されます — 自動で送信されることはありません。",
+            locPanelTitle: "管理者への現在地メッセージ",
+            proofBtn: "📷 写真・動画を送る（無事の証拠）",
+            proofPanelTitle: "あなたの無事の証拠",
+            shareBtn: "写真・動画を共有する",
+            proofNote: "このページ自体はファイルを送信しません — 共有ボタン、または普段のメッセージアプリ（LINE／SMS）で管理者に送ってください。",
+            proofNoShare: "この端末では共有が使えません — 普段のメッセージアプリ（LINE／SMS）を開いて、この写真・動画を添付して管理者に送ってください。",
+            rosterTitle: "サークル名簿", annTitle: "お知らせ",
+            adminBoardTitle: "管理者ボード",
+            adminBoardText: "このボードは管理者だけに表示されます。サークルのメンバーを追加し、みんなに伝えたいことを投稿してください。",
+            addPerson: "メンバーを追加", theirRole: "役割", optMember: "メンバー", optAdmin: "管理者", addBtn: "追加",
+            phFullName: "フルネーム", postAnn: "お知らせを投稿",
+            phAnn: "例：今週日曜10時に安否確認をします — 無事かどうか返信してください。",
+            postBtn: "サークルに投稿する",
+            memberNoteTitle: "あなたはこのサークルのメンバーです",
+            memberNoteText: "管理者が名簿の管理とお知らせの投稿を行います。上のガーディアンは常にお使いいただけます — 緊急時はまずガーディアンを使い、安全になってからサークルに連絡してください。",
+            sponsorLine: "提供：",
+            sponsorSettingTitle: "スポンサー／会社／グループ名",
+            sponsorSettingText: "このページ下部の提供クレジットに表示される名前を変更します — このサークルを支援するスポンサー、会社、またはグループの名前です。名前が変わります。スポンサーボタンとリンクはそのままです。",
+            sponsorNameLabel: "スポンサー／会社／グループ名",
+            phSponsorName: "例：あなたの会社やグループ名",
+            sponsorSaveBtn: "名前を保存",
+            sponsorSaved: "保存しました — 提供クレジットに新しい名前が表示されます。",
+            errNeedSponsor: "まずスポンサー、会社、またはグループの名前を入力してください。",
+            footerLine1: "SGピープルサークル — すべてのサークルに、すべてのメンバーに。", footerLine2: "セーフウェイ・ガーディアン — 一秒が大切です。安全に過ごしてください。",
+            credit: "作成：Nick Santiago",
+            strobeText: "救助隊に見えるよう、画面を外側に向けてください。", strobeStop: "信号を止める",
+            thisIsYou: "あなたです", remove: "削除", noMembers: "まだメンバーがいません。",
+            errNeedContact: "お名前と、携帯番号またはメールアドレスを入力してください。サークルから連絡できるようにするためです。",
+            errNeedName: "まず名前を入力してください。", errNeedAnn: "まずお知らせの内容を書いてください。",
+            defaultCircleSuffix: "さんのサークル",
+            weatherUnavailable: "現在、天気を取得できません — 下の気象庁またはNHKをご確認ください。",
+            windLabel: "風速",
+            fbTitle: "💬 あなたの声 — フィードバック",
+            fbInvite: "このページは、訪れる皆さんの声で育ちます。すべてのメッセージは創設者ニック・サンティアゴが読みます。",
+            fbStarLabel: "星をタップして評価してください",
+            fbThanks: "評価ありがとうございます！",
+            fbLove: "大好きです", fbIdea: "アイデアがあります", fbBug: "バグを見つけました",
+            fbPh: "ここにメッセージを書いてください…",
+            fbSend: "📩 フィードバックを送る",
+            fbHonest: "ボタンはメールアプリを開きます — 送信はメールアプリで押すまで行われません。",
+            fbDirect: "または直接こちらへ："
+          }
+        };
+        function t(key) { return (T[currentLang] && T[currentLang][key]) || T.en[key] || key; }
+        function roleLabel(role) { return role === "Administrator" ? t("roleAdmin") : t("roleMember"); }
+        function applyLang(lang) {
+          currentLang = lang;
+          document.documentElement.lang = lang === "ja" ? "ja" : "en";
+          document.querySelectorAll("[data-i18n]").forEach(function (el) {
+            var k = el.getAttribute("data-i18n");
+            if (T[lang][k] != null) el.innerHTML = T[lang][k];
+          });
+          document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+            var k = el.getAttribute("data-i18n-ph");
+            if (T[lang][k] != null) el.setAttribute("placeholder", T[lang][k]);
+          });
+          $("lang-en").classList.toggle("active", lang === "en");
+          $("lang-ja").classList.toggle("active", lang === "ja");
+          $("lang-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+          $("lang-ja").setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+          if (state.user) {
+            var b = $("h-badge");
+            b.textContent = roleLabel(state.user.role);
+          }
+          renderAll();
+          tickClock();
+          if (lastWeatherCode != null) renderWeatherText();
+        }
+
+        function initials(name) {
+          var parts = String(name || "?").trim().split(/\s+/);
+          var s = parts[0].charAt(0) || "?";
+          if (parts.length > 1) s += parts[parts.length - 1].charAt(0);
+          return s.toUpperCase();
+        }
+
+        function nowStamp() {
+          try {
+            return new Intl.DateTimeFormat(currentLang === "ja" ? "ja-JP" : "en-GB", {
+              timeZone: "Asia/Tokyo", weekday: "short", month: "short", day: "numeric",
+              hour: "numeric", minute: "2-digit"
+            }).format(new Date()) + " JST";
+          } catch (e) {
+            return new Date().toLocaleString();
+          }
+        }
+
+        /* ---------- Rendering ---------- */
+        function renderRoster() {
+          var ul = $("roster");
+          ul.innerHTML = "";
+          state.members.forEach(function (m, i) {
+            var li = document.createElement("li");
+            var av = document.createElement("div");
+            av.className = "avatar";
+            av.textContent = initials(m.name);
+            var who = document.createElement("div");
+            who.className = "r-who";
+            var nm = document.createElement("div");
+            nm.className = "r-name";
+            nm.textContent = m.name;
+            who.appendChild(nm);
+            if (state.user && m.name === state.user.name && m.contact === state.user.contact) {
+              var you = document.createElement("div");
+              you.className = "r-you";
+              you.textContent = t("thisIsYou");
+              who.appendChild(you);
+            }
+            var badge = document.createElement("span");
+            badge.className = "badge " + (m.role === "Administrator" ? "badge-admin" : "badge-member");
+            badge.textContent = roleLabel(m.role);
+            li.appendChild(av);
+            li.appendChild(who);
+            li.appendChild(badge);
+            if (state.user && state.user.role === "Administrator" && i !== 0) {
+              var rm = document.createElement("button");
+              rm.type = "button";
+              rm.className = "remove-btn";
+              rm.textContent = t("remove");
+              rm.setAttribute("aria-label", t("remove") + " " + m.name);
+              rm.addEventListener("click", function () {
+                state.members.splice(i, 1);
+                renderAll();
+              });
+              li.appendChild(rm);
+            }
+            ul.appendChild(li);
+          });
+          if (!state.members.length) {
+            var empty = document.createElement("li");
+            empty.className = "empty-note";
+            empty.textContent = t("noMembers");
+            ul.appendChild(empty);
+          }
+        }
+
+        function renderAnnouncements() {
+          var ul = $("ann-list");
+          ul.innerHTML = "";
+          state.announcements.forEach(function (a) {
+            var li = document.createElement("li");
+            var meta = document.createElement("div");
+            meta.className = "a-meta";
+            meta.textContent = a.by + " · " + a.when;
+            var txt = document.createElement("div");
+            txt.className = "a-text";
+            txt.textContent = a.text;
+            li.appendChild(meta);
+            li.appendChild(txt);
+            ul.appendChild(li);
+          });
+        }
+
+        function renderStats() {
+          $("stat-members").textContent = state.members.length;
+          $("stat-admins").textContent = state.members.filter(function (m) { return m.role === "Administrator"; }).length;
+          $("stat-ann").textContent = state.announcements.length;
+        }
+
+        function renderSponsor() {
+          var name = (state.sponsorName || "").trim();
+          var line = $("sponsor-line");
+          var btn = $("sponsor-btn");
+          if (!name) {
+            if (line) { line.textContent = ""; line.classList.add("hidden"); }
+            if (btn) { btn.textContent = ""; btn.classList.add("hidden"); }
+          } else {
+            if (line) { line.textContent = currentLang === "ja" ? "提供：" + name : "Sponsored by " + name; line.classList.remove("hidden"); }
+            if (btn) { btn.textContent = "▶ " + name; btn.classList.remove("hidden"); }
+          }
+          var input = $("sponsor-name-input");
+          if (input && document.activeElement !== input) input.value = name;
+        }
+
+        function renderAll() { renderRoster(); renderAnnouncements(); renderStats(); renderSponsor(); }
+
+        /* ---------- Sign-up ---------- */
+        $("signup-form").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var name = $("f-name").value.trim();
+          var contact = $("f-contact").value.trim();
+          var circle = $("f-circle").value.trim();
+          var roleEl = document.querySelector('input[name="role"]:checked');
+          var role = roleEl ? roleEl.value : "Member";
+          var err = $("form-err");
+          if (!name || !contact) {
+            err.textContent = t("errNeedContact");
+            err.style.display = "block";
+            return;
+          }
+          err.style.display = "none";
+          if (!circle) circle = name.split(/\s+/)[0] + t("defaultCircleSuffix");
+          state.user = { name: name, contact: contact, role: role, circle: circle };
+          state.members = [{ name: name, contact: contact, role: role }];
+          var welcomeText = currentLang === "ja"
+            ? circle + " へようこそ！" + name + " さんが " + (role === "Administrator" ? "管理者" : "メンバー") + "としてこのサークルを開きました。緊急時はまず110または119に電話し、その後、上のガーディアンの「無事です」をタップして皆に知らせてください。"
+            : "Welcome to " + circle + "! " + name + " opened this circle as " + (role === "Administrator" ? "its Administrator" : "a Member") +
+              ". In an emergency: call 110 or 119 first, then tap I'M SAFE in the Guardian above to check in with everyone here.";
+          state.announcements = [{
+            by: "SG People Circle",
+            when: nowStamp(),
+            text: welcomeText
+          }];
+          $("h-avatar").textContent = initials(name);
+          $("h-name").textContent = name;
+          var badge = $("h-badge");
+          badge.textContent = roleLabel(role);
+          badge.className = "badge " + (role === "Administrator" ? "badge-admin" : "badge-member");
+          $("h-circle").textContent = circle;
+          $("admin-box").classList.toggle("hidden", role !== "Administrator");
+          $("member-note").classList.toggle("hidden", role === "Administrator");
+          $("view-signup").classList.add("hidden");
+          $("hub-head").classList.remove("hidden");
+          $("circle-locked").classList.add("hidden");
+          $("circle-open").classList.remove("hidden");
+          renderAll();
+          $("hub-head").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        $("btn-signout").addEventListener("click", function () {
+          state.user = null; state.members = []; state.announcements = [];
+          $("signup-form").reset();
+          $("form-err").style.display = "none";
+          $("sponsor-err").style.display = "none";
+          $("sponsor-saved").style.display = "none";
+          renderSponsor();
+          $("safe-panel").classList.add("hidden");
+          $("loc-panel").classList.add("hidden");
+          $("loc-copied-note").style.display = "none";
+          if (typeof clearProof === "function") clearProof();
+          $("hub-head").classList.add("hidden");
+          $("circle-open").classList.add("hidden");
+          $("circle-locked").classList.remove("hidden");
+          $("view-signup").classList.remove("hidden");
+          window.scrollTo(0, 0);
+        });
+
+        /* ---------- Admin: add member ---------- */
+        $("add-member-form").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var name = $("m-name").value.trim();
+          var role = $("m-role").value;
+          var err = $("member-err");
+          if (!name) {
+            err.textContent = t("errNeedName");
+            err.style.display = "block";
+            return;
+          }
+          err.style.display = "none";
+          state.members.push({ name: name, contact: "", role: role });
+          $("m-name").value = "";
+          renderAll();
+        });
+
+        /* ---------- Admin: post announcement ---------- */
+        $("ann-form").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          var text = $("ann-text").value.trim();
+          var err = $("ann-err");
+          if (!text) {
+            err.textContent = t("errNeedAnn");
+            err.style.display = "block";
+            return;
+          }
+          err.style.display = "none";
+          state.announcements.unshift({ by: state.user.name + " (" + roleLabel("Administrator") + ")", when: nowStamp(), text: text });
+          $("ann-text").value = "";
+          renderAll();
+        });
+
+        /* ---------- Admin: sponsor / company / group name ---------- */
+        $("sponsor-form").addEventListener("submit", function (ev) {
+          ev.preventDefault();
+          if (!state.user || state.user.role !== "Administrator") return;
+          var name = $("sponsor-name-input").value.trim();
+          var err = $("sponsor-err");
+          var saved = $("sponsor-saved");
+          if (!name) {
+            err.textContent = t("errNeedSponsor");
+            err.style.display = "block";
+            saved.style.display = "none";
+            return;
+          }
+          err.style.display = "none";
+          state.sponsorName = name;
+          renderSponsor();
+          saved.textContent = t("sponsorSaved");
+          saved.style.display = "block";
+        });
+
+        /* ---------- I'm Safe ---------- */
+        $("btn-safe").addEventListener("click", function () {
+          var panel = $("safe-panel");
+          var msgBox = $("safe-msg");
+          panel.classList.remove("hidden");
+          var ja = currentLang === "ja";
+          msgBox.value = ja
+            ? ("無事です。" + (state.user ? state.user.circle + " の " + state.user.name + " です。" : "") + "私は大丈夫です。現在地を取得中…")
+            : ("I'M SAFE. " + (state.user ? "This is " + state.user.name + " from " + state.user.circle + ". " : "") + "I am okay. Getting my location…");
+          function finish(locationLine) {
+            var msg = ja
+              ? ("無事です ✅\n" + (state.user ? "名前：" + state.user.name + "（" + state.user.circle + "）\n" : "") + locationLine + "\n時刻：" + nowStamp() + "\nSGピープルサークル＋セーフウェイ・ガーディアンより送信。")
+              : ("I'M SAFE ✅\n" + (state.user ? "Name: " + state.user.name + " (" + state.user.circle + ")\n" : "") + locationLine + "\nTime: " + nowStamp() + "\nSent from SG People Circle + Safeway Guardian.");
+            msgBox.value = msg;
+            $("btn-sms").href = "sms:?&body=" + encodeURIComponent(msg);
+          }
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              var la = pos.coords.latitude.toFixed(5), lo = pos.coords.longitude.toFixed(5);
+              finish((ja ? "現在地：" : "My location: ") + "https://www.google.com/maps/search/?api=1&query=" + la + "," + lo);
+            }, function () {
+              finish(ja ? "現在地：共有されていません（位置情報がオフ）— 連絡できるときに電話します。" : "My location: not shared (location is off) — I will call when I can.");
+            }, { timeout: 8000, maximumAge: 60000 });
+          } else {
+            finish(ja ? "現在地：この端末では利用できません。" : "My location: not available on this device.");
+          }
+          panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+
+        $("btn-copy").addEventListener("click", function () {
+          var msgBox = $("safe-msg");
+          function done() { $("copied-note").style.display = "block"; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msgBox.value).then(done, function () {
+              msgBox.select(); document.execCommand("copy"); done();
+            });
+          } else {
+            msgBox.select(); document.execCommand("copy"); done();
+          }
+        });
+
+        /* ---------- Send my location to my Administrator ---------- */
+        $("btn-send-loc").addEventListener("click", function () {
+          var panel = $("loc-panel");
+          var msgBox = $("loc-msg");
+          panel.classList.remove("hidden");
+          $("loc-copied-note").style.display = "none";
+          var ja = currentLang === "ja";
+          msgBox.value = ja
+            ? ("現在地を送信します。" + (state.user ? state.user.circle + " の " + state.user.name + " です。" : "") + "現在地を取得中…")
+            : ("Sending my location. " + (state.user ? "This is " + state.user.name + " from " + state.user.circle + ". " : "") + "Getting my location…");
+          function finish(locationLine) {
+            var msg = ja
+              ? ("現在地のお知らせ 📍\n" + (state.user ? "名前：" + state.user.name + "（" + state.user.circle + "）\n" : "") + locationLine + "\n時刻：" + nowStamp() + "\n管理者へ — SGピープルサークル＋セーフウェイ・ガーディアンより送信。")
+              : ("MY LOCATION 📍\n" + (state.user ? "Name: " + state.user.name + " (" + state.user.circle + ")\n" : "") + locationLine + "\nTime: " + nowStamp() + "\nFor my Administrator — sent from SG People Circle + Safeway Guardian.");
+            msgBox.value = msg;
+            $("btn-sms-loc").href = "sms:?&body=" + encodeURIComponent(msg);
+          }
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(function (pos) {
+              var la = pos.coords.latitude.toFixed(5), lo = pos.coords.longitude.toFixed(5);
+              finish((ja ? "現在地：" : "My location: ") + "https://www.google.com/maps/search/?api=1&query=" + la + "," + lo);
+            }, function () {
+              finish(ja ? "現在地：共有されていません（位置情報がオフ）— 連絡できるときに電話します。" : "My location: not shared (location is off) — I will call when I can.");
+            }, { timeout: 8000, maximumAge: 60000 });
+          } else {
+            finish(ja ? "現在地：この端末では利用できません。" : "My location: not available on this device.");
+          }
+          panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+
+        $("btn-copy-loc").addEventListener("click", function () {
+          var msgBox = $("loc-msg");
+          function done() { $("loc-copied-note").style.display = "block"; }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(msgBox.value).then(done, function () {
+              msgBox.select(); document.execCommand("copy"); done();
+            });
+          } else {
+            msgBox.select(); document.execCommand("copy"); done();
+          }
+        });
+
+        /* ---------- Proof of life: photo / video ---------- */
+        var proofFile = null;
+        var proofUrl = null;
+        function clearProof() {
+          proofFile = null;
+          if (proofUrl) { URL.revokeObjectURL(proofUrl); proofUrl = null; }
+          $("proof-img").classList.add("hidden");
+          $("proof-img").removeAttribute("src");
+          var v = $("proof-video");
+          v.classList.add("hidden");
+          v.removeAttribute("src");
+          $("proof-noshare").style.display = "none";
+          $("proof-panel").classList.add("hidden");
+          $("proof-file").value = "";
+        }
+        $("proof-file").addEventListener("change", function () {
+          var input = $("proof-file");
+          var file = input.files && input.files[0];
+          if (!file) return;
+          clearProof();
+          proofFile = file;
+          proofUrl = URL.createObjectURL(file);
+          var panel = $("proof-panel");
+          if (file.type.indexOf("video") === 0) {
+            var v = $("proof-video");
+            v.src = proofUrl;
+            v.classList.remove("hidden");
+          } else {
+            var img = $("proof-img");
+            img.src = proofUrl;
+            img.alt = file.name || "";
+            img.classList.remove("hidden");
+          }
+          var shareData = { files: [file] };
+          var canShareFiles = !!(navigator.share && navigator.canShare && navigator.canShare(shareData));
+          $("btn-share-proof").style.display = canShareFiles ? "" : "none";
+          $("proof-noshare").style.display = canShareFiles ? "none" : "block";
+          panel.classList.remove("hidden");
+          panel.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+
+        $("btn-share-proof").addEventListener("click", function () {
+          if (!proofFile) return;
+          var ja = currentLang === "ja";
+          var who = state.user ? state.user.name + " (" + state.user.circle + ")" : "";
+          var shareData = {
+            files: [proofFile],
+            title: ja ? "無事の証拠" + (who ? " — " + who : "") : "Proof of life" + (who ? " — " + who : ""),
+            text: ja
+              ? ("無事の証拠です 📷 " + (who ? who + " です。" : "") + "私は大丈夫です。時刻：" + nowStamp() + " — SGピープルサークル＋セーフウェイ・ガーディアンより。")
+              : ("Proof of life 📷 " + (who ? "This is " + who + ". " : "") + "I am okay. Time: " + nowStamp() + " — from SG People Circle + Safeway Guardian.")
+          };
+          if (navigator.share && navigator.canShare && navigator.canShare(shareData)) {
+            navigator.share(shareData).catch(function () { /* member closed the share sheet — nothing to do */ });
+          } else {
+            $("btn-share-proof").style.display = "none";
+            $("proof-noshare").style.display = "block";
+          }
+        });
+
+        /* ---------- SOS light ---------- */
+        $("btn-strobe").addEventListener("click", function () { $("strobe").classList.add("on"); });
+        $("btn-strobe-stop").addEventListener("click", function () { $("strobe").classList.remove("on"); });
+
+        /* ---------- Language toggle ---------- */
+        $("lang-en").addEventListener("click", function () { applyLang("en"); });
+        $("lang-ja").addEventListener("click", function () { applyLang("ja"); });
+
+        /* ---------- Feedback (in-memory only) ---------- */
+        /* RECIPIENT: the ONE place the feedback address lives — change this single value to re-address all feedback. */
+        var FB_EMAIL = "safewayguardian@gmail.com";
+        var fbRating = 0;
+        var fbTopicKey = "";
+        var fbMessage = $("fb-message");
+        $("fb-direct-addr").textContent = FB_EMAIL;
+
+        document.querySelectorAll(".fb-star").forEach(function (star) {
+          star.addEventListener("click", function () {
+            fbRating = parseInt(star.getAttribute("data-star"), 10);
+            document.querySelectorAll(".fb-star").forEach(function (s) {
+              s.classList.toggle("on", parseInt(s.getAttribute("data-star"), 10) <= fbRating);
+            });
+            $("fb-thanks").hidden = false;
+          });
+        });
+
+        document.querySelectorAll(".fb-chip").forEach(function (chip) {
+          chip.addEventListener("click", function () {
+            fbTopicKey = chip.getAttribute("data-topic");
+            document.querySelectorAll(".fb-chip").forEach(function (c) {
+              c.setAttribute("aria-pressed", c === chip ? "true" : "false");
+            });
+            if (!fbMessage.value) {
+              fbMessage.value = t(fbTopicKey) + " — ";
+              fbMessage.focus();
+            }
+          });
+        });
+
+        $("fb-send").addEventListener("click", function () {
+          var subject = "SG PEOPLE CIRCLE + SAFEWAY GUARDIAN — Feedback";
+          if (fbRating > 0) { subject += " (★" + fbRating + ")"; }
+          var msg = fbMessage.value;
+          var parts = [];
+          if (fbTopicKey) {
+            var topicText = t(fbTopicKey);
+            var prefix = topicText + " — ";
+            if (msg.indexOf(prefix) === 0) { msg = msg.slice(prefix.length); }
+            parts.push(topicText);
+          }
+          if (msg) { parts.push(msg); }
+          var fbLink = document.createElement("a");
+          fbLink.href = "mailto:" + FB_EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
+          document.body.appendChild(fbLink);
+          fbLink.click();
+          fbLink.remove();
+        });
+
+        /* ---------- Weather (Open-Meteo, Asaka default) ---------- */
+        var codeTextEn = {0:"Clear sky",1:"Mostly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",
+          51:"Light drizzle",53:"Drizzle",55:"Drizzle",56:"Freezing drizzle",57:"Freezing drizzle",
+          61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",
+          71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Light showers",81:"Showers",
+          82:"Violent showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm with hail",99:"Thunderstorm with hail"};
+        var codeTextJa = {0:"快晴",1:"ほぼ晴れ",2:"晴れ時々曇り",3:"曇り",45:"霧",48:"霧",
+          51:"弱い霧雨",53:"霧雨",55:"霧雨",56:"着氷性の霧雨",57:"着氷性の霧雨",
+          61:"小雨",63:"雨",65:"大雨",66:"着氷性の雨",67:"着氷性の雨",
+          71:"小雪",73:"雪",75:"大雪",77:"雪あられ",80:"弱いにわか雨",81:"にわか雨",
+          82:"激しいにわか雨",85:"にわか雪",86:"にわか雪",95:"雷雨",96:"雷雨と雹",99:"雷雨と雹"};
+        var lastTemp = null, lastWind = null, weatherFailed = false;
+        function renderWeatherText() {
+          if (weatherFailed) { $("w-now").textContent = t("weatherUnavailable"); return; }
+          if (lastWeatherCode == null) return;
+          var dict = currentLang === "ja" ? codeTextJa : codeTextEn;
+          var label = dict[lastWeatherCode] || (currentLang === "ja" ? "天気" : "Weather");
+          $("w-now").textContent = label + " · " + Math.round(lastTemp) + "°C · " + t("windLabel") + " " + Math.round(lastWind) + " km/h";
+          $("w-now").removeAttribute("data-i18n");
+        }
+
+        function tickClock() {
+          try {
+            $("w-time").textContent = new Intl.DateTimeFormat(currentLang === "ja" ? "ja-JP" : "en-GB", {
+              timeZone: "Asia/Tokyo", weekday: "short", hour: "numeric", minute: "2-digit"
+            }).format(new Date()) + " JST";
+          } catch (e) { /* clock is a bonus */ }
+        }
+        tickClock();
+        setInterval(tickClock, 30000);
+
+        function loadWeather() {
+          var url = "https://api.open-meteo.com/v1/forecast?latitude=35.7972&longitude=139.5936&current=temperature_2m,weather_code,wind_speed_10m&timezone=Asia%2FTokyo";
+          fetch(url).then(function (r) { return r.json(); }).then(function (d) {
+            if (!d || !d.current) throw new Error("no data");
+            var c = d.current;
+            lastWeatherCode = c.weather_code; lastTemp = c.temperature_2m; lastWind = c.wind_speed_10m;
+            renderWeatherText();
+            var severe = [65, 67, 75, 82, 95, 96, 99].indexOf(c.weather_code) >= 0;
+            $("storm-banner").classList.toggle("hidden", !severe);
+          }).catch(function () {
+            weatherFailed = true;
+            $("w-now").textContent = t("weatherUnavailable");
+            $("w-now").removeAttribute("data-i18n");
+          });
+        }
+        renderSponsor();
+        loadWeather();
+      })();
+    </script>
+  </body>
+</html>
