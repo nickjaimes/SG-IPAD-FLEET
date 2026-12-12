@@ -1,0 +1,941 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>SG HOLIDAY PLANNER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+    </style>
+    <style>
+      :root{
+        --bg:#f4efe3;
+        --panel:#fffdf6;
+        --panel-2:#faf5e9;
+        --ink:#152540;
+        --ink-2:#4a5a75;
+        --ink-3:#71809a;
+        --gold:#a9760d;
+        --gold-bright:#c98f12;
+        --gold-soft:#f3e5c3;
+        --line:#ddd2b8;
+        --navy:#0a1a33;
+        --navy-2:#10264a;
+        --red:#c22f2f;
+        --blue:#2563eb;
+        --green:#1c7c46;
+        --shadow:0 10px 30px rgba(21,37,64,.10);
+        --radius:18px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#060f1f;
+          --panel:#0d1d38;
+          --panel-2:#0a1830;
+          --ink:#f2f5fa;
+          --ink-2:#b3c1d8;
+          --ink-3:#7e90ad;
+          --gold:#e8b23a;
+          --gold-bright:#f5c95c;
+          --gold-soft:#2a2110;
+          --line:#22385c;
+          --navy:#0a1a33;
+          --navy-2:#12294f;
+          --red:#ff7a6b;
+          --blue:#7db1ff;
+          --green:#5fd598;
+          --shadow:0 10px 30px rgba(0,0,0,.45);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Archivo", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+        font-size:18px;
+        line-height:1.5;
+        -webkit-font-smoothing:antialiased;
+      }
+      .wrap{ max-width:1060px; margin:0 auto; padding:0 18px 72px; }
+
+      /* ---------- HERO ---------- */
+      .hero{
+        background:linear-gradient(160deg, var(--navy) 0%, var(--navy-2) 78%);
+        color:#f4f7fc;
+        border-bottom:4px solid var(--gold);
+        padding:34px 0 30px;
+      }
+      .hero .wrap{ padding-bottom:0; }
+      .kicker{
+        display:inline-block;
+        font-weight:800; letter-spacing:.14em; font-size:.8rem;
+        color:var(--gold-bright);
+        border:1.5px solid rgba(232,178,58,.55);
+        padding:7px 14px; border-radius:999px;
+        margin-bottom:16px;
+      }
+      h1{
+        margin:0 0 8px;
+        font-size:clamp(2.3rem, 7.2vw, 4rem);
+        font-weight:900; line-height:1.02; letter-spacing:.01em;
+      }
+      h1 .gold{ color:var(--gold-bright); }
+      .hero p.lede{ margin:0; font-size:clamp(1.05rem, 2.6vw, 1.3rem); color:#c6d3e8; max-width:44ch; }
+      .today-line{ margin-top:14px; font-weight:700; color:#fff; font-size:1.05rem; }
+      .today-line span{ color:var(--gold-bright); }
+
+      /* countdown card */
+      .count-card{
+        margin-top:24px;
+        background:rgba(255,255,255,.06);
+        border:1.5px solid rgba(232,178,58,.5);
+        border-radius:var(--radius);
+        padding:20px 22px;
+        display:flex; flex-wrap:wrap; gap:18px 34px; align-items:center;
+      }
+      .count-num{ font-size:clamp(3.4rem, 10vw, 5.2rem); font-weight:900; line-height:.95; color:var(--gold-bright); }
+      .count-label{ font-size:.85rem; font-weight:800; letter-spacing:.12em; color:#9fb2d0; }
+      .count-name{ font-size:clamp(1.35rem, 3.6vw, 1.9rem); font-weight:800; line-height:1.15; }
+      .count-date{ color:#c6d3e8; font-weight:600; }
+      .count-side{ margin-left:auto; min-width:220px; }
+      .count-side .mini{ border-top:1px dashed rgba(255,255,255,.25); padding-top:10px; margin-top:10px; font-size:.98rem; color:#c6d3e8; }
+      .count-side .mini b{ color:#fff; }
+
+      /* ---------- NAV CHIPS ---------- */
+      .chips{ display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 6px; }
+      .chips a{
+        display:inline-flex; align-items:center; min-height:52px;
+        padding:10px 20px; border-radius:999px;
+        background:var(--panel); color:var(--ink);
+        border:2px solid var(--line);
+        font-weight:800; text-decoration:none; font-size:1.02rem;
+        box-shadow:var(--shadow);
+      }
+      .chips a:active{ transform:translateY(2px); }
+
+      /* ---------- SECTIONS ---------- */
+      section{ margin-top:44px; }
+      .sec-head{ display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; margin-bottom:6px; }
+      h2{ margin:0; font-size:clamp(1.55rem, 4.4vw, 2.1rem); font-weight:900; line-height:1.1; }
+      .sec-sub{ color:var(--ink-2); font-size:1.05rem; margin:4px 0 18px; max-width:62ch; }
+      .sec-tag{ font-family:"Archivo Narrow","Archivo",sans-serif; font-weight:700; letter-spacing:.16em; font-size:.8rem; color:var(--gold); }
+
+      /* long weekend cards */
+      .lw-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:14px; }
+      .lw-card{
+        background:var(--panel); border:2px solid var(--line); border-radius:var(--radius);
+        padding:18px 20px; box-shadow:var(--shadow);
+      }
+      .lw-card.star{ border-color:var(--gold); background:linear-gradient(165deg, var(--panel) 55%, var(--gold-soft)); }
+      .lw-top{ display:flex; align-items:center; gap:12px; }
+      .lw-days{ font-size:2.5rem; font-weight:900; line-height:1; color:var(--gold); }
+      .lw-days small{ font-size:1rem; font-weight:800; color:var(--ink-2); letter-spacing:.06em; }
+      .lw-star{ margin-left:auto; font-weight:900; color:var(--gold); font-size:.82rem; letter-spacing:.1em; border:1.5px solid var(--gold); padding:5px 10px; border-radius:999px; }
+      .lw-range{ font-weight:800; font-size:1.12rem; margin-top:8px; }
+      .lw-why{ color:var(--ink-2); margin-top:2px; }
+      .lw-note{ margin-top:8px; font-size:.95rem; color:var(--ink-2); }
+      .group-label{ font-weight:900; font-size:1.15rem; margin:22px 0 12px; display:flex; align-items:center; gap:10px; }
+      .group-label::after{ content:""; flex:1; height:2px; background:var(--line); }
+
+      /* ---------- STRETCH TOOL ---------- */
+      .tool{
+        background:var(--panel); border:2px solid var(--line); border-radius:var(--radius);
+        padding:22px; box-shadow:var(--shadow);
+      }
+      .tool-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+      @media (max-width:640px){ .tool-grid{ grid-template-columns:1fr; } }
+      label.flabel{ display:block; font-weight:800; font-size:.95rem; letter-spacing:.04em; margin-bottom:8px; color:var(--ink-2); }
+      select, input[type="text"], input[type="date"], input[type="number"], textarea{
+        width:100%; font:inherit; font-size:1.08rem; font-weight:600;
+        padding:13px 14px; min-height:54px;
+        border:2px solid var(--line); border-radius:12px;
+        background:var(--panel-2); color:var(--ink);
+      }
+      textarea{ min-height:84px; resize:vertical; }
+      select:focus, input:focus, textarea:focus{ outline:3px solid var(--gold); outline-offset:1px; border-color:var(--gold); }
+      .stepper{ display:flex; align-items:stretch; gap:10px; }
+      .stepper button{
+        flex:0 0 58px; min-height:54px; font-size:1.6rem; font-weight:900;
+        border-radius:12px; border:2px solid var(--gold); background:var(--gold-soft); color:var(--ink);
+        cursor:pointer;
+      }
+      .stepper button:active{ transform:translateY(2px); }
+      .stepper .val{
+        flex:1; display:flex; align-items:center; justify-content:center;
+        font-size:1.5rem; font-weight:900; border:2px solid var(--line); border-radius:12px; background:var(--panel-2);
+      }
+      .btn{
+        display:inline-flex; align-items:center; justify-content:center; gap:8px;
+        min-height:56px; padding:12px 26px;
+        font:inherit; font-weight:900; font-size:1.08rem; letter-spacing:.02em;
+        border-radius:14px; cursor:pointer; border:2px solid var(--gold);
+        background:var(--gold); color:#181002;
+        box-shadow:0 4px 0 #7c5a0a;
+      }
+      .btn:active{ transform:translateY(3px); box-shadow:0 1px 0 #7c5a0a; }
+      .btn.ghost{ background:var(--panel); color:var(--ink); border-color:var(--line); box-shadow:0 4px 0 var(--line); }
+      .btn.ghost:active{ box-shadow:0 1px 0 var(--line); }
+      .btn.small{ min-height:48px; padding:8px 18px; font-size:1rem; }
+      .stretch-result{ margin-top:22px; border-top:2px dashed var(--line); padding-top:20px; }
+      .sr-big{ font-size:clamp(1.7rem, 5vw, 2.4rem); font-weight:900; line-height:1.1; }
+      .sr-big .gold{ color:var(--gold); }
+      .sr-range{ font-size:1.2rem; font-weight:700; margin-top:4px; }
+      .sr-leave{ margin-top:10px; color:var(--ink-2); font-size:1.05rem; }
+      .sr-leave b{ color:var(--ink); }
+      .sugg{ margin-top:26px; }
+      .sugg h3{ margin:0 0 12px; font-size:1.2rem; font-weight:900; }
+      .sugg-row{
+        display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center;
+        padding:13px 16px; border:2px solid var(--line); border-radius:14px; margin-bottom:10px;
+        background:var(--panel-2);
+      }
+      .sugg-row .n{ font-size:1.5rem; font-weight:900; color:var(--gold); white-space:nowrap; }
+      .sugg-row .r{ font-weight:800; }
+      .sugg-row .d{ color:var(--ink-2); font-size:.98rem; }
+      .sugg-row button{ margin-left:auto; }
+
+      /* ---------- CALENDAR LISTS ---------- */
+      .tabs{ display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+      .tabs button{
+        min-height:54px; padding:10px 22px; border-radius:999px; cursor:pointer;
+        font:inherit; font-weight:800; font-size:1.02rem;
+        background:var(--panel); color:var(--ink-2); border:2px solid var(--line);
+      }
+      .tabs button[aria-selected="true"]{ background:var(--navy); color:#fff; border-color:var(--navy); }
+      @media (prefers-color-scheme: dark){
+        .tabs button[aria-selected="true"]{ background:var(--gold); color:#181002; border-color:var(--gold); }
+      }
+      .hol-list{ display:flex; flex-direction:column; gap:10px; }
+      .hol{
+        display:flex; gap:16px; align-items:center;
+        background:var(--panel); border:2px solid var(--line); border-radius:14px;
+        padding:13px 18px;
+      }
+      .hol.past{ opacity:.48; }
+      .hol.next{ border-color:var(--gold); box-shadow:var(--shadow); }
+      .hol .dbox{ text-align:center; min-width:64px; }
+      .hol .dnum{ font-size:1.9rem; font-weight:900; line-height:1; }
+      .hol .dmon{ font-weight:800; font-size:.85rem; letter-spacing:.1em; color:var(--ink-2); }
+      .hol .dow{ font-weight:800; font-size:.95rem; min-width:44px; text-align:center; }
+      .dow.sun{ color:var(--red); } .dow.sat{ color:var(--blue); }
+      .hol .hname{ font-weight:800; font-size:1.12rem; line-height:1.25; }
+      .hol .hjp{ color:var(--ink-2); font-weight:600; }
+      .badge{
+        display:inline-block; font-size:.78rem; font-weight:800; letter-spacing:.05em;
+        padding:4px 10px; border-radius:999px; margin-left:8px; vertical-align:middle;
+        background:var(--gold-soft); color:var(--gold); border:1.5px solid var(--gold);
+      }
+      .badge.grey{ background:transparent; color:var(--ink-3); border-color:var(--line); }
+      .badge.green{ background:transparent; color:var(--green); border-color:var(--green); }
+      .hol .away{ margin-left:auto; text-align:right; font-weight:900; white-space:nowrap; }
+      .hol .away small{ display:block; font-weight:700; color:var(--ink-3); font-size:.8rem; letter-spacing:.06em; }
+      @media (max-width:560px){
+        .hol{ flex-wrap:wrap; gap:8px 14px; }
+        .hol .away{ margin-left:0; text-align:left; }
+      }
+
+      /* ---------- MY PLAN ---------- */
+      .plan-grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+      @media (max-width:760px){ .plan-grid{ grid-template-columns:1fr; } }
+      .trip{
+        border:2px solid var(--line); border-radius:14px; padding:16px 18px; margin-bottom:12px; background:var(--panel-2);
+      }
+      .trip h4{ margin:0; font-size:1.25rem; font-weight:900; }
+      .trip .trange{ font-weight:800; color:var(--gold); margin-top:2px; }
+      .trip .tnote{ color:var(--ink-2); margin-top:6px; white-space:pre-wrap; }
+      .trip .tmeta{ margin-top:8px; font-size:.95rem; color:var(--ink-2); }
+      .trip .del{ margin-top:10px; }
+      .empty{ color:var(--ink-3); font-weight:600; border:2px dashed var(--line); border-radius:14px; padding:22px; text-align:center; }
+      .check-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
+      .check-list li{
+        display:flex; align-items:center; gap:12px;
+        background:var(--panel-2); border:2px solid var(--line); border-radius:12px; padding:10px 14px;
+      }
+      .check-list label{ display:flex; align-items:center; gap:12px; flex:1; cursor:pointer; font-weight:600; min-height:40px; }
+      .check-list input[type="checkbox"]{ width:26px; height:26px; accent-color:var(--gold); flex:0 0 auto; }
+      .check-list li.done label{ color:var(--ink-3); text-decoration:line-through; }
+      .check-list .x{
+        flex:0 0 auto; width:44px; height:44px; border-radius:10px; cursor:pointer;
+        border:2px solid var(--line); background:var(--panel); color:var(--ink-2); font-size:1.15rem; font-weight:900;
+      }
+      .totals{ display:flex; flex-wrap:wrap; gap:12px; margin:6px 0 18px; }
+      .total-box{ flex:1 1 140px; background:var(--navy); color:#fff; border-radius:14px; padding:14px 18px; }
+      .total-box .n{ font-size:2rem; font-weight:900; color:var(--gold-bright); line-height:1; }
+      .total-box .t{ font-weight:700; color:#c6d3e8; font-size:.92rem; margin-top:4px; }
+      .actions{ display:flex; flex-wrap:wrap; gap:12px; margin-top:18px; }
+      .fineprint{ color:var(--ink-3); font-size:.95rem; margin-top:14px; }
+
+      .tdest{ font-weight:800; font-size:1.08rem; margin-top:3px; }
+      .budget{ margin-top:12px; }
+      .budget-top{ display:flex; justify-content:space-between; gap:12px; font-weight:800; }
+      .bar{ height:16px; border-radius:999px; background:var(--line); overflow:hidden; margin-top:6px; }
+      .bar-fill{ height:100%; background:var(--gold); border-radius:999px; }
+      .itin-row{ display:flex; gap:14px; align-items:center; margin-bottom:10px; }
+      .itin-day{ min-width:108px; flex:0 0 auto; }
+      .itin-day b{ display:block; font-size:1.05rem; line-height:1.2; }
+      .itin-day span{ color:var(--ink-2); font-weight:700; font-size:.92rem; }
+      .itin-row input{ flex:1; }
+      @media (max-width:560px){ .itin-row{ flex-direction:column; align-items:stretch; gap:4px; } }
+
+      footer{ margin-top:56px; border-top:2px solid var(--line); padding-top:20px; color:var(--ink-2); font-size:.98rem; }
+      footer a{ color:var(--gold); font-weight:700; }
+      .toast{
+        position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(20px);
+        background:var(--navy); color:#fff; font-weight:800; padding:14px 24px; border-radius:999px;
+        border:2px solid var(--gold); opacity:0; pointer-events:none; transition:all .25s ease; z-index:50;
+        max-width:92vw; text-align:center;
+      }
+      .toast.show{ opacity:1; transform:translateX(-50%) translateY(0); }
+      @media (prefers-reduced-motion: reduce){
+        html{ scroll-behavior:auto; }
+        .toast{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero">
+      <div class="wrap">
+        <span class="kicker">SG FLEET · DAYS OFF, PLANNED RIGHT</span>
+        <h1>SG HOLIDAY <span class="gold">PLANNER</span></h1>
+        <p class="lede">Every public holiday in Japan and the Philippines — the long weekends they make, and how a few leave days can stretch them into a real break.</p>
+        <p class="today-line">Today is <span id="todayLine">…</span></p>
+        <div class="count-card" id="countCard">
+          <div>
+            <div class="count-label">NEXT JAPAN HOLIDAY</div>
+            <div class="count-num" id="cdNum">–</div>
+            <div class="count-label" id="cdUnit">DAYS TO GO</div>
+          </div>
+          <div>
+            <div class="count-name" id="cdName">…</div>
+            <div class="count-date" id="cdDate">…</div>
+          </div>
+          <div class="count-side">
+            <div class="mini" id="cdPH">Next Philippines holiday: <b>…</b></div>
+            <div class="mini" id="cdLW">Next long weekend: <b>…</b></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <nav class="chips" aria-label="Page sections">
+        <a href="#long-weekends">🗓️ Long Weekends</a>
+        <a href="#stretch">🧮 Stretch Your Leave</a>
+        <a href="#calendars">📅 Holiday Calendars</a>
+        <a href="#my-plan">🧳 My Holiday Plan</a>
+      </nav>
+
+      <section id="long-weekends">
+        <div class="sec-head"><span class="sec-tag">NO LEAVE NEEDED</span><h2>Long Weekends</h2></div>
+        <p class="sec-sub">Breaks of 3 days or more that weekends and public holidays make on their own — counted for the rest of 2026 and all of 2027 in Japan, and for 2026 in the Philippines.</p>
+        <div class="group-label">🇯🇵 JAPAN</div>
+        <div class="lw-grid" id="lwJP"></div>
+        <div class="group-label">🇵🇭 PHILIPPINES</div>
+        <div class="lw-grid" id="lwPH"></div>
+      </section>
+
+      <section id="stretch">
+        <div class="sec-head"><span class="sec-tag">有給 · PAID LEAVE MAGIC</span><h2>Stretch Your Leave</h2></div>
+        <p class="sec-sub">Pick a Japan holiday and how many paid-leave days (有給) you can spend. The planner finds the longest break those days can buy around it.</p>
+        <div class="tool">
+          <div class="tool-grid">
+            <div>
+              <label class="flabel" for="anchorSel">BUILD MY BREAK AROUND…</label>
+              <select id="anchorSel"></select>
+            </div>
+            <div>
+              <label class="flabel" id="leaveLabel">PAID-LEAVE DAYS I CAN USE</label>
+              <div class="stepper" role="group" aria-labelledby="leaveLabel">
+                <button type="button" id="leaveMinus" aria-label="Fewer leave days">−</button>
+                <div class="val" id="leaveVal">2</div>
+                <button type="button" id="leavePlus" aria-label="More leave days">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="stretch-result" id="stretchResult" aria-live="polite"></div>
+          <div class="sugg">
+            <h3>⭐ Best stretches of 2026–2027</h3>
+            <div id="suggList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="calendars">
+        <div class="sec-head"><span class="sec-tag">THE FULL LISTS</span><h2>Holiday Calendars</h2></div>
+        <p class="sec-sub">Japan's national holidays (国民の祝日) for 2026 and 2027, and the Philippines' declared holidays for 2026 — with the days left to wait for each one.</p>
+        <div class="tabs" role="tablist" aria-label="Choose a calendar">
+          <button type="button" role="tab" id="tab-jp26" aria-selected="true" data-tab="jp26">🇯🇵 Japan 2026</button>
+          <button type="button" role="tab" id="tab-jp27" aria-selected="false" data-tab="jp27">🇯🇵 Japan 2027</button>
+          <button type="button" role="tab" id="tab-ph26" aria-selected="false" data-tab="ph26">🇵🇭 Philippines 2026</button>
+        </div>
+        <div class="hol-list" id="holList"></div>
+      </section>
+
+      <section id="my-plan">
+        <div class="sec-head"><span class="sec-tag">YOUR NOTEBOOK</span><h2>My Holiday Plan</h2></div>
+        <p class="sec-sub">Sketch the trips you want to take, tick off the preparations, then download or copy the plan to keep it.</p>
+        <div class="totals" id="totals"></div>
+        <div class="plan-grid">
+          <div class="tool">
+            <label class="flabel" for="tripName">TRIP NAME</label>
+            <input type="text" id="tripName" placeholder="e.g. Home to the Philippines" maxlength="80" />
+            <div style="height:14px"></div>
+            <label class="flabel" for="tripDest">DESTINATION</label>
+            <input type="text" id="tripDest" placeholder="e.g. Manila, Philippines" maxlength="80" />
+            <div style="height:14px"></div>
+            <div class="tool-grid">
+              <div>
+                <label class="flabel" for="tripStart">FIRST DAY OFF</label>
+                <input type="date" id="tripStart" />
+              </div>
+              <div>
+                <label class="flabel" for="tripEnd">LAST DAY OFF</label>
+                <input type="date" id="tripEnd" />
+              </div>
+            </div>
+            <div style="height:14px"></div>
+            <div class="tool-grid">
+              <div>
+                <label class="flabel" for="tripBudget">TRIP BUDGET (¥)</label>
+                <input type="number" id="tripBudget" min="0" step="1000" placeholder="e.g. 150000" inputmode="numeric" />
+              </div>
+              <div>
+                <label class="flabel" for="tripSaved">ALREADY SAVED (¥)</label>
+                <input type="number" id="tripSaved" min="0" step="1000" placeholder="e.g. 40000" inputmode="numeric" />
+              </div>
+            </div>
+            <div style="height:14px"></div>
+            <label class="flabel" for="tripNote">NOTES (OPTIONAL)</label>
+            <textarea id="tripNote" placeholder="Flights, hotel, who to visit…" maxlength="400"></textarea>
+            <div class="actions">
+              <button type="button" class="btn" id="addTrip">＋ ADD TRIP</button>
+            </div>
+            <p class="fineprint" id="tripMsg" aria-live="polite"></p>
+          </div>
+          <div>
+            <div id="tripList"></div>
+          </div>
+        </div>
+
+        <div style="height:26px"></div>
+        <div class="tool">
+          <h3 style="margin:0 0 6px; font-size:1.25rem; font-weight:900;">🗺️ Day-by-day itinerary</h3>
+          <p class="fineprint" style="margin:0 0 14px;">Pick a trip and write one line for each day. Your itinerary is included when you download or copy your plan.</p>
+          <label class="flabel" for="itinSel">TRIP</label>
+          <select id="itinSel"></select>
+          <div style="height:14px"></div>
+          <div id="itinDays"></div>
+        </div>
+
+        <div style="height:26px"></div>
+        <div class="tool">
+          <h3 style="margin:0 0 14px; font-size:1.25rem; font-weight:900;">✅ Before-you-go checklist</h3>
+          <ul class="check-list" id="checkList"></ul>
+          <div style="height:14px"></div>
+          <div class="tool-grid">
+            <div>
+              <label class="flabel" for="newCheck">ADD YOUR OWN ITEM</label>
+              <input type="text" id="newCheck" placeholder="e.g. Book the airport bus" maxlength="90" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn ghost" id="addCheck" style="width:100%;">＋ ADD ITEM</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="height:26px"></div>
+        <div class="tool">
+          <h3 style="margin:0 0 14px; font-size:1.25rem; font-weight:900;">🎒 Packing checklist</h3>
+          <ul class="check-list" id="packList"></ul>
+          <div style="height:14px"></div>
+          <div class="tool-grid">
+            <div>
+              <label class="flabel" for="newPack">ADD A PACKING ITEM</label>
+              <input type="text" id="newPack" placeholder="e.g. Sunscreen" maxlength="90" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button type="button" class="btn ghost" id="addPack" style="width:100%;">＋ ADD ITEM</button>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn" id="downloadPlan">⬇ DOWNLOAD MY PLAN</button>
+            <button type="button" class="btn ghost" id="copyPlan">📋 COPY MY PLAN</button>
+          </div>
+          <p class="fineprint">Your plan is kept only while this page is open — download or copy it before you close the page so you don't lose it.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p><b>Sources.</b> Japan: national holidays per the Cabinet Office, Government of Japan (内閣府「国民の祝日」), as listed at <a href="https://honestcore.jp/en/japan-public-holidays/" target="_blank" rel="noopener">honestcore.jp — Japan Public Holidays 2026 and 2027</a>. Philippines: Proclamation No. 1006 (2026 holidays), via the <a href="https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/7/99678" target="_blank" rel="noopener">Supreme Court E-Library</a>; Eid'l Fitr (Mar 20) and Eid'l Adha (May 27) were declared by separate proclamations. Obon and the year-end factory break are customs, not national holidays — always confirm your own company's calendar.</p>
+        <p>SG HOLIDAY PLANNER · Free for everyone, like every SG app.</p>
+      </footer>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+    "use strict";
+    /* ================= DATA ================= */
+    /* Japan — [date, English name, Japanese name] */
+    const JP = [
+      ["2026-01-01","New Year's Day","元日"],["2026-01-12","Coming of Age Day","成人の日"],
+      ["2026-02-11","National Foundation Day","建国記念の日"],["2026-02-23","The Emperor's Birthday","天皇誕生日"],
+      ["2026-03-20","Vernal Equinox Day","春分の日"],["2026-04-29","Shōwa Day","昭和の日"],
+      ["2026-05-03","Constitution Memorial Day","憲法記念日"],["2026-05-04","Greenery Day","みどりの日"],
+      ["2026-05-05","Children's Day","こどもの日"],["2026-05-06","Substitute Holiday","振替休日"],
+      ["2026-07-20","Marine Day","海の日"],["2026-08-11","Mountain Day","山の日"],
+      ["2026-09-21","Respect for the Aged Day","敬老の日"],["2026-09-22","Citizens' Holiday","国民の休日"],
+      ["2026-09-23","Autumnal Equinox Day","秋分の日"],["2026-10-12","Sports Day","スポーツの日"],
+      ["2026-11-03","Culture Day","文化の日"],["2026-11-23","Labor Thanksgiving Day","勤労感謝の日"],
+      ["2027-01-01","New Year's Day","元日"],["2027-01-11","Coming of Age Day","成人の日"],
+      ["2027-02-11","National Foundation Day","建国記念の日"],["2027-02-23","The Emperor's Birthday","天皇誕生日"],
+      ["2027-03-21","Vernal Equinox Day","春分の日"],["2027-03-22","Substitute Holiday","振替休日"],
+      ["2027-04-29","Shōwa Day","昭和の日"],["2027-05-03","Constitution Memorial Day","憲法記念日"],
+      ["2027-05-04","Greenery Day","みどりの日"],["2027-05-05","Children's Day","こどもの日"],
+      ["2027-07-19","Marine Day","海の日"],["2027-08-11","Mountain Day","山の日"],
+      ["2027-09-20","Respect for the Aged Day","敬老の日"],["2027-09-23","Autumnal Equinox Day","秋分の日"],
+      ["2027-10-11","Sports Day","スポーツの日"],["2027-11-03","Culture Day","文化の日"],
+      ["2027-11-23","Labor Thanksgiving Day","勤労感謝の日"]
+    ];
+    /* Philippines 2026 — [date, name, type] R=Regular, S=Special non-working, W=Special working */
+    const PH = [
+      ["2026-01-01","New Year's Day","R"],["2026-02-17","Chinese New Year","S"],
+      ["2026-02-25","EDSA People Power Anniversary","W"],["2026-03-20","Eid'l Fitr","R"],
+      ["2026-04-02","Maundy Thursday","R"],["2026-04-03","Good Friday","R"],
+      ["2026-04-04","Black Saturday","S"],["2026-04-09","Araw ng Kagitingan (Day of Valor)","R"],
+      ["2026-05-01","Labor Day","R"],["2026-05-27","Eid'l Adha (Feast of Sacrifice)","R"],
+      ["2026-06-12","Independence Day","R"],["2026-08-21","Ninoy Aquino Day","S"],
+      ["2026-08-31","National Heroes Day","R"],["2026-11-01","All Saints' Day","S"],
+      ["2026-11-02","All Souls' Day","S"],["2026-11-30","Bonifacio Day","R"],
+      ["2026-12-08","Feast of the Immaculate Conception of Mary","S"],["2026-12-24","Christmas Eve","S"],
+      ["2026-12-25","Christmas Day","R"],["2026-12-30","Rizal Day","R"],
+      ["2026-12-31","Last Day of the Year","S"]
+    ];
+
+    /* ================= DATE HELPERS ================= */
+    const DOW = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    const DOW3 = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+    const MON = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const MON3 = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    const DAY = 86400000;
+    function parseD(s){ const p = s.split("-"); return new Date(+p[0], +p[1]-1, +p[2]); }
+    function keyD(d){ return d.getFullYear() + "-" + String(d.getMonth()+1).padStart(2,"0") + "-" + String(d.getDate()).padStart(2,"0"); }
+    function addD(d, n){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()+n); }
+    function today0(){ const t = new Date(); return new Date(t.getFullYear(), t.getMonth(), t.getDate()); }
+    function fmtLong(d){ return DOW[d.getDay()] + ", " + MON[d.getMonth()] + " " + d.getDate() + ", " + d.getFullYear(); }
+    function fmtShort(d){ return MON3[d.getMonth()] + " " + d.getDate(); }
+    function fmtRange(a, b){
+      if (a.getFullYear() === b.getFullYear())
+        return MON3[a.getMonth()] + " " + a.getDate() + " – " + (a.getMonth()===b.getMonth() ? b.getDate() : MON3[b.getMonth()] + " " + b.getDate()) + ", " + a.getFullYear();
+      return fmtShort(a) + ", " + a.getFullYear() + " – " + fmtShort(b) + ", " + b.getFullYear();
+    }
+    function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+    const TODAY = today0();
+    const jpSet = new Set(JP.map(h => h[0]));
+    const jpName = {}; JP.forEach(h => jpName[h[0]] = h[1]);
+    const phOffSet = new Set(PH.filter(h => h[2] !== "W").map(h => h[0]));
+    const phName = {}; PH.forEach(h => phName[h[0]] = h[1]);
+
+    function isWeekend(d){ const w = d.getDay(); return w === 0 || w === 6; }
+    function isOffJP(d){ return isWeekend(d) || jpSet.has(keyD(d)); }
+    function isOffPH(d){ return isWeekend(d) || phOffSet.has(keyD(d)); }
+
+    /* ================= HERO / COUNTDOWN ================= */
+    document.getElementById("todayLine").textContent = fmtLong(TODAY);
+    function nextHoliday(list){ for (const h of list){ const d = parseD(h[0]); if (d >= TODAY) return { d, h }; } return null; }
+    const nxJP = nextHoliday(JP);
+    if (nxJP){
+      const n = Math.round((nxJP.d - TODAY) / DAY);
+      document.getElementById("cdNum").textContent = n === 0 ? "0" : n;
+      document.getElementById("cdUnit").textContent = n === 0 ? "IT'S TODAY! 🎉" : (n === 1 ? "DAY TO GO" : "DAYS TO GO");
+      document.getElementById("cdName").textContent = nxJP.h[1] + " · " + nxJP.h[2];
+      document.getElementById("cdDate").textContent = fmtLong(nxJP.d);
+    }
+    const nxPH = nextHoliday(PH);
+    if (nxPH){
+      const n = Math.round((nxPH.d - TODAY) / DAY);
+      document.getElementById("cdPH").innerHTML = "Next Philippines holiday: <b>" + esc(nxPH.h[1]) + "</b> — " + fmtShort(nxPH.d) + (n === 0 ? " (today!)" : " (in " + n + "d)");
+    }
+
+    /* ================= LONG WEEKENDS ================= */
+    function findLongWeekends(isOff, nameOf, from, to){
+      const out = []; let run = null;
+      for (let d = new Date(from); d <= to; d = addD(d, 1)){
+        if (isOff(d)){ if (!run) run = { start: new Date(d), days: [] }; run.days.push(new Date(d)); }
+        else { if (run) { out.push(run); run = null; } }
+      }
+      if (run) out.push(run);
+      return out.filter(r => {
+        if (r.days.length < 3) return false;
+        return r.days.some(d => nameOf[keyD(d)]);
+      }).map(r => ({
+        start: r.days[0], end: r.days[r.days.length-1], len: r.days.length,
+        names: r.days.filter(d => nameOf[keyD(d)]).map(d => nameOf[keyD(d)])
+      }));
+    }
+    function lwCard(lw, star){
+      const names = [...new Set(lw.names)];
+      return '<article class="lw-card' + (star ? " star" : "") + '">' +
+        '<div class="lw-top"><div class="lw-days">' + lw.len + ' <small>DAYS OFF</small></div>' +
+        (star ? '<span class="lw-star">⭐ BIG ONE</span>' : "") + '</div>' +
+        '<div class="lw-range">' + fmtRange(lw.start, lw.end) + '</div>' +
+        '<div class="lw-why">' + esc(names.join(" · ")) + '</div></article>';
+    }
+    const lwJPall = findLongWeekends(isOffJP, jpName, parseD("2026-01-01"), parseD("2027-12-31"));
+    const lwJP = lwJPall.filter(l => l.end >= TODAY);
+    document.getElementById("lwJP").innerHTML =
+      lwJP.map(l => lwCard(l, l.len >= 5)).join("") +
+      '<article class="lw-card"><div class="lw-top"><div class="lw-days">6+ <small>DAYS OFF</small></div><span class="lw-star">🏭 COMPANY CUSTOM</span></div>' +
+      '<div class="lw-range">Year-End Break · Dec 29, 2026 – Jan 3, 2027</div>' +
+      '<div class="lw-why">Government offices close Dec 29 – Jan 3, and most factories follow. Not a national holiday — check your company calendar.</div></article>' +
+      '<article class="lw-card"><div class="lw-top"><div class="lw-days">4 <small>DAYS OFF</small></div><span class="lw-star">🏮 CUSTOM</span></div>' +
+      '<div class="lw-range">Obon · Thu Aug 13 – Sun Aug 16, 2026</div>' +
+      '<div class="lw-why">Many companies close for Obon even though it is not a national holiday. Mountain Day (Tue Aug 11) sits right beside it.</div></article>';
+    const lwPH = findLongWeekends(isOffPH, phName, parseD("2026-01-01"), parseD("2026-12-31")).filter(l => l.end >= TODAY);
+    document.getElementById("lwPH").innerHTML = lwPH.length
+      ? lwPH.map(l => lwCard(l, l.len >= 5)).join("")
+      : '<div class="empty">No more 3+ day weekends left in the 2026 Philippines list.</div>';
+    const nxLW = lwJP[0];
+    if (nxLW) document.getElementById("cdLW").innerHTML = "Next long weekend: <b>" + fmtRange(nxLW.start, nxLW.end) + "</b> (" + nxLW.len + " days)";
+
+    /* ================= STRETCH TOOL ================= */
+    function bestStretch(anchor, maxLeave){
+      let best = null;
+      for (let s = -12; s <= 0; s++){
+        for (let e = 0; e <= 12; e++){
+          const start = addD(anchor, s), end = addD(anchor, e);
+          let leave = 0, ok = true; const leaveDates = [];
+          for (let d = new Date(start); d <= end; d = addD(d, 1)){
+            if (isOffJP(d)) continue;
+            if (d.getDay() >= 1 && d.getDay() <= 5){ leave++; leaveDates.push(new Date(d)); if (leave > maxLeave){ ok = false; break; } }
+            else { ok = false; break; }
+          }
+          if (!ok) continue;
+          const total = Math.round((end - start) / DAY) + 1;
+          if (!best || total > best.total || (total === best.total && leave < best.leave))
+            best = { start, end, total, leave, leaveDates };
+        }
+      }
+      return best;
+    }
+    const anchorSel = document.getElementById("anchorSel");
+    JP.forEach((h, i) => {
+      const d = parseD(h[0]); if (d < addD(TODAY, -30)) return;
+      const o = document.createElement("option");
+      o.value = h[0]; o.textContent = fmtShort(d) + ", " + d.getFullYear() + " — " + h[1] + " (" + DOW3[d.getDay()] + ")";
+      anchorSel.appendChild(o);
+    });
+    if (nxJP) anchorSel.value = nxJP.h[0];
+    let leaveDays = 2;
+    const leaveVal = document.getElementById("leaveVal");
+    function renderStretch(){
+      leaveVal.textContent = leaveDays;
+      const anchor = parseD(anchorSel.value);
+      const r = bestStretch(anchor, leaveDays);
+      const el = document.getElementById("stretchResult");
+      if (!r){ el.innerHTML = '<p class="sr-leave">No stretch found — try a different holiday.</p>'; return; }
+      const natural = bestStretch(anchor, 0);
+      let html = '<div class="sr-big"><span class="gold">' + r.total + ' DAYS OFF</span> in a row</div>' +
+        '<div class="sr-range">' + fmtLong(r.start) + ' → ' + fmtLong(r.end) + '</div>';
+      if (r.leave > 0)
+        html += '<p class="sr-leave">Take paid leave on: <b>' + r.leaveDates.map(d => DOW3[d.getDay()] + " " + fmtShort(d)).join(", ") + '</b> — that\'s ' + r.leave + ' leave day' + (r.leave > 1 ? "s" : "") + ' for a ' + r.total + '-day break.</p>';
+      else
+        html += '<p class="sr-leave">No leave needed — the weekend and holiday already join up into ' + r.total + ' days off.</p>';
+      if (natural && r.leave > 0)
+        html += '<p class="sr-leave">Without any leave, this holiday gives you ' + natural.total + ' day' + (natural.total > 1 ? "s" : "") + ' off (' + fmtRange(natural.start, natural.end) + ').</p>';
+      el.innerHTML = html;
+    }
+    document.getElementById("leaveMinus").addEventListener("click", () => { leaveDays = Math.max(0, leaveDays - 1); renderStretch(); });
+    document.getElementById("leavePlus").addEventListener("click", () => { leaveDays = Math.min(10, leaveDays + 1); renderStretch(); });
+    anchorSel.addEventListener("change", renderStretch);
+    renderStretch();
+
+    /* Best stretches across all holidays (deduplicated) */
+    (function(){
+      const seen = new Set(), sugg = [];
+      JP.forEach(h => {
+        const anchor = parseD(h[0]);
+        for (let L = 1; L <= 3; L++){
+          const r = bestStretch(anchor, L);
+          if (!r || r.leave === 0 || r.total < 6) continue;
+          if (r.end < TODAY) continue;
+          const k = keyD(r.start) + "|" + keyD(r.end);
+          if (seen.has(k)) continue; seen.add(k);
+          sugg.push(r);
+        }
+      });
+      sugg.sort((a, b) => (b.total / b.leave) - (a.total / a.leave) || b.total - a.total);
+      document.getElementById("suggList").innerHTML = sugg.slice(0, 6).map(r =>
+        '<div class="sugg-row"><span class="n">' + r.total + ' days</span>' +
+        '<span><span class="r">' + fmtRange(r.start, r.end) + '</span><br>' +
+        '<span class="d">Leave: ' + r.leaveDates.map(d => DOW3[d.getDay()] + " " + fmtShort(d)).join(", ") + ' (' + r.leave + ' day' + (r.leave > 1 ? "s" : "") + ')</span></span>' +
+        '<button type="button" class="btn ghost small" data-add="' + esc(r.start.getFullYear() + "-" + String(r.start.getMonth()+1).padStart(2,"0") + "-" + String(r.start.getDate()).padStart(2,"0")) + '" data-end="' + keyD(r.end) + '" data-total="' + r.total + '">＋ ADD TO MY PLAN</button></div>'
+      ).join("");
+    })();
+
+    /* ================= CALENDAR TABS ================= */
+    const holList = document.getElementById("holList");
+    function awayBadge(d){
+      const n = Math.round((d - TODAY) / DAY);
+      if (n === 0) return '<div class="away">TODAY<small>🎉 DAY OFF</small></div>';
+      if (n > 0) return '<div class="away">' + n + '<small>DAYS AWAY</small></div>';
+      return '<div class="away">—<small>PASSED</small></div>';
+    }
+    function renderCal(which){
+      let rows = "";
+      if (which === "ph26"){
+        rows = PH.map(h => {
+          const d = parseD(h[0]); const past = d < TODAY;
+          const type = h[2] === "R" ? '<span class="badge">REGULAR</span>' : h[2] === "S" ? '<span class="badge green">SPECIAL · NON-WORKING</span>' : '<span class="badge grey">SPECIAL · WORKING</span>';
+          return '<div class="hol' + (past ? " past" : "") + (nxPH && h[0] === nxPH.h[0] && !past ? " next" : "") + '">' +
+            '<div class="dbox"><div class="dnum">' + d.getDate() + '</div><div class="dmon">' + MON3[d.getMonth()].toUpperCase() + '</div></div>' +
+            '<div class="dow ' + (d.getDay() === 0 ? "sun" : d.getDay() === 6 ? "sat" : "") + '">' + DOW3[d.getDay()] + '</div>' +
+            '<div><span class="hname">' + esc(h[1]) + '</span>' + type + '</div>' + awayBadge(d) + '</div>';
+        }).join("");
+      } else {
+        const yr = which === "jp26" ? "2026" : "2027";
+        rows = JP.filter(h => h[0].startsWith(yr)).map(h => {
+          const d = parseD(h[0]); const past = d < TODAY;
+          return '<div class="hol' + (past ? " past" : "") + (nxJP && h[0] === nxJP.h[0] && !past ? " next" : "") + '">' +
+            '<div class="dbox"><div class="dnum">' + d.getDate() + '</div><div class="dmon">' + MON3[d.getMonth()].toUpperCase() + '</div></div>' +
+            '<div class="dow ' + (d.getDay() === 0 ? "sun" : d.getDay() === 6 ? "sat" : "") + '">' + DOW3[d.getDay()] + '</div>' +
+            '<div><span class="hname">' + esc(h[1]) + '</span> <span class="hjp">' + esc(h[2]) + '</span></div>' + awayBadge(d) + '</div>';
+        }).join("");
+      }
+      holList.innerHTML = rows;
+    }
+    document.querySelectorAll(".tabs button").forEach(b => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach(x => x.setAttribute("aria-selected", "false"));
+        b.setAttribute("aria-selected", "true");
+        renderCal(b.dataset.tab);
+      });
+    });
+    renderCal("jp26");
+
+    /* ================= MY PLAN ================= */
+    const trips = [];
+    const checks = [
+      { t: "File my paid leave (有給) at work", done: false },
+      { t: "Book flights / trains", done: false },
+      { t: "Book the hotel", done: false },
+      { t: "Check passport & residence card (for a Philippines trip)", done: false },
+      { t: "Charge the cameras — Sony AX100, DJI Pocket, Nikons", done: false },
+      { t: "Travel insurance sorted", done: false },
+      { t: "Cash & cards ready (yen / pesos)", done: false },
+      { t: "Tell the family the plan", done: false }
+    ];
+    const packs = [
+      { t: "Passport & residence card", done: false },
+      { t: "Phone charger & power bank", done: false },
+      { t: "Camera gear — Sony AX100, DJI Pocket, Nikons + memory cards", done: false },
+      { t: "Clothes for the days + one warm layer", done: false },
+      { t: "Toiletries & medicines (incl. BP monitor)", done: false },
+      { t: "Pasalubong / gifts for the family", done: false },
+      { t: "Tickets & hotel bookings (printed or in phone)", done: false },
+      { t: "Cash (yen / pesos) & cards", done: false }
+    ];
+    function fmtYen(n){ return "¥" + Math.round(n).toLocaleString("en-US"); }
+    const tripList = document.getElementById("tripList");
+    const totalsEl = document.getElementById("totals");
+    const itinSel = document.getElementById("itinSel");
+    const itinDays = document.getElementById("itinDays");
+    let itinIdx = 0;
+    function renderItinerary(){
+      if (!trips.length){
+        itinSel.innerHTML = '<option value="">— add a trip first —</option>';
+        itinDays.innerHTML = '<div class="empty">No trips yet — add one above and its days will appear here.</div>';
+        return;
+      }
+      if (itinIdx >= trips.length) itinIdx = trips.length - 1;
+      itinSel.innerHTML = trips.map((t, i) => '<option value="' + i + '"' + (i === itinIdx ? " selected" : "") + '>' + esc(t.name) + ' — ' + fmtRange(t.start, t.end) + '</option>').join("");
+      const t = trips[itinIdx];
+      const days = Math.round((t.end - t.start) / DAY) + 1;
+      let html = "";
+      for (let i = 0; i < days; i++){
+        const d = addD(t.start, i);
+        html += '<div class="itin-row"><div class="itin-day"><b>Day ' + (i + 1) + '</b><span>' + DOW3[d.getDay()] + ' ' + fmtShort(d) + '</span></div>' +
+          '<input type="text" data-itin="' + i + '" placeholder="What happens this day?" maxlength="140" value="' + esc(t.itinerary[i] || "") + '" /></div>';
+      }
+      itinDays.innerHTML = html;
+      itinDays.querySelectorAll("[data-itin]").forEach(inp => inp.addEventListener("input", () => {
+        t.itinerary[+inp.dataset.itin] = inp.value;
+      }));
+    }
+    itinSel.addEventListener("change", () => { itinIdx = +itinSel.value || 0; renderItinerary(); });
+    function holidaysInside(start, end){
+      const found = [];
+      for (let d = new Date(start); d <= end; d = addD(d, 1)){
+        if (jpSet.has(keyD(d))) found.push(jpName[keyD(d)]);
+        else if (phOffSet.has(keyD(d))) found.push(phName[keyD(d)]);
+      }
+      return [...new Set(found)];
+    }
+    function renderTrips(){
+      if (!trips.length){
+        tripList.innerHTML = '<div class="empty">No trips yet.<br>Pick a long weekend above, stretch some leave,<br>and add your first trip here. 🧳</div>';
+      } else {
+        tripList.innerHTML = trips.map((t, i) => {
+          const days = Math.round((t.end - t.start) / DAY) + 1;
+          const inside = holidaysInside(t.start, t.end);
+          let budgetHtml = "";
+          if (t.budget > 0){
+            const pct = Math.min(100, Math.round(t.saved / t.budget * 100));
+            budgetHtml = '<div class="budget"><div class="budget-top"><span>💰 Saved ' + fmtYen(t.saved) + ' of ' + fmtYen(t.budget) + '</span><b>' + pct + '%</b></div>' +
+              '<div class="bar"><div class="bar-fill" style="width:' + pct + '%"></div></div>' +
+              '<div class="tmeta">' + (pct >= 100 ? 'Fully saved — ready to go! 🎉' : fmtYen(t.budget - t.saved) + ' still to save') + '</div></div>';
+          }
+          return '<div class="trip"><h4>' + esc(t.name) + '</h4>' +
+            (t.dest ? '<div class="tdest">📍 ' + esc(t.dest) + '</div>' : "") +
+            '<div class="trange">' + fmtRange(t.start, t.end) + ' · ' + days + ' day' + (days > 1 ? "s" : "") + ' off</div>' +
+            (inside.length ? '<div class="tmeta">🎌 Covers: ' + esc(inside.join(", ")) + '</div>' : "") +
+            budgetHtml +
+            (t.note ? '<div class="tnote">' + esc(t.note) + '</div>' : "") +
+            '<button type="button" class="btn ghost small del" data-del="' + i + '">✕ REMOVE</button></div>';
+        }).join("");
+        tripList.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+          trips.splice(+b.dataset.del, 1); renderTrips(); toast("Trip removed");
+        }));
+      }
+      const totalDays = trips.reduce((s, t) => s + Math.round((t.end - t.start) / DAY) + 1, 0);
+      const doneAll = checks.filter(c => c.done).length + packs.filter(c => c.done).length;
+      totalsEl.innerHTML =
+        '<div class="total-box"><div class="n">' + trips.length + '</div><div class="t">TRIPS PLANNED</div></div>' +
+        '<div class="total-box"><div class="n">' + totalDays + '</div><div class="t">DAYS OFF PLANNED</div></div>' +
+        '<div class="total-box"><div class="n">' + doneAll + '/' + (checks.length + packs.length) + '</div><div class="t">PREP & PACKING DONE</div></div>';
+      renderItinerary();
+    }
+    function addTrip(name, dest, start, end, note, budget, saved){
+      trips.push({ name, dest, start, end, note, budget: budget || 0, saved: saved || 0, itinerary: [] });
+      trips.sort((a, b) => a.start - b.start);
+      renderTrips();
+    }
+    document.getElementById("addTrip").addEventListener("click", () => {
+      const name = document.getElementById("tripName").value.trim();
+      const dest = document.getElementById("tripDest").value.trim();
+      const s = document.getElementById("tripStart").value;
+      const e = document.getElementById("tripEnd").value;
+      const note = document.getElementById("tripNote").value.trim();
+      const budget = Math.max(0, parseInt(document.getElementById("tripBudget").value, 10) || 0);
+      const saved = Math.max(0, parseInt(document.getElementById("tripSaved").value, 10) || 0);
+      const msg = document.getElementById("tripMsg");
+      if (!name){ msg.textContent = "Give the trip a name first."; return; }
+      if (!s || !e){ msg.textContent = "Pick the first and last day off."; return; }
+      const start = parseD(s), end = parseD(e);
+      if (end < start){ msg.textContent = "The last day is before the first day — check the dates."; return; }
+      addTrip(name, dest, start, end, note, budget, saved);
+      msg.textContent = "";
+      document.getElementById("tripName").value = "";
+      document.getElementById("tripDest").value = "";
+      document.getElementById("tripNote").value = "";
+      document.getElementById("tripBudget").value = "";
+      document.getElementById("tripSaved").value = "";
+      toast("Trip added to your plan 🎉");
+    });
+    document.getElementById("suggList").addEventListener("click", ev => {
+      const b = ev.target.closest("[data-add]"); if (!b) return;
+      addTrip("Stretch break — " + b.dataset.total + " days off", "", parseD(b.dataset.add), parseD(b.dataset.end), "", 0, 0);
+      toast("Stretch added to your plan 🎉");
+      document.getElementById("my-plan").scrollIntoView({ behavior: "smooth" });
+    });
+
+    const checkList = document.getElementById("checkList");
+    const packList = document.getElementById("packList");
+    function renderOneList(ul, arr, kind){
+      ul.innerHTML = arr.map((c, i) =>
+        '<li class="' + (c.done ? "done" : "") + '"><label><input type="checkbox" data-k="' + kind + '" data-i="' + i + '"' + (c.done ? " checked" : "") + ' /> ' + esc(c.t) + '</label>' +
+        '<button type="button" class="x" data-xk="' + kind + '" data-xi="' + i + '" aria-label="Remove item">✕</button></li>'
+      ).join("");
+    }
+    function renderChecks(){
+      renderOneList(checkList, checks, "go");
+      renderOneList(packList, packs, "pack");
+    }
+    [checkList, packList].forEach(ul => {
+      ul.addEventListener("change", ev => {
+        const cb = ev.target.closest("[data-k]"); if (!cb) return;
+        const arr = cb.dataset.k === "go" ? checks : packs;
+        arr[+cb.dataset.i].done = cb.checked;
+        renderChecks(); renderTrips();
+      });
+      ul.addEventListener("click", ev => {
+        const b = ev.target.closest("[data-xk]"); if (!b) return;
+        const arr = b.dataset.xk === "go" ? checks : packs;
+        arr.splice(+b.dataset.xi, 1);
+        renderChecks(); renderTrips();
+      });
+    });
+    function wireAdd(btnId, inputId, arr){
+      const add = () => {
+        const inp = document.getElementById(inputId);
+        const v = inp.value.trim(); if (!v) return;
+        arr.push({ t: v, done: false }); inp.value = "";
+        renderChecks(); renderTrips();
+      };
+      document.getElementById(btnId).addEventListener("click", add);
+      document.getElementById(inputId).addEventListener("keydown", ev => { if (ev.key === "Enter"){ ev.preventDefault(); add(); } });
+    }
+    wireAdd("addCheck", "newCheck", checks);
+    wireAdd("addPack", "newPack", packs);
+    renderChecks(); renderTrips();
+
+    function planText(){
+      let out = "SG HOLIDAY PLANNER — MY PLAN\n==============================\n\nTRIPS\n";
+      if (!trips.length) out += "(none yet)\n";
+      trips.forEach(t => {
+        const days = Math.round((t.end - t.start) / DAY) + 1;
+        out += "• " + t.name + (t.dest ? " — " + t.dest : "") + "\n  " + fmtLong(t.start) + " → " + fmtLong(t.end) + " (" + days + " days off)\n";
+        if (t.budget > 0){
+          const pct = Math.min(100, Math.round(t.saved / t.budget * 100));
+          out += "  Budget: " + fmtYen(t.budget) + " · Saved: " + fmtYen(t.saved) + " (" + pct + "%)" + (pct < 100 ? " · Still to save: " + fmtYen(t.budget - t.saved) : " · Fully saved") + "\n";
+        }
+        if (t.note) out += "  " + t.note.replace(/\n/g, "\n  ") + "\n";
+        const itin = t.itinerary.map((s, i) => ({ s: (s || "").trim(), i })).filter(x => x.s);
+        if (itin.length){
+          out += "  Itinerary:\n";
+          itin.forEach(x => { const d = addD(t.start, x.i); out += "    Day " + (x.i + 1) + " (" + DOW3[d.getDay()] + " " + fmtShort(d) + "): " + x.s + "\n"; });
+        }
+      });
+      out += "\nBEFORE-YOU-GO CHECKLIST\n";
+      checks.forEach(c => { out += (c.done ? "[x] " : "[ ] ") + c.t + "\n"; });
+      out += "\nPACKING CHECKLIST\n";
+      packs.forEach(c => { out += (c.done ? "[x] " : "[ ] ") + c.t + "\n"; });
+      return out;
+    }
+    document.getElementById("downloadPlan").addEventListener("click", () => {
+      const blob = new Blob([planText()], { type: "text/plain;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "sg-holiday-plan.txt";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+      toast("Plan downloaded ⬇");
+    });
+    document.getElementById("copyPlan").addEventListener("click", async () => {
+      try { await navigator.clipboard.writeText(planText()); toast("Plan copied 📋"); }
+      catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = planText(); document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); toast("Plan copied 📋"); } catch (e2) { toast("Copy didn't work — use Download instead"); }
+        ta.remove();
+      }
+    });
+
+    let toastTimer = null;
+    function toast(msg){
+      const el = document.getElementById("toast");
+      el.textContent = msg; el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2400);
+    }
+    </script>
+  </body>
+</html>
