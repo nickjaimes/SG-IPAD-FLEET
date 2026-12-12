@@ -1,0 +1,1577 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>SGPL App-Builder</title>
+    <style>
+      :root {
+        --bg: #f4f6fa;
+        --panel: #ffffff;
+        --panel-2: #eef1f7;
+        --ink: #101c3f;
+        --muted: #4c5570;
+        --line: #d5dae6;
+        --gold: #a97e06;
+        --gold-strong: #c9a227;
+        --navy: #0b1233;
+        --navy-2: #16224f;
+        --screen: #0b1233;
+        --screen-ink: #f4f6ff;
+        --screen-muted: #9fb0e0;
+        --ok: #1f7a3d;
+        --bad: #b3261e;
+        --focus: #7a5c00;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0a1030;
+          --panel: #121a3d;
+          --panel-2: #1a2450;
+          --ink: #f2f4fb;
+          --muted: #b9c1d9;
+          --line: #2a3560;
+          --gold: #e8c15a;
+          --gold-strong: #e8c15a;
+          --navy: #0b1233;
+          --screen: #05081c;
+          --screen-ink: #f4f6ff;
+          --screen-muted: #9fb0e0;
+          --ok: #7ddc9a;
+          --bad: #ff9a92;
+          --focus: #e8c15a;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 18px;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      button { font-family: inherit; cursor: pointer; }
+      button:disabled { opacity: .45; cursor: default; }
+      a { color: var(--gold); }
+      .wrap { max-width: 1180px; margin: 0 auto; padding: 22px 18px 40px; }
+      h1 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 34px;
+        line-height: 1.2;
+        margin: 6px 0 10px;
+        color: var(--ink);
+      }
+      h1 .gold { color: var(--gold); }
+      h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 26px;
+        margin: 0 0 12px;
+      }
+      h3 { font-size: 20px; margin: 0 0 8px; }
+      p { margin: 0 0 14px; }
+      .intro { max-width: 860px; }
+      .intro p { font-size: 19px; }
+      .intro .ja { color: var(--muted); font-size: 17px; }
+      .repo-link { display: inline-block; padding: 6px 0; font-weight: 700; }
+
+      /* Language switch */
+      .lang-switch { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 8px; flex-wrap: wrap; }
+      .lang-btn {
+        min-height: 44px;
+        padding: 10px 20px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        font-size: 17px;
+        font-weight: 700;
+      }
+      .lang-btn[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-strong); color: var(--navy); }
+      .lang-btn:hover { border-color: var(--gold); }
+      .lang-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+      .workbench {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+        gap: 22px;
+        margin-top: 22px;
+        align-items: start;
+      }
+      @media (max-width: 880px) {
+        .workbench { grid-template-columns: 1fr; }
+      }
+      .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 18px;
+      }
+      .panel + .panel { margin-top: 18px; }
+      .panel-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .panel-head .ja { color: var(--muted); font-size: 16px; }
+
+      /* Preset chips */
+      .presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
+      .chip {
+        min-height: 40px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: 2px solid var(--line);
+        background: transparent;
+        color: var(--ink);
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .chip[aria-pressed="true"] { border-color: var(--gold); background: var(--gold-strong); color: var(--navy); }
+      .chip:hover { border-color: var(--gold); }
+
+      /* Editor with line-number gutter */
+      .editor-wrap {
+        display: flex;
+        border: 2px solid var(--line);
+        border-radius: 12px;
+        overflow: hidden;
+        background: var(--panel-2);
+      }
+      .editor-wrap:focus-within { border-color: var(--gold); }
+      .gutter {
+        flex: 0 0 46px;
+        overflow: hidden;
+        padding: 12px 8px 12px 0;
+        text-align: right;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 18px;
+        line-height: 1.6;
+        color: var(--muted);
+        user-select: none;
+      }
+      .gutter span { display: block; padding-right: 2px; }
+      .gutter span.now {
+        background: var(--gold-strong);
+        color: var(--navy);
+        font-weight: 700;
+        border-radius: 4px;
+      }
+      #editor {
+        flex: 1;
+        min-width: 0;
+        border: 0;
+        outline: none;
+        resize: vertical;
+        height: 340px;
+        padding: 12px 12px 12px 10px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 18px;
+        line-height: 1.6;
+        background: transparent;
+        color: var(--ink);
+      }
+      .now-bar {
+        margin-top: 10px;
+        padding: 10px 12px;
+        border-radius: 10px;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 16px;
+        overflow-wrap: anywhere;
+      }
+      .now-bar strong { color: var(--gold); }
+
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+      .btn {
+        min-height: 48px;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-size: 18px;
+        font-weight: 700;
+        border: 2px solid var(--navy);
+        background: transparent;
+        color: var(--ink);
+      }
+      .btn.primary { background: var(--gold-strong); border-color: var(--gold-strong); color: var(--navy); }
+      .btn.danger { border-color: var(--bad); color: var(--bad); }
+      .btn[aria-pressed="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+      @media (prefers-color-scheme: dark) {
+        .btn { border-color: var(--gold); }
+        .btn.primary { color: #0b1233; }
+        .btn[aria-pressed="true"] { background: var(--gold-strong); color: #0b1233; border-color: var(--gold-strong); }
+      }
+      .btn:focus-visible, .chip:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+        outline: 3px solid var(--focus);
+        outline-offset: 2px;
+      }
+      .file-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+      .file-row .btn { font-size: 16px; min-height: 44px; padding: 10px 16px; }
+      .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+      /* Check panel */
+      .check-list { list-style: none; margin: 0; padding: 0; }
+      .check-list li { padding: 8px 0; border-top: 1px solid var(--line); font-size: 17px; }
+      .check-list li:first-child { border-top: 0; }
+      .check-list .err { color: var(--bad); font-weight: 700; }
+      .check-list .warn { color: var(--gold); font-weight: 700; }
+      .check-list .ok { color: var(--ok); font-weight: 700; }
+
+      /* Phone / app screen */
+      .phone {
+        border: 3px solid var(--gold-strong);
+        border-radius: 28px;
+        background: var(--screen);
+        color: var(--screen-ink);
+        padding: 18px 16px 20px;
+      }
+      .phone-head {
+        display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+        border-bottom: 2px solid var(--gold-strong);
+        padding-bottom: 10px; margin-bottom: 12px;
+      }
+      .phone-head strong { font-family: Georgia, serif; font-size: 20px; letter-spacing: .04em; }
+      .phone-head span { color: var(--screen-muted); font-size: 15px; }
+      #screen { min-height: 380px; max-height: 540px; overflow-y: auto; font-size: 20px; line-height: 1.6; }
+      #screen .sline { margin: 10px 0; overflow-wrap: anywhere; }
+      #screen .meta { color: var(--screen-muted); font-size: 16px; text-align: center; letter-spacing: .06em; }
+      #screen .save { color: #7ddc9a; }
+      #screen .error { color: #ff9a92; font-weight: 700; }
+      #screen .fileline { color: #d9e2ff; font-size: 18px; }
+      #screen .guard-banner {
+        border: 2px solid var(--gold-strong);
+        color: var(--gold-strong);
+        border-radius: 12px;
+        padding: 12px;
+        font-weight: 700;
+        text-align: center;
+        margin: 14px 0;
+      }
+      .ask-card { margin: 16px 0; padding: 14px; border: 2px solid var(--gold-strong); border-radius: 14px; }
+      .ask-card .ask-q { font-weight: 700; margin-bottom: 10px; }
+      .ask-card input {
+        width: 100%; min-height: 48px; font-size: 18px; padding: 10px 12px;
+        border-radius: 10px; border: 2px solid var(--gold-strong);
+        background: #fff; color: #111;
+      }
+      .ask-card button {
+        margin-top: 10px; min-height: 48px; padding: 12px 22px; font-size: 18px; font-weight: 700;
+        background: var(--gold-strong); color: #0b1233; border: 0; border-radius: 10px;
+      }
+      .ask-card button:disabled { opacity: .6; }
+      .phone-status { margin-top: 12px; color: var(--screen-muted); font-size: 16px; }
+
+      .kv-list { list-style: none; margin: 0; padding: 0; font-size: 18px; }
+      .kv-list li { padding: 8px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+      .kv-list li:first-child { border-top: 0; }
+      .kv-list .k { font-weight: 700; color: var(--gold); }
+      .kv-list .empty { color: var(--muted); }
+      .file-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+      .file-item .fname { font-weight: 700; }
+      .file-item .fval { color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
+      .mini-btn {
+        min-height: 40px; padding: 8px 14px; border-radius: 10px;
+        border: 2px solid var(--gold); background: transparent; color: var(--ink);
+        font-size: 16px; font-weight: 700;
+      }
+      #logList { list-style: none; margin: 0; padding: 0; max-height: 230px; overflow-y: auto; font-size: 16px; }
+      #logList li { padding: 6px 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+      #logList li:first-child { border-top: 0; }
+      #logList li.warn { color: var(--gold); }
+      #logList li.error { color: var(--bad); }
+      #logList li.ok { color: var(--ok); }
+
+      /* Reference */
+      .rules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 6px 0 20px; }
+      @media (max-width: 700px) { .rules { grid-template-columns: 1fr; } }
+      .rule {
+        border: 1px solid var(--line); border-radius: 14px; padding: 16px;
+        background: var(--panel-2);
+      }
+      .rule .num { font-family: Georgia, serif; font-size: 30px; color: var(--gold); line-height: 1; }
+      .rule h3 { margin: 8px 0 4px; font-size: 19px; }
+      .rule p { margin: 0; font-size: 17px; color: var(--muted); }
+      table.cmds { width: 100%; border-collapse: collapse; font-size: 17px; }
+      table.cmds th, table.cmds td { text-align: left; padding: 12px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+      table.cmds th { font-family: Georgia, serif; font-size: 18px; }
+      table.cmds td.cmd { font-family: ui-monospace, monospace; font-weight: 700; color: var(--gold); white-space: nowrap; }
+      table.cmds td .ja { color: var(--muted); font-size: 15px; display: block; margin-top: 2px; }
+      @media (max-width: 560px) {
+        table.cmds td.cmd { white-space: normal; }
+      }
+      footer { margin-top: 30px; border-top: 1px solid var(--line); padding-top: 16px; color: var(--muted); font-size: 16px; }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">ENGLISH</button>
+        <button type="button" class="lang-btn" data-lang="ja" aria-pressed="false">日本語</button>
+      </div>
+
+      <div class="intro">
+        <h1><span data-i18n="h1a">Write plain words.</span> <span class="gold" data-i18n="h1b">Get a working app.</span></h1>
+        <p data-i18n="introText">SG PROGRAM LANGUAGE turns CAPITAL-letter orders into an app you can run right here. Type your program on the left, tap <strong>RUN</strong>, and your app comes alive on the right.</p>
+        <a class="repo-link" href="https://github.com/nickjaimes/SG-PROGRAM-LANGUAGE" data-i18n="repoLink">SG PROGRAM LANGUAGE on GitHub — SPEC v0.1</a>
+      </div>
+
+      <div class="workbench">
+        <!-- LEFT: the program -->
+        <section class="panel" aria-labelledby="prog-h">
+          <div class="panel-head">
+            <h2 id="prog-h" data-i18n="progH">Your program</h2>
+          </div>
+
+          <div class="presets" role="group" aria-label="Example programs">
+            <button type="button" class="chip" data-preset="hello" aria-pressed="true" data-i18n="chipHello">HELLO WORLD</button>
+            <button type="button" class="chip" data-preset="welcome" aria-pressed="false" data-i18n="chipWelcome">WELCOME HOME</button>
+            <button type="button" class="chip" data-preset="count" aria-pressed="false" data-i18n="chipCount">COUNT TO FIVE</button>
+            <button type="button" class="chip" data-preset="morning" aria-pressed="false" data-i18n="chipMorning">MORNING CHECK</button>
+            <button type="button" class="chip" data-preset="tour" aria-pressed="false" data-i18n="chipTour">COMMAND TOUR</button>
+            <button type="button" class="chip" data-preset="quiz" aria-pressed="false" data-i18n="chipQuiz">QUIZ</button>
+          </div>
+
+          <label class="visually-hidden" for="editor" data-i18n="editorLabel">Your SGPL program — one clear order per line</label>
+          <div class="editor-wrap">
+            <div class="gutter" id="gutter" aria-hidden="true"></div>
+            <textarea id="editor" spellcheck="false" wrap="off">NOTE HELLO.SGPL - THE FIRST PROGRAM IN SG PROGRAM LANGUAGE
+NOTE WRITTEN IN CAPITAL LETTERS, ONE CLEAR ORDER PER LINE
+NOTE A LINE THAT BEGINS WITH NOTE IS FOR HUMAN EYES ONLY
+
+DISPLAY "HELLO WORLD"
+ASK "WHAT IS YOUR NAME" INTO NAME
+DISPLAY "WELCOME" NAME
+GUARD THE PEOPLE
+SAVE THE DAY
+STOP</textarea>
+          </div>
+          <div class="now-bar" id="nowBar" aria-live="polite"><strong>READY</strong> — tap RUN to start your program.</div>
+
+          <div class="btn-row">
+            <button type="button" class="btn primary" id="btnRun" data-i18n="btnRun">RUN</button>
+            <button type="button" class="btn" id="btnStep" disabled data-i18n="btnStep">STEP</button>
+            <button type="button" class="btn" id="btnRunToEnd" disabled data-i18n="btnRunToEnd">RUN TO END</button>
+            <button type="button" class="btn danger" id="btnStop" disabled data-i18n="btnStop">STOP</button>
+            <button type="button" class="btn" id="btnCheck" data-i18n="btnCheck">CHECK</button>
+            <button type="button" class="btn" id="btnReset" data-i18n="btnReset">RESET</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn" id="stepToggle" aria-pressed="false">STEP BY STEP: OFF</button>
+            <button type="button" class="btn" id="speedToggle" aria-pressed="false">SPEED: NORMAL</button>
+          </div>
+
+          <div class="file-row">
+            <button type="button" class="btn" id="btnOpenFile" data-i18n="btnOpenFile">OPEN A .SGPL FILE</button>
+            <button type="button" class="btn" id="btnDownloadSgpl" data-i18n="btnDownloadSgpl">DOWNLOAD .SGPL</button>
+            <button type="button" class="btn" id="btnDownloadApp" data-i18n="btnDownloadApp">DOWNLOAD APP (.HTML)</button>
+            <button type="button" class="btn" id="btnCopy" data-i18n="btnCopy">COPY PROGRAM</button>
+            <input type="file" id="fileInput" accept=".sgpl,.txt" class="visually-hidden" tabindex="-1" />
+          </div>
+        </section>
+
+        <!-- RIGHT: the app it becomes -->
+        <section aria-labelledby="app-h">
+          <div class="phone">
+            <div class="phone-head">
+              <strong data-i18n="yourApp">YOUR APP</strong>
+            </div>
+            <div id="screen" aria-live="off"></div>
+            <div class="phone-status" id="phoneStatus">READY — your program has not run yet.</div>
+          </div>
+
+          <div class="panel">
+            <h3 data-i18n="namesValues">Names and values</h3>
+            <ul class="kv-list" id="varsList"><li class="empty">No names yet — SET and ASK give names their values.</li></ul>
+          </div>
+
+          <div class="panel">
+            <h3 data-i18n="savedFiles">Saved files</h3>
+            <ul class="kv-list" id="filesList"><li class="empty">Nothing saved yet — SAVE keeps a value in a file.</li></ul>
+          </div>
+
+          <div class="panel">
+            <h3 data-i18n="runLogH">Run log</h3>
+            <ul id="logList"><li class="placeholder">Nothing run yet.</li></ul>
+          </div>
+        </section>
+      </div>
+
+      <!-- CHECK results -->
+      <section class="panel" aria-labelledby="check-h" style="margin-top:22px">
+        <div class="panel-head">
+          <h2 id="check-h" data-i18n="checkH">Check — read the program line by line</h2>
+        </div>
+        <ul class="check-list" id="checkList"><li data-i18n="checkDefault">Tap CHECK to read the program. Errors stop a run; warnings are kind advice.</li></ul>
+      </section>
+
+      <!-- Reference -->
+      <section class="panel" aria-labelledby="rules-h" style="margin-top:22px">
+        <div class="panel-head">
+          <h2 id="rules-h" data-i18n="rulesH">The three writing rules</h2>
+        </div>
+        <div class="rules">
+          <div class="rule">
+            <div class="num">1</div>
+            <h3 data-i18n="rule1h">ALL COMMANDS IN CAPITAL LETTERS</h3>
+            <p data-i18n="rule1p">Every command stands tall, so it can be read from across the room.</p>
+          </div>
+          <div class="rule">
+            <div class="num">2</div>
+            <h3 data-i18n="rule2h">PLAIN WORDS ONLY</h3>
+            <p data-i18n="rule2p">If a word needs a manual to understand, it does not belong in the language.</p>
+          </div>
+          <div class="rule">
+            <div class="num">3</div>
+            <h3 data-i18n="rule3h">ONE CLEAR ORDER PER LINE</h3>
+            <p data-i18n="rule3p">Each line holds exactly one order. Lines are read top to bottom, in the order they stand.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="cmds-h">
+        <div class="panel-head">
+          <h2 id="cmds-h" data-i18n="cmdsH">The ten commands</h2>
+        </div>
+        <table class="cmds">
+          <thead>
+            <tr><th scope="col" data-i18n="thCommand">Command</th><th scope="col" data-i18n="thDoes">What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td class="cmd">DISPLAY</td><td data-i18n="cmdDisplay">Show words or values on the screen.</td></tr>
+            <tr><td class="cmd">ASK</td><td data-i18n="cmdAsk">Ask a question and keep the answer in a name.</td></tr>
+            <tr><td class="cmd">SET</td><td data-i18n="cmdSet">Give a name a value. SET COUNT TO 1</td></tr>
+            <tr><td class="cmd">IF / THEN / ELSE</td><td data-i18n="cmdIf">Choose a road: if the words are true, do one thing; otherwise, do the other.</td></tr>
+            <tr><td class="cmd">REPEAT</td><td data-i18n="cmdRepeat">Do the orders that follow again — a stated number of times, or until told to stop.</td></tr>
+            <tr><td class="cmd">WAIT</td><td data-i18n="cmdWait">Pause for a stated number of seconds.</td></tr>
+            <tr><td class="cmd">SAVE</td><td data-i18n="cmdSave">Keep a value or a result safely in a file.</td></tr>
+            <tr><td class="cmd">OPEN</td><td data-i18n="cmdOpen">Open a file, a page, or a door.</td></tr>
+            <tr><td class="cmd">GUARD</td><td data-i18n="cmdGuard">Watch over and protect — the Guardian’s command.</td></tr>
+            <tr><td class="cmd">STOP</td><td data-i18n="cmdStop">End the program, cleanly and completely.</td></tr>
+          </tbody>
+        </table>
+        <p style="margin-top:16px" data-i18n="notePara">A line that begins with <strong>NOTE</strong> is a note for human eyes only — the machine reads past it. Words to show exactly as written go inside <strong>"double quotes"</strong>. A name that keeps a value is written in CAPITALS too: <strong>NAME</strong>, <strong>AGE</strong>, <strong>THE PEOPLE</strong>.</p>
+      </section>
+
+      <footer data-i18n="footerText">
+        SG PROGRAM LANGUAGE — founded December 9, 2026 by Nicolas E. Santiago · SPEC v0.1 · Apache-2.0 · Free to use with permission.
+        The SGPL App-builder runs your .sgpl program right here in this page — no server, no account.
+      </footer>
+    </main>
+
+    <!-- The small runtime that travels inside a downloaded app file.
+         It is plain text here; the builder reads it when you tap DOWNLOAD APP. -->
+    <script type="text/plain" id="sgpl-runtime">
+(function(){
+  var screen=document.getElementById('screen');
+  var vars={}; var files={};
+  function say(t,cls){ var d=document.createElement('div'); if(cls)d.className=cls; d.textContent=t; screen.appendChild(d); }
+  function sleep(ms){ return new Promise(function(r){ setTimeout(r,ms); }); }
+  function tok(line){
+    var out=[],i=0;
+    while(i<line.length){
+      var c=line[i];
+      if(c===' '||c==='\t'){ i++; continue; }
+      if(c==='"'){ var j=line.indexOf('"',i+1); if(j<0)j=line.length; out.push({t:'s',v:line.slice(i+1,j)}); i=j+1; }
+      else { var k=i; while(k<line.length&&line[k]!==' '&&line[k]!=='\t')k++; out.push({t:'w',v:line.slice(i,k)}); i=k; }
+    }
+    return out;
+  }
+  function blank(s){ return s.trim()===''||/^NOTE\b/i.test(s.trim()); }
+  function parse(src){
+    var lines=src.split(/\r?\n/); var pos=0; var errs=[];
+    function block(ends){
+      var ss=[];
+      while(pos<lines.length){
+        var raw=lines[pos],tr=raw.trim();
+        if(blank(tr)){ pos++; continue; }
+        var tk=tok(tr); var kw=tk[0].v.toUpperCase(); var ek=null;
+        if(kw==='END'&&tk[1])ek='END '+tk[1].v.toUpperCase();
+        if((ek&&ends.indexOf(ek)>=0)||ends.indexOf(kw)>=0){ pos++; return {ss:ss,end:ek||kw}; }
+        var st=stmt(); if(st)ss.push(st);
+      }
+      return {ss:ss,end:null};
+    }
+    function cond(tk){
+      var name=tk[0].v.toUpperCase(),i=1;
+      if(tk[i]&&tk[i].v.toUpperCase()==='IS')i++;
+      var not=false;
+      if(tk[i]&&tk[i].v.toUpperCase()==='NOT'){not=true;i++;}
+      if(tk[i]&&tk[i].v.toUpperCase()==='EMPTY')return{left:name,op:not?'not-empty':'empty'};
+      var op='==';
+      if(tk[i]&&tk[i].v.toUpperCase()==='GREATER'){op='>';i++;if(tk[i]&&tk[i].v.toUpperCase()==='THAN')i++;}
+      else if(tk[i]&&tk[i].v.toUpperCase()==='LESS'){op='<';i++;if(tk[i]&&tk[i].v.toUpperCase()==='THAN')i++;}
+      else if(tk[i]&&tk[i].v.toUpperCase()==='EQUAL'){op='==';i++;if(tk[i]&&tk[i].v.toUpperCase()==='TO')i++;}
+      var v=tk[i]; if(!v)return{left:name,op:op,right:null};
+      return{left:name,op:not?'!=':op,right:{k:v.t==='s'?'s':(/^\d+(\.\d+)?$/.test(v.v)?'n':'w'),v:v.v}};
+    }
+    function val(t){ if(t.k==='s')return t.v; if(t.k==='n')return Number(t.v); var v=vars[t.v.toUpperCase()]; return v==null?'':v; }
+    function evalCond(c){
+      if(!c||!c.right&&c.op!=='empty'&&c.op!=='not-empty')return false;
+      var l=vars[c.left];
+      if(c.op==='empty')return l==null||String(l)==='';
+      if(c.op==='not-empty')return !(l==null||String(l)==='');
+      var r=val(c.right);
+      if(!isNaN(Number(l))&&l!==''&&l!=null&&!isNaN(Number(r))){ l=Number(l); r=Number(r); }
+      else { l=String(l==null?'':l).toUpperCase(); r=String(r).toUpperCase(); }
+      if(c.op==='==')return l===r; if(c.op==='!=')return l!==r; if(c.op==='>')return l>r; return l<r;
+    }
+    function expr(tk){
+      var hasStr=false;
+      for(var a=0;a<tk.length;a++){ if(tk[a].t==='s'){hasStr=true;break;} }
+      if(hasStr)return tk.filter(function(t){return !(t.t==='w'&&(t.v==='+'||t.v==='-'||t.v==='*'||t.v==='/'));}).map(function(t){ if(t.t==='s')return t.v; var v=vars[t.v.toUpperCase()]; return v==null?'':String(v); }).join(' ');
+      var vs=tk.map(function(t){ if(t.t==='w'){ if(t.v==='+'||t.v==='-'||t.v==='*'||t.v==='/')return t.v; var n=Number(t.v); if(!isNaN(n)&&t.v.trim()!=='')return n; var v=Number(vars[t.v.toUpperCase()]); return isNaN(v)?0:v; } return Number(t.v); });
+      var out=[];
+      for(var i=0;i<vs.length;i++){ if(vs[i]==='*'){out.push(out.pop()*vs[i+1]);i++;} else if(vs[i]==='/'){out.push(out.pop()/vs[i+1]);i++;} else out.push(vs[i]); }
+      var r=out[0];
+      for(var j=1;j<out.length;j+=2){ if(out[j]==='+')r+=out[j+1]; else if(out[j]==='-')r-=out[j+1]; }
+      return r;
+    }
+    function inline(tk){
+      var kw=tk[0].v.toUpperCase();
+      if(kw==='DISPLAY')return{ty:'display',parts:tk.slice(1)};
+      if(kw==='WAIT'){ var n=Number(tk[1]&&tk[1].v); return{ty:'wait',s:isNaN(n)?0:Math.min(n,10)}; }
+      if(kw==='STOP')return{ty:'stop'};
+      if(kw==='GUARD')return{ty:'guard'};
+      if(kw==='ASK'){ var q=tk[1]&&tk[1].t==='s'?tk[1].v:''; var tgt='ANSWER'; var ii=-1;
+        for(var a=0;a<tk.length;a++){ if(tk[a].t==='w'&&tk[a].v.toUpperCase()==='INTO'){ii=a;break;} }
+        if(ii>=0&&tk[ii+1])tgt=tk[ii+1].v.toUpperCase(); return{ty:'ask',q:q,tgt:tgt}; }
+      if(kw==='SET'){ var nm=tk[1].v.toUpperCase(); var ti=-1;
+        for(var b=0;b<tk.length;b++){ if(tk[b].t==='w'&&tk[b].v.toUpperCase()==='TO'){ti=b;break;} }
+        return{ty:'set',name:nm,expr:tk.slice(ti+1)}; }
+      if(kw==='SAVE'){ if(tk[1]&&tk[1].v.toUpperCase()==='THE')return{ty:'save',kind:'day'};
+        var nm2=tk[1].v.toUpperCase(); var f=nm2; var ii2=-1;
+        for(var c2=0;c2<tk.length;c2++){ if(tk[c2].t==='w'&&tk[c2].v.toUpperCase()==='INTO'){ii2=c2;break;} }
+        if(ii2>=0&&tk[ii2+1]&&tk[ii2+1].t==='s')f=tk[ii2+1].v; return{ty:'save',kind:'file',name:nm2,file:f}; }
+      if(kw==='OPEN'){ var t0=tk[1]; return{ty:'open',k:t0.t==='s'?'s':'w',v:t0.v}; }
+      return null;
+    }
+    function stmt(){
+      var raw=lines[pos],tr=raw.trim(); var tk=tok(tr); var kw=tk[0].v.toUpperCase();
+      if(kw==='IF'){
+        var ti=-1;
+        for(var a=0;a<tk.length;a++){ if(a>0&&tk[a].t==='w'&&tk[a].v.toUpperCase()==='THEN'){ti=a;break;} }
+        if(ti<0){ pos++; errs.push('IF needs THEN.'); return null; }
+        var c=cond(tk.slice(1,ti)); var rest=tk.slice(ti+1); var st={ty:'if',c:c,then:[],els:null};
+        if(rest.length){ var inner=inline(rest); if(inner)st.then=[inner]; pos++;
+          var ni=pos; while(ni<lines.length&&blank(lines[ni]))ni++;
+          if(ni<lines.length){ var et=tok(lines[ni].trim()); if(et[0]&&et[0].v.toUpperCase()==='ELSE'){ pos=ni+1; var er=et.slice(1); if(er.length){ var ei=inline(er); if(ei)st.els=[ei]; } else { var b2=block(['END IF']); st.els=b2.ss; } } }
+          return st;
+        }
+        pos++; var b=block(['ELSE','END IF']); st.then=b.ss;
+        if(b.end==='ELSE'){ var b3=block(['END IF']); st.els=b3.ss; }
+        return st;
+      }
+      if(kw==='REPEAT'){
+        var st2={ty:'repeat',count:null,c:null,body:[]};
+        if(tk[1]&&tk[1].v.toUpperCase()==='UNTIL'){ st2.c=cond(tk.slice(2)); pos++; var bb=block(['END REPEAT']); st2.body=bb.ss; return st2; }
+        var n=Number(tk[1]&&tk[1].v); if(isNaN(n)){ pos++; errs.push('REPEAT needs a number.'); return null; }
+        var xi=-1;
+        for(var d=0;d<tk.length;d++){ if(d>0&&tk[d].t==='w'&&tk[d].v.toUpperCase()==='TIMES'){xi=d;break;} }
+        st2.count=n; var rest2=tk.slice(xi+1);
+        if(rest2.length){ var inn=inline(rest2); if(inn)st2.body=[inn]; pos++; return st2; }
+        pos++; var bb2=block(['END REPEAT']); st2.body=bb2.ss; return st2;
+      }
+      pos++;
+      return inline(tk);
+    }
+    var top=block([]);
+    return {stmts:top.ss, errs:errs};
+  }
+  function ask(q){
+    return new Promise(function(res){
+      var card=document.createElement('div'); card.className='ask';
+      var qq=document.createElement('div'); qq.className='askq'; qq.textContent=q; card.appendChild(qq);
+      var inp=document.createElement('input'); inp.type='text'; inp.placeholder='Type your answer here'; card.appendChild(inp);
+      var btn=document.createElement('button'); btn.type='button'; btn.textContent='ANSWER'; card.appendChild(btn);
+      var done=function(){ var v=inp.value; inp.disabled=true; btn.disabled=true; btn.textContent='ANSWERED'; res(v); };
+      btn.addEventListener('click',done);
+      inp.addEventListener('keydown',function(e){ if(e.key==='Enter')done(); });
+      screen.appendChild(card); inp.focus();
+    });
+  }
+  function execBlock(ss){ var p=Promise.resolve(); ss.forEach(function(st){ p=p.then(function(){ return exec(st); }); }); return p; }
+  function exec(st){
+    if(st.ty==='display'){ say(st.parts.map(function(p){ if(p.t==='s')return p.v; var v=vars[p.v.toUpperCase()]; return v==null?'':String(v); }).join(' ')); }
+    else if(st.ty==='ask'){ return ask(st.q).then(function(a){ vars[st.tgt]=a; return sleep(250); }); }
+    else if(st.ty==='set'){ vars[st.name]=expr(st.expr); }
+    else if(st.ty==='if'){ if(evalCond(st.c))return execBlock(st.then); if(st.els)return execBlock(st.els); return Promise.resolve(); }
+    else if(st.ty==='repeat'){ if(st.c){ var p=Promise.resolve(),g=0; while(!evalCond(st.c)&&g<1000){ g++; p=p.then(function(){ return execBlock(st.body); }); } return p; } var q=Promise.resolve(); for(var i=0;i<st.count;i++){ q=q.then(function(){ return execBlock(st.body); }); } return q; }
+    else if(st.ty==='wait'){ return sleep(st.s*1000); }
+    else if(st.ty==='save'){ if(st.kind==='day'){ files['THE DAY']='Saved on '+new Date().toLocaleString(); say('SAVED — THE DAY IS KEPT SAFE.','save'); } else { var v=vars[st.name]; files[st.file]=v==null?'':String(v); say('SAVED '+st.name+' INTO "'+st.file+'".','save'); } }
+    else if(st.ty==='open'){ var t=st.k==='s'?st.v:String(vars[st.v.toUpperCase()]||''); if(/^https?:\/\//i.test(t)){ window.open(t,'_blank'); say('OPENED '+t); } else if(files[t]!=null){ say('OPENED "'+t+'":'); say(files[t]); } else { say('I CANNOT FIND "'+t+'".','err'); } }
+    else if(st.ty==='guard'){ say('GUARD IS ON — THE PEOPLE ARE WATCHED OVER.','guard'); }
+    else if(st.ty==='stop'){ throw {stop:true}; }
+    return sleep(250);
+  }
+  function run(src){
+    var p=parse(src);
+    if(p.errs.length){ say('THIS PROGRAM HAS A PROBLEM: '+p.errs[0],'err'); return; }
+    say('— YOUR APP IS RUNNING —','meta');
+    execBlock(p.stmts).then(function(){ say('— THE PROGRAM ENDED —','meta'); }).catch(function(e){ if(e&&e.stop){ say('— THE PROGRAM ENDED —','meta'); } });
+  }
+  run(SGPL_PROGRAM);
+})();
+    </script>
+
+    <script>
+    (function(){
+      'use strict';
+      var $ = function(id){ return document.getElementById(id); };
+      var editor = $('editor'), gutter = $('gutter'), nowBar = $('nowBar'),
+          screenEl = $('screen'), phoneStatus = $('phoneStatus'),
+          varsList = $('varsList'), filesList = $('filesList'), logList = $('logList'),
+          checkList = $('checkList');
+
+      var state = {
+        running: false, stepMode: false, fast: false,
+        stepResolve: null, askResolve: null
+      };
+      var runToken = 0;
+      var ctx = { vars: {}, files: {} };
+
+      /* ---------------- language: one language at a time ---------------- */
+      var LANG = 'en';
+      function L(en, ja){ return LANG === 'ja' ? ja : en; }
+      function lineLabel(n){ return LANG === 'ja' ? (n + '行目') : ('LINE ' + n); }
+      function stepLabel(){ return L('STEP BY STEP: ', 'ステップ実行：') + (state.stepMode ? L('ON', 'オン') : L('OFF', 'オフ')); }
+      function speedLabel(){ return L('SPEED: ', '速さ：') + (state.fast ? L('FAST', '速い') : L('NORMAL', 'ふつう')); }
+      function problemWord(n){ return LANG === 'ja' ? '問題' : ('PROBLEM' + (n > 1 ? 'S' : '')); }
+      var STR = {
+        en: {
+          h1a: 'Write plain words.', h1b: 'Get a working app.',
+          introText: 'SG PROGRAM LANGUAGE turns CAPITAL-letter orders into an app you can run right here. Type your program on the left, tap <strong>RUN</strong>, and your app comes alive on the right.',
+          repoLink: 'SG PROGRAM LANGUAGE on GitHub — SPEC v0.1',
+          progH: 'Your program',
+          chipHello: 'HELLO WORLD', chipWelcome: 'WELCOME HOME', chipCount: 'COUNT TO FIVE',
+          chipMorning: 'MORNING CHECK', chipTour: 'COMMAND TOUR', chipQuiz: 'QUIZ',
+          editorLabel: 'Your SGPL program — one clear order per line',
+          btnRun: 'RUN', btnStep: 'STEP', btnRunToEnd: 'RUN TO END', btnStop: 'STOP',
+          btnCheck: 'CHECK', btnReset: 'RESET',
+          btnOpenFile: 'OPEN A .SGPL FILE', btnDownloadSgpl: 'DOWNLOAD .SGPL',
+          btnDownloadApp: 'DOWNLOAD APP (.HTML)', btnCopy: 'COPY PROGRAM',
+          yourApp: 'YOUR APP', namesValues: 'Names and values', savedFiles: 'Saved files', runLogH: 'Run log',
+          checkH: 'Check — read the program line by line',
+          checkDefault: 'Tap CHECK to read the program. Errors stop a run; warnings are kind advice.',
+          rulesH: 'The three writing rules',
+          rule1h: 'ALL COMMANDS IN CAPITAL LETTERS',
+          rule1p: 'Every command stands tall, so it can be read from across the room.',
+          rule2h: 'PLAIN WORDS ONLY',
+          rule2p: 'If a word needs a manual to understand, it does not belong in the language.',
+          rule3h: 'ONE CLEAR ORDER PER LINE',
+          rule3p: 'Each line holds exactly one order. Lines are read top to bottom, in the order they stand.',
+          cmdsH: 'The ten commands', thCommand: 'Command', thDoes: 'What it does',
+          cmdDisplay: 'Show words or values on the screen.',
+          cmdAsk: 'Ask a question and keep the answer in a name.',
+          cmdSet: 'Give a name a value. SET COUNT TO 1',
+          cmdIf: 'Choose a road: if the words are true, do one thing; otherwise, do the other.',
+          cmdRepeat: 'Do the orders that follow again — a stated number of times, or until told to stop.',
+          cmdWait: 'Pause for a stated number of seconds.',
+          cmdSave: 'Keep a value or a result safely in a file.',
+          cmdOpen: 'Open a file, a page, or a door.',
+          cmdGuard: 'Watch over and protect — the Guardian’s command.',
+          cmdStop: 'End the program, cleanly and completely.',
+          notePara: 'A line that begins with <strong>NOTE</strong> is a note for human eyes only — the machine reads past it. Words to show exactly as written go inside <strong>"double quotes"</strong>. A name that keeps a value is written in CAPITALS too: <strong>NAME</strong>, <strong>AGE</strong>, <strong>THE PEOPLE</strong>.',
+          footerText: 'SG PROGRAM LANGUAGE — founded December 9, 2026 by Nicolas E. Santiago · SPEC v0.1 · Apache-2.0 · Free to use with permission. The SGPL App-builder runs your .sgpl program right here in this page — no server, no account.'
+        },
+        ja: {
+          h1a: 'やさしい言葉を書くと、', h1b: '動くアプリになります。',
+          introText: 'SGプログラム言語は、大文字の命令を、ここですぐ動かせるアプリに変えます。左にプログラムを書いて<strong>実行</strong>を押すと、右側でアプリが動き出します。',
+          repoLink: 'SGプログラム言語 — GitHub（SPEC v0.1）',
+          progH: 'あなたのプログラム',
+          chipHello: 'ハロー・ワールド', chipWelcome: 'おかえりなさい', chipCount: '5まで数える',
+          chipMorning: '朝のチェック', chipTour: '命令ツアー', chipQuiz: 'クイズ',
+          editorLabel: 'SGPLプログラム — 1行に1つの命令',
+          btnRun: '実行', btnStep: '1つ進む', btnRunToEnd: '最後まで実行', btnStop: '止める',
+          btnCheck: '確認', btnReset: 'リセット',
+          btnOpenFile: '.SGPLファイルを開く', btnDownloadSgpl: '.SGPLをダウンロード',
+          btnDownloadApp: 'アプリをダウンロード（.HTML）', btnCopy: 'プログラムをコピー',
+          yourApp: 'あなたのアプリ', namesValues: '名前と値', savedFiles: '保存したファイル', runLogH: '実行の記録',
+          checkH: '確認 — プログラムを1行ずつ読みます',
+          checkDefault: '「確認」を押すとプログラムを読みます。エラーがあると実行できません。注意はやさしいアドバイスです。',
+          rulesH: '3つの書き方ルール',
+          rule1h: '命令はすべて大文字',
+          rule1p: 'どの命令も大きくはっきり書くので、離れたところからでも読めます。',
+          rule2h: 'やさしい言葉だけ',
+          rule2p: '説明書がないと分からない言葉は、この言語には入りません。',
+          rule3h: '1行に1つの命令だけ',
+          rule3p: '1行には命令を1つだけ。行は上から下へ、書いた順に読まれます。',
+          cmdsH: '10の命令', thCommand: '命令', thDoes: 'すること',
+          cmdDisplay: '言葉や値を画面に出します。',
+          cmdAsk: '質問して、答えを名前に入れます。',
+          cmdSet: '名前に値を入れます。SET COUNT TO 1',
+          cmdIf: '道を選びます — 正しければこちら、ちがえばあちら。',
+          cmdRepeat: 'あとの命令をもう一度 — 決めた回数、または止めるまで。',
+          cmdWait: '決めた秒数だけ待ちます。',
+          cmdSave: '値や結果をファイルにしまいます。',
+          cmdOpen: 'ファイルやページを開きます。',
+          cmdGuard: '見守って守ります — ガーディアンの命令です。',
+          cmdStop: 'プログラムをきれいに終わります。',
+          notePara: '<strong>NOTE</strong>で始まる行は、人間の目だけに向けたメモです — 機械は読み飛ばします。そのまま見せたい言葉は<strong>「"」</strong>で囲みます。値をしまう名前も大文字で書きます：<strong>NAME</strong>、<strong>AGE</strong>、<strong>THE PEOPLE</strong>。',
+          footerText: 'SGプログラム言語 — 2026年12月9日、ニコラス・E・サンティアゴ創設 · SPEC v0.1 · Apache-2.0 · 許可のもとで自由に使えます。このSGPLアプリビルダーは、あなたの.sgplプログラムをこのページの中で動かします — サーバーもアカウントもいりません。'
+        }
+      };
+
+      /* ---------------- presets ---------------- */
+      var PRESETS = {
+        hello: 'NOTE HELLO.SGPL - THE FIRST PROGRAM IN SG PROGRAM LANGUAGE\nNOTE WRITTEN IN CAPITAL LETTERS, ONE CLEAR ORDER PER LINE\nNOTE A LINE THAT BEGINS WITH NOTE IS FOR HUMAN EYES ONLY\n\nDISPLAY "HELLO WORLD"\nASK "WHAT IS YOUR NAME" INTO NAME\nDISPLAY "WELCOME" NAME\nGUARD THE PEOPLE\nSAVE THE DAY\nSTOP',
+        welcome: 'NOTE WELCOME HOME - ASK, THEN CHOOSE A ROAD\nASK "WHAT IS YOUR NAME" INTO NAME\nIF NAME IS "NICK" THEN DISPLAY "WELCOME HOME, CAPTAIN"\nELSE DISPLAY "WELCOME, FRIEND"\nDISPLAY "HAVE A GOOD DAY"\nSTOP',
+        count: 'NOTE COUNT TO FIVE - REPEAT AND ADD\nSET COUNT TO 0\nREPEAT 5 TIMES\nSET COUNT TO COUNT + 1\nDISPLAY "COUNT IS" COUNT\nEND REPEAT\nDISPLAY "DONE"\nSTOP',
+        morning: 'NOTE MORNING CHECK - A SMALL DAILY APP\nDISPLAY "GOOD MORNING"\nASK "HOW DO YOU FEEL TODAY" INTO FEELING\nDISPLAY "YOU FEEL" FEELING\nIF FEELING IS "GOOD" THEN DISPLAY "STAND TALL AND GO"\nELSE DISPLAY "TAKE IT SLOW TODAY"\nGUARD THE PEOPLE\nSAVE FEELING INTO "TODAY"\nSTOP',
+        tour: 'NOTE THE TEN COMMANDS, ONE AFTER ANOTHER\nSET GREETING TO "HELLO WORLD"\nDISPLAY GREETING\nASK "WHAT IS YOUR NAME" INTO NAME\nIF NAME IS "NICK" THEN DISPLAY "WELCOME HOME, CAPTAIN"\nELSE DISPLAY "WELCOME, FRIEND"\nREPEAT 3 TIMES DISPLAY "STAND TALL"\nWAIT 2 SECONDS\nSAVE NAME INTO "VISITORS"\nOPEN "VISITORS"\nGUARD THE PEOPLE\nSTOP',
+        quiz: 'NOTE A SMALL QUIZ - ONE QUESTION\nDISPLAY "ONE QUESTION"\nASK "WHAT IS 2 + 2" INTO ANSWER\nIF ANSWER IS "4" THEN DISPLAY "CORRECT. WELL DONE."\nELSE DISPLAY "NOT THIS TIME. THE ANSWER IS 4."\nSTOP'
+      };
+
+      /* ---------------- small helpers ---------------- */
+      function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+      function esc(s){ return String(s); }
+      function downloadBlob(text, filename, type){
+        var blob = new Blob([text], {type: type || 'text/plain;charset=utf-8'});
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+      }
+
+      /* ---------------- gutter ---------------- */
+      function updateGutter(){
+        var n = editor.value.split('\n').length;
+        var html = '';
+        for(var i=1;i<=n;i++){ html += '<span data-l="'+i+'">'+i+'</span>'; }
+        gutter.innerHTML = html;
+      }
+      editor.addEventListener('input', function(){
+        updateGutter();
+        document.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+      });
+      editor.addEventListener('scroll', function(){ gutter.scrollTop = editor.scrollTop; });
+      function highlightLine(n){
+        var spans = gutter.querySelectorAll('span.now');
+        for(var i=0;i<spans.length;i++){ spans[i].classList.remove('now'); }
+        if(!n) return;
+        var s = gutter.querySelector('[data-l="'+n+'"]');
+        if(s){
+          s.classList.add('now');
+          var lineH = 28.8;
+          var top = (n-1)*lineH;
+          if(top < editor.scrollTop || top > editor.scrollTop + editor.clientHeight - lineH){
+            editor.scrollTop = Math.max(0, top - 60);
+            gutter.scrollTop = editor.scrollTop;
+          }
+        }
+      }
+      function setNow(html){
+        nowBar.innerHTML = '';
+        var strong = document.createElement('strong');
+        strong.textContent = html[0];
+        nowBar.appendChild(strong);
+        nowBar.appendChild(document.createTextNode(' — ' + html[1]));
+      }
+
+      /* ---------------- screen, vars, files, log ---------------- */
+      function screenLine(text, cls){
+        var d = document.createElement('div');
+        d.className = 'sline' + (cls ? ' ' + cls : '');
+        d.textContent = text;
+        screenEl.appendChild(d);
+        screenEl.scrollTop = screenEl.scrollHeight;
+      }
+      function screenGuard(what){
+        var d = document.createElement('div');
+        d.className = 'guard-banner';
+        d.textContent = L('GUARD IS ON — ', 'ガード開始 — ') + (what || 'THE PEOPLE') + L(' ARE WATCHED OVER.', ' を見守っています。');
+        screenEl.appendChild(d);
+        screenEl.scrollTop = screenEl.scrollHeight;
+      }
+      function clearScreen(){ screenEl.innerHTML = ''; }
+      function logRun(text, kind){
+        if(logList.querySelector('li.placeholder')){ logList.innerHTML=''; }
+        var li = document.createElement('li');
+        if(kind) li.className = kind;
+        li.textContent = text;
+        logList.appendChild(li);
+        while(logList.children.length > 80){ logList.removeChild(logList.firstChild); }
+        logList.scrollTop = logList.scrollHeight;
+      }
+      function clearLog(){
+        logList.innerHTML = '';
+        var li = document.createElement('li');
+        li.className = 'placeholder';
+        li.textContent = L('Nothing run yet.', 'まだ何も実行していません。');
+        logList.appendChild(li);
+      }
+      function renderVars(){
+        var names = Object.keys(ctx.vars);
+        varsList.innerHTML = '';
+        if(!names.length){
+          var li = document.createElement('li');
+          li.className = 'empty';
+          li.textContent = L('No names yet — SET and ASK give names their values.', 'まだ名前はありません — SETとASKで名前に値が入ります。');
+          varsList.appendChild(li);
+          return;
+        }
+        names.forEach(function(n){
+          var li = document.createElement('li');
+          var k = document.createElement('span'); k.className = 'k'; k.textContent = n + ' = ';
+          li.appendChild(k);
+          li.appendChild(document.createTextNode(String(ctx.vars[n])));
+          varsList.appendChild(li);
+        });
+      }
+      function renderFiles(){
+        var names = Object.keys(ctx.files);
+        filesList.innerHTML = '';
+        if(!names.length){
+          var li = document.createElement('li');
+          li.className = 'empty';
+          li.textContent = L('Nothing saved yet — SAVE keeps a value in a file.', 'まだ何も保存されていません — SAVEで値をファイルにしまいます。');
+          filesList.appendChild(li);
+          return;
+        }
+        names.forEach(function(f){
+          var li = document.createElement('li');
+          li.className = 'file-item';
+          var left = document.createElement('span');
+          var fn = document.createElement('span'); fn.className = 'fname'; fn.textContent = '"' + f + '"';
+          left.appendChild(fn);
+          left.appendChild(document.createTextNode('  '));
+          var fv = document.createElement('span'); fv.className = 'fval'; fv.textContent = ctx.files[f];
+          left.appendChild(fv);
+          var b = document.createElement('button');
+          b.type = 'button'; b.className = 'mini-btn'; b.textContent = L('DOWNLOAD', 'ダウンロード');
+          b.addEventListener('click', function(){
+            downloadBlob(ctx.files[f], f.toLowerCase().replace(/[^a-z0-9]+/g,'-') + '.txt');
+          });
+          li.appendChild(left);
+          li.appendChild(b);
+          filesList.appendChild(li);
+        });
+      }
+
+      /* ---------------- tokenizer ---------------- */
+      function tokenize(line){
+        var tokens = [], i = 0;
+        while(i < line.length){
+          var c = line[i];
+          if(c === ' ' || c === '\t'){ i++; continue; }
+          if(c === '"'){
+            var j = line.indexOf('"', i+1);
+            if(j === -1) j = line.length;
+            tokens.push({t:'str', v:line.slice(i+1, j)});
+            i = j+1;
+          } else {
+            var k = i;
+            while(k < line.length && line[k] !== ' ' && line[k] !== '\t') k++;
+            tokens.push({t:'word', v:line.slice(i, k)});
+            i = k;
+          }
+        }
+        return tokens;
+      }
+      function isNumTok(t){ return t && t.t === 'word' && /^\d+(\.\d+)?$/.test(t.v); }
+      function valueToken(t){
+        if(t.t === 'str') return {k:'str', v:t.v};
+        if(isNumTok(t)) return {k:'num', v:Number(t.v)};
+        return {k:'name', v:t.v.toUpperCase()};
+      }
+
+      /* ---------------- parser ---------------- */
+      var KNOWN = ['DISPLAY','ASK','SET','IF','REPEAT','WAIT','SAVE','OPEN','GUARD','STOP'];
+      function parseProgram(src){
+        var lines = src.split(/\r?\n/);
+        var errors = [], warns = [];
+        var pos = 0;
+        function isBlankOrNote(s){ return s.trim() === '' || /^NOTE\b/i.test(s.trim()); }
+        function peekNonBlank(){
+          var i = pos;
+          while(i < lines.length && isBlankOrNote(lines[i])) i++;
+          return i;
+        }
+        function parseBlock(ends){
+          var stmts = [];
+          while(pos < lines.length){
+            var raw = lines[pos], trimmed = raw.trim();
+            if(isBlankOrNote(trimmed)){ pos++; continue; }
+            var toks = tokenize(trimmed);
+            var kw = toks[0].v.toUpperCase();
+            var endKey = null;
+            if(kw === 'END' && toks[1]) endKey = 'END ' + toks[1].v.toUpperCase();
+            if(endKey && ends.indexOf(endKey) >= 0){ pos++; return {stmts:stmts, end:endKey}; }
+            if(ends.indexOf(kw) >= 0){ pos++; return {stmts:stmts, end:kw}; }
+            var st = parseStatement();
+            if(st) stmts.push(st);
+          }
+          return {stmts:stmts, end:null};
+        }
+        function parseCond(toks, lineNo){
+          if(!toks.length) return {bad:true};
+          var name = toks[0].v.toUpperCase(), i = 1;
+          if(toks[i] && toks[i].v.toUpperCase() === 'IS') i++;
+          var not = false;
+          if(toks[i] && toks[i].v.toUpperCase() === 'NOT'){ not = true; i++; }
+          if(toks[i] && toks[i].v.toUpperCase() === 'EMPTY') return {left:name, op:not?'not-empty':'empty'};
+          var op = '==';
+          if(toks[i] && toks[i].v.toUpperCase() === 'GREATER'){ op='>'; i++; if(toks[i] && toks[i].v.toUpperCase() === 'THAN') i++; }
+          else if(toks[i] && toks[i].v.toUpperCase() === 'LESS'){ op='<'; i++; if(toks[i] && toks[i].v.toUpperCase() === 'THAN') i++; }
+          else if(toks[i] && toks[i].v.toUpperCase() === 'EQUAL'){ op='=='; i++; if(toks[i] && toks[i].v.toUpperCase() === 'TO') i++; }
+          var v = toks[i];
+          if(!v){ errors.push({line:lineNo, msg:L('The IF has no value to compare — like IF NAME IS "NICK".', 'IFに比べる値がありません — 例：IF NAME IS "NICK"')}); return {bad:true}; }
+          return {left:name, op:not?'!=':op, right:valueToken(v)};
+        }
+        function parseInline(toks, lineNo){
+          var kw = toks[0].v.toUpperCase();
+          if(kw === 'DISPLAY'){
+            if(toks.length < 2){ errors.push({line:lineNo, msg:L('DISPLAY needs words or a name to show.', 'DISPLAYには見せる言葉か名前が必要です。')}); return null; }
+            return {type:'display', line:lineNo, raw:lineText(lineNo), parts:toks.slice(1)};
+          }
+          if(kw === 'ASK') return parseAsk(toks, lineNo);
+          if(kw === 'SET') return parseSet(toks, lineNo);
+          if(kw === 'WAIT'){
+            if(!isNumTok(toks[1])){ errors.push({line:lineNo, msg:L('WAIT needs a number of seconds — like WAIT 2 SECONDS.', 'WAITには秒数が必要です — 例：WAIT 2 SECONDS')}); return null; }
+            return {type:'wait', line:lineNo, raw:lineText(lineNo), seconds:Number(toks[1].v)};
+          }
+          if(kw === 'SAVE') return parseSave(toks, lineNo);
+          if(kw === 'OPEN') return parseOpen(toks, lineNo);
+          if(kw === 'GUARD') return {type:'guard', line:lineNo, raw:lineText(lineNo), what:lineText(lineNo).slice(5).trim()};
+          if(kw === 'STOP') return {type:'stop', line:lineNo, raw:lineText(lineNo)};
+          if(kw === 'IF' || kw === 'REPEAT'){
+            errors.push({line:lineNo, msg:L('Keep one order per line — put ' + kw + ' on its own line.', '1行に命令は1つだけ — ' + kw + ' は別の行に書いてください。')});
+            return null;
+          }
+          errors.push({line:lineNo, msg:L('I do not know the word "' + toks[0].v + '". The words I know are: ' + KNOWN.join(', ') + '.', '「' + toks[0].v + '」という言葉は知りません。知っている言葉は：' + KNOWN.join(', ') + ' です。')});
+          return null;
+        }
+        function lineText(n){ return lines[n-1].trim(); }
+        function parseAsk(toks, lineNo){
+          var q = null, target = 'ANSWER', foundInto = false;
+          for(var i=1;i<toks.length;i++){
+            if(toks[i].t === 'str' && q === null) q = toks[i].v;
+            if(toks[i].t === 'word' && toks[i].v.toUpperCase() === 'INTO'){
+              foundInto = true;
+              if(toks[i+1]) target = toks[i+1].v.toUpperCase();
+            }
+          }
+          if(q === null){ errors.push({line:lineNo, msg:L('ASK needs a question in "double quotes" — like ASK "WHAT IS YOUR NAME" INTO NAME.', 'ASKには「"」で囲んだ質問が必要です — 例：ASK "WHAT IS YOUR NAME" INTO NAME')}); return null; }
+          if(!foundInto) warns.push({line:lineNo, msg:L('ASK without INTO — the answer will be kept in the name ANSWER.', 'INTOのないASK — 答えは名前ANSWERに入ります。')});
+          return {type:'ask', line:lineNo, raw:lineText(lineNo), question:q, target:target};
+        }
+        function parseSet(toks, lineNo){
+          if(!toks[1] || toks[1].t !== 'word'){ errors.push({line:lineNo, msg:L('SET needs a name — like SET AGE TO 54.', 'SETには名前が必要です — 例：SET AGE TO 54')}); return null; }
+          var toIdx = -1;
+          for(var i=2;i<toks.length;i++){ if(toks[i].t === 'word' && toks[i].v.toUpperCase() === 'TO'){ toIdx = i; break; } }
+          if(toIdx === -1){ errors.push({line:lineNo, msg:L('SET needs TO — like SET AGE TO 54.', 'SETにはTOが必要です — 例：SET AGE TO 54')}); return null; }
+          if(toIdx + 1 >= toks.length){ errors.push({line:lineNo, msg:L('SET needs a value after TO.', 'SETにはTOのあとに値が必要です。')}); return null; }
+          return {type:'set', line:lineNo, raw:lineText(lineNo), name:toks[1].v.toUpperCase(), expr:toks.slice(toIdx+1)};
+        }
+        function parseSave(toks, lineNo){
+          if(toks[1] && toks[1].v.toUpperCase() === 'THE' && toks[2] && toks[2].v.toUpperCase() === 'DAY'){
+            return {type:'save', line:lineNo, raw:lineText(lineNo), kind:'day'};
+          }
+          if(!toks[1] || toks[1].t !== 'word'){ errors.push({line:lineNo, msg:L('SAVE needs a name — like SAVE NAME INTO "VISITORS".', 'SAVEには名前が必要です — 例：SAVE NAME INTO "VISITORS"')}); return null; }
+          var name = toks[1].v.toUpperCase(), file = name;
+          for(var i=2;i<toks.length;i++){
+            if(toks[i].t === 'word' && toks[i].v.toUpperCase() === 'INTO' && toks[i+1] && toks[i+1].t === 'str'){ file = toks[i+1].v; }
+          }
+          return {type:'save', line:lineNo, raw:lineText(lineNo), kind:'file', name:name, file:file};
+        }
+        function parseOpen(toks, lineNo){
+          if(!toks[1]){ errors.push({line:lineNo, msg:L('OPEN needs a file or a page — like OPEN "VISITORS".', 'OPENにはファイルかページが必要です — 例：OPEN "VISITORS"')}); return null; }
+          if(toks[1].t === 'str') return {type:'open', line:lineNo, raw:lineText(lineNo), kind:'str', target:toks[1].v};
+          return {type:'open', line:lineNo, raw:lineText(lineNo), kind:'name', target:toks[1].v.toUpperCase()};
+        }
+        function parseIf(lineNo, toks){
+          var thenIdx = -1;
+          for(var i=1;i<toks.length;i++){ if(toks[i].t === 'word' && toks[i].v.toUpperCase() === 'THEN'){ thenIdx = i; break; } }
+          if(thenIdx === -1){
+            pos++;
+            errors.push({line:lineNo, msg:L('IF needs THEN — like IF NAME IS "NICK" THEN DISPLAY "HELLO".', 'IFにはTHENが必要です — 例：IF NAME IS "NICK" THEN DISPLAY "HELLO"')});
+            return null;
+          }
+          var cond = parseCond(toks.slice(1, thenIdx), lineNo);
+          var rest = toks.slice(thenIdx+1);
+          var st = {type:'if', line:lineNo, raw:lineText(lineNo), cond:cond, then:[], els:null};
+          if(rest.length > 0){
+            var inner = parseInline(rest, lineNo);
+            if(inner) st.then = [inner];
+            pos++;
+            var ni = peekNonBlank();
+            if(ni < lines.length){
+              var etoks = tokenize(lines[ni].trim());
+              if(etoks[0] && etoks[0].v.toUpperCase() === 'ELSE'){
+                pos = ni + 1;
+                var erest = etoks.slice(1);
+                if(erest.length > 0){
+                  var ei = parseInline(erest, ni+1);
+                  if(ei) st.els = [ei];
+                } else {
+                  var blk = parseBlock(['END IF']);
+                  if(blk.end !== 'END IF') errors.push({line:ni+1, msg:L('ELSE needs END IF to close the IF.', 'ELSEのあとのIFを閉じるにはEND IFが必要です。')});
+                  st.els = blk.stmts;
+                }
+              }
+            }
+            return st;
+          }
+          pos++;
+          var b = parseBlock(['ELSE','END IF']);
+          st.then = b.stmts;
+          if(b.end === 'ELSE'){
+            var b2 = parseBlock(['END IF']);
+            if(b2.end !== 'END IF') errors.push({line:lineNo, msg:L('IF needs END IF to close it.', 'IFを閉じるにはEND IFが必要です。')});
+            st.els = b2.stmts;
+          } else if(b.end !== 'END IF'){
+            errors.push({line:lineNo, msg:L('IF needs END IF to close it.', 'IFを閉じるにはEND IFが必要です。')});
+          }
+          return st;
+        }
+        function parseRepeat(lineNo, toks){
+          var st = {type:'repeat', line:lineNo, raw:lineText(lineNo), count:null, cond:null, body:[]};
+          if(toks[1] && toks[1].v.toUpperCase() === 'UNTIL'){
+            st.cond = parseCond(toks.slice(2), lineNo);
+            pos++;
+            var blk = parseBlock(['END REPEAT']);
+            if(blk.end !== 'END REPEAT') errors.push({line:lineNo, msg:L('REPEAT UNTIL needs END REPEAT to close it.', 'REPEAT UNTILを閉じるにはEND REPEATが必要です。')});
+            st.body = blk.stmts;
+            return st;
+          }
+          if(!isNumTok(toks[1])){
+            pos++;
+            errors.push({line:lineNo, msg:L('REPEAT needs a number — like REPEAT 3 TIMES.', 'REPEATには数字が必要です — 例：REPEAT 3 TIMES')});
+            return null;
+          }
+          var timesIdx = -1;
+          for(var i=2;i<toks.length;i++){ if(toks[i].t === 'word' && toks[i].v.toUpperCase() === 'TIMES'){ timesIdx = i; break; } }
+          if(timesIdx === -1){
+            pos++;
+            errors.push({line:lineNo, msg:L('REPEAT needs the word TIMES — like REPEAT 3 TIMES.', 'REPEATにはTIMESという言葉が必要です — 例：REPEAT 3 TIMES')});
+            return null;
+          }
+          st.count = Number(toks[1].v);
+          var rest = toks.slice(timesIdx+1);
+          if(rest.length > 0){
+            var inner = parseInline(rest, lineNo);
+            if(inner) st.body = [inner];
+            pos++;
+            return st;
+          }
+          pos++;
+          var b2 = parseBlock(['END REPEAT']);
+          if(b2.end !== 'END REPEAT') errors.push({line:lineNo, msg:L('REPEAT needs END REPEAT to close it.', 'REPEATを閉じるにはEND REPEATが必要です。')});
+          st.body = b2.stmts;
+          return st;
+        }
+        function parseStatement(){
+          var lineNo = pos + 1;
+          var raw = lines[pos], trimmed = raw.trim();
+          var toks = tokenize(trimmed);
+          var first = toks[0];
+          var kw = first.v.toUpperCase();
+          if(first.v !== first.v.toUpperCase() && /^[A-Za-z]+$/.test(first.v)){
+            warns.push({line:lineNo, msg:L('The command "' + first.v + '" should be in CAPITAL LETTERS.', '命令「' + first.v + '」は大文字で書いてください。')});
+          }
+          if(kw === 'IF') return parseIf(lineNo, toks);
+          if(kw === 'REPEAT') return parseRepeat(lineNo, toks);
+          if(kw === 'ELSE'){
+            pos++;
+            errors.push({line:lineNo, msg:L('ELSE stands alone — it needs an IF before it.', 'ELSEだけでは使えません — 前にIFが必要です。')});
+            return null;
+          }
+          if(kw === 'END'){
+            pos++;
+            errors.push({line:lineNo, msg:L('END stands alone — it needs an IF or REPEAT before it.', 'ENDだけでは使えません — 前にIFかREPEATが必要です。')});
+            return null;
+          }
+          if(KNOWN.indexOf(kw) < 0){
+            pos++;
+            errors.push({line:lineNo, msg:L('I do not know the word "' + first.v + '". The words I know are: ' + KNOWN.join(', ') + '.', '「' + first.v + '」という言葉は知りません。知っている言葉は：' + KNOWN.join(', ') + ' です。')});
+            return null;
+          }
+          pos++;
+          return parseInline(toks, lineNo);
+        }
+        var top = parseBlock([]);
+        /* extra plain-word advice */
+        var assigned = {};
+        (function walk(ss){
+          ss.forEach(function(s){
+            if(!s) return;
+            if(s.type === 'set' || s.type === 'ask') assigned[s.name || s.target] = true;
+            if(s.type === 'if'){ walk(s.then); if(s.els) walk(s.els); }
+            if(s.type === 'repeat') walk(s.body);
+          });
+        })(top.stmts);
+        (function walkDisplay(ss){
+          ss.forEach(function(s){
+            if(!s) return;
+            if(s.type === 'display'){
+              s.parts.forEach(function(p){
+                if(p.t === 'word' && !assigned[p.v.toUpperCase()]){
+                  warns.push({line:s.line, msg:L('The name ' + p.v.toUpperCase() + ' is never given a value — DISPLAY will show nothing for it.', '名前 ' + p.v.toUpperCase() + ' には一度も値が入りません — DISPLAYでは何も表示されません。')});
+                }
+              });
+            }
+            if(s.type === 'if'){ walkDisplay(s.then); if(s.els) walkDisplay(s.els); }
+            if(s.type === 'repeat') walkDisplay(s.body);
+          });
+        })(top.stmts);
+        var hasStop = false;
+        (function walkStop(ss){
+          ss.forEach(function(s){
+            if(!s) return;
+            if(s.type === 'stop') hasStop = true;
+            if(s.type === 'if'){ walkStop(s.then); if(s.els) walkStop(s.els); }
+            if(s.type === 'repeat') walkStop(s.body);
+          });
+        })(top.stmts);
+        if(!hasStop && top.stmts.length) warns.push({line:0, msg:L('No STOP line — the program will simply end when the lines run out.', 'STOPの行がありません — 行がなくなるとプログラムはそのまま終わります。')});
+        return {stmts:top.stmts, errors:errors, warns:warns};
+      }
+
+      /* ---------------- evaluation ---------------- */
+      function resolveValue(t, vars){
+        if(t.k === 'str') return t.v;
+        if(t.k === 'num') return t.v;
+        var v = vars[t.v];
+        return v == null ? '' : v;
+      }
+      function evalCond(cond, vars){
+        if(!cond || cond.bad) return false;
+        var l = vars[cond.left];
+        if(cond.op === 'empty') return l == null || String(l) === '';
+        if(cond.op === 'not-empty') return !(l == null || String(l) === '');
+        var r = resolveValue(cond.right, vars);
+        var ln = Number(l), rn = Number(r);
+        if(l !== '' && l != null && !isNaN(ln) && !isNaN(rn)){ l = ln; r = rn; }
+        else { l = String(l == null ? '' : l).toUpperCase(); r = String(r).toUpperCase(); }
+        if(cond.op === '==') return l === r;
+        if(cond.op === '!=') return l !== r;
+        if(cond.op === '>') return l > r;
+        return l < r;
+      }
+      function evalExpr(toks, vars){
+        if(!toks.length) return '';
+        var hasStr = toks.some(function(t){ return t.t === 'str'; });
+        if(hasStr){
+          return toks.filter(function(t){ return !(t.t === 'word' && ['+','-','*','/'].indexOf(t.v) >= 0); })
+            .map(function(t){
+              if(t.t === 'str') return t.v;
+              var v = vars[t.v.toUpperCase()];
+              return v == null ? '' : String(v);
+            }).join(' ');
+        }
+        var vals = toks.map(function(t){
+          if(t.t === 'word'){
+            if(['+','-','*','/'].indexOf(t.v) >= 0) return t.v;
+            var n = Number(t.v);
+            if(!isNaN(n) && t.v.trim() !== '') return n;
+            var v = Number(vars[t.v.toUpperCase()]);
+            return isNaN(v) ? 0 : v;
+          }
+          return Number(t.v);
+        });
+        var out = [];
+        for(var i=0;i<vals.length;i++){
+          if(vals[i] === '*'){ out.push(out.pop() * vals[i+1]); i++; }
+          else if(vals[i] === '/'){ out.push(out.pop() / vals[i+1]); i++; }
+          else out.push(vals[i]);
+        }
+        var r = out[0];
+        for(var j=1;j<out.length;j+=2){
+          if(out[j] === '+') r += out[j+1];
+          else if(out[j] === '-') r -= out[j+1];
+        }
+        return r;
+      }
+
+      /* ---------------- runner ---------------- */
+      function checkCancel(){
+        if(runToken === 0) throw {type:'cancelled'};
+      }
+      function nextStep(){
+        if(!state.stepMode) return sleep(state.fast ? 80 : 350);
+        return new Promise(function(res){ state.stepResolve = res; updateButtons(); });
+      }
+      function askOnScreen(question){
+        return new Promise(function(resolve){
+          var card = document.createElement('div');
+          card.className = 'ask-card';
+          var q = document.createElement('div');
+          q.className = 'ask-q'; q.textContent = question;
+          var input = document.createElement('input');
+          input.type = 'text';
+          input.setAttribute('placeholder', L('Type your answer here', 'ここに答えを書いてください'));
+          input.setAttribute('aria-label', question);
+          var btn = document.createElement('button');
+          btn.type = 'button'; btn.textContent = L('ANSWER', '答える');
+          var done = false;
+          var finish = function(){
+            if(done) return; done = true;
+            var v = input.value;
+            input.disabled = true; btn.disabled = true; btn.textContent = L('ANSWERED', '答えました');
+            state.askResolve = null;
+            resolve(v);
+          };
+          btn.addEventListener('click', finish);
+          input.addEventListener('keydown', function(e){ if(e.key === 'Enter') finish(); });
+          card.appendChild(q); card.appendChild(input); card.appendChild(btn);
+          screenEl.appendChild(card);
+          screenEl.scrollTop = screenEl.scrollHeight;
+          input.focus();
+          state.askResolve = function(){ if(!done){ done = true; input.disabled = true; btn.disabled = true; resolve(''); } };
+        });
+      }
+      function execBlock(stmts){
+        var chain = Promise.resolve();
+        stmts.forEach(function(st){
+          chain = chain.then(function(){ return execStatement(st); });
+        });
+        return chain;
+      }
+      function execStatement(st){
+        checkCancel();
+        highlightLine(st.line);
+        setNow([lineLabel(st.line), st.raw]);
+        logRun(lineLabel(st.line) + ' · ' + st.raw);
+        var p = nextStep().then(function(){
+          checkCancel();
+          switch(st.type){
+            case 'display': {
+              var text = st.parts.map(function(part){
+                if(part.t === 'str') return part.v;
+                var v = ctx.vars[part.v.toUpperCase()];
+                if(v == null){ logRun(L('The name ' + part.v.toUpperCase() + ' has no value yet — showing nothing for it.', '名前 ' + part.v.toUpperCase() + ' にはまだ値がありません — 何も表示しません。'), 'warn'); return ''; }
+                return String(v);
+              }).join(' ');
+              screenLine(text);
+              return Promise.resolve();
+            }
+            case 'ask':
+              return askOnScreen(st.question).then(function(ans){
+                ctx.vars[st.target] = ans;
+                renderVars();
+                logRun(L('Kept "' + ans + '" in the name ' + st.target + '.', '「' + ans + '」を名前 ' + st.target + ' に入れました。'), 'ok');
+              });
+            case 'set':
+              ctx.vars[st.name] = evalExpr(st.expr, ctx.vars);
+              renderVars();
+              return Promise.resolve();
+            case 'if': {
+              var ok = evalCond(st.cond, ctx.vars);
+              logRun(ok ? L('The words are true — taking the first road.', '言葉は正しい — 最初の道を行きます。') : L('The words are not true — taking the other road.', '言葉は正しくない — もう一つの道を行きます。'));
+              if(ok) return execBlock(st.then);
+              if(st.els) return execBlock(st.els);
+              return Promise.resolve();
+            }
+            case 'repeat': {
+              if(st.cond){
+                var guard = 0;
+                var loop = Promise.resolve();
+                var next = function(){
+                  if(evalCond(st.cond, ctx.vars) || guard >= 1000) return Promise.resolve();
+                  guard++;
+                  return execBlock(st.body).then(function(){ checkCancel(); return next(); });
+                };
+                return next().then(function(){
+                  if(guard >= 1000) logRun(L('REPEAT UNTIL stopped after 1000 rounds to stay safe.', 'REPEAT UNTILは安全のため1000回で止まりました。'), 'warn');
+                });
+              }
+              var seq = Promise.resolve();
+              for(var i=0;i<st.count;i++){
+                seq = seq.then(function(){ return execBlock(st.body); }).then(function(){ checkCancel(); });
+              }
+              return seq;
+            }
+            case 'wait': {
+              var secs = Math.min(st.seconds, 10);
+              if(st.seconds > 10) logRun(L('WAIT is capped at 10 seconds in this builder.', 'このビルダーではWAITは最大10秒です。'), 'warn');
+              return sleep(state.fast ? 150 : secs * 1000);
+            }
+            case 'save': {
+              if(st.kind === 'day'){
+                var snap = 'THE DAY — ' + new Date().toLocaleString(LANG === 'ja' ? 'ja-JP' : 'en-US', {timeZone:'Asia/Tokyo'}) + '\n\n' + L('PROGRAM:', 'プログラム：') + '\n' + editor.value + '\n\n' + L('VALUES:', '値：') + '\n' +
+                  Object.keys(ctx.vars).map(function(n){ return n + ' = ' + ctx.vars[n]; }).join('\n');
+                ctx.files['THE DAY'] = snap;
+                renderFiles();
+                screenLine(L('SAVED — THE DAY IS KEPT SAFE.', '保存しました — 今日は安全にしまわれました。'), 'save');
+              } else {
+                var v = ctx.vars[st.name];
+                ctx.files[st.file] = v == null ? '' : String(v);
+                renderFiles();
+                screenLine(L('SAVED ' + st.name + ' INTO "' + st.file + '".', st.name + ' を「' + st.file + '」に保存しました。'), 'save');
+              }
+              return Promise.resolve();
+            }
+            case 'open': {
+              var target = st.kind === 'str' ? st.target : String(ctx.vars[st.target] || '');
+              if(/^https?:\/\//i.test(target)){
+                window.open(target, '_blank');
+                screenLine(L('OPENED ', '開きました：') + target);
+              } else if(ctx.files[target] != null){
+                screenLine(L('OPENED "' + target + '":', '「' + target + '」を開きました：'), 'save');
+                screenLine(ctx.files[target], 'fileline');
+              } else {
+                screenLine(L('I CANNOT FIND "' + target + '". NOTHING IS SAVED UNDER THAT NAME YET.', '「' + target + '」が見つかりません。その名前ではまだ何も保存されていません。'), 'error');
+                logRun(L('OPEN could not find "' + target + '".', 'OPEN — 「' + target + '」が見つかりませんでした。'), 'error');
+              }
+              return Promise.resolve();
+            }
+            case 'guard':
+              screenGuard(st.what);
+              return Promise.resolve();
+            case 'stop':
+              throw {type:'stop'};
+            default:
+              return Promise.resolve();
+          }
+        });
+        return p;
+      }
+
+      function updateButtons(){
+        $('btnRun').disabled = false;
+        $('btnStop').disabled = !state.running;
+        $('btnStep').disabled = !(state.running && state.stepMode);
+        $('btnRunToEnd').disabled = !(state.running && state.stepMode);
+      }
+      function renderCheck(parsed){
+        checkList.innerHTML = '';
+        if(!parsed.errors.length && !parsed.warns.length){
+          var li = document.createElement('li');
+          var s = document.createElement('span'); s.className = 'ok';
+          s.textContent = L('All lines look good. ', 'すべての行が大丈夫です。');
+          li.appendChild(s);
+          li.appendChild(document.createTextNode(L('Tap RUN.', '「実行」を押してください。')));
+          checkList.appendChild(li);
+          return;
+        }
+        parsed.errors.forEach(function(e){
+          var li = document.createElement('li');
+          var s = document.createElement('span'); s.className = 'err';
+          s.textContent = lineLabel(e.line) + L(' — PROBLEM: ', ' — 問題：');
+          li.appendChild(s);
+          li.appendChild(document.createTextNode(e.msg));
+          checkList.appendChild(li);
+        });
+        parsed.warns.forEach(function(w){
+          var li = document.createElement('li');
+          var s = document.createElement('span'); s.className = 'warn';
+          s.textContent = (w.line ? lineLabel(w.line) + L(' — NOTE: ', ' — 注意：') : L('NOTE: ', '注意：'));
+          li.appendChild(s);
+          li.appendChild(document.createTextNode(w.msg));
+          checkList.appendChild(li);
+        });
+      }
+      function stopRun(silent){
+        runToken++;
+        if(state.stepResolve){ var r = state.stepResolve; state.stepResolve = null; r(); }
+        if(state.askResolve){ var a = state.askResolve; state.askResolve = null; a(); }
+        if(state.running){
+          state.running = false;
+          if(!silent){
+            screenLine(L('— STOPPED —', '— 止まりました —'), 'meta');
+            phoneStatus.textContent = L('STOPPED.', '止まりました。');
+            logRun(L('Stopped.', '止めました。'), 'warn');
+          }
+          setNow([L('READY', '準備OK'), L('tap RUN to start again.', 'もう一度「実行」を押してください。')]);
+          highlightLine(0);
+        }
+        updateButtons();
+      }
+      function runProgram(){
+        var parsed = parseProgram(editor.value);
+        renderCheck(parsed);
+        if(parsed.errors.length){
+          logRun(L('The program has ' + parsed.errors.length + ' problem' + (parsed.errors.length > 1 ? 's' : '') + '. Fix them, then tap RUN again.', 'プログラムに ' + parsed.errors.length + ' 個の問題があります。直してから、もう一度「実行」を押してください。'), 'error');
+          screenLine(L('THE PROGRAM HAS ' + parsed.errors.length + ' ' + problemWord(parsed.errors.length) + '. SEE THE CHECK LIST.', 'プログラムに ' + parsed.errors.length + ' 個の問題があります。下の確認リストを見てください。'), 'error');
+          phoneStatus.textContent = L('CHECK FOUND ' + parsed.errors.length + ' ' + problemWord(parsed.errors.length) + '.', '確認で ' + parsed.errors.length + ' 個の問題が見つかりました。');
+          return;
+        }
+        stopRun(true);
+        runToken++;
+        var token = runToken;
+        state.running = true;
+        state.stepResolve = null;
+        ctx.vars = {};
+        renderVars();
+        clearScreen();
+        clearLog();
+        screenLine(L('— YOUR APP IS RUNNING —', '— アプリが動いています —'), 'meta');
+        phoneStatus.textContent = L('RUNNING…', '実行中…');
+        setNow([L('RUNNING', '実行中'), L('watch your app on the right.', '右側のアプリを見てください。')]);
+        updateButtons();
+        var savedToken = token;
+        execBlock(parsed.stmts).then(function(){
+          if(savedToken !== runToken) return;
+          state.running = false;
+          screenLine(L('— THE PROGRAM ENDED —', '— プログラムが終わりました —'), 'meta');
+          phoneStatus.textContent = L('DONE.', '完了。');
+          logRun(L('Finished.', '終わりました。'), 'ok');
+          setNow([L('DONE', '完了'), L('your app finished. Tap RUN to play it again.', 'アプリが終わりました。もう一度遊ぶには「実行」を押してください。')]);
+          highlightLine(0);
+          updateButtons();
+        }).catch(function(e){
+          if(savedToken !== runToken) return;
+          state.running = false;
+          if(e && e.type === 'stop'){
+            screenLine(L('— THE PROGRAM ENDED —', '— プログラムが終わりました —'), 'meta');
+            phoneStatus.textContent = L('DONE — STOP.', '完了 — STOP。');
+            logRun(L('STOP — ended cleanly.', 'STOP — きれいに終わりました。'), 'ok');
+            setNow([L('DONE', '完了'), L('your app ended with STOP.', 'アプリはSTOPで終わりました。')]);
+          } else if(e && e.type === 'cancelled'){
+            phoneStatus.textContent = L('STOPPED.', '止まりました。');
+          } else {
+            console.error(e);
+            screenLine(L('SOMETHING WENT WRONG. PLEASE CHECK THE PROGRAM.', '何か問題が起きました。プログラムを確認してください。'), 'error');
+          }
+          highlightLine(0);
+          updateButtons();
+        });
+      }
+
+      function resetCheckDefault(){
+        checkList.innerHTML = '';
+        var li = document.createElement('li');
+        li.textContent = L('Tap CHECK to read the program. Errors stop a run; warnings are kind advice.', '「確認」を押すとプログラムを読みます。エラーがあると実行できません。注意はやさしいアドバイスです。');
+        checkList.appendChild(li);
+      }
+      function resetIdleTexts(){
+        phoneStatus.textContent = L('READY — your program has not run yet.', '準備OK — まだプログラムは動いていません。');
+        setNow([L('READY', '準備OK'), L('tap RUN to start your program.', '「実行」を押すとプログラムが始まります。')]);
+        clearScreen();
+        clearLog();
+        resetCheckDefault();
+      }
+      function applyLang(){
+        document.documentElement.lang = LANG === 'ja' ? 'ja' : 'en';
+        document.querySelectorAll('[data-i18n]').forEach(function(el){
+          var v = STR[LANG][el.getAttribute('data-i18n')];
+          if(v != null) el.innerHTML = v;
+        });
+        document.querySelectorAll('.lang-btn').forEach(function(b){
+          b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === LANG));
+        });
+        document.querySelector('.presets').setAttribute('aria-label', L('Example programs', '例のプログラム'));
+        $('stepToggle').textContent = stepLabel();
+        $('speedToggle').textContent = speedLabel();
+        renderVars();
+        renderFiles();
+        if(!state.running) resetIdleTexts();
+      }
+      document.querySelectorAll('.lang-btn').forEach(function(b){
+        b.addEventListener('click', function(){
+          var next = b.getAttribute('data-lang');
+          if(next === LANG) return;
+          LANG = next;
+          applyLang();
+        });
+      });
+
+      /* ---------------- controls ---------------- */
+      $('btnRun').addEventListener('click', runProgram);
+      $('btnStop').addEventListener('click', function(){ stopRun(false); });
+      $('btnCheck').addEventListener('click', function(){
+        var parsed = parseProgram(editor.value);
+        renderCheck(parsed);
+        logRun(parsed.errors.length ? L('CHECK found ' + parsed.errors.length + ' problem(s).', '確認 — ' + parsed.errors.length + ' 個の問題が見つかりました。') : L('CHECK: all lines look good.', '確認 — すべての行が大丈夫です。'), parsed.errors.length ? 'error' : 'ok');
+      });
+      $('btnReset').addEventListener('click', function(){
+        stopRun(true);
+        ctx.vars = {};
+        renderVars();
+        resetIdleTexts();
+        highlightLine(0);
+      });
+      $('btnStep').addEventListener('click', function(){
+        if(state.stepResolve){ var r = state.stepResolve; state.stepResolve = null; r(); }
+      });
+      $('btnRunToEnd').addEventListener('click', function(){
+        state.stepMode = false;
+        var t = $('stepToggle');
+        t.setAttribute('aria-pressed', 'false');
+        t.textContent = stepLabel();
+        if(state.stepResolve){ var r = state.stepResolve; state.stepResolve = null; r(); }
+        updateButtons();
+      });
+      $('stepToggle').addEventListener('click', function(){
+        state.stepMode = !state.stepMode;
+        this.setAttribute('aria-pressed', String(state.stepMode));
+        this.textContent = stepLabel();
+        updateButtons();
+      });
+      $('speedToggle').addEventListener('click', function(){
+        state.fast = !state.fast;
+        this.setAttribute('aria-pressed', String(state.fast));
+        this.textContent = speedLabel();
+      });
+
+      document.querySelectorAll('.chip').forEach(function(chip){
+        chip.addEventListener('click', function(){
+          document.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+          chip.setAttribute('aria-pressed','true');
+          editor.value = PRESETS[chip.getAttribute('data-preset')];
+          updateGutter();
+          editor.scrollTop = 0;
+          gutter.scrollTop = 0;
+          setNow([L('READY', '準備OK'), L('tap RUN to start your program.', '「実行」を押すとプログラムが始まります。')]);
+          highlightLine(0);
+        });
+      });
+
+      $('btnOpenFile').addEventListener('click', function(){ $('fileInput').click(); });
+      $('fileInput').addEventListener('change', function(){
+        var f = this.files && this.files[0];
+        if(!f) return;
+        var reader = new FileReader();
+        reader.onload = function(){
+          editor.value = String(reader.result || '');
+          updateGutter();
+          document.querySelectorAll('.chip').forEach(function(c){ c.setAttribute('aria-pressed','false'); });
+          logRun(L('Opened the file ' + f.name + '.', 'ファイル ' + f.name + ' を開きました。'), 'ok');
+        };
+        reader.readAsText(f);
+        this.value = '';
+      });
+      $('btnDownloadSgpl').addEventListener('click', function(){
+        downloadBlob(editor.value, 'my-program.sgpl');
+        logRun(L('Downloaded your program as my-program.sgpl.', 'プログラムを my-program.sgpl としてダウンロードしました。'), 'ok');
+      });
+      $('btnCopy').addEventListener('click', function(){
+        var btn = $('btnCopy');
+        var restore = function(){ btn.textContent = L('COPY PROGRAM', 'プログラムをコピー'); };
+        if(navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(editor.value).then(function(){
+            btn.textContent = L('COPIED ✓', 'コピーしました ✓');
+            setTimeout(restore, 1500);
+          }, function(){
+            btn.textContent = L('COPY DID NOT WORK', 'コピーできませんでした');
+            setTimeout(restore, 1500);
+          });
+        } else {
+          editor.select();
+          try { document.execCommand('copy'); btn.textContent = L('COPIED ✓', 'コピーしました ✓'); }
+          catch(e){ btn.textContent = L('COPY DID NOT WORK', 'コピーできませんでした'); }
+          setTimeout(restore, 1500);
+        }
+      });
+      $('btnDownloadApp').addEventListener('click', function(){
+        var runtime = $('sgpl-runtime').textContent;
+        var style = 'body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#0b1233;color:#f4f6ff;padding:24px;}h1{font-family:Georgia,serif;color:#e8c15a;font-size:28px;margin:0 0 6px;}p{font-size:17px;color:#c7d0ea;}#screen{border:3px solid #e8c15a;border-radius:20px;padding:18px;min-height:300px;font-size:20px;line-height:1.6;margin-top:18px;}.sline{margin:10px 0;}.meta{color:#9fb0e0;font-size:16px;text-align:center;}.save{color:#7ddc9a;}.guard{color:#e8c15a;border:2px solid #e8c15a;border-radius:10px;padding:12px;font-weight:700;text-align:center;margin:14px 0;}.err{color:#ff9a92;font-weight:700;}.ask{margin:14px 0;padding:14px;border:2px solid #e8c15a;border-radius:14px;}.askq{font-weight:700;margin-bottom:10px;}.ask input{display:block;width:100%;min-height:48px;font-size:18px;padding:10px 12px;border-radius:10px;border:2px solid #e8c15a;background:#fff;color:#111;margin-bottom:8px;}.ask button{min-height:48px;padding:12px 22px;font-size:18px;background:#e8c15a;color:#0b1233;border:0;border-radius:10px;font-weight:700;}';
+        var html = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>MY SGPL APP</title>\n<style>' + style + '</style>\n</head>\n<body>\n<h1>MY SGPL APP</h1>\n<p>Built with SG PROGRAM LANGUAGE — plain words, capital letters, one order per line.</p>\n<div id="screen"></div>\n<script>\nvar SGPL_PROGRAM = ' + JSON.stringify(editor.value) + ';\n' + runtime + '\n</scr' + 'ipt>\n</body>\n</html>';
+        downloadBlob(html, 'my-sgpl-app.html', 'text/html;charset=utf-8');
+        logRun(L('Downloaded your app as my-sgpl-app.html — open it in any browser to run it.', 'アプリを my-sgpl-app.html としてダウンロードしました — ブラウザで開けば動きます。'), 'ok');
+      });
+
+      /* ---------------- init ---------------- */
+      updateGutter();
+      renderVars();
+      renderFiles();
+      updateButtons();
+      applyLang();
+    })();
+    </script>
+  </body>
+</html>
