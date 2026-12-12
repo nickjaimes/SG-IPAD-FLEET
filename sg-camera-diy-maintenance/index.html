@@ -1,0 +1,787 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>SG CAMERA DIY MAINTENANCE</title>
+    <style>
+      :root{
+        --bg:#f6f3ec; --panel:#fffdf8; --panel2:#efe9db; --ink:#1d232e; --ink2:#4a5261;
+        --line:#ddd3bd; --gold:#a86f14; --goldsoft:#f3e5c3;
+        --red:#b3261e; --redbg:#fbeae8; --green:#1e7a3c; --greenbg:#e6f4ea;
+        --nikon:#d9a400; --canon:#bc0024; --sony:#e85d0c;
+        --shadow:0 2px 0 rgba(29,35,46,.9), 0 10px 24px rgba(29,35,46,.12);
+        --radius:16px;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } *{ transition:none !important; } }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Segoe UI",system-ui,-apple-system,sans-serif;
+        font-size:18px; line-height:1.55;
+      }
+      .wrap{ max-width:1060px; margin:0 auto; padding:20px 18px 56px; }
+      button, a.btn, summary{ min-height:48px; }
+      :focus-visible{ outline:3px solid var(--gold); outline-offset:2px; border-radius:6px; }
+
+      /* ---------- language bar ---------- */
+      .langbar{ display:flex; gap:10px; flex-wrap:wrap; margin:4px 0 22px; }
+      .langbar button{
+        flex:1 1 100px; padding:12px 10px; font-size:19px; font-weight:800; letter-spacing:.02em;
+        color:var(--ink); background:var(--panel); border:2px solid var(--line); border-radius:12px;
+        box-shadow:0 2px 0 rgba(0,0,0,.25); cursor:pointer;
+      }
+      .langbar button:active{ transform:translateY(2px); box-shadow:none; }
+      .langbar button.on{ background:var(--ink); color:var(--bg); border-color:var(--ink); }
+
+      /* ---------- hero ---------- */
+      .kicker{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:14px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); font-weight:700; margin:0 0 8px; }
+      h1{ font-size:clamp(30px,6vw,44px); line-height:1.12; margin:0 0 12px; font-weight:900; letter-spacing:-.01em; }
+      .lede{ font-size:clamp(19px,2.6vw,22px); color:var(--ink2); margin:0 0 20px; max-width:46em; }
+      .heroimg{ width:100%; height:auto; display:block; border-radius:var(--radius); border:1px solid var(--line); }
+      .herocap{ font-size:15px; color:var(--ink2); margin:8px 2px 0; }
+
+      /* ---------- quick nav ---------- */
+      .navchips{ display:flex; flex-wrap:wrap; gap:10px; margin:26px 0 6px; }
+      .navchips a{
+        display:inline-flex; align-items:center; min-height:48px; padding:10px 18px;
+        background:var(--panel); border:2px solid var(--line); border-radius:999px;
+        color:var(--ink); font-weight:700; font-size:17px; text-decoration:none;
+        box-shadow:0 2px 0 rgba(0,0,0,.2);
+      }
+      .navchips a:active{ transform:translateY(2px); box-shadow:none; }
+
+      /* ---------- sections ---------- */
+      section{ margin-top:46px; }
+      .sec-head{ display:flex; align-items:baseline; gap:14px; margin-bottom:6px; }
+      .sec-num{ font-family:ui-monospace,Menlo,Consolas,monospace; font-size:15px; font-weight:700; color:var(--gold); letter-spacing:.1em; }
+      h2{ font-size:clamp(25px,4.4vw,32px); margin:0; font-weight:900; line-height:1.2; }
+      .sec-sub{ color:var(--ink2); margin:6px 0 18px; max-width:48em; }
+      h3{ font-size:21px; margin:0 0 8px; font-weight:800; }
+
+      .card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow); }
+      .grid2{ display:grid; grid-template-columns:1fr; gap:18px; }
+      .grid3{ display:grid; grid-template-columns:1fr; gap:18px; }
+      @media (min-width:760px){ .grid2{ grid-template-columns:1fr 1fr; } .grid3{ grid-template-columns:repeat(3,1fr); } }
+
+      /* golden rules */
+      .rules{ list-style:none; margin:0; padding:0; counter-reset:rule; display:grid; gap:14px; }
+      @media (min-width:760px){ .rules{ grid-template-columns:1fr 1fr; } }
+      .rules li{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 18px 18px 74px; position:relative; box-shadow:var(--shadow); }
+      .rules li::before{
+        counter-increment:rule; content:counter(rule);
+        position:absolute; left:16px; top:16px; width:42px; height:42px; border-radius:50%;
+        background:var(--goldsoft); color:var(--gold); font-weight:900; font-size:21px;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .rules b{ display:block; font-size:19px; margin-bottom:2px; }
+      .rules span{ color:var(--ink2); font-size:17px; }
+
+      /* kit */
+      .kitimg{ width:100%; height:100%; object-fit:cover; display:block; border-radius:var(--radius); border:1px solid var(--line); min-height:260px; }
+      ul.tight{ margin:0; padding-left:22px; display:grid; gap:9px; }
+      ul.tight li::marker{ color:var(--gold); font-weight:900; }
+      .never{ border-color:var(--red); background:var(--redbg); }
+      .never h3{ color:var(--red); }
+
+      /* brand tabs */
+      .brandtabs{ display:grid; grid-template-columns:1fr; gap:12px; margin-bottom:18px; }
+      @media (min-width:640px){ .brandtabs{ grid-template-columns:repeat(3,1fr); } }
+      .brandtabs button{
+        padding:16px 12px; font-size:23px; font-weight:900; letter-spacing:.06em; cursor:pointer;
+        background:var(--panel); color:var(--ink); border:2px solid var(--line); border-bottom:6px solid var(--line);
+        border-radius:14px; box-shadow:0 2px 0 rgba(0,0,0,.25);
+      }
+      .brandtabs button:active{ transform:translateY(2px); box-shadow:none; }
+      .brandtabs button small{ display:block; font-size:14px; font-weight:600; letter-spacing:.02em; color:var(--ink2); margin-top:2px; }
+      .brandtabs button.on[data-brand="nikon"]{ border-bottom-color:var(--nikon); background:var(--goldsoft); }
+      .brandtabs button.on[data-brand="canon"]{ border-bottom-color:var(--canon); background:var(--redbg); }
+      .brandtabs button.on[data-brand="sony"]{ border-bottom-color:var(--sony); background:var(--goldsoft); }
+      .brandpanel{ display:none; }
+      .brandpanel.on{ display:block; }
+      .menupath{
+        font-family:ui-monospace,Menlo,Consolas,monospace; font-size:16.5px; background:var(--panel2);
+        border:1px dashed var(--line); border-radius:10px; padding:12px 14px; margin:10px 0; overflow-wrap:anywhere;
+      }
+      .brandpanel h4{ font-size:18px; margin:20px 0 4px; font-weight:800; }
+      .brandpanel h4:first-child{ margin-top:0; }
+      .brandpanel p{ margin:4px 0; color:var(--ink2); }
+      .brandpanel p b, .brandpanel li b{ color:var(--ink); }
+      a.door{
+        display:inline-flex; align-items:center; gap:8px; margin-top:14px; padding:13px 20px; min-height:52px;
+        background:var(--ink); color:var(--bg); font-weight:800; font-size:18px; text-decoration:none;
+        border-radius:12px; box-shadow:0 3px 0 rgba(0,0,0,.35);
+      }
+      a.door:active{ transform:translateY(2px); box-shadow:none; }
+
+      /* steps */
+      ol.steps{ list-style:none; margin:0; padding:0; counter-reset:step; display:grid; gap:12px; }
+      ol.steps li{ position:relative; padding:4px 0 4px 52px; color:var(--ink2); }
+      ol.steps li b{ color:var(--ink); }
+      ol.steps li::before{
+        counter-increment:step; content:counter(step);
+        position:absolute; left:0; top:0; width:38px; height:38px; border-radius:10px;
+        background:var(--ink); color:var(--bg); font-weight:900; font-size:19px;
+        display:flex; align-items:center; justify-content:center;
+      }
+      .warnbox{ background:var(--redbg); border:1px solid var(--red); border-radius:12px; padding:14px 16px; margin-top:16px; color:var(--ink); }
+      .warnbox b{ color:var(--red); }
+      .stepimg{ width:100%; height:auto; display:block; border-radius:12px; border:1px solid var(--line); margin-bottom:16px; }
+
+      /* checklist */
+      .sched-group{ margin-bottom:22px; }
+      .sched-group > h3{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; flex-wrap:wrap; }
+      .sched-group > h3 .cnt{ font-family:ui-monospace,Menlo,monospace; font-size:16px; color:var(--gold); font-weight:700; }
+      .ticks{ display:grid; gap:10px; }
+      .tick{
+        display:flex; align-items:center; gap:14px; width:100%; text-align:left; cursor:pointer;
+        background:var(--panel); border:2px solid var(--line); border-radius:14px; padding:14px 16px;
+        font-size:18px; font-weight:600; color:var(--ink); box-shadow:0 2px 0 rgba(0,0,0,.2);
+      }
+      .tick:active{ transform:translateY(2px); box-shadow:none; }
+      .tick .box{
+        flex:0 0 auto; width:34px; height:34px; border-radius:9px; border:3px solid var(--ink2);
+        display:flex; align-items:center; justify-content:center; font-size:22px; font-weight:900; color:transparent;
+      }
+      .tick.done{ border-color:var(--green); background:var(--greenbg); }
+      .tick.done .box{ background:var(--green); border-color:var(--green); color:#fff; }
+      .sched-foot{ display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:6px; }
+      .bigcount{ font-size:24px; font-weight:900; }
+      .bigcount span{ color:var(--gold); }
+      .resetbtn{
+        padding:12px 22px; font-size:18px; font-weight:800; cursor:pointer; min-height:52px;
+        background:var(--panel); color:var(--ink); border:2px solid var(--line); border-radius:12px; box-shadow:0 2px 0 rgba(0,0,0,.25);
+      }
+      .resetbtn:active{ transform:translateY(2px); box-shadow:none; }
+      .donemsg{ font-weight:800; color:var(--green); font-size:19px; }
+
+      /* stop list */
+      .stopcard{ border:2px solid var(--red); background:var(--redbg); }
+      .stopcard h3{ color:var(--red); }
+      .stopcard ul{ margin:0; padding-left:22px; display:grid; gap:9px; }
+      .doors{ display:grid; gap:12px; margin-top:18px; }
+      @media (min-width:760px){ .doors{ grid-template-columns:repeat(3,1fr); } }
+      .doors a{
+        display:flex; align-items:center; justify-content:center; text-align:center; padding:16px;
+        background:var(--panel); border:2px solid var(--line); border-radius:14px; color:var(--ink);
+        font-weight:900; font-size:19px; text-decoration:none; box-shadow:0 2px 0 rgba(0,0,0,.25); min-height:64px;
+      }
+      .doors a:active{ transform:translateY(2px); box-shadow:none; }
+      .doors a small{ display:block; font-weight:600; font-size:14px; color:var(--ink2); }
+
+      footer{ margin-top:52px; border-top:2px solid var(--line); padding-top:18px; color:var(--ink2); font-size:16px; }
+      @media print{ .langbar, .navchips, .resetbtn{ display:none; } .brandpanel{ display:block; margin-top:14px; } body{ font-size:12pt; } }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+
+      <div class="langbar" role="group" aria-label="Language">
+        <button type="button" data-lang="en" class="on">ENGLISH</button>
+        <button type="button" data-lang="ja">日本語</button>
+        <button type="button" data-lang="es">ESPAÑOL</button>
+      </div>
+
+      <p class="kicker" data-i18n="kicker">SG Camera DIY Maintenance · Nikon · Canon · Sony</p>
+      <h1 data-i18n="h1">Clean it yourself. Keep it shooting.</h1>
+      <p class="lede" data-i18n="lede">A working photographer's bench book for safe DIY camera care — lenses, sensors, bodies, batteries and storage, with the exact menu paths for Nikon, Canon and Sony, and a clear line where DIY stops and the service center begins.</p>
+
+      <img class="heroimg" src="assets/img-01.jpg" width="1500" height="1000" alt="Hands cleaning a mirrorless camera sensor with a blue-handled swab, lenses and a blower on the bench behind" data-i18n-alt="heroAlt" />
+      <p class="herocap" data-i18n="heroCap">The wet swab pass — the last step of sensor care, never the first. Air and the built-in cleaning come before it.</p>
+
+      <nav class="navchips" aria-label="Sections">
+        <a href="#rules" data-i18n="nav1">Golden Rules</a>
+        <a href="#kit" data-i18n="nav2">The Bench Kit</a>
+        <a href="#brands" data-i18n="nav3">Brand Desks</a>
+        <a href="#routines" data-i18n="nav4">Step-by-Step</a>
+        <a href="#schedule" data-i18n="nav5">Care Schedule</a>
+        <a href="#storage" data-i18n="nav6">Batteries &amp; Storage</a>
+        <a href="#stop" data-i18n="nav7">Know Your Limit</a>
+      </nav>
+
+      <!-- ============ 1 · GOLDEN RULES ============ -->
+      <section id="rules">
+        <div class="sec-head"><span class="sec-num">01</span><h2 data-i18n="rulesH">The Golden Rules of the Bench</h2></div>
+        <p class="sec-sub" data-i18n="rulesSub">Six rules that keep a cleaning session from becoming a repair bill. They apply to every brand, every body, every time.</p>
+        <ol class="rules">
+          <li><b data-i18n="r1t">Air first, cloth last</b><span data-i18n="r1d">Always blow loose grit off before anything touches the glass. Wiping dry grit across a coating is how scratches are born.</span></li>
+          <li><b data-i18n="r2t">Never canned air on a sensor</b><span data-i18n="r2d">Gas dusters can spit propellant liquid and freeze residue onto the sensor glass. Hand blower only — your lungs and a rocket blower are the safe tools.</span></li>
+          <li><b data-i18n="r3t">Full battery before you open her up</b><span data-i18n="r3d">Mirror lock-up and cleaning mode need power. A mirror dropping mid-clean, or a shutter closing on a swab, is an expensive sound.</span></li>
+          <li><b data-i18n="r4t">Clean room, clean hands</b><span data-i18n="r4d">Work indoors, away from wind, fans and open windows. Wash and dry your hands first — skin oil is half of what you are cleaning off.</span></li>
+          <li><b data-i18n="r5t">Caps on, the second a lens comes off</b><span data-i18n="r5d">Body cap on the camera, rear cap on the lens, immediately. Most sensor dust is invited in during slow, chatty lens changes.</span></li>
+          <li><b data-i18n="r6t">If you are not sure, stop</b><span data-i18n="r6d">A dirty sensor costs a cleaning fee. A scratched sensor costs a camera. Stopping is a skill, not a defeat.</span></li>
+        </ol>
+      </section>
+
+      <!-- ============ 2 · THE BENCH KIT ============ -->
+      <section id="kit">
+        <div class="sec-head"><span class="sec-num">02</span><h2 data-i18n="kitH">The Bench Kit</h2></div>
+        <p class="sec-sub" data-i18n="kitSub">Everything on this bench is cheap, and together it costs less than one professional sensor clean. Buy the swabs in your sensor size: full-frame 24&nbsp;mm, APS-C 16&nbsp;mm.</p>
+        <div class="grid2">
+          <img class="kitimg" src="assets/img-02.jpg" width="1537" height="1407" alt="A camera cleaning kit: two rocket blowers, a lens pen, a soft brush and a storage pouch" data-i18n-alt="kitAlt" loading="lazy" />
+          <div style="display:grid; gap:18px;">
+            <div class="card">
+              <h3 data-i18n="kitYesH">On the bench</h3>
+              <ul class="tight">
+                <li data-i18n="kit1">Rocket blower — the big hand bulb. Tool number one, used in almost every job.</li>
+                <li data-i18n="kit2">Soft lens brush and a lens pen for the front element.</li>
+                <li data-i18n="kit3">Microfiber cloths — several, washed clean, each kept in its own zip bag.</li>
+                <li data-i18n="kit4">Lens cleaning fluid — drops go on the cloth, never straight on the glass.</li>
+                <li data-i18n="kit5">Sensor swabs in your sensor size, plus proper sensor cleaning fluid.</li>
+                <li data-i18n="kit6">A bright LED torch or sensor loupe — dust you cannot see is dust you cannot remove.</li>
+                <li data-i18n="kit7">Silica gel packs and a dry box or dry cabinet for storage.</li>
+              </ul>
+            </div>
+            <div class="card never">
+              <h3 data-i18n="kitNoH">Never on the bench</h3>
+              <ul class="tight">
+                <li data-i18n="no1">Canned air / gas dusters anywhere near a sensor.</li>
+                <li data-i18n="no2">Paper tissue, toilet paper, paper towels — they are full of wood fibres and grit.</li>
+                <li data-i18n="no3">Your shirt tail, however clean it feels.</li>
+                <li data-i18n="no4">Household glass cleaner, alcohol wipes, or anything from under the kitchen sink.</li>
+                <li data-i18n="no5">A used sensor swab. One swab, one cleaning, then the bin.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3 · BRAND DESKS ============ -->
+      <section id="brands">
+        <div class="sec-head"><span class="sec-num">03</span><h2 data-i18n="brandH">The Brand Desks</h2></div>
+        <p class="sec-sub" data-i18n="brandSub">Pick your brand. Every desk gives the same four things: the sensor-cleaning menu path, the dust test, the firmware path, and the brand's own warnings — the things that differ under the badge.</p>
+
+        <div class="brandtabs" role="group" aria-label="Brand">
+          <button type="button" data-brand="nikon" class="on">NIKON<small data-i18n="nikonTag">F &amp; Z mount · DSLR + mirrorless</small></button>
+          <button type="button" data-brand="canon">CANON<small data-i18n="canonTag">EF &amp; RF mount · DSLR + mirrorless</small></button>
+          <button type="button" data-brand="sony">SONY<small data-i18n="sonyTag">E mount · Alpha + camcorders</small></button>
+        </div>
+
+        <div class="card brandpanel on" id="panel-nikon">
+          <h4 data-i18n="nCleanH">Built-in sensor cleaning</h4>
+          <div class="menupath" data-i18n="mpN1">SETUP MENU → Clean image sensor → Clean now</div>
+          <p data-i18n="nCleanD">Set <b>Clean at startup/shutdown</b> to ON once, and the camera shakes dust off the filter every time you power down. Run <b>Clean now</b> before any manual work below.</p>
+          <h4 data-i18n="nLockH">Opening up a DSLR (D610, D7200 and family)</h4>
+          <div class="menupath" data-i18n="mpN2">SETUP MENU → Lock mirror up for cleaning</div>
+          <p data-i18n="nLockD">The camera refuses this command on a weak battery — that refusal is protecting you. Charge first. The mirror and the focusing screen above it are <b>never</b> to be touched: no cloth, no swab, no fingertip. Blower only, mount facing down.</p>
+          <h4 data-i18n="nDustH">Dust reference photo</h4>
+          <div class="menupath" data-i18n="mpN3">SETUP MENU → Image Dust Off ref photo</div>
+          <p data-i18n="nDustD">Shoot the reference against a plain bright surface; Nikon's NX Studio can then map those exact spots out of your photos — a rescue rope while you decide about a wet clean.</p>
+          <h4 data-i18n="nFwH">Firmware</h4>
+          <div class="menupath" data-i18n="mpN4">SETUP MENU → Firmware version</div>
+          <p data-i18n="nFwD">Note the version, compare it at the Nikon Download Center, and if you update: copy the .bin file to the <b>root</b> of a card formatted in the camera, full battery in, and do not touch the camera until it finishes.</p>
+          <a class="door" href="https://downloadcenter.nikonimglib.com/" target="_blank" rel="noopener" data-i18n="nDoor">Open the Nikon Download Center ↗</a>
+        </div>
+
+        <div class="card brandpanel" id="panel-canon">
+          <h4 data-i18n="cCleanH">Built-in sensor cleaning</h4>
+          <div class="menupath" data-i18n="mpC1">Set-up menu (yellow) → Sensor cleaning → Clean now</div>
+          <p data-i18n="cCleanD">Leave <b>Auto cleaning</b> enabled so the sensor shakes itself clean at power off. On DSLRs, <b>Clean manually</b> in the same menu raises the mirror and opens the shutter for blower and swab work — full battery, always.</p>
+          <h4 data-i18n="cDustH">Dust Delete Data</h4>
+          <div class="menupath" data-i18n="mpC2">Shooting menu → Dust Delete Data</div>
+          <p data-i18n="cDustD">Canon records where the dust sits; Digital Photo Professional (DPP) then erases those spots from your shots automatically. Take a fresh Dust Delete shot after every deep clean so the map stays honest.</p>
+          <h4 data-i18n="cWarnH">Canon's own warning</h4>
+          <p data-i18n="cWarnD">Canon calls the image sensor <b>extremely delicate</b> — and means it. Blow the rear element of EF and RF lenses before mounting: on Canon bodies the rear glass sits close to the shutter, and grit rides in on it. If a swab pass leaves streaks twice in a row, that is Canon telling you the job belongs to a service bench.</p>
+          <h4 data-i18n="cFwH">Firmware</h4>
+          <div class="menupath" data-i18n="mpC3">Set-up menu (yellow) → Firmware ver.</div>
+          <p data-i18n="cFwD">Updates arrive as a .FIR file: card formatted in-camera, file in the root, or update through EOS Utility. Check your model's page at Canon Support.</p>
+          <a class="door" href="https://www.usa.canon.com/internet/portal/us/home/support" target="_blank" rel="noopener" data-i18n="cDoor">Open Canon Support ↗</a>
+        </div>
+
+        <div class="card brandpanel" id="panel-sony">
+          <h4 data-i18n="sCleanH">Cleaning mode</h4>
+          <div class="menupath" data-i18n="mpS1">MENU → Setup → Cleaning Mode</div>
+          <p data-i18n="sCleanD">Cleaning Mode vibrates the sensor to shake dust loose — run it first, then test. Mirrorless sensors sit exposed the moment the lens comes off, so work with the mount facing down and the body cap ready in your other hand.</p>
+          <h4 data-i18n="sIbisH">The floating sensor — Sony's special warning</h4>
+          <p data-i18n="sIbisD">On Alpha bodies the sensor floats on the in-body stabiliser. Before any swab touches it: <b>power OFF</b>, wait a moment for the sensor to settle, hold the body steady on the bench, and let the swab <b>glide</b> — never press, never scrub. A floating sensor pushed hard is a service-center story.</p>
+          <h4 data-i18n="sShutterH">Anti-dust shutter</h4>
+          <p data-i18n="sShutterD">Many newer Alpha bodies can close the shutter curtain when powered off — find <b>Shutter When Pwr OFF</b> in the Setup menu and turn it on. It keeps dust out during lens changes. But closed shutter blades are thin and fragile: look, never poke.</p>
+          <h4 data-i18n="sFwH">Firmware</h4>
+          <div class="menupath" data-i18n="mpS2">MENU → Setup → Version</div>
+          <p data-i18n="sFwD">Check the body and lens versions here. Sony updates arrive through Sony Support downloads — some models step through an intermediate version first, so read the update page for <b>your</b> model to the end before starting. Battery at three bars or more, and never pull power mid-update.</p>
+          <a class="door" href="http://www.sony.net/SonyInfo/Support/" target="_blank" rel="noopener" data-i18n="sDoor">Open Sony Support ↗</a>
+        </div>
+      </section>
+
+      <!-- ============ 4 · STEP BY STEP ============ -->
+      <section id="routines">
+        <div class="sec-head"><span class="sec-num">04</span><h2 data-i18n="stepsH">Step-by-Step at the Bench</h2></div>
+        <p class="sec-sub" data-i18n="stepsSub">Four jobs, in the order a careful pair of hands does them. Gentle beats thorough — you can always make a second pass; you cannot un-scratch glass.</p>
+        <div class="grid2">
+          <div class="card">
+            <img class="stepimg" src="assets/img-03.jpg" width="1024" height="683" alt="A gloved hand wiping a camera lens front element with a white microfiber cloth" data-i18n-alt="lensAlt" loading="lazy" />
+            <h3 data-i18n="lensH">Job 1 · Clean a lens</h3>
+            <ol class="steps">
+              <li data-i18n="l1"><b>Blow first.</b> Lens facing down, blow across the front element so dust falls away from the glass, not into the barrel.</li>
+              <li data-i18n="l2"><b>Brush.</b> Soft brush, light strokes from the centre outward. Grit still sitting there is why the cloth comes last.</li>
+              <li data-i18n="l3"><b>Wipe.</b> Lens pen, or microfiber with one drop of fluid on the cloth — small circles, centre to edge, almost no pressure.</li>
+              <li data-i18n="l4"><b>The rear element too.</b> Dust on the rear glass shows in photos far more than dust on the front. Same order: blow, brush, wipe.</li>
+              <li data-i18n="l5"><b>Inspect.</b> Tilt the lens under a bright light. Still dirty? Repeat the air — never add pressure.</li>
+            </ol>
+          </div>
+          <div class="card">
+            <h3 data-i18n="dustH">Job 2 · The f/16 dust test</h3>
+            <ol class="steps">
+              <li data-i18n="d1"><b>Set up.</b> Your sharpest lens on, aperture f/16 to f/22, lowest ISO, exposure about a second.</li>
+              <li data-i18n="d2"><b>Shoot a plain bright surface</b> — white wall or clear sky — and wave the camera gently during the exposure so the wall itself blurs away.</li>
+              <li data-i18n="d3"><b>Zoom to 100%</b> on the computer. Grey blobs that sit in the same place, frame after frame, are sensor dust showing its address.</li>
+              <li data-i18n="d4"><b>Judge honestly.</b> Dust shows at f/16 first. If f/8 is clean and you rarely stop down further, the built-in cleaning and a blower may be all you need today.</li>
+            </ol>
+            <h3 style="margin-top:26px;" data-i18n="bodyH">Job 3 · Body, finder &amp; contacts</h3>
+            <ol class="steps">
+              <li data-i18n="b1"><b>Body and grip:</b> dry microfiber, slightly damp only for stubborn grime on rubber — keep moisture away from seams and doors.</li>
+              <li data-i18n="b2"><b>Viewfinder &amp; screen:</b> blower, then the lens pen's brush. Eyepiece cups trap grit — pop them off if your model allows and blow underneath.</li>
+              <li data-i18n="b3"><b>Mounts &amp; contacts:</b> dry-wipe only, with a clean microfiber. No fluid, no erasers, no abrasives on gold contacts — ever.</li>
+              <li data-i18n="b4"><b>Hot shoe &amp; sockets:</b> blow out grit, check the strap lugs are tight, and work every dial a few turns to keep them free.</li>
+            </ol>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:18px;">
+          <h3 data-i18n="sensH">Job 4 · Clean the sensor — blower first, swab last</h3>
+          <ol class="steps">
+            <li data-i18n="s1"><b>Prepare.</b> Battery full or AC power. Run the camera's built-in cleaning (your Brand Desk above), then do the f/16 test again — half of all "dirty sensors" end here.</li>
+            <li data-i18n="s2"><b>Open up.</b> DSLR: Lock mirror up for cleaning (Nikon) or Clean manually (Canon). Mirrorless: remove the lens. Body on the bench, mount facing down.</li>
+            <li data-i18n="s3"><b>Blow.</b> Rocket blower held just outside the mount — never inside, never touching — short puffs while gravity helps the dust fall out. Test again.</li>
+            <li data-i18n="s4"><b>Swab, only if spots remain.</b> Correct-size swab, one or two drops of sensor fluid on the swab's edge — never on the sensor. One smooth pass across, flip the swab, one pass back. Sony owners: power off, sensor settled, glide — do not press.</li>
+            <li data-i18n="s5"><b>Verify.</b> Lens back on, f/16 test again. Still spotted after two swabs? Stop. That is the service center's job now, and stopping here is exactly what this guide is for.</li>
+          </ol>
+          <div class="warnbox" data-i18n="sensWarn"><b>Bench warning:</b> one swab, one cleaning — never reuse a swab, never use a dry swab on a dry sensor, and never let anything except a proper sensor swab touch the glass. What you are wiping is the filter over the sensor, and it forgives patience but not force.</div>
+        </div>
+      </section>
+
+      <!-- ============ 5 · CARE SCHEDULE ============ -->
+      <section id="schedule">
+        <div class="sec-head"><span class="sec-num">05</span><h2 data-i18n="schedH">The Care Schedule</h2></div>
+        <p class="sec-sub" data-i18n="schedSub">Little and often beats the yearly panic-clean. Tap each job as you finish it — the counter keeps score while you work.</p>
+
+        <div class="sched-group">
+          <h3><span data-i18n="g1H">After every shoot</span><span class="cnt" data-cnt="g1">0 / 5</span></h3>
+          <div class="ticks" data-group="g1">
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g1a">Blow dust off the front and rear glass; caps back on both ends</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g1b">Wipe the body and grip down with a dry microfiber</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g1c">Run the built-in sensor cleaning once</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g1d">Photos copied to two places before the card is formatted</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g1e">Batteries on charge, ready for the next call</span></button>
+          </div>
+        </div>
+
+        <div class="sched-group">
+          <h3><span data-i18n="g2H">Every month</span><span class="cnt" data-cnt="g2">0 / 5</span></h3>
+          <div class="ticks" data-group="g2">
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g2a">The f/16 dust test — know your sensor's true state</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g2b">Clean the viewfinder eyepiece and the rear screen</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g2c">Dry-wipe lens mounts and contacts on body and lenses</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g2d">Check strap lugs, tripod socket and hot shoe for grit and play</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g2e">Check dry-box humidity — aim for 40–50% — and refresh the silica gel</span></button>
+          </div>
+        </div>
+
+        <div class="sched-group">
+          <h3><span data-i18n="g3H">Twice a year</span><span class="cnt" data-cnt="g3">0 / 4</span></h3>
+          <div class="ticks" data-group="g3">
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g3a">Check firmware on body and lenses; update if a new version waits</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g3b">Shine a torch through every lens and inspect for fungus</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g3c">Vacuum the camera bag out — bags collect the dust you then carry to the sensor</span></button>
+            <button type="button" class="tick"><span class="box">✓</span><span data-i18n="g3d">Test every battery; retire any that swell, overheat or fade fast</span></button>
+          </div>
+        </div>
+
+        <div class="sched-foot">
+          <div class="bigcount"><span id="doneCount">0</span> / 14 <span data-i18n="doneWord">jobs done</span></div>
+          <button type="button" class="resetbtn" id="resetTicks" data-i18n="resetBtn">Start again</button>
+          <span class="donemsg" id="doneMsg" hidden data-i18n="doneMsg">Bench is clean. Camera is happy. 🎉</span>
+        </div>
+      </section>
+
+      <!-- ============ 6 · BATTERIES & STORAGE ============ -->
+      <section id="storage">
+        <div class="sec-head"><span class="sec-num">06</span><h2 data-i18n="storH">Batteries, Cards &amp; Storage</h2></div>
+        <p class="sec-sub" data-i18n="storSub">Most camera funerals are not dramatic — they are a swollen battery, a corrupted card, or white fungus threads quietly eating a lens in a damp cupboard.</p>
+        <div class="grid3">
+          <div class="card">
+            <h3 data-i18n="batH">Batteries</h3>
+            <ul class="tight">
+              <li data-i18n="bat1">For a long rest, store lithium batteries at roughly half charge — full or empty both age them faster.</li>
+              <li data-i18n="bat2">Never leave batteries in a hot car or on a sunny dashboard.</li>
+              <li data-i18n="bat3">A battery that swells, bulges its case or will not sit flat is retired the same day. No exceptions, no "one more shoot".</li>
+              <li data-i18n="bat4">Contacts: dry-wipe only. Charge with the maker's charger where you can.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 data-i18n="cardH">Memory cards</h3>
+            <ul class="tight">
+              <li data-i18n="card1">Format cards in the camera that will shoot them — not on the computer.</li>
+              <li data-i18n="card2">A card that throws one error gets retired, not forgiven. Cards are cheap; a wedding is not.</li>
+              <li data-i18n="card3">Label and rotate your cards so wear spreads evenly, and keep them in a hard case, not a pocket.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 data-i18n="humH">Humidity &amp; fungus</h3>
+            <ul class="tight">
+              <li data-i18n="hum1">In rainy-season Japan, store gear in a dry cabinet or a sealed box with silica gel at 40–50% humidity.</li>
+              <li data-i18n="hum2">Fungus etches lens coatings permanently — there is no cleaning it back. Prevention is the only cure there is.</li>
+              <li data-i18n="hum3">The best anti-fungus medicine is use: take the gear out, let light and air through it, shoot something.</li>
+              <li data-i18n="hum4">Gear that got rained on dries in the open air first — never sealed wet into the bag.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 7 · KNOW YOUR LIMIT ============ -->
+      <section id="stop">
+        <div class="sec-head"><span class="sec-num">07</span><h2 data-i18n="stopH">Know Your Limit</h2></div>
+        <p class="sec-sub" data-i18n="stopSub">DIY ends where the screwdriver begins. If your camera shows any of these, the kindest thing your hands can do is carry it to the maker's service center.</p>
+        <div class="card stopcard">
+          <h3 data-i18n="stopCardH">Stop — service center jobs</h3>
+          <ul>
+            <li data-i18n="stop1">Fungus threads or haze inside a lens — between the elements is not your bench.</li>
+            <li data-i18n="stop2">Error codes that return after a clean and a fresh battery — Nikon "Err", Canon Err 01 / Err 99, a Sony camera error message.</li>
+            <li data-i18n="stop3">A smear or scratch on the sensor that two proper swabs did not move.</li>
+            <li data-i18n="stop4">Water, seawater or sand inside the body, or a shutter and mirror that sound wrong.</li>
+            <li data-i18n="stop5">Anything that needs the body or a lens opened. The warranty and the weather-sealing both live on the far side of those screws.</li>
+          </ul>
+        </div>
+        <div class="doors">
+          <a href="https://downloadcenter.nikonimglib.com/" target="_blank" rel="noopener">NIKON<small data-i18n="doorSub1">Download Center — firmware &amp; manuals</small></a>
+          <a href="https://www.usa.canon.com/internet/portal/us/home/support" target="_blank" rel="noopener">CANON<small data-i18n="doorSub2">Support — drivers, firmware &amp; manuals</small></a>
+          <a href="http://www.sony.net/SonyInfo/Support/" target="_blank" rel="noopener">SONY<small data-i18n="doorSub3">Support — pick your country, then your model</small></a>
+        </div>
+      </section>
+
+      <footer>
+        <p data-i18n="foot">Built for photographers who would rather be shooting than repairing. Menu names follow the makers' manuals; your model's manual always has the final word. — SG CAMERA DIY MAINTENANCE</p>
+      </footer>
+    </main>
+
+    <script>
+      /* English is snapshotted from the page itself; JA / ES live here. */
+      var T = { en: {}, ja: {}, es: {} };
+
+      T.ja = {
+        kicker:"SG CAMERA DIY MAINTENANCE · ニコン · キヤノン · ソニー",
+        h1:"自分で手入れして、撮り続けよう。",
+        lede:"働く写真家のための、安全なDIYカメラケアの実践書です。レンズ、センサー、ボディ、バッテリー、保管まで。ニコン・キヤノン・ソニーの正確なメニュー経路と、「ここから先はサービスセンター」という一線まで、はっきり書きました。",
+        heroAlt:"ブルーの柄のスワブでミラーレスカメラのセンサーを清掃する手。後ろのベンチにはレンズとブロワーが並ぶ",
+        heroCap:"ウェットスワブの一拭き——センサーケアの最後の一手であって、最初の一手ではありません。その前に、エアと内蔵クリーニングが来ます。",
+        nav1:"黄金ルール", nav2:"ベンチキット", nav3:"ブランドデスク", nav4:"手順ガイド", nav5:"ケアスケジュール", nav6:"バッテリーと保管", nav7:"限界を知る",
+        rulesH:"ベンチの黄金ルール",
+        rulesSub:"清掃が修理代に化けないための6つのルール。ブランドもボディも問わず、毎回守るものです。",
+        r1t:"エアが先、布は最後", r1d:"何かがガラスに触れる前に、必ずブロワーで砂やホコリを吹き飛ばす。乾いた砂粒を引きずる拭き方が、コーティングの傷の生まれ方です。",
+        r2t:"センサーに缶エアは絶対ダメ", r2d:"エアダスターは噴射剤の液体を吐き、センサーガラスに凍った跡を残すことがあります。使うのはハンドブロワーだけ。ロケットブロワーが安全な道具です。",
+        r3t:"開ける前にバッテリー満充電", r3d:"ミラーアップもクリーニングモードも電力が必要です。途中でミラーが落ちたり、スワブの上でシャッターが閉じたりすれば、高くつく音がします。",
+        r4t:"部屋も手も清潔に", r4d:"風や扇風機、開いた窓から離れた室内で作業を。まず手を洗って乾かす——皮脂こそ、あなたが落とそうとしている汚れの半分です。",
+        r5t:"レンズを外した瞬間、キャップを", r5d:"ボディキャップをカメラに、リアキャップをレンズに、即座に。センサーのホコリの大半は、のんびりおしゃべりしながらのレンズ交換で招き入れたものです。",
+        r6t:"迷ったら、手を止める", r6d:"汚れたセンサーは清掃料金で済みます。傷ついたセンサーはカメラ一台分です。止まることは敗北ではなく、技術です。",
+        kitH:"ベンチキット",
+        kitSub:"このベンチの道具はどれも安く、全部そろえてもプロのセンサークリーニング1回分より安上がりです。スワブは自分のセンサーサイズで：フルサイズ24mm、APS-C 16mm。",
+        kitAlt:"カメラ清掃キット：ロケットブロワー2本、レンズペン、柔らかいブラシ、収納ポーチ",
+        kitYesH:"ベンチに置くもの",
+        kit1:"ロケットブロワー——大きなハンドバルブ。一番の道具で、ほぼすべての作業に登場します。",
+        kit2:"柔らかいレンズブラシと、フロントエレメント用のレンズペン。",
+        kit3:"マイクロファイバークロス——洗った清潔なものを数枚、それぞれジップ袋に分けて保管。",
+        kit4:"レンズクリーニング液——液はガラスに直接ではなく、布に落とします。",
+        kit5:"自分のセンサーサイズのセンサースワブと、専用のセンサークリーニング液。",
+        kit6:"明るいLEDライトかセンサールーペ——見えないホコリは、取れません。",
+        kit7:"シリカゲルと、保管用のドライボックスまたは防湿庫。",
+        kitNoH:"ベンチに置かないもの",
+        no1:"センサーの近くでの缶エア／エアダスター。",
+        no2:"ティッシュ、トイレットペーパー、ペーパータオル——木の繊維と砂粒のかたまりです。",
+        no3:"どんなに清潔に感じても、着ているシャツの裾。",
+        no4:"家庭用ガラスクリーナー、アルコールウェットティッシュ、台所の流しの下にあるもの一切。",
+        no5:"使い回しのセンサースワブ。1本で1回清掃したら、ゴミ箱へ。",
+        brandH:"ブランドデスク",
+        brandSub:"自分のブランドを選んでください。どのデスクにも同じ4つがあります：センサークリーニングのメニュー経路、ダストテスト、ファームウェアの経路、そしてバッジの下で違う、そのブランド自身の警告です。",
+        nikonTag:"F・Zマウント · 一眼レフ＋ミラーレス", canonTag:"EF・RFマウント · 一眼レフ＋ミラーレス", sonyTag:"Eマウント · αシリーズ＋ビデオカメラ",
+        mpN1:"セットアップメニュー → イメージセンサークリーニング → クリーニング実行",
+        nCleanH:"内蔵センサークリーニング",
+        nCleanD:"<b>クリーニング時期</b>を「電源オフ時」に設定しておけば、電源を切るたびにカメラがフィルターのホコリを振るい落とします。下の手作業の前に、まず<b>クリーニング実行</b>を。",
+        mpN2:"セットアップメニュー → ミラーアップクリーニング",
+        nLockH:"一眼レフを開ける（D610、D7200系）",
+        nLockD:"バッテリーが弱いとこのコマンドは受け付けません——その拒否があなたを守っています。まず充電を。ミラーとその上のフォーカシングスクリーンは<b>絶対に</b>触らないこと：布もスワブも指先もダメ。ブロワーのみ、マウントを下向きに。",
+        mpN3:"セットアップメニュー → ゴミ取りリファレンス撮影",
+        nDustH:"ゴミ取りリファレンス撮影",
+        nDustD:"明るい無地の面に向けてリファレンスを撮れば、ニコンのNX Studioがそのホコリの位置を写真から除去できます。ウェットクリーニングを決めるまでの、助け綱です。",
+        mpN4:"セットアップメニュー → ファームウェアのバージョン",
+        nFwH:"ファームウェア",
+        nFwD:"バージョンを控え、ニコンDownload Centerで比べます。更新するときは：.binファイルをカメラでフォーマットしたカードの<b>ルート</b>にコピー、満充電のバッテリーを入れ、終わるまでカメラに触らないこと。",
+        nDoor:"ニコン Download Center を開く ↗",
+        mpC1:"設定メニュー（黄）→ センサークリーニング → クリーニング実行",
+        cCleanH:"内蔵センサークリーニング",
+        cCleanD:"<b>自動クリーニング</b>は有効のままに——電源オフ時にセンサーが自動で振動清掃します。一眼レフでは同じメニューの<b>手動クリーニング</b>でミラーが上がりシャッターが開きます。ブロワーとスワブの作業は、いつも満充電で。",
+        mpC2:"撮影メニュー → ダストデリートデータ取得",
+        cDustH:"ダストデリートデータ",
+        cDustD:"キヤノンはホコリの位置を記録し、Digital Photo Professional（DPP）が写真からそのシミを自動で消します。深い清掃のたびに新しいダストデリートデータを取り直し、地図を正直に保ちましょう。",
+        cWarnH:"キヤノン自身の警告",
+        cWarnD:"キヤノンはイメージセンサーを<b>非常にデリケート</b>と呼びます——本気です。EF・RFレンズはマウント前にリアエレメントを吹くこと：キヤノンのボディではリアガラスがシャッターに近く、砂粒はそのガラスに乗って入ってきます。スワブで2回続けてスジが残るなら、それは「この仕事はサービスベンチのもの」というキヤノンからの合図です。",
+        mpC3:"設定メニュー（黄）→ ファームウェアバージョン",
+        cFwH:"ファームウェア",
+        cFwD:"更新は.FIRファイルで届きます：カメラでフォーマットしたカードのルートに入れるか、EOS Utility経由で。自分のモデルのページはキヤノンサポートで確認を。",
+        cDoor:"キヤノンサポートを開く ↗",
+        mpS1:"MENU → セットアップ → クリーニングモード",
+        sCleanH:"クリーニングモード",
+        sCleanD:"クリーニングモードはセンサーを振動させてホコリを落とします——まずこれを実行してからテストを。ミラーレスのセンサーはレンズを外した瞬間にむき出しです。マウントを下向きにし、もう一方の手にボディキャップを用意して作業しましょう。",
+        sIbisH:"浮いているセンサー——ソニー特有の警告",
+        sIbisD:"αボディのセンサーは手ブレ補正機構の上に浮いています。スワブが触れる前に：<b>電源OFF</b>、センサーが静止するまで少し待つ、ボディをベンチにしっかり固定、スワブは<b>滑らせる</b>——押さない、こすらない。浮いたセンサーを力で押す話は、サービスセンター行きの話です。",
+        sShutterH:"防塵シャッター",
+        sShutterD:"最近のαボディの多くは、電源オフ時にシャッター幕を閉じられます——セットアップメニューの<b>電源OFF時のシャッター</b>をONに。レンズ交換時のホコリ侵入を防ぎます。ただし閉じたシャッター幕は薄くて壊れやすいもの：見るだけ、絶対に突かないこと。",
+        mpS2:"MENU → セットアップ → バージョン",
+        sFwH:"ファームウェア",
+        sFwD:"ここでボディとレンズのバージョンを確認します。ソニーの更新はサポートのダウンロードから——モデルによっては途中のバージョンを一段踏む必要があるので、始める前に<b>自分のモデル</b>の更新ページを最後まで読むこと。バッテリーは3目盛り以上、更新中の電源断は厳禁です。",
+        sDoor:"ソニーサポートを開く ↗",
+        stepsH:"ベンチの手順ガイド",
+        stepsSub:"4つの仕事を、慎重な手の順番通りに。徹底より、やさしさです。二度目のパスはいつでもできますが、ガラスの傷は戻せません。",
+        lensAlt:"白いマイクロファイバークロスでカメラレンズの前玉を拭く手袋の手",
+        lensH:"仕事1 · レンズを清掃する",
+        l1:"<b>まずブロワー。</b>レンズを下向きにし、前玉を横切るように吹いて、ホコリをガラスから落とす——バレルの中へ送り込まない。",
+        l2:"<b>ブラシ。</b>柔らかいブラシで、中心から外へ軽くなでる。まだ残っている砂粒こそ、布が最後に来る理由です。",
+        l3:"<b>拭く。</b>レンズペン、または布にクリーニング液を1滴——小さな円を描き、中心から縁へ、力はほぼゼロで。",
+        l4:"<b>リアエレメントも。</b>後ろのガラスのホコリは、前のガラスよりずっと写真に写ります。順番は同じ：吹く、払う、拭く。",
+        l5:"<b>点検。</b>明るい光の下でレンズを傾ける。まだ汚れている？ 力を足すのではなく、エアを繰り返します。",
+        dustH:"仕事2 · f/16ダストテスト",
+        d1:"<b>準備。</b>一番シャープなレンズを付け、絞りf/16〜f/22、最低ISO、露光は約1秒。",
+        d2:"<b>明るい無地を撮る</b>——白い壁か晴れた空——露光中にカメラをそっと揺らし、壁そのものをぼかして消します。",
+        d3:"<b>パソコンで100%に拡大。</b>何枚撮っても同じ場所に居座る灰色のシミが、住所を名乗ったセンサーのホコリです。",
+        d4:"<b>正直に判断。</b>ホコリはまずf/16で見えます。f/8がきれいで、それ以上絞ることが滅多にないなら、今日は内蔵クリーニングとブロワーで十分かもしれません。",
+        bodyH:"仕事3 · ボディ、ファインダー、接点",
+        b1:"<b>ボディとグリップ：</b>乾いたマイクロファイバーで。ゴムのしつこい汚れだけ、わずかに湿らせて——継ぎ目や蓋に水分を近づけないこと。",
+        b2:"<b>ファインダーと液晶：</b>ブロワー、それからレンズペンのブラシ。アイカップは砂粒の溜まり場——外せるモデルは外して下を吹きます。",
+        b3:"<b>マウントと接点：</b>乾拭きのみ、清潔なマイクロファイバーで。金の接点に液も消しゴムも研磨剤も、絶対に使わない。",
+        b4:"<b>ホットシューとソケット：</b>砂を吹き出し、ストラップ金具の締まりを確認し、すべてのダイヤルを数回まわして固着を防ぎます。",
+        sensH:"仕事4 · センサーを清掃する——ブロワーが先、スワブは最後",
+        s1:"<b>準備。</b>満充電かAC電源。カメラの内蔵クリーニング（上のブランドデスク）を実行し、もう一度f/16テスト——「汚れたセンサー」の半分はここで終わります。",
+        s2:"<b>開ける。</b>一眼レフ：ミラーアップクリーニング（ニコン）／手動クリーニング（キヤノン）。ミラーレス：レンズを外す。ボディはベンチに、マウントを下向きに。",
+        s3:"<b>吹く。</b>ロケットブロワーはマウントのすぐ外——中に入れない、触れない——短いプッシュで、重力にホコリを落とさせます。再度テスト。",
+        s4:"<b>スワブは、シミが残ったときだけ。</b>正しいサイズのスワブに、センサー液を縁へ1〜2滴——センサーに直接は絶対に落とさない。一方向へなめらかに一拭き、スワブを返してもう一拭き。ソニーの方へ：電源オフ、センサー静止、滑らせる——押さない。",
+        s5:"<b>確認。</b>レンズを戻し、再度f/16テスト。スワブ2本でも取れないシミが残るなら、止める。そこからはサービスセンターの仕事です——ここで止まることこそ、このガイドの存在理由です。",
+        sensWarn:"<b>ベンチの警告：</b>スワブは1本で1回——使い回し禁止、乾いたスワブで乾いたセンサーを拭くのも禁止、ガラスに触れていいのは正規のセンサースワブだけです。あなたが拭いているのはセンサーの上のフィルターで、忍耐は許しても力は許しません。",
+        schedH:"ケアスケジュール",
+        schedSub:"こまめに少しずつが、年に一度の大掃除パニックに勝ります。終わった仕事からタップしてください——作業中、カウンターが数えてくれます。",
+        g1H:"撮影のたびに", g1a:"前と後ろのガラスのホコリを吹き飛ばし、両端にキャップを戻す", g1b:"ボディとグリップを乾いたマイクロファイバーで拭く", g1c:"内蔵センサークリーニングを1回実行する", g1d:"カードをフォーマットする前に、写真を2か所へコピーする", g1e:"バッテリーを充電し、次の出番に備える",
+        g2H:"毎月", g2a:"f/16ダストテスト——センサーの本当の状態を知る", g2b:"ファインダーの接眼部と背面液晶を清掃する", g2c:"ボディとレンズのマウントと接点を乾拭きする", g2d:"ストラップ金具、三脚ネジ、ホットシューの砂と緩みを確認する", g2e:"防湿ボックスの湿度を確認——目安は40〜50%——シリカゲルを交換・再生する",
+        g3H:"半年に一度", g3a:"ボディとレンズのファームウェアを確認し、新しい版があれば更新する", g3b:"すべてのレンズにライトを通し、カビを点検する", g3c:"カメラバッグを掃除機で吸う——バッグに溜まったホコリが、やがてセンサーへ運ばれます", g3d:"すべてのバッテリーをテストし、膨らみ・過熱・急激な劣化があるものは引退させる",
+        doneWord:"件 完了", resetBtn:"最初からやり直す", doneMsg:"ベンチは清潔。カメラもご機嫌です。🎉",
+        storH:"バッテリー、カード、保管",
+        storSub:"カメラの最期はたいてい地味なものです——膨らんだバッテリー、壊れたカード、あるいは湿った戸棚の中でレンズを静かに食べる白いカビの糸。",
+        batH:"バッテリー",
+        bat1:"長期保管はリチウムバッテリーを半分ほどの充電で——満充電も空っぽも、劣化を早めます。",
+        bat2:"バッテリーを熱い車内や日なたのダッシュボードに置きっぱなしにしない。",
+        bat3:"膨らんだ、ケースがふくらんだ、平らに置けないバッテリーは、その日のうちに引退。例外なし、「あと1回だけ」もなし。",
+        bat4:"接点は乾拭きのみ。充電はなるべくメーカーの充電器で。",
+        cardH:"メモリーカード",
+        card1:"カードのフォーマットは、撮影するカメラの中で——パソコンではしない。",
+        card2:"一度でもエラーを出したカードは、許さず引退させます。カードは安い。結婚式は安くない。",
+        card3:"カードにラベルを貼ってローテーションし、摩耗を均等に。保管はポケットではなくハードケースへ。",
+        humH:"湿度とカビ",
+        hum1:"梅雨の日本では、防湿庫か、シリカゲルを入れた密閉ボックスで湿度40〜50%に保管を。",
+        hum2:"カビはレンズのコーティングを永久に蝕みます——磨いて戻すことはできません。予防こそ唯一の治療です。",
+        hum3:"最良の防カビ薬は「使うこと」：機材を外に出し、光と風を通して、何かを撮る。",
+        hum4:"雨に濡れた機材は、まず外気で乾かす——濡れたままバッグに密封しない。",
+        stopH:"限界を知る",
+        stopSub:"DIYはドライバーが必要になった時点で終わります。こんな症状が出たら、手にできる一番の親切は、メーカーのサービスセンターへ運ぶことです。",
+        stopCardH:"ストップ——サービスセンターの仕事",
+        stop1:"レンズ内部のカビの糸や曇り——エレメントの間は、あなたのベンチではありません。",
+        stop2:"清掃と新しいバッテリーでも戻ってくるエラーコード——ニコンの「Err」、キヤノンのErr 01／Err 99、ソニーのカメラエラー表示。",
+        stop3:"正しいスワブ2本でも動かなかった、センサーの汚れや傷。",
+        stop4:"ボディ内部への水・海水・砂の侵入、シャッターやミラーの異音。",
+        stop5:"ボディやレンズを開ける必要があるものすべて。保証も防塵防滴も、そのネジの向こう側に生きています。",
+        doorSub1:"Download Center——ファームウェアとマニュアル", doorSub2:"サポート——ドライバー、ファームウェア、マニュアル", doorSub3:"サポート——国を選び、モデルを選ぶ",
+        foot:"修理より撮影が好きな写真家のために作りました。メニュー名はメーカーのマニュアルに沿っていますが、最後に頼るのはいつも自分のモデルのマニュアルです。—— SG CAMERA DIY MAINTENANCE"
+      };
+
+      T.es = {
+        kicker:"SG CAMERA DIY MAINTENANCE · Nikon · Canon · Sony",
+        h1:"Límpiala tú mismo. Sigue fotografiando.",
+        lede:"El libro de banco de un fotógrafo en activo para el cuidado casero y seguro de la cámara: lentes, sensores, cuerpos, baterías y almacenamiento, con las rutas exactas de menú para Nikon, Canon y Sony, y la línea clara donde termina el bricolaje y empieza el servicio técnico.",
+        heroAlt:"Manos limpiando el sensor de una cámara sin espejo con un hisopo de mango azul, con lentes y una pera de aire en el banco detrás",
+        heroCap:"La pasada con el hisopo húmedo: el último paso del cuidado del sensor, nunca el primero. Antes van el aire y la limpieza integrada.",
+        nav1:"Reglas de Oro", nav2:"El Kit de Banco", nav3:"Mesas de Marca", nav4:"Paso a Paso", nav5:"Calendario de Cuidado", nav6:"Baterías y Almacenamiento", nav7:"Conoce tu Límite",
+        rulesH:"Las Reglas de Oro del Banco",
+        rulesSub:"Seis reglas que evitan que una limpieza se convierta en una factura de reparación. Valen para toda marca, todo cuerpo, siempre.",
+        r1t:"Aire primero, paño al final", r1d:"Sopla siempre la arenilla suelta antes de que nada toque el cristal. Arrastrar arena seca sobre un recubrimiento es como nacen los arañazos.",
+        r2t:"Nunca aire enlatado sobre un sensor", r2d:"Los sopladores de gas pueden escupir líquido propelente y dejar residuos congelados sobre el cristal del sensor. Solo pera de aire manual: tus pulmones y una pera rocket son las herramientas seguras.",
+        r3t:"Batería llena antes de abrirla", r3d:"El bloqueo de espejo y el modo de limpieza necesitan energía. Un espejo que cae a mitad de limpieza, o un obturador que se cierra sobre un hisopo, es un sonido muy caro.",
+        r4t:"Cuarto limpio, manos limpias", r4d:"Trabaja en interiores, lejos del viento, ventiladores y ventanas abiertas. Lávate y sécate las manos primero: la grasa de la piel es la mitad de lo que estás limpiando.",
+        r5t:"Tapas puestas, en el segundo en que sale un lente", r5d:"Tapa de cuerpo en la cámara, tapa trasera en el lente, de inmediato. Casi todo el polvo del sensor entra durante cambios de lente lentos y conversados.",
+        r6t:"Si no estás seguro, detente", r6d:"Un sensor sucio cuesta una limpieza. Un sensor rayado cuesta una cámara. Detenerse es una habilidad, no una derrota.",
+        kitH:"El Kit de Banco",
+        kitSub:"Todo lo de este banco es barato, y junto cuesta menos que una sola limpieza profesional de sensor. Compra los hisopos en el tamaño de tu sensor: formato completo 24&nbsp;mm, APS-C 16&nbsp;mm.",
+        kitAlt:"Un kit de limpieza de cámara: dos peras de aire rocket, un lápiz para lentes, un cepillo suave y una bolsa",
+        kitYesH:"Sobre el banco",
+        kit1:"Pera de aire rocket, la grande de mano. La herramienta número uno, presente en casi todo trabajo.",
+        kit2:"Cepillo suave para lentes y un lápiz de limpieza para el elemento frontal.",
+        kit3:"Paños de microfibra: varios, lavados y limpios, cada uno en su propia bolsa con cierre.",
+        kit4:"Líquido limpiador de lentes: las gotas van en el paño, nunca directo sobre el cristal.",
+        kit5:"Hisopos para sensor en tu tamaño, más líquido limpiador de sensores adecuado.",
+        kit6:"Una linterna LED potente o lupa de sensor: el polvo que no ves es polvo que no quitas.",
+        kit7:"Paquetes de gel de sílice y una caja seca o gabinete seco para guardar el equipo.",
+        kitNoH:"Nunca sobre el banco",
+        no1:"Aire enlatado o sopladores de gas cerca de un sensor.",
+        no2:"Papel tisú, papel higiénico, toallas de papel: están llenos de fibras de madera y arenilla.",
+        no3:"La cola de tu camisa, por limpia que se sienta.",
+        no4:"Limpiacristales doméstico, toallitas con alcohol, o cualquier cosa de debajo del fregadero.",
+        no5:"Un hisopo de sensor usado. Un hisopo, una limpieza, y a la basura.",
+        brandH:"Las Mesas de Marca",
+        brandSub:"Elige tu marca. Cada mesa da lo mismo cuatro cosas: la ruta de menú para limpiar el sensor, la prueba de polvo, la ruta del firmware, y las advertencias propias de la marca, lo que cambia bajo el logotipo.",
+        nikonTag:"Montura F y Z · Réflex + sin espejo", canonTag:"Montura EF y RF · Réflex + sin espejo", sonyTag:"Montura E · Alpha + videocámaras",
+        mpN1:"MENÚ CONFIGURACIÓN → Limpiar sensor de imagen → Limpiar ahora",
+        nCleanH:"Limpieza integrada del sensor",
+        nCleanD:"Activa <b>Limpiar al encender/apagar</b> una vez, y la cámara sacudirá el polvo del filtro cada vez que la apagues. Ejecuta <b>Limpiar ahora</b> antes de cualquier trabajo manual de abajo.",
+        mpN2:"MENÚ CONFIGURACIÓN → Bloquear espejo para limpieza",
+        nLockH:"Abrir una réflex (D610, D7200 y familia)",
+        nLockD:"La cámara rechaza este comando con la batería débil, y ese rechazo te protege. Carga primero. El espejo y la pantalla de enfoque sobre él <b>nunca</b> se tocan: ni paño, ni hisopo, ni la punta del dedo. Solo la pera, con la montura hacia abajo.",
+        mpN3:"MENÚ CONFIGURACIÓN → Foto ref. elimin. polvo",
+        nDustH:"Foto de referencia de polvo",
+        nDustD:"Dispara la referencia contra una superficie clara y uniforme; NX Studio de Nikon podrá mapear esos puntos exactos fuera de tus fotos: una cuerda de rescate mientras decides sobre la limpieza húmeda.",
+        mpN4:"MENÚ CONFIGURACIÓN → Versión de firmware",
+        nFwH:"Firmware",
+        nFwD:"Anota la versión, compárala en el Nikon Download Center, y si actualizas: copia el archivo .bin a la <b>raíz</b> de una tarjeta formateada en la cámara, batería llena dentro, y no toques la cámara hasta que termine.",
+        nDoor:"Abrir el Nikon Download Center ↗",
+        mpC1:"Menú de configuración (amarillo) → Limpieza del sensor → Limpiar ahora",
+        cCleanH:"Limpieza integrada del sensor",
+        cCleanD:"Deja activada la <b>Limpieza automática</b> para que el sensor se sacuda solo al apagar. En las réflex, <b>Limpiar manualmente</b> en el mismo menú levanta el espejo y abre el obturador para trabajar con pera e hisopo: batería llena, siempre.",
+        mpC2:"Menú de disparo → Datos de eliminación de polvo",
+        cDustH:"Datos de eliminación de polvo",
+        cDustD:"Canon registra dónde está el polvo; Digital Photo Professional (DPP) borra después esas manchas de tus fotos automáticamente. Toma datos nuevos tras cada limpieza profunda para que el mapa siga siendo honesto.",
+        cWarnH:"La advertencia de la propia Canon",
+        cWarnD:"Canon llama al sensor de imagen <b>extremadamente delicado</b>, y lo dice en serio. Sopla el elemento trasero de los lentes EF y RF antes de montarlos: en los cuerpos Canon el cristal trasero queda cerca del obturador, y la arenilla viaja sobre él. Si un hisopo deja rayas dos veces seguidas, es Canon diciéndote que el trabajo pertenece a un banco de servicio.",
+        mpC3:"Menú de configuración (amarillo) → Ver. firmware",
+        cFwH:"Firmware",
+        cFwD:"Las actualizaciones llegan como archivo .FIR: tarjeta formateada en la cámara, archivo en la raíz, o actualización mediante EOS Utility. Revisa la página de tu modelo en el soporte de Canon.",
+        cDoor:"Abrir el soporte de Canon ↗",
+        mpS1:"MENU → Configuración → Modo de limpieza",
+        sCleanH:"Modo de limpieza",
+        sCleanD:"El Modo de limpieza hace vibrar el sensor para soltar el polvo: ejecútalo primero y luego haz la prueba. Los sensores sin espejo quedan expuestos en cuanto sale el lente, así que trabaja con la montura hacia abajo y la tapa de cuerpo lista en la otra mano.",
+        sIbisH:"El sensor flotante: la advertencia especial de Sony",
+        sIbisD:"En los cuerpos Alpha el sensor flota sobre el estabilizador interno. Antes de que un hisopo lo toque: <b>apaga la cámara</b>, espera un momento a que el sensor se asiente, sujeta el cuerpo firme sobre el banco, y deja que el hisopo <b>se deslice</b>: nunca presiones, nunca frotes. Un sensor flotante empujado con fuerza es una historia de servicio técnico.",
+        sShutterH:"Obturador antipolvo",
+        sShutterD:"Muchos cuerpos Alpha recientes pueden cerrar la cortinilla del obturador al apagarse: busca <b>Obturador al apagar</b> en el menú de configuración y actívalo. Mantiene el polvo fuera durante los cambios de lente. Pero las láminas cerradas son finas y frágiles: míralas, nunca las toques.",
+        mpS2:"MENU → Configuración → Versión",
+        sFwH:"Firmware",
+        sFwD:"Revisa aquí las versiones del cuerpo y del lente. Las actualizaciones de Sony llegan por las descargas de Sony Support; algunos modelos pasan primero por una versión intermedia, así que lee la página de actualización de <b>tu</b> modelo hasta el final antes de empezar. Batería con tres barras o más, y jamás cortes la energía a mitad de actualización.",
+        sDoor:"Abrir el soporte de Sony ↗",
+        stepsH:"Paso a Paso en el Banco",
+        stepsSub:"Cuatro trabajos, en el orden en que los hacen unas manos cuidadosas. Lo suave gana a lo exhaustivo: siempre puedes hacer una segunda pasada; no puedes desrayar un cristal.",
+        lensAlt:"Una mano con guante limpiando el elemento frontal de un lente con un paño blanco de microfibra",
+        lensH:"Trabajo 1 · Limpiar un lente",
+        l1:"<b>Sopla primero.</b> Lente hacia abajo, sopla a través del elemento frontal para que el polvo caiga lejos del cristal, no dentro del barrilete.",
+        l2:"<b>Cepilla.</b> Cepillo suave, pasadas ligeras del centro hacia afuera. La arenilla que aún queda es la razón de que el paño vaya al final.",
+        l3:"<b>Limpia.</b> Lápiz para lentes, o microfibra con una gota de líquido en el paño: círculos pequeños, del centro al borde, casi sin presión.",
+        l4:"<b>El elemento trasero también.</b> El polvo en el cristal trasero se ve en las fotos mucho más que el del frontal. Mismo orden: soplar, cepillar, limpiar.",
+        l5:"<b>Inspecciona.</b> Inclina el lente bajo una luz fuerte. ¿Sigue sucio? Repite el aire, nunca añadas presión.",
+        dustH:"Trabajo 2 · La prueba de polvo a f/16",
+        d1:"<b>Prepara.</b> Tu lente más nítido montado, apertura f/16 a f/22, ISO más bajo, exposición de un segundo aproximadamente.",
+        d2:"<b>Fotografía una superficie clara y uniforme</b>, una pared blanca o el cielo despejado, y mueve la cámara suavemente durante la exposición para que la pared misma se difumine.",
+        d3:"<b>Amplía al 100%</b> en la computadora. Las manchas grises que quedan en el mismo sitio, foto tras foto, son el polvo del sensor diciendo su dirección.",
+        d4:"<b>Juzga con honestidad.</b> El polvo se ve primero a f/16. Si f/8 está limpio y rara vez cierras más, la limpieza integrada y una pera pueden ser todo lo que necesitas hoy.",
+        bodyH:"Trabajo 3 · Cuerpo, visor y contactos",
+        b1:"<b>Cuerpo y empuñadura:</b> microfibra seca, apenas húmeda solo para la suciedad terca en la goma; mantén la humedad lejos de uniones y tapas.",
+        b2:"<b>Visor y pantalla:</b> pera de aire, luego el cepillo del lápiz para lentes. Las copas del ocular atrapan arenilla: quítalas si tu modelo lo permite y sopla debajo.",
+        b3:"<b>Monturas y contactos:</b> solo paño seco y limpio de microfibra. Nada de líquidos, gomas de borrar ni abrasivos sobre los contactos dorados, jamás.",
+        b4:"<b>Zapata y roscas:</b> sopla la arenilla, comprueba que las anillas de la correa estén firmes, y gira cada dial unas vueltas para mantenerlo libre.",
+        sensH:"Trabajo 4 · Limpiar el sensor: pera primero, hisopo al final",
+        s1:"<b>Prepara.</b> Batería llena o alimentación de red. Ejecuta la limpieza integrada de la cámara (tu Mesa de Marca, arriba) y repite la prueba a f/16: la mitad de los «sensores sucios» terminan aquí.",
+        s2:"<b>Abre.</b> Réflex: Bloquear espejo para limpieza (Nikon) o Limpiar manualmente (Canon). Sin espejo: quita el lente. Cuerpo sobre el banco, montura hacia abajo.",
+        s3:"<b>Sopla.</b> La pera rocket justo fuera de la montura, nunca dentro, nunca tocando: soplos cortos mientras la gravedad ayuda a que el polvo caiga. Prueba otra vez.",
+        s4:"<b>Hisopo, solo si quedan manchas.</b> Hisopo del tamaño correcto, una o dos gotas de líquido para sensores en el borde del hisopo, nunca sobre el sensor. Una pasada suave en un sentido, gira el hisopo, una pasada de vuelta. Dueños de Sony: cámara apagada, sensor asentado, desliza; no presiones.",
+        s5:"<b>Verifica.</b> Lente montado, prueba a f/16 otra vez. ¿Sigue manchado tras dos hisopos? Detente. Ese ya es trabajo del servicio técnico, y detenerse aquí es exactamente para lo que sirve esta guía.",
+        sensWarn:"<b>Aviso de banco:</b> un hisopo, una limpieza; nunca reutilices un hisopo, nunca uses un hisopo seco sobre un sensor seco, y que nada excepto un hisopo de sensor adecuado toque el cristal. Lo que limpias es el filtro sobre el sensor, y perdona la paciencia pero no la fuerza.",
+        schedH:"El Calendario de Cuidado",
+        schedSub:"Poco y a menudo gana al pánico de la limpieza anual. Toca cada trabajo al terminarlo: el contador lleva la cuenta mientras trabajas.",
+        g1H:"Después de cada sesión", g1a:"Sopla el polvo del cristal frontal y trasero; tapas puestas en ambos extremos", g1b:"Limpia el cuerpo y la empuñadura con una microfibra seca", g1c:"Ejecuta una vez la limpieza integrada del sensor", g1d:"Fotos copiadas en dos lugares antes de formatear la tarjeta", g1e:"Baterías cargando, listas para la próxima llamada",
+        g2H:"Cada mes", g2a:"La prueba de polvo a f/16: conoce el estado real de tu sensor", g2b:"Limpia el ocular del visor y la pantalla trasera", g2c:"Limpia en seco las monturas y los contactos del cuerpo y los lentes", g2d:"Revisa anillas de correa, rosca de trípode y zapata en busca de arenilla y juego", g2e:"Revisa la humedad de la caja seca (meta: 40–50%) y renueva el gel de sílice",
+        g3H:"Dos veces al año", g3a:"Revisa el firmware del cuerpo y los lentes; actualiza si espera una versión nueva", g3b:"Pasa una linterna a través de cada lente y busca hongos", g3c:"Aspira la bolsa de la cámara: las bolsas guardan el polvo que luego llevas al sensor", g3d:"Prueba cada batería; retira cualquiera que se hinche, se sobrecaliente o se agote rápido",
+        doneWord:"trabajos hechos", resetBtn:"Empezar de nuevo", doneMsg:"El banco está limpio. La cámara está feliz. 🎉",
+        storH:"Baterías, Tarjetas y Almacenamiento",
+        storSub:"La mayoría de los funerales de cámaras no son dramáticos: son una batería hinchada, una tarjeta corrupta, o hilos blancos de hongo comiéndose un lente en silencio en un armario húmedo.",
+        batH:"Baterías",
+        bat1:"Para un descanso largo, guarda las baterías de litio a media carga aproximadamente: llenas o vacías envejecen más rápido.",
+        bat2:"Nunca dejes baterías en un coche caliente ni sobre un tablero al sol.",
+        bat3:"Una batería que se hincha, abulta su carcasa o ya no se apoya plana se retira el mismo día. Sin excepciones, sin «una sesión más».",
+        bat4:"Contactos: solo paño seco. Carga con el cargador del fabricante cuando puedas.",
+        cardH:"Tarjetas de memoria",
+        card1:"Formatea las tarjetas en la cámara que las va a usar, no en la computadora.",
+        card2:"Una tarjeta que da un error se retira, no se perdona. Las tarjetas son baratas; una boda no.",
+        card3:"Etiqueta y rota tus tarjetas para repartir el desgaste, y guárdalas en un estuche duro, no en un bolsillo.",
+        humH:"Humedad y hongos",
+        hum1:"En la temporada de lluvias de Japón, guarda el equipo en un gabinete seco o una caja sellada con gel de sílice al 40–50% de humedad.",
+        hum2:"El hongo graba los recubrimientos del lente de forma permanente: no hay limpieza que lo devuelva. La prevención es la única cura que existe.",
+        hum3:"La mejor medicina antihongos es el uso: saca el equipo, deja que le dé la luz y el aire, fotografía algo.",
+        hum4:"El equipo que se mojó con lluvia se seca primero al aire libre, nunca sellado y mojado dentro de la bolsa.",
+        stopH:"Conoce tu Límite",
+        stopSub:"El bricolaje termina donde empieza el destornillador. Si tu cámara muestra algo de esto, lo más amable que tus manos pueden hacer es llevarla al servicio técnico del fabricante.",
+        stopCardH:"Alto: trabajos de servicio técnico",
+        stop1:"Hilos de hongo o velo dentro de un lente: entre los elementos no es tu banco.",
+        stop2:"Códigos de error que vuelven tras una limpieza y una batería nueva: «Err» de Nikon, Err 01 / Err 99 de Canon, un mensaje de error de cámara de Sony.",
+        stop3:"Una mancha o raya en el sensor que dos hisopos correctos no movieron.",
+        stop4:"Agua, agua de mar o arena dentro del cuerpo, o un obturador y un espejo que suenan mal.",
+        stop5:"Cualquier cosa que exija abrir el cuerpo o un lente. La garantía y el sellado contra el clima viven al otro lado de esos tornillos.",
+        doorSub1:"Download Center: firmware y manuales", doorSub2:"Soporte: controladores, firmware y manuales", doorSub3:"Soporte: elige tu país y luego tu modelo",
+        foot:"Hecho para fotógrafos que prefieren estar fotografiando que reparando. Los nombres de menú siguen los manuales de los fabricantes; el manual de tu modelo siempre tiene la última palabra. — SG CAMERA DIY MAINTENANCE"
+      };
+
+      /* ---- snapshot English from the DOM ---- */
+      var i18nEls = document.querySelectorAll("[data-i18n]");
+      i18nEls.forEach(function(el){ T.en[el.getAttribute("data-i18n")] = el.innerHTML; });
+      var i18nAlt = document.querySelectorAll("[data-i18n-alt]");
+      i18nAlt.forEach(function(el){ T.en[el.getAttribute("data-i18n-alt")] = el.getAttribute("alt") || ""; });
+
+      function setLang(lang){
+        document.documentElement.lang = lang;
+        i18nEls.forEach(function(el){
+          var k = el.getAttribute("data-i18n");
+          if (T[lang] && T[lang][k] != null) el.innerHTML = T[lang][k];
+          else if (T.en[k] != null) el.innerHTML = T.en[k];
+        });
+        i18nAlt.forEach(function(el){
+          var k = el.getAttribute("data-i18n-alt");
+          if (T[lang] && T[lang][k] != null) el.setAttribute("alt", T[lang][k]);
+          else if (T.en[k] != null) el.setAttribute("alt", T.en[k]);
+        });
+        document.querySelectorAll(".langbar button").forEach(function(b){
+          b.classList.toggle("on", b.getAttribute("data-lang") === lang);
+        });
+      }
+      document.querySelectorAll(".langbar button").forEach(function(b){
+        b.addEventListener("click", function(){ setLang(b.getAttribute("data-lang")); });
+      });
+
+      /* ---- brand tabs ---- */
+      var brandBtns = document.querySelectorAll(".brandtabs button");
+      brandBtns.forEach(function(b){
+        b.addEventListener("click", function(){
+          brandBtns.forEach(function(x){ x.classList.toggle("on", x === b); });
+          document.querySelectorAll(".brandpanel").forEach(function(p){ p.classList.remove("on"); });
+          document.getElementById("panel-" + b.getAttribute("data-brand")).classList.add("on");
+        });
+      });
+
+      /* ---- care schedule ticks ---- */
+      var doneCount = document.getElementById("doneCount");
+      var doneMsg = document.getElementById("doneMsg");
+      function refreshCounts(){
+        var total = 0;
+        document.querySelectorAll(".ticks").forEach(function(group){
+          var items = group.querySelectorAll(".tick");
+          var done = group.querySelectorAll(".tick.done").length;
+          total += done;
+          var label = document.querySelector('[data-cnt="' + group.getAttribute("data-group") + '"]');
+          if (label) label.textContent = done + " / " + items.length;
+        });
+        doneCount.textContent = total;
+        doneMsg.hidden = total < 14;
+      }
+      document.querySelectorAll(".tick").forEach(function(t){
+        t.addEventListener("click", function(){ t.classList.toggle("done"); refreshCounts(); });
+      });
+      document.getElementById("resetTicks").addEventListener("click", function(){
+        document.querySelectorAll(".tick.done").forEach(function(t){ t.classList.remove("done"); });
+        refreshCounts();
+      });
+      refreshCounts();
+    </script>
+  </body>
+</html>
