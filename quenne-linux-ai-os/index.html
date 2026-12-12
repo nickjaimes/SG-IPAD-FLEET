@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>QUENNE-LINUX-AI-OS — Where Computing Becomes Cognition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800;900&family=Public+Sans:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4f6f1; --bg2:#e9eee2; --panel:#ffffff; --panel2:#eef2e6;
+    --ink:#16211a; --ink2:#45564a; --line:#c9d4bf;
+    --green:#1d7a3a; --green2:#2ea043; --amber:#b97e00; --amber2:#e8a812;
+    --gold:#8a6d1f; --term:#0e1a12; --termink:#b9f4c6; --danger:#b3372c;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b120d; --bg2:#0e1710; --panel:#121d14; --panel2:#16241a;
+      --ink:#eef6ec; --ink2:#b6c9b2; --line:#2b4030;
+      --green:#4cc96a; --green2:#63d67e; --amber:#f2b01e; --amber2:#ffc93c;
+      --gold:#d9b84a; --term:#060d08; --termink:#a9f2ba; --danger:#ff7a6b;
+      color-scheme:dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion: reduce){ html{scroll-behavior:auto} }
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Public Sans",system-ui,sans-serif;font-size:19px;line-height:1.55}
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),a.tile-open,a.gate-pill{min-height:2.25rem}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+  h1,h2,h3{font-family:"Archivo",sans-serif;line-height:1.08;margin:0}
+  .mono{font-family:"IBM Plex Mono",monospace}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:2px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;gap:22px;padding-top:12px;padding-bottom:12px;flex-wrap:wrap}
+  .brand{font-family:"Archivo",sans-serif;font-weight:900;font-size:21px;letter-spacing:.01em;display:flex;align-items:center;gap:10px}
+  .brand .dot{width:14px;height:14px;border-radius:50%;background:var(--green2);box-shadow:0 0 0 4px color-mix(in srgb,var(--green2) 22%,transparent)}
+  nav a{color:var(--ink);text-decoration:none;font-weight:700;font-size:17px;padding:6px 2px}
+  nav a:hover{color:var(--green)}
+  nav .badge{margin-left:auto;font-family:"IBM Plex Mono",monospace;font-size:14px;font-weight:700;
+    letter-spacing:.1em;color:var(--bg);background:var(--amber);padding:7px 12px;border-radius:6px}
+
+  /* ---------- hero ---------- */
+  .hero{padding:64px 0 54px;border-bottom:2px solid var(--line);
+    background:linear-gradient(180deg,var(--bg2),var(--bg))}
+  .gate-pill{display:inline-flex;align-items:center;gap:8px;background:var(--ink);color:var(--bg);
+    font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px;letter-spacing:.08em;
+    text-decoration:none;padding:10px 18px;border-radius:999px}
+  .gate-pill:hover{background:var(--green)}
+  .hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:44px;align-items:center;margin-top:30px}
+  @media (max-width:820px){.hero-grid{grid-template-columns:1fr}}
+  .kicker{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:700;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--green);margin:0 0 14px}
+  .hero h1{font-size:clamp(40px,6.2vw,68px);font-weight:900;letter-spacing:-.01em}
+  .hero h1 .g{color:var(--green)}
+  .hero h1 .a{color:var(--amber)}
+  .hero .founder{font-size:clamp(20px,2.6vw,25px);font-weight:600;margin:24px 0 0;max-width:34em;color:var(--ink)}
+  .hero .sub{font-size:19px;color:var(--ink2);margin:14px 0 0;max-width:36em}
+  .term{background:var(--term);color:var(--termink);border-radius:12px;padding:22px 22px 18px;
+    font-family:"IBM Plex Mono",monospace;font-size:15.5px;line-height:1.75;min-height:308px;
+    box-shadow:0 18px 40px rgba(0,0,0,.28);border:1px solid #24402c}
+  .term .bar{display:flex;gap:8px;margin-bottom:14px}
+  .term .bar i{width:13px;height:13px;border-radius:50%;display:block}
+  .term .bar i:nth-child(1){background:#e5534b}.term .bar i:nth-child(2){background:#e8a812}.term .bar i:nth-child(3){background:#3fb950}
+  .term .dim{color:#6f9a78}
+  .term .ok{color:#7ee787}
+  .term .warn{color:#ffc93c}
+  .term .cursor{display:inline-block;width:10px;height:19px;background:var(--termink);vertical-align:-3px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){.term .cursor{animation:none}}
+  .penguin{display:flex;justify-content:center;margin-top:16px}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:44px 0 0}
+  @media (max-width:900px){.stats{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:480px){.stats{grid-template-columns:1fr}}
+  .stat{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:20px 22px}
+  .stat .val{font-family:"Archivo",sans-serif;font-weight:900;font-size:36px;color:var(--green)}
+  .stat .lab{font-weight:700;color:var(--ink2);font-size:16.5px;margin-top:2px}
+
+  /* ---------- sections ---------- */
+  section{padding:64px 0 8px}
+  .sec-head h2{font-size:clamp(30px,4.4vw,44px);font-weight:800;margin:0 0 12px}
+  .sec-head .lede{font-size:20px;color:var(--ink2);max-width:44em;margin:0}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:32px}
+  .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:32px}
+  @media (max-width:900px){.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:28px}
+  .card h3{font-size:25px;font-weight:800;margin:0 0 6px}
+  .card .role{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:14.5px;letter-spacing:.1em;
+    text-transform:uppercase;color:var(--amber);margin:0 0 12px}
+  .card p{margin:0 0 10px;color:var(--ink2);font-size:18.5px}
+  .card ul{margin:8px 0 0;padding-left:22px;color:var(--ink2);font-size:18px}
+  .card ul li{margin:5px 0}
+  .card .glyph{font-size:40px;line-height:1;margin-bottom:14px}
+  .card.michael{border-top:8px solid var(--amber2)}
+  .card.gabriel{border-top:8px solid var(--green2)}
+  .card.rafael{border-top:8px solid var(--danger)}
+
+  /* ---------- layers ---------- */
+  .layers{margin-top:32px;display:flex;flex-direction:column;gap:10px}
+  .layer{display:flex;gap:18px;align-items:flex-start;background:var(--panel);border:2px solid var(--line);
+    border-radius:12px;padding:20px 24px;text-align:left;width:100%;cursor:pointer;color:var(--ink);
+    font-family:inherit;font-size:19px}
+  .layer:hover{border-color:var(--green)}
+  .layer[aria-expanded="true"]{border-color:var(--green);background:var(--panel2)}
+  .layer .num{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:15px;color:var(--bg);
+    background:var(--green);border-radius:6px;padding:5px 10px;flex:none;margin-top:3px}
+  .layer .lname{font-family:"Archivo",sans-serif;font-weight:800;font-size:21px;display:block}
+  .layer .ldesc{color:var(--ink2);font-size:17.5px;display:block;margin-top:2px}
+  .layer .ldetail{display:none;color:var(--ink2);font-size:17.5px;margin-top:10px}
+  .layer[aria-expanded="true"] .ldetail{display:block}
+
+  /* ---------- table ---------- */
+  .bench{margin-top:32px;border:2px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+  .bench table{width:100%;border-collapse:collapse;font-size:18.5px}
+  .bench th,.bench td{padding:16px 20px;text-align:left;border-bottom:1px solid var(--line)}
+  .bench th{font-family:"IBM Plex Mono",monospace;font-size:14.5px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--ink2);background:var(--panel2)}
+  .bench td.num,.bench th.num{text-align:right;font-variant-numeric:tabular-nums}
+  .bench tr:last-child td{border-bottom:none}
+  .bench .gain{font-weight:800;color:var(--green)}
+  @media (max-width:640px){
+    .bench table,.bench tbody,.bench tr,.bench td{display:block;width:100%}
+    .bench thead{display:none}
+    .bench tr{padding:12px 0;border-bottom:2px solid var(--line)}
+    .bench td{border-bottom:none;padding:4px 20px}
+    .bench td.num{text-align:left}
+    .bench td:first-child{font-weight:800}
+  }
+
+  /* ---------- quote ---------- */
+  .quote{margin:56px 0 0;background:var(--term);color:var(--termink);border-radius:14px;padding:40px 36px;text-align:center}
+  .quote p{font-family:"Archivo",sans-serif;font-weight:700;font-size:clamp(23px,3.4vw,32px);line-height:1.3;margin:0 auto;max-width:26em}
+  .quote .who{font-family:"IBM Plex Mono",monospace;font-size:15px;letter-spacing:.1em;margin-top:18px;color:#7ee787}
+
+  /* ---------- chamber ---------- */
+  .chamber{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:30px;margin-top:32px}
+  .triad-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  @media (max-width:760px){.triad-row{grid-template-columns:1fr}}
+  .engine{border:2px solid var(--line);border-radius:12px;padding:20px;text-align:center;background:var(--panel2)}
+  .engine .ename{font-family:"Archivo",sans-serif;font-weight:800;font-size:23px}
+  .engine .erole{font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:700;letter-spacing:.08em;
+    text-transform:uppercase;color:var(--ink2);margin-top:4px}
+  .engine .estate{font-family:"IBM Plex Mono",monospace;font-weight:700;font-size:16px;margin-top:14px;
+    padding:8px;border-radius:8px;background:var(--bg);color:var(--ink2);border:1px dashed var(--line)}
+  .engine.on{border-color:var(--green)}
+  .engine.on .estate{color:var(--green);border:1px solid var(--green)}
+  .bootlog{background:var(--term);color:var(--termink);border-radius:12px;padding:20px 22px;margin-top:20px;
+    font-family:"IBM Plex Mono",monospace;font-size:16px;line-height:1.8;min-height:120px}
+  .bootlog .ok{color:#7ee787}.bootlog .warn{color:#ffc93c}.bootlog .dim{color:#6f9a78}
+  #bootBtn{margin-top:22px;width:100%;background:var(--green);color:#fff;border:none;border-radius:12px;
+    font-family:"Archivo",sans-serif;font-weight:800;font-size:22px;padding:18px;cursor:pointer;min-height:60px}
+  #bootBtn:hover{background:var(--green2)}
+  #bootBtn:disabled{opacity:.55;cursor:wait}
+  #verdict{margin-top:20px;font-size:22px;font-weight:800;display:none;text-align:center;color:var(--green)}
+
+  /* ---------- utilities ---------- */
+  .util-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:32px 0 20px}
+  @media (max-width:620px){.util-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  .util-tab{min-height:104px;cursor:pointer;padding:16px 12px;min-width:0;
+    border:2px solid var(--line);background:var(--panel);color:var(--ink);
+    border-radius:10px;font-family:"Archivo",sans-serif;text-align:center;
+    transition:transform .08s ease}
+  .util-tab:active{transform:translateY(2px)}
+  .util-tab .ui{font-size:38px;display:block;line-height:1.15}
+  .util-tab .ut{font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:.02em;display:block;margin-top:4px;overflow-wrap:break-word}
+  .util-tab[aria-pressed="true"]{border-color:var(--amber);background:var(--panel2);box-shadow:inset 0 0 0 1px var(--amber)}
+  .util-panel{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:26px;min-width:0}
+  .util-panel[hidden]{display:none}
+  .util-panel h3{margin:0 0 6px;font-size:25px;font-weight:800;text-transform:uppercase;overflow-wrap:break-word}
+  .util-panel .u-sub{margin:0 0 18px;color:var(--ink2);font-size:18px}
+  .u-btn{min-height:58px;padding:12px 22px;cursor:pointer;
+    border:2px solid var(--green);background:var(--panel);color:var(--green);
+    border-radius:8px;font-size:19px;font-weight:700;font-family:"Archivo",sans-serif;
+    text-transform:uppercase;letter-spacing:.03em;transition:transform .08s ease}
+  .u-btn:active{transform:translateY(2px)}
+  .u-btn.gold{background:var(--amber2);border-color:var(--amber2);color:#16211a}
+  .u-btn.danger{border-color:var(--danger);color:var(--danger)}
+  .u-btnrow{display:flex;flex-wrap:wrap;gap:12px;margin-top:16px}
+  .u-input,.u-select,.u-textarea{font-size:20px;font-family:"Public Sans",sans-serif;
+    padding:12px 14px;min-height:56px;width:100%;
+    border:2px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink)}
+  .u-textarea{min-height:96px;resize:vertical}
+  .clock-display{background:var(--term);color:var(--termink);border-radius:10px;
+    padding:16px 20px;font-family:"IBM Plex Mono",monospace;
+    font-size:clamp(38px,8vw,56px);font-weight:600;text-align:center;letter-spacing:.02em;line-height:1.15}
+  .clock-display.finished{color:#7ee787}
+
+  /* calculator */
+  .calc-display{background:var(--term);color:var(--termink);border-radius:10px;
+    padding:18px 20px;font-family:"IBM Plex Mono",monospace;
+    font-size:clamp(34px,7vw,48px);font-weight:600;text-align:right;
+    min-height:88px;overflow:hidden;word-break:break-all;line-height:1.2}
+  .calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px;max-width:540px}
+  .calc-btn{min-height:66px;font-size:27px;font-weight:700;cursor:pointer;min-width:0;
+    border-radius:10px;border:2px solid var(--line);
+    background:var(--panel2);color:var(--ink);font-family:"Archivo",sans-serif;
+    transition:transform .06s ease}
+  .calc-btn:active{transform:translateY(2px)}
+  .calc-btn.op{color:var(--green);border-color:var(--green);background:var(--panel)}
+  .calc-btn.eq{background:var(--amber2);border-color:var(--amber2);color:#16211a}
+  .calc-btn.wide{grid-column:span 2}
+
+  /* compass */
+  .compass-flex{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+  .compass-svg{width:min(280px,78vw);height:auto;flex:none;margin:0 auto;display:block}
+  .compass-read{flex:1 1 240px;text-align:center;min-width:0}
+  .compass-deg{font-family:"IBM Plex Mono",monospace;font-size:clamp(44px,9vw,64px);font-weight:600;line-height:1.1}
+  .compass-card{font-family:"Archivo",sans-serif;font-size:30px;font-weight:800;text-transform:uppercase;color:var(--amber)}
+  .compass-status{color:var(--ink2);font-size:18px;margin-top:10px}
+
+  /* flashlight */
+  .torch-btn{width:100%;min-height:118px;cursor:pointer;border-radius:12px;
+    border:3px solid var(--amber);background:var(--panel2);color:var(--ink);
+    font-family:"Archivo",sans-serif;font-size:clamp(28px,6vw,38px);font-weight:900;
+    text-transform:uppercase;letter-spacing:.03em;transition:transform .08s ease}
+  .torch-btn:active{transform:translateY(2px)}
+  .torch-btn.on{background:var(--amber2);color:#16211a}
+  .torch-mode{margin-top:14px;font-size:19px;color:var(--ink2);text-align:center}
+  #screenTorch{position:fixed;inset:0;z-index:999;background:#ffffff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;
+    padding:24px;text-align:center}
+  #screenTorch[hidden]{display:none}
+  #screenTorch p{color:#16211a;font-family:"Archivo",sans-serif;font-size:26px;font-weight:800;margin:0}
+  #screenTorch button{min-height:64px;padding:14px 30px;cursor:pointer;
+    border:3px solid #16211a;background:#ffffff;color:#16211a;
+    border-radius:10px;font-size:22px;font-weight:800;font-family:"Archivo",sans-serif;
+    text-transform:uppercase}
+
+  /* stopwatch & timer */
+  .time-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px}
+  @media (max-width:860px){.time-grid{grid-template-columns:minmax(0,1fr)}}
+  .time-block{min-width:0}
+  .time-block h4{margin:0 0 12px;font-family:"Archivo",sans-serif;font-size:21px;font-weight:800;text-transform:uppercase}
+  .lap-list{margin:14px 0 0;padding-left:26px;font-family:"IBM Plex Mono",monospace;font-size:18px;max-height:180px;overflow:auto}
+  .lap-list li{margin:4px 0}
+  .tm-inputs{display:flex;gap:12px;margin-top:14px}
+  .tm-inputs label{flex:1;min-width:0;font-size:16px;font-weight:600;color:var(--ink2)}
+  .tm-state{margin-top:12px;font-size:20px;font-weight:700;min-height:30px}
+  .tm-state.done{color:var(--green)}
+
+  /* converter */
+  .conv-grid{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:end}
+  @media (max-width:620px){.conv-grid{grid-template-columns:minmax(0,1fr)}.conv-swap{justify-self:center}}
+  .conv-grid label{font-size:16px;font-weight:600;color:var(--ink2);display:block;min-width:0}
+  .conv-result{margin-top:18px;background:var(--panel2);border:1px solid var(--line);
+    border-radius:10px;padding:18px 20px;overflow-wrap:break-word;
+    font-family:"Archivo",sans-serif;font-size:clamp(24px,5vw,34px);font-weight:800}
+  .conv-result .mono{color:var(--green)}
+
+  /* files & recycle bin */
+  .file-form{display:grid;gap:12px;margin-bottom:20px}
+  .file-list{display:grid;gap:12px}
+  .file-card{border:1.5px solid var(--line);border-radius:10px;background:var(--panel2);
+    padding:16px 18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:flex-start;min-width:0}
+  .file-card .fi{font-size:30px;line-height:1.2}
+  .file-card .fb{flex:1 1 220px;min-width:0}
+  .file-card .ft{font-family:"Archivo",sans-serif;font-weight:800;font-size:20px;margin:0;overflow-wrap:anywhere}
+  .file-card .fx{margin:4px 0 0;color:var(--ink2);font-size:17px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .file-card .u-btn,.bin-card .u-btn{min-height:50px;font-size:16px;padding:8px 16px}
+  .bin-head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:26px}
+  .bin-head h4{margin:0;font-family:"Archivo",sans-serif;font-size:22px;font-weight:800;text-transform:uppercase}
+  .bin-count{font-family:"IBM Plex Mono",monospace;font-size:15px;font-weight:600;
+    border:1.5px solid var(--amber);color:var(--amber);border-radius:999px;padding:3px 14px}
+  .bin-panel{margin-top:14px;border:1.5px dashed var(--line);border-radius:10px;padding:18px}
+  .bin-panel[hidden]{display:none}
+  .bin-card{border:1.5px solid var(--line);border-radius:10px;background:var(--panel);
+    padding:14px 18px;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px;min-width:0}
+  .bin-card .bt{font-weight:700;font-size:19px;flex:1 1 160px;min-width:0;overflow-wrap:anywhere}
+  .empty-note{color:var(--ink2);font-size:18px;margin:0}
+
+  /* ---------- dock ---------- */
+  .dock-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+  @media (max-width:900px){.dock-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.dock-grid{grid-template-columns:1fr}}
+  .tile{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:18px 20px;
+    display:flex;flex-direction:column;gap:6px}
+  .tile-num{font-family:"IBM Plex Mono",monospace;font-size:13.5px;font-weight:700;color:var(--amber);letter-spacing:.08em}
+  .tile-name{font-family:"Archivo",sans-serif;font-size:19px;font-weight:800;margin:0;line-height:1.2}
+  .tile-open{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;background:var(--ink);
+    color:var(--bg);text-decoration:none;font-weight:800;font-size:16px;padding:9px 18px;border-radius:8px}
+  .tile-open:hover{background:var(--green);color:#fff}
+
+  footer{margin-top:76px;background:var(--bg2);border-top:2px solid var(--line);padding:44px 0 60px}
+  footer p{color:var(--ink2);font-size:18px;max-width:46em}
+  footer .sig{font-family:"Archivo",sans-serif;font-weight:800;color:var(--ink);font-size:20px}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span>QUENNE-LINUX-AI-OS</span>
+    <a href="#triad">TRIAD AI</a>
+    <a href="#engines">Engines</a>
+    <a href="#layers">Layers</a>
+    <a href="#bench">Benchmarks</a>
+    <a href="#chamber">Council</a>
+    <a href="#dock">Fleet Dock</a>
+    <span class="badge">MONUMENT № 70</span>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="gate-pill" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk">⌂ OS GATE</a>
+    <div class="hero-grid">
+      <div>
+        <p class="kicker">QUENNE Research Institute · Enhanced Linux Kernel</p>
+        <h1>Where computing becomes <span class="g">cognition</span>, and ethics become <span class="a">embedded</span>.</h1>
+        <p class="founder">A research-driven cognitive operating system built on an enhanced Linux kernel — ethical governance, neuromorphic computation and quantum-ready algorithms woven into the system itself, not bolted on top of it.</p>
+        <p class="sub">QUENNE-LINUX is a modular cognitive OS framework from the QUENNE Research Institute: an open, transparent platform for exploring AI-aware scheduling, post-quantum security, neuromorphic acceleration and ethics-first governance — a working system, not a replacement for classical operating systems.</p>
+      </div>
+      <div>
+        <div class="term" aria-label="QUENNE-LINUX boot terminal">
+          <div class="bar"><i></i><i></i><i></i></div>
+          <div id="termBody">
+            <div><span class="dim">$</span> quenne-boot --with-triad --quantum-sim</div>
+            <div><span class="dim">[boot]</span> Linux 6.8+ · QUENNE patches loaded</div>
+            <div><span class="dim">[aias ]</span> AI-Aware Scheduler online</div>
+            <div><span class="dim">[triad]</span> Michael · Gabriel · Rafael seated</div>
+            <div><span class="ok">[ethics]</span> kernel-level compliance: ACTIVE</div>
+            <div><span class="warn">[qapu ]</span> quantum channel: Bell test monitoring</div>
+            <div><span class="ok">[npf  ]</span> 1,024 neuromorphic cores awake</div>
+            <div><span class="dim">$</span> <span class="cursor"></span></div>
+          </div>
+        </div>
+        <div class="penguin" aria-hidden="true">
+          <svg width="92" height="104" viewBox="0 0 92 104" role="img" aria-label="Penguin, the Linux mascot spirit">
+            <ellipse cx="46" cy="52" rx="34" ry="48" fill="#1b1b1b"/>
+            <ellipse cx="46" cy="62" rx="21" ry="34" fill="#f4f1e6"/>
+            <circle cx="35" cy="34" r="4.5" fill="#f4f1e6"/><circle cx="57" cy="34" r="4.5" fill="#f4f1e6"/>
+            <circle cx="35" cy="35" r="2.2" fill="#1b1b1b"/><circle cx="57" cy="35" r="2.2" fill="#1b1b1b"/>
+            <path d="M40 44 L52 44 L46 52 Z" fill="#e8a812"/>
+            <ellipse cx="12" cy="58" rx="7" ry="18" fill="#1b1b1b" transform="rotate(14 12 58)"/>
+            <ellipse cx="80" cy="58" rx="7" ry="18" fill="#1b1b1b" transform="rotate(-14 80 58)"/>
+            <ellipse cx="32" cy="102" rx="12" ry="3.4" fill="#e8a812"/>
+            <ellipse cx="60" cy="102" rx="12" ry="3.4" fill="#e8a812"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="val">6.8+</div><div class="lab">Linux kernel, QUENNE-patched</div></div>
+      <div class="stat"><div class="val">1,024</div><div class="lab">Neuromorphic cores · 1M+ neurons</div></div>
+      <div class="stat"><div class="val">99.999%</div><div class="lab">Threat detection rate</div></div>
+      <div class="stat"><div class="val">+43%</div><div class="lab">SPEC CPU 2017 vs a traditional OS</div></div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="triad">
+    <div class="sec-head">
+      <p class="kicker">Ethical AI Governance</p>
+      <h2>The TRIAD AI governs at kernel level</h2>
+      <p class="lede">Three engines form a three-tiered ethical intelligence framework, with real-time ethical compliance monitoring inside the kernel itself — aligned with the EU AI Act, IEEE standards and the Asimov framework.</p>
+    </div>
+    <div class="grid3">
+      <article class="card michael">
+        <div class="glyph" aria-hidden="true">⚖️</div>
+        <h3>Michael</h3>
+        <p class="role">Ethical Intelligence Engine</p>
+        <p>The conscience of the system. Michael implements the Asimov Laws and evaluates every significant action against them before it runs.</p>
+        <ul>
+          <li>Asimov Laws implementation</li>
+          <li>Real-time ethical compliance monitoring</li>
+          <li>Full ethical decision audit trail</li>
+        </ul>
+      </article>
+      <article class="card gabriel">
+        <div class="glyph" aria-hidden="true">🧭</div>
+        <h3>Gabriel</h3>
+        <p class="role">Strategic Intelligence Engine</p>
+        <p>The planner of the system. Gabriel uses quantum-enhanced optimization to chart the best course across resources, workloads and time.</p>
+        <ul>
+          <li>Quantum-enhanced optimization</li>
+          <li>Strategic resource planning</li>
+          <li>Guides the AI-Aware Scheduler</li>
+        </ul>
+      </article>
+      <article class="card rafael">
+        <div class="glyph" aria-hidden="true">🛡️</div>
+        <h3>Rafael</h3>
+        <p class="role">Protective Intelligence Engine</p>
+        <p>The guardian of the system. Rafael watches continuously for threats and keeps the machine healing itself before harm lands.</p>
+        <ul>
+          <li>Continuous threat monitoring</li>
+          <li>Self-healing and recovery mechanisms</li>
+          <li>Quantum eavesdropping detection</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="engines">
+    <div class="sec-head">
+      <p class="kicker">Cognitive Processing</p>
+      <h2>Three engines under the TRIAD</h2>
+      <p class="lede">Quantum acceleration, brain-inspired fabric and the ATOMIC/BOOSTER fusion engines share the cognitive processing layer.</p>
+    </div>
+    <div class="grid3">
+      <article class="card">
+        <div class="glyph" aria-hidden="true">⚛️</div>
+        <h3>QAPU</h3>
+        <p class="role">Quantum Algorithm Processing Unit</p>
+        <p>Hardware acceleration for quantum algorithms, with post-quantum cryptography throughout the whole system.</p>
+        <ul>
+          <li>CRYSTALS-Kyber / Dilithium security</li>
+          <li>Quantum key distribution</li>
+          <li>Continuous Bell test monitoring of quantum channels</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="glyph" aria-hidden="true">🧬</div>
+        <h3>NPF</h3>
+        <p class="role">Neuromorphic Processing Fabric</p>
+        <p>A brain-inspired fabric that computes on events, not clocks — learning continuously while sipping energy.</p>
+        <ul>
+          <li>10 pJ per synaptic event</li>
+          <li>1,024 cores · 1M+ neurons</li>
+          <li>Online learning with STDP / Hebbian rules</li>
+        </ul>
+      </article>
+      <article class="card">
+        <div class="glyph" aria-hidden="true">🔥</div>
+        <h3>ATOMIC / BOOSTER</h3>
+        <p class="role">Fusion Engines</p>
+        <p>The fusion engines of the cognitive layer — the same twin-heart thinking that beats across the QUENNE fleet, here driving system-level fusion of quantum, neuromorphic and classical work.</p>
+        <ul>
+          <li>Cross-domain workload fusion</li>
+          <li>Feeds the cognitive processing layer</li>
+          <li>Governed by the TRIAD at all times</li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="grid2">
+      <article class="card">
+        <h3>The enhanced kernel</h3>
+        <p class="role">Linux 6.8+ with QUENNE patches</p>
+        <ul>
+          <li><strong>AI-Aware Scheduler (AIAS)</strong> — 40% performance improvement</li>
+          <li><strong>Quantum-safe cryptographic subsystem</strong></li>
+          <li><strong>Neuromorphic I/O stack</strong></li>
+          <li><strong>Thermal-aware resource management</strong> — 35% energy reduction</li>
+        </ul>
+      </article>
+      <article class="card">
+        <h3>Security, end to end</h3>
+        <p class="role">Quantum-resistant by design</p>
+        <ul>
+          <li>Quantum-resistant end-to-end encryption</li>
+          <li>Hardware security module integration</li>
+          <li>Immutable audit trail</li>
+          <li>Real-time threat intelligence updates</li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="layers">
+    <div class="sec-head">
+      <p class="kicker">Architecture</p>
+      <h2>Five layers, surface to silicon</h2>
+      <p class="lede">Tap any layer to see what lives inside it — the full stack from the cognitive interface down to the hardware.</p>
+    </div>
+    <div class="layers" id="layerStack">
+      <button class="layer" aria-expanded="false">
+        <span class="num">L5</span>
+        <span><span class="lname">Cognitive Interface Layer</span>
+        <span class="ldesc">Where people and the system meet — conversation, intent and experience.</span>
+        <span class="ldetail">The surface of QUENNE-LINUX: natural interaction with the cognitive system beneath, with every request passed down through the Ethical Governance Layer before it is acted on.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L4</span>
+        <span><span class="lname">Ethical Governance Layer</span>
+        <span class="ldesc">TRIAD AI Coordination Engine · real-time ethical compliance monitoring.</span>
+        <span class="ldetail">Michael, Gabriel and Rafael coordinate here. No workload reaches the processing layer unexamined: ethics is a gate in the architecture, not a policy document beside it.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L3</span>
+        <span><span class="lname">Cognitive Processing Layer</span>
+        <span class="ldesc">QAPU · Neuromorphic Processing Fabric · ATOMIC/BOOSTER fusion engines.</span>
+        <span class="ldetail">Quantum algorithms, spiking neuromorphic computation and classical work are fused here, each routed to the engine that serves it best — under TRIAD governance.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L2</span>
+        <span><span class="lname">Enhanced Kernel Layer</span>
+        <span class="ldesc">Linux 6.8+ with QUENNE patches · AI-Aware Scheduler · quantum-safe crypto stack.</span>
+        <span class="ldetail">The open heart of the system: a real Linux kernel, enhanced — AI-aware scheduling, a quantum-safe cryptographic subsystem, a neuromorphic I/O stack and thermal-aware resource management.</span></span>
+      </button>
+      <button class="layer" aria-expanded="false">
+        <span class="num">L1</span>
+        <span><span class="lname">Hardware Abstraction Layer</span>
+        <span class="ldesc">Quantum co-processor interface · neuromorphic chip controller · 6G / edge / mesh network stack.</span>
+        <span class="ldetail">Runs on x86_64 or ARM64 today, and reaches for quantum co-processors (IBM, Rigetti, AWS Braket compatible) and neuromorphic chips (Intel Loihi 2 or equivalent) when they are present.</span></span>
+      </button>
+    </div>
+  </section>
+
+  <section id="bench">
+    <div class="sec-head">
+      <p class="kicker">Performance Highlights</p>
+      <h2>Measured against a traditional OS</h2>
+      <p class="lede">The repository's own benchmark table — QUENNE-LINUX beside a traditional operating system.</p>
+    </div>
+    <div class="bench">
+      <table>
+        <thead>
+          <tr><th>Metric</th><th class="num">QUENNE-LINUX</th><th class="num">Traditional OS</th><th class="num">Improvement</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>SPEC CPU 2017 Integer</td><td class="num">589</td><td class="num">412</td><td class="num gain">+43%</td></tr>
+          <tr><td>MLPerf Inference (ResNet-50)</td><td class="num">245k img/sec</td><td class="num">178k img/sec</td><td class="num gain">+38%</td></tr>
+          <tr><td>Network Latency (99th %ile)</td><td class="num">0.8 ms</td><td class="num">1.4 ms</td><td class="num gain">+43%</td></tr>
+          <tr><td>Energy Efficiency</td><td class="num">52.4 units/W</td><td class="num">38.7 units/W</td><td class="num gain">+35%</td></tr>
+          <tr><td>Threat Detection</td><td class="num">99.999%</td><td class="num">~99.9%</td><td class="num gain">100× reduction</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="quote">
+      <p>“The true test of an AI system is not what it can do, but what it chooses not to do.”</p>
+      <div class="who">— THE FOUNDER'S LINE · QUENNE-LINUX-AI-OS</div>
+    </div>
+  </section>
+
+  <section id="mind">
+    <div class="sec-head">
+      <p class="kicker">The Pairing Doctrine</p>
+      <h2>Its resident mind: QUENNE-LINUX-LLM</h2>
+      <p class="lede">Under the fleet's Pairing Doctrine, every OS is matched with a resident mind of its own. QUENNE-LINUX-AI-OS is paired with <strong>QUENNE-LINUX-LLM (QLLM)</strong> — a cognitive language model built on this very foundation.</p>
+    </div>
+    <div class="grid3">
+      <article class="card">
+        <h3>Ethically constrained</h3>
+        <p>Michael evaluates every output in real time — Asimov Law compliance, EU AI Act alignment, and a transparent ethical decision audit trail.</p>
+      </article>
+      <article class="card">
+        <h3>Quantum-enhanced</h3>
+        <p>A quantum attention mechanism, quantum embeddings and quantum natural language processing give QLLM its speed of thought.</p>
+      </article>
+      <article class="card">
+        <h3>Neuromorphic at heart</h3>
+        <p>Spiking neural networks and event-driven computation — continuous learning without catastrophic forgetting, at a fraction of the energy.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="chamber">
+    <div class="sec-head">
+      <p class="kicker">Interactive</p>
+      <h2>The TRIAD Council Chamber</h2>
+      <p class="lede">Press the boot key and watch the council take its seats: the kernel loads, Michael checks the ethics, Gabriel charts the strategy, Rafael sweeps for threats — and the system comes up governed.</p>
+    </div>
+    <div class="chamber">
+      <div class="triad-row">
+        <div class="engine" id="engMichael">
+          <div class="ename">⚖️ Michael</div>
+          <div class="erole">Ethical Engine</div>
+          <div class="estate">STANDING BY</div>
+        </div>
+        <div class="engine" id="engGabriel">
+          <div class="ename">🧭 Gabriel</div>
+          <div class="erole">Strategic Engine</div>
+          <div class="estate">STANDING BY</div>
+        </div>
+        <div class="engine" id="engRafael">
+          <div class="ename">🛡️ Rafael</div>
+          <div class="erole">Protective Engine</div>
+          <div class="estate">STANDING BY</div>
+        </div>
+      </div>
+      <div class="bootlog" id="bootLog" aria-live="polite">
+        <div><span class="dim">$</span> council chamber idle — press BOOT THE TRIAD to begin.</div>
+      </div>
+      <button id="bootBtn" type="button">🐧 BOOT THE TRIAD</button>
+      <p id="verdict" role="status"></p>
+    </div>
+  </section>
+
+  <section id="utilities">
+    <div class="sec-head">
+      <p class="kicker">On-Device Tools</p>
+      <h2>🧰 SG Utilities — the everyday tools</h2>
+      <p class="lede">An operating system is only real when its everyday tools work. These six utilities run right here on this page — big buttons, plain words, on phone, computer, and TV. Everything stays on your device, in memory only. Tap a tool to open it.</p>
+    </div>
+    <div class="util-tabs" role="group" aria-label="Choose a utility">
+      <button class="util-tab" type="button" data-util="calc" aria-pressed="true"><span class="ui" aria-hidden="true">🧮</span><span class="ut">Calculator</span></button>
+      <button class="util-tab" type="button" data-util="compass" aria-pressed="false"><span class="ui" aria-hidden="true">🧭</span><span class="ut">Compass</span></button>
+      <button class="util-tab" type="button" data-util="torch" aria-pressed="false"><span class="ui" aria-hidden="true">🔦</span><span class="ut">Flashlight</span></button>
+      <button class="util-tab" type="button" data-util="time" aria-pressed="false"><span class="ui" aria-hidden="true">⏱️</span><span class="ut">Stopwatch &amp; Timer</span></button>
+      <button class="util-tab" type="button" data-util="convert" aria-pressed="false"><span class="ui" aria-hidden="true">🔄</span><span class="ut">Converter</span></button>
+      <button class="util-tab" type="button" data-util="files" aria-pressed="false"><span class="ui" aria-hidden="true">🗑️</span><span class="ut">Files &amp; Bin</span></button>
+    </div>
+
+    <!-- Calculator -->
+    <div class="util-panel" id="panel-calc">
+      <h3>🧮 Calculator</h3>
+      <p class="u-sub">Big buttons, clear numbers. Tap to count.</p>
+      <div class="calc-display" id="calcDisplay" aria-live="polite">0</div>
+      <div class="calc-grid">
+        <button class="calc-btn op" type="button" data-action="clear">C</button>
+        <button class="calc-btn op" type="button" data-action="percent">%</button>
+        <button class="calc-btn op" type="button" data-action="back" aria-label="Delete last digit">&#9003;</button>
+        <button class="calc-btn op" type="button" data-op="divide" aria-label="Divide">&#247;</button>
+        <button class="calc-btn" type="button" data-digit="7">7</button>
+        <button class="calc-btn" type="button" data-digit="8">8</button>
+        <button class="calc-btn" type="button" data-digit="9">9</button>
+        <button class="calc-btn op" type="button" data-op="multiply" aria-label="Multiply">&#215;</button>
+        <button class="calc-btn" type="button" data-digit="4">4</button>
+        <button class="calc-btn" type="button" data-digit="5">5</button>
+        <button class="calc-btn" type="button" data-digit="6">6</button>
+        <button class="calc-btn op" type="button" data-op="subtract" aria-label="Subtract">&#8722;</button>
+        <button class="calc-btn" type="button" data-digit="1">1</button>
+        <button class="calc-btn" type="button" data-digit="2">2</button>
+        <button class="calc-btn" type="button" data-digit="3">3</button>
+        <button class="calc-btn op" type="button" data-op="add" aria-label="Add">+</button>
+        <button class="calc-btn wide" type="button" data-digit="0">0</button>
+        <button class="calc-btn" type="button" data-action="decimal" aria-label="Decimal point">.</button>
+        <button class="calc-btn eq" type="button" data-action="equals" aria-label="Equals">=</button>
+      </div>
+    </div>
+
+    <!-- Compass -->
+    <div class="util-panel" id="panel-compass" hidden>
+      <h3>🧭 Compass</h3>
+      <p class="u-sub">A real compass, reading your phone's motion sensors. Hold the phone flat and turn — the dial follows you.</p>
+      <div class="compass-flex">
+        <svg class="compass-svg" viewBox="0 0 200 200" role="img" aria-label="Compass dial">
+          <circle cx="100" cy="100" r="97" fill="var(--panel2)" stroke="var(--line)" stroke-width="2" />
+          <g id="compassDial">
+            <circle cx="100" cy="100" r="86" fill="none" stroke="var(--line)" stroke-width="9" stroke-dasharray="2.5 20.04" />
+            <text x="100" y="40" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="900" font-size="26" fill="#c0392b">N</text>
+            <text x="164" y="109" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="21" fill="var(--ink)">E</text>
+            <text x="100" y="180" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="21" fill="var(--ink)">S</text>
+            <text x="36" y="109" text-anchor="middle" font-family="Archivo, sans-serif" font-weight="800" font-size="21" fill="var(--ink)">W</text>
+          </g>
+          <polygon points="100,2 91,20 109,20" fill="var(--amber)" />
+          <circle cx="100" cy="100" r="7" fill="var(--amber)" />
+        </svg>
+        <div class="compass-read">
+          <div class="compass-deg" id="compassDeg">—°</div>
+          <div class="compass-card" id="compassCard">Ready</div>
+          <p class="compass-status" id="compassStatus">Tap ENABLE COMPASS, then turn with your phone — the dial will follow.</p>
+          <div class="u-btnrow" style="justify-content:center;">
+            <button class="u-btn gold" type="button" id="compassEnable">Enable Compass</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Flashlight -->
+    <div class="util-panel" id="panel-torch" hidden>
+      <h3>🔦 Flashlight</h3>
+      <p class="u-sub">One big button for light. If your browser can reach the camera flash, this OS uses the real torch. If not, the screen itself turns into a bright white light.</p>
+      <button class="torch-btn" type="button" id="torchBtn" aria-pressed="false">🔦 Turn On</button>
+      <p class="torch-mode" id="torchMode">Torch is off. Tap the big button to light up.</p>
+    </div>
+
+    <!-- Stopwatch & Timer -->
+    <div class="util-panel" id="panel-time" hidden>
+      <h3>⏱️ Stopwatch &amp; Timer</h3>
+      <p class="u-sub">Time a walk, a task, a rest — or count down to it.</p>
+      <div class="time-grid">
+        <div class="time-block">
+          <h4>Stopwatch</h4>
+          <div class="clock-display" id="swDisplay">00:00.0</div>
+          <div class="u-btnrow">
+            <button class="u-btn gold" type="button" id="swToggle">Start</button>
+            <button class="u-btn" type="button" id="swLap">Lap</button>
+            <button class="u-btn" type="button" id="swReset">Reset</button>
+          </div>
+          <ol class="lap-list" id="swLaps" aria-label="Lap times"></ol>
+        </div>
+        <div class="time-block">
+          <h4>Countdown Timer</h4>
+          <div class="clock-display" id="tmDisplay">05:00</div>
+          <div class="tm-inputs">
+            <label>Minutes
+              <input class="u-input" type="number" id="tmMin" min="0" max="999" value="5" inputmode="numeric" />
+            </label>
+            <label>Seconds
+              <input class="u-input" type="number" id="tmSec" min="0" max="59" value="0" inputmode="numeric" />
+            </label>
+          </div>
+          <div class="u-btnrow">
+            <button class="u-btn gold" type="button" id="tmToggle">Start Timer</button>
+            <button class="u-btn" type="button" id="tmReset">Reset</button>
+          </div>
+          <p class="tm-state" id="tmState" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Unit converter -->
+    <div class="util-panel" id="panel-convert" hidden>
+      <h3>🔄 Unit Converter</h3>
+      <p class="u-sub">Length, weight, and temperature — the result updates as you type.</p>
+      <label style="font-size:16px;font-weight:600;color:var(--ink2);">What are we measuring?
+        <select class="u-select" id="cvCat">
+          <option value="length" selected>Length — metres, kilometres, miles</option>
+          <option value="weight">Weight — kilograms, pounds</option>
+          <option value="temp">Temperature — °C, °F</option>
+        </select>
+      </label>
+      <div class="conv-grid" style="margin-top:14px;">
+        <label>Value
+          <input class="u-input" type="number" id="cvVal" value="1" step="any" inputmode="decimal" />
+        </label>
+        <label>From
+          <select class="u-select" id="cvFrom"></select>
+        </label>
+        <label>To
+          <select class="u-select" id="cvTo"></select>
+        </label>
+      </div>
+      <div class="u-btnrow">
+        <button class="u-btn" type="button" id="cvSwap">&#8646; Swap units</button>
+      </div>
+      <div class="conv-result" id="cvResult" aria-live="polite"></div>
+    </div>
+
+    <!-- SG Files & Recycle Bin -->
+    <div class="util-panel" id="panel-files" hidden>
+      <h3>📁 SG Files &amp; 🗑️ Recycle Bin</h3>
+      <p class="u-sub">Your little desk inside this OS. Write a note, keep it as a file, delete it into the
+        Recycle Bin — then restore it, delete it forever, or empty the bin.
+        <strong>Files live while this page is open</strong> — close the page and they are gone. Nothing leaves your device.</p>
+      <form class="file-form" id="fileForm">
+        <input class="u-input" type="text" id="fileTitle" placeholder="File name — e.g. Shopping list" maxlength="80" aria-label="File name" />
+        <textarea class="u-textarea" id="fileText" placeholder="Write your note here…" maxlength="2000" aria-label="Note text"></textarea>
+        <div>
+          <button class="u-btn gold" type="submit">＋ Save File</button>
+        </div>
+      </form>
+      <div class="file-list" id="fileList" aria-live="polite"></div>
+      <div class="bin-head">
+        <h4>🗑️ Recycle Bin</h4>
+        <span class="bin-count" id="binCount">0 in bin</span>
+        <button class="u-btn" type="button" id="binToggle" aria-expanded="false">Open Bin</button>
+        <button class="u-btn danger" type="button" id="binEmpty">Empty Bin</button>
+      </div>
+      <div class="bin-panel" id="binPanel" hidden>
+        <div id="binList"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dock">
+    <div class="sec-head">
+      <p class="kicker">The Fleet</p>
+      <h2>The Fleet Dock — 74 strong</h2>
+      <p class="lede">Every other app of the fleet — № 1 to № 75 — docked inside QUENNE-LINUX-AI-OS. Tap OPEN and step straight into any of Nick's published works.</p>
+    </div>
+    <div class="dock-grid" id="dockGrid"></div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <p class="sig">QUENNE-LINUX-AI-OS — Monument № 70 of the fleet.</p>
+    <p>Where computing becomes cognition, and ethics become embedded. Designed and directed by Nicolas “Nick” Santiago, Founder of the QUENNE Initiative, Saitama, Japan — built from his own QUENNE-LINUX-AI-OS repository: an enhanced Linux kernel, the TRIAD AI, a Quantum Algorithm Processing Unit and a Neuromorphic Processing Fabric, paired with its resident mind QUENNE-LINUX-LLM.</p>
+    <p>Core OS: Apache License 2.0 · Kernel modifications: GPL v2 · Quantum algorithms: MIT · Documentation: CC BY-SA 4.0 — as declared in the repository.</p>
+    <p>© Nick Santiago · QUENNE Initiative. Free to use with permission; the work remains the founder's.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- layer stack ---------- */
+  var layers = document.querySelectorAll("#layerStack .layer");
+  layers.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var open = btn.getAttribute("aria-expanded") === "true";
+      layers.forEach(function(b){ b.setAttribute("aria-expanded","false"); });
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+    });
+  });
+
+  /* ---------- TRIAD Council Chamber ---------- */
+  var bootBtn = document.getElementById("bootBtn");
+  var bootLog = document.getElementById("bootLog");
+  var verdict = document.getElementById("verdict");
+  var engines = {
+    michael: document.getElementById("engMichael"),
+    gabriel: document.getElementById("engGabriel"),
+    rafael:  document.getElementById("engRafael")
+  };
+  function setEngine(el, on, text){
+    el.classList.toggle("on", on);
+    el.querySelector(".estate").textContent = text;
+  }
+  function logLine(html){
+    var d = document.createElement("div");
+    d.innerHTML = html;
+    bootLog.appendChild(d);
+  }
+  var steps = [
+    { t: 0,    fn: function(){ logLine('<span class="dim">[boot]</span> Linux 6.8+ · QUENNE patches loading…'); } },
+    { t: 650,  fn: function(){ logLine('<span class="dim">[aias]</span> AI-Aware Scheduler online — workloads classified'); } },
+    { t: 1300, fn: function(){ setEngine(engines.michael, true, "ETHICS: ENFORCING"); logLine('<span class="ok">[michael]</span> Asimov framework loaded · compliance monitoring ACTIVE'); } },
+    { t: 2000, fn: function(){ setEngine(engines.gabriel, true, "STRATEGY: OPTIMIZING"); logLine('<span class="ok">[gabriel]</span> quantum-enhanced optimization engaged · QAPU warm'); } },
+    { t: 2700, fn: function(){ setEngine(engines.rafael, true, "GUARD: SWEEPING"); logLine('<span class="warn">[rafael]</span> threat sweep running · Bell test on quantum channels…'); } },
+    { t: 3500, fn: function(){ setEngine(engines.rafael, true, "GUARD: ALL CLEAR"); logLine('<span class="ok">[rafael]</span> sweep complete — 99.999% detection · no threats found'); } },
+    { t: 4100, fn: function(){ logLine('<span class="ok">[npf ]</span> 1,024 neuromorphic cores awake · 10 pJ per synaptic event'); } },
+    { t: 4700, fn: function(){
+        verdict.style.display = "block";
+        verdict.textContent = "✓ SYSTEM GOVERNED — ETHICS EMBEDDED";
+        bootBtn.disabled = false;
+        bootBtn.textContent = "↻ BOOT THE TRIAD AGAIN";
+      } }
+  ];
+  bootBtn.addEventListener("click", function(){
+    bootBtn.disabled = true;
+    bootBtn.textContent = "BOOTING…";
+    verdict.style.display = "none";
+    bootLog.innerHTML = "";
+    setEngine(engines.michael, false, "WAKING…");
+    setEngine(engines.gabriel, false, "WAKING…");
+    setEngine(engines.rafael,  false, "WAKING…");
+    logLine('<span class="dim">$</span> quenne-boot --with-triad --quantum-sim');
+    if (reduceMotion){
+      steps.forEach(function(s){ s.fn(); });
+      return;
+    }
+    steps.forEach(function(s){ setTimeout(s.fn, s.t); });
+  });
+
+  /* ---------- Fleet Dock ---------- */
+  var fleet = [
+    [1,"SAFWAY GUARDIAN","https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo"],
+    [2,"PROCUT STUDIO","https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc"],
+    [3,"SnapMagic","https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8"],
+    [4,"SG AI BAND","https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE"],
+    [5,"EVENT STUDIO","https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo"],
+    [6,"Nick's GitHub Universe","https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8"],
+    [7,"SG CYBER SHIELD X","https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU"],
+    [8,"BUSINESS ARCHITECT / ENGINEER","https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0"],
+    [9,"HERBAL GUARDIAN","https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik"],
+    [10,"CALAMITY REPORT","https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM"],
+    [11,"COMPUTER MEDIC","https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w"],
+    [12,"BP DIARY — Public Edition","https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY"],
+    [13,"SG BUILDMASTER","https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo"],
+    [14,"SG JOB FINDER","https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU"],
+    [15,"SG TRAVEL","https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M"],
+    [16,"SG MARKET RADAR","https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c"],
+    [17,"SG DAYBOOK","https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE"],
+    [18,"SG LEARN PROGRAMMING","https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms"],
+    [19,"SG CAREER ADVISER","https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek"],
+    [20,"SG FAMILY TREE ARCHIVE","https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU"],
+    [21,"SG KNOWLEDGE ATLAS","https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc"],
+    [22,"SG LEDGER","https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ"],
+    [23,"SG LEGAL COMPASS","https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho"],
+    [24,"SG HEALTH DESK","https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo"],
+    [25,"SG PROMO DESK","https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU"],
+    [26,"SG SHOPPING BUDDY","https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU"],
+    [27,"SG DIY MASSAGE TUTORIAL","https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ"],
+    [28,"SG COOKING TUTORIAL","https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY"],
+    [29,"SG NIHONGO & KANJI","https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo"],
+    [30,"SG CAMERA TREASURES","https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A"],
+    [31,"SG FASHION DESIGN","https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ"],
+    [32,"SG SHOOTER'S EYE","https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI"],
+    [33,"SG JAPAN TRAVEL BUDDY","https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A"],
+    [34,"SG PHILIPPINES TRAVEL BUDDY","https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o"],
+    [35,"SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE","https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc"],
+    [36,"SG CAMERA DIY MAINTENANCE (NIKON, CANON, SONY)","https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0"],
+    [37,"SG STANDOUT CAMERA","https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80"],
+    [38,"SG SHOOTER'S MAP JAPAN","https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs"],
+    [39,"SG PROPERTY COMPASS","https://muse.ai/s/sg-property-compass-ixk6orxlxe2hi8/5u3Vnwo5copyEvl-4TbT-u0EDbhMfCS6hq9A3HKYQtM"],
+    [40,"SG BUDGET WISE","https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0"],
+    [41,"SG WORLD TRAVEL BUDDY","https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho"],
+    [42,"SG COOKING PLANNER","https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk"],
+    [43,"SG RETIREMENT PLANNER","https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk9y6Q1VSKN90TVM0Pr5AeKuksew"],
+    [44,"SG PEOPLE CIRCLE","https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ"],
+    [45,"SG STORM CHASER","https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4"],
+    [46,"SG BUDGET TICKET CHASER","https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4"],
+    [47,"SG eLIBRARY","https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI"],
+    [48,"SG MORNING BOARD","https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o"],
+    [49,"SG OFFICE","https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc"],
+    [50,"SG HEALTH RISK AWARENESS","https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI"],
+    [51,"SG DIGITAL FRONTLINE","https://muse.ai/s/sg-digital-frontline-wc6oxb9xoeleq/31o9sbL682cpgimAF05P1tnRoc_6QR-bUkLZRV68oKo"],
+    [52,"SG CORE OS","https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc"],
+    [53,"SG HOLIDAY PLANNER","https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks"],
+    [54,"SG LOOKBOOK","https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek"],
+    [55,"QUANTUM GUARDIAN PRO","https://muse.ai/s/quantum-guardian-pro-gxd6oxixdxtgc9w/t36ahOCRvsQXhS35bIjNQUJk5izDiqvFCi91B66bavI"],
+    [56,"SG QUANTUM OS","https://muse.ai/s/sg-quantum-os-kc6oxjxxxiexguxg/HPf52O4YEDNe0tknh6dIODdWpOxYdx2D8G8Moaj1xGw"],
+    [57,"SAFWAY-OS","https://muse.ai/s/safeway-os-cv6oxmixywxkkxw/PIrxTzdbWS-addP30ByU-kDdhbjRQAXrpX4aQAEeBoo"],
+    [58,"AEGIS-OS","https://muse.ai/s/aegis-os-xfxh6oxy5xpxjxyxd9/iB1ShcDBAycyZiRtfhxZIg84Sc6msijwROxG2QplPao"],
+    [59,"SG OS GATE","https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk"],
+    [60,"AETHERMIND-OS","https://muse.ai/s/aethermind-os-xgxb6ox0xgxwxvtja/o0b3ia27IKO9oSfS1tVDlmPfVJqFfRodpU2tO-ga8fc"],
+    [61,"PENTARCHON-OS","https://muse.ai/s/pentarchon-os-xkh6p03ixvskxm/2QrBCyVUI-arRHgJSngNNICENCRivnpI7yYY7Yl_Oy0"],
+    [62,"ELEMENTS-OS","https://muse.ai/s/elements-os-ixf6p0textx06xu/6xNCwZm52jcCs_tyP93yCG_ZuufyIkGeUpOf8fMKcqM"],
+    [63,"QUENNE-AI-OS","https://muse.ai/s/quenne-ai-os-jq6p0xkaymed/bXlntfb7DLubKmVOW7NjVVTW_5TJMm9cwuN_8a3GZiQ"],
+    [64,"TRI-ARCH-AI-OS","https://muse.ai/s/tri-arch-ai-os-hg6p1exuxkxoc3/oqOsIrqqj9uZL2BOZcj3Dk9Iiw39FZfd0ORM63cPprU"],
+    [65,"TRIFORM-INTELLIGENCE-OS","https://muse.ai/s/triform-intelligence-os-xub6p3xw3xwxcqxk/U5I64Ok3gJqtNCZ_9rdiysqS7vV73117ZKyFO-fRI_w"],
+    [66,"SG-TRINITY-OS","https://muse.ai/s/sg-trinity-os-df6p4bxyqxoxw7/SLMa9lzYoiv-fbfWgPsmIeTJat9QgW1rDnD2fp6HABU"],
+    [67,"QUANTUM-BIOLOGICAL-OS","https://muse.ai/s/quantum-biological-os-sf6p5n9bxoxz8/qGmqy-eaYhfkobZl-Its_vAnCArzwyF6RszeJCQ8rqc"],
+    [68,"QUANTUM-6G-AI-OS","https://muse.ai/s/quantum-6g-ai-os-lv6p5xg8xyq5xn/wPGeSsHygTmXiziwtRttlQZEU7yY2bIRg8IV5VRJqNg"],
+    [69,"DUAL-CORE-OS","https://muse.ai/s/dual-core-os-wxl6p5xynnxtxh0/QBehl-UMILwDZLyaz8gukERapnMv9YfS-BzED2znwvQ"],
+        [71,"STELLARIS","https://muse.ai/s/stellaris-xcf6p8iowxduk/oZdaWgv68wRZFH-s4OZXbeAp0uD-Njn67PXmT4bRa18"],
+    [72,"ORGANOS","https://muse.ai/s/organos-rh6p97iflpj/qdjoPSa7JhNivZn4PxWj3czNNXyHDXT1c63nlrzIL0g"],
+    [73,"🐎 SG-STALLION-OS","https://muse.ai/s/sg-stallion-os-es6p9xqbxkxcdxk/VfQTAb4tpksydWVCLLZLhZFyeSF1Kcd1K-bLRsIaJH4"],
+    [74,"SG-HIS-OS","https://muse.ai/s/sg-his-os-nxq6pkxpdl8bz/pdyQKzw3dGPfoUP5ofVrCspHWguMebimph9VMP0_u1s"],
+    [75,"QUENNE-Space-OS","https://muse.ai/s/quenne-space-os-xhxl6pyxjxgdxkaxf/dmAS9l5HfcwN1ut097rTGl_XYHRVAdnWkU_qgFOtpI8"]
+  ];
+  var grid = document.getElementById("dockGrid");
+  var frag = document.createDocumentFragment();
+  fleet.forEach(function(item){
+    var tile = document.createElement("div");
+    tile.className = "tile";
+    var num = document.createElement("span");
+    num.className = "tile-num";
+    num.textContent = "№ " + item[0];
+    var name = document.createElement("h3");
+    name.className = "tile-name";
+    name.textContent = item[1];
+    var link = document.createElement("a");
+    link.className = "tile-open";
+    link.href = item[2];
+    link.textContent = "OPEN →";
+    tile.appendChild(num);
+    tile.appendChild(name);
+    tile.appendChild(link);
+    frag.appendChild(tile);
+  });
+  grid.appendChild(frag);
+})();
+</script>
+
+<div id="screenTorch" hidden role="dialog" aria-label="Screen torch — bright white light">
+  <p>🔦 SCREEN TORCH ON</p>
+  <button type="button" id="screenTorchOff">Turn Off</button>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Utility deck: tab switching ---------- */
+  var tabs = document.querySelectorAll(".util-tab");
+  var panels = {
+    calc: document.getElementById("panel-calc"),
+    compass: document.getElementById("panel-compass"),
+    torch: document.getElementById("panel-torch"),
+    time: document.getElementById("panel-time"),
+    convert: document.getElementById("panel-convert"),
+    files: document.getElementById("panel-files")
+  };
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      tabs.forEach(function (t) { t.setAttribute("aria-pressed", "false"); });
+      tab.setAttribute("aria-pressed", "true");
+      var key = tab.getAttribute("data-util");
+      Object.keys(panels).forEach(function (k) { if (panels[k]) panels[k].hidden = (k !== key); });
+    });
+  });
+
+  /* ---------- Calculator ---------- */
+  var calcDisplay = document.getElementById("calcDisplay");
+  var calc = { cur: "0", acc: null, op: null, waiting: false };
+  function calcShow() { if (calcDisplay) calcDisplay.textContent = calc.cur; }
+  function calcCompute(a, b, op) {
+    switch (op) {
+      case "add": return a + b;
+      case "subtract": return a - b;
+      case "multiply": return a * b;
+      case "divide": return b === 0 ? NaN : a / b;
+    }
+    return b;
+  }
+  function calcFormat(n) {
+    if (typeof n !== "number" || isNaN(n) || !isFinite(n)) return "Error";
+    var r = Math.round(n * 1e10) / 1e10;
+    var s = String(r);
+    if (s.length > 14 && s.indexOf("e") === -1) s = r.toPrecision(10).replace(/\.?0+$/, "");
+    return s;
+  }
+  function calcDigit(d) {
+    if (calc.cur === "Error" || calc.waiting) { calc.cur = d; calc.waiting = false; }
+    else if (calc.cur === "0") { calc.cur = d; }
+    else if (calc.cur.replace("-", "").replace(".", "").length < 12) { calc.cur += d; }
+    calcShow();
+  }
+  function calcDecimal() {
+    if (calc.cur === "Error" || calc.waiting) { calc.cur = "0."; calc.waiting = false; }
+    else if (calc.cur.indexOf(".") === -1) { calc.cur += "."; }
+    calcShow();
+  }
+  function calcOp(nextOp) {
+    var val = parseFloat(calc.cur);
+    if (calc.cur === "Error") return;
+    if (calc.acc === null) { calc.acc = val; }
+    else if (calc.op && !calc.waiting) {
+      var res = calcCompute(calc.acc, val, calc.op);
+      calc.cur = calcFormat(res);
+      calc.acc = (calc.cur === "Error") ? null : res;
+      if (calc.cur === "Error") { calc.op = null; calcShow(); return; }
+    }
+    calc.op = nextOp;
+    calc.waiting = true;
+    calcShow();
+  }
+  function calcEquals() {
+    if (calc.op === null || calc.acc === null) return;
+    var res = calcCompute(calc.acc, parseFloat(calc.cur), calc.op);
+    calc.cur = calcFormat(res);
+    calc.acc = null; calc.op = null; calc.waiting = true;
+    calcShow();
+  }
+  document.querySelectorAll(".calc-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      if (btn.hasAttribute("data-digit")) { calcDigit(btn.getAttribute("data-digit")); return; }
+      if (btn.hasAttribute("data-op")) { calcOp(btn.getAttribute("data-op")); return; }
+      var a = btn.getAttribute("data-action");
+      if (a === "clear") { calc = { cur: "0", acc: null, op: null, waiting: false }; calcShow(); }
+      else if (a === "decimal") { calcDecimal(); }
+      else if (a === "equals") { calcEquals(); }
+      else if (a === "percent") {
+        if (calc.cur !== "Error") { calc.cur = calcFormat(parseFloat(calc.cur) / 100); calcShow(); }
+      } else if (a === "back") {
+        if (!calc.waiting && calc.cur !== "Error") {
+          calc.cur = calc.cur.length > 1 ? calc.cur.slice(0, -1) : "0";
+          if (calc.cur === "-" || calc.cur === "") calc.cur = "0";
+          calcShow();
+        }
+      }
+    });
+  });
+
+  /* ---------- Compass ---------- */
+  var compassDial = document.getElementById("compassDial");
+  var compassDeg = document.getElementById("compassDeg");
+  var compassCard = document.getElementById("compassCard");
+  var compassStatus = document.getElementById("compassStatus");
+  var compassEnable = document.getElementById("compassEnable");
+  var compassGot = false, compassListening = false, compassTimer = null;
+  var CARDINALS = ["North", "North-East", "East", "South-East", "South", "South-West", "West", "North-West"];
+  function onHeading(e) {
+    var h = null;
+    if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; }
+    else if (typeof e.alpha === "number") { h = 360 - e.alpha; }
+    if (h === null || isNaN(h)) return;
+    h = ((h % 360) + 360) % 360;
+    compassGot = true;
+    if (compassDial) compassDial.setAttribute("transform", "rotate(" + (-h) + " 100 100)");
+    if (compassDeg) compassDeg.textContent = Math.round(h) + "°";
+    if (compassCard) compassCard.textContent = CARDINALS[Math.round(h / 45) % 8];
+    if (compassStatus) compassStatus.textContent = "Live — the dial is reading your phone's sensors.";
+  }
+  function compassStart() {
+    if (compassListening) return;
+    compassListening = true;
+    window.addEventListener("deviceorientationabsolute", onHeading, true);
+    window.addEventListener("deviceorientation", onHeading, true);
+    if (compassStatus) compassStatus.textContent = "Listening for your phone's sensors… turn slowly in a circle.";
+    clearTimeout(compassTimer);
+    compassTimer = setTimeout(function () {
+      if (!compassGot && compassStatus) {
+        compassStatus.textContent = "Compass needs a phone with motion sensors.";
+        if (compassDeg) compassDeg.textContent = "—°";
+        if (compassCard) compassCard.textContent = "No signal";
+      }
+    }, 3000);
+  }
+  if (compassEnable) {
+    compassEnable.addEventListener("click", function () {
+      if (typeof DeviceOrientationEvent === "undefined") {
+        if (compassStatus) compassStatus.textContent = "Compass needs a phone with motion sensors.";
+        return;
+      }
+      if (typeof DeviceOrientationEvent.requestPermission === "function") {
+        DeviceOrientationEvent.requestPermission().then(function (res) {
+          if (res === "granted") { compassStart(); }
+          else if (compassStatus) { compassStatus.textContent = "Compass permission was not granted — tap ENABLE COMPASS and choose Allow."; }
+        }).catch(function () {
+          if (compassStatus) compassStatus.textContent = "Compass needs a phone with motion sensors.";
+        });
+      } else { compassStart(); }
+    });
+  }
+
+  /* ---------- Flashlight ---------- */
+  var torchBtn = document.getElementById("torchBtn");
+  var torchMode = document.getElementById("torchMode");
+  var screenTorch = document.getElementById("screenTorch");
+  var torchStream = null, torchTrack = null, torchOn = false, torchKind = null;
+  function torchSetUI() {
+    if (!torchBtn) return;
+    torchBtn.textContent = torchOn ? "🔦 Turn Off" : "🔦 Turn On";
+    torchBtn.setAttribute("aria-pressed", torchOn ? "true" : "false");
+    torchBtn.classList.toggle("on", torchOn);
+  }
+  function torchStopCamera() {
+    if (torchStream) { torchStream.getTracks().forEach(function (t) { t.stop(); }); }
+    torchStream = null; torchTrack = null;
+  }
+  function torchScreenOn() {
+    torchKind = "screen"; torchOn = true;
+    if (screenTorch) screenTorch.hidden = false;
+    if (torchMode) torchMode.textContent = "SCREEN TORCH is on — this browser can't reach the camera flash, so the bright white screen is your light.";
+    torchSetUI();
+  }
+  function torchOff() {
+    if (torchKind === "camera" && torchTrack) {
+      try { torchTrack.applyConstraints({ advanced: [{ torch: false }] }); } catch (e) {}
+      torchStopCamera();
+    }
+    if (screenTorch) screenTorch.hidden = true;
+    torchOn = false; torchKind = null;
+    if (torchMode) torchMode.textContent = "Torch is off. Tap the big button to light up.";
+    torchSetUI();
+  }
+  function torchOnStart() {
+    if (navigator.mediaDevices && typeof navigator.mediaDevices.getUserMedia === "function") {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } }).then(function (stream) {
+        var track = stream.getVideoTracks()[0];
+        var caps = (track && typeof track.getCapabilities === "function") ? track.getCapabilities() : {};
+        if (track && caps.torch) {
+          torchStream = stream; torchTrack = track;
+          track.applyConstraints({ advanced: [{ torch: true }] }).then(function () {
+            torchKind = "camera"; torchOn = true;
+            if (torchMode) torchMode.textContent = "CAMERA TORCH is on — using your phone's real flash.";
+            torchSetUI();
+          }).catch(function () { torchStopCamera(); torchScreenOn(); });
+        } else {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          torchScreenOn();
+        }
+      }).catch(function () { torchScreenOn(); });
+    } else { torchScreenOn(); }
+  }
+  if (torchBtn) {
+    torchBtn.addEventListener("click", function () { if (torchOn) { torchOff(); } else { torchOnStart(); } });
+  }
+  var screenTorchOff = document.getElementById("screenTorchOff");
+  if (screenTorchOff) { screenTorchOff.addEventListener("click", torchOff); }
+
+  /* ---------- Stopwatch ---------- */
+  var swDisplay = document.getElementById("swDisplay");
+  var swToggle = document.getElementById("swToggle");
+  var swLaps = document.getElementById("swLaps");
+  var swElapsed = 0, swStartAt = 0, swTimer = null, swLapCount = 0;
+  function swFmt(ms) {
+    var t = Math.floor(ms / 100);
+    var m = Math.floor(t / 600), s = Math.floor((t % 600) / 10), d = t % 10;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + d;
+  }
+  function swNow() { return swElapsed + (swTimer ? (Date.now() - swStartAt) : 0); }
+  function swRender() { if (swDisplay) swDisplay.textContent = swFmt(swNow()); }
+  if (swToggle) {
+    swToggle.addEventListener("click", function () {
+      if (swTimer) {
+        swElapsed = swNow(); clearInterval(swTimer); swTimer = null;
+        swToggle.textContent = "Start";
+      } else {
+        swStartAt = Date.now();
+        swTimer = setInterval(swRender, 47);
+        swToggle.textContent = "Stop";
+      }
+      swRender();
+    });
+  }
+  var swLapBtn = document.getElementById("swLap");
+  if (swLapBtn) {
+    swLapBtn.addEventListener("click", function () {
+      swLapCount++;
+      var li = document.createElement("li");
+      li.textContent = "Lap " + swLapCount + " — " + swFmt(swNow());
+      if (swLaps) swLaps.appendChild(li);
+    });
+  }
+  var swResetBtn = document.getElementById("swReset");
+  if (swResetBtn) {
+    swResetBtn.addEventListener("click", function () {
+      if (swTimer) { clearInterval(swTimer); swTimer = null; }
+      swElapsed = 0; swLapCount = 0;
+      if (swToggle) swToggle.textContent = "Start";
+      if (swLaps) swLaps.innerHTML = "";
+      swRender();
+    });
+  }
+
+  /* ---------- Countdown timer ---------- */
+  var tmDisplay = document.getElementById("tmDisplay");
+  var tmMin = document.getElementById("tmMin");
+  var tmSec = document.getElementById("tmSec");
+  var tmToggle = document.getElementById("tmToggle");
+  var tmState = document.getElementById("tmState");
+  var tmLeft = null, tmTimer = null, tmEndAt = 0, audioCtx = null;
+  function tmFmt(totalSec) {
+    var m = Math.floor(totalSec / 60), s = totalSec % 60;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s;
+  }
+  function tmInputSeconds() {
+    var m = parseInt(tmMin && tmMin.value, 10) || 0;
+    var s = parseInt(tmSec && tmSec.value, 10) || 0;
+    return Math.max(0, m * 60 + s);
+  }
+  function tmRender() {
+    if (!tmDisplay) return;
+    var v = (tmLeft === null) ? tmInputSeconds() : Math.max(0, Math.ceil((tmEndAt - Date.now()) / 1000));
+    if (tmTimer === null && tmLeft !== null) v = tmLeft;
+    tmDisplay.textContent = tmFmt(v);
+  }
+  function tmBeep() {
+    try {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      [0, 0.45, 0.9].forEach(function (off) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = "sine"; o.frequency.value = 880;
+        var t0 = audioCtx.currentTime + off;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.5, t0 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.35);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t0); o.stop(t0 + 0.4);
+      });
+    } catch (e) {}
+  }
+  function tmFinish() {
+    clearInterval(tmTimer); tmTimer = null; tmLeft = 0;
+    if (tmDisplay) { tmDisplay.textContent = "00:00"; tmDisplay.classList.add("finished"); }
+    if (tmState) { tmState.textContent = "⏰ FINISHED — time is up!"; tmState.classList.add("done"); }
+    if (tmToggle) tmToggle.textContent = "Start Timer";
+    tmBeep();
+  }
+  if (tmToggle) {
+    tmToggle.addEventListener("click", function () {
+      if (tmTimer) {
+        tmLeft = Math.max(0, Math.ceil((tmEndAt - Date.now()) / 1000));
+        clearInterval(tmTimer); tmTimer = null;
+        tmToggle.textContent = "Resume";
+        if (tmState) { tmState.textContent = "Paused."; tmState.classList.remove("done"); }
+        tmRender();
+        return;
+      }
+      if (tmLeft === null || tmLeft <= 0) {
+        tmLeft = tmInputSeconds();
+        if (tmLeft <= 0) {
+          if (tmState) tmState.textContent = "Set some minutes or seconds first.";
+          return;
+        }
+      }
+      if (tmDisplay) tmDisplay.classList.remove("finished");
+      if (tmState) { tmState.textContent = "Counting down…"; tmState.classList.remove("done"); }
+      tmEndAt = Date.now() + tmLeft * 1000;
+      tmTimer = setInterval(function () {
+        if (Date.now() >= tmEndAt) { tmFinish(); } else { tmRender(); }
+      }, 200);
+      tmToggle.textContent = "Pause";
+      tmRender();
+    });
+  }
+  var tmResetBtn = document.getElementById("tmReset");
+  if (tmResetBtn) {
+    tmResetBtn.addEventListener("click", function () {
+      if (tmTimer) clearInterval(tmTimer);
+      tmTimer = null; tmLeft = null;
+      if (tmDisplay) tmDisplay.classList.remove("finished");
+      if (tmState) { tmState.textContent = ""; tmState.classList.remove("done"); }
+      if (tmToggle) tmToggle.textContent = "Start Timer";
+      tmRender();
+    });
+  }
+  if (tmMin) tmMin.addEventListener("input", function () { if (!tmTimer && tmLeft === null) tmRender(); });
+  if (tmSec) tmSec.addEventListener("input", function () { if (!tmTimer && tmLeft === null) tmRender(); });
+  tmRender();
+
+  /* ---------- Unit converter ---------- */
+  var cvCat = document.getElementById("cvCat");
+  var cvVal = document.getElementById("cvVal");
+  var cvFrom = document.getElementById("cvFrom");
+  var cvTo = document.getElementById("cvTo");
+  var cvResult = document.getElementById("cvResult");
+  var CV_UNITS = {
+    length: [
+      { id: "m", label: "Metres (m)", factor: 1 },
+      { id: "km", label: "Kilometres (km)", factor: 1000 },
+      { id: "mi", label: "Miles (mi)", factor: 1609.344 }
+    ],
+    weight: [
+      { id: "kg", label: "Kilograms (kg)", factor: 1 },
+      { id: "lb", label: "Pounds (lb)", factor: 0.45359237 }
+    ],
+    temp: [
+      { id: "c", label: "Celsius (°C)" },
+      { id: "f", label: "Fahrenheit (°F)" }
+    ]
+  };
+  var CV_SHORT = { m: "m", km: "km", mi: "mi", kg: "kg", lb: "lb", c: "°C", f: "°F" };
+  function cvFillUnits() {
+    var units = CV_UNITS[cvCat.value];
+    cvFrom.innerHTML = ""; cvTo.innerHTML = "";
+    units.forEach(function (u, i) {
+      var o1 = document.createElement("option"); o1.value = u.id; o1.textContent = u.label;
+      var o2 = document.createElement("option"); o2.value = u.id; o2.textContent = u.label;
+      cvFrom.appendChild(o1); cvTo.appendChild(o2);
+    });
+    cvFrom.selectedIndex = 0;
+    cvTo.selectedIndex = units.length > 1 ? 1 : 0;
+  }
+  function cvNum(n) {
+    if (!isFinite(n)) return "—";
+    var r = Math.round(n * 1e6) / 1e6;
+    return String(r);
+  }
+  function cvConvert() {
+    var v = parseFloat(cvVal.value);
+    var cat = cvCat.value, from = cvFrom.value, to = cvTo.value;
+    if (isNaN(v)) { cvResult.textContent = "Type a number to convert."; return; }
+    var out;
+    if (cat === "temp") {
+      var c = (from === "c") ? v : (v - 32) * 5 / 9;
+      out = (to === "c") ? c : c * 9 / 5 + 32;
+    } else {
+      var units = CV_UNITS[cat], fF = null, fT = null;
+      units.forEach(function (u) { if (u.id === from) fF = u.factor; if (u.id === to) fT = u.factor; });
+      out = v * fF / fT;
+    }
+    cvResult.innerHTML = "";
+    var span = document.createElement("span");
+    span.className = "mono";
+    span.textContent = cvNum(v) + " " + CV_SHORT[from] + "  =  " + cvNum(out) + " " + CV_SHORT[to];
+    cvResult.appendChild(span);
+  }
+  if (cvCat) {
+    cvCat.addEventListener("change", function () { cvFillUnits(); cvConvert(); });
+    cvVal.addEventListener("input", cvConvert);
+    cvFrom.addEventListener("change", cvConvert);
+    cvTo.addEventListener("change", cvConvert);
+    var cvSwap = document.getElementById("cvSwap");
+    if (cvSwap) cvSwap.addEventListener("click", function () {
+      var i = cvFrom.selectedIndex; cvFrom.selectedIndex = cvTo.selectedIndex; cvTo.selectedIndex = i;
+      cvConvert();
+    });
+    cvFillUnits(); cvConvert();
+  }
+
+  /* ---------- SG Files & Recycle Bin (this page session only) ---------- */
+  var fileForm = document.getElementById("fileForm");
+  var fileTitle = document.getElementById("fileTitle");
+  var fileText = document.getElementById("fileText");
+  var fileList = document.getElementById("fileList");
+  var binPanel = document.getElementById("binPanel");
+  var binList = document.getElementById("binList");
+  var binCount = document.getElementById("binCount");
+  var binToggle = document.getElementById("binToggle");
+  var files = [], bin = [], fileSeq = 0;
+  function renderFiles() {
+    if (!fileList) return;
+    fileList.innerHTML = "";
+    if (!files.length) {
+      var p = document.createElement("p");
+      p.className = "empty-note";
+      p.textContent = "No files on the desk yet — write your first note above.";
+      fileList.appendChild(p);
+    }
+    files.forEach(function (f) {
+      var card = document.createElement("div");
+      card.className = "file-card";
+      var icon = document.createElement("span");
+      icon.className = "fi"; icon.setAttribute("aria-hidden", "true"); icon.textContent = "📄";
+      var body = document.createElement("div");
+      body.className = "fb";
+      var t = document.createElement("p");
+      t.className = "ft"; t.textContent = f.title;
+      var x = document.createElement("p");
+      x.className = "fx"; x.textContent = f.text;
+      body.appendChild(t); body.appendChild(x);
+      var del = document.createElement("button");
+      del.type = "button"; del.className = "u-btn danger"; del.textContent = "🗑️ Delete";
+      del.setAttribute("aria-label", "Delete " + f.title + " to the Recycle Bin");
+      del.addEventListener("click", function () {
+        files = files.filter(function (g) { return g.id !== f.id; });
+        bin.push(f);
+        renderFiles(); renderBin();
+      });
+      card.appendChild(icon); card.appendChild(body); card.appendChild(del);
+      fileList.appendChild(card);
+    });
+  }
+  function renderBin() {
+    if (binCount) binCount.textContent = bin.length + (bin.length === 1 ? " file in bin" : " files in bin");
+    if (!binList) return;
+    binList.innerHTML = "";
+    if (!bin.length) {
+      var p = document.createElement("p");
+      p.className = "empty-note";
+      p.textContent = "The bin is empty. Deleted files land here first — nothing is gone until you say so.";
+      binList.appendChild(p);
+    }
+    bin.forEach(function (f) {
+      var card = document.createElement("div");
+      card.className = "bin-card";
+      var t = document.createElement("span");
+      t.className = "bt"; t.textContent = "🗑️ " + f.title;
+      var restore = document.createElement("button");
+      restore.type = "button"; restore.className = "u-btn"; restore.textContent = "Restore";
+      restore.setAttribute("aria-label", "Restore " + f.title);
+      restore.addEventListener("click", function () {
+        bin = bin.filter(function (g) { return g.id !== f.id; });
+        files.push(f);
+        renderFiles(); renderBin();
+      });
+      var forever = document.createElement("button");
+      forever.type = "button"; forever.className = "u-btn danger"; forever.textContent = "Delete Forever";
+      forever.setAttribute("aria-label", "Delete " + f.title + " forever");
+      forever.addEventListener("click", function () {
+        bin = bin.filter(function (g) { return g.id !== f.id; });
+        renderBin();
+      });
+      card.appendChild(t); card.appendChild(restore); card.appendChild(forever);
+      binList.appendChild(card);
+    });
+  }
+  if (fileForm) {
+    fileForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var title = (fileTitle.value || "").trim() || "Untitled note";
+      var text = (fileText.value || "").trim();
+      fileSeq++;
+      files.push({ id: fileSeq, title: title, text: text || "(no text)" });
+      fileTitle.value = ""; fileText.value = "";
+      renderFiles();
+      fileTitle.focus();
+    });
+  }
+  if (binToggle) {
+    binToggle.addEventListener("click", function () {
+      var open = binPanel.hidden;
+      binPanel.hidden = !open;
+      binToggle.textContent = open ? "Close Bin" : "Open Bin";
+      binToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+  var binEmpty = document.getElementById("binEmpty");
+  if (binEmpty) {
+    binEmpty.addEventListener("click", function () { bin = []; renderBin(); });
+  }
+  /* one starter file so the desk is alive on arrival */
+  fileSeq++;
+  files.push({ id: fileSeq, title: "Welcome to SG FILES", text: "This is your desk inside QUENNE-LINUX-AI-OS. Save notes as files, delete them into the Recycle Bin, and restore them any time — all while this page is open." });
+  renderFiles(); renderBin();
+})();
+</script>
+</body>
+</html>
