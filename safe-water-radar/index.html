@@ -1,0 +1,890 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SAFE WATER RADAR</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet" />
+    <style>
+      :root{
+        --bg:#04182e;
+        --panel:#07263f;
+        --panel2:#0a2f4d;
+        --card:#0e3a5c;
+        --card2:#11486e;
+        --line:#1b5a86;
+        --ink:#eef7ff;
+        --muted:#bcd9ef;
+        --accent:#2ee6ff;
+        --accent-ink:#03222e;
+        --safe:#2fbf71;
+        --unsafe:#e5484d;
+        --uncert:#f0a832;
+        --bottom-pad:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      *{ box-sizing:border-box; }
+      html{ font-size:20px; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Atkinson Hyperlegible","Noto Sans JP",system-ui,-apple-system,"Hiragino Kaku Gothic ProN",sans-serif;
+        font-size:1.05rem;
+        line-height:1.6;
+        padding-bottom:var(--bottom-pad);
+      }
+      button{ min-height:52px; font-family:inherit; }
+      a{ color:var(--accent); }
+      a:focus-visible, button:focus-visible{ outline:3px solid var(--accent); outline-offset:3px; border-radius:6px; }
+      .wrap{ max-width:1120px; margin:0 auto; padding:20px 18px 8px; }
+      @media (min-width:1700px){
+        html{ font-size:23px; }
+        .wrap{ max-width:1520px; }
+      }
+
+      /* ---------- Masthead ---------- */
+      .masthead{
+        background:var(--panel);
+        border:1px solid var(--line);
+        border-radius:20px;
+        padding:34px 30px 30px;
+        margin-top:6px;
+      }
+      .topline{ display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; justify-content:space-between; }
+      h1{
+        margin:0;
+        font-size:clamp(2.3rem, 6.5vw, 3.9rem);
+        line-height:1.08;
+        letter-spacing:.01em;
+      }
+      .subtitle{
+        margin:12px 0 0;
+        font-size:clamp(1.2rem, 3vw, 1.6rem);
+        color:var(--muted);
+        font-weight:700;
+      }
+      .langswitch{ display:flex; gap:10px; flex-shrink:0; }
+      .langswitch button{
+        font-size:1.05rem; font-weight:700;
+        padding:10px 22px;
+        border-radius:12px;
+        border:2px solid var(--line);
+        background:var(--card);
+        color:var(--ink);
+        cursor:pointer;
+      }
+      .langswitch button[aria-pressed="true"]{
+        background:var(--accent); color:var(--accent-ink); border-color:var(--accent);
+      }
+      .banner{
+        margin-top:26px;
+        border:2.5px solid var(--accent);
+        background:rgba(46,230,255,.08);
+        border-radius:14px;
+        padding:18px 22px;
+        font-size:1.12rem;
+        font-weight:700;
+      }
+
+      /* ---------- Sections ---------- */
+      section.panel{
+        background:var(--panel);
+        border:1px solid var(--line);
+        border-radius:20px;
+        padding:30px;
+        margin:24px 0;
+      }
+      h2{
+        margin:0 0 6px;
+        font-size:clamp(1.6rem, 4vw, 2.1rem);
+        line-height:1.2;
+      }
+      h2::after{
+        content:""; display:block; width:72px; height:4px;
+        background:var(--accent); border-radius:2px; margin-top:12px;
+      }
+      h3{ margin:0 0 8px; font-size:1.3rem; line-height:1.3; }
+      p{ margin:10px 0; }
+      .intro{ color:var(--muted); font-size:1.1rem; }
+      .cards{ display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; margin-top:20px; }
+      .cards.two{ grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); }
+      .card{
+        background:var(--card);
+        border:1px solid var(--line);
+        border-radius:16px;
+        padding:22px;
+      }
+      .card p{ color:var(--muted); }
+      .card p strong, .card p b{ color:var(--ink); }
+      .tag{
+        display:inline-block;
+        margin-top:12px;
+        padding:5px 14px;
+        border-radius:999px;
+        border:1.5px solid var(--accent);
+        color:var(--accent);
+        font-size:.92rem; font-weight:700;
+      }
+      .tag.plain{ border-color:var(--line); color:var(--muted); }
+      ul.clean{ list-style:none; margin:16px 0 0; padding:0; }
+      ul.clean li{
+        background:var(--card);
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:18px 22px;
+        margin-bottom:14px;
+        font-size:1.08rem;
+      }
+      ul.clean li p{ margin:6px 0 0; color:var(--muted); }
+
+      /* ---------- Safety classes (functional colours live only here + demo) ---------- */
+      .cls{ border-top:8px solid var(--line); }
+      .cls.safe{ border-top-color:var(--safe); }
+      .cls.unsafe{ border-top-color:var(--unsafe); }
+      .cls.unc{ border-top-color:var(--uncert); }
+      .chip{
+        display:inline-block; padding:6px 18px; border-radius:999px;
+        font-weight:700; font-size:1.15rem; color:#06131f;
+      }
+      .chip.safe{ background:var(--safe); color:#04160b; }
+      .chip.unsafe{ background:var(--unsafe); color:#ffffff; }
+      .chip.unc{ background:var(--uncert); color:#1d1200; }
+      .screenline{
+        margin-top:22px;
+        background:var(--panel2);
+        border:1.5px solid var(--line);
+        border-radius:14px;
+        padding:18px 22px;
+        font-size:1.12rem; font-weight:700;
+      }
+
+      /* ---------- Demo ---------- */
+      .demo-banner{
+        border:2.5px dashed var(--accent);
+        border-radius:14px;
+        padding:16px 22px;
+        font-weight:700; font-size:1.1rem;
+        margin-top:16px;
+        background:rgba(46,230,255,.06);
+      }
+      .demo-grid{ display:grid; grid-template-columns:1.15fr .85fr; gap:22px; margin-top:22px; align-items:start; }
+      @media (max-width:820px){ .demo-grid{ grid-template-columns:1fr; } }
+      .mapbox{
+        background:var(--panel2);
+        border:1px solid var(--line);
+        border-radius:16px;
+        padding:18px;
+      }
+      .mapbox h3{ font-size:1.2rem; }
+      .map{
+        position:relative;
+        aspect-ratio:4/3;
+        border-radius:12px;
+        overflow:hidden;
+        background:#0b3f66;
+        margin-top:12px;
+      }
+      .map svg{ position:absolute; inset:0; width:100%; height:100%; }
+      .marker{
+        position:absolute; transform:translate(-50%,-50%);
+        display:flex; flex-direction:column; align-items:center; gap:4px;
+        z-index:2;
+      }
+      .dot{
+        width:34px; height:34px; border-radius:50%;
+        border:3.5px solid #ffffff;
+        display:flex; align-items:center; justify-content:center;
+        font-weight:700; font-size:1rem; color:#06131f;
+        box-shadow:0 2px 10px rgba(0,0,0,.45);
+      }
+      .dot.safe{ background:var(--safe); }
+      .dot.unsafe{ background:var(--unsafe); color:#fff; }
+      .dot.unc{ background:var(--uncert); }
+      .dot.you{ background:#ffffff; color:#07304f; width:40px; height:40px; font-size:.72rem; text-align:center; line-height:1.05; }
+      .mlabel{
+        background:rgba(3,20,38,.85); color:#fff;
+        font-size:.78rem; font-weight:700;
+        padding:2px 9px; border-radius:999px; white-space:nowrap;
+      }
+      .srclist{ display:grid; gap:14px; }
+      .src{
+        background:var(--card);
+        border:1px solid var(--line);
+        border-radius:14px;
+        padding:16px 20px;
+      }
+      .src .sname{ font-weight:700; font-size:1.12rem; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+      .src p{ margin:6px 0 0; color:var(--muted); }
+      .route{
+        margin-top:22px;
+        background:var(--card2);
+        border:2px solid var(--accent);
+        border-radius:16px;
+        padding:24px;
+      }
+      .route h3{ font-size:1.45rem; }
+      .route .rname{ font-size:1.25rem; font-weight:700; margin-top:4px; }
+      .route table{ border-collapse:collapse; margin-top:14px; width:100%; }
+      .route td{ padding:9px 10px 9px 0; font-size:1.12rem; vertical-align:top; }
+      .route td.k{ color:var(--muted); font-weight:700; white-space:nowrap; width:38%; }
+      .route .rnote{ color:var(--muted); margin-top:14px; }
+
+      /* ---------- Plan / risks ---------- */
+      .planrow{ display:flex; gap:16px; align-items:baseline; }
+      .planrow .pnum{
+        flex-shrink:0; font-weight:700; color:var(--accent);
+        font-size:1.15rem; min-width:2.2em;
+      }
+      .riskrow p{ margin:4px 0; }
+      .riskrow .ans{ color:var(--muted); }
+      .riskrow .ans b{ color:var(--accent); font-weight:700; }
+
+      /* ---------- Family doors ---------- */
+      .door{
+        display:block; text-decoration:none; color:var(--ink);
+        background:var(--card);
+        border:1px solid var(--line);
+        border-radius:16px;
+        padding:24px;
+        min-height:48px;
+      }
+      .door:hover{ border-color:var(--accent); }
+      .door .dname{ font-size:1.3rem; font-weight:700; line-height:1.3; }
+      .door p{ color:var(--muted); margin:8px 0 12px; }
+      .door .open{ color:var(--accent); font-weight:700; font-size:1.05rem; }
+
+      /* ---------- Footer ---------- */
+      footer{ padding:6px 0 30px; }
+      .footbanner{
+        border:2.5px solid var(--accent);
+        background:rgba(46,230,255,.08);
+        border-radius:14px;
+        padding:20px 24px;
+        font-size:1.1rem; font-weight:700;
+      }
+      @media (max-width:560px){
+        section.panel{ padding:24px 20px; }
+        .masthead{ padding:26px 20px 24px; }
+        .route td.k{ white-space:normal; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- 1 · Masthead -->
+      <header class="masthead">
+        <div class="topline">
+          <div>
+            <h1>SAFE WATER RADAR</h1>
+            <p class="subtitle" data-i18n="subtitle"></p>
+          </div>
+          <div class="langswitch" role="group" aria-label="Language / 言語">
+            <button type="button" id="btnEn" aria-pressed="true">English</button>
+            <button type="button" id="btnJp" aria-pressed="false">日本語</button>
+          </div>
+        </div>
+        <div class="banner" data-i18n="conceptBanner"></div>
+      </header>
+
+      <!-- 2 · What it is + the problem -->
+      <section class="panel">
+        <h2 data-i18n="s2Title"></h2>
+        <p data-i18n="s2Body"></p>
+        <h3 style="margin-top:26px" data-i18n="s2ProblemTitle"></h3>
+        <ul class="clean">
+          <li>
+            <span data-i18n="p1Text"></span><br />
+            <span class="tag plain" data-i18n="p1Tag"></span>
+          </li>
+          <li><span data-i18n="p2Text"></span></li>
+          <li>
+            <span data-i18n="p3Text"></span><br />
+            <span class="tag plain" data-i18n="p3Tag"></span>
+          </li>
+          <li><span data-i18n="p4Text"></span></li>
+        </ul>
+      </section>
+
+      <!-- 3 · The five eyes -->
+      <section class="panel">
+        <h2 data-i18n="s3Title"></h2>
+        <p class="intro" data-i18n="s3Intro"></p>
+        <div class="cards">
+          <div class="card"><h3 data-i18n="eye1Name"></h3><p data-i18n="eye1Text"></p></div>
+          <div class="card"><h3 data-i18n="eye2Name"></h3><p data-i18n="eye2Text"></p></div>
+          <div class="card"><h3 data-i18n="eye3Name"></h3><p data-i18n="eye3Text"></p></div>
+          <div class="card"><h3 data-i18n="eye4Name"></h3><p data-i18n="eye4Text"></p></div>
+          <div class="card"><h3 data-i18n="eye5Name"></h3><p data-i18n="eye5Text"></p></div>
+        </div>
+      </section>
+
+      <!-- 4 · The fusion brain -->
+      <section class="panel">
+        <h2 data-i18n="s4Title"></h2>
+        <p class="intro" data-i18n="s4Intro"></p>
+        <div class="cards two">
+          <div class="card"><h3 data-i18n="stage1Title"></h3><p data-i18n="stage1Text"></p></div>
+          <div class="card"><h3 data-i18n="stage2Title"></h3><p data-i18n="stage2Text"></p></div>
+          <div class="card"><h3 data-i18n="outTitle"></h3><p data-i18n="outText"></p></div>
+          <div class="card"><h3 data-i18n="uncTitle"></h3><p data-i18n="confText"></p></div>
+        </div>
+      </section>
+
+      <!-- 5 · Three safety classes -->
+      <section class="panel">
+        <h2 data-i18n="s5Title"></h2>
+        <p class="intro" data-i18n="s5Intro"></p>
+        <div class="cards">
+          <div class="card cls safe">
+            <span class="chip safe" data-i18n="safeCardTitle"></span>
+            <p data-i18n="safeText"></p>
+            <p><strong data-i18n="safeConf"></strong></p>
+          </div>
+          <div class="card cls unsafe">
+            <span class="chip unsafe" data-i18n="unsafeName"></span>
+            <p data-i18n="unsafeText"></p>
+          </div>
+          <div class="card cls unc">
+            <span class="chip unc" data-i18n="uncName"></span>
+            <p data-i18n="uncText"></p>
+          </div>
+        </div>
+        <div class="screenline" data-i18n="s5Screen"></div>
+      </section>
+
+      <!-- 6 · SAMPLE DEMO -->
+      <section class="panel">
+        <h2 data-i18n="demoTitle"></h2>
+        <div class="demo-banner" data-i18n="demoBanner"></div>
+        <div class="demo-grid">
+          <div class="mapbox">
+            <h3 data-i18n="mapTitle"></h3>
+            <div class="map" aria-hidden="true">
+              <svg viewBox="0 0 400 300" preserveAspectRatio="none">
+                <path d="M330,-10 C300,60 350,110 320,170 C295,220 330,270 310,310 L400,310 L400,-10 Z" fill="#2b6ea6" opacity="0.55"></path>
+                <path d="M-10,250 C90,235 180,255 250,225 C310,200 360,205 410,185" stroke="#155a86" stroke-width="16" fill="none" opacity="0.8"></path>
+                <path d="M200,300 L205,180 L120,120 L110,55" stroke="#155a86" stroke-width="10" fill="none" opacity="0.6"></path>
+                <polyline points="200,232 165,180 122,95" stroke="#ffffff" stroke-width="3.5" stroke-dasharray="9 7" fill="none" opacity="0.9"></polyline>
+              </svg>
+              <div class="marker" style="left:30%; top:30%;">
+                <div class="dot safe">1</div>
+                <div class="mlabel" data-i18n="src1Short"></div>
+              </div>
+              <div class="marker" style="left:66%; top:20%;">
+                <div class="dot safe">2</div>
+                <div class="mlabel" data-i18n="src2Short"></div>
+              </div>
+              <div class="marker" style="left:84%; top:56%;">
+                <div class="dot unsafe">3</div>
+                <div class="mlabel" data-i18n="src3Short"></div>
+              </div>
+              <div class="marker" style="left:16%; top:62%;">
+                <div class="dot unc">4</div>
+                <div class="mlabel" data-i18n="src4Short"></div>
+              </div>
+              <div class="marker" style="left:50%; top:77%;">
+                <div class="dot you">YOU</div>
+                <div class="mlabel" data-i18n="youHere"></div>
+              </div>
+            </div>
+          </div>
+          <div class="srclist">
+            <div class="src">
+              <div class="sname"><span data-i18n="src1Name"></span><span class="chip safe" data-i18n="safeName"></span></div>
+              <p data-i18n="src1Conf"></p>
+              <p data-i18n="src1Ver"></p>
+            </div>
+            <div class="src">
+              <div class="sname"><span data-i18n="src2Name"></span><span class="chip safe" data-i18n="safeName"></span></div>
+              <p data-i18n="src2Conf"></p>
+              <p data-i18n="src2Ver"></p>
+            </div>
+            <div class="src">
+              <div class="sname"><span data-i18n="src3Name"></span><span class="chip unsafe" data-i18n="unsafeName"></span></div>
+              <p data-i18n="src3Conf"></p>
+              <p data-i18n="src3Ver"></p>
+            </div>
+            <div class="src">
+              <div class="sname"><span data-i18n="src4Name"></span><span class="chip unc" data-i18n="uncName"></span></div>
+              <p data-i18n="src4Conf"></p>
+              <p data-i18n="src4Ver"></p>
+            </div>
+          </div>
+        </div>
+        <div class="route">
+          <h3 data-i18n="routeTitle"></h3>
+          <div class="rname" data-i18n="routeName"></div>
+          <table>
+            <tr><td class="k" data-i18n="routeDistLabel"></td><td data-i18n="routeDist"></td></tr>
+            <tr><td class="k" data-i18n="routeBearLabel"></td><td data-i18n="routeBear"></td></tr>
+            <tr><td class="k" data-i18n="routeWalkLabel"></td><td data-i18n="routeWalk"></td></tr>
+          </table>
+          <p class="rnote" data-i18n="routeNote"></p>
+        </div>
+      </section>
+
+      <!-- 7 · Verification layer -->
+      <section class="panel">
+        <h2 data-i18n="s7Title"></h2>
+        <p class="intro" data-i18n="s7Intro"></p>
+        <div class="cards two">
+          <div class="card"><h3 data-i18n="v1Title"></h3><p data-i18n="v1Text"></p></div>
+          <div class="card"><h3 data-i18n="v2Title"></h3><p data-i18n="v2Text"></p></div>
+          <div class="card">
+            <h3 data-i18n="v3Title"></h3><p data-i18n="v3Text"></p>
+            <span class="tag" data-i18n="tagTarget"></span>
+          </div>
+          <div class="card"><h3 data-i18n="v4Title"></h3><p data-i18n="v4Text"></p></div>
+        </div>
+      </section>
+
+      <!-- 8 · Active learning -->
+      <section class="panel">
+        <h2 data-i18n="s8Title"></h2>
+        <p data-i18n="s8Text"></p>
+        <span class="tag" data-i18n="s8Tag"></span>
+      </section>
+
+      <!-- 9 · Evidence base -->
+      <section class="panel">
+        <h2 data-i18n="s9Title"></h2>
+        <p class="intro" data-i18n="s9Intro"></p>
+        <ul class="clean">
+          <li><span data-i18n="ev1"></span><br /><span class="tag" data-i18n="tagTarget"></span></li>
+          <li><span data-i18n="ev2"></span><br /><span class="tag" data-i18n="tagTarget"></span></li>
+          <li><span data-i18n="ev3"></span><br /><span class="tag" data-i18n="tagTarget"></span></li>
+          <li><span data-i18n="ev4"></span><br /><span class="tag" data-i18n="tagDataset"></span></li>
+          <li><span data-i18n="ev5"></span><br /><span class="tag" data-i18n="tagBenchmark"></span></li>
+          <li><span data-i18n="ev6"></span><br /><span class="tag" data-i18n="tagClaim"></span></li>
+        </ul>
+      </section>
+
+      <!-- 10 · 12-month plan -->
+      <section class="panel">
+        <h2 data-i18n="s10Title"></h2>
+        <ul class="clean">
+          <li><div class="planrow"><span class="plantext" data-i18n="plan0"></span></div></li>
+          <li><div class="planrow"><span class="plantext" data-i18n="plan1"></span></div></li>
+          <li><div class="planrow"><span class="plantext" data-i18n="plan2"></span></div></li>
+          <li><div class="planrow"><span class="plantext" data-i18n="plan3"></span></div></li>
+          <li><div class="planrow"><span class="plantext" data-i18n="plan4"></span></div></li>
+          <li><div class="planrow"><span class="plantext" data-i18n="plan5"></span></div></li>
+        </ul>
+      </section>
+
+      <!-- 11 · How it would be judged -->
+      <section class="panel">
+        <h2 data-i18n="s11Title"></h2>
+        <div class="cards">
+          <div class="card"><h3 data-i18n="j1Title"></h3><p data-i18n="j1Text"></p></div>
+          <div class="card"><h3 data-i18n="j2Title"></h3><p data-i18n="j2Text"></p></div>
+          <div class="card"><h3 data-i18n="j3Title"></h3><p data-i18n="j3Text"></p></div>
+          <div class="card"><h3 data-i18n="j4Title"></h3><p data-i18n="j4Text"></p></div>
+          <div class="card"><h3 data-i18n="j5Title"></h3><p data-i18n="j5Text"></p></div>
+          <div class="card"><h3 data-i18n="j6Title"></h3><p data-i18n="j6Text"></p></div>
+        </div>
+      </section>
+
+      <!-- 12 · Risks & answers -->
+      <section class="panel">
+        <h2 data-i18n="s12Title"></h2>
+        <ul class="clean">
+          <li class="riskrow"><p><strong data-i18n="r1Risk"></strong></p><p class="ans"><b>→</b> <span data-i18n="r1Ans"></span></p></li>
+          <li class="riskrow"><p><strong data-i18n="r2Risk"></strong></p><p class="ans"><b>→</b> <span data-i18n="r2Ans"></span></p></li>
+          <li class="riskrow"><p><strong data-i18n="r3Risk"></strong></p><p class="ans"><b>→</b> <span data-i18n="r3Ans"></span></p></li>
+          <li class="riskrow"><p><strong data-i18n="r4Risk"></strong></p><p class="ans"><b>→</b> <span data-i18n="r4Ans"></span></p></li>
+          <li class="riskrow"><p><strong data-i18n="r5Risk"></strong></p><p class="ans"><b>→</b> <span data-i18n="r5Ans"></span></p></li>
+        </ul>
+      </section>
+
+      <!-- 13 · Ethics -->
+      <section class="panel">
+        <h2 data-i18n="s13Title"></h2>
+        <ul class="clean">
+          <li data-i18n="e1"></li>
+          <li data-i18n="e2"></li>
+          <li data-i18n="e3"></li>
+          <li data-i18n="e4"></li>
+          <li data-i18n="e5"></li>
+        </ul>
+      </section>
+
+      <!-- Partner · SAFE WATER FORGE -->
+      <section class="panel">
+        <span class="tag" data-i18n="partnerTag"></span>
+        <h2 style="margin-top:14px" data-i18n="partnerTitle"></h2>
+        <p class="intro" data-i18n="partnerIntro"></p>
+        <div class="cards two">
+          <div class="card"><h3 data-i18n="partnerRadar"></h3></div>
+          <div class="card"><h3 data-i18n="partnerForge"></h3></div>
+        </div>
+        <p data-i18n="partnerTrain"></p>
+        <div class="screenline" data-i18n="partnerStatus"></div>
+        <a class="door" href="https://nickjaimes.github.io/SG-IPAD-FLEET/safe-water-forge/" target="_blank" rel="noopener" style="margin-top:18px">
+          <span class="dname">SAFE WATER FORGE</span>
+          <span class="open" data-i18n="partnerDoor" style="display:block; margin-top:8px"></span>
+        </a>
+      </section>
+
+      <!-- 14 · Family doors -->
+      <section class="panel">
+        <h2 data-i18n="s14Title"></h2>
+        <p class="intro" data-i18n="s14Intro"></p>
+        <div class="cards">
+          <a class="door" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener">
+            <span class="dname">SAFEWAY GUARDIAN</span>
+            <p data-i18n="door1Desc"></p>
+            <span class="open" data-i18n="visitText"></span>
+          </a>
+          <a class="door" href="https://nickjaimes.github.io/SG-IPAD-FLEET/panorama-outbreak-radar/" target="_blank" rel="noopener">
+            <span class="dname">PANORAMA — Outbreak Radar</span>
+            <p data-i18n="door2Desc"></p>
+            <span class="open" data-i18n="visitText"></span>
+          </a>
+          <a class="door" href="https://nickjaimes.github.io/SG-IPAD-FLEET/multi-modal-smart-city-cyber-shield/" target="_blank" rel="noopener">
+            <span class="dname">MULTI MODAL SMART CITY CYBER SHIELD</span>
+            <p data-i18n="door3Desc"></p>
+            <span class="open" data-i18n="visitText"></span>
+          </a>
+        </div>
+      </section>
+
+      <!-- 15 · Footer honesty banner -->
+      <footer>
+        <div class="footbanner" data-i18n="footText"></div>
+      </footer>
+
+    </div>
+
+    <script>
+      var STR = {
+        en: {
+          subtitle: "Multi-Modal Discovery of Safe Water Sources",
+          conceptBanner: "CONCEPT — This page presents a design concept. It is not a deployed system, and no water is being monitored by it.",
+          s2Title: "What it is",
+          s2Body: "SAFE WATER RADAR is a design for an end-to-end multimodal AI system. It joins five families of data to discover water sources, classify how safe each one is, and map them — then it routes each community to the nearest verified safe source, even with no internet connection. It is designed for low-resource settings, where water testing is rare and records are scattered.",
+          s2ProblemTitle: "The problem it answers",
+          p1Text: "About 25% of the world's population lacks access to safely managed drinking water.",
+          p1Tag: "Figure from the project package",
+          p2Text: "Data fragmentation: satellite readings, sensor logs, test-kit photos, and paper records sit in separate silos, so no one sees the whole picture.",
+          p3Text: "Human-reading bottleneck: test-kit colours are read by eye, and in one real dataset human readers wrongly condemned 37% of safe wells.",
+          p3Tag: "Seed-study figure from the package",
+          p4Text: "The action gap: a safety label alone does not tell a family where to go instead. The answer must include the route to another source.",
+          s3Title: "The five eyes",
+          s3Intro: "Five families of data watch the water together. No single one is trusted on its own.",
+          eye1Name: "1 · Satellite remote sensing",
+          eye1Text: "Sentinel-2 and Landsat pictures from orbit, turned into water clues: NDWI, turbidity, and chlorophyll-a.",
+          eye2Name: "2 · Sensors in the water",
+          eye2Text: "In-situ sensors in wells and intakes measure pH, conductivity, turbidity, temperature, and ORP, hour after hour.",
+          eye3Name: "3 · Phone test-kit photos",
+          eye3Text: "Photos of arsenic pads and colour strips are read on the phone itself, using white-reference normalisation and CIELAB colour matching, so lighting matters less.",
+          eye4Name: "4 · Weather reanalysis",
+          eye4Text: "ERA5-Land records of rain, temperature, and evapotranspiration explain when contamination is likely to move.",
+          eye5Name: "5 · Geospatial maps",
+          eye5Text: "Aquifer productivity maps, land cover, and HydroATLAS catchment data describe the ground the water travels through.",
+          s4Title: "The fusion brain",
+          s4Intro: "The five eyes feed one brain, in two stages.",
+          stage1Title: "Stage 1 — One encoder per sense",
+          stage1Text: "Each family gets its own specialist: a CNN reads images and satellite patches, a Transformer reads time series, and gradient-boosted trees read table data.",
+          stage2Title: "Stage 2 — A cross-attention gate",
+          stage2Text: "A gate weighs each sense for each sample. When one sense is noisy or weak, the gate turns it down and leans on the others.",
+          outTitle: "Two kinds of answer",
+          outText: "The system gives water-quality numbers — arsenic, nitrate, turbidity — and a safety class, judged against WHO and national thresholds.",
+          uncTitle: "Honest uncertainty",
+          confText: "Uncertainty is measured with split conformal prediction and shown openly, so a shaky answer looks shaky — never certain.",
+          s5Title: "Three safety classes",
+          s5Intro: "Every source is placed in one of three classes. A SAFE label always travels with its confidence level — never alone.",
+          safeCardTitle: "SAFE — always with a confidence level",
+          safeName: "SAFE",
+          safeText: "Tests and the model agree the water meets the safety thresholds. Use it, and keep it under watch.",
+          safeConf: "Shown like this, for example: SAFE · Confidence 94%.",
+          unsafeName: "UNSAFE",
+          unsafeText: "The water fails a safety threshold. Do not drink it. The map routes you to the nearest verified safe source instead.",
+          uncName: "UNCERTAIN",
+          uncText: "The evidence is not strong enough to decide. Use another source, or seek a laboratory test before drinking.",
+          s5Screen: "Screening-level only: this system screens and guides. It never guarantees that water is safe — laboratory confirmation is the final word.",
+          demoTitle: "Sample demo",
+          demoBanner: "SAMPLE — Everything in this section is invented for illustration: a sample village, sample sources, sample numbers. No real places, no real water.",
+          mapTitle: "Sample village map — SAMPLE",
+          youHere: "You are here — SAMPLE",
+          src1Short: "Well 1 · SAMPLE",
+          src2Short: "Spring 2 · SAMPLE",
+          src3Short: "River 3 · SAMPLE",
+          src4Short: "Pump 4 · SAMPLE",
+          src1Name: "Sample Well 1 — SAMPLE",
+          src1Conf: "Confidence 94% — SAMPLE",
+          src1Ver: "Last verified: 2 days ago — SAMPLE",
+          src2Name: "Sample Spring 2 — SAMPLE",
+          src2Conf: "Confidence 88% — SAMPLE",
+          src2Ver: "Last verified: 5 days ago — SAMPLE",
+          src3Name: "Sample River Intake 3 — SAMPLE",
+          src3Conf: "Confidence 91% — SAMPLE",
+          src3Ver: "Last verified: 1 day ago — SAMPLE",
+          src4Name: "Sample Hand Pump 4 — SAMPLE",
+          src4Conf: "Confidence 57% — SAMPLE",
+          src4Ver: "Last verified: 3 weeks ago — SAMPLE",
+          routeTitle: "Nearest verified safe source (SAMPLE)",
+          routeName: "Sample Well 1 — SAMPLE",
+          routeDistLabel: "Distance",
+          routeDist: "0.6 km — SAMPLE",
+          routeBearLabel: "Direction",
+          routeBear: "North-east (45°) — SAMPLE",
+          routeWalkLabel: "Walking time",
+          routeWalk: "About 8 minutes — SAMPLE",
+          routeNote: "In the real design, this guidance works fully offline, and the phone can speak the directions aloud.",
+          s7Title: "The verification layer",
+          s7Intro: "A result only joins the map after it proves it is real, and was taken at the source it describes.",
+          v1Title: "Signed results (HMAC)",
+          v1Text: "Every verified test result is cryptographically signed with HMAC before it enters the map, keeping out duplicates and fakes.",
+          v2Title: "GPS geofence — 30 m",
+          v2Text: "A result only counts if it was recorded within a 30 m pass radius of the source it claims to describe.",
+          v3Title: "Offline tile caching",
+          v3Text: "Map tiles are cached on the phone so the map keeps working without a signal. A 72-hour cache is the design target.",
+          v4Title: "Voice routing",
+          v4Text: "Text-to-speech reads the route aloud — distance, direction, walking time — for hands-free and low-vision use.",
+          s8Title: "Active learning — testing where it matters",
+          s8Text: "Field-testing teams are few, so the system sends them where the model and the map disagree most — the places a test teaches the most. The design target, following the JolSetu precedent in the package, is 30% fewer tests to reach a given map accuracy than random sampling.",
+          s8Tag: "Design target from the package",
+          s9Title: "The evidence base — targets and seed-study claims, not results",
+          s9Intro: "Nothing below was measured by this app. These are the project package's design targets, and the published claims of the seed studies the design learns from.",
+          tagTarget: "Design target",
+          tagDataset: "Seed study's own dataset",
+          tagBenchmark: "Seed study's own benchmark",
+          tagClaim: "Seed study's own claim",
+          ev1: "Safety classification AUC ≥ 0.85",
+          ev2: "Parameter R² ≥ 0.7 for turbidity, arsenic, and nitrate",
+          ev3: "≥ 90% agreement with laboratory confirmation in the pilot",
+          ev4: "JolSetu / Araihazar survey — 6,593 real well measurements",
+          ev5: "AquaNord-SE — 883k samples, 38 water-quality parameters",
+          ev6: "AquaFusionNet — 94.8% mAP for contamination events",
+          s10Title: "The 12-month plan",
+          plan0: "P0 · Foundation — Months 1–2: data partners, seed datasets, safety thresholds for the pilot region.",
+          plan1: "P1 · Pipeline — Months 3–4: build the flow for all five data families, harmonised and reproducible.",
+          plan2: "P2 · Modeling — Months 5–7: train the fusion brain and calibrate its uncertainty.",
+          plan3: "P3 · Platform — Months 8–9: the phone app with test-kit camera, offline map, and routing.",
+          plan4: "P4 · Pilot — Months 10–11: one region, ground-truth sampling, active-learning cycles.",
+          plan5: "P5 · Scale & Release — Month 12: open-source code, model weights, and de-identified pilot data.",
+          s11Title: "How it would be judged",
+          j1Title: "Safety classification",
+          j1Text: "Accuracy, F1 for the unsafe class, AUC, sensitivity, specificity.",
+          j2Title: "Parameter regression",
+          j2Text: "RMSE, MAE, and R² for each water-quality number.",
+          j3Title: "Calibration",
+          j3Text: "Expected calibration error (ECE) and conformal prediction coverage — does “94% confident” really mean 94%?",
+          j4Title: "Spatial generalisation",
+          j4Text: "Tested on whole river basins the model has never seen.",
+          j5Title: "Field deployment",
+          j5Text: "Inference speed on the phone, offline uptime, and routing success.",
+          j6Title: "Active-learning efficiency",
+          j6Text: "How few field tests reach the target accuracy, versus random sampling.",
+          s12Title: "Risks and answers",
+          r1Risk: "Satellite pictures err in complex waters.",
+          r1Ans: "Widen the uncertainty, and lean on sensors and weather instead.",
+          r2Risk: "Test-kit photos vary with light and strip batch.",
+          r2Ans: "White-reference normalisation, plus on-device quality checks before a photo is accepted.",
+          r3Risk: "Ground truth is scarce.",
+          r3Ans: "Active learning aims the testing, and transfer learning borrows strength from other regions.",
+          r4Risk: "Communities may not trust a black box.",
+          r4Ans: "Explainable uncertainty flags and “verified by test” badges show the working.",
+          r5Risk: "Edge hardware is weak.",
+          r5Ans: "Lightweight, quantised models that run on low-end phones.",
+          s13Title: "Ethics",
+          e1: "Data sovereignty: communities own their well-location data.",
+          e2: "The public map shows safety status and routing only — never household identifiers.",
+          e3: "Never a “safe” label without a confidence level.",
+          e4: "Routing favours the nearest verified safe source, regardless of who owns it.",
+          e5: "Built for low-end phones and offline use, so safety information does not depend on wealth or signal.",
+          partnerTag: "PARTNER",
+          partnerTitle: "Partner app — SAFE WATER FORGE",
+          partnerIntro: "SAFE WATER RADAR and SAFE WATER FORGE work as a pair.",
+          partnerRadar: "SAFE WATER RADAR FINDS safe water.",
+          partnerForge: "SAFE WATER FORGE CLEANS unsafe water.",
+          partnerTrain: "The Forge runs an unsafe source through a multi-barrier treatment train — pre-treatment, primary purification, disinfection, and polishing — to make it fit to drink.",
+          partnerStatus: "SAFE WATER FORGE is now live — both apps are released and the two-way door between them is open.",
+          partnerDoor: "Open SAFE WATER FORGE ↗",
+          s14Title: "Family doors",
+          s14Intro: "SAFE WATER RADAR belongs to a family of guardian concepts. Visit its siblings:",
+          door1Desc: "The guardian at the door — disaster awareness and everyday safety for the community.",
+          door2Desc: "The outbreak radar — many signals fused into one early-warning picture.",
+          door3Desc: "The city shield — multimodal defence for smart-city streets and systems.",
+          visitText: "Open ↗",
+          footText: "CONCEPT — a design package. Not deployed, monitoring nothing, has measured nothing. All figures are the package's design targets or its seed studies' own claims. Screening-level only; never a guarantee of safe water."
+        },
+        jp: {
+          subtitle: "多様なデータを組み合わせる、安全な水源の発見",
+          conceptBanner: "コンセプト — このページは設計コンセプトを紹介するものです。実際に運用されているシステムではなく、このアプリが監視している水はありません。",
+          s2Title: "これは何か",
+          s2Body: "SAFE WATER RADAR は、エンドツーエンドのマルチモーダルAIシステムの設計です。5種類のデータを組み合わせ、水源を見つけ、それぞれの安全性を分類して地図に示します。そして、インターネットがなくても、確認済みの最も近い安全な水源へ地域の人々を案内します。水質検査が少なく、記録が散らばっている、資源の限られた地域のために設計されています。",
+          s2ProblemTitle: "解決したい課題",
+          p1Text: "世界の人口の約25%が、安全に管理された飲み水を利用できていません。",
+          p1Tag: "プロジェクト資料の数値",
+          p2Text: "データの分断：衛星の観測値、センサーの記録、検査キットの写真、紙の記録が別々に保管され、全体像を誰も把握できていません。",
+          p3Text: "人の目による読み取りの限界：検査キットの色は目で読み取りますが、ある実際のデータでは、人の読み取りによって安全な井戸の37%が誤って「使えない」と判定されました。",
+          p3Tag: "資料に含まれる種研究の数値",
+          p4Text: "行動への橋渡しの欠如：安全かどうかの表示だけでは、家族は代わりにどこへ行けばよいか分かりません。答えには、別の水源への道案内が必要です。",
+          s3Title: "5つの目",
+          s3Intro: "5種類のデータが一緒になって水を見守ります。どれか1つだけを信じることはしません。",
+          eye1Name: "1 · 衛星リモートセンシング",
+          eye1Text: "Sentinel-2 と Landsat による軌道上からの画像を、NDWI（水域指数）、濁度、クロロフィルa といった水の手がかりに変えます。",
+          eye2Name: "2 · 水の中のセンサー",
+          eye2Text: "井戸や取水口に置かれた現地センサーが、pH、電気伝導度、濁度、水温、ORP（酸化還元電位）を継続して測ります。",
+          eye3Name: "3 · 携帯電話の検査キット写真",
+          eye3Text: "ヒ素パッドやカラーストリップの写真を、携帯電話そのものの中で読み取ります。白色基準による補正と CIELAB 色照合により、照明の影響を受けにくくします。",
+          eye4Name: "4 · 気象再解析データ",
+          eye4Text: "ERA5-Land の雨量、気温、蒸発散量の記録により、汚染が広がりやすい時期を説明します。",
+          eye5Name: "5 · 地理空間マップ",
+          eye5Text: "帯水層の生産性マップ、土地被覆、HydroATLAS の集水域データが、水が通る土地の性質を示します。",
+          s4Title: "融合の頭脳",
+          s4Intro: "5つの目は、2段階で働く1つの頭脳に情報を送ります。",
+          stage1Title: "段階1 — 感覚ごとに1つのエンコーダ",
+          stage1Text: "データの種類ごとに専門家を用意します。CNN が画像と衛星パッチを読み、Transformer が時系列を読み、勾配ブースティング木が表データを読みます。",
+          stage2Title: "段階2 — クロスアテンションのゲート",
+          stage2Text: "ゲートがサンプルごとに各感覚の重みを決めます。ある感覚の信号が弱かったりノイズが多かったりすると、その重みを下げ、他の感覚を頼ります。",
+          outTitle: "2種類の答え",
+          outText: "システムは、ヒ素、硝酸塩、濁度といった水質の数値と、WHO および各国の基準値と照らした安全クラスを出します。",
+          uncTitle: "正直な不確かさ",
+          confText: "不確かさは分割コンフォーマル予測で測り、隠さずに示します。あいまいな答えは、あいまいなまま見えます。確かなふりはしません。",
+          s5Title: "3つの安全クラス",
+          s5Intro: "すべての水源は3つのクラスのどれかに分類されます。「安全」の表示には、必ず信頼度が付きます。決して単独では表示されません。",
+          safeCardTitle: "安全 — 常に信頼度と一緒に",
+          safeName: "安全",
+          safeText: "検査とモデルの両方が、水が安全基準を満たすと判断しています。使用できますが、監視は続けます。",
+          safeConf: "表示例：「安全 · 信頼度 94%」のように示します。",
+          unsafeName: "安全ではない",
+          unsafeText: "水が安全基準を満たしていません。飲まないでください。地図は代わりに、確認済みの最も近い安全な水源へ案内します。",
+          uncName: "不確か",
+          uncText: "判断できるほど証拠が十分ではありません。別の水源を使うか、飲む前に検査機関での検査を受けてください。",
+          s5Screen: "あくまで一次スクリーニングです：このシステムは目安を示し、案内するものです。水の安全を保証するものではありません。最終判断は検査機関の確認です。",
+          demoTitle: "サンプル・デモ",
+          demoBanner: "サンプル — このセクションの内容はすべて説明用の創作です。サンプルの村、サンプルの水源、サンプルの数値です。実在の場所も、実際の水もありません。",
+          mapTitle: "サンプルの村の地図 — サンプル",
+          youHere: "現在地 — サンプル",
+          src1Short: "井戸 1 · サンプル",
+          src2Short: "泉 2 · サンプル",
+          src3Short: "川 3 · サンプル",
+          src4Short: "ポンプ 4 · サンプル",
+          src1Name: "サンプル井戸 1 — サンプル",
+          src1Conf: "信頼度 94% — サンプル",
+          src1Ver: "最終確認：2日前 — サンプル",
+          src2Name: "サンプル泉 2 — サンプル",
+          src2Conf: "信頼度 88% — サンプル",
+          src2Ver: "最終確認：5日前 — サンプル",
+          src3Name: "サンプル川の取水口 3 — サンプル",
+          src3Conf: "信頼度 91% — サンプル",
+          src3Ver: "最終確認：1日前 — サンプル",
+          src4Name: "サンプル手押しポンプ 4 — サンプル",
+          src4Conf: "信頼度 57% — サンプル",
+          src4Ver: "最終確認：3週間前 — サンプル",
+          routeTitle: "確認済みの最も近い安全な水源（サンプル）",
+          routeName: "サンプル井戸 1 — サンプル",
+          routeDistLabel: "距離",
+          routeDist: "0.6 km — サンプル",
+          routeBearLabel: "方角",
+          routeBear: "北東（45°）— サンプル",
+          routeWalkLabel: "徒歩時間",
+          routeWalk: "約8分 — サンプル",
+          routeNote: "実際の設計では、この案内は完全にオフラインで動き、携帯電話が音声で道順を読み上げられます。",
+          s7Title: "検証の仕組み",
+          s7Intro: "結果は、本物であることと、その水源の場所で取られたことが証明されてから、地図に加わります。",
+          v1Title: "署名付きの結果（HMAC）",
+          v1Text: "確認済みの検査結果はすべて、地図に入る前に HMAC で暗号署名されます。重複や偽物を防ぎます。",
+          v2Title: "GPSジオフェンス — 30 m",
+          v2Text: "結果は、その水源から半径 30 m 以内で記録された場合にのみ有効とします。",
+          v3Title: "オフラインのタイル保存",
+          v3Text: "地図タイルを携帯電話に保存し、電波がなくても地図が動き続けます。72時間分の保存が設計目標です。",
+          v4Title: "音声による案内",
+          v4Text: "テキスト読み上げが、距離、方角、徒歩時間を声で案内します。手が離せないときや、目の不自由な方にも使えます。",
+          s8Title: "能動学習 — 大切な場所を検査する",
+          s8Text: "現地検査の人員は限られているため、システムはモデルと地図の意見が最も食い違う場所 — 検査で最も学びの多い場所 — へチームを送ります。資料にある JolSetu の先例に倣い、ランダムな抽出よりも、同じ地図の正確さに届くまでの検査回数を30%減らすことが設計目標です。",
+          s8Tag: "資料にある設計目標",
+          s9Title: "根拠 — 目標と種研究の主張であり、実績ではありません",
+          s9Intro: "以下は、このアプリが測ったものではありません。プロジェクト資料の設計目標と、設計が学ぶ種研究の公表された主張です。",
+          tagTarget: "設計目標",
+          tagDataset: "種研究自身のデータセット",
+          tagBenchmark: "種研究自身のベンチマーク",
+          tagClaim: "種研究自身の主張",
+          ev1: "安全分類の AUC ≥ 0.85",
+          ev2: "濁度、ヒ素、硝酸塩についてパラメータ R² ≥ 0.7",
+          ev3: "パイロットで検査機関の確認と ≥ 90% の一致",
+          ev4: "JolSetu / Araihazar 調査 — 実際の井戸 6,593 件の測定",
+          ev5: "AquaNord-SE — 883k サンプル、水質パラメータ 38 項目",
+          ev6: "AquaFusionNet — 汚染イベントについて 94.8% mAP",
+          s10Title: "12か月の計画",
+          plan0: "P0 · 基盤 — 1〜2か月目：データ協力先、種データセット、パイロット地域の安全基準値。",
+          plan1: "P1 · パイプライン — 3〜4か月目：5種類すべてのデータの流れを、再現可能な形で構築。",
+          plan2: "P2 · モデリング — 5〜7か月目：融合の頭脳を訓練し、不確かさを調整。",
+          plan3: "P3 · プラットフォーム — 8〜9か月目：検査キットのカメラ、オフライン地図、案内を持つ携帯アプリ。",
+          plan4: "P4 · パイロット — 10〜11か月目：1地域で実地検証、真値サンプリング、能動学習の循環。",
+          plan5: "P5 · 拡大と公開 — 12か月目：コード、重み、匿名化したパイロットデータをオープンソースで公開。",
+          s11Title: "どのように評価されるか",
+          j1Title: "安全分類",
+          j1Text: "正確さ、安全でないクラスの F1、AUC、感度、特異度。",
+          j2Title: "パラメータ回帰",
+          j2Text: "水質の数値ごとの RMSE、MAE、R²。",
+          j3Title: "キャリブレーション",
+          j3Text: "期待キャリブレーション誤差（ECE）とコンフォーマル予測の被覆率 — 「信頼度94%」は本当に94%か。",
+          j4Title: "空間的な汎化",
+          j4Text: "モデルが見たことのない流域全体でテストします。",
+          j5Title: "現場での運用",
+          j5Text: "携帯電話での推論速度、オフライン稼働率、案内の成功率。",
+          j6Title: "能動学習の効率",
+          j6Text: "ランダム抽出と比べて、目標の正確さに届くまでの検査回数の少なさ。",
+          s12Title: "リスクと対策",
+          r1Risk: "複雑な水では衛星画像に誤りが出ます。",
+          r1Ans: "不確かさを広げ、代わりにセンサーと気象データを頼ります。",
+          r2Risk: "検査キットの写真は、光やストリップのロットでばらつきます。",
+          r2Ans: "白色基準による補正と、写真を受け付ける前の端末内品質チェックを行います。",
+          r3Risk: "真値データが不足しています。",
+          r3Ans: "能動学習で検査の狙いを定め、転移学習で他地域の力を借ります。",
+          r4Risk: "地域の人々がブラックボックスを信頼しないかもしれません。",
+          r4Ans: "説明できる不確かさの表示と「検査で確認済み」バッジで、根拠を示します。",
+          r5Risk: "現場の機器は性能が限られます。",
+          r5Ans: "低価格の携帯電話でも動く、軽量で量子化されたモデルを使います。",
+          s13Title: "倫理",
+          e1: "データ主権：井戸の位置データは、地域コミュニティのものです。",
+          e2: "公開地図に載るのは安全状態と案内だけです。世帯を特定する情報は決して載せません。",
+          e3: "信頼度のない「安全」表示は、決して出しません。",
+          e4: "案内は、所有者が誰であれ、確認済みの最も近い安全な水源を優先します。",
+          e5: "低価格の携帯電話とオフライン使用のために作られています。安全情報が、豊かさや電波に左右されないように。",
+          partnerTag: "パートナー",
+          partnerTitle: "パートナーアプリ — SAFE WATER FORGE",
+          partnerIntro: "SAFE WATER RADAR と SAFE WATER FORGE は、ペアで働きます。",
+          partnerRadar: "SAFE WATER RADAR は、安全な水を見つけます。",
+          partnerForge: "SAFE WATER FORGE は、安全でない水をきれいにします。",
+          partnerTrain: "Forge は、安全でない水源の水を、前処理、一次浄化、消毒、仕上げ（ポリッシング）という多重バリアの処理工程に通し、飲める水にします。",
+          partnerStatus: "SAFE WATER FORGE は公開中です — 両方のアプリが公開され、両者を結ぶ双方向の扉が開いています。",
+          partnerDoor: "SAFE WATER FORGE を開く ↗",
+          s14Title: "ファミリーの扉",
+          s14Intro: "SAFE WATER RADAR は、ガーディアン・コンセプトの家族の一員です。兄弟たちを訪ねてください：",
+          door1Desc: "扉の守護者 — 地域のための防災意識と日常の安全。",
+          door2Desc: "感染症のレーダー — 多くの信号を融合し、早期警戒の全体像に。",
+          door3Desc: "街の盾 — スマートシティの通りとシステムを守るマルチモーダル防御。",
+          visitText: "開く ↗",
+          footText: "コンセプト — これは設計資料です。運用されておらず、何も監視しておらず、何も測定していません。すべての数値は、資料の設計目標か、種研究自身の主張です。あくまで一次スクリーニングであり、水の安全を保証するものではありません。"
+        }
+      };
+
+      var currentLang = "en";
+      function applyLang(lang) {
+        currentLang = lang;
+        var dict = STR[lang];
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+        }
+        document.documentElement.lang = (lang === "jp") ? "ja" : "en";
+        document.getElementById("btnEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        document.getElementById("btnJp").setAttribute("aria-pressed", lang === "jp" ? "true" : "false");
+      }
+      document.getElementById("btnEn").addEventListener("click", function () { applyLang("en"); });
+      document.getElementById("btnJp").addEventListener("click", function () { applyLang("jp"); });
+      applyLang("en");
+    </script>
+  </body>
+</html>
