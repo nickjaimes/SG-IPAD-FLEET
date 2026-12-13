@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <!-- Empty inline icon: stops the browser fetching /favicon.ico, which
+         lives outside the artifact's routes and 404s. -->
+    <link rel="icon" href="data:," />
+    <title>SG WIFI SPEED</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&family=Noto+Sans:wght@400;600;700;900&display=swap" rel="stylesheet" />
+    <style>
+      /* Phone tap targets: at least 36px tall for this app's controls. */
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      /* The phone host's bottom bar covers the end of the page; it reports its
+         height as --bottom-padding, and on iPhone as the bottom safe-area inset. */
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --navy:#06182e;
+        --navy-2:#0a2242;
+        --panel:#0d2a50;
+        --panel-2:#10315c;
+        --line:rgba(160,200,255,.18);
+        --ink:#f3f8ff;
+        --muted:#b7cbe6;
+        --green:#2fe07c;
+        --green-bright:#5cf59b;
+        --green-deep:#0e7a41;
+        --green-ink:#04240f;
+        --red:#ff7a7a;
+      }
+      * { box-sizing: border-box; }
+      html { font-size: 19px; }
+      @media (min-width: 110rem){ html { font-size: 23px; } }
+      @media (min-width: 150rem){ html { font-size: 27px; } }
+      body {
+        margin: 0;
+        overflow-x: clip;
+        background: var(--navy);
+        color: var(--ink);
+        font-family: "Noto Sans","Noto Sans JP",-apple-system,BlinkMacSystemFont,"Hiragino Kaku Gothic ProN","Yu Gothic UI","Segoe UI",sans-serif;
+        line-height: 1.55;
+        -webkit-text-size-adjust: 100%;
+      }
+      .wrap { max-width: 64rem; margin: 0 auto; padding: 0 1rem 2.5rem; }
+
+      /* Top bar: static on phone/tablet, pinned only on wide desktop. */
+      .topbar {
+        background: var(--navy-2);
+        border-bottom: 2px solid var(--green-deep);
+      }
+      @media (min-width: 64rem){
+        .topbar { position: sticky; top: 0; z-index: 20; }
+      }
+      .topbar-in {
+        max-width: 64rem; margin: 0 auto; padding: .6rem 1rem;
+        display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
+      }
+      .brand { font-weight: 900; font-size: 1.25rem; letter-spacing: .02em; }
+      .brand .sig { color: var(--green); }
+      .lang-switch { display: flex; gap: .5rem; }
+      .lang-btn {
+        font: inherit; font-weight: 700; font-size: 1rem;
+        padding: .55rem 1.1rem; border-radius: .7rem; cursor: pointer;
+        background: var(--panel); color: var(--muted);
+        border: 2px solid var(--line);
+        min-height: 2.75rem;
+      }
+      .lang-btn.active {
+        background: var(--green); color: var(--green-ink); border-color: var(--green);
+        box-shadow: 0 3px 0 var(--green-deep);
+      }
+
+      /* Honesty panel */
+      .honesty {
+        margin-top: 1.1rem;
+        background: var(--panel);
+        border: 3px solid var(--green);
+        border-radius: 1.1rem;
+        padding: 1.1rem 1.2rem;
+      }
+      .honesty h1 { font-size: 1.55rem; margin: 0 0 .5rem; line-height: 1.3; }
+      .honesty p { margin: 0; font-size: 1.08rem; color: var(--ink); }
+
+      section.panel {
+        margin-top: 1.4rem;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 1.1rem;
+        padding: 1.2rem;
+      }
+      section.panel > h2 {
+        font-size: 1.6rem; margin: 0 0 .4rem; line-height: 1.25;
+        display: flex; align-items: center; gap: .6rem;
+      }
+      .num-chip {
+        flex: 0 0 auto;
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 2.3rem; height: 2.3rem; border-radius: 50%;
+        background: var(--green); color: var(--green-ink);
+        font-size: 1.25rem; font-weight: 900;
+      }
+      .intro { color: var(--muted); font-size: 1.05rem; margin: .2rem 0 1rem; }
+
+      label.field-label { display: block; font-weight: 700; font-size: 1.1rem; margin-bottom: .45rem; }
+      input[type="text"]{
+        font: inherit; font-size: 1.15rem; width: 100%;
+        padding: .8rem .9rem; border-radius: .8rem;
+        background: var(--navy); color: var(--ink);
+        border: 2px solid var(--line);
+        min-height: 3.2rem;
+      }
+      input[type="text"]:focus { border-color: var(--green); outline: none; }
+      .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .6rem; }
+      .chips-label { width: 100%; color: var(--muted); font-size: 1rem; font-weight: 600; }
+      .chip {
+        font: inherit; font-size: 1.02rem; font-weight: 600;
+        padding: .6rem 1rem; border-radius: 999px; cursor: pointer;
+        background: var(--navy-2); color: var(--ink);
+        border: 2px solid var(--line); min-height: 2.75rem;
+      }
+      .chip.selected { border-color: var(--green); background: var(--panel-2); color: var(--green-bright); }
+
+      .big-btn {
+        font: inherit; font-weight: 900; font-size: 1.45rem;
+        width: 100%; padding: 1rem; margin-top: 1.1rem;
+        border-radius: 1rem; border: none; cursor: pointer;
+        background: var(--green); color: var(--green-ink);
+        box-shadow: 0 5px 0 var(--green-deep);
+        min-height: 4.2rem;
+      }
+      .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--green-deep); }
+      .big-btn:disabled { opacity: .55; cursor: wait; transform: none; }
+      .mid-btn {
+        font: inherit; font-weight: 800; font-size: 1.15rem;
+        width: 100%; padding: .85rem 1rem;
+        border-radius: .9rem; cursor: pointer;
+        background: var(--panel-2); color: var(--ink);
+        border: 2px solid var(--green-deep);
+        box-shadow: 0 4px 0 rgba(0,0,0,.35);
+        min-height: 3.4rem;
+      }
+      .mid-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 rgba(0,0,0,.35); }
+      .mid-btn:disabled { opacity: .55; cursor: wait; }
+      .danger-btn {
+        font: inherit; font-weight: 700; font-size: 1.05rem;
+        padding: .7rem 1.2rem; border-radius: .8rem; cursor: pointer;
+        background: transparent; color: var(--red);
+        border: 2px solid rgba(255,122,122,.55); min-height: 3rem;
+      }
+      .danger-btn.confirm { background: #5c1420; color: #ffd9d9; border-color: var(--red); }
+
+      .stage-line {
+        margin-top: 1rem; font-size: 1.1rem; font-weight: 600; color: var(--muted);
+        min-height: 1.7rem; display: flex; align-items: center; gap: .55rem;
+      }
+      .pulse-dot {
+        width: .8rem; height: .8rem; border-radius: 50%; background: var(--green);
+        flex: 0 0 auto; display: none;
+      }
+      .running .pulse-dot { display: inline-block; animation: pulse 1s ease-in-out infinite; }
+      @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .25; } }
+      @media (prefers-reduced-motion: reduce){
+        .running .pulse-dot { animation: none; }
+        .big-btn:active, .mid-btn:active { transform: none; }
+      }
+
+      .results {
+        display: grid; grid-template-columns: 1fr; gap: .8rem; margin-top: .8rem;
+      }
+      @media (min-width: 40rem){ .results { grid-template-columns: repeat(3, 1fr); } }
+      .result-box {
+        background: var(--navy-2); border: 2px solid var(--line);
+        border-radius: 1rem; padding: .9rem 1rem; text-align: center;
+      }
+      .result-box .r-label { font-size: 1rem; font-weight: 700; color: var(--muted); letter-spacing: .04em; }
+      .result-box .r-value { font-size: 2.7rem; font-weight: 900; line-height: 1.1; color: var(--green-bright); font-variant-numeric: tabular-nums; }
+      .result-box .r-unit { font-size: 1.05rem; font-weight: 700; color: var(--muted); }
+      .saved-note { margin-top: .8rem; color: var(--green-bright); font-weight: 700; font-size: 1.05rem; display: none; }
+      .error-note { margin-top: .8rem; color: var(--red); font-weight: 600; font-size: 1.05rem; display: none; }
+      .method { margin-top: 1rem; color: var(--muted); font-size: .98rem; border-top: 1px solid var(--line); padding-top: .8rem; }
+
+      .empty-note { color: var(--muted); font-size: 1.05rem; }
+      .place-card {
+        background: var(--navy-2); border: 2px solid var(--line);
+        border-radius: 1rem; padding: 1rem 1.1rem; margin-top: .8rem;
+      }
+      .place-card.best { border-color: var(--green); }
+      .place-head { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; flex-wrap: wrap; }
+      .place-name { font-size: 1.3rem; font-weight: 800; }
+      .best-badge {
+        background: var(--green); color: var(--green-ink);
+        font-weight: 900; font-size: .95rem; padding: .3rem .8rem; border-radius: 999px;
+      }
+      .place-avg { font-size: 1.05rem; color: var(--muted); margin-top: .3rem; }
+      .place-avg b { color: var(--green-bright); font-size: 1.5rem; }
+      .place-ba { margin-top: .5rem; font-size: 1.05rem; }
+      .place-ba .up { color: var(--green-bright); font-weight: 800; }
+      .place-ba .down { color: var(--red); font-weight: 800; }
+      .place-ba .same { color: var(--muted); font-weight: 700; }
+
+      /* DNS race */
+      .dns-rows { margin-top: 1rem; display: none; }
+      .dns-row {
+        display: grid; grid-template-columns: 1fr auto; gap: .2rem .8rem;
+        background: var(--navy-2); border: 2px solid var(--line);
+        border-radius: 1rem; padding: .85rem 1rem; margin-top: .6rem; align-items: center;
+      }
+      .dns-row.winner { border-color: var(--green); }
+      .dns-name { font-size: 1.25rem; font-weight: 800; }
+      .dns-addr { color: var(--muted); font-size: 1rem; font-variant-numeric: tabular-nums; }
+      .dns-time { font-size: 1.7rem; font-weight: 900; color: var(--green-bright); text-align: right; font-variant-numeric: tabular-nums; }
+      .dns-time small { font-size: 1rem; color: var(--muted); font-weight: 700; }
+      .dns-time.fail { color: var(--red); font-size: 1.1rem; }
+      .winner-badge {
+        grid-column: 1 / -1;
+        background: var(--green); color: var(--green-ink);
+        font-weight: 900; text-align: center; border-radius: .6rem; padding: .35rem .6rem; font-size: 1rem;
+      }
+      .dns-note { color: var(--muted); font-size: .98rem; margin-top: .9rem; }
+
+      details.guide {
+        background: var(--navy-2); border: 2px solid var(--line);
+        border-radius: 1rem; margin-top: .7rem; overflow: hidden;
+      }
+      details.guide summary {
+        font-size: 1.2rem; font-weight: 800; cursor: pointer;
+        padding: .9rem 1.1rem; list-style: none; min-height: 3.4rem;
+        display: flex; align-items: center;
+      }
+      details.guide summary::-webkit-details-marker { display: none; }
+      details.guide summary::after { content: "+"; margin-left: auto; color: var(--green); font-size: 1.5rem; font-weight: 900; }
+      details.guide[open ] summary::after { content: "–"; }
+      details.guide ol { margin: 0; padding: 0 1.2rem 1.1rem 2.6rem; font-size: 1.08rem; }
+      details.guide li { margin-bottom: .55rem; }
+      .guides-h { font-size: 1.3rem; font-weight: 800; margin: 1.3rem 0 .2rem; }
+
+      /* Doctor */
+      .q-block { margin-top: 1.2rem; }
+      .q-text { font-size: 1.2rem; font-weight: 800; margin-bottom: .6rem; }
+      .q-opts { display: flex; flex-direction: column; gap: .55rem; }
+      @media (min-width: 44rem){ .q-opts { flex-direction: row; } .q-opts .opt-btn { flex: 1; } }
+      .opt-btn {
+        font: inherit; font-size: 1.08rem; font-weight: 600; text-align: left;
+        padding: .8rem 1rem; border-radius: .85rem; cursor: pointer;
+        background: var(--navy-2); color: var(--ink);
+        border: 2px solid var(--line); min-height: 3.2rem;
+      }
+      .opt-btn.selected { border-color: var(--green); background: var(--panel-2); color: var(--green-bright); font-weight: 800; }
+      .verdict {
+        margin-top: 1.3rem; border-radius: 1rem; padding: 1.1rem 1.2rem;
+        background: var(--navy-2); border: 2px solid var(--line); display: none;
+      }
+      .verdict.show { display: block; }
+      .verdict h3 { margin: 0 0 .6rem; font-size: 1.3rem; }
+      .verdict ol { margin: 0; padding-left: 1.6rem; font-size: 1.08rem; }
+      .verdict li { margin-bottom: .7rem; }
+      .verdict-hint { color: var(--muted); font-size: 1.05rem; margin-top: 1.1rem; }
+
+      /* History */
+      .hist-row {
+        background: var(--navy-2); border: 2px solid var(--line); border-radius: 1rem;
+        padding: .85rem 1rem; margin-top: .6rem;
+      }
+      .hist-top { display: flex; justify-content: space-between; gap: .8rem; flex-wrap: wrap; align-items: baseline; }
+      .hist-place { font-size: 1.2rem; font-weight: 800; }
+      .hist-date { color: var(--muted); font-size: .98rem; }
+      .hist-nums { margin-top: .35rem; font-size: 1.08rem; font-variant-numeric: tabular-nums; }
+      .hist-nums b { color: var(--green-bright); }
+      .hist-actions { margin-top: 1rem; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+      .cleared-note { color: var(--green-bright); font-weight: 700; display: none; }
+
+      footer {
+        margin-top: 2rem; text-align: center; color: var(--muted); font-size: 1rem;
+      }
+      footer .sig { color: var(--green); font-weight: 800; }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-in">
+        <div class="brand">SG <span class="sig">WIFI SPEED</span></div>
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="lang-en">ENGLISH</button>
+          <button type="button" class="lang-btn" id="lang-jp">日本語</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <div class="honesty">
+        <h1 data-i18n="honesty_h">Honest from the start</h1>
+        <p data-i18n="honesty_p">No app can make Wi-Fi faster than your router and your internet plan allow. Any app that promises magic speed is not telling the truth. This toolkit does the things that truly help: it measures your real speed, finds the strongest spot in your home, races DNS services — a faster DNS makes pages start loading sooner — and hunts down the usual slow-downs.</p>
+      </div>
+
+      <!-- 1 · SPEED TEST -->
+      <section class="panel" id="sec-test">
+        <h2><span class="num-chip">1</span><span data-i18n="st_h">Speed Test</span></h2>
+        <p class="intro" data-i18n="st_intro">Stand where you want to test, name the place, then press START.</p>
+
+        <label class="field-label" for="place-input" data-i18n="place_label">Where are you testing?</label>
+        <input type="text" id="place-input" data-i18n-ph="place_ph" placeholder="Type a place — Living room, Bedroom, Kitchen…" autocomplete="off" />
+        <div class="chips" id="place-chips" style="display:none">
+          <span class="chips-label" data-i18n="saved_places">Your saved places:</span>
+        </div>
+
+        <button type="button" class="big-btn" id="start-btn" data-i18n="start_btn">START TEST</button>
+
+        <div class="stage-line" id="stage-line"><span class="pulse-dot"></span><span id="stage-text" data-i18n="stage_ready">Ready when you are.</span></div>
+
+        <div class="results">
+          <div class="result-box">
+            <div class="r-label" data-i18n="lbl_down">DOWNLOAD</div>
+            <div class="r-value" id="res-down">—</div>
+            <div class="r-unit">Mbps</div>
+          </div>
+          <div class="result-box">
+            <div class="r-label" data-i18n="lbl_up">UPLOAD</div>
+            <div class="r-value" id="res-up">—</div>
+            <div class="r-unit">Mbps</div>
+          </div>
+          <div class="result-box">
+            <div class="r-label" data-i18n="lbl_ping">PING</div>
+            <div class="r-value" id="res-ping">—</div>
+            <div class="r-unit">ms</div>
+          </div>
+        </div>
+
+        <p class="saved-note" id="saved-note" data-i18n="saved_note">Saved to your history below.</p>
+        <p class="error-note" id="error-note" data-i18n="err_net">The test could not finish — the connection dropped or the test server did not answer. Check your Wi-Fi and try again.</p>
+
+        <p class="method" data-i18n="method_note">How we measure: your browser exchanges data with Cloudflare's public speed-test servers and times it. Ping is repeated 6 times and we take the middle value; download and upload use repeated timed transfers. Nothing is installed, and nothing about you is sent anywhere — only the test data moves.</p>
+      </section>
+
+      <!-- 2 · BEST SPOT -->
+      <section class="panel" id="sec-spots">
+        <h2><span class="num-chip">2</span><span data-i18n="bs_h">Best Spot Finder</span></h2>
+        <p class="intro" data-i18n="bs_intro">Every saved test is grouped by place. The green frame marks the strongest spot in your home. Test the same place before and after a fix, and the change shows here as proof.</p>
+        <p class="empty-note" id="spots-empty" data-i18n="bs_empty">No tests yet. Run a speed test in each room, and the strongest spot will appear here.</p>
+        <div id="spots-list"></div>
+      </section>
+
+      <!-- 3 · DNS RACE -->
+      <section class="panel" id="sec-dns">
+        <h2><span class="num-chip">3</span><span data-i18n="dns_h">DNS Speed Race</span></h2>
+        <p class="intro" data-i18n="dns_intro">DNS is the internet's phone book: your device asks it where every page lives. A faster DNS makes every page start loading sooner — the one real speed-up any tool can give. This race times each service's answer from this device, right now.</p>
+        <button type="button" class="mid-btn" id="dns-btn" data-i18n="dns_btn">RACE DNS NOW</button>
+        <div class="dns-rows" id="dns-rows"></div>
+        <p class="dns-note" data-i18n="dns_note">Times are DNS-over-HTTPS answer times measured from this device. Your everyday DNS may feel a little different, but the order is a true guide for this home and this connection.</p>
+
+        <h3 class="guides-h" data-i18n="dns_guides_h">Switch to the winner</h3>
+        <p class="intro" data-i18n="dns_guides_intro">Follow the steps for your device. It takes about a minute, and you can always change it back.</p>
+
+        <details class="guide">
+          <summary data-i18n="guide_iphone">On iPhone / iPad</summary>
+          <ol id="steps-iphone"></ol>
+        </details>
+        <details class="guide">
+          <summary data-i18n="guide_android">On Android</summary>
+          <ol id="steps-android"></ol>
+        </details>
+        <details class="guide">
+          <summary data-i18n="guide_windows">On Windows</summary>
+          <ol id="steps-windows"></ol>
+        </details>
+        <details class="guide">
+          <summary data-i18n="guide_mac">On Mac</summary>
+          <ol id="steps-mac"></ol>
+        </details>
+        <details class="guide">
+          <summary data-i18n="guide_router">On your home router (best — helps every device)</summary>
+          <ol id="steps-router"></ol>
+        </details>
+      </section>
+
+      <!-- 4 · DOCTOR -->
+      <section class="panel" id="sec-doctor">
+        <h2><span class="num-chip">4</span><span data-i18n="doc_h">Slow-Down Doctor</span></h2>
+        <p class="intro" data-i18n="doc_intro">Answer six plain questions. The Doctor tells you what to fix first, in plain words.</p>
+        <div id="doctor-qs"></div>
+        <p class="verdict-hint" id="verdict-hint" data-i18n="verdict_hint">Answer all six questions and your result appears here.</p>
+        <div class="verdict" id="verdict"></div>
+      </section>
+
+      <!-- 5 · HISTORY -->
+      <section class="panel" id="sec-history">
+        <h2><span class="num-chip">5</span><span data-i18n="hist_h">Your History</span></h2>
+        <p class="intro" data-i18n="hist_intro">Every test is saved on this device only. Nothing is sent anywhere.</p>
+        <p class="empty-note" id="hist-empty" data-i18n="hist_empty">No tests saved yet.</p>
+        <div id="hist-list"></div>
+        <div class="hist-actions">
+          <button type="button" class="danger-btn" id="clear-btn" data-i18n="hist_clear">Clear all history</button>
+          <span class="cleared-note" id="cleared-note" data-i18n="hist_cleared">History cleared.</span>
+        </div>
+      </section>
+
+      <footer><span class="sig">SG WIFI SPEED</span> · <span data-i18n="footer_line">The honest Wi-Fi toolkit · SAFEWAY GUARDIAN</span></footer>
+    </div>
+
+    <script>
+    /* ============ LANGUAGE ============ */
+    var I18N = {
+      en: {
+        honesty_h: "Honest from the start",
+        honesty_p: "No app can make Wi-Fi faster than your router and your internet plan allow. Any app that promises magic speed is not telling the truth. This toolkit does the things that truly help: it measures your real speed, finds the strongest spot in your home, races DNS services — a faster DNS makes pages start loading sooner — and hunts down the usual slow-downs.",
+        st_h: "Speed Test",
+        st_intro: "Stand where you want to test, name the place, then press START.",
+        place_label: "Where are you testing?",
+        place_ph: "Type a place — Living room, Bedroom, Kitchen…",
+        saved_places: "Your saved places:",
+        start_btn: "START TEST",
+        stage_ready: "Ready when you are.",
+        stage_ping: "Measuring ping…",
+        stage_down: "Measuring download…",
+        stage_up: "Measuring upload…",
+        stage_done: "Done. Your true numbers:",
+        lbl_down: "DOWNLOAD",
+        lbl_up: "UPLOAD",
+        lbl_ping: "PING",
+        saved_note: "Saved to your history below.",
+        err_net: "The test could not finish — the connection dropped or the test server did not answer. Check your Wi-Fi and try again.",
+        method_note: "How we measure: your browser exchanges data with Cloudflare's public speed-test servers and times it. Ping is repeated 6 times and we take the middle value; download and upload use repeated timed transfers. Nothing is installed, and nothing about you is sent anywhere — only the test data moves.",
+        unnamed_place: "Unnamed place",
+        bs_h: "Best Spot Finder",
+        bs_intro: "Every saved test is grouped by place. The green frame marks the strongest spot in your home. Test the same place before and after a fix, and the change shows here as proof.",
+        bs_empty: "No tests yet. Run a speed test in each room, and the strongest spot will appear here.",
+        bs_best: "BEST SPOT",
+        bs_avg: "average download",
+        bs_tests: "tests",
+        bs_first: "First",
+        bs_latest: "Latest",
+        dns_h: "DNS Speed Race",
+        dns_intro: "DNS is the internet's phone book: your device asks it where every page lives. A faster DNS makes every page start loading sooner — the one real speed-up any tool can give. This race times each service's answer from this device, right now.",
+        dns_btn: "RACE DNS NOW",
+        dns_racing: "Racing…",
+        dns_fastest: "FASTEST FROM THIS DEVICE",
+        dns_fail: "No answer",
+        dns_note: "Times are DNS-over-HTTPS answer times measured from this device. Your everyday DNS may feel a little different, but the order is a true guide for this home and this connection.",
+        dns_guides_h: "Switch to the winner",
+        dns_guides_intro: "Follow the steps for your device. It takes about a minute, and you can always change it back.",
+        guide_iphone: "On iPhone / iPad",
+        guide_android: "On Android",
+        guide_windows: "On Windows",
+        guide_mac: "On Mac",
+        guide_router: "On your home router (best — helps every device)",
+        steps_iphone: [
+          "Open Settings, then tap Wi-Fi.",
+          "Tap the (i) beside your Wi-Fi name.",
+          "Scroll down, tap “Configure DNS”, then tap “Manual”.",
+          "Delete the old numbers, tap “Add Server”, and type the winner's first address (for example 1.1.1.1). Add its second address too.",
+          "Tap Save. Done — pages now start loading sooner."
+        ],
+        steps_android: [
+          "Open Settings, then “Network & internet” (the name varies by phone).",
+          "Tap “Private DNS”.",
+          "Choose “Private DNS provider hostname”.",
+          "Type the hostname of your winner — Cloudflare: one.one.one.one · Google: dns.google · Quad9: dns.quad9.net. (If OpenDNS won, use the number method in the next step instead.)",
+          "Tap Save. (On older Android without Private DNS: long-press your Wi-Fi name → Modify network → Advanced → IP settings: Static → type the winner's numbers.)"
+        ],
+        steps_windows: [
+          "Open Settings → Network & internet → Wi-Fi.",
+          "Click your network name, then find “DNS server assignment” and click Edit.",
+          "Set it to Manual and turn IPv4 on.",
+          "Type the winner's first address as Preferred DNS and its second address as Alternate DNS.",
+          "Click Save. Done."
+        ],
+        steps_mac: [
+          "Open System Settings → Network → Wi-Fi → Details… (older macOS: System Preferences → Network → Advanced…).",
+          "Open the DNS page.",
+          "Use the + button to add the winner's two addresses. Remove the old ones, or drag them below.",
+          "Click OK, then Apply."
+        ],
+        steps_router: [
+          "Open a browser and go to your router's page — often 192.168.1.1 or 192.168.0.1. The address is printed on the router's label.",
+          "Sign in with the admin name and password on the label.",
+          "Find the Internet or WAN settings, then the DNS setting.",
+          "Type the winner's two addresses as Primary DNS and Secondary DNS.",
+          "Save, and restart the router. Now every device at home uses the faster DNS."
+        ],
+        doc_h: "Slow-Down Doctor",
+        doc_intro: "Answer six plain questions. The Doctor tells you what to fix first, in plain words.",
+        q1: "Which Wi-Fi band is your device using?",
+        q1a: "5 GHz",
+        q1b: "2.4 GHz",
+        q1c: "I don't know",
+        q2: "When did you last restart the router?",
+        q2a: "Within the last week",
+        q2b: "A month or more ago",
+        q2c: "Never / I can't remember",
+        q3: "How far is your usual spot from the router?",
+        q3a: "Same room or next room",
+        q3b: "Two rooms away",
+        q3c: "Far — walls and floors in between",
+        q4: "How many devices share your Wi-Fi?",
+        q4a: "1–5 devices",
+        q4b: "6–15 devices",
+        q4c: "More than 15",
+        q5: "Where does the router sit?",
+        q5a: "High up, near the middle of the home",
+        q5b: "On the floor, or in a corner",
+        q5c: "Inside a cabinet, or behind the TV",
+        q6: "When you open the Wi-Fi list, how many other homes' networks do you see?",
+        q6a: "None, or just one or two",
+        q6b: "Several",
+        q6c: "A long list — many neighbours",
+        verdict_hint: "Answer all six questions and your result appears here.",
+        verdict_h: "Fix these first, in this order:",
+        good_h: "Your setup looks healthy.",
+        good_p: "No big thief is stealing your speed. If it still feels slow, the limit is most likely your internet plan itself — the speed test above gives you the true number to compare with your plan.",
+        fix_band: "Use the 5 GHz band. Near the router it is much faster than 2.4 GHz. In your Wi-Fi list, pick the network name ending in “-5G” if you have one. Keep 2.4 GHz for far rooms — it travels through walls better.",
+        fix_band_unknown: "Find your band. If your router shows two network names, the one ending in “-5G” is the fast 5 GHz band — use it near the router. Far rooms can stay on 2.4 GHz.",
+        fix_restart: "Restart the router once a week. Unplug it, count to 30, plug it back in, and wait two minutes. Routers get tired like computers do — a restart clears small problems before they grow.",
+        fix_distance: "Move closer, or move the router. Wi-Fi weakens fast through walls and floors. Use the Best Spot Finder to find your strongest corner, and put the router as close to the middle of the home as you can.",
+        fix_distance_mild: "Distance is costing you some speed. Every wall takes a bite out of Wi-Fi. Try the Best Spot Finder in your usual seat — a small move can gain a lot.",
+        fix_devices: "Too many devices are sharing. TVs, cameras, phones and game boxes all take a share. Turn off Wi-Fi on devices nobody is using, and let big downloads run at night.",
+        fix_devices_mild: "Many devices share your Wi-Fi. That is fine most of the time, but in busy hours the shares get thin — turn off Wi-Fi on devices nobody is using.",
+        fix_position: "Lift the router up and out into the open. High, open, and near the middle of the home beats a floor corner or a closed cabinet every time. Then run the speed test again to prove the gain.",
+        fix_channel: "Your channel is crowded. Neighbours' Wi-Fi fights yours when you share the same channel. In the router settings, set the Wi-Fi channel to Auto. On 2.4 GHz, channels 1, 6 and 11 are the only three that do not overlap — one of them is usually the quietest. On 5 GHz there is much more room.",
+        fix_channel_mild: "Other networks are around you. If evenings feel slower than mornings, that is the crowd talking. Set the router's Wi-Fi channel to Auto, so it can move to a quieter channel by itself.",
+        hist_h: "Your History",
+        hist_intro: "Every test is saved on this device only. Nothing is sent anywhere.",
+        hist_empty: "No tests saved yet.",
+        hist_clear: "Clear all history",
+        hist_clear2: "Tap again to delete everything",
+        hist_cleared: "History cleared.",
+        footer_line: "The honest Wi-Fi toolkit · SAFEWAY GUARDIAN"
+      },
+      jp: {
+        honesty_h: "正直にお伝えします",
+        honesty_p: "どんなアプリでも、ルーターとインターネット契約の限界を超えてWi-Fiを速くすることはできません。「魔法のように速くなる」と言うアプリは、本当のことを言っていません。このツールができるのは、本当に役立つことです。実際の速さをはかること、家の中で一番強い場所を見つけること、DNSを競争させること（速いDNSはページの読み込み開始を早めます）、そして遅くなる原因を見つけることです。",
+        st_h: "スピードテスト",
+        st_intro: "テストしたい場所に立ち、場所の名前を入れてから、スタートを押してください。",
+        place_label: "どこでテストしますか？",
+        place_ph: "場所を入力 — リビング、寝室、キッチン…",
+        saved_places: "保存した場所：",
+        start_btn: "テスト開始",
+        stage_ready: "準備ができたらどうぞ。",
+        stage_ping: "Ping（応答時間）をはかっています…",
+        stage_down: "ダウンロードをはかっています…",
+        stage_up: "アップロードをはかっています…",
+        stage_done: "完了しました。あなたの本当の数字です：",
+        lbl_down: "ダウンロード",
+        lbl_up: "アップロード",
+        lbl_ping: "Ping",
+        saved_note: "下の履歴に保存しました。",
+        err_net: "テストを終えられませんでした。接続が切れたか、テストサーバーが答えませんでした。Wi-Fiを確認して、もう一度お試しください。",
+        method_note: "はかり方：あなたのブラウザがCloudflareの公開スピードテストサーバーとデータをやり取りし、その時間を計ります。Pingは6回くり返して真ん中の値を取り、ダウンロードとアップロードはくり返しの転送で計ります。何もインストールされません。あなたの情報がどこかへ送られることはありません。動くのはテストのデータだけです。",
+        unnamed_place: "名前のない場所",
+        bs_h: "一番強い場所さがし",
+        bs_intro: "保存したテストは、場所ごとにまとめられます。緑の枠が、家で一番強い場所です。直す前と直した後で同じ場所をテストすれば、変化がここに証拠として見えます。",
+        bs_empty: "まだテストがありません。各部屋でスピードテストをすると、一番強い場所がここに表示されます。",
+        bs_best: "一番強い場所",
+        bs_avg: "ダウンロード平均",
+        bs_tests: "回",
+        bs_first: "最初",
+        bs_latest: "最新",
+        dns_h: "DNSスピードレース",
+        dns_intro: "DNSはインターネットの電話帳です。あなたの機械は、すべてのページの場所をDNSに聞きます。速いDNSは、すべてのページの読み込み開始を早めます。これが、ツールにできる唯一の本当の高速化です。このレースは、今この機械から、各サービスの答えの速さをはかります。",
+        dns_btn: "DNSレース開始",
+        dns_racing: "レース中…",
+        dns_fastest: "この機械から一番速い",
+        dns_fail: "答えなし",
+        dns_note: "時間は、この機械から測ったDNS-over-HTTPSの応答時間です。普段のDNSの感じとは少し違うかもしれませんが、順番は、この家とこの接続での本当の目安です。",
+        dns_guides_h: "勝ったDNSに切り替える",
+        dns_guides_intro: "あなたの機械の手順を見てください。約1分で終わり、いつでも元に戻せます。",
+        guide_iphone: "iPhone / iPad の場合",
+        guide_android: "Android の場合",
+        guide_windows: "Windows の場合",
+        guide_mac: "Mac の場合",
+        guide_router: "家のルーターの場合（一番おすすめ。家中の機械に効きます）",
+        steps_iphone: [
+          "「設定」を開き、「Wi-Fi」をタップします。",
+          "Wi-Fi名の横の（i）をタップします。",
+          "下にスクロールして「DNSを構成」をタップし、「手動」をタップします。",
+          "古い数字を消して「サーバを追加」をタップし、勝ったDNSの1つ目のアドレス（例：1.1.1.1）を入力します。2つ目のアドレスも追加します。",
+          "「保存」をタップします。完了です。ページの読み込み開始が早くなります。"
+        ],
+        steps_android: [
+          "「設定」を開き、「ネットワークとインターネット」をタップします（名前は機種で違います）。",
+          "「プライベートDNS」をタップします。",
+          "「プライベートDNSプロバイダのホスト名」を選びます。",
+          "勝ったDNSのホスト名を入力します。Cloudflare：one.one.one.one／Google：dns.google／Quad9：dns.quad9.net（OpenDNSが勝った場合は、次の手順の数字の方法を使ってください。）",
+          "「保存」をタップします。（プライベートDNSがない古いAndroidでは、Wi-Fi名を長押し→「ネットワークを変更」→詳細設定→IP設定を「静的」にして、勝ったDNSの数字を入力します。）"
+        ],
+        steps_windows: [
+          "「設定」→「ネットワークとインターネット」→「Wi-Fi」を開きます。",
+          "接続中のネットワーク名をクリックし、「DNSサーバーの割り当て」の「編集」をクリックします。",
+          "「手動」にして、IPv4をオンにします。",
+          "勝ったDNSの1つ目を「優先DNS」、2つ目を「代替DNS」に入力します。",
+          "「保存」をクリックします。完了です。"
+        ],
+        steps_mac: [
+          "「システム設定」→「ネットワーク」→「Wi-Fi」→「詳細…」を開きます（古いmacOSは「システム環境設定」→「ネットワーク」→「詳細…」）。",
+          "「DNS」のページを開きます。",
+          "「＋」ボタンで勝ったDNSの2つのアドレスを追加します。古いものは消すか、下にドラッグします。",
+          "「OK」→「適用」をクリックします。"
+        ],
+        steps_router: [
+          "ブラウザでルーターのページを開きます。多くは 192.168.1.1 か 192.168.0.1 です。アドレスはルーターのラベルに書いてあります。",
+          "ラベルに書かれた管理者名とパスワードでサインインします。",
+          "インターネット／WAN設定の中の「DNS」の設定を探します。",
+          "勝ったDNSの2つのアドレスを「プライマリDNS」と「セカンダリDNS」に入力します。",
+          "保存して、ルーターを再起動します。これで家中の機械が速いDNSを使います。"
+        ],
+        doc_h: "遅さの診断ドクター",
+        doc_intro: "6つの簡単な質問に答えてください。ドクターが、まず直すべきことを、普通の言葉で教えます。",
+        q1: "あなたの機械は、どのWi-Fiバンドを使っていますか？",
+        q1a: "5 GHz",
+        q1b: "2.4 GHz",
+        q1c: "わからない",
+        q2: "ルーターを最後に再起動したのはいつですか？",
+        q2a: "1週間以内",
+        q2b: "1か月以上前",
+        q2c: "再起動したことがない／覚えていない",
+        q3: "いつもの場所からルーターまで、どれくらい離れていますか？",
+        q3a: "同じ部屋か、隣の部屋",
+        q3b: "2部屋先",
+        q3c: "遠い。壁や床が間にある",
+        q4: "Wi-Fiを使う機械は何台ありますか？",
+        q4a: "1〜5台",
+        q4b: "6〜15台",
+        q4c: "15台より多い",
+        q5: "ルーターはどこに置いてありますか？",
+        q5a: "高い場所で、家の真ん中あたり",
+        q5b: "床の上か、部屋の隅",
+        q5c: "棚の中か、テレビの後ろ",
+        q6: "Wi-Fiの一覧を開いたとき、他の家のネットワークはいくつ見えますか？",
+        q6a: "ないか、1〜2つだけ",
+        q6b: "いくつかある",
+        q6c: "長いリスト。近所のものがたくさんある",
+        verdict_hint: "6つ全部に答えると、ここに結果が出ます。",
+        verdict_h: "まず直すこと（この順番で）：",
+        good_h: "あなたの環境は健康です。",
+        good_p: "速さを盗む大きな原因は見当たりません。それでも遅く感じるなら、限界はインターネット契約そのものかもしれません。上のスピードテストの数字が、契約と比べる本当の数字です。",
+        fix_band: "5 GHzバンドを使ってください。ルーターの近くでは、2.4 GHzよりずっと速いです。Wi-Fiの一覧で、名前の最後に「-5G」が付いたものを選んでください。遠い部屋では、壁を通りやすい2.4 GHzが向いています。",
+        fix_band_unknown: "バンドを確認してください。ルーターに2つの名前がある場合、最後に「-5G」が付いた方が速い5 GHzバンドです。近くの部屋ではそれを使い、遠い部屋は2.4 GHzで大丈夫です。",
+        fix_restart: "ルーターを週に1回、再起動してください。コンセントを抜いて、30数えてから差し直し、2分待ちます。ルーターもコンピュータと同じで疲れます。再起動で小さな問題が大きくな前に消えます。",
+        fix_distance: "近づくか、ルーターを動かしてください。Wi-Fiは壁や床を通ると急に弱くなります。「一番強い場所さがし」で一番強い角を見つけ、ルーターは家の真ん中に近づけてください。",
+        fix_distance_mild: "距離のせいで少し速さを失っています。壁が1枚増えるごとにWi-Fiは弱くなります。いつもの席で「一番強い場所さがし」を試してください。少し動くだけで大きく良くなることがあります。",
+        fix_devices: "共有する機械が多すぎます。テレビ、カメラ、電話、ゲーム機は、みんな分け前を取ります。誰も使っていない機械のWi-Fiを切り、大きなダウンロードは夜に回してください。",
+        fix_devices_mild: "Wi-Fiを使う機械が多めです。ふだんは大丈夫でも、忙しい時間は分け前が薄くなります。誰も使っていない機械のWi-Fiを切ってください。",
+        fix_position: "ルーターを高く持ち上げて、外に出してください。高い場所、開けた場所、家の真ん中が、床の隅や閉じた棚にいつも勝ちます。直したら、もう一度スピードテストをして、良くなったことを確かめてください。",
+        fix_channel: "チャンネルが混んでいます。同じチャンネルでは、近所のWi-FiとあなたのWi-Fiが戦ってしまいます。ルーターの設定で、Wi-Fiチャンネルを「自動」にしてください。2.4 GHzでは、重ならないのは1、6、11の3つだけで、そのどれかが一番静かなはずです。5 GHzはずっと広くて空いています。",
+        fix_channel_mild: "周りに他のネットワークがあります。朝より夜の方が遅く感じるなら、それは混雑のせいです。ルーターのWi-Fiチャンネルを「自動」にすれば、静かなチャンネルへ自分で動いてくれます。",
+        hist_h: "あなたの履歴",
+        hist_intro: "すべてのテストは、この機械の中だけに保存されます。どこにも送られません。",
+        hist_empty: "まだ保存されたテストはありません。",
+        hist_clear: "履歴を全部消す",
+        hist_clear2: "もう一度押すと全部消えます",
+        hist_cleared: "履歴を消しました。",
+        footer_line: "正直なWi-Fiツールキット · SAFEWAY GUARDIAN"
+      }
+    };
+
+    var LANG_KEY = "sgwifi_lang";
+    var HIST_KEY = "sgwifi_history_v1";
+    var lang = "en";
+    try { var savedLang = localStorage.getItem(LANG_KEY); if (savedLang === "jp" || savedLang === "en") lang = savedLang; } catch (e) {}
+
+    function t(key){ return I18N[lang][key]; }
+
+    function applyLang(){
+      document.documentElement.lang = (lang === "jp") ? "ja" : "en";
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++){
+        var k = nodes[i].getAttribute("data-i18n");
+        if (I18N[lang][k] !== undefined) nodes[i].textContent = I18N[lang][k];
+      }
+      var ph = document.querySelectorAll("[data-i18n-ph]");
+      for (var j = 0; j < ph.length; j++){
+        var pk = ph[j].getAttribute("data-i18n-ph");
+        if (I18N[lang][pk] !== undefined) ph[j].setAttribute("placeholder", I18N[lang][pk]);
+      }
+      document.getElementById("lang-en").className = "lang-btn" + (lang === "en" ? " active" : "");
+      document.getElementById("lang-jp").className = "lang-btn" + (lang === "jp" ? " active" : "");
+      renderGuides();
+      renderDoctor();
+      renderHistory();
+      renderSpots();
+      if (lastDnsResults) renderDnsResults();
+      try { localStorage.setItem(LANG_KEY, lang); } catch (e) {}
+    }
+
+    document.getElementById("lang-en").addEventListener("click", function(){ lang = "en"; applyLang(); });
+    document.getElementById("lang-jp").addEventListener("click", function(){ lang = "jp"; applyLang(); });
+
+    function renderGuides(){
+      var map = { iphone: "steps_iphone", android: "steps_android", windows: "steps_windows", mac: "steps_mac", router: "steps_router" };
+      for (var id in map){
+        var ol = document.getElementById("steps-" + id);
+        ol.innerHTML = "";
+        var steps = I18N[lang][map[id]];
+        for (var i = 0; i < steps.length; i++){
+          var li = document.createElement("li");
+          li.textContent = steps[i];
+          ol.appendChild(li);
+        }
+      }
+    }
+
+    /* ============ STORAGE ============ */
+    function loadHistory(){
+      try {
+        var raw = localStorage.getItem(HIST_KEY);
+        if (!raw) return [];
+        var arr = JSON.parse(raw);
+        return (arr && arr.length !== undefined) ? arr : [];
+      } catch (e) { return []; }
+    }
+    function saveHistory(arr){
+      try { localStorage.setItem(HIST_KEY, JSON.stringify(arr)); } catch (e) {}
+    }
+    function fmt(n, dec){
+      if (n === null || n === undefined || isNaN(n)) return "—";
+      return n.toFixed(dec === undefined ? 1 : dec);
+    }
+    function fmtDate(ts){
+      var d = new Date(ts);
+      var pad = function(x){ return (x < 10 ? "0" : "") + x; };
+      return d.getFullYear() + "/" + pad(d.getMonth() + 1) + "/" + pad(d.getDate()) + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+    }
+
+    /* ============ SPEED TEST (Cloudflare public endpoints) ============ */
+    var CF = "https://speed.cloudflare.com";
+    var testRunning = false;
+
+    function withTimeout(promise, ms){
+      return Promise.race([
+        promise,
+        new Promise(function(_, reject){ setTimeout(function(){ reject(new Error("timeout")); }, ms); })
+      ]);
+    }
+    function bust(){ return "&r=" + Math.random().toString(36).slice(2) + Date.now(); }
+
+    function measurePing(){
+      var times = [];
+      var chain = Promise.resolve();
+      var i;
+      var runOne = function(){
+        var t0 = performance.now();
+        return withTimeout(fetch(CF + "/__down?bytes=0" + bust(), { cache: "no-store" }).then(function(r){
+          return r.arrayBuffer();
+        }), 8000).then(function(){
+          times.push(performance.now() - t0);
+        });
+      };
+      for (i = 0; i < 6; i++){ chain = chain.then(runOne); }
+      return chain.then(function(){
+        times.sort(function(a, b){ return a - b; });
+        return times[Math.floor(times.length / 2)];
+      });
+    }
+
+    function readStream(resp, onBytes){
+      if (resp.body && typeof resp.body.getReader === "function"){
+        var reader = resp.body.getReader();
+        var pump = function(){
+          return reader.read().then(function(res){
+            if (res.done) return;
+            if (res.value) onBytes(res.value.byteLength);
+            return pump();
+          });
+        };
+        return pump();
+      }
+      return resp.arrayBuffer().then(function(buf){ onBytes(buf.byteLength); });
+    }
+
+    function measureDownload(onLive){
+      var totalBytes = 0;
+      var startT = performance.now();
+      var deadline = startT + 10000;
+      var sizes = [100000, 500000, 1000000, 5000000, 10000000, 25000000];
+      var warmupDone = false;
+      function currentMbps(){
+        var secs = (performance.now() - startT) / 1000;
+        if (secs <= 0) return 0;
+        return totalBytes * 8 / secs / 1000000;
+      }
+      function oneFetch(){
+        var now = performance.now();
+        if (now >= deadline) return Promise.resolve();
+        var mbps = currentMbps();
+        var idx = 0;
+        if (warmupDone){
+          if (mbps > 200) idx = 5; else if (mbps > 80) idx = 4; else if (mbps > 25) idx = 3;
+          else if (mbps > 6) idx = 2; else if (mbps > 1.5) idx = 1; else idx = 0;
+        }
+        var size = sizes[idx];
+        var fetchStart = performance.now();
+        var fetchBytes = 0;
+        return withTimeout(fetch(CF + "/__down?bytes=" + size + bust(), { cache: "no-store" }).then(function(resp){
+          return readStream(resp, function(n){
+            fetchBytes += n;
+            if (warmupDone){
+              totalBytes += n;
+              onLive(currentMbps());
+            }
+          });
+        }), 15000).then(function(){
+          if (!warmupDone){
+            warmupDone = true;
+            totalBytes = 0;
+            startT = performance.now();
+            deadline = startT + 9000;
+          } else if (performance.now() - fetchStart < 120 && fetchBytes === size && idx < sizes.length - 1) {
+            /* very fast link: keep climbing sizes next round via mbps estimate */
+          }
+          return oneFetch();
+        });
+      }
+      return oneFetch().then(function(){ return currentMbps(); });
+    }
+
+    function makePayload(size){
+      var buf = new Uint8Array(size);
+      for (var i = 0; i < size; i += 4096){ buf[i] = (i / 4096) % 251; }
+      return new Blob([buf], { type: "application/octet-stream" });
+    }
+
+    function measureUpload(onLive){
+      var sizes = [100000, 400000, 1000000, 3000000, 8000000];
+      var totalBytes = 0;
+      var startT = performance.now();
+      var deadline = startT + 9000;
+      var idx = 0;
+      function currentMbps(){
+        var secs = (performance.now() - startT) / 1000;
+        if (secs <= 0) return 0;
+        return totalBytes * 8 / secs / 1000000;
+      }
+      function onePost(){
+        if (performance.now() >= deadline || idx >= sizes.length + 6) return Promise.resolve();
+        var size = sizes[Math.min(idx, sizes.length - 1)];
+        idx++;
+        var payload = makePayload(size);
+        return withTimeout(fetch(CF + "/__up", { method: "POST", body: payload, cache: "no-store" }).then(function(r){
+          return r.text();
+        }), 15000).then(function(){
+          totalBytes += size;
+          onLive(currentMbps());
+          return onePost();
+        });
+      }
+      return onePost().then(function(){ return currentMbps(); });
+    }
+
+    function setStage(key){
+      document.getElementById("stage-text").textContent = t(key);
+    }
+
+    function runTest(){
+      if (testRunning) return;
+      testRunning = true;
+      var btn = document.getElementById("start-btn");
+      btn.disabled = true;
+      document.getElementById("sec-test").className = "panel running";
+      document.getElementById("saved-note").style.display = "none";
+      document.getElementById("error-note").style.display = "none";
+      document.getElementById("res-down").textContent = "—";
+      document.getElementById("res-up").textContent = "—";
+      document.getElementById("res-ping").textContent = "—";
+
+      var place = document.getElementById("place-input").value.replace(/^\s+|\s+$/g, "");
+      if (!place) place = t("unnamed_place");
+
+      var ping = null, down = null, up = null;
+
+      setStage("stage_ping");
+      measurePing().then(function(p){
+        ping = Math.round(p);
+        document.getElementById("res-ping").textContent = ping;
+        setStage("stage_down");
+        return measureDownload(function(m){ document.getElementById("res-down").textContent = fmt(m); });
+      }).then(function(d){
+        down = d;
+        document.getElementById("res-down").textContent = fmt(down);
+        setStage("stage_up");
+        return measureUpload(function(m){ document.getElementById("res-up").textContent = fmt(m); });
+      }).then(function(u){
+        up = u;
+        document.getElementById("res-up").textContent = fmt(up);
+        setStage("stage_done");
+        var hist = loadHistory();
+        hist.push({ t: Date.now(), place: place, down: Math.round(down * 10) / 10, up: Math.round(up * 10) / 10, ping: ping });
+        saveHistory(hist);
+        document.getElementById("saved-note").style.display = "block";
+        renderHistory();
+        renderSpots();
+        renderPlaceChips();
+      }).catch(function(){
+        document.getElementById("error-note").style.display = "block";
+        setStage("stage_ready");
+      }).then(function(){
+        testRunning = false;
+        btn.disabled = false;
+        document.getElementById("sec-test").className = "panel";
+      });
+    }
+    document.getElementById("start-btn").addEventListener("click", runTest);
+
+    /* ============ PLACES / BEST SPOT / HISTORY ============ */
+    function distinctPlaces(){
+      var hist = loadHistory();
+      var seen = {}, out = [];
+      for (var i = hist.length - 1; i >= 0; i--){
+        var p = hist[i].place;
+        if (!seen[p]){ seen[p] = true; out.push(p); }
+      }
+      return out;
+    }
+    function renderPlaceChips(){
+      var places = distinctPlaces();
+      var box = document.getElementById("place-chips");
+      var old = box.querySelectorAll(".chip");
+      for (var i = old.length - 1; i >= 0; i--) box.removeChild(old[i]);
+      if (!places.length){ box.style.display = "none"; return; }
+      box.style.display = "flex";
+      var input = document.getElementById("place-input");
+      places.forEach(function(p){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "chip" + (input.value === p ? " selected" : "");
+        b.textContent = p;
+        b.addEventListener("click", function(){
+          input.value = p;
+          renderPlaceChips();
+        });
+        box.appendChild(b);
+      });
+    }
+    document.getElementById("place-input").addEventListener("input", renderPlaceChips);
+
+    function renderSpots(){
+      var hist = loadHistory();
+      var list = document.getElementById("spots-list");
+      var empty = document.getElementById("spots-empty");
+      list.innerHTML = "";
+      if (!hist.length){ empty.style.display = "block"; return; }
+      empty.style.display = "none";
+      var groups = {}, order = [];
+      hist.forEach(function(h){
+        if (!groups[h.place]){ groups[h.place] = []; order.push(h.place); }
+        groups[h.place].push(h);
+      });
+      var stats = order.map(function(p){
+        var arr = groups[p], sum = 0;
+        arr.forEach(function(h){ sum += h.down; });
+        return { place: p, arr: arr, avg: sum / arr.length };
+      });
+      stats.sort(function(a, b){ return b.avg - a.avg; });
+      stats.forEach(function(s, i){
+        var card = document.createElement("div");
+        card.className = "place-card" + (i === 0 ? " best" : "");
+        var head = document.createElement("div");
+        head.className = "place-head";
+        var name = document.createElement("span");
+        name.className = "place-name";
+        name.textContent = s.place;
+        head.appendChild(name);
+        if (i === 0){
+          var badge = document.createElement("span");
+          badge.className = "best-badge";
+          badge.textContent = "★ " + t("bs_best");
+          head.appendChild(badge);
+        }
+        card.appendChild(head);
+        var avg = document.createElement("div");
+        avg.className = "place-avg";
+        avg.innerHTML = "";
+        var b = document.createElement("b"); b.textContent = fmt(s.avg);
+        avg.appendChild(b);
+        avg.appendChild(document.createTextNode(" Mbps · " + t("bs_avg") + " · " + s.arr.length + " " + t("bs_tests")));
+        card.appendChild(avg);
+        if (s.arr.length >= 2){
+          var first = s.arr[0], latest = s.arr[s.arr.length - 1];
+          var ba = document.createElement("div");
+          ba.className = "place-ba";
+          var delta = Math.round((latest.down - first.down) * 10) / 10;
+          var cls = delta > 0 ? "up" : (delta < 0 ? "down" : "same");
+          var sign = delta > 0 ? "+" : "";
+          ba.appendChild(document.createTextNode(t("bs_first") + " " + fmt(first.down) + " → " + t("bs_latest") + " " + fmt(latest.down) + " Mbps  "));
+          var dspan = document.createElement("span");
+          dspan.className = cls;
+          dspan.textContent = "(" + sign + fmt(delta) + ")";
+          ba.appendChild(dspan);
+          card.appendChild(ba);
+        }
+        list.appendChild(card);
+      });
+    }
+
+    function renderHistory(){
+      var hist = loadHistory();
+      var list = document.getElementById("hist-list");
+      var empty = document.getElementById("hist-empty");
+      list.innerHTML = "";
+      if (!hist.length){ empty.style.display = "block"; return; }
+      empty.style.display = "none";
+      for (var i = hist.length - 1; i >= 0; i--){
+        var h = hist[i];
+        var row = document.createElement("div");
+        row.className = "hist-row";
+        var top = document.createElement("div");
+        top.className = "hist-top";
+        var pl = document.createElement("span");
+        pl.className = "hist-place";
+        pl.textContent = h.place;
+        var dt = document.createElement("span");
+        dt.className = "hist-date";
+        dt.textContent = fmtDate(h.t);
+        top.appendChild(pl); top.appendChild(dt);
+        row.appendChild(top);
+        var nums = document.createElement("div");
+        nums.className = "hist-nums";
+        var mk = function(label, val, unit){
+          var s = document.createElement("span");
+          s.appendChild(document.createTextNode(label + " "));
+          var bb = document.createElement("b"); bb.textContent = val;
+          s.appendChild(bb);
+          s.appendChild(document.createTextNode(" " + unit));
+          return s;
+        };
+        nums.appendChild(mk(t("lbl_down"), fmt(h.down), "Mbps"));
+        nums.appendChild(document.createTextNode("　·　"));
+        nums.appendChild(mk(t("lbl_up"), fmt(h.up), "Mbps"));
+        nums.appendChild(document.createTextNode("　·　"));
+        nums.appendChild(mk(t("lbl_ping"), h.ping, "ms"));
+        row.appendChild(nums);
+        list.appendChild(row);
+      }
+    }
+
+    var clearArmed = false, clearTimer = null;
+    document.getElementById("clear-btn").addEventListener("click", function(){
+      var btn = this;
+      if (!clearArmed){
+        clearArmed = true;
+        btn.textContent = t("hist_clear2");
+        btn.className = "danger-btn confirm";
+        clearTimer = setTimeout(function(){
+          clearArmed = false;
+          btn.textContent = t("hist_clear");
+          btn.className = "danger-btn";
+        }, 4000);
+        return;
+      }
+      clearTimeout(clearTimer);
+      clearArmed = false;
+      saveHistory([]);
+      btn.textContent = t("hist_clear");
+      btn.className = "danger-btn";
+      document.getElementById("cleared-note").style.display = "inline";
+      setTimeout(function(){ document.getElementById("cleared-note").style.display = "none"; }, 3500);
+      renderHistory();
+      renderSpots();
+      renderPlaceChips();
+    });
+
+    /* ============ DNS RACE ============ */
+    var DNS_SERVICES = [
+      { name: "Cloudflare", addr: "1.1.1.1 · 1.0.0.1", url: "https://cloudflare-dns.com/dns-query", noCors: false },
+      { name: "Google", addr: "8.8.8.8 · 8.8.4.4", url: "https://dns.google/dns-query", noCors: false },
+      { name: "Quad9", addr: "9.9.9.9 · 149.112.112.112", url: "https://dns.quad9.net/dns-query", noCors: false },
+      { name: "OpenDNS", addr: "208.67.222.222 · 208.67.220.220", url: "https://doh.opendns.com/dns-query", noCors: true }
+    ];
+    var DNS_DOMAINS = ["example.com", "www.wikipedia.org", "www.mozilla.org"];
+    var lastDnsResults = null;
+    var dnsRunning = false;
+
+    /* Standard DNS-over-HTTPS wire format (RFC 8484): every major resolver
+       speaks it. (The old ?name= JSON format now works only at Cloudflare and
+       Google — Quad9 retired its JSON service in 2025 and OpenDNS never
+       offered it; OpenDNS also sends no CORS headers, so its answer is timed
+       with an opaque no-cors request — the arrival time is what we measure.) */
+    function buildDnsParam(name){
+      var bytes = [0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0];
+      var labels = name.split(".");
+      for (var i = 0; i < labels.length; i++){
+        bytes.push(labels[i].length);
+        for (var j = 0; j < labels[i].length; j++) bytes.push(labels[i].charCodeAt(j) & 255);
+      }
+      bytes.push(0, 0, 1, 0, 1);
+      var bin = "";
+      for (var k = 0; k < bytes.length; k++) bin += String.fromCharCode(bytes[k]);
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+    function dnsQueryOnce(svc, domain){
+      var t0 = performance.now();
+      var url = svc.url + "?dns=" + buildDnsParam(domain);
+      var opts = { headers: { "Accept": "application/dns-message" }, cache: "no-store" };
+      if (svc.noCors) opts.mode = "no-cors";
+      return withTimeout(fetch(url, opts).then(function(r){
+        if (svc.noCors) return null;
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.arrayBuffer();
+      }), 6000).then(function(){ return performance.now() - t0; });
+    }
+    function raceOne(svc){
+      var times = [];
+      var chain = Promise.resolve();
+      DNS_DOMAINS.forEach(function(d){
+        chain = chain.then(function(){
+          return dnsQueryOnce(svc, d).then(function(ms){ times.push(ms); }).catch(function(){});
+        });
+      });
+      return chain.then(function(){
+        if (!times.length) return { svc: svc, ms: null };
+        times.sort(function(a, b){ return a - b; });
+        return { svc: svc, ms: times[Math.floor(times.length / 2)] };
+      });
+    }
+    function renderDnsResults(){
+      var box = document.getElementById("dns-rows");
+      box.innerHTML = "";
+      if (!lastDnsResults){ box.style.display = "none"; return; }
+      box.style.display = "block";
+      var best = null;
+      lastDnsResults.forEach(function(r){ if (r.ms !== null && (best === null || r.ms < best)) best = r.ms; });
+      lastDnsResults.forEach(function(r){
+        var row = document.createElement("div");
+        row.className = "dns-row" + (r.ms !== null && r.ms === best ? " winner" : "");
+        var left = document.createElement("div");
+        var nm = document.createElement("div");
+        nm.className = "dns-name"; nm.textContent = r.svc.name;
+        var ad = document.createElement("div");
+        ad.className = "dns-addr"; ad.textContent = r.svc.addr;
+        left.appendChild(nm); left.appendChild(ad);
+        row.appendChild(left);
+        var tm = document.createElement("div");
+        if (r.ms === null){
+          tm.className = "dns-time fail";
+          tm.textContent = t("dns_fail");
+        } else {
+          tm.className = "dns-time";
+          tm.appendChild(document.createTextNode(Math.round(r.ms) + " "));
+          var small = document.createElement("small"); small.textContent = "ms";
+          tm.appendChild(small);
+        }
+        row.appendChild(tm);
+        if (r.ms !== null && r.ms === best){
+          var badge = document.createElement("div");
+          badge.className = "winner-badge";
+          badge.textContent = "★ " + t("dns_fastest");
+          row.appendChild(badge);
+        }
+        box.appendChild(row);
+      });
+    }
+    document.getElementById("dns-btn").addEventListener("click", function(){
+      if (dnsRunning) return;
+      dnsRunning = true;
+      var btn = this;
+      btn.disabled = true;
+      btn.textContent = t("dns_racing");
+      Promise.all(DNS_SERVICES.map(raceOne)).then(function(results){
+        results.sort(function(a, b){
+          if (a.ms === null) return 1;
+          if (b.ms === null) return -1;
+          return a.ms - b.ms;
+        });
+        lastDnsResults = results;
+        renderDnsResults();
+      }).catch(function(){
+        lastDnsResults = DNS_SERVICES.map(function(s){ return { svc: s, ms: null }; });
+        renderDnsResults();
+      }).then(function(){
+        dnsRunning = false;
+        btn.disabled = false;
+        btn.textContent = t("dns_btn");
+      });
+    });
+
+    /* ============ SLOW-DOWN DOCTOR ============ */
+    var DOCTOR = [
+      { q: "q1", opts: [["q1a", 0, null], ["q1b", 2, "fix_band"], ["q1c", 1, "fix_band_unknown"]] },
+      { q: "q2", opts: [["q2a", 0, null], ["q2b", 2, "fix_restart"], ["q2c", 2, "fix_restart"]] },
+      { q: "q3", opts: [["q3a", 0, null], ["q3b", 1, "fix_distance_mild"], ["q3c", 2, "fix_distance"]] },
+      { q: "q4", opts: [["q4a", 0, null], ["q4b", 1, "fix_devices_mild"], ["q4c", 2, "fix_devices"]] },
+      { q: "q5", opts: [["q5a", 0, null], ["q5b", 2, "fix_position"], ["q5c", 2, "fix_position"]] },
+      { q: "q6", opts: [["q6a", 0, null], ["q6b", 1, "fix_channel_mild"], ["q6c", 2, "fix_channel"]] }
+    ];
+    var doctorAnswers = [null, null, null, null, null, null];
+
+    function renderDoctor(){
+      var wrap = document.getElementById("doctor-qs");
+      wrap.innerHTML = "";
+      DOCTOR.forEach(function(item, qi){
+        var block = document.createElement("div");
+        block.className = "q-block";
+        var qt = document.createElement("div");
+        qt.className = "q-text";
+        qt.textContent = (qi + 1) + ". " + t(item.q);
+        block.appendChild(qt);
+        var opts = document.createElement("div");
+        opts.className = "q-opts";
+        item.opts.forEach(function(o, oi){
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "opt-btn" + (doctorAnswers[qi] === oi ? " selected" : "");
+          b.textContent = t(o[0]);
+          b.addEventListener("click", function(){
+            doctorAnswers[qi] = oi;
+            renderDoctor();
+          });
+          opts.appendChild(b);
+        });
+        block.appendChild(opts);
+        wrap.appendChild(block);
+      });
+      renderVerdict();
+    }
+
+    function renderVerdict(){
+      var hint = document.getElementById("verdict-hint");
+      var box = document.getElementById("verdict");
+      var answered = doctorAnswers.filter(function(a){ return a !== null; }).length;
+      if (answered < DOCTOR.length){
+        hint.style.display = "block";
+        box.className = "verdict";
+        box.innerHTML = "";
+        return;
+      }
+      hint.style.display = "none";
+      var fixes = [];
+      DOCTOR.forEach(function(item, qi){
+        var o = item.opts[doctorAnswers[qi]];
+        if (o[2]) fixes.push({ sev: o[1], key: o[2] });
+      });
+      box.innerHTML = "";
+      if (!fixes.length){
+        var h = document.createElement("h3");
+        h.textContent = t("good_h");
+        var p = document.createElement("p");
+        p.style.margin = "0";
+        p.textContent = t("good_p");
+        box.appendChild(h); box.appendChild(p);
+      } else {
+        fixes.sort(function(a, b){ return b.sev - a.sev; });
+        var h2 = document.createElement("h3");
+        h2.textContent = t("verdict_h");
+        box.appendChild(h2);
+        var ol = document.createElement("ol");
+        fixes.forEach(function(f){
+          var li = document.createElement("li");
+          li.textContent = t(f.key);
+          ol.appendChild(li);
+        });
+        box.appendChild(ol);
+      }
+      box.className = "verdict show";
+    }
+
+    /* ============ INIT ============ */
+    applyLang();
+    renderPlaceChips();
+    </script>
+  </body>
+</html>
