@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG COCOON X-T</title>
+    <style>
+      :root{
+        --navy:#0a1e38;
+        --navy-2:#0e2a4d;
+        --navy-3:#12325c;
+        --line:#8fc3dd;
+        --line-soft:rgba(143,195,221,.45);
+        --ink:#f4f1e6;
+        --ink-dim:#cfd9e2;
+        --accent:#e3b34c;
+        --bottom-padding:0px;
+      }
+      *{box-sizing:border-box;}
+      html{scroll-behavior:smooth;}
+      body{
+        margin:0;
+        background:var(--navy);
+        color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic","Noto Sans JP","Segoe UI",system-ui,-apple-system,sans-serif;
+        font-size:19px;
+        line-height:1.65;
+        padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+      }
+      button,[role="button"],a.btn{min-height:48px;}
+      .wrap{max-width:1180px;margin:0 auto;padding:0 20px 64px;}
+      @media(min-width:1600px){.wrap{max-width:1400px;} body{font-size:21px;}}
+
+      /* ---------- language switch ---------- */
+      .langbar{
+        display:flex;justify-content:flex-end;align-items:center;gap:12px;
+        padding:16px 0 4px;flex-wrap:wrap;
+      }
+      .langbar .lbl{font-size:17px;color:var(--ink-dim);letter-spacing:.04em;}
+      .langbtns{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;}
+      .langbtns button{
+        appearance:none;border:0;background:transparent;color:var(--ink);
+        font:inherit;font-size:19px;font-weight:700;padding:10px 26px;cursor:pointer;min-width:120px;
+      }
+      .langbtns button[aria-pressed="true"]{background:var(--accent);color:#12233d;}
+      .langbtns button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;}
+
+      /* ---------- masthead ---------- */
+      .masthead{text-align:center;padding:26px 0 8px;}
+      .brandline{font-size:19px;letter-spacing:.28em;color:var(--line);font-weight:700;margin:0 0 10px;}
+      h1{
+        font-size:clamp(44px,8.5vw,92px);line-height:1.05;margin:0;font-weight:800;letter-spacing:.01em;
+      }
+      .subtitle{font-size:clamp(24px,4.4vw,40px);margin:10px 0 0;font-weight:600;color:var(--ink);}
+      .motto{
+        margin:20px auto 0;font-size:clamp(20px,3.4vw,30px);letter-spacing:.22em;font-weight:700;color:var(--line);
+      }
+      .motto span{margin:0 .35em;}
+
+      .concept-banner{
+        margin:30px auto 0;max-width:980px;
+        border:3px solid var(--accent);border-radius:14px;
+        background:rgba(227,179,76,.10);
+        padding:20px 26px;text-align:center;
+      }
+      .concept-banner p{margin:0;font-size:clamp(20px,3.2vw,27px);font-weight:700;line-height:1.5;}
+      .concept-banner .cb-tag{
+        display:inline-block;background:var(--accent);color:#12233d;font-weight:800;
+        padding:4px 18px;border-radius:999px;font-size:18px;letter-spacing:.12em;margin-bottom:12px;
+      }
+
+      figure.board{margin:34px 0 0;}
+      .board-frame{
+        border:2px solid var(--line);border-radius:16px;padding:10px;background:var(--navy-2);
+        box-shadow:0 0 0 6px var(--navy),0 0 0 8px var(--line-soft);
+      }
+      .board-frame img{display:block;width:100%;height:auto;border-radius:8px;}
+      figcaption{margin-top:16px;text-align:center;color:var(--ink-dim);font-size:18px;}
+
+      /* ---------- sections ---------- */
+      section{margin-top:64px;}
+      .sec-frame{
+        border:2px solid var(--line-soft);border-radius:18px;
+        padding:clamp(22px,4vw,44px);background:var(--navy-2);
+      }
+      h2{
+        font-size:clamp(30px,5vw,44px);line-height:1.2;margin:0 0 8px;font-weight:800;
+      }
+      h2 .no{color:var(--line);margin-right:.35em;}
+      .sec-lede{font-size:clamp(20px,3vw,24px);color:var(--ink);margin:6px 0 0;}
+      p{margin:14px 0;}
+      .big{font-size:clamp(20px,3vw,24px);}
+
+      /* spec table */
+      .spec-label{
+        margin:26px 0 12px;font-weight:800;font-size:clamp(20px,3vw,25px);color:var(--accent);
+      }
+      table.spec{width:100%;border-collapse:collapse;font-size:clamp(20px,3.2vw,26px);}
+      table.spec th,table.spec td{
+        border:1.5px solid var(--line-soft);padding:14px 18px;text-align:left;vertical-align:top;
+      }
+      table.spec th{color:var(--line);font-weight:700;width:42%;background:rgba(143,195,221,.07);}
+      table.spec td{font-weight:800;}
+
+      /* subsystem / network lists */
+      .items{display:grid;grid-template-columns:1fr;gap:16px;margin-top:24px;}
+      @media(min-width:760px){.items{grid-template-columns:1fr 1fr;}}
+      @media(min-width:1500px){.items{grid-template-columns:1fr 1fr 1fr;}}
+      .item{
+        border:1.5px solid var(--line-soft);border-radius:14px;padding:20px 22px;background:var(--navy-3);
+      }
+      .item h3{margin:0 0 6px;font-size:clamp(21px,3vw,25px);color:var(--line);line-height:1.3;}
+      .item p{margin:0;font-size:18.5px;color:var(--ink);}
+      .honest-note{
+        margin-top:24px;border-left:5px solid var(--accent);padding:6px 0 6px 18px;
+        font-size:clamp(19px,2.8vw,22px);font-style:italic;color:var(--ink);
+      }
+
+      /* operations */
+      .ops{display:grid;grid-template-columns:1fr;gap:16px;margin-top:24px;}
+      @media(min-width:860px){.ops{grid-template-columns:1fr 1fr 1fr;}}
+      .op{border:1.5px solid var(--line-soft);border-radius:14px;padding:22px;background:var(--navy-3);}
+      .op h3{margin:0 0 4px;font-size:clamp(23px,3.4vw,29px);color:var(--accent);letter-spacing:.06em;}
+      .op .steps{font-weight:800;font-size:19px;color:var(--line);margin:0 0 10px;line-height:1.45;}
+      .op p{margin:0;font-size:18.5px;}
+
+      /* crew additions */
+      .crew-tag{
+        display:inline-block;background:var(--accent);color:#12233d;font-weight:800;
+        font-size:16.5px;letter-spacing:.1em;padding:3px 14px;border-radius:999px;margin-bottom:10px;
+      }
+      .item .crew-tag{margin-bottom:8px;}
+
+      /* safety */
+      .safety-frame{border:3px solid var(--accent);background:rgba(227,179,76,.07);}
+      .safety-frame h2{color:var(--accent);}
+
+      /* roadmap */
+      .road{display:flex;flex-direction:column;gap:0;margin-top:26px;}
+      .step{display:flex;gap:16px;align-items:flex-start;}
+      .step .dot{
+        flex:0 0 auto;width:46px;height:46px;border-radius:50%;
+        border:2.5px solid var(--line);color:var(--line);font-weight:800;font-size:20px;
+        display:flex;align-items:center;justify-content:center;background:var(--navy-2);margin-top:2px;
+      }
+      .step .body{padding-bottom:26px;}
+      .step h3{margin:2px 0 4px;font-size:clamp(21px,3vw,25px);}
+      .step p{margin:0;font-size:18.5px;color:var(--ink-dim);}
+      .step{position:relative;}
+      .step:not(:last-child) .dot::after{
+        content:"";position:absolute;left:22px;top:52px;bottom:-4px;width:2.5px;background:var(--line-soft);
+      }
+
+      /* family doors */
+      .doors{display:grid;grid-template-columns:1fr;gap:18px;margin-top:26px;}
+      @media(min-width:760px){.doors{grid-template-columns:1fr 1fr;}}
+      a.door{
+        display:block;text-decoration:none;color:var(--ink);
+        border:2.5px solid var(--line);border-radius:16px;padding:26px;background:var(--navy-3);
+      }
+      a.door:hover,a.door:focus-visible{border-color:var(--accent);outline:none;}
+      a.door .dname{font-size:clamp(26px,4vw,34px);font-weight:800;line-height:1.2;}
+      a.door .ddesc{margin:8px 0 18px;color:var(--ink-dim);font-size:19px;}
+      a.door .dopen{
+        display:inline-block;background:var(--accent);color:#12233d;font-weight:800;
+        padding:12px 30px;border-radius:10px;font-size:20px;
+      }
+
+      /* footer */
+      footer{margin-top:70px;text-align:center;padding:36px 10px 10px;border-top:2px solid var(--line-soft);}
+      .foot-quote{font-size:clamp(24px,4.4vw,36px);font-weight:700;line-height:1.45;margin:0;}
+      .foot-founder{margin:16px 0 0;font-size:20px;color:var(--line);font-weight:700;}
+      .foot-honest{margin:18px auto 0;max-width:900px;color:var(--ink-dim);font-size:18.5px;}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="langbar">
+        <span class="lbl" data-i18n="langLabel">Language</span>
+        <div class="langbtns" role="group" aria-label="Language">
+          <button type="button" id="btn-en" aria-pressed="true">ENGLISH</button>
+          <button type="button" id="btn-ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <!-- 1 · MASTHEAD -->
+      <header class="masthead">
+        <p class="brandline" data-i18n="brandline">SAFEWAY GUARDIAN</p>
+        <h1>SG COCOON X-T</h1>
+        <p class="subtitle" data-i18n="subtitle">Tsunami &amp; Multi-Disaster Life Capsule</p>
+        <p class="motto"><span data-i18n="motto1">SERVE</span>·<span data-i18n="motto2">GUIDE</span>·<span data-i18n="motto3">SAVE</span>·<span data-i18n="motto4">PROTECT</span></p>
+        <div class="concept-banner">
+          <span class="cb-tag" data-i18n="cbTag">CONCEPT</span>
+          <p data-i18n="conceptBanner">CONCEPT DESIGN — not a product. No prototype exists. Nothing has been tested. It promises no survival.</p>
+        </div>
+        <figure class="board">
+          <div class="board-frame">
+            <img src="assets/img-01.jpg" width="1290" height="860" data-i18n-alt="posterAlt" alt="The founder's original SG COCOON X-T poster board: the egg-form life capsule with its seat, inflatable collar, air supply, Solar Eye sensors and aero-descent parachute, with floatation and communication panels" />
+          </div>
+          <figcaption data-i18n="posterCaption">The founder's original poster board — the face of the project, drawn before any of this was built.</figcaption>
+        </figure>
+      </header>
+
+      <!-- 2 · THE PROBLEM & THE FOUNDER'S STORY -->
+      <section>
+        <div class="sec-frame">
+          <h2><span class="no">02</span><span data-i18n="s2Title">The Problem &amp; the Founder's Story</span></h2>
+          <p class="big" data-i18n="s2p1">A tsunami does not kill only with its first wave. The danger goes on — second and third waves, debris moving through the water, flooding that does not drain for hours, and the long wait afterwards, with no shelter, no clean air to trust, and no way to tell a rescuer: I am here.</p>
+          <p class="big" data-i18n="s2p2">The first answer is always evacuation — run to high ground, early, every time. Nothing on this page ever replaces that. But some people cannot run fast or far: the elderly, small children, people who are injured, and people caught far from high ground when the warning comes late.</p>
+          <p class="big" data-i18n="s2p3">The founder, Nick Santiago, lived through the 2011 earthquake in the Tokai area. He walked home for hours through a broken day, and it stayed with him how, in a major calamity, many people — foreigners among them, who may not read the signs or know the local ground — did not know where to go.</p>
+          <p class="big" data-i18n="s2p4">The Cocoon is his answer, drawn as hardware: a last-resort refuge that floats, breathes, and calls for help — and keeps calling until help arrives.</p>
+        </div>
+      </section>
+
+      <!-- 3 · THE CAPSULE -->
+      <section>
+        <div class="sec-frame">
+          <h2><span class="no">03</span><span data-i18n="s3Title">The Capsule</span></h2>
+          <p class="sec-lede" data-i18n="s3Intro">One person, one seat, one sealed egg-form hull. The egg shape sheds water and debris and has no weak flat faces. Inside: a formed seat with a harness, padding, and grab rails. The capsule travels nowhere under its own power — it does three things: float, breathe, and call for help.</p>
+          <p class="spec-label" data-i18n="specLabel">The design's own figures — concept stage, not tested</p>
+          <table class="spec">
+            <tr><th data-i18n="specHeight">Height</th><td>2.3 m</td></tr>
+            <tr><th data-i18n="specWidth">Width</th><td>1.6 m</td></tr>
+            <tr><th data-i18n="specWeight">Weight</th><td>425 kg</td></tr>
+            <tr><th data-i18n="specCapacity">Capacity</th><td data-i18n="specCapacityVal">1 occupant</td></tr>
+            <tr><th data-i18n="specEndurance">Endurance</th><td data-i18n="specEnduranceVal">72 hours</td></tr>
+          </table>
+          <p data-i18n="specNote">These figures come from the founder's boards. They are the design's own numbers — not measured, not certified, and not a promise.</p>
+        </div>
+      </section>
+
+      <!-- 4 · SUBSYSTEMS -->
+      <section>
+        <div class="sec-frame">
+          <h2><span class="no">04</span><span data-i18n="s4Title">Subsystems</span></h2>
+          <div class="items">
+            <div class="item"><h3 data-i18n="sub1T">Flood-resistant shell</h3><p data-i18n="sub1P">A sealed, flood-resistant egg-form hull with a single hatch and marine-grade sealing, padded inside so the occupant is protected when the water throws the capsule around.</p></div>
+            <div class="item"><h3 data-i18n="sub2T">Inflatable flotation collar</h3><p data-i18n="sub2P">A ring collar at the waterline. It deploys on water contact or on the occupant's command, lifts the capsule to its floating position, and keeps the hatch and antennas above the water.</p></div>
+            <div class="item"><h3 data-i18n="sub3T">Air supply</h3><p data-i18n="sub3P">Air carried aboard, sized against the 72-hour endurance — so the person inside a sealed hull can keep breathing through the whole wait.</p></div>
+            <div class="item"><h3 data-i18n="sub4T">Solar Eye — sensors &amp; solar power</h3><p data-i18n="sub4P">The capsule's eyes at its crown: sensors watching position, water, hull, and occupant, with a solar panel keeping the battery charged. When everything else sleeps, the beacon and the calls for help still have power.</p></div>
+            <div class="item"><h3 data-i18n="sub5T">Antennas &amp; onboard TRIAD AI</h3><p data-i18n="sub5P">The onboard mind is a modest, rugged keeper: it watches air and power, manages the beacon, speaks calm guidance to the occupant, and reports the capsule's state to the network. It makes no rescue decisions.</p></div>
+            <div class="item"><h3 data-i18n="sub6T">Aero-descent parachute — Aerocue Bay</h3><p data-i18n="sub6P">The boards draw the capsule descending by parachute onto the waves — for deployment from a rooftop dock above floodwater, or a drop to people cut off by water. This is the most speculative part of the whole design.</p></div>
+            <div class="item"><h3 data-i18n="sub7T">AI communication flow to SG CORE OS</h3><p data-i18n="sub7P">Capsule → its sensors → SG CORE OS. The capsule reports where it is and how it is, so the command dock and rescuers always know where each cocoon floats.</p></div>
+          </div>
+          <p class="honest-note" data-i18n="triadNote">The founder's original boards carry the name TRINITY AI inside their artwork; his corrected name, used here, is TRIAD AI.</p>
+        </div>
+      </section>
+
+      <!-- 5 · THE CITY NETWORK -->
+      <section>
+        <div class="sec-frame">
+          <h2><span class="no">05</span><span data-i18n="s5Title">The City Network</span></h2>
+          <p class="sec-lede" data-i18n="s5Intro">A capsule alone is an idea. The founder's boards draw something bigger — a city system, so capsules are stored ready, assigned fairly, watched continuously, and recovered quickly.</p>
+          <figure class="board">
+            <div class="board-frame">
+              <img src="assets/img-02.jpg" width="1024" height="1024" data-i18n-alt="cityAlt" alt="The founder's city network board: a rooftop cocoon dock on smart rails, a flooded city dotted with floating cocoons, a rescue drone, and the command dock with its telemetry screens" />
+            </div>
+            <figcaption data-i18n="cityCaption">The founder's city network board — rooftop docks, smart rails, and the command dock watching over a flooded city.</figcaption>
+          </figure>
+          <div class="items">
+            <div class="item"><h3 data-i18n="net1T">Rooftop cocoon docks</h3><p data-i18n="net1P">Capsules live in docks on rooftops — already above the flood line, already where people gather. A dock charges the capsule, runs its self-tests, and shelters it from the weather.</p></div>
+            <div class="item"><h3 data-i18n="net2T">Smart rails</h3><p data-i18n="net2P">The track system that moves a cocoon from its storage place to its launch place — and guides docked capsules to the water in order, not in chaos.</p></div>
+            <div class="item"><h3 data-i18n="net3T">AI-managed evacuation</h3><p data-i18n="net3P">When a warning comes, the network knows which docks hold ready capsules and which registered residents are nearest to each, and it sequences the boarding fairly.</p></div>
+            <div class="item"><h3 data-i18n="net4T">Command dock telemetry</h3><p data-i18n="net4P">The network's watch floor: every deployed capsule's position, air, power, and occupant state on one telemetry wall. After the water, this becomes the rescue map.</p></div>
+            <div class="item"><h3 data-i18n="net5T">Rescue drone</h3><p data-i18n="net5P">Eyes over flooded streets, a relay when ground networks fail, and a guide that can lead rescue boats straight to a beaconing capsule.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6 · OPERATIONS -->
+      <section>
+        <div class="sec-frame">
+          <h2><span class="no">06</span><span data-i18n="s6Title">Operations — Before, During, After</span></h2>
+          <div class="ops">
+            <div class="op">
+              <h3 data-i18n="op1T">BEFORE</h3>
+              <p class="steps" data-i18n="op1Steps">Docked · Charged · Inspected · Drills</p>
+              <p data-i18n="op1P">Capsules rest in their docks, batteries held at charge, self-tests running. Residents are registered to their nearest dock, and drills run twice a year — every drill teaches the high-ground route before it teaches the hatch.</p>
+            </div>
+            <div class="op">
+              <h3 data-i18n="op2T">DURING</h3>
+              <p class="steps" data-i18n="op2Steps">Board · Seal · Float · Beacon · Report</p>
+              <p data-i18n="op2P">Evacuation proceeds as normal — the cocoons are for those who cannot get out. The occupant boards, harnesses, and seals; the onboard mind confirms air, power, collar, and beacon out loud, in the occupant's language. When the water arrives, the collar deploys and the capsule floats free.</p>
+            </div>
+            <div class="op">
+              <h3 data-i18n="op3T">AFTER</h3>
+              <p class="steps" data-i18n="op3Steps">Rescue map · Guided recovery · Lessons</p>
+              <p data-i18n="op3P">The command dock holds the rescue map — every capsule located, its state known, the wait ordered by need. Boats and drones are guided capsule to capsule. Afterwards, every capsule is inspected, its data read, and the lessons written down for the next wave.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7 · CREW ADDITIONS -->
+      <section>
+        <div class="sec-frame">
+          <h2><span class="no">07</span><span data-i18n="s7Title">Crew Additions</span></h2>
+          <p class="sec-lede" data-i18n="s7Intro">The founder ordered the crew to add every necessary ingredient. Nothing in this section is on his boards — each item is the crew's addition, labelled honestly, and each is a design requirement to be proven, not a tested fact.</p>
+          <div class="items">
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr1T">A rescue beacon on real standards, with GPS</h3><p data-i18n="cr1P">The beacon should not be an invention. The design adopts the satellite beacon practice rescuers already listen for, puts a GPS position in every transmission, and adds a short-range radio and strobe for the final hundred metres.</p></div>
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr2T">Carbon-dioxide scrubbing beside the oxygen</h3><p data-i18n="cr2P">A sealed hull with one breathing person fills with carbon dioxide long before it runs out of oxygen. The design pairs the air supply with a scrubber of the kind used in diving and submarines, and sizes both together against the 72 hours.</p></div>
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr3T">Water and rations for the full wait</h3><p data-i18n="cr3P">A minimum of 3 litres of drinking water and 72 hours of ration bars, stowed in the seat bay, plus a basic medical pouch — sized to the same endurance as the air and the beacon.</p></div>
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr4T">Satellite text messaging</h3><p data-i18n="cr4P">Tsunamis kill mobile networks. A short-burst two-way satellite messaging channel is the backup path when the mobile link is down — a few bytes at a time is enough for position, state, and one message: I am alive.</p></div>
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr5T">Accessibility, designed in from the start</h3><p data-i18n="cr5P">A transfer seat an elderly person can manage, a child harness insert, pictogram instructions inside the hatch that need no words, and voice guidance in several languages — because the founder's story is about people who do not know where to go, including people who cannot read the local language.</p></div>
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr6T">Self-righting and a sea anchor</h3><p data-i18n="cr6P">A floating capsule must come upright and stay upright in debris-filled moving water, and must not be dashed against buildings at full current speed. Both are stated as engineering requirements — to be proven in wave-basin testing, not asserted from a drawing.</p></div>
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr7T">A maintenance cycle</h3><p data-i18n="cr7P">Stored safety rots. Quarterly dock-side inspection of seals, collar, battery, and beacon; annual renewal of hatch seals and the inflatable collar; continuous self-test reporting. A capsule that reports itself unready is a capsule the network does not count.</p></div>
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr8T">Pre-registration and drills</h3><p data-i18n="cr8P">Residents register to their nearest dock in ordinary times; the network balances dock capacity against neighbourhood need; drills run twice a year. A capsule nobody knows about saves nobody.</p></div>
+            <div class="item"><span class="crew-tag" data-i18n="crewTag">CREW ADDITION</span><h3 data-i18n="cr9T">Cost realism</h3><p data-i18n="cr9P">Real one-person survival pods in the world today are low-volume, hand-built machines costing tens of thousands of dollars each. The Cocoon is therefore treated honestly: public infrastructure, like a fire engine or a seawall — not a consumer gadget. No price is stated for the Cocoon itself, because none exists.</p></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8 · SAFETY & HONESTY -->
+      <section>
+        <div class="sec-frame safety-frame">
+          <h2><span class="no">08</span><span data-i18n="s8Title">Safety &amp; Honesty</span></h2>
+          <p class="big" data-i18n="safe1">Evacuation first, always. The Cocoon is a last resort for when escape is impossible — never a replacement for high ground. Any telling of this design that weakens the evacuation message is a misuse of it.</p>
+          <p class="big" data-i18n="safe2">A real life-safety device demands certified engineering, materials testing, medical review, and regulation before any human life may depend on it. In most countries there is not yet even a certification category for a personal tsunami capsule.</p>
+          <p class="big" data-i18n="safe3">This design has had none of those yet. It is drawings and words — an honest beginning of a long road, not a shortcut around it. The honest sentence is this: the Cocoon is designed to give one person a chance, and to make that person findable. It promises nothing more.</p>
+        </div>
+      </section>
+
+      <!-- 9 · ROADMAP -->
+      <section>
+        <div class="sec-frame">
+          <h2><span class="no">09</span><span data-i18n="s9Title">The Roadmap, in Brief</span></h2>
+          <p class="sec-lede" data-i18n="s9Intro">Every phase gates the next. A phase that fails stops the road until it is fixed.</p>
+          <div class="road">
+            <div class="step"><div class="dot">1</div><div class="body"><h3 data-i18n="r1T">Concept</h3><p data-i18n="r1P">The founder's boards, the complete project document, and this page. The founder's eye over all of it.</p></div></div>
+            <div class="step"><div class="dot">2</div><div class="body"><h3 data-i18n="r2T">Engineering design</h3><p data-i18n="r2P">Hull form and materials, flotation and stability analysis, and life-support sizing by qualified engineers, checked by independent review.</p></div></div>
+            <div class="step"><div class="dot">3</div><div class="body"><h3 data-i18n="r3T">Scale model &amp; tank testing</h3><p data-i18n="r3P">Scale models in a wave basin: floating position, self-righting, debris impact, drift. The parachute descent is studied honestly — and dropped if the physics says no.</p></div></div>
+            <div class="step"><div class="dot">4</div><div class="body"><h3 data-i18n="r4T">Full-size unmanned prototype</h3><p data-i18n="r4P">One real capsule, instrumented and unmanned: flood, drop, tow, and endurance tests, with test equipment breathing in the seat. The 72-hour life-support run must be proven with instruments, not people.</p></div></div>
+            <div class="step"><div class="dot">5</div><div class="body"><h3 data-i18n="r5T">Supervised human trials</h3><p data-i18n="r5P">Volunteers in controlled water with safety teams — boarding, sealing, the wait, and rescue opening — including accessibility trials with elderly participants.</p></div></div>
+            <div class="step"><div class="dot">6</div><div class="body"><h3 data-i18n="r6T">Certification</h3><p data-i18n="r6P">Work with regulators and classification bodies; where no category exists, help define one. A lawful basis to deploy — or an honest stop.</p></div></div>
+            <div class="step"><div class="dot">7</div><div class="body"><h3 data-i18n="r7T">Pilot deployment</h3><p data-i18n="r7P">One coastal municipality: a small dock network, resident registration and drills, and a full season of watching and maintenance before any emergency.</p></div></div>
+            <div class="step"><div class="dot">8</div><div class="body"><h3 data-i18n="r8T">Network rollout</h3><p data-i18n="r8P">Wider deployment under the command-dock model, with every after-action lesson fed back into the design. Each deployment earns the next.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 10 · FAMILY DOORS -->
+      <section>
+        <div class="sec-frame">
+          <h2><span class="no">10</span><span data-i18n="s10Title">Family Doors</span></h2>
+          <p class="sec-lede" data-i18n="s10Intro">The Cocoon belongs to a working family. These doors open the real fleet pages — the flagship the Cocoon serves, and the network heart its communication flow runs to.</p>
+          <div class="doors">
+            <a class="door" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener">
+              <span class="dname">SAFEWAY GUARDIAN</span>
+              <p class="ddesc" data-i18n="door1Desc">The flagship — serve, guide, save, protect. The Cocoon is its hardware dream, drawn in physical form.</p>
+              <span class="dopen" data-i18n="doorOpen">Open →</span>
+            </a>
+            <a class="door" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-core-os/" target="_blank" rel="noopener">
+              <span class="dname">SG CORE OS</span>
+              <p class="ddesc" data-i18n="door2Desc">The network's living heart — the home every cocoon reports to, and the floor the command dock stands on.</p>
+              <span class="dopen" data-i18n="doorOpen">Open →</span>
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 11 · FOOTER -->
+      <footer>
+        <p class="foot-quote" data-i18n="footQuote">“Every invention tells a story. Every story protects a life.”</p>
+        <p class="foot-founder" data-i18n="footFounder">Nicolas E. Santiago — Founder &amp; Captain</p>
+        <p class="foot-honest" data-i18n="footHonest">SG COCOON X-T is a concept design, not a product. No prototype exists, nothing has been tested, and it promises no survival. Evacuation to high ground is always the first answer.</p>
+      </footer>
+
+    </div>
+
+    <script>
+      var STR = {
+        en: {
+          langLabel: "Language",
+          brandline: "SAFEWAY GUARDIAN",
+          subtitle: "Tsunami & Multi-Disaster Life Capsule",
+          motto1: "SERVE", motto2: "GUIDE", motto3: "SAVE", motto4: "PROTECT",
+          cbTag: "CONCEPT",
+          conceptBanner: "CONCEPT DESIGN — not a product. No prototype exists. Nothing has been tested. It promises no survival.",
+          posterAlt: "The founder's original SG COCOON X-T poster board: the egg-form life capsule with its seat, inflatable collar, air supply, Solar Eye sensors and aero-descent parachute, with floatation and communication panels",
+          posterCaption: "The founder's original poster board — the face of the project, drawn before any of this was built.",
+          s2Title: "The Problem & the Founder's Story",
+          s2p1: "A tsunami does not kill only with its first wave. The danger goes on — second and third waves, debris moving through the water, flooding that does not drain for hours, and the long wait afterwards, with no shelter, no clean air to trust, and no way to tell a rescuer: I am here.",
+          s2p2: "The first answer is always evacuation — run to high ground, early, every time. Nothing on this page ever replaces that. But some people cannot run fast or far: the elderly, small children, people who are injured, and people caught far from high ground when the warning comes late.",
+          s2p3: "The founder, Nick Santiago, lived through the 2011 earthquake in the Tokai area. He walked home for hours through a broken day, and it stayed with him how, in a major calamity, many people — foreigners among them, who may not read the signs or know the local ground — did not know where to go.",
+          s2p4: "The Cocoon is his answer, drawn as hardware: a last-resort refuge that floats, breathes, and calls for help — and keeps calling until help arrives.",
+          s3Title: "The Capsule",
+          s3Intro: "One person, one seat, one sealed egg-form hull. The egg shape sheds water and debris and has no weak flat faces. Inside: a formed seat with a harness, padding, and grab rails. The capsule travels nowhere under its own power — it does three things: float, breathe, and call for help.",
+          specLabel: "The design's own figures — concept stage, not tested",
+          specHeight: "Height", specWidth: "Width", specWeight: "Weight",
+          specCapacity: "Capacity", specCapacityVal: "1 occupant",
+          specEndurance: "Endurance", specEnduranceVal: "72 hours",
+          specNote: "These figures come from the founder's boards. They are the design's own numbers — not measured, not certified, and not a promise.",
+          s4Title: "Subsystems",
+          sub1T: "Flood-resistant shell",
+          sub1P: "A sealed, flood-resistant egg-form hull with a single hatch and marine-grade sealing, padded inside so the occupant is protected when the water throws the capsule around.",
+          sub2T: "Inflatable flotation collar",
+          sub2P: "A ring collar at the waterline. It deploys on water contact or on the occupant's command, lifts the capsule to its floating position, and keeps the hatch and antennas above the water.",
+          sub3T: "Air supply",
+          sub3P: "Air carried aboard, sized against the 72-hour endurance — so the person inside a sealed hull can keep breathing through the whole wait.",
+          sub4T: "Solar Eye — sensors & solar power",
+          sub4P: "The capsule's eyes at its crown: sensors watching position, water, hull, and occupant, with a solar panel keeping the battery charged. When everything else sleeps, the beacon and the calls for help still have power.",
+          sub5T: "Antennas & onboard TRIAD AI",
+          sub5P: "The onboard mind is a modest, rugged keeper: it watches air and power, manages the beacon, speaks calm guidance to the occupant, and reports the capsule's state to the network. It makes no rescue decisions.",
+          sub6T: "Aero-descent parachute — Aerocue Bay",
+          sub6P: "The boards draw the capsule descending by parachute onto the waves — for deployment from a rooftop dock above floodwater, or a drop to people cut off by water. This is the most speculative part of the whole design.",
+          sub7T: "AI communication flow to SG CORE OS",
+          sub7P: "Capsule → its sensors → SG CORE OS. The capsule reports where it is and how it is, so the command dock and rescuers always know where each cocoon floats.",
+          triadNote: "The founder's original boards carry the name TRINITY AI inside their artwork; his corrected name, used here, is TRIAD AI.",
+          s5Title: "The City Network",
+          s5Intro: "A capsule alone is an idea. The founder's boards draw something bigger — a city system, so capsules are stored ready, assigned fairly, watched continuously, and recovered quickly.",
+          cityAlt: "The founder's city network board: a rooftop cocoon dock on smart rails, a flooded city dotted with floating cocoons, a rescue drone, and the command dock with its telemetry screens",
+          cityCaption: "The founder's city network board — rooftop docks, smart rails, and the command dock watching over a flooded city.",
+          net1T: "Rooftop cocoon docks",
+          net1P: "Capsules live in docks on rooftops — already above the flood line, already where people gather. A dock charges the capsule, runs its self-tests, and shelters it from the weather.",
+          net2T: "Smart rails",
+          net2P: "The track system that moves a cocoon from its storage place to its launch place — and guides docked capsules to the water in order, not in chaos.",
+          net3T: "AI-managed evacuation",
+          net3P: "When a warning comes, the network knows which docks hold ready capsules and which registered residents are nearest to each, and it sequences the boarding fairly.",
+          net4T: "Command dock telemetry",
+          net4P: "The network's watch floor: every deployed capsule's position, air, power, and occupant state on one telemetry wall. After the water, this becomes the rescue map.",
+          net5T: "Rescue drone",
+          net5P: "Eyes over flooded streets, a relay when ground networks fail, and a guide that can lead rescue boats straight to a beaconing capsule.",
+          s6Title: "Operations — Before, During, After",
+          op1T: "BEFORE", op1Steps: "Docked · Charged · Inspected · Drills",
+          op1P: "Capsules rest in their docks, batteries held at charge, self-tests running. Residents are registered to their nearest dock, and drills run twice a year — every drill teaches the high-ground route before it teaches the hatch.",
+          op2T: "DURING", op2Steps: "Board · Seal · Float · Beacon · Report",
+          op2P: "Evacuation proceeds as normal — the cocoons are for those who cannot get out. The occupant boards, harnesses, and seals; the onboard mind confirms air, power, collar, and beacon out loud, in the occupant's language. When the water arrives, the collar deploys and the capsule floats free.",
+          op3T: "AFTER", op3Steps: "Rescue map · Guided recovery · Lessons",
+          op3P: "The command dock holds the rescue map — every capsule located, its state known, the wait ordered by need. Boats and drones are guided capsule to capsule. Afterwards, every capsule is inspected, its data read, and the lessons written down for the next wave.",
+          s7Title: "Crew Additions",
+          s7Intro: "The founder ordered the crew to add every necessary ingredient. Nothing in this section is on his boards — each item is the crew's addition, labelled honestly, and each is a design requirement to be proven, not a tested fact.",
+          crewTag: "CREW ADDITION",
+          cr1T: "A rescue beacon on real standards, with GPS",
+          cr1P: "The beacon should not be an invention. The design adopts the satellite beacon practice rescuers already listen for, puts a GPS position in every transmission, and adds a short-range radio and strobe for the final hundred metres.",
+          cr2T: "Carbon-dioxide scrubbing beside the oxygen",
+          cr2P: "A sealed hull with one breathing person fills with carbon dioxide long before it runs out of oxygen. The design pairs the air supply with a scrubber of the kind used in diving and submarines, and sizes both together against the 72 hours.",
+          cr3T: "Water and rations for the full wait",
+          cr3P: "A minimum of 3 litres of drinking water and 72 hours of ration bars, stowed in the seat bay, plus a basic medical pouch — sized to the same endurance as the air and the beacon.",
+          cr4T: "Satellite text messaging",
+          cr4P: "Tsunamis kill mobile networks. A short-burst two-way satellite messaging channel is the backup path when the mobile link is down — a few bytes at a time is enough for position, state, and one message: I am alive.",
+          cr5T: "Accessibility, designed in from the start",
+          cr5P: "A transfer seat an elderly person can manage, a child harness insert, pictogram instructions inside the hatch that need no words, and voice guidance in several languages — because the founder's story is about people who do not know where to go, including people who cannot read the local language.",
+          cr6T: "Self-righting and a sea anchor",
+          cr6P: "A floating capsule must come upright and stay upright in debris-filled moving water, and must not be dashed against buildings at full current speed. Both are stated as engineering requirements — to be proven in wave-basin testing, not asserted from a drawing.",
+          cr7T: "A maintenance cycle",
+          cr7P: "Stored safety rots. Quarterly dock-side inspection of seals, collar, battery, and beacon; annual renewal of hatch seals and the inflatable collar; continuous self-test reporting. A capsule that reports itself unready is a capsule the network does not count.",
+          cr8T: "Pre-registration and drills",
+          cr8P: "Residents register to their nearest dock in ordinary times; the network balances dock capacity against neighbourhood need; drills run twice a year. A capsule nobody knows about saves nobody.",
+          cr9T: "Cost realism",
+          cr9P: "Real one-person survival pods in the world today are low-volume, hand-built machines costing tens of thousands of dollars each. The Cocoon is therefore treated honestly: public infrastructure, like a fire engine or a seawall — not a consumer gadget. No price is stated for the Cocoon itself, because none exists.",
+          s8Title: "Safety & Honesty",
+          safe1: "Evacuation first, always. The Cocoon is a last resort for when escape is impossible — never a replacement for high ground. Any telling of this design that weakens the evacuation message is a misuse of it.",
+          safe2: "A real life-safety device demands certified engineering, materials testing, medical review, and regulation before any human life may depend on it. In most countries there is not yet even a certification category for a personal tsunami capsule.",
+          safe3: "This design has had none of those yet. It is drawings and words — an honest beginning of a long road, not a shortcut around it. The honest sentence is this: the Cocoon is designed to give one person a chance, and to make that person findable. It promises nothing more.",
+          s9Title: "The Roadmap, in Brief",
+          s9Intro: "Every phase gates the next. A phase that fails stops the road until it is fixed.",
+          r1T: "Concept",
+          r1P: "The founder's boards, the complete project document, and this page. The founder's eye over all of it.",
+          r2T: "Engineering design",
+          r2P: "Hull form and materials, flotation and stability analysis, and life-support sizing by qualified engineers, checked by independent review.",
+          r3T: "Scale model & tank testing",
+          r3P: "Scale models in a wave basin: floating position, self-righting, debris impact, drift. The parachute descent is studied honestly — and dropped if the physics says no.",
+          r4T: "Full-size unmanned prototype",
+          r4P: "One real capsule, instrumented and unmanned: flood, drop, tow, and endurance tests, with test equipment breathing in the seat. The 72-hour life-support run must be proven with instruments, not people.",
+          r5T: "Supervised human trials",
+          r5P: "Volunteers in controlled water with safety teams — boarding, sealing, the wait, and rescue opening — including accessibility trials with elderly participants.",
+          r6T: "Certification",
+          r6P: "Work with regulators and classification bodies; where no category exists, help define one. A lawful basis to deploy — or an honest stop.",
+          r7T: "Pilot deployment",
+          r7P: "One coastal municipality: a small dock network, resident registration and drills, and a full season of watching and maintenance before any emergency.",
+          r8T: "Network rollout",
+          r8P: "Wider deployment under the command-dock model, with every after-action lesson fed back into the design. Each deployment earns the next.",
+          s10Title: "Family Doors",
+          s10Intro: "The Cocoon belongs to a working family. These doors open the real fleet pages — the flagship the Cocoon serves, and the network heart its communication flow runs to.",
+          door1Desc: "The flagship — serve, guide, save, protect. The Cocoon is its hardware dream, drawn in physical form.",
+          door2Desc: "The network's living heart — the home every cocoon reports to, and the floor the command dock stands on.",
+          doorOpen: "Open →",
+          footQuote: "“Every invention tells a story. Every story protects a life.”",
+          footFounder: "Nicolas E. Santiago — Founder & Captain",
+          footHonest: "SG COCOON X-T is a concept design, not a product. No prototype exists, nothing has been tested, and it promises no survival. Evacuation to high ground is always the first answer."
+        },
+        ja: {
+          langLabel: "言語",
+          brandline: "SAFEWAY GUARDIAN",
+          subtitle: "津波・多重災害用ライフカプセル",
+          motto1: "仕える", motto2: "導く", motto3: "救う", motto4: "守る",
+          cbTag: "概念",
+          conceptBanner: "概念設計 ― 製品ではありません。試作品は存在しません。何も試験されていません。生存を約束するものではありません。",
+          posterAlt: "創設者による元のポスターボードです。座席、膨張式カラー、空気供給、ソーラー・アイのセンサー、空中降下用パラシュートを備えた卵形のライフカプセルと、浮上と通信の図が描かれています。",
+          posterCaption: "創設者による元のポスターボードです。このプロジェクトの顔であり、すべてが作られる前に描かれました。",
+          s2Title: "課題と創設者の物語",
+          s2p1: "津波は最初の波だけで命を奪うのではありません。危険はその後も続きます。第二波と第三波、水の中を流れるがれき、何時間も引かない浸水、そしてその後の長い待ち時間です。避難場所もなく、信頼できるきれいな空気もなく、救助者に「ここにいます」と伝える手段もありません。",
+          s2p2: "第一の答えは常に対策としての避難です。早く、毎回、高い場所へ走ってください。このページの何ものも、その代わりにはなりません。しかし、速く遠くへ走れない人もいます。高齢者、小さな子ども、けがをした人、そして警報が遅れたときに高台から遠くにいた人たちです。",
+          s2p3: "創設者であるニック・サンティアゴは、二千十一年の地震を東海地方で経験しました。壊れた一日の中を何時間も歩いて帰宅し、そのとき心に残ったのは、大災害の中で多くの人、とりわけ標識を読めず土地勘もない外国人を含む人々が、どこへ行けばよいのか分からなかったという事実でした。",
+          s2p4: "コクーンは、その問いへの彼の答えを機械として描いたものです。浮かび、呼吸し、助けを呼ぶ最後の避難場所であり、救助が来るまで呼び続けます。",
+          s3Title: "カプセル",
+          s3Intro: "一人の人間、一つの座席、一つの密閉された卵形の船体です。卵の形は水やがれきを受け流し、弱い平面を持ちません。内部にはハーネス付きの成形座席、緩衝材、手すりがあります。カプセルは自力ではどこへも移動しません。その役割は三つだけです。浮かぶこと、呼吸すること、助けを呼ぶことです。",
+          specLabel: "設計そのものの数値 ― 概念段階であり、試験は行われていません",
+          specHeight: "高さ", specWidth: "幅", specWeight: "重量",
+          specCapacity: "定員", specCapacityVal: "一 名",
+          specEndurance: "持続時間", specEnduranceVal: "七十二時間",
+          specNote: "これらの数値は創設者のボードから取られたものです。設計そのものの数値であり、測定されたものでも、認証されたものでも、約束でもありません。",
+          s4Title: "サブシステム",
+          sub1T: "耐洪水シェル",
+          sub1P: "一つのハッチと船舶級の密閉構造を持つ、密閉された耐洪水の卵形船体です。内部には緩衝材があり、水に投げ出されても乗員が守られます。",
+          sub2T: "膨張式フローテーション・カラー",
+          sub2P: "喫水線に沿った輪状のカラーです。水に触れたとき、または乗員の操作で膨らみ、カプセルを浮上姿勢まで持ち上げ、ハッチとアンテナを水面より上に保ちます。",
+          sub3T: "空気供給",
+          sub3P: "船内に搭載された空気であり、七十二時間の持続時間に合わせて大きさが決められています。密閉された船体の中で、待ち時間のすべてを通して呼吸を続けられます。",
+          sub4T: "ソーラー・アイ ― センサーと太陽光発電",
+          sub4P: "頂部にあるカプセルの目です。位置、水の状態、船体、乗員を見守るセンサー群と、電池を充電し続ける太陽光パネルを備えています。他のすべてが眠っても、ビーコンと助けを呼ぶ声には電力が残ります。",
+          sub5T: "アンテナと搭載された TRIAD AI",
+          sub5P: "搭載された知能は、控えめで頑丈な番人です。空気と電力を見守り、ビーコンを管理し、乗員に落ち着いた案内を語りかけ、カプセルの状態をネットワークへ報告します。救助の判断は行いません。",
+          sub6T: "空中降下パラシュート ― エアロキュー・ベイ",
+          sub6P: "ボードには、カプセルがパラシュートで波の上へ降りる姿が描かれています。浸水した水の上にある屋上ドックからの展開や、水で孤立した人々への投下を想定したものです。これは設計全体の中で最も推測の多い部分です。",
+          sub7T: "SG CORE OS への人工知能通信の流れ",
+          sub7P: "カプセルから、そのセンサーへ、そして SG CORE OS へと伝わります。カプセルは自分の位置と状態を報告するため、コマンド・ドックと救助者は、どのコクーンがどこに浮かんでいるかを常に把握できます。",
+          triadNote: "創設者の元のボードには、作品の中に旧名が記されています。訂正された名前は TRIAD AI であり、ここではその名前を使います。",
+          s5Title: "都市ネットワーク",
+          s5Intro: "カプセル単体では、一つの発想にすぎません。創設者のボードはもっと大きなものを描いています。カプセルが常に準備され、公平に割り当てられ、絶えず見守られ、速やかに回収される都市の仕組みです。",
+          cityAlt: "創設者による都市ネットワークのボードです。スマートレール上の屋上コクーンドック、水浸しの街に浮かぶ多数のコクーン、救助ドローン、そしてテレメトリ画面を持つコマンド・ドックが描かれています。",
+          cityCaption: "創設者による都市ネットワークのボードです。屋上ドック、スマートレール、そして水浸しの街を見守るコマンド・ドックが描かれています。",
+          net1T: "屋上コクーンドック",
+          net1P: "カプセルは屋上のドックに置かれます。すでに浸水線より上にあり、人々が集まる場所にあります。ドックはカプセルを充電し、自己診断を行い、天候から守ります。",
+          net2T: "スマートレール",
+          net2P: "コクーンを保管場所から発進場所へ運ぶ軌道の仕組みです。ドックに置かれたカプセルを、混乱ではなく順序をもって水へ導きます。",
+          net3T: "人工知能が管理する避難",
+          net3P: "警報が出たとき、ネットワークはどのドックに準備のできたカプセルがあるか、登録された住民のうち誰が一番近いかを把握し、公平に搭乗の順序を決めます。",
+          net4T: "コマンド・ドックのテレメトリ",
+          net4P: "ネットワークの見張り場です。展開されたすべてのカプセルの位置、空気、電力、乗員の状態が一つのテレメトリの壁に表示されます。水が引いた後、これは救助地図になります。",
+          net5T: "救助ドローン",
+          net5P: "水浸しの街の上空の目であり、地上の通信網が途絶えたときの中継役であり、ビーコンを発するカプセルへ救助艇をまっすぐ導く案内役です。",
+          s6Title: "運用 ― 前、渦中、その後",
+          op1T: "事前", op1Steps: "格納 ・ 充電 ・ 点検 ・ 訓練",
+          op1P: "カプセルはドックの中で休み、電池は充電が保たれ、自己診断が続けられます。住民は最寄りのドックに登録され、訓練は年に二回行われます。すべての訓練は、ハッチの使い方の前に、高台への避難路を教えます。",
+          op2T: "渦中", op2Steps: "搭乗 ・ 密閉 ・ 浮上 ・ ビーコン ・ 報告",
+          op2P: "避難はいつも通り進みます。コクーンは脱出できない人のためのものです。乗員は乗り込み、ハーネスを締め、密閉します。搭載された知能は、空気、電力、カラー、ビーコンの状態を、乗員の言語で声に出して確認します。水が来ると、カラーが膨らみ、カプセルは浮かび上がります。",
+          op3T: "その後", op3Steps: "救助地図 ・ 誘導される回収 ・ 教訓",
+          op3P: "コマンド・ドックが救助地図を持ちます。すべてのカプセルの位置が分かり、状態が分かり、待ち時間は必要の大きい順に並べられます。艇とドローンはカプセルからカプセルへと導かれます。その後、すべてのカプセルが点検され、記録が読み取られ、次の波への教訓が書き留められます。",
+          s7Title: "クルーの追加事項",
+          s7Intro: "創設者はクルーに、必要な材料をすべて加えるよう命じました。この節の内容は、彼のボードには一つもありません。すべてクルーの追加であり、正直にその旨が記されています。どれも証明されるべき設計要件であり、試験された事実ではありません。",
+          crewTag: "クルー追加",
+          cr1T: "本物の基準に沿った救助ビーコンと全地球測位",
+          cr1P: "ビーコンは発明品であるべきではありません。この設計は、救助者がすでに耳を澄ましている衛星ビーコンの実務を取り入れ、すべての送信に全地球測位システムによる位置を含め、最後の百メートルのための近距離無線と閃光灯を加えます。",
+          cr2T: "酸素のそばに置かれた二酸化炭素の除去",
+          cr2P: "呼吸する一人の人間が入った密閉船体は、酸素が尽きるずっと前に二酸化炭素で満たされます。この設計は空気供給に、潜水や潜水艦で使われる種類の除去装置を組み合わせ、七十二時間に合わせて両方の大きさを決めます。",
+          cr3T: "待ち時間のすべてに足りる水と食料",
+          cr3P: "最低三リットルの飲料水と、七十二時間分の携帯食料を座席の収納部に収め、基本的な医療用品を加えます。空気やビーコンと同じ持続時間に合わせて大きさが決められています。",
+          cr4T: "衛星による文字メッセージ",
+          cr4P: "津波は携帯電話の通信網を壊します。短い双方向の衛星メッセージ通信が、携帯の回線が途絶えたときの予備の道となります。一度に数バイトで十分です。位置と状態、そして「生きています」という一つの知らせが送れます。",
+          cr5T: "最初から設計に組み込まれた使いやすさ",
+          cr5P: "高齢者が扱える移乗用の座席、子ども用のハーネスの差し込み部、言葉を必要としないハッチ内側の絵文字の説明、そして数か国語の音声案内です。創設者の物語は、現地の言語を読めない人を含む、どこへ行けばよいのか分からない人々についてのものだからです。",
+          cr6T: "自己復原とシーアンカー",
+          cr6P: "浮かぶカプセルは、がれきを含む速い流れの中でも起き上がり、起き上がったままでなければならず、全速の流れで建物に叩きつけられてもいけません。両方とも工学上の要件として記されています。図面から主張するのではなく、波の試験水槽で証明されるべきものです。",
+          cr7T: "保守の周期",
+          cr7P: "保管された安全は腐ります。三か月ごとのドックでの点検では、密閉部、カラー、電池、ビーコンを調べます。ハッチの密閉部と膨張式カラーは毎年交換します。自己診断の報告は絶えず続けられます。準備ができていないと自ら報告するカプセルは、ネットワークが数に入れません。",
+          cr8T: "事前登録と訓練",
+          cr8P: "住民は平時に最寄りのドックへ登録します。ネットワークはドックの容量と地域の必要との釣り合いを取ります。訓練は年に二回行われます。誰も知らないカプセルは、誰も救いません。",
+          cr9T: "費用の現実",
+          cr9P: "今日の世の中にある実物の一人用救命ポッドは、少量生産の手作りの機械であり、一台あたり数万ドルの費用がかかります。そのためコクーンは正直に扱われます。消防車や防波堤と同じ公共の基盤であり、消費者が買う小道具ではありません。コクーン自体の価格は記されません。存在しないからです。",
+          s8Title: "安全と正直さ",
+          safe1: "避難が第一であり、常に第一です。コクーンは脱出が不可能なときの最後の手段であり、高台の代わりには決してなりません。この設計の語り方が避難の知らせを弱めるなら、それは設計の誤用です。",
+          safe2: "本物の人命安全装置には、人の命がそれに委ねられる前に、認証された工学、材料の試験、医学的な審査、そして規制が必要です。多くの国では、個人用の津波カプセルについての認証の区分すら、まだ存在しません。",
+          safe3: "この設計は、そのどれもまだ受けていません。これは図面と言葉です。長い道のりの正直な始まりであり、その道のりを省く近道ではありません。正直な一文はこうです。コクーンは一人の人間に機会を与え、その人を見つけられるようにするために設計されています。それ以上のことは約束しません。",
+          s9Title: "道のりの概要",
+          s9Intro: "すべての段階が次の段階への門です。失敗した段階は、直されるまで道のりを止めます。",
+          r1T: "概念",
+          r1P: "創設者のボード、完全なプロジェクト文書、そしてこのページです。すべてに創設者の目が通ります。",
+          r2T: "工学設計",
+          r2P: "船体の形と材料、浮力と安定性の解析、そして有資格の技術者による生命維持装置の大きさの決定であり、独立した審査によって確かめられます。",
+          r3T: "縮小模型と水槽試験",
+          r3P: "波の水槽での縮小模型の試験です。浮く姿勢、自己復原、がれきの衝突、漂流を調べます。パラシュート降下は正直に研究され、物理が否定するなら取り下げられます。",
+          r4T: "実物大の無人試作品",
+          r4P: "計器を備えた無人の実物カプセルが一台作られます。浸水、落下、牽引、持続時間の試験が行われ、座席では試験機器が呼吸します。七十二時間の生命維持の運転は、人ではなく計器で証明されなければなりません。",
+          r5T: "監督下の有人試験",
+          r5P: "安全チームが見守る管理された水の中で、志願者が搭乗、密閉、待ち時間、救助時の開放を試します。高齢の参加者による使いやすさの試験も含まれます。",
+          r6T: "認証",
+          r6P: "規制当局や船級協会と協力します。区分が存在しない場所では、その定義を助けます。配備の法的な根拠か、正直な中止かのどちらかです。",
+          r7T: "試験配備",
+          r7P: "一つの沿岸自治体です。小さなドックのネットワーク、住民の登録と訓練、そして緊急事態の前に一季節を通した見守りと保守が行われます。",
+          r8T: "ネットワーク展開",
+          r8P: "コマンド・ドックの方式による、より広い配備です。事後のすべての教訓が設計へ戻されます。一つの配備が次の配備への資格となります。",
+          s10Title: "家族への扉",
+          s10Intro: "コクーンは、働く家族の一員です。これらの扉は本物のフリートのページを開きます。コクーンが仕える旗艦と、その通信の流れが向かうネットワークの心臓部です。",
+          door1Desc: "旗艦です。仕える、導く、救う、守る。コクーンは、その夢を物理的な形に描いたものです。",
+          door2Desc: "ネットワークの生きている心臓部です。すべてのコクーンが報告を送る家であり、コマンド・ドックが立つ床です。",
+          doorOpen: "開く →",
+          footQuote: "「すべての発明は物語を語ります。すべての物語は命を守ります。」",
+          footFounder: "Nicolas E. Santiago ― 創設者・キャプテン",
+          footHonest: "SG COCOON X-T は概念設計であり、製品ではありません。試作品は存在せず、何も試験されておらず、生存を約束するものではありません。高い場所への避難が常に第一の答えです。"
+        }
+      };
+
+      function setLang(lang){
+        var dict = STR[lang];
+        document.documentElement.lang = (lang === "ja") ? "ja" : "en";
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++){
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+        }
+        var alts = document.querySelectorAll("[data-i18n-alt]");
+        for (var j = 0; j < alts.length; j++){
+          var akey = alts[j].getAttribute("data-i18n-alt");
+          if (dict[akey] !== undefined) alts[j].setAttribute("alt", dict[akey]);
+        }
+        document.getElementById("btn-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        document.getElementById("btn-ja").setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+      }
+      document.getElementById("btn-en").addEventListener("click", function(){ setLang("en"); });
+      document.getElementById("btn-ja").addEventListener("click", function(){ setLang("ja"); });
+    </script>
+  </body>
+</html>
