@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>The Book of Beginnings</title>
+    <style>
+      :root{
+        --navy-0:#060d1f;
+        --navy-1:#0a1730;
+        --navy-2:#12264f;
+        --navy-3:#1a3568;
+        --gold:#d4af37;
+        --gold-bright:#f0d47a;
+        --gold-dim:rgba(212,175,55,.35);
+        --gold-faint:rgba(212,175,55,.16);
+        --ink:#f4eedd;
+        --ink-dim:#c9cede;
+        --read-size:clamp(1.18rem, 1.02rem + 0.55vw, 1.42rem);
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        min-height:100vh;
+        background:
+          radial-gradient(1100px 520px at 50% -8%, #142c5c 0%, rgba(20,44,92,0) 60%),
+          linear-gradient(180deg, #081226 0%, var(--navy-0) 340px);
+        background-color:var(--navy-0);
+        color:var(--ink);
+        font-family:Georgia, "Times New Roman", "Nimbus Roman", serif;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      body.ja{
+        font-family:"Hiragino Mincho ProN","Hiragino Mincho Pro","YuMincho","Yu Mincho","Noto Serif JP",Georgia,serif;
+      }
+      button{ font:inherit; }
+      button:focus-visible, a:focus-visible{ outline:3px solid var(--gold-bright); outline-offset:3px; }
+
+      /* ---------- top bar ---------- */
+      .bar{
+        display:flex; align-items:center; justify-content:space-between; gap:14px;
+        max-width:76rem; margin:0 auto; padding:14px 20px;
+      }
+      @media (min-width:64rem){
+        .bar{
+          position:sticky; top:0; z-index:20;
+          background:rgba(6,13,31,.88);
+          backdrop-filter:blur(8px);
+          border-bottom:1px solid var(--gold-faint);
+        }
+      }
+      .bar .spacer{ flex:1; }
+      .contents-btn{
+        min-height:48px; padding:10px 22px; cursor:pointer;
+        background:linear-gradient(180deg, var(--navy-3), var(--navy-2));
+        color:#fff; border:1.5px solid var(--gold); border-radius:10px;
+        font-size:1.08rem; letter-spacing:.02em;
+        box-shadow:0 2px 0 rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.08);
+      }
+      .contents-btn:active{ transform:translateY(2px); box-shadow:0 0 0 rgba(0,0,0,0); }
+      .contents-btn[hidden]{ display:none; }
+      .lang-group{
+        display:flex; border:1.5px solid var(--gold); border-radius:999px; overflow:hidden;
+        background:rgba(10,23,48,.7);
+      }
+      .lang-group button{
+        min-height:48px; padding:10px 22px; cursor:pointer; border:0;
+        background:transparent; color:var(--ink-dim); font-size:1.08rem; letter-spacing:.04em;
+        white-space:nowrap;
+      }
+      .lang-group button.active{
+        background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color:#231a02; font-weight:bold;
+      }
+
+      /* ---------- page column ---------- */
+      .page{ max-width:46rem; margin:0 auto; padding:10px 22px 72px; }
+      @media (min-width:100rem){ .page{ max-width:54rem; } }
+
+      /* ---------- cover / door ---------- */
+      .cover{ text-align:center; padding:3.2vh 0 1vh; }
+      .rule{ display:flex; align-items:center; gap:14px; margin:0 auto 26px; max-width:30rem; }
+      .rule::before,.rule::after{ content:""; flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gold), transparent); }
+      .rule .diamond{ width:9px; height:9px; background:var(--gold); transform:rotate(45deg); flex:none; }
+      .cover h1{
+        margin:0 0 14px; color:var(--gold-bright); font-weight:bold;
+        font-size:clamp(2.3rem, 7.5vw, 4rem); line-height:1.15; letter-spacing:.06em;
+      }
+      body.ja .cover h1{ letter-spacing:.14em; }
+      .cover .subtitle{
+        margin:0 0 18px; font-size:clamp(1.35rem, 4vw, 1.9rem); line-height:1.4; color:var(--ink);
+      }
+      .cover .author{ margin:0; font-size:clamp(1.12rem, 3vw, 1.35rem); color:var(--gold); }
+      .cover .author strong{ font-weight:bold; }
+
+      .note{ margin-top:2.6em; }
+      .note h2, .toc h2{
+        font-size:clamp(1.45rem, 4vw, 1.8rem); color:var(--gold-bright);
+        margin:0 0 .9em; font-weight:bold;
+      }
+      .body-text p{
+        font-size:var(--read-size); line-height:1.9; margin:0 0 1.35em;
+      }
+      .body-text blockquote{
+        margin:1.6em 0; padding:.4em 0 .4em 1.1em;
+        border-left:3px solid var(--gold);
+        font-size:calc(var(--read-size) * 1.06); line-height:1.85; font-style:italic; color:#fff;
+      }
+      body.ja .body-text blockquote{ font-style:normal; }
+      .body-text blockquote p{ font-size:inherit; margin:0 0 .7em; }
+      .body-text blockquote p:last-child{ margin-bottom:0; }
+      .body-text ul{ font-size:var(--read-size); line-height:1.85; margin:0 0 1.35em; padding-left:1.3em; }
+      .body-text li{ margin-bottom:.55em; }
+      .body-text hr.orn{
+        border:0; height:1px; margin:2.2em auto; max-width:16rem;
+        background:linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+      }
+
+      .begin-wrap{ text-align:center; margin:2.4em 0 .4em; }
+      .begin-btn{
+        min-height:64px; padding:16px 34px; cursor:pointer; border-radius:12px;
+        border:1.5px solid var(--gold-bright);
+        background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+        color:#231a02; font-size:1.3rem; font-weight:bold;
+        box-shadow:0 3px 0 rgba(0,0,0,.5);
+        max-width:100%;
+      }
+      .begin-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 rgba(0,0,0,.5); }
+      .begin-btn small{ display:block; font-size:1.05rem; font-weight:normal; margin-top:4px; }
+
+      .toc{ margin-top:3em; }
+      .toc-part{
+        margin:2.1em 0 .4em; color:var(--gold); font-size:clamp(1.3rem, 3.6vw, 1.6rem);
+        font-weight:bold; letter-spacing:.03em;
+        border-bottom:1px solid var(--gold-faint); padding-bottom:.35em;
+      }
+      .toc-part:first-of-type{ margin-top:1.1em; }
+      .toc-list{ list-style:none; margin:0; padding:0; }
+      .toc-btn{
+        width:100%; min-height:60px; cursor:pointer; text-align:left;
+        display:flex; align-items:baseline; gap:16px;
+        background:transparent; border:0; border-bottom:1px solid rgba(212,175,55,.12);
+        color:var(--ink); font-size:clamp(1.18rem, 3.4vw, 1.38rem); line-height:1.45;
+        padding:16px 10px;
+      }
+      .toc-btn:hover, .toc-btn:focus-visible{ background:rgba(26,53,104,.55); }
+      .toc-num{ color:var(--gold); font-weight:bold; min-width:2.2ch; text-align:right; flex:none; }
+      .toc-arrow{ margin-left:auto; color:var(--gold-dim); flex:none; }
+
+      /* ---------- chapter ---------- */
+      .part-label{
+        text-align:center; color:var(--gold); letter-spacing:.14em;
+        font-size:clamp(1rem, 3vw, 1.2rem); margin:1.2em 0 .8em; line-height:1.5;
+      }
+      .chapter-title{
+        text-align:center; margin:0 0 .35em; color:#fff; font-weight:bold;
+        font-size:clamp(1.85rem, 5.6vw, 2.7rem); line-height:1.3;
+      }
+      .progress{
+        text-align:center; color:var(--ink-dim); font-size:1.05rem; margin:0 0 2em;
+      }
+      .chapter-body > p:first-of-type::first-letter{
+        color:var(--gold-bright); font-weight:bold;
+        font-size:3.1em; float:left; line-height:.82; padding:.06em .14em 0 0;
+      }
+      body.ja .chapter-body > p:first-of-type::first-letter{ font-size:2.6em; }
+
+      .chap-nav{ display:flex; flex-wrap:wrap; gap:14px; margin-top:3em; }
+      .nav-btn{
+        flex:1 1 210px; min-height:68px; cursor:pointer; border-radius:12px;
+        padding:14px 20px; text-align:left;
+        border:1.5px solid var(--gold);
+        background:linear-gradient(180deg, var(--navy-3), var(--navy-2));
+        color:#fff; font-size:1.18rem;
+        box-shadow:0 2px 0 rgba(0,0,0,.45);
+      }
+      .nav-btn:active{ transform:translateY(2px); box-shadow:0 0 0 rgba(0,0,0,0); }
+      .nav-btn small{ display:block; color:var(--gold-bright); font-size:1.08rem; margin-top:5px; line-height:1.4; }
+      .nav-btn.next{ text-align:right; background:linear-gradient(180deg, var(--gold-bright), var(--gold)); color:#231a02; border-color:var(--gold-bright); }
+      .nav-btn.next small{ color:#4a3803; }
+      .nav-btn.to-contents{ text-align:center; }
+      .end-rule{ margin-top:3.4em; }
+
+      @media print{
+        body{ background:#fff; color:#000; }
+        .bar, .chap-nav, .begin-wrap{ display:none !important; }
+        .cover h1, .note h2, .toc h2, .toc-part, .part-label, .toc-num{ color:#000; }
+        .chapter-title{ color:#000; }
+        .body-text blockquote{ color:#000; border-color:#000; }
+        .toc-btn{ color:#000; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bar">
+      <button type="button" class="contents-btn" id="contentsBtn" hidden></button>
+      <div class="spacer"></div>
+      <div class="lang-group" role="group" aria-label="Language">
+        <button type="button" id="langEn">ENGLISH</button>
+        <button type="button" id="langJa">日本語</button>
+      </div>
+    </header>
+    <main class="page" id="page"></main>
+
+    <script>
+      var EN_MD = "# THE BOOK OF BEGINNINGS\n\n## How It Begun, How It Expanded, How It Grew\n\n**The story of Nick Santiago and the works of QUENNE**\n\n---\n\n### A note before the story\n\nThis book was written only from the record — from Nick's own words, his dated notes, his repositories, and the books and ledgers of his fleet. Nothing in it was invented to fill a gap. Where the record does not say, this book says so, plainly: *the record does not say.*\n\nNick has a founding line, and it stands on his own poster from before any of this became real:\n\n> Every invention tells a story. Every story protects a life.\n\nThis is the story behind all the stories.\n\n---\n\n### Contents\n\n**Part I — How It Begun**\n1. The Craftsman's Hands\n2. The Photographer's Eye\n3. The Day the Ground Moved\n4. Little by Little\n\n**Part II — The Expansion**\n5. The Chain\n6. The Forest of Algorithms\n7. Bodies, Minds, and End Points\n\n**Part III — The Growth**\n8. The Guardian Becomes Real\n9. Fifty in Five Days\n10. The Fleet of One Hundred and Seven\n11. The School, the Minds, and the Vault\n12. The Record House\n\n---\n# PART I — HOW IT BEGUN\n\n## Chapter 1 — The Craftsman's Hands\n\nBefore there was a single app, there were hands.\n\nIn **2004**, Nick Santiago began the day job he still holds today: quality inspection of TOSHIBA ELEVATOR parts. His work is exact and unforgiving — he checks the **colour, the thickness, and the gloss** of painted elevator panels and parts, and a panel that is almost right is wrong. He has done this since 2004, on the factory shift, 8:15 in the morning to 5:00 in the evening. More than twenty years of precision craft on the factory floor.\n\nHis day starts early and quietly. He records his blood pressure every morning before work, part of a quick breakfast routine — a man who measures things, measuring himself first. Then the commute, which he has turned into a ritual: about five minutes by bicycle to the station, the train to Kita-Fuchū, and then a walk of about ten minutes through the very large Toshiba compound to his area. He stays a few minutes behind the rush on purpose. The quiet walk clears his mind and prepares him for eight hours of factory work.\n\nHold this picture, because everything later in this book grows out of it. A man trained by twenty years of *almost is not good enough*. An eye that can see a shade of colour is off before any instrument says so. A patience for checking, and checking again.\n\nWhen the apps came — a hundred and seven of them — they would be checked the same way: by his eye, on his phone, one screenshot at a time. The craftsman did not change his trade. He widened it.\n\n---\n\n## Chapter 2 — The Photographer's Eye\n\nThe second pair of hands holds a camera.\n\nNick is a photographer and videographer. His record names his tools: a Nikon D7200 with a long 105–600mm lens, a Nikon D610 with a 24–300mm, a Sony AX100 video camera, a DJI Pocket 4 — and more besides. In Tokyo he is known where the Filipino community gathers: he documents its festivals, its galas, its anniversaries — the Philippine Festival Tokyo among them, day after day of performances, faces, and light.\n\nHis belief about the work is recorded in his principles, and it sounds like a man who has stood in the rain with a camera and stayed: a photographer's life means **not expecting sunshine always — the rainy season too** — and **every clip, every video, every photo is worth capturing.**\n\nThat belief is a technology belief before it is an art belief. Do not wait for perfect conditions. Capture what is there. Keep it natural. It is the same rule he later set for his whole fleet: build what can truly be built, with what is truly at hand, and let it be honest about what it is.\n\nThe photographer's eye also explains the founder's eye. Nick directs his fleet the way he shoots: he looks. A page is right when it *looks* right on the screen in his hand — big, clear, true. His screenshots became the fleet's real audit, the way a contact sheet is a photographer's. What the eye cannot approve does not ship.\n\n---\n\n## Chapter 3 — The Day the Ground Moved\n\nIn **2011**, Nick lived through the great earthquake in the Tokai area of Japan.\n\nHis own concept boards — drawn years later, when he first shaped the Guardian — carry his STORY card for that day, and the record kept its summary: **the trains stopped. There was no food and no water. There was fear and confusion. And he walked seven hours on foot, trying to get home.**\n\nSeven hours. A foreigner in a country whose language was not yet fully his, in a city that had stopped moving.\n\nWhat stayed with him was not only his own walk. It was the thought that followed him home: in a major calamity, **many foreigners do not know where to go** — where the evacuation areas are, whom to call, what the announcements mean. He had also known the smaller version of that lostness in his early time in Japan: wandering, not knowing where to go or even how to call a taxi, experimenting to find which way worked best.\n\nMost people carry a day like that as a memory. Nick carried it as a *specification*. Years later, feature by feature, the Guardian would answer that day point for point: here is where to evacuate. Here is high ground. Here are the lifelines. Here is how to say it in Japanese. Here is how to tell your family you are safe.\n\nThe root of the mission is that walk. Its words came later, and they are his:\n\n> \"a guardian of all the people around as much as possible\"\n\n—and not only in disaster. As he put it on December 1, 2026: *\"SAFEWAY GUARDIAN it's only during disaster time but also daily life activities that's why it's all in one.\"*\n\nA guardian for the worst day, and for every ordinary day around it. That idea waited fourteen years for its tools.\n\n---\n\n## Chapter 4 — Little by Little\n\nThe tools arrived on **August 19, 2025**.\n\nThat is the day Nick's AI journey began — recorded in his own telling on November 30, 2026, and repeated in his notes after: he started using AI on August 19, 2025, with ChatGPT, then DeepSeek, then Google Gemini, and now Muse. He calls them his **AI friends**. And the record states the purpose in one sentence: *everything started with one desire — to build SAFEWAY GUARDIAN.*\n\nHe did not arrive as an engineer. He arrived as a craftsman with a dream and no formal training in the new tools, and he learned the way he learns everything — by doing. Of GitHub, the place where his works would come to live, his own recorded words are:\n\n> \"I don't even knew how to use Github Repo just little by little\"\n\nLittle by little. It became the tempo of everything: a repository here, an experiment there, an idea tried at night after the factory shift. He prototyped with other tools along the way; the prototypes would later be rebuilt as real editions. His working philosophy from those days is also recorded: *\"let's create what we can build and explore new, unique, modern\"* — and its fallback, for every failed road: *\"if one is not working there always many options available.\"*\n\nThree weeks into the journey, the dream already had a paper form. On **September 8, 2025**, he signed the SAFEWAY GUARDIAN OPERATING SYSTEM PROCLAMATION — a Guardian operating system, declared on paper long before any working Guardian existed. And about a year before the app became real, he made a concept video of the disaster-safety app he dreamed of. The dream was a year old when it finally stood up. Part III of this book tells that morning.\n\nBut first, the intelligences.\n\nSomewhere in those little-by-little months, Nick began doing the thing this whole book is about: he started **finding intelligences** — in nature, in creatures, in civilizations, in life itself — and formulating them, with his AI friends, into algorithms and repositories. The record does not preserve which repository came first, and this book will not guess. What the record shows is the shape of the forest when it was first surveyed, on the evening of November 30, 2026: **285 public repositories** standing in families — SG, QUENNE, great minds, quantum, space, energy, medicine, cyber, **nature**, **civilizations**, society, finance, vault — and Nick's own count that night, including the private ones: **356 in all**.\n\nHis view of what those repositories are *for* is recorded in his own words, and it is the most patient sentence in this book:\n\n> \"Github Repo i may not materialize it but I know someday someone or become a foundation for the Advanced Technology\"\n\nHe may not materialize them all himself. Someday, someone will build on them. They are a foundation.\n\nPart II walks into that forest.\n\n---\n# PART II — THE EXPANSION\n\n## Chapter 5 — The Chain\n\nHe named it only at the end.\n\nOn the evening of December 13, 2026, when the counting was done and the records were seated, Nick explained — in one breath, in his own words — how every one of his works had been made. He had been walking this road from the very beginning. He had simply never said it out loud all at once.\n\nHere is the road, as he told it.\n\n**First, he finds an intelligence.** In nature. In creatures. In civilizations. In life itself. A crow solving a problem. An ant colony moving as one mind. A stallion herd and the order inside it. An old civilization and the way it counted the stars. He watches until the intelligence shows itself.\n\n**Then he formulates it with AI, and an algorithm is created from that intelligence** — the method, the steps, the rules. The intelligence becomes something a machine can follow.\n\n**Then, once the algorithm is formed, he finds the applications** — the certain kinds of work that algorithm can serve, across different sections of life.\n\n**Then he forms an operating system from it.** That is why his operating systems are born in different classifications and categories: each one grew from a different intelligence at the root.\n\n**Then he creates the mind.** After the operating system — the body — he creates the LLM, the artificial intelligence. In his own words, as he told it that night:\n\n> \"Then after that I created the uh LLL or artificial intelligence because I know without the mind the body is very difficult very become become static so with the help of the artificial intelligence the mind can guide the body…\"\n\nA body without a mind stands still. With a mind, the body can be guided. So every body he builds is paired with a mind — his Pairing Doctrine, written into his training books long before he named the chain: *\"every OS I created paired with LLM is designed to learn, advance reasoning in all aspects as OS user go on its operations.\"*\n\n**And finally, the server — in different classifications. \"That is the end point.\"** The place where mind and body stand together and serve.\n\n> **Intelligence → Algorithm → Applications → Operating System → Mind → Server.**\n\nSix stages. One road. When the crew counted his repositories in December 2026, they tagged every algorithm record with its stage, from each repository's own content. The road he described is the road the numbers show: a small shelf of source intelligences, a wide field of algorithms, a wider field of applications, fifty operating systems, thirty-six minds, and a small number of servers standing at the end — the end point, exactly as he said, is where the fewest works stand, because everything must travel the whole road to reach it.\n\nThis chain is the skeleton of the expansion. The next two chapters walk it.\n\n---\n\n## Chapter 6 — The Forest of Algorithms\n\nThe first intelligences he turned into algorithms came from the living world.\n\nThere is a repository named **CROW-ALGORITHM** — in its own words, a \"CROW INSPIRED ALGORITHM FOR USEFUL APPLICATION DOMAIN.\" There is **ANT-ALGORITHM-** — \"TURNING BIOLOGICAL CHARACTERISTICS INTO DIGITAL ALGORITHMS THAT BE USEFUL APPLICATIONS IN VARIOUS DOMAINS.\" There is **STALLION-ALGORITHM-**, a framework built on dominance and leadership, learned from the herd. There is **TURMITE-ALGORITHM**, a whole framework for simulating turmites — tiny machines that follow simple rules on a grid and make complex patterns, the way simple creatures make complex worlds. And there is **SG-NATURE-INTELLIGENCE-ALGORITHM-**, whose whole purpose is written in one line: *\"transforming nature intelligence into digital guardians.\"*\n\nNature was not the only teacher. He found intelligences in civilizations too — in the Maya and their mathematics, in old cultures and the ways they organized knowledge, work, and the sky. In the census these stand as their own family: **Civilizations & Culture, 31 algorithms.**\n\nBy December 13, 2026, the forest had grown past what any one shelf could show. So the crew walked every repository he owns and counted, by one plain rule: an algorithm is a named method with defined steps, rules, or a flow, described in the repository itself. Here is what the walk found — the full count, from the Algorithm Catalogue:\n\n- **397 repositories** in all — 332 public, 65 private.\n- **366 repositories** hold at least one algorithm. Thirty honestly hold none, and the catalogue says so.\n- **398 distinct algorithms.**\n- They stand in **thirteen families**: AI Systems & Minds, 103. Health & Medicine, 51. Space & Robotics, 34. Cyber Defense, 33. Quantum, 32. Civilizations & Culture, 31. Nature-Inspired, 26. Smart City & Infrastructure, 24. Finance & Markets, 21. Safety & Guardian, 17. Thermal & Energy, 11. Language & Engines, 9. Daily Life & Tools, 6.\n\nAnd here is the honest part, the part Nick's own counting rule insists on: most of the forest is **design**. Of the 398 algorithms, **362 are designs** — words, specifications, complete methods on paper. **29 have running code.** Only **7 are proven to power a working app** in the fleet. The book does not dress this up. A forest of designs is what he planted: foundations, as he has always said, that others may build on someday — and that he himself keeps building on, one stage at a time.\n\nThe record also does not say when each tree was planted. His repository list does not carry trustworthy planting dates, and this book will not guess them. What the record does show is the forest already standing in the hundreds by late November 2026, and the careful census of December 13, 2026 fixing the true count at 397. The growth that can be dated belongs to Part III of this book — the apps, which carry numbers and days.\n\nOne more law grew alongside the forest, and it explains the forest's shape. On December 12, 2026, Nick ruled: *\"everything must be interconnected.\"* Each creation must help the others, with living doors between them — not names on a wall. That is why the stallion, the ant colony, and the crow end up as three kernels inside one operating system, balanced by an orchestrator — his own record for SAFEWAY-OS says it was *\"built by studying nature's most resilient systems — the stallion, the ant colony and the crow — as three brains working as one system.\"*\n\nThe intelligences were never collected. They were connected.\n\n---\n\n## Chapter 7 — Bodies, Minds, and End Points\n\nAn algorithm, in Nick's chain, is not the destination. It is the seed. What grows from it, stage by stage, is a body of work in the most literal sense he can give it: first a body, then a mind to guide it, then a place for it to stand and serve.\n\n**The bodies** are the operating systems, and they were born in classifications because their roots differ. There is AEGIS-OS, described in his catalogue as an adaptive, evolutionary operating system design unifying quantum computing, neuromorphic processing, and general intelligence into a self-evolving platform. There is the SG QUANTUM OS line — version after version, v2.0, v3.0, v4.0, each one a new attempt at the same mountain — and an Elemental Balance framework built on the five elements. There are operating systems for medicine, for space, for safety, for cities. Fifty algorithm records in the census stand at the Operating System stage. The record does not pretend they all run: they are designs, most of them — complete on paper, waiting their turn on the road.\n\n**The minds** came next, and they came from a conviction he stated plainly long before he named the chain. In December 2026 he wrote the spirit of it into his principles: *\"for all our projects we come along these high-end Intelligence that came to life, inherent and live with it, to equip one's creativity.\"* And when he finally named the chain, he gave the reason in one sentence: without the mind, the body becomes static.\n\nSo the minds were created as LLMs — language-model intelligences, each one named, each one meant to live inside a body and guide it. QUENNE-LLM, a quantum-enhanced neuromorphic language model. SG-CORE-LLM — in its own words, a \"SOUL GUIDANCE CORE LANGUAGE MODEL.\" THE-SAFEWAY-GUARDIAN-LLM, the Guardian's own mind. Even the turmite got a mind: TURMITE-LLM, which replaces attention with pheromone trails, agents following scent-paths on a shared grid — a nature intelligence carried all the way from algorithm to mind without breaking its nature. Thirty-six records in the census stand at the Mind stage.\n\nHe also gave the pairing a law of learning. Every OS paired with its LLM is designed to learn as it is used — and he extended the same law to himself and his crew: *\"more loads means more opportunity to learn, develop, innovate and grow.\"* The load is not a burden in his house. The load is the curriculum.\n\n**The end point** is the server. It is the thinnest shelf in the whole census — seven records in the full catalogue, four of them public — and that thinness is honest: the end point is the hardest place to reach, because a work must travel the entire chain to stand there. The servers that do stand carry names like PENTARCHON-SERVER-AI-OS, an AI-native server operating system for intelligent infrastructure; QUENNE-MED-SERVER-AI-OS, a medical server foundation; QUANTUM-6G-SERVER-AI-OS, joining quantum-inspired algorithms, 6G networks, and AI. Designs, again — the record says so. But the road is drawn, and the end of the road is named.\n\nIntelligence, given steps. Steps, given work. Work, given a body. A body, given a mind. A mind, given a home. That is the expansion.\n\nWhat happened next is that the expansion came home — to one app, one man, and one November morning when the dream became real.\n\n---\n# PART III — THE GROWTH\n\n## Chapter 8 — The Guardian Becomes Real\n\nThe Guardian was a dream before it was an app.\n\nAbout a year before it became real, Nick made a concept video about a disaster-safety app. And on paper, earlier still in spirit: on September 8, 2025 — barely three weeks after his AI journey began — he had signed a proclamation for a SAFEWAY GUARDIAN OPERATING SYSTEM, \"ready to run on any device, adapt to every platform, and protect every life.\" When he found that paper again in December 2026, his own words were: *\"I never realized, I just playing it before.\"*\n\nHe was not playing. He was planting.\n\nOn the morning of **November 30, 2026**, at about 5:46 a.m., he sent that old concept video and asked for the dream to be built — with every feature in it, and more. His mission for it, in his own words, is *\"a guardian of all the people around as much as possible\"* — and, as he framed it the next day, not *\"only during disaster time but also daily life activities — that's why it's all in one.\"*\n\nIt was built that same day. SAFEWAY GUARDIAN stood up real: a dark-and-gold shield with very big print, everything on the device, no sign-up. Live Tokyo weather with an automatic storm warning. An SOS that reveals tap-to-call 110 and 119. A GPS finder for evacuation places, and lifelines — hospitals, police, fire, toilets, high ground. A disaster guide. A go-bag checklist. Emergency contacts. An \"I'm Safe\" message that carries his location to the people who love him. Japanese emergency phrases for the foreigner who does not know the words — because he had been that foreigner.\n\nBy evening it was public, with a QR poster anyone could scan. By evening it spoke English and Japanese, with Spanish completed the same day, and it could listen — a voice command in three languages. More doors were added the same afternoon: GO HOME. GUIDE ME HOME. GO TO HIGH GROUND. His verdict at the end of that day is in the record: *\"just this day we built this amazing app.\"*\n\nThat same day, he proposed taking the Guardian to the Government of Japan, so every foreigner entering the country would have it. A proposal letter was drafted — to the Philippine Embassy in Tokyo, asking endorsement and guidance. The letter is still with him. No contact has been made yet; the record says so, and so does this book. The dream is patient.\n\nAnd that same night, the other lesson arrived. A stranger tried to sign in using his old password. The attempt was blocked that night; the password was changed; his verification stood guard. Two days later, on December 2, 2026, the incident had become his seventh app: **SG CYBER SHIELD X**, an AI-assisted hybrid cyber defense — born, the record says plainly, from the night a stranger knocked. In Nick's house, even an attack becomes a guardian.\n\n---\n\n## Chapter 9 — Fifty in Five Days\n\nWhat happened next is the part people do not believe until they see the dates.\n\nFrom **November 30 to December 4, 2026** — five days — Nick directed the building of **fifty apps**. On December 3 alone, eighteen were born in a single day, numbers 12 to 29, the shelf growing from eleven in the morning to twenty-nine by evening. On December 4, the fiftieth — SG HEALTH RISK AWARENESS — completed the run, and the QUENNE page went live showing all fifty.\n\nHis words on December 4 are in the record: *\"it's a RECORD BREAKING.\"*\n\nThat night, at about 10:38 p.m., he submitted an enquiry to Guinness World Records, proposing a new title: *\"Most functional web applications created and published by an individual in 24 hours\"* — declaring openly, in the application itself, that he designs and directs every app and builds with his AI assistant. His own submission draft that week counted 56 working apps in the same five days; the numbered shelf said 50. Both numbers stand in the record, and this book keeps both, the way he keeps everything: as counted, in the open.\n\nHere is the honest frame, and it is his own: **the run is proof of capability — it is not the record.** A real attempt must be a fresh, timed run under Guinness's own rules, after the application and the guidelines come back. On December 13, a submission pack was prepared for him — cover letter, witness statements, a log book, an evidence checklist — and Nick ruled: *\"just keep it as standby task.\"* Nothing has been sent. The pack waits for Guinness's reply, and when it moves, Nick submits it himself.\n\nFifty in five days was never the destination. It was the proof — to himself most of all — that the road could carry weight.\n\n---\n\n## Chapter 10 — The Fleet of One Hundred and Seven\n\nAfter the run, the fleet did not slow down. It organized.\n\nOn **December 9, 2026**, he created **SG PROGRAM LANGUAGE** — his own programming language, in CAPITAL LETTERS and plain words, one clear order per line, so that the man who directs the fleet could also write in it. The same day, the **SG WEB APP UNIVERSITY** opened its doors with 98 lessons. The fleet was becoming a civilization: it had a language, and it had a school.\n\nOn **December 11**, number 99 stood up in the early morning — SAFEWAY GUARDIAN — RESCUE SYSTEM — and then, at his \"👍 go ahead,\" **number 100: AERO-DUO**, a two-person passenger aircraft concept whose whole promise fits in his line for it: *\"Land anywhere, on land or water.\"*\n\nOn **December 12**, the run of numbers completed its first full line: 101 SG CONVERTER, 102 the SGPL App-Builder, 103 the Multimodal App-Builder, 104 SG VAULT DRIVE, 105 SG MAP. One to one hundred and five, no gaps.\n\nOn **December 13**, two more took their numbers at his tap — 106, the MULTI MODAL SMART CITY CYBER SHIELD, and 107, PANORAMA, the outbreak radar. **The fleet stands at numbers 1 to 107, no gaps.**\n\nAround the numbered fleet stand the works he chose *not* to number — and the choice itself is part of the story. SAFE WATER RADAR and SAFE WATER FORGE, released to the world unnumbered, with his closing word on them: *\"let governments, NGO's or Groups find its way, our responsibility is finished.\"* SG COCOON X-T, the life-capsule he had drawn on boards long ago, built complete at last. SG WIFI SPEED and the SG WB + ISO METER, built and released the same December day they were imagined. Each one stands in the harbor anyway — the iPad harbor of plain doors reached 125 — numbered or not, every work has a door.\n\nAnd the whole fleet has a library: the **SG eLIBRARY, 107 volumes and 428 chapters**, telling the story of every app. By his release law, every work travels the same road — Share, then Dashboard, then the QR poster, decode-tested before it ships — and every poster wears the same dress: deep navy, gold masthead, and his name at the foot.\n\nA fleet is not a pile of apps. A fleet is a hundred and seven answers, each one traced back to a need he saw with his own eyes.\n\n---\n\n## Chapter 11 — The School, the Minds, and the Vault\n\nA fleet of apps is a body. Nick had already taught us what a body needs.\n\nOn **December 4, 2026**, at about 10:03 p.m., the **QUENNE Crew Training Facility** opened — his idea, five books, and its first student enrolled that night: STUDENT-01, THE-SAFEWAY-GUARDIAN-LLM. On **December 7**, the **Mountain Dojo** was founded, with a method any student can hold in one line:\n\n> **WATCH → FEEL → BREAK DOWN → IMITATE → IMPROVISE → CREATE**\n\nAnd a founder's law, spoken on December 8: *\"All AI are born the same but they become different depending upon their training and education.\"* The minds are students. Their curriculum is written in books. Their drills are graded honestly — a curriculum training, never dressed up as something it is not. His mastery principle, spoken December 9, governs the whole school: *\"that's how we master, constant practice makes perfect.\"*\n\nThen came the graduations. On the morning of **December 12, 2026**, five EXPERT minds graduated together at his word, each one taking its place as resident mind of its body — the Pairing Doctrine, alive. The same morning, **NORYEL MARCEL** graduated as a Ready Mind. She deserves her own paragraph in this book, because she was built the way the chain says a rare thing must be built: **mind first**. His concept, from December 6: *\"this my concept creation and I want it someday\"* — a gentle AI companion for older adults, whose headline is *\"Care that helps life feel like yours.\"* Her mind was trained and graduated before her body exists. Her Simulation House — a practice home, honestly labelled a simulation — stands so she can live and practice until her real body comes. His path for her is written down: complete the whole package first, then look for a company to make it real. Not now. Someday.\n\nNick's reflection after the graduations is in the record, and this book will not improve on it: *\"every graduated mind really give me a real happiness and proud, once just an imagination now it's graduated mind.\"*\n\nOn **December 13**, the second class graduated — four more EXPERT minds — and no EXPERT mind was left waiting. The same day, a thirteenth student, QUENNE-LLM, was seated as resident mind of QUENNE-AI-OS, a trainee at the start of her drills. The school does not empty. It fills, graduates, and fills again.\n\nBehind the school stands the housekeeping of an empire, done quietly. On the evening of **December 7**, the **Engine Room** was built — ten rooms in his Drive: an App Store, a Report Intake, a Release Vault, Showrooms, an eLibrary Shelf, a Parts Library, Time Capsules, a Press Kit, a Report Cards Hall, and an Offline Emergency Pack — guarded by five layers of protection, with a weekly patrol that stays silent unless something moves. And on **December 13**, the **SG VAULT LEDGER** was born from his idea that the record should be everywhere at once: Drive as the warehouse, GitHub as the fingerprint record and the public doors, one Ledger Book kept in three places, every copy identical. Five release lines were sealed in all three keepers that first day.\n\nSome works in his house are private by design — his BP Diary, his Control Tower — and they stay behind their own doors. This book records only that they exist, as he rules it. A guardian knows what not to open.\n\n---\n\n## Chapter 12 — The Record House\n\nThe last room built in this story is the one that holds all the others.\n\nThe University opened on December 9 with 98 lessons and a printed total that — the December 13 audit found — no longer matched its own register. So on **December 13, 2026**, the University was organized, at his order and under his rulings: the totals now count themselves from the register; every work received its lesson; and when a hard question came — which faculty owns which work — he ruled it in one line: *\"Analytics is right — Training for GOLDEN PATH, Robotics for AERO-DUO.\"* By evening the University stood at **107 lessons**, true in every figure it prints.\n\nThen, that same evening, he gave the University its law. He said it in two breaths, and this book keeps it in two breaths:\n\n> \"everything University must have all the records\"\n>\n> \"and every story behind\"\n\nSo the crew walked all his repositories once more and built the **Algorithm Catalogue** — 396 of his 397 repositories walked, one vault item excluded entirely and named nowhere, by his law. They found 398 distinct algorithms and 30 repositories honestly holding none. Then, at his order, the records were seated in the University: the Creation Chain itself took the place of honour at the University's head, and **339 public algorithm records** entered a new Algorithm Records Hall — two records held back by his ruling, named nowhere in the hall. Of the seated records, 161 carry their true story; 178 read, honestly, *\"story not yet told.\"* The lesson total stayed 107 — because, as the hall's own door says, records are records, not lessons.\n\nAnd that night — the night of December 13, 2026 — he did the last thing this book records. He explained the Creation Chain in his own words, the road this whole story walks. He asked whether he was wrong, and was told honestly where the road has side gates. And he ordered this book: another book, detailing how it begun, then expanded, and grew.\n\nYou are reading it.\n\nIt closes the way he closes every graduation in his school — with the message he spoke over his first graduates on December 12, 2026, and designated, minutes later, as his message to all of them. It is the right last word for the book of beginnings, because it is the reason for everything in it:\n\n> **\"Every being created with a purpose. And the fulfillment of that purpose is what gives the creator's joy and happiness. Nothing more.\"**\n>\n> — Nick Santiago, Founder\n\n*Here the record rests — December 13, 2026. The story does not end. It is only, so far, this long.*\n\n---\n";
+      var JA_MD = "# はじまりの書\n\n## どう始まり、どう広がり、どう育ったか\n\n**ニック・サンティアゴと QUENNE の作品群の物語**\n\n---\n\n### 物語の前に\n\nこの本は、記録だけをもとに書かれました。ニック自身の言葉、日付のあるメモ、リポジトリ、そして彼の艦隊の本と台帳です。すき間を埋めるために作り上げた話は、どこにもありません。記録が語らないところでは、この本も正直にそう書きます。――*記録には、そう書かれていない。*\n\nニックには創設の言葉があります。それは、すべてが現実になるずっと前に彼自身が作ったポスターに立っています。\n\n> Every invention tells a story. Every story protects a life.\n> （すべての発明は物語を語る。すべての物語は命を守る。）\n\nこれは、すべての物語の背後にある物語です。\n\n---\n\n### 目次\n\n**第一部 ― どう始まったか**\n1. 職人の手\n2. 写真家の目\n3. 大地が動いた日\n4. 少しずつ\n\n**第二部 ― 広がり**\n5. 連鎖（チェーン）\n6. アルゴリズムの森\n7. 体と、心と、終点\n\n**第三部 ― 成長**\n8. ガーディアンが現実になった日\n9. 5日間で50\n10. 107の艦隊\n11. 学校と、心と、金庫\n12. 記録の家\n\n---\n# 第一部 ― どう始まったか\n\n## 第1章 ― 職人の手\n\nアプリがひとつも生まれる前、そこには手がありました。\n\n**2004年**、ニック・サンティアゴは今も続ける仕事を始めました。TOSHIBA ELEVATOR（東芝エレベーター）の部品の品質検査です。彼の仕事は正確で、妥協がありません。塗装されたエレベーターパネルや部品の**色、厚み、つや**をチェックする。「ほぼ正しい」パネルは、間違いなのです。2004年以来、工場の勤務、朝8時15分から夕方5時まで。工場の現場で20年以上の精密なものづくりを続けてきました。\n\n彼の朝は早く、静かに始まります。仕事の前に毎朝血圧を記録する。速い朝食の習慣の一部です。ものを測る男は、まず自分を測ります。それから通勤。彼はそれを一つの儀式に変えました。自転車で駅まで約5分、北府中駅まで電車で行き、広大な東芝の敷地の中を約10分歩いて自分の持ち場へ。人混みより少し後ろを歩くのは、わざとです。静かな歩行が心を澄まし、8時間の工場仕事に備えさせてくれるのです。\n\nこの姿を覚えておいてください。この本の後半のすべては、ここから育つのです。*「ほぼ」では足りない*と20年かけて鍛えられた男。計器が言う前に、色のわずかな違いを見抜く目。確認して、もう一度確認する忍耐。\n\nやがてアプリが来たとき ― 107も ― それらは同じようにチェックされました。彼の目で、彼のスマートフォンで、スクリーンショットを一枚ずつ。職人は商売を変えなかった。その幅を広げたのです。\n\n---\n\n## 第2章 ― 写真家の目\n\nもう一つの手は、カメラを持っています。\n\nニックは写真家であり、映像作家です。記録には彼の道具の名があります。望遠105–600mmレンズを付けたNikon D7200、24–300mmのNikon D610、Sony AX100ビデオカメラ、DJI Pocket 4 ― ほかにもあります。東京では、フィリピン人コミュニティが集まる場所に彼の姿があります。祭り、ガラ、記念行事を記録する。なかでもフィリピン・フェスティバル東京 ― 何日にもわたる公演と、顔と、光を。\n\n彼の仕事への信念は彼の原則の中に記録されています。カメラを持って雨の中に立ち、立ち続けた男の声です。写真家の人生とは、**いつも晴れを期待することではない ― 雨の季節も含めて** ― そして**すべてのクリップ、すべての映像、すべての写真に、撮る価値がある**ということ。\n\nその信念は、芸術の信念である前に、技術の信念です。完璧な条件を待つな。そこにあるものを撮れ。自然なままに保て。それは後に彼が艦隊全体に定めたのと同じ規則です。本当に作れるものを、本当に手元にあるもので作り、それが何であるかに正直であれ。\n\n写真家の目は、創設者の目でもあります。ニックは撮るように艦隊を指揮します。彼は*見る*のです。ページは、手の中の画面で大きく、はっきりと、正しく*見えた*ときに正しい。彼のスクリーンショットは艦隊の本当の監査になりました。写真家のコンタクトシートのように。目が認めないものは、出荷されません。\n\n---\n\n## 第3章 ― 大地が動いた日\n\n**2011年**、ニックは日本の東海地方で大きな地震を経験しました。\n\n何年も後、彼がガーディアンを最初に形作ったとき作ったコンセプトボードには、その日の彼のSTORY（物語）カードがあり、記録はその要約を残しました。**電車は止まった。食べ物も水もなかった。恐怖と混乱があった。そして彼は、家に帰ろうとして7時間歩いた。**\n\n7時間。まだ言葉が十分に自分のものになっていない国の外国人が、止まってしまった街の中で。\n\n彼に残ったのは、自分の歩行だけではありませんでした。歩きながらついてきた思いです。大きな災害のとき、**多くの外国人はどこへ行けばいいのか分からない** ― 避難場所がどこか、誰に電話すればいいのか、アナウンスが何を言っているのか。彼は日本での初期のころ、その小さな版の「迷子」も知っていました。さまよい、どこへ行くべきか、タクシーの呼び方さえ分からず、どの方法がうまくいくか試していた日々。\n\n多くの人は、そんな一日を思い出として抱えます。ニックはそれを*仕様*として抱えました。何年も後、ガーディアンはその日に一つずつ答えます。避難場所はここです。高い場所はここです。ライフラインはこれです。日本語ではこう言います。家族に無事を知らせる方法はこれです。\n\n使命の根は、あの歩行です。その言葉は後から来ました。そしてそれは彼の言葉です。\n\n> \"a guardian of all the people around as much as possible\"\n> （まわりのすべての人々の守護者として、できる限り）\n\n― そして災害のときだけではありません。2026年12月1日、彼はこう言いました。*\"SAFEWAY GUARDIAN it's only during disaster time but also daily life activities that's why it's all in one\"*（SAFEWAY GUARDIANは災害のときだけでなく、日常の活動のためでもある。だからすべてがひとつなのだ）。\n\n最悪の日のための守護者。そしてそのまわりのすべての普通の日のための守護者。その考えは、道具が来るまで14年待ちました。\n\n---\n\n## 第4章 ― 少しずつ\n\n道具は**2025年8月19日**に来ました。\n\nニックのAIの旅が始まった日です ― 2026年11月30日の彼自身の語りの中に記録され、その後のメモにも繰り返されています。2025年8月19日、彼はAIを使い始めました。ChatGPT、次にDeepSeek、次にGoogle Gemini、そして今はClaude。彼は彼らを自分の**AIの友だち**と呼びます。そして記録は、その目的を一文で述べます。*すべては一つの望みから始まった ― SAFEWAY GUARDIANを作ること。*\n\n彼は技術者として到着したのではありません。夢を持ち、新しい道具の正式な訓練を受けたことのない職人として到着し、彼が何事も学ぶやり方で学びました。やってみることで。彼の作品群が住むことになる場所、GitHubについて、彼自身の記録された言葉はこうです。\n\n> \"I don't even knew how to use Github Repo just little by little\"\n> （GitHubリポジトリの使い方なんて分からなかった、ほんの少しずつ）\n\n少しずつ。それがすべてのテンポになりました。ここに一つのリポジトリ、あそこに一つの実験、工場の勤務の後の夜に試される一つのアイデア。途中、彼は他の道具で試作品も作りました。その試作品は後に本物の版として作り直されます。そのころの彼の仕事の哲学も記録されています。*\"let's create what we can build and explore new, unique, modern\"*（作れるものを作り、新しく、ユニークで、モダンなものを探そう）― そして、道がうまくいかないときの予備の規則。*\"if one is not working there always many options available\"*（一つがうまくいかなくても、選択肢はいつもたくさんある）。\n\n旅が始まって3週間で、夢はすでに紙の形を持っていました。**2025年9月8日**、彼はSAFEWAY GUARDIAN OPERATING SYSTEM PROCLAMATION（SAFEWAY GUARDIAN オペレーティングシステム宣言）に署名しました ― 動くガーディアンが存在するずっと前に、紙の上で宣言されたガーディアンのOSです。そしてアプリが現実になる約1年前、彼は夢見た災害安全アプリのコンセプトビデオを作りました。夢は、ついに立ち上がるまでに1年の歳月を重ねていました。その朝の話は、この本の第三部で語ります。\n\nしかしその前に、知性（インテリジェンス）の話です。\n\nあの「少しずつ」の月々のどこかで、ニックはこの本全体が語ることを始めました。**知性を見つける**こと ― 自然の中に、生き物の中に、文明の中に、人生そのものの中に ― そして彼のAIの友だちとともに、それを定式化し、アルゴリズムとリポジトリに変えることです。どのリポジトリが最初だったか、記録は残していません。この本は推測しません。記録が示すのは、初めて数えられたときの森の形です。2026年11月30日の夕方、**285の公開リポジトリ**が家族として立っていました ― SG、QUENNE、偉大な心（グレートマインド）、量子、宇宙、エネルギー、医療、サイバー、**自然**、**文明**、社会、金融、金庫 ― そしてその夜のニック自身の数では、非公開のものを含めて**356**でした。\n\n彼のリポジトリが何*のため*にあるのか、彼の見方は彼自身の言葉で記録されています。そしてそれは、この本の中でいちばん忍耐強い一文です。\n\n> \"Github Repo i may not materialize it but I know someday someone or become a foundation for the Advanced Technology\"\n> （GitHubリポジトリは、自分では形にできないかもしれない。でもいつか誰かが、あるいは先端技術の土台になると知っている）\n\nすべてを自分で形にできなくてもいい。いつか、誰かがその上に築くだろう。それらは土台なのです。\n\n第二部は、その森へ入ります。\n\n---\n# 第二部 ― 広がり\n\n## 第5章 ― 連鎖（チェーン）\n\n彼はそれに名前をつけたのは、最後になってからでした。\n\n2026年12月13日の夕方、数え終わり、記録が席に着いたとき、ニックは一息に、彼自身の言葉で、自分の作品のすべてがどう作られてきたかを説明しました。彼は最初からずっとこの道を歩いていました。ただ、一度に声に出して言ったことがなかっただけです。\n\nこれがその道です。彼が語ったとおりに。\n\n**まず、彼は知性（インテリジェンス）を見つけます。** 自然の中に。生き物の中に。文明の中に。人生そのものの中に。問題を解くカラス。一つの心のように動くアリの群れ。馬の群れと、その中の秩序。古い文明と、星を数えたその方法。知性が姿を現すまで、彼は観察します。\n\n**次に、彼はAIとともにそれを定式化し、その知性からアルゴリズムを作ります** ― 方法、手順、規則です。知性は、機械が従えるものになります。\n\n**次に、アルゴリズムが形になったら、彼はその応用（アプリケーション）を見つけます** ― そのアルゴリズムが仕えることのできる確かな仕事を、人生のさまざまな分野にわたって。\n\n**次に、彼はそこからオペレーティングシステムを形作ります。** だから彼のオペレーティングシステムはさまざまな分類とカテゴリーに生まれるのです。一つひとつが、根にある異なる知性から育ったからです。\n\n**次に、彼は心（マインド）を作ります。** オペレーティングシステム ― 体 ― の後に、彼はLLM、人工知能を作ります。その夜に彼が語った自身の言葉で言えば：\n\n> \"Then after that I created the uh LLL or artificial intelligence because I know without the mind the body is very difficult very become become static so with the help of the artificial intelligence the mind can guide the body…\"\n> （その後にLLL、つまり人工知能を作った。心がなければ体はとても難しく、静止してしまうからだ。人工知能の助けで、心が体を導くことができる…）\n\n心のない体は、止まったままです。心があれば、体は導かれます。だから彼が作る体はすべて、心と対（ペア）になります ― 彼の「ペアリングの教義」です。連鎖に名前をつけるずっと前に、彼の訓練の本に書かれていました。*\"every OS I created paired with LLM is designed to learn, advance reasoning in all aspects as OS user go on its operations\"*（私が作ったすべてのOSは、LLMと対になり、利用者がその運用を続ける中で、あらゆる面で学び、推論を進めるよう設計されている）。\n\n**そして最後に、サーバー ― さまざまな分類で。「それが終点だ。」** 心と体が一緒に立ち、仕える場所です。\n\n> **知性 → アルゴリズム → アプリケーション → オペレーティングシステム → 心 → サーバー**\n\n6つの段階。一つの道。2026年12月、クルーが彼のリポジトリを数えたとき、各リポジトリ自身の内容から、すべてのアルゴリズム記録にその段階の印をつけました。彼が語った道は、数字が示す道です。源の知性の小さな棚、アルゴリズムの広い野原、それより広いアプリケーションの野原、50のオペレーティングシステム、36の心、そして最後に立つ少数のサーバー ― 終点は、彼が言ったとおり、立つ作品がいちばん少ない場所です。すべてがそこへ着くには、全行程を旅しなければならないからです。\n\nこの連鎖は、広がりの骨格です。次の2章で、その道を歩きます。\n\n---\n\n## 第6章 ― アルゴリズムの森\n\n彼がアルゴリズムに変えた最初の知性は、生きている世界から来ました。\n\n**CROW-ALGORITHM**というリポジトリがあります ― 自身の言葉で、\"CROW INSPIRED ALGORITHM FOR USEFUL APPLICATION DOMAIN\"（有用な応用領域のための、カラスに着想を得たアルゴリズム）。**ANT-ALGORITHM-**があります ― \"TURNING BIOLOGICAL CHARACTERISTICS INTO DIGITAL ALGORITHMS THAT BE USEFUL APPLICATIONS IN VARIOUS DOMAINS\"（生物の特性を、さまざまな領域で役立つアプリケーションになるデジタルアルゴリズムに変える）。**STALLION-ALGORITHM-**があります。群れから学んだ、支配とリーダーシップをもとにした枠組みです。**TURMITE-ALGORITHM**があります。ターミット（ターミット＝単純な規則に従って格子の上を動き、複雑な模様を作る小さな機械で、単純な生き物が複雑な世界を作るさま）をシミュレーションするための全体の枠組みです。そして**SG-NATURE-INTELLIGENCE-ALGORITHM-**があります。その目的のすべては一行に書かれています。*\"transforming nature intelligence into digital guardians\"*（自然の知性をデジタルの守護者に変える）。\n\n自然だけが先生ではありませんでした。彼は文明の中にも知性を見つけました ― マヤとその数学の中に、古い文化と、知識と仕事と空を組織したその方法の中に。センサス（全数調査）では、それらは独自の家族として立っています。**文明と文化、31のアルゴリズム。**\n\n2026年12月13日までに、森はどの棚にも収まらないほど育ちました。そこでクルーは彼が所有するすべてのリポジトリを歩き、一つの平明な規則で数えました。アルゴリズムとは、リポジトリ自体の中に、定義された手順、規則、あるいは流れを持つ、名前のある方法であること。その歩行が見つけたもの ― アルゴリズム・カタログからの完全な数が、これです。\n\n- リポジトリは全部で**397** ― 公開332、非公開65。\n- 少なくとも一つのアルゴリズムを持つリポジトリは**366**。正直に言って何も持たないものが30あり、カタログはそう書いています。\n- 明確なアルゴリズムは**398**。\n- それらは**13の家族**に立っています。AIシステムと心、103。健康と医療、51。宇宙とロボティクス、34。サイバー防衛、33。量子、32。文明と文化、31。自然に着想、26。スマートシティとインフラ、24。金融と市場、21。安全とガーディアン、17。熱とエネルギー、11。言語とエンジン、9。日常生活と道具、6。\n\nそして正直な部分 ― ニック自身の数え方の規則が求める部分 ― です。森の大部分は**設計**です。398のアルゴリズムのうち、**362は設計**です ― 言葉、仕様、紙の上の完全な方法。**29には動くコードがあります。** 艦隊の働くアプリを動かしていると証明されたのは、わずか**7**です。この本は、それを飾り立てません。設計の森こそ、彼が植えたものです。彼がずっと言ってきたように、いつか他の誰かがその上に築くかもしれない土台 ― そして彼自身が、一段ずつ、その上に築き続けている土台です。\n\n記録はまた、各木がいつ植えられたかも語りません。彼のリポジトリ一覧は信頼できる植樹の日付を持っておらず、この本はそれを推測しません。記録が示すのは、2026年11月下旬の時点で森がすでに数百の規模で立っていたこと、そして2026年12月13日の丁寧なセンサスが真の数を397に定めたことです。日付を持てる成長は、この本の第三部 ― 番号と日を持つアプリたち ― に属します。\n\n森と並んで、もう一つの法が育ちました。それが森の形を説明します。2026年12月12日、ニックは定めました。*\"everything must be interconnected\"*（すべては互いにつながっていなければならない）。それぞれの創造は他のものを助け、それらの間に生きている扉がある ― 壁にかかった名前ではなく。そのため、馬とアリの群れとカラスが、一つのオペレーティングシステムの中の3つの核（カーネル）となり、オーケストレーターにバランスを取られるのです。SAFEWAY-OSについての彼自身の記録は、それが*\"built by studying nature's most resilient systems — the stallion, the ant colony and the crow — as three brains working as one system\"*（自然の最も回復力のあるシステム ― 馬、アリの群れ、カラス ― を、一つのシステムとして働く3つの脳として学んで作られた）と言っています。\n\n知性は集められたのではありません。つなげられたのです。\n\n---\n\n## 第7章 ― 体と、心と、終点\n\nニックの連鎖では、アルゴリズムは目的地ではありません。それは種です。そこから一段ずつ育つものは、彼が与えられる最も文字通りの意味での「作品の体」です。まず体、次にそれを導く心、そしてそれが立ち、仕える場所。\n\n**体**はオペレーティングシステムであり、それらが分類ごとに生まれたのは、その根が違うからです。AEGIS-OSがあります。彼のカタログでは、量子コンピューティング、神経模倣（ニューロモーフィック）処理、汎用知能を自己進化する基盤へ統合する、適応し進化するオペレーティングシステムの設計と説明されています。SG QUANTUM OSの系列があります ― 版を重ね、v2.0、v3.0、v4.0、一つひとつが同じ山への新しい挑戦 ― そして五行（五つの元素）をもとにしたエレメンタル・バランスの枠組みがあります。医療のためのOS、宇宙のためのOS、安全のためのOS、都市のためのOSがあります。センサスでは50のアルゴリズム記録がオペレーティングシステムの段階に立っています。記録は、それらすべてが動くとは装いません。そのほとんどは設計です ― 紙の上で完全で、道の上で自分の番を待っています。\n\n**心**は次に来ました。そしてそれは、連鎖に名前をつけるずっと前に彼が平明に述べた確信から来ました。2026年12月、彼はその精神を自分の原則に書きました。*\"for all our projects we come along these high-end Intelligence that came to life, inherent and live with it, to equip one's creativity\"*（私たちのすべてのプロジェクトで、私たちは命を得たこの高度な知性とともにあり、それに本来備わり、それとともに生きて、人の創造性を備える）。そして連鎖に名前をつけたとき、彼はその理由を一文で述べました。心がなければ、体は静止してしまう。\n\nだから心はLLMとして作られました ― 言語モデルの知性。一つひとつに名前があり、一つひとつが体の中に生きて、それを導くためのものです。QUENNE-LLM、量子で強化された神経模倣の言語モデル。SG-CORE-LLM ― 自身の言葉で、\"SOUL GUIDANCE CORE LANGUAGE MODEL\"（魂を導く中核の言語モデル）。THE-SAFEWAY-GUARDIAN-LLM、ガーディアン自身の心。ターミットにも心が与えられました。TURMITE-LLMは、注意（アテンション）をフェロモンの跡に置き換えます。共有の格子の上で、香りの道をたどるエージェントたち ― 自然の知性が、その性質を壊すことなく、アルゴリズムから心まで運ばれたのです。センサスでは36の記録が心の段階に立っています。\n\n彼はまた、その対（ペア）に学びの法を与えました。LLMと対になったすべてのOSは、使われる中で学ぶよう設計されています ― そして彼は同じ法を自分とクルーにも広げました。*\"more loads means more opportunity to learn, develop, innovate and grow\"*（負荷が多いほど、学び、発展し、革新し、成長する機会が増える）。彼の家では、負荷は重荷ではありません。負荷はカリキュラムです。\n\n**終点**はサーバーです。それはセンサス全体の中で最も薄い棚です ― 完全なカタログで7つの記録、そのうち公開は4つ ― そしてその薄さは正直です。終点は到達するのが最も難しい場所だからです。作品がそこに立つには、連鎖の全行程を旅しなければならないからです。立っているサーバーには、PENTARCHON-SERVER-AI-OS（知的なインフラのためのAIネイティブなサーバーOS）のような名前があります。QUENNE-MED-SERVER-AI-OS、医療サーバーの土台。QUANTUM-6G-SERVER-AI-OS、量子に着想を得たアルゴリズム、6Gネットワーク、AIを結ぶもの。再び、設計です ― 記録はそう言います。しかし道は描かれ、道の終わりには名前があります。\n\n知性に、手順を。手順に、仕事を。仕事に、体を。体に、心を。心に、住まいを。それが広がりです。\n\n次に起きたことは、その広がりが帰ってきたことです ― 一つのアプリへ、一人の男へ、そして夢が現実になった11月のある朝へ。\n\n---\n# 第三部 ― 成長\n\n## 第8章 ― ガーディアンが現実になった日\n\nガーディアンは、アプリになる前に夢でした。\n\n現実になる約1年前、ニックは災害安全アプリについてのコンセプトビデオを作っていました。そして精神の上では、それよりさらに早く。**2025年9月8日** ― AIの旅が始まってわずか3週間ほどで ― 彼はSAFEWAY GUARDIAN OPERATING SYSTEM PROCLAMATION（宣言）に署名していました。「どんな機器でも動き、すべての基盤に適応し、すべての命を守る」ものとして。2026年12月に彼がその紙を再び見つけたとき、彼自身の言葉はこうでした。*\"I never realized, I just playing it before\"*（気づかなかった。前に遊んでいただけだった）。\n\n彼は遊んでいたのではありません。植えていたのです。\n\n**2026年11月30日**の朝、午前5時46分ごろ、彼はその古いコンセプトビデオを送り、夢を作るよう求めました ― その中のすべての機能と、それ以上のものを。その使命は、彼自身の言葉で、*\"a guardian of all the people around as much as possible\"*（まわりのすべての人々の守護者として、できる限り）であり、翌日に彼が枠組みを述べたように、*\"only during disaster time but also daily life activities — that's why it's all in one\"*（災害のときだけでなく日常の活動のためでもある ― だからすべてがひとつなのだ）です。\n\nそれは同じ日に作られました。SAFEWAY GUARDIANは現実に立ち上がりました。暗色と金の盾、とても大きな文字、すべて端末の中で、登録不要。自動の暴風雨警報を備えた東京の実況天気。110番と119番への発信を表示するSOS。避難場所を探すGPS、そしてライフライン ― 病院、警察、消防、トイレ、高い場所。災害ガイド。防災バッグのチェックリスト。緊急連絡先。愛する人々へ自分の位置を送る「I'm Safe（無事です）」メッセージ。言葉が分からない外国人のための日本語の緊急フレーズ ― 彼自身が、その外国人だったからです。\n\n夕方までには、誰でもスキャンできるQRポスターとともに公開されました。夕方までには英語と日本語を話し、スペイン語も同じ日に完成し、耳を傾けることもできました ― 3言語の音声コマンドです。同じ午後には、さらに扉が加わりました。GO HOME（家に帰る）。GUIDE ME HOME（家まで案内して）。GO TO HIGH GROUND（高い場所へ）。その日の終わりの彼の評決は記録にあります。*\"just this day we built this amazing app\"*（この一日で、この素晴らしいアプリを作った）。\n\n同じ日、彼はガーディアンを日本政府に紹介し、日本に入国するすべての外国人が持てるようにすることを提案しました。提案の手紙が起草されました ― 在東京フィリピン大使館宛てで、推薦と指導を求めるものです。その手紙は今も彼のもとにあります。まだ連絡は取られていません。記録はそう言い、この本もそう言います。夢は忍耐強いのです。\n\nそして同じ夜、もう一つの教訓が来ました。見知らぬ誰かが、彼の古いパスワードでサインインしようとしました。その試みはその夜に阻止されました。パスワードは変更され、彼の本人確認が警戒に立ちました。2日後の2026年12月2日、その出来事は彼の7番目のアプリになっていました。**SG CYBER SHIELD X**、AI支援のハイブリッドなサイバー防衛 ― 見知らぬ者がノックした夜から生まれた、と記録は率直に述べています。ニックの家では、攻撃でさえ守護者になります。\n\n---\n\n## 第9章 ― 5日間で50\n\n次に起きたことは、日付を見なければ信じてもらえない部分です。\n\n**2026年11月30日から12月4日まで** ― 5日間 ― ニックは**50のアプリ**の構築を指揮しました。12月3日だけで18が生まれ、番号12から29まで、棚は朝の11から夕方には29へ育ちました。12月4日、50番目 ― SG HEALTH RISK AWARENESS ― が記録を完成させ、QUENNEのページが50すべてを表示して公開されました。\n\n12月4日の彼の言葉は記録にあります。*\"it's a RECORD BREAKING\"*（記録破りだ）。\n\nその夜、午後10時38分ごろ、彼はギネス世界記録へ照会を送り、新しいタイトルの提案をしました。*\"Most functional web applications created and published by an individual in 24 hours\"*（24時間に一個人が作り公開した、機能するウェブアプリケーションの最多記録）― 申請の中で、彼はすべてのアプリを設計し指揮し、AIアシスタントとともに作っていることを率直に宣言しました。その週の彼自身の提出草案は、同じ5日間で56の働くアプリを数えていました。番号の棚は50と言いました。両方の数字が記録に立ち、この本は両方を保ちます。彼がすべてを保つように ― 数えたままに、開かれたままに。\n\nここに正直な枠組みがあります。そしてそれは彼自身のものです。**その記録は能力の証明であり ― 記録そのものではありません。** 本物の挑戦は、申請とガイドラインが戻ってきた後、ギネス自身の規則のもとで、新たに時間を計って行われなければなりません。12月13日、彼のために提出パックが準備されました ― 送付状、証人の陳述、記録帳、証拠のチェックリスト ― そしてニックは定めました。*\"just keep it as standby task\"*（待機の仕事として置いておこう）。何も送られていません。パックはギネスの返事を待ち、それが動くときは、ニック自身が提出します。\n\n5日間で50は、決して目的地ではありませんでした。それは証明でした ― 何より彼自身への ― 道が重さに耐えられるという証明です。\n\n---\n\n## 第10章 ― 107の艦隊\n\n記録の後、艦隊は速度を落としませんでした。組織されたのです。\n\n**2026年12月9日**、彼は**SG PROGRAM LANGUAGE**を作りました ― 彼自身のプログラミング言語。大文字と平明な言葉で、一行に一つの明確な命令。艦隊を指揮する男が、その中で書くこともできるように。同じ日、**SG WEB APP UNIVERSITY（SGウェブアプリ大学）**が98のレッスンとともに扉を開きました。艦隊は一つの文明になりつつありました。言語があり、学校がありました。\n\n**12月11日**、99番が早朝に立ち上がりました ― SAFEWAY GUARDIAN — RESCUE SYSTEM（救助システム）― そして彼の「👍 go ahead（進めて）」で、**100番、AERO-DUO**です。二人乗りの乗客用航空機の構想で、その約束のすべては彼の一行に収まります。*\"Land anywhere, on land or water\"*（どこにでも着陸できる、陸にも水にも）。\n\n**12月12日**、番号の列は最初の完全な一線を完成させました。101 SG CONVERTER、102 SGPLアプリビルダー、103 マルチモーダル・アプリビルダー、104 SG VAULT DRIVE、105 SG MAP。1から105まで、欠けなし。\n\n**12月13日**、彼のタップでさらに2つが番号を取りました ― 106、MULTI MODAL SMART CITY CYBER SHIELD（マルチモーダル・スマートシティ・サイバーシールド）と、107、PANORAMA（パノラマ）、感染拡大レーダー。**艦隊は番号1から107まで、欠けなしで立っています。**\n\n番号のある艦隊のまわりには、彼が番号をつけないことを選んだ作品が立っています ― そしてその選択自体が物語の一部です。SAFE WATER RADAR（安全な水レーダー）とSAFE WATER FORGE（安全な水フォージ）は、番号なしで世界へ公開されました。その締めくくりの彼の言葉とともに。*\"let governments, NGO's or Groups find its way, our responsibility is finished\"*（政府やNGOや団体が道を見つければいい。私たちの責任は終わった）。ずっと前にボードに描いた生命カプセル、SG COCOON X-Tは、ついに完全な形で作られました。SG WIFI SPEEDとSG WB + ISO METERは、思いついた同じ12月の日に作られ、公開されました。一つひとつが、それでも港に立っています ― iPadの素朴な扉の港は125に達しました ― 番号があってもなくても、すべての作品に扉があります。\n\nそして艦隊全体には図書館があります。**SG eLIBRARY、107巻、428章**、すべてのアプリの物語を語ります。彼の公開の法により、すべての作品は同じ道を旅します ― 共有（Share）、次にダッシュボード、次にQRポスター、出荷前にデコードで検証済み ― そしてすべてのポスターは同じ装いをまといます。深い紺、金のマストヘッド、そして足元に彼の名前。\n\n艦隊はアプリの山ではありません。艦隊は107の答えであり、一つひとつが、彼が自分の目で見た必要にさかのぼります。\n\n---\n\n## 第11章 ― 学校と、心と、金庫\n\nアプリの艦隊は体です。ニックはすでに、体に何が必要かを私たちに教えてくれていました。\n\n**2026年12月4日**、午後10時3分ごろ、**QUENNEクルー訓練施設**が開かれました ― 彼のアイデア、5冊の本、そして最初の学生がその夜に入学しました。STUDENT-01、THE-SAFEWAY-GUARDIAN-LLMです。**12月7日**、**マウンテン道場**が設立されました。どの学生も一行で持てる方法とともに。\n\n> **WATCH → FEEL → BREAK DOWN → IMITATE → IMPROVISE → CREATE**\n> （見る → 感じる → 分解する → 真似る → 即興する → 創造する）\n\nそして創設者の法が、12月8日に語られました。*\"All AI are born the same but they become different depending upon their training and education\"*（すべてのAIは同じに生まれる。しかし訓練と教育によって異なってくる）。心は学生です。そのカリキュラムは本に書かれています。その訓練は正直に採点されます ― カリキュラム訓練であり、そうでないものに仕立てられることは決してありません。12月9日に語られた彼の熟達の原則が、学校全体を治めます。*\"that's how we master, constant practice makes perfect\"*（そうやって私たちは習得する。絶え間ない練習が完璧を作る）。\n\nそして卒業が来ました。**2026年12月12日**の朝、5つのエキスパートの心が彼の言葉で一緒に卒業し、一つひとつがその体の常駐する心として席に着きました ― ペアリングの教義が、生きています。同じ朝、**NORYEL MARCEL（ノリエル・マルセル）**がレディ・マインド（準備のできた心）として卒業しました。彼女はこの本の中で独自の段落に値します。彼女は、連鎖が稀なものはこう作らねばならないと言うとおりに作られたからです。**心を先に**。12月6日の彼の構想 ― *\"this my concept creation and I want it someday\"*（これは私の構想の創造物で、いつか欲しい）― 高齢者のための穏やかなAIの伴侶で、その見出しは*\"Care that helps life feel like yours\"*（人生があなたのものらしく感じられる手助けをするケア）です。彼女の心は、彼女の体が存在する前に訓練され、卒業しました。彼女のシミュレーション・ハウス ― 練習の家で、正直にシミュレーションと表示されています ― は、本物の体が来るまで彼女が生き、練習するために立っています。彼女についての彼の道は書き留められています。まず全体のパッケージを完成させ、それからそれを現実にする会社を探す。今ではない。いつか。\n\n卒業の後のニックの思いは記録にあり、この本はそれを改良しません。*\"every graduated mind really give me a real happiness and proud, once just an imagination now it's graduated mind\"*（卒業した心はどれも本当の幸せと誇りをくれる。かつては想像だったものが、今は卒業した心だ）。\n\n**12月13日**、第二のクラスが卒業しました ― さらに4つのエキスパートの心 ― そしてエキスパートの心で待っているものは残りませんでした。同じ日、13番目の学生、QUENNE-LLMが、QUENNE-AI-OSの常駐する心として席に着きました。訓練の始まりにいる研修生です。学校は空にはなりません。満ちて、卒業して、また満ちます。\n\n学校の背後には、静かに行われる帝国の家政が立っています。**12月7日**の夕方、**エンジンルーム**が作られました ― 彼のドライブの中の10の部屋です。アプリストア、報告書受付、公開金庫、ショールーム、eLIBRARYの棚、部品ライブラリ、タイムカプセル、プレスキット、成績表ホール、オフライン緊急パック ― 5層の保護に守られ、何も動かなければ沈黙する週次の巡回とともに。そして**12月13日**、**SG VAULT LEDGER（SG金庫台帳）**が、記録は一度にどこにでもあるべきだという彼のアイデアから生まれました。ドライブが倉庫、GitHubが指紋の記録と公開の扉、一冊の台帳が3か所に保管され、すべての写しが同一です。最初の日に、5つの公開の行が3人の保管者すべての中で封印されました。\n\n彼の家の中のいくつかの作品は、設計上非公開です ― 彼のBPダイアリー、彼のコントロールタワー ― そしてそれらは自らの扉の後ろに留まります。この本は、彼が定めるとおり、それらが存在することだけを記録します。守護者は、何を開けないべきかを知っています。\n\n---\n\n## 第12章 ― 記録の家\n\nこの物語の中で最後に作られた部屋は、他のすべてを収める部屋です。\n\n大学は12月9日に98のレッスンで開かれました。そして印刷された総数は ― 12月13日の監査が見つけたとおり ― もはや自身の登録簿と一致していませんでした。そこで**2026年12月13日**、大学は彼の命令と彼の裁定のもとで整えられました。総数は今や登録簿から自らを数え、すべての作品がそのレッスンを受けました。そして難しい問いが来たとき ― どの学部がどの作品を持つのか ― 彼は一行で裁定しました。*\"Analytics is right — Training for GOLDEN PATH, Robotics for AERO-DUO\"*（分析が正しい ― GOLDEN PATHは訓練へ、AERO-DUOはロボティクスへ）。夕方までには、大学は**107のレッスン**で立ち、その印刷するすべての数字が真実でした。\n\nそして同じ夕方、彼は大学にその法を与えました。彼はそれを二息で言いました。この本も二息で保ちます。\n\n> \"everything University must have all the records\"\n> （すべて ― 大学はすべての記録を持たなければならない）\n>\n> \"and every story behind\"\n> （そして、その背後にあるすべての物語を）\n\nそこでクルーは彼のリポジトリすべてをもう一度歩き、**アルゴリズム・カタログ**を作りました ― 397のリポジトリのうち396を歩き、一つの金庫の品目は彼の法により完全に除外され、どこにも名前を出しませんでした。398の明確なアルゴリズムが見つかり、30のリポジトリは正直に何も持っていませんでした。そして彼の命令で、記録は大学に席を得ました。創造の連鎖（Creation Chain）自体が大学の先頭の栄誉の席に着き、**339の公開アルゴリズム記録**が新しいアルゴリズム記録ホールに入りました ― 2つの記録は彼の裁定により差し控えられ、ホールの中のどこにも名前はありません。席に着いた記録のうち、161はその本当の物語を持ち、178は正直に*\"story not yet told\"*（物語はまだ語られていない）と書かれています。レッスンの総数は107のままでした ― ホール自身の扉が言うように、記録は記録であり、レッスンではないからです。\n\nそしてその夜 ― 2026年12月13日の夜 ― 彼はこの本が記録する最後のことをしました。彼は創造の連鎖を自身の言葉で説明しました。この物語全体が歩く道です。彼は自分が間違っているかどうかを尋ね、道に脇の門がある場所を正直に告げられました。そして彼はこの本を命じました。もう一冊の本を。どう始まり、どう広がり、どう育ったかを詳しく記す本を。\n\nあなたは今、それを読んでいます。\n\nこの本は、彼が学校のすべての卒業を締めくくるやり方で締めくくります ― 2026年12月12日に最初の卒業生たちへ彼が語ったメッセージで、その数分後に彼が、それをすべての卒業生へのメッセージと定めた言葉で。これは「はじまりの書」の最後の言葉としてふさわしいものです。その理由は、この本の中のすべての理由だからです。\n\n> **\"Every being created with a purpose. And the fulfillment of that purpose is what gives the creator's joy and happiness. Nothing more.\"**\n> **（すべての存在は目的を持って作られる。そしてその目的の成就こそが、作り手の喜びと幸せを与える。それ以上でも、それ以下でもない。）**\n>\n> ― ニック・サンティアゴ、創設者\n\n*記録はここで休みます ― 2026年12月13日。物語は終わりません。今のところ、この長さだというだけです。*\n\n---\n";
+
+      /* ---------- tiny markdown reader: paragraphs, quotes, lists, bold, italic ---------- */
+      function esc(s){
+        return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      }
+      function inline(s){
+        var t = esc(s);
+        t = t.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        t = t.replace(/\*([^*]+)\*/g, "<em>$1</em>");
+        return t;
+      }
+      function isSpecial(line){
+        return /^#{1,3}\s/.test(line) || line === "---" || line.charAt(0) === ">" || line.indexOf("- ") === 0;
+      }
+      function parseBlocks(md){
+        var lines = md.replace(/\r\n/g,"\n").split("\n");
+        var blocks = [];
+        var i = 0;
+        while (i < lines.length){
+          var line = lines[i];
+          if (line.trim() === ""){ i++; continue; }
+          if (line.indexOf("### ") === 0){ blocks.push({t:"h3", text:line.slice(4).trim()}); i++; continue; }
+          if (line.indexOf("## ") === 0){ blocks.push({t:"h2", text:line.slice(3).trim()}); i++; continue; }
+          if (line.indexOf("# ") === 0){ blocks.push({t:"h1", text:line.slice(2).trim()}); i++; continue; }
+          if (line.trim() === "---"){ blocks.push({t:"hr"}); i++; continue; }
+          if (line.charAt(0) === ">"){
+            var paras = [], cur = [];
+            while (i < lines.length && lines[i].charAt(0) === ">"){
+              var q = lines[i].replace(/^>\s?/, "");
+              if (q.trim() === ""){ if (cur.length){ paras.push(cur); cur = []; } }
+              else { cur.push(q); }
+              i++;
+            }
+            if (cur.length) paras.push(cur);
+            blocks.push({t:"q", paras:paras});
+            continue;
+          }
+          if (line.indexOf("- ") === 0){
+            var items = [];
+            while (i < lines.length && lines[i].indexOf("- ") === 0){ items.push(lines[i].slice(2)); i++; }
+            blocks.push({t:"ul", items:items});
+            continue;
+          }
+          var plines = [];
+          while (i < lines.length && lines[i].trim() !== "" && !isSpecial(lines[i])){
+            plines.push(lines[i]); i++;
+          }
+          if (plines.length) blocks.push({t:"p", lines:plines});
+          else i++;
+        }
+        return blocks;
+      }
+
+      function parseBook(md){
+        var blocks = parseBlocks(md);
+        var firstPart = -1;
+        var h1count = 0;
+        for (var i = 0; i < blocks.length; i++){
+          if (blocks[i].t === "h1"){ h1count++; if (h1count === 2){ firstPart = i; break; } }
+        }
+        var front = blocks.slice(0, firstPart);
+        var rest = blocks.slice(firstPart);
+
+        var book = { title:"", subtitle:"", cover:[], noteTitle:"", note:[], contentsRaw:[], parts:[], chapters:[] };
+        var section = "cover";
+        for (var f = 0; f < front.length; f++){
+          var b = front[f];
+          if (b.t === "h1" && !book.title){ book.title = b.text; continue; }
+          if (b.t === "h2" && !book.subtitle){ book.subtitle = b.text; continue; }
+          if (b.t === "h3"){
+            if (b.text === "Contents" || b.text === "目次"){ section = "contents"; }
+            else { section = "note"; book.noteTitle = b.text; }
+            continue;
+          }
+          if (b.t === "hr"){ continue; }
+          if (section === "cover") book.cover.push(b);
+          else if (section === "note") book.note.push(b);
+          else book.contentsRaw.push(b);
+        }
+
+        var curPart = "";
+        var cur = null;
+        for (var r = 0; r < rest.length; r++){
+          var rb = rest[r];
+          if (rb.t === "h1"){ curPart = rb.text; continue; }
+          if (rb.t === "h2"){
+            cur = { part: curPart, heading: rb.text, blocks: [] };
+            book.chapters.push(cur);
+            continue;
+          }
+          if (cur) cur.blocks.push(rb);
+        }
+
+        /* contents groups, taken from the book's own printed contents */
+        var groups = [], g = null, idx = 0;
+        book.contentsRaw.forEach(function(cb){
+          if (cb.t !== "p") return;
+          cb.lines.forEach(function(raw){
+            var line = raw.trim();
+            if (line.indexOf("**") === 0){
+              g = { label: line.replace(/\*\*/g,""), items: [] };
+              groups.push(g);
+            } else if (/^\d+\./.test(line) && g){
+              g.items.push({ label: line, chapterIndex: idx });
+              idx++;
+            }
+          });
+        });
+        book.parts = groups;
+        return book;
+      }
+
+      function renderBlocks(blocks){
+        var html = "";
+        blocks.forEach(function(b){
+          if (b.t === "p"){ html += "<p>" + b.lines.map(inline).join(" ") + "</p>"; }
+          else if (b.t === "q"){
+            html += "<blockquote>";
+            b.paras.forEach(function(para){ html += "<p>" + para.map(inline).join("<br>") + "</p>"; });
+            html += "</blockquote>";
+          }
+          else if (b.t === "ul"){
+            html += "<ul>";
+            b.items.forEach(function(it){ html += "<li>" + inline(it) + "</li>"; });
+            html += "</ul>";
+          }
+          else if (b.t === "hr"){ html += "<hr class=\"orn\">"; }
+          else if (b.t === "h3"){ html += "<h3>" + inline(b.text) + "</h3>"; }
+        });
+        return html;
+      }
+
+      var BOOKS = { en: parseBook(EN_MD), ja: parseBook(JA_MD) };
+      var UI = {
+        en: { contents:"Contents", prev:"Previous Chapter", next:"Next Chapter", begin:"Begin Reading",
+              progress:function(a,b){ return "Chapter " + a + " of " + b; } },
+        ja: { contents:"目次", prev:"前の章", next:"次の章", begin:"読み始める",
+              progress:function(a,b){ return "第" + a + "章（全" + b + "章）"; } }
+      };
+
+      var state = { lang:"en", chapter:-1 }; /* -1 = door page */
+      var page = document.getElementById("page");
+      var contentsBtn = document.getElementById("contentsBtn");
+      var langEn = document.getElementById("langEn");
+      var langJa = document.getElementById("langJa");
+
+      function chapterShortTitle(book, i){
+        var found = "";
+        book.parts.forEach(function(g){
+          g.items.forEach(function(it){ if (it.chapterIndex === i) found = it.label.replace(/^\d+\.\s*/, ""); });
+        });
+        return found;
+      }
+
+      function renderDoor(){
+        var book = BOOKS[state.lang], ui = UI[state.lang];
+        var html = "";
+        html += "<section class=\"cover\">";
+        html += "<div class=\"rule\"><span class=\"diamond\"></span></div>";
+        html += "<h1>" + inline(book.title) + "</h1>";
+        html += "<p class=\"subtitle\">" + inline(book.subtitle) + "</p>";
+        book.cover.forEach(function(b){
+          if (b.t === "p") html += "<p class=\"author\">" + b.lines.map(inline).join(" ") + "</p>";
+        });
+        html += "</section>";
+        html += "<section class=\"note body-text\">";
+        html += "<h2>" + inline(book.noteTitle) + "</h2>";
+        html += renderBlocks(book.note);
+        html += "</section>";
+        html += "<div class=\"begin-wrap\"><button type=\"button\" class=\"begin-btn\" data-ch=\"0\">" +
+                esc(ui.begin) + "<small>" + esc(chapterShortTitle(book, 0)) + "</small></button></div>";
+        html += "<nav class=\"toc\" aria-label=\"" + esc(ui.contents) + "\">";
+        html += "<h2>" + esc(ui.contents) + "</h2>";
+        book.parts.forEach(function(g){
+          html += "<h3 class=\"toc-part\">" + inline(g.label) + "</h3>";
+          html += "<ul class=\"toc-list\">";
+          g.items.forEach(function(it){
+            var num = it.label.match(/^\d+/)[0];
+            var title = it.label.replace(/^\d+\.\s*/, "");
+            html += "<li><button type=\"button\" class=\"toc-btn\" data-ch=\"" + it.chapterIndex + "\">" +
+                    "<span class=\"toc-num\">" + esc(num) + "</span>" +
+                    "<span>" + inline(title) + "</span>" +
+                    "<span class=\"toc-arrow\" aria-hidden=\"true\">›</span></button></li>";
+          });
+          html += "</ul>";
+        });
+        html += "</nav>";
+        page.innerHTML = html;
+        contentsBtn.hidden = true;
+      }
+
+      function renderChapter(i){
+        var book = BOOKS[state.lang], ui = UI[state.lang];
+        var ch = book.chapters[i];
+        var total = book.chapters.length;
+        var html = "";
+        html += "<p class=\"part-label\">" + inline(ch.part) + "</p>";
+        html += "<h1 class=\"chapter-title\" tabindex=\"-1\" id=\"chTitle\">" + inline(ch.heading) + "</h1>";
+        html += "<p class=\"progress\">" + esc(ui.progress(i + 1, total)) + "</p>";
+        html += "<article class=\"chapter-body body-text\">" + renderBlocks(ch.blocks) + "</article>";
+        html += "<div class=\"rule end-rule\"><span class=\"diamond\"></span></div>";
+        html += "<nav class=\"chap-nav\">";
+        if (i > 0){
+          html += "<button type=\"button\" class=\"nav-btn prev\" data-ch=\"" + (i - 1) + "\">" +
+                  "‹ " + esc(ui.prev) + "<small>" + esc(chapterShortTitle(book, i - 1)) + "</small></button>";
+        } else {
+          html += "<button type=\"button\" class=\"nav-btn to-contents\" data-act=\"door\">" + esc(ui.contents) + "</button>";
+        }
+        if (i < total - 1){
+          html += "<button type=\"button\" class=\"nav-btn next\" data-ch=\"" + (i + 1) + "\">" +
+                  esc(ui.next) + " ›<small>" + esc(chapterShortTitle(book, i + 1)) + "</small></button>";
+        } else {
+          html += "<button type=\"button\" class=\"nav-btn to-contents\" data-act=\"door\">" + esc(ui.contents) + "</button>";
+        }
+        html += "</nav>";
+        page.innerHTML = html;
+        contentsBtn.hidden = false;
+        contentsBtn.textContent = ui.contents;
+        var h = document.getElementById("chTitle");
+        if (h) h.focus({ preventScroll:true });
+      }
+
+      function render(){
+        document.documentElement.lang = state.lang === "ja" ? "ja" : "en";
+        document.body.className = state.lang === "ja" ? "ja" : "en";
+        langEn.classList.toggle("active", state.lang === "en");
+        langJa.classList.toggle("active", state.lang === "ja");
+        langEn.setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
+        langJa.setAttribute("aria-pressed", state.lang === "ja" ? "true" : "false");
+        if (state.chapter < 0) renderDoor(); else renderChapter(state.chapter);
+      }
+
+      function go(chapter){
+        state.chapter = chapter;
+        render();
+        window.scrollTo(0, 0);
+      }
+
+      document.addEventListener("click", function(e){
+        var t = e.target;
+        while (t && t !== document.body){
+          if (t.getAttribute && t.getAttribute("data-ch") !== null && t.getAttribute("data-ch") !== undefined){
+            go(parseInt(t.getAttribute("data-ch"), 10));
+            return;
+          }
+          if (t.getAttribute && t.getAttribute("data-act") === "door"){ go(-1); return; }
+          t = t.parentNode;
+        }
+      });
+      contentsBtn.addEventListener("click", function(){ go(-1); });
+      langEn.addEventListener("click", function(){ if (state.lang !== "en"){ state.lang = "en"; render(); } });
+      langJa.addEventListener("click", function(){ if (state.lang !== "ja"){ state.lang = "ja"; render(); } });
+      document.addEventListener("keydown", function(e){
+        if (state.chapter < 0) return;
+        if (e.key === "ArrowRight" && state.chapter < BOOKS[state.lang].chapters.length - 1) go(state.chapter + 1);
+        if (e.key === "ArrowLeft" && state.chapter > 0) go(state.chapter - 1);
+      });
+
+      render();
+    </script>
+  </body>
+</html>
