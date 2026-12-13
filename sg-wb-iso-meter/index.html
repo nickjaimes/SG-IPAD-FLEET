@@ -1,0 +1,1053 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SG WB + ISO Meter</title>
+    <style>
+      :root{
+        --bg:#141311;
+        --bg2:#1d1b17;
+        --panel:#23211c;
+        --panel2:#2a2721;
+        --line:#454034;
+        --ink:#f5efe2;
+        --ink-dim:#cfc6ae;
+        --amber:#f2a81d;
+        --amber-hi:#ffc44d;
+        --amber-ink:#1c1503;
+        --good:#8fd18a;
+        --warn:#ff7a5c;
+        --radius:14px;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        font-size:20px;
+        line-height:1.55;
+        overflow-x:clip;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height:2rem; }
+      .wrap{ max-width:1100px; margin:0 auto; padding:0 18px 40px; }
+
+      /* ---------- top control bar ---------- */
+      .topbar{
+        background:var(--bg2);
+        border-bottom:3px solid var(--amber);
+        padding:12px 18px;
+      }
+      .topbar-in{ max-width:1100px; margin:0 auto; display:flex; flex-wrap:wrap; gap:14px; align-items:center; justify-content:space-between; }
+      .lang-switch{ display:flex; gap:10px; }
+      .lang-btn{
+        font:inherit; font-weight:800; font-size:1.05rem;
+        padding:12px 22px; min-height:52px;
+        border-radius:10px; border:3px solid var(--line);
+        background:var(--panel2); color:var(--ink-dim); cursor:pointer;
+      }
+      .lang-btn[aria-pressed="true"]{
+        background:var(--amber); color:var(--amber-ink); border-color:var(--amber-hi);
+        box-shadow:0 4px 0 #8a5c05;
+      }
+      .privacy-line{ font-size:1.05rem; font-weight:700; color:var(--amber-hi); margin:0; max-width:560px; }
+      @media (min-width:64rem){
+        .topbar{ position:sticky; top:0; z-index:20; }
+      }
+
+      /* ---------- headings ---------- */
+      h1{ font-size:2.35rem; line-height:1.15; margin:26px 0 8px; letter-spacing:.01em; }
+      h1 .amber{ color:var(--amber); }
+      .subtitle{ font-size:1.25rem; color:var(--ink-dim); margin:0 0 6px; max-width:46em; }
+      h2.section-title{ font-size:1.45rem; margin:0 0 12px; color:var(--amber-hi); }
+      section{ margin-top:34px; }
+
+      /* ---------- region switch ---------- */
+      .region-grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+      @media (min-width:44rem){ .region-grid{ grid-template-columns:1fr 1fr; } }
+      .region-btn{
+        font:inherit; text-align:left; cursor:pointer;
+        background:var(--panel); color:var(--ink);
+        border:3px solid var(--line); border-radius:var(--radius);
+        padding:18px 20px; min-height:64px; width:100%;
+      }
+      .region-btn .big{ display:block; font-size:1.5rem; font-weight:900; }
+      .region-btn .small{ display:block; font-size:1.05rem; color:var(--ink-dim); margin-top:2px; }
+      .region-btn[aria-pressed="true"]{
+        border-color:var(--amber); background:var(--panel2);
+        box-shadow:0 0 0 2px var(--amber) inset, 0 5px 0 #6d4a04;
+      }
+      .region-btn[aria-pressed="true"] .big{ color:var(--amber-hi); }
+      .flicker-guide{
+        margin-top:16px; background:var(--panel); border:3px solid var(--amber);
+        border-radius:var(--radius); padding:18px 20px;
+        font-size:1.45rem; font-weight:800; line-height:1.45;
+      }
+
+      /* ---------- pick buttons ---------- */
+      .pick-grid{ display:grid; grid-template-columns:1fr; gap:16px; }
+      @media (min-width:44rem){ .pick-grid{ grid-template-columns:1fr 1fr; } }
+      .pick-btn{
+        font:inherit; cursor:pointer; width:100%;
+        background:var(--amber); color:var(--amber-ink);
+        border:3px solid var(--amber-hi); border-radius:var(--radius);
+        padding:24px 20px; min-height:96px;
+        font-size:1.6rem; font-weight:900; line-height:1.25;
+        box-shadow:0 7px 0 #8a5c05;
+      }
+      .pick-btn:active{ transform:translateY(4px); box-shadow:0 3px 0 #8a5c05; }
+      .pick-btn .small{ display:block; font-size:1.05rem; font-weight:700; margin-top:4px; }
+      .visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+
+      .status-line{ font-size:1.3rem; font-weight:800; color:var(--amber-hi); min-height:1.6em; margin:18px 0 0; }
+      .error-box{
+        margin-top:16px; background:#3a1710; border:3px solid var(--warn);
+        border-radius:var(--radius); padding:20px 22px;
+        font-size:1.5rem; font-weight:900; line-height:1.45; color:#ffd9cf;
+      }
+      .empty-state{
+        margin-top:16px; background:var(--panel); border:3px dashed var(--line);
+        border-radius:var(--radius); padding:26px 22px;
+        font-size:1.3rem; color:var(--ink-dim); text-align:center;
+      }
+
+      /* ---------- results ---------- */
+      .sample-head{ display:flex; flex-wrap:wrap; gap:18px; align-items:flex-start; margin-top:8px; }
+      .sample-thumb{
+        width:220px; max-width:60vw; border-radius:10px; border:3px solid var(--line);
+        background:#000; display:block;
+      }
+      .sample-meta{ font-size:1.2rem; }
+      .sample-meta .kind{ font-size:1.5rem; font-weight:900; color:var(--amber-hi); display:block; }
+      .cards{ display:grid; grid-template-columns:1fr; gap:18px; margin-top:20px; }
+      @media (min-width:44rem){ .cards{ grid-template-columns:1fr 1fr; } }
+      .card{
+        background:var(--panel); border:3px solid var(--line);
+        border-radius:var(--radius); padding:22px;
+      }
+      .card.amber-edge{ border-color:var(--amber); }
+      .card.warn-edge{ border-color:var(--warn); background:#2b1a14; }
+      .card .card-label{ font-size:1.1rem; font-weight:900; letter-spacing:.06em; color:var(--amber-hi); margin:0 0 8px; }
+      .card.warn-edge .card-label{ color:var(--warn); }
+      .card .huge{ font-size:3.1rem; font-weight:900; line-height:1.05; margin:0; }
+      .card .huge .unit{ font-size:1.6rem; color:var(--ink-dim); }
+      .card .big-line{ font-size:1.5rem; font-weight:800; margin:6px 0 0; }
+      .card p{ font-size:1.15rem; margin:10px 0 0; }
+      .card p:first-of-type{ margin-top:8px; }
+      .tint-green{ color:var(--good); font-weight:800; }
+      .tint-magenta{ color:#f2a0d8; font-weight:800; }
+
+      table.settings{ width:100%; border-collapse:collapse; margin-top:14px; font-size:1.3rem; }
+      table.settings th, table.settings td{
+        border:2px solid var(--line); padding:10px 12px; text-align:center;
+      }
+      table.settings th{ background:var(--panel2); color:var(--amber-hi); font-size:1.15rem; }
+      table.settings td{ font-weight:800; }
+
+      .exif-list{ margin:6px 0 0; padding:0; list-style:none; font-size:1.25rem; }
+      .exif-list li{ padding:8px 0; border-bottom:2px solid var(--line); display:flex; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+      .exif-list li:last-child{ border-bottom:none; }
+      .exif-list .k{ color:var(--ink-dim); font-weight:700; }
+      .exif-list .v{ font-weight:900; text-align:right; }
+
+      .conf-badge{
+        display:inline-block; font-size:2rem; font-weight:900;
+        padding:8px 26px; border-radius:999px; margin-top:4px;
+        background:var(--amber); color:var(--amber-ink);
+      }
+      .conf-badge.mid{ background:#c98a2d; }
+      .conf-badge.low{ background:#7a6a4d; color:var(--ink); }
+
+      /* ---------- honesty ---------- */
+      .honesty{
+        margin-top:36px; background:var(--bg2); border:3px solid var(--line);
+        border-radius:var(--radius); padding:22px 24px;
+      }
+      .honesty h2{ font-size:1.45rem; margin:0 0 10px; color:var(--amber-hi); }
+      .honesty p{ font-size:1.25rem; margin:0 0 12px; }
+      .honesty p:last-child{ margin-bottom:0; }
+      [hidden]{ display:none !important; }
+    </style>
+  </head>
+  <body>
+    <div class="topbar">
+      <div class="topbar-in">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" class="lang-btn" id="langEn" aria-pressed="true">ENGLISH</button>
+          <button type="button" class="lang-btn" id="langJa" aria-pressed="false">日本語</button>
+        </div>
+        <p class="privacy-line" data-i18n="privacy"></p>
+      </div>
+    </div>
+
+    <div class="wrap">
+      <h1><span data-i18n="titleA"></span> <span class="amber" data-i18n="titleB"></span></h1>
+      <p class="subtitle" data-i18n="subtitle"></p>
+
+      <section aria-labelledby="regionH">
+        <h2 class="section-title" id="regionH" data-i18n="regionTitle"></h2>
+        <div class="region-grid">
+          <button type="button" class="region-btn" id="regionEast" aria-pressed="true">
+            <span class="big" data-i18n="regionEastBig"></span>
+            <span class="small" data-i18n="regionEastSmall"></span>
+          </button>
+          <button type="button" class="region-btn" id="regionWest" aria-pressed="false">
+            <span class="big" data-i18n="regionWestBig"></span>
+            <span class="small" data-i18n="regionWestSmall"></span>
+          </button>
+        </div>
+        <div class="flicker-guide" id="flickerGuide"></div>
+      </section>
+
+      <section aria-labelledby="pickH">
+        <h2 class="section-title" id="pickH" data-i18n="pickTitle"></h2>
+        <div class="pick-grid">
+          <button type="button" class="pick-btn" id="pickPhotoBtn">
+            <span data-i18n="pickPhoto"></span>
+            <span class="small" data-i18n="pickPhotoSmall"></span>
+          </button>
+          <button type="button" class="pick-btn" id="pickVideoBtn">
+            <span data-i18n="pickVideo"></span>
+            <span class="small" data-i18n="pickVideoSmall"></span>
+          </button>
+        </div>
+        <input class="visually-hidden" type="file" id="photoInput" accept="image/*,.heic,.heif" />
+        <input class="visually-hidden" type="file" id="videoInput" accept="video/*,.mov,.mp4,.m4v" />
+        <p class="status-line" id="statusLine" role="status"></p>
+        <div class="error-box" id="errorBox" hidden></div>
+        <div class="empty-state" id="emptyState" data-i18n="emptyState"></div>
+      </section>
+
+      <section id="results" hidden aria-labelledby="resultsH">
+        <h2 class="section-title" id="resultsH" data-i18n="resultsTitle"></h2>
+        <div class="sample-head">
+          <img class="sample-thumb" id="sampleThumb" alt="" hidden />
+          <video class="sample-thumb" id="sampleVideo" hidden muted playsinline controls></video>
+          <div class="sample-meta">
+            <span class="kind" id="sampleKind"></span>
+            <span id="sampleName"></span><br />
+            <span id="sampleExtra"></span>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card amber-edge">
+            <p class="card-label" data-i18n="verdictWB"></p>
+            <p class="huge"><span id="wbKelvin">—</span><span class="unit"> K</span></p>
+            <p class="big-line"><span data-i18n="presetLabel"></span>: <span id="wbPreset">—</span></p>
+            <p id="wbEstLine"></p>
+            <p id="tintLine"></p>
+          </div>
+
+          <div class="card amber-edge">
+            <p class="card-label" data-i18n="verdictISO"></p>
+            <p class="huge">ISO <span id="isoValue">—</span></p>
+            <p><span data-i18n="venueLabel"></span>: <strong id="venueLevel">—</strong></p>
+            <p data-i18n="isoNote"></p>
+            <table class="settings">
+              <thead>
+                <tr><th data-i18n="tableAperture"></th><th data-i18n="tableShutter"></th></tr>
+              </thead>
+              <tbody>
+                <tr><td>f/2.8</td><td id="sh28">—</td></tr>
+                <tr><td>f/4</td><td id="sh40">—</td></tr>
+                <tr><td>f/5.6</td><td id="sh56">—</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="card" id="flickerCard" hidden>
+            <p class="card-label" data-i18n="flickerCardTitle"></p>
+            <p class="huge" id="flickerShutter">—</p>
+            <p id="flickerCardBody"></p>
+            <p class="big-line" id="videoIsoLine"></p>
+          </div>
+
+          <div class="card" id="mixedCard">
+            <p class="card-label" id="mixedLabel"></p>
+            <p id="mixedBody"></p>
+          </div>
+
+          <div class="card">
+            <p class="card-label" data-i18n="exifTitle"></p>
+            <ul class="exif-list" id="exifList"></ul>
+            <p id="exifNone" data-i18n="exifNone" hidden></p>
+          </div>
+
+          <div class="card">
+            <p class="card-label" data-i18n="confTitle"></p>
+            <span class="conf-badge" id="confBadge">—</span>
+            <p id="confReason"></p>
+          </div>
+        </div>
+      </section>
+
+      <div class="honesty">
+        <h2 data-i18n="honestyTitle"></h2>
+        <p data-i18n="honesty1"></p>
+        <p data-i18n="honesty2"></p>
+      </div>
+    </div>
+
+    <canvas id="workCanvas" class="visually-hidden" width="480" height="480"></canvas>
+
+    <script>
+    "use strict";
+    /* ================= LANGUAGE ================= */
+    var STRINGS = {
+      en: {
+        privacy: "Everything is read on this device. Your photos and clips are never uploaded anywhere.",
+        titleA: "White Balance",
+        titleB: "& ISO Meter",
+        subtitle: "Walk into an unfamiliar venue, take one sample photo or short clip, and this meter reads its light and tells you the settings.",
+        regionTitle: "Your part of Japan — the lights flicker at different speeds",
+        regionEastBig: "East Japan · 50 Hz",
+        regionEastSmall: "Tokyo · Saitama side",
+        regionWestBig: "West Japan · 60 Hz",
+        regionWestSmall: "Osaka · Kyoto side",
+        flickerEast: "Video shutter: use 1/50 or 1/100. This stops flicker bands under lights in East Japan (50 Hz).",
+        flickerWest: "Video shutter: use 1/60 or 1/120. This stops flicker bands under lights in West Japan (60 Hz).",
+        pickTitle: "Give the meter a sample of the venue",
+        pickPhoto: "Pick a Photo",
+        pickPhotoSmall: "JPG from any camera or phone",
+        pickVideo: "Pick a Video Clip",
+        pickVideoSmall: ".mp4 or .mov — a few seconds is enough",
+        emptyState: "No sample yet. Pick a photo or a short clip of the venue, and this meter will read its light and give you the settings.",
+        reading: "Reading the light…",
+        readingVideo: "Reading frames from your clip…",
+        errorFile: "This file could not be read in this browser — try a JPG photo or an .mp4 clip.",
+        resultsTitle: "Your settings",
+        kindPhoto: "Photo sample",
+        kindVideo: "Video sample",
+        sampleFrom: "Sample: ",
+        framesUsed: "{n} frames of the clip were read and averaged.",
+        verdictWB: "WHITE BALANCE — SET THIS",
+        presetLabel: "Preset",
+        kelvinEst: "This Kelvin number is an estimate read from the colours in your sample.",
+        tintNeutral: "Tint: no strong colour cast. Leave the tint in the middle.",
+        tintGreen: "Tint: GREEN cast — the sign of fluorescent lights. On your camera, shift the tint a little toward MAGENTA.",
+        tintMagenta: "Tint: MAGENTA cast. On your camera, shift the tint a little toward GREEN.",
+        verdictISO: "ISO — SET THIS",
+        venueLabel: "Venue light",
+        venueBright: "Bright daylight",
+        venueBrightRoom: "Bright light",
+        venueRoom: "Ordinary room light",
+        venueDim: "Dim hall",
+        venueDark: "Very dark",
+        isoNote: "Picked so a fast lens (f/2.8) holds about 1/125 for stills. The table shows the shutter at this ISO for each aperture.",
+        tableAperture: "Aperture",
+        tableShutter: "Shutter",
+        flickerCardTitle: "VIDEO SHUTTER — FLICKER SAFE",
+        flickerCardBodyEast: "You are set for East Japan (50 Hz). Keep the shutter on one of these two speeds and the lights will not paint moving bands across your video.",
+        flickerCardBodyWest: "You are set for West Japan (60 Hz). Keep the shutter on one of these two speeds and the lights will not paint moving bands across your video.",
+        videoIsoLine: "For video at {shutter} with an f/2.8 lens: ISO {iso}",
+        mixedLabelWarn: "MIXED LIGHT — TWO LIGHTS IN ONE ROOM",
+        mixedLabelOk: "ONE LIGHT — NO FIGHT",
+        mixedBody: "One side of the picture reads {k1} K and another reads {k2} K. Set the white balance for the light that falls on your subject — or for the stronger light ({side}, {k} K). The other side will keep its own colour, and that is normal.",
+        mixedOk: "The whole frame reads about the same colour of light. One white balance setting covers the room.",
+        sideLeft: "the left side",
+        sideRight: "the right side",
+        sideTop: "the top",
+        sideBottom: "the bottom",
+        exifTitle: "WHAT THE CAMERA RECORDED (EXIF)",
+        exifNone: "This file carries no EXIF data, so the meter read the pixels alone. That is fine — the answer above still stands.",
+        exifCamera: "Camera",
+        exifISO: "ISO",
+        exifShutter: "Shutter",
+        exifAperture: "Aperture",
+        exifWB: "White balance",
+        exifAuto: "Auto",
+        exifManual: "Manual",
+        exifNotRecorded: "not recorded",
+        confTitle: "HOW SURE IS THIS READING?",
+        confHigh: "HIGH",
+        confMedium: "MEDIUM",
+        confLow: "LOW",
+        confReasonExif: "The sample carried its camera settings (EXIF) and the light is even — a strong reading.",
+        confReasonVideo: "The reading is averaged over {n} frames of your clip and the light is even — a strong reading.",
+        confReasonPixels: "No EXIF to lean on, so this rests on the pixels alone — still a solid guide.",
+        confReasonMixed: "Two different lights in the frame pull the answer two ways — trust the side your subject stands in.",
+        confReasonDark: "Much of the frame is very dark or blown out, so the pixels say less than usual.",
+        honestyTitle: "Honest words",
+        honesty1: "Your sample already passed through a camera's own auto settings, so this answer is a strong guide, not a lab meter. Set what it says, take one test shot, and check.",
+        honesty2: "Samples come from many cameras — Nikon, Sony, DJI, iPhone — and each one bakes in its own auto white balance. That is one more reason this answer is a guide, not a final word.",
+        presetCandle: "Candlelight",
+        presetTungsten: "Tungsten",
+        presetFluorescent: "Fluorescent",
+        presetDaylight: "Daylight",
+        presetCloudy: "Cloudy",
+        presetShade: "Shade"
+      },
+      ja: {
+        privacy: "すべてこの端末の中で読み取ります。写真やクリップがどこかへ送られることは一切ありません。",
+        titleA: "ホワイトバランス",
+        titleB: "& ISO メーター",
+        subtitle: "初めての会場でも、見本の写真か短いクリップを1つ見せれば、このメーターが光を読んで設定をお知らせします。",
+        regionTitle: "お住まいの地域 — 照明のちらつきは地域で違います",
+        regionEastBig: "東日本 · 50 Hz",
+        regionEastSmall: "東京・埼玉の側",
+        regionWestBig: "西日本 · 60 Hz",
+        regionWestSmall: "大阪・京都の側",
+        flickerEast: "動画のシャッターは 1/50 か 1/100 にしてください。東日本（50 Hz）の照明のちらつき帯を消せます。",
+        flickerWest: "動画のシャッターは 1/60 か 1/120 にしてください。西日本（60 Hz）の照明のちらつき帯を消せます。",
+        pickTitle: "会場の見本を見せてください",
+        pickPhoto: "写真を選ぶ",
+        pickPhotoSmall: "どのカメラ・スマホの JPG でも可",
+        pickVideo: "動画クリップを選ぶ",
+        pickVideoSmall: ".mp4 か .mov — 数秒で十分です",
+        emptyState: "まだ見本がありません。会場の写真か短いクリップを選ぶと、このメーターが光を読んで設定をお知らせします。",
+        reading: "光を読んでいます…",
+        readingVideo: "クリップのフレームを読んでいます…",
+        errorFile: "このファイルはこのブラウザでは読めませんでした — JPG の写真か .mp4 のクリップでお試しください。",
+        resultsTitle: "おすすめ設定",
+        kindPhoto: "写真の見本",
+        kindVideo: "動画の見本",
+        sampleFrom: "見本： ",
+        framesUsed: "クリップの {n} フレームを読んで平均しました。",
+        verdictWB: "ホワイトバランス — これに設定",
+        presetLabel: "プリセット",
+        kelvinEst: "このケルビン数は、見本の色から読み取った推定値です。",
+        tintNeutral: "色かぶり：強いかぶりはありません。色補正は真ん中のままで大丈夫です。",
+        tintGreen: "色かぶり：緑かぶり — 蛍光灯のサインです。カメラの色補正を少しマゼンタ側へ寄せてください。",
+        tintMagenta: "色かぶり：マゼンタかぶりです。カメラの色補正を少し緑側へ寄せてください。",
+        verdictISO: "ISO — これに設定",
+        venueLabel: "会場の明るさ",
+        venueBright: "明るい屋外",
+        venueBrightRoom: "明るい光",
+        venueRoom: "ふつうの室内光",
+        venueDim: "薄暗いホール",
+        venueDark: "とても暗い",
+        isoNote: "明るいレンズ（f/2.8）で静止画がおよそ 1/125 になるよう選んでいます。表は、この ISO での絞りごとのシャッターです。",
+        tableAperture: "絞り",
+        tableShutter: "シャッター",
+        flickerCardTitle: "動画シャッター — ちらつき防止",
+        flickerCardBodyEast: "東日本（50 Hz）の設定です。シャッターをこの2つのどちらかに保てば、照明が動画に動く帯を描くことはありません。",
+        flickerCardBodyWest: "西日本（60 Hz）の設定です。シャッターをこの2つのどちらかに保てば、照明が動画に動く帯を描くことはありません。",
+        videoIsoLine: "動画（{shutter}・f/2.8レンズ）の場合： ISO {iso}",
+        mixedLabelWarn: "ミックス光 — 1つの部屋に2つの光",
+        mixedLabelOk: "光は1つ — 問題なし",
+        mixedBody: "画面の一方が {k1} K、別の側が {k2} K と読みました。被写体に当たる光——または、より強い光（{side}・{k} K）に合わせてホワイトバランスを設定してください。反対側はその色が残りますが、それで正常です。",
+        mixedOk: "画面全体がほぼ同じ色の光です。ホワイトバランスは1つの設定で部屋全体をまかなえます。",
+        sideLeft: "左側",
+        sideRight: "右側",
+        sideTop: "上の方",
+        sideBottom: "下の方",
+        exifTitle: "カメラが記録した情報（EXIF）",
+        exifNone: "このファイルには EXIF データがありません。そのため画素だけを読んで判定しました。それで問題ありません——上の答えはそのまま使えます。",
+        exifCamera: "カメラ",
+        exifISO: "ISO",
+        exifShutter: "シャッター",
+        exifAperture: "絞り",
+        exifWB: "ホワイトバランス",
+        exifAuto: "オート",
+        exifManual: "マニュアル",
+        exifNotRecorded: "記録なし",
+        confTitle: "この読み取りの確かさ",
+        confHigh: "高",
+        confMedium: "中",
+        confLow: "低",
+        confReasonExif: "見本にカメラの設定（EXIF）が残っていて、光も均一でした——確かな読み取りです。",
+        confReasonVideo: "クリップの {n} フレームを平均した読み取りで、光も均一でした——確かな読み取りです。",
+        confReasonPixels: "EXIF がないため、画素だけが頼りです——それでも十分な目安になります。",
+        confReasonMixed: "画面の中に2つの違う光があり、答えが両方に引っ張られます。被写体のいる側を信じてください。",
+        confReasonDark: "画面の多くがとても暗いか、白とびしているため、画素から分かることが少なめです。",
+        honestyTitle: "正直なお話",
+        honesty1: "見本はすでにカメラ自身のオート設定を通ってきています。ですからこの答えは、精密な測定器ではなく、強い目安です。表示どおりに設定して、まず1枚試し撮りして、確かめてください。",
+        honesty2: "見本は Nikon、Sony、DJI、iPhone など、いろいろなカメラから来ます。カメラごとにオートホワイトバランスの焼き込み方が違う——それも、この答えが「目安」である理由の1つです。",
+        presetCandle: "ろうそく光",
+        presetTungsten: "タングステン（電球）",
+        presetFluorescent: "蛍光灯",
+        presetDaylight: "昼光（デイライト）",
+        presetCloudy: "曇り",
+        presetShade: "日陰"
+      }
+    };
+    var lang = "en";
+    var region = "east"; /* "east" = 50 Hz, "west" = 60 Hz */
+    var lastResult = null;
+
+    function t(key) { return STRINGS[lang][key] || STRINGS.en[key] || key; }
+    function fill(key, vars) {
+      var s = t(key);
+      if (vars) { for (var k in vars) { s = s.split("{" + k + "}").join(String(vars[k])); } }
+      return s;
+    }
+    function applyStaticStrings() {
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].innerHTML = t(nodes[i].getAttribute("data-i18n"));
+      }
+      document.getElementById("flickerGuide").textContent =
+        region === "east" ? t("flickerEast") : t("flickerWest");
+    }
+    function setLang(newLang) {
+      lang = newLang;
+      document.documentElement.lang = (lang === "ja") ? "ja" : "en";
+      document.getElementById("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+      document.getElementById("langJa").setAttribute("aria-pressed", lang === "ja" ? "true" : "false");
+      applyStaticStrings();
+      if (lastResult) { renderResult(lastResult); }
+    }
+    function setRegion(newRegion) {
+      region = newRegion;
+      document.getElementById("regionEast").setAttribute("aria-pressed", region === "east" ? "true" : "false");
+      document.getElementById("regionWest").setAttribute("aria-pressed", region === "west" ? "true" : "false");
+      document.getElementById("flickerGuide").textContent =
+        region === "east" ? t("flickerEast") : t("flickerWest");
+      if (lastResult) { renderResult(lastResult); }
+    }
+
+    /* ================= COLOUR SCIENCE ================= */
+    /* Tanner Helland's blackbody approximation: Kelvin -> sRGB (0..255). */
+    function kelvinToRGB(k) {
+      var temp = k / 100, r, g, b;
+      if (temp <= 66) {
+        r = 255;
+        g = 99.4708025861 * Math.log(temp) - 161.1195681661;
+      } else {
+        r = 329.698727446 * Math.pow(temp - 60, -0.1332047592);
+        g = 288.1221695283 * Math.pow(temp - 60, -0.0755148492);
+      }
+      if (temp >= 66) { b = 255; }
+      else if (temp <= 19) { b = 0; }
+      else { b = 138.5177312231 * Math.log(temp - 10) - 305.0447927307; }
+      function clamp(v) { return Math.max(0, Math.min(255, v)); }
+      return [clamp(r), clamp(g), clamp(b)];
+    }
+    var KELVIN_TABLE = [];
+    (function buildTable() {
+      for (var k = 1500; k <= 12000; k += 25) {
+        var rgb = kelvinToRGB(k);
+        if (rgb[1] > 1) { KELVIN_TABLE.push({ k: k, rg: rgb[0] / rgb[1], bg: rgb[2] / rgb[1] }); }
+      }
+    })();
+    /* The sample already went through the camera's own auto white balance,
+       which pulled the colour part-way toward neutral. Stretching the measured
+       cast back out by a fixed factor recovers a closer read of the real light. */
+    var CAST_STRETCH = 2.4;
+    function estimateKelvin(meanR, meanG, meanB) {
+      if (meanG <= 0) { return 5600; }
+      var rg = 1 + (meanR / meanG - 1) * CAST_STRETCH;
+      var bg = 1 + (meanB / meanG - 1) * CAST_STRETCH;
+      var best = 5600, bestDist = Infinity;
+      for (var i = 0; i < KELVIN_TABLE.length; i++) {
+        var e = KELVIN_TABLE[i];
+        var dr = e.rg - rg, db = e.bg - bg;
+        var d = dr * dr * 1.6 + db * db;
+        if (d < bestDist) { bestDist = d; best = e.k; }
+      }
+      return Math.round(best / 50) * 50;
+    }
+    function presetKeyFor(kelvin, greenTint) {
+      if (kelvin < 2700) { return "presetCandle"; }
+      if (kelvin < 3500) { return "presetTungsten"; }
+      if (kelvin < 4900) { return "presetFluorescent"; }
+      if (kelvin < 5900) { return greenTint ? "presetFluorescent" : "presetDaylight"; }
+      if (kelvin < 6900) { return "presetCloudy"; }
+      return "presetShade";
+    }
+
+    /* ================= PIXEL STATISTICS ================= */
+    /* regionStats was folded into analyseCanvas below, which reads the full
+       frame and its four halves from one ImageData pass. */
+    function analyseCanvas(canvas) {
+      var ctx = canvas.getContext("2d");
+      var w = canvas.width, h = canvas.height;
+      var imgData = ctx.getImageData(0, 0, w, h);
+      var d = imgData.data;
+      function stats(x0, y0, x1, y1) {
+        var sumR = 0, sumG = 0, sumB = 0, sumLum = 0, count = 0, cCount = 0;
+        var dark = 0, bright = 0;
+        for (var y = y0; y < y1; y += 2) {
+          for (var x = x0; x < x1; x += 2) {
+            var idx = (y * w + x) * 4;
+            var r = d[idx], g = d[idx + 1], b = d[idx + 2];
+            var lum = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+            count++; sumLum += lum;
+            if (lum < 0.08) { dark++; }
+            if (lum > 0.85) { bright++; }
+            var mx = Math.max(r, g, b);
+            if (lum > 0.06 && mx < 250) { sumR += r; sumG += g; sumB += b; cCount++; }
+          }
+        }
+        if (!cCount) { cCount = 1; }
+        return {
+          meanR: sumR / cCount, meanG: sumG / cCount, meanB: sumB / cCount,
+          meanLum: count ? sumLum / count : 0,
+          darkFrac: count ? dark / count : 0,
+          brightFrac: count ? bright / count : 0
+        };
+      }
+      var hw = Math.floor(w / 2), hh = Math.floor(h / 2);
+      return {
+        full: stats(0, 0, w, h),
+        left: stats(0, 0, hw, h),
+        right: stats(hw, 0, w, h),
+        top: stats(0, 0, w, hh),
+        bottom: stats(0, hh, w, h)
+      };
+    }
+    function averageAnalyses(list) {
+      function avg(get) {
+        var s = 0;
+        for (var i = 0; i < list.length; i++) { s += get(list[i]); }
+        return s / list.length;
+      }
+      function part(name) {
+        return {
+          meanR: avg(function (a) { return a[name].meanR; }),
+          meanG: avg(function (a) { return a[name].meanG; }),
+          meanB: avg(function (a) { return a[name].meanB; }),
+          meanLum: avg(function (a) { return a[name].meanLum; }),
+          darkFrac: avg(function (a) { return a[name].darkFrac; }),
+          brightFrac: avg(function (a) { return a[name].brightFrac; })
+        };
+      }
+      return { full: part("full"), left: part("left"), right: part("right"), top: part("top"), bottom: part("bottom") };
+    }
+
+    /* ================= EXPOSURE MATH ================= */
+    var ISO_STEPS = [100, 125, 160, 200, 250, 320, 400, 500, 640, 800, 1000, 1250, 1600, 2000, 2500, 3200, 4000, 5000, 6400];
+    function snapISO(v) {
+      var best = ISO_STEPS[0];
+      for (var i = 0; i < ISO_STEPS.length; i++) {
+        if (Math.abs(Math.log(ISO_STEPS[i] / v)) < Math.abs(Math.log(best / v))) { best = ISO_STEPS[i]; }
+      }
+      return best;
+    }
+    /* Scene brightness as EV at ISO 100.
+       With EXIF the camera's own exposure gives the true value.
+       Without it, the brightness spread of the pixels gives an estimate. */
+    function sceneEV100(analysis, exif) {
+      if (exif && exif.iso && exif.exposureTime && exif.fNumber) {
+        var evAtISO = Math.log(exif.fNumber * exif.fNumber / exif.exposureTime) / Math.LN2;
+        return evAtISO - Math.log(exif.iso / 100) / Math.LN2;
+      }
+      var f = analysis.full;
+      var ev = 3.5 + f.meanLum * 5 + f.brightFrac * 14;
+      return Math.max(3, Math.min(15, ev));
+    }
+    function isoForShutter(ev100, fNumber, seconds) {
+      /* EV_S = EV100 + log2(S/100) = log2(N^2 / t)  ->  solve for S */
+      var evNeeded = Math.log(fNumber * fNumber / seconds) / Math.LN2;
+      var s = 100 * Math.pow(2, evNeeded - ev100);
+      return snapISO(Math.max(100, Math.min(6400, s)));
+    }
+    function shutterFor(ev100, iso, fNumber) {
+      var evS = ev100 + Math.log(iso / 100) / Math.LN2;
+      return (fNumber * fNumber) / Math.pow(2, evS); /* seconds */
+    }
+    var SHUTTER_STEPS = [30, 15, 8, 4, 2, 1, 1 / 2, 1 / 4, 1 / 8, 1 / 15, 1 / 30, 1 / 60, 1 / 125, 1 / 250, 1 / 500, 1 / 1000, 1 / 2000, 1 / 4000];
+    function formatShutter(seconds) {
+      if (!isFinite(seconds) || seconds <= 0) { return "—"; }
+      var best = SHUTTER_STEPS[0];
+      for (var i = 0; i < SHUTTER_STEPS.length; i++) {
+        if (Math.abs(Math.log(SHUTTER_STEPS[i] / seconds)) < Math.abs(Math.log(best / seconds))) { best = SHUTTER_STEPS[i]; }
+      }
+      if (best >= 1) { return String(Math.round(best)) + "s"; }
+      return "1/" + Math.round(1 / best);
+    }
+    function venueLevelKey(ev100) {
+      if (ev100 >= 12.5) { return "venueBright"; }
+      if (ev100 >= 10) { return "venueBrightRoom"; }
+      if (ev100 >= 7.5) { return "venueRoom"; }
+      if (ev100 >= 5.5) { return "venueDim"; }
+      return "venueDark";
+    }
+
+    /* ================= EXIF READER (JPEG, any maker) ================= */
+    function parseExif(arrayBuffer) {
+      try {
+        var view = new DataView(arrayBuffer);
+        if (view.byteLength < 4 || view.getUint16(0) !== 0xFFD8) { return null; }
+        var offset = 2;
+        var tiffStart = -1;
+        while (offset + 4 <= view.byteLength) {
+          var marker = view.getUint16(offset);
+          if ((marker & 0xFF00) !== 0xFF00) { break; }
+          var code = marker & 0x00FF;
+          if (code === 0xDA || code === 0xD9) { break; } /* start of scan / end */
+          var len = view.getUint16(offset + 2);
+          if (len < 2) { break; }
+          if (code === 0xE1) {
+            var p = offset + 4;
+            if (view.byteLength >= p + 6 &&
+                view.getUint8(p) === 0x45 && view.getUint8(p + 1) === 0x78 &&
+                view.getUint8(p + 2) === 0x69 && view.getUint8(p + 3) === 0x66 &&
+                view.getUint8(p + 4) === 0 && view.getUint8(p + 5) === 0) {
+              tiffStart = p + 6;
+              break;
+            }
+          }
+          offset += 2 + len;
+        }
+        if (tiffStart < 0) { return null; }
+        var little = view.getUint16(tiffStart) === 0x4949;
+        if (!little && view.getUint16(tiffStart) !== 0x4D4D) { return null; }
+        if (view.getUint16(tiffStart + 2, little) !== 42) { return null; }
+        function u16(o) { return view.getUint16(o, little); }
+        function u32(o) { return view.getUint32(o, little); }
+        var TYPE_SIZE = { 1: 1, 2: 1, 3: 2, 4: 4, 5: 8, 7: 1, 9: 4, 10: 8 };
+        function readIFD(ifdOffset) {
+          var out = {};
+          var abs = tiffStart + ifdOffset;
+          if (abs + 2 > view.byteLength) { return out; }
+          var count = u16(abs);
+          for (var i = 0; i < count; i++) {
+            var e = abs + 2 + i * 12;
+            if (e + 12 > view.byteLength) { break; }
+            var tag = u16(e), type = u16(e + 2), num = u32(e + 4);
+            var size = (TYPE_SIZE[type] || 1) * num;
+            var valOff = size <= 4 ? e + 8 : tiffStart + u32(e + 8);
+            out[tag] = { type: type, num: num, off: valOff, inlineOff: e + 8 };
+          }
+          return out;
+        }
+        function entryNum(entry) {
+          if (!entry) { return null; }
+          if (entry.type === 3) { return u16(entry.inlineOff); }
+          if (entry.type === 4) { return u32(entry.inlineOff); }
+          if (entry.type === 9) { return view.getInt32(entry.inlineOff, little); }
+          if (entry.type === 5) {
+            var n = u32(entry.off), d = u32(entry.off + 4);
+            return d ? n / d : null;
+          }
+          if (entry.type === 10) {
+            var n2 = view.getInt32(entry.off, little), d2 = view.getInt32(entry.off + 4, little);
+            return d2 ? n2 / d2 : null;
+          }
+          return null;
+        }
+        function entryStr(entry) {
+          if (!entry || entry.type !== 2) { return null; }
+          var s = "";
+          for (var i = 0; i < entry.num; i++) {
+            var c = view.getUint8(entry.off + i);
+            if (c === 0) { break; }
+            s += String.fromCharCode(c);
+          }
+          return s.replace(/^\s+|\s+$/g, "") || null;
+        }
+        var ifd0 = readIFD(u32(tiffStart + 4));
+        var result = { make: entryStr(ifd0[0x010F]), model: entryStr(ifd0[0x0110]) };
+        var exifPtr = entryNum(ifd0[0x8769]);
+        var exifIFD = exifPtr ? readIFD(exifPtr) : {};
+        result.iso = entryNum(exifIFD[0x8827]) || entryNum(ifd0[0x8827]);
+        result.exposureTime = entryNum(exifIFD[0x829A]);
+        result.fNumber = entryNum(exifIFD[0x829D]);
+        result.whiteBalance = entryNum(exifIFD[0xA403]);
+        if (!result.make && !result.model && !result.iso && !result.exposureTime && !result.fNumber) { return null; }
+        return result;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    /* ================= VERDICT ================= */
+    function buildResult(kind, fileName, analysis, exif, frameCount) {
+      var f = analysis.full;
+      var kelvin = estimateKelvin(f.meanR, f.meanG, f.meanB);
+      var tintRatio = (f.meanG - (f.meanR + f.meanB) / 2) / Math.max(1, (f.meanR + f.meanG + f.meanB) / 3);
+      var tint = tintRatio > 0.035 ? "green" : (tintRatio < -0.035 ? "magenta" : "neutral");
+
+      var kLeft = estimateKelvin(analysis.left.meanR, analysis.left.meanG, analysis.left.meanB);
+      var kRight = estimateKelvin(analysis.right.meanR, analysis.right.meanG, analysis.right.meanB);
+      var kTop = estimateKelvin(analysis.top.meanR, analysis.top.meanG, analysis.top.meanB);
+      var kBottom = estimateKelvin(analysis.bottom.meanR, analysis.bottom.meanG, analysis.bottom.meanB);
+      var dLR = Math.abs(kLeft - kRight), dTB = Math.abs(kTop - kBottom);
+      var mixed = null;
+      if (Math.max(dLR, dTB) >= 700) {
+        if (dLR >= dTB) {
+          mixed = {
+            k1: kLeft, k2: kRight,
+            strongSide: analysis.left.meanLum >= analysis.right.meanLum ? "sideLeft" : "sideRight",
+            strongK: analysis.left.meanLum >= analysis.right.meanLum ? kLeft : kRight
+          };
+        } else {
+          mixed = {
+            k1: kTop, k2: kBottom,
+            strongSide: analysis.top.meanLum >= analysis.bottom.meanLum ? "sideTop" : "sideBottom",
+            strongK: analysis.top.meanLum >= analysis.bottom.meanLum ? kTop : kBottom
+          };
+        }
+      }
+
+      var ev100 = sceneEV100(analysis, exif);
+      var iso = isoForShutter(ev100, 2.8, 1 / 125);
+      var flickerSeconds = region === "east" ? 1 / 50 : 1 / 60;
+      var videoISO = isoForShutter(ev100, 2.8, flickerSeconds);
+
+      var points = 0;
+      if (exif) { points += 2; }
+      if (kind === "video" && frameCount >= 3) { points += 1; }
+      if (!mixed) { points += 1; } else { points -= 2; }
+      var weakPixels = f.darkFrac > 0.5 || f.brightFrac > 0.25;
+      if (weakPixels) { points -= 1; }
+      var confLevel = points >= 3 ? "high" : (points >= 1 ? "medium" : "low");
+      var confReasonKey;
+      if (mixed) { confReasonKey = "confReasonMixed"; }
+      else if (weakPixels && !exif) { confReasonKey = "confReasonDark"; }
+      else if (exif) { confReasonKey = "confReasonExif"; }
+      else if (kind === "video") { confReasonKey = "confReasonVideo"; }
+      else { confReasonKey = "confReasonPixels"; }
+
+      return {
+        kind: kind, fileName: fileName, frameCount: frameCount,
+        kelvin: kelvin, tint: tint,
+        presetKey: presetKeyFor(kelvin, tint === "green"),
+        ev100: ev100, iso: iso, videoISO: videoISO,
+        sh28: shutterFor(ev100, iso, 2.8),
+        sh40: shutterFor(ev100, iso, 4),
+        sh56: shutterFor(ev100, iso, 5.6),
+        venueKey: venueLevelKey(ev100),
+        mixed: mixed, exif: exif,
+        confLevel: confLevel, confReasonKey: confReasonKey
+      };
+    }
+
+    /* ================= RENDERING ================= */
+    function el(id) { return document.getElementById(id); }
+    function renderResult(r) {
+      el("results").hidden = false;
+      el("emptyState").hidden = true;
+      el("sampleKind").textContent = r.kind === "video" ? t("kindVideo") : t("kindPhoto");
+      el("sampleName").textContent = t("sampleFrom") + r.fileName;
+      el("sampleExtra").textContent = r.kind === "video" ? fill("framesUsed", { n: r.frameCount }) : "";
+
+      el("wbKelvin").textContent = r.kelvin.toLocaleString("en-US");
+      el("wbPreset").textContent = t(r.presetKey);
+      el("wbEstLine").textContent = t("kelvinEst");
+      var tintLine = el("tintLine");
+      if (r.tint === "green") { tintLine.innerHTML = "<span class='tint-green'>" + t("tintGreen") + "</span>"; }
+      else if (r.tint === "magenta") { tintLine.innerHTML = "<span class='tint-magenta'>" + t("tintMagenta") + "</span>"; }
+      else { tintLine.textContent = t("tintNeutral"); }
+
+      el("isoValue").textContent = r.iso;
+      el("venueLevel").textContent = t(r.venueKey);
+      el("sh28").textContent = formatShutter(r.sh28);
+      el("sh40").textContent = formatShutter(r.sh40);
+      el("sh56").textContent = formatShutter(r.sh56);
+
+      var flickerCard = el("flickerCard");
+      if (r.kind === "video") {
+        flickerCard.hidden = false;
+        el("flickerShutter").textContent = region === "east" ? "1/50 · 1/100" : "1/60 · 1/120";
+        el("flickerCardBody").textContent = region === "east" ? t("flickerCardBodyEast") : t("flickerCardBodyWest");
+        el("videoIsoLine").textContent = fill("videoIsoLine", {
+          shutter: region === "east" ? "1/50" : "1/60", iso: r.videoISO
+        });
+      } else {
+        flickerCard.hidden = true;
+      }
+
+      var mixedCard = el("mixedCard");
+      if (r.mixed) {
+        mixedCard.className = "card warn-edge";
+        el("mixedLabel").textContent = t("mixedLabelWarn");
+        el("mixedBody").textContent = fill("mixedBody", {
+          k1: r.mixed.k1.toLocaleString("en-US"),
+          k2: r.mixed.k2.toLocaleString("en-US"),
+          side: t(r.mixed.strongSide),
+          k: r.mixed.strongK.toLocaleString("en-US")
+        });
+      } else {
+        mixedCard.className = "card";
+        el("mixedLabel").textContent = t("mixedLabelOk");
+        el("mixedBody").textContent = t("mixedOk");
+      }
+
+      var list = el("exifList");
+      list.innerHTML = "";
+      if (r.exif) {
+        el("exifNone").hidden = true;
+        list.hidden = false;
+        var rows = [];
+        var cam = [r.exif.make, r.exif.model].filter(Boolean).join(" ");
+        /* Make is often repeated inside Model (e.g. "NIKON ... NIKON D7200") — trim that. */
+        if (r.exif.make && r.exif.model && r.exif.model.indexOf(r.exif.make) === 0) { cam = r.exif.model; }
+        if (cam) { rows.push([t("exifCamera"), cam]); }
+        rows.push([t("exifISO"), r.exif.iso ? String(r.exif.iso) : t("exifNotRecorded")]);
+        rows.push([t("exifShutter"), r.exif.exposureTime ? formatShutter(r.exif.exposureTime) : t("exifNotRecorded")]);
+        rows.push([t("exifAperture"), r.exif.fNumber ? "f/" + (Math.round(r.exif.fNumber * 10) / 10) : t("exifNotRecorded")]);
+        rows.push([t("exifWB"), (r.exif.whiteBalance === 0 || r.exif.whiteBalance === 1)
+          ? (r.exif.whiteBalance === 0 ? t("exifAuto") : t("exifManual")) : t("exifNotRecorded")]);
+        for (var i = 0; i < rows.length; i++) {
+          var li = document.createElement("li");
+          var kSpan = document.createElement("span"); kSpan.className = "k"; kSpan.textContent = rows[i][0];
+          var vSpan = document.createElement("span"); vSpan.className = "v"; vSpan.textContent = rows[i][1];
+          li.appendChild(kSpan); li.appendChild(vSpan);
+          list.appendChild(li);
+        }
+      } else {
+        list.hidden = true;
+        el("exifNone").hidden = false;
+      }
+
+      var badge = el("confBadge");
+      badge.textContent = r.confLevel === "high" ? t("confHigh") : (r.confLevel === "medium" ? t("confMedium") : t("confLow"));
+      badge.className = "conf-badge" + (r.confLevel === "medium" ? " mid" : (r.confLevel === "low" ? " low" : ""));
+      el("confReason").textContent = fill(r.confReasonKey, { n: r.frameCount });
+    }
+
+    /* ================= FILE HANDLING ================= */
+    var canvas = el("workCanvas");
+    function setStatus(msg) { el("statusLine").textContent = msg || ""; }
+    function showError() {
+      var box = el("errorBox");
+      box.textContent = t("errorFile");
+      box.hidden = false;
+      setStatus("");
+    }
+    function clearError() { el("errorBox").hidden = true; }
+    function drawToCanvas(source, sw, sh) {
+      var scale = Math.min(1, 480 / Math.max(sw, sh));
+      canvas.width = Math.max(2, Math.round(sw * scale));
+      canvas.height = Math.max(2, Math.round(sh * scale));
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    }
+
+    function handlePhoto(file) {
+      clearError();
+      setStatus(t("reading"));
+      el("sampleVideo").hidden = true;
+      var url = URL.createObjectURL(file);
+      var done = false;
+      var timer = setTimeout(function () {
+        if (!done) { done = true; showError(); }
+      }, 20000);
+      /* EXIF is read from the raw bytes — it works whatever maker wrote them. */
+      var exifPromise = file.arrayBuffer().then(function (buf) { return parseExif(buf); })
+        .catch(function () { return null; });
+      var img = new Image();
+      img.onload = function () {
+        if (done) { return; }
+        try {
+          drawToCanvas(img, img.naturalWidth, img.naturalHeight);
+          var analysis = analyseCanvas(canvas);
+          exifPromise.then(function (exif) {
+            done = true;
+            clearTimeout(timer);
+            setStatus("");
+            var thumb = el("sampleThumb");
+            thumb.src = url;
+            thumb.hidden = false;
+            lastResult = buildResult("photo", file.name, analysis, exif, 1);
+            renderResult(lastResult);
+          });
+        } catch (err) {
+          done = true;
+          clearTimeout(timer);
+          showError();
+        }
+      };
+      img.onerror = function () {
+        if (done) { return; }
+        done = true;
+        clearTimeout(timer);
+        showError();
+      };
+      img.src = url;
+    }
+
+    function handleVideo(file) {
+      clearError();
+      setStatus(t("readingVideo"));
+      el("sampleThumb").hidden = true;
+      var url = URL.createObjectURL(file);
+      var video = el("sampleVideo");
+      video.src = url;
+      video.hidden = false;
+      var done = false;
+      var failTimer = setTimeout(function () {
+        if (!done) { done = true; video.hidden = true; showError(); }
+      }, 25000);
+
+      function fail() {
+        if (done) { return; }
+        done = true;
+        clearTimeout(failTimer);
+        video.hidden = true;
+        showError();
+      }
+      video.onerror = fail;
+
+      video.onloadedmetadata = function () {
+        var duration = video.duration;
+        var fractions;
+        if (isFinite(duration) && duration > 0.5) {
+          fractions = [0.08, 0.3, 0.5, 0.7, 0.92];
+        } else if (isFinite(duration) && duration > 0) {
+          fractions = [0.1, 0.5, 0.9];
+        } else {
+          fractions = null; /* live/unknown length: grab frames by seconds instead */
+        }
+        var analyses = [];
+        var idx = 0;
+        function nextFrame() {
+          if (done) { return; }
+          if (fractions ? idx >= fractions.length : idx >= 3) {
+            done = true;
+            clearTimeout(failTimer);
+            setStatus("");
+            if (!analyses.length) { video.hidden = true; showError(); return; }
+            var avg = averageAnalyses(analyses);
+            lastResult = buildResult("video", file.name, avg, null, analyses.length);
+            renderResult(lastResult);
+            return;
+          }
+          var target = fractions ? duration * fractions[idx] : idx * 1.5;
+          idx++;
+          var seekTimer = setTimeout(function () {
+            video.removeEventListener("seeked", onSeeked);
+            nextFrame(); /* a stuck seek must not hang the meter */
+          }, 6000);
+          function onSeeked() {
+            clearTimeout(seekTimer);
+            video.removeEventListener("seeked", onSeeked);
+            try {
+              if (video.videoWidth > 0) {
+                drawToCanvas(video, video.videoWidth, video.videoHeight);
+                analyses.push(analyseCanvas(canvas));
+              }
+            } catch (err) { /* keep whatever frames we already have */ }
+            nextFrame();
+          }
+          video.addEventListener("seeked", onSeeked);
+          try { video.currentTime = target; } catch (err) { clearTimeout(seekTimer); video.removeEventListener("seeked", onSeeked); nextFrame(); }
+        }
+        /* Some clips only paint a frame after a short play nudge. */
+        var playPromise = video.play();
+        if (playPromise && playPromise.then) {
+          playPromise.then(function () { video.pause(); nextFrame(); })
+            .catch(function () { nextFrame(); });
+        } else {
+          nextFrame();
+        }
+      };
+    }
+
+    /* ================= WIRING ================= */
+    el("langEn").addEventListener("click", function () { setLang("en"); });
+    el("langJa").addEventListener("click", function () { setLang("ja"); });
+    el("regionEast").addEventListener("click", function () { setRegion("east"); });
+    el("regionWest").addEventListener("click", function () { setRegion("west"); });
+    el("pickPhotoBtn").addEventListener("click", function () { el("photoInput").click(); });
+    el("pickVideoBtn").addEventListener("click", function () { el("videoInput").click(); });
+    el("photoInput").addEventListener("change", function () {
+      if (this.files && this.files[0]) { handlePhoto(this.files[0]); }
+      this.value = "";
+    });
+    el("videoInput").addEventListener("change", function () {
+      if (this.files && this.files[0]) { handleVideo(this.files[0]); }
+      this.value = "";
+    });
+    applyStaticStrings();
+    </script>
+  </body>
+</html>
