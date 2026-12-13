@@ -1,0 +1,622 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>SAFE WATER FORGE — Multi-Modal Water Purification</title>
+    <style>
+      :root{
+        --bg:#05262c;
+        --bg-deep:#04191e;
+        --panel:#08333b;
+        --panel-2:#0a4049;
+        --panel-3:#0d4c56;
+        --ink:#f2fbf8;
+        --soft:#c9e8e0;
+        --muted:#9fc9bf;
+        --line:rgba(160,225,210,.28);
+        --accent:#ffb340;
+        --accent-ink:#241500;
+        --water:#5fd8c6;
+        --water-dim:#2e8f80;
+        --radius:18px;
+        --bottom-pad: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        background:linear-gradient(180deg, var(--bg-deep) 0%, var(--bg) 340px, var(--bg) 100%);
+        color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+        font-size:19px;
+        line-height:1.65;
+        padding-bottom:var(--bottom-pad);
+      }
+      button{ min-height:44px; }
+      a{ min-height:44px; }
+      .wrap{ max-width:1120px; margin:0 auto; padding:0 20px 56px; }
+
+      /* ---------- language switch ---------- */
+      .langbar{ display:flex; justify-content:flex-end; padding:14px 0 4px; }
+      .langswitch{ display:inline-flex; border:2px solid var(--line); border-radius:999px; overflow:hidden; background:var(--panel); }
+      .langswitch button{
+        appearance:none; border:0; background:transparent; color:var(--soft);
+        font:inherit; font-size:1rem; font-weight:700; padding:8px 22px; cursor:pointer;
+      }
+      .langswitch button[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+      .langswitch button:focus-visible{ outline:3px solid var(--water); outline-offset:2px; }
+
+      /* ---------- masthead ---------- */
+      .masthead{ text-align:left; padding:26px 0 8px; }
+      .dropmark{ width:54px; height:54px; margin-bottom:10px; }
+      h1{
+        margin:0; font-size:clamp(2.3rem, 6.5vw, 4rem); line-height:1.08; letter-spacing:.01em; font-weight:800;
+      }
+      .subtitle{ margin:10px 0 0; font-size:clamp(1.25rem, 3.4vw, 1.7rem); color:var(--water); font-weight:700; }
+      .concept-banner{
+        margin-top:26px; border:3px solid var(--accent); border-radius:var(--radius);
+        background:#123b2e; background:linear-gradient(180deg,#173f31,#0f352a);
+        padding:20px 22px;
+      }
+      .concept-banner .cb-title{
+        margin:0; font-size:clamp(1.3rem, 3.6vw, 1.7rem); font-weight:800; color:var(--accent); letter-spacing:.02em;
+      }
+      .concept-banner p{ margin:8px 0 0; font-size:1.12rem; color:var(--ink); }
+
+      /* ---------- sections ---------- */
+      section{ margin-top:52px; }
+      h2{ margin:0 0 14px; font-size:clamp(1.7rem, 4.6vw, 2.4rem); line-height:1.2; font-weight:800; }
+      h2 .rule{ display:block; width:72px; height:5px; border-radius:3px; background:var(--accent); margin-top:12px; }
+      .lead{ font-size:1.16rem; color:var(--soft); margin:0 0 14px; }
+      .body-text{ color:var(--soft); margin:0 0 14px; font-size:1.1rem; }
+      .body-text strong, .lead strong{ color:var(--ink); }
+
+      /* ---------- stage cards ---------- */
+      .stage-grid{ display:grid; grid-template-columns:1fr; gap:16px; margin-top:20px; }
+      @media (min-width:760px){ .stage-grid{ grid-template-columns:1fr 1fr; } }
+      .stage-card{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px;
+      }
+      .stage-num{
+        display:inline-flex; align-items:center; justify-content:center;
+        width:52px; height:52px; border-radius:50%;
+        background:var(--panel-3); border:2px solid var(--water-dim);
+        color:var(--water); font-size:1.5rem; font-weight:800; margin-bottom:12px;
+      }
+      .stage-card h3{ margin:0 0 8px; font-size:1.35rem; line-height:1.3; }
+      .stage-card p{ margin:0; color:var(--soft); font-size:1.06rem; }
+
+      /* ---------- walk-through ---------- */
+      .walk{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:24px 22px 26px;
+      }
+      .walk-label{
+        display:inline-block; border:2px solid var(--accent); color:var(--accent);
+        border-radius:999px; padding:4px 16px; font-weight:800; font-size:.98rem; letter-spacing:.03em; margin-bottom:14px;
+      }
+      .walk h3{ margin:0 0 10px; font-size:clamp(1.5rem,4vw,2rem); line-height:1.25; }
+      .pipe{ display:flex; align-items:center; gap:6px; margin:22px 0 6px; flex-wrap:wrap; }
+      .pipe-end{ font-size:.92rem; font-weight:700; color:var(--muted); letter-spacing:.02em; }
+      .pipe-track{ flex:1 1 120px; display:flex; gap:6px; min-width:180px; }
+      .pipe-seg{ flex:1; height:14px; border-radius:7px; background:var(--panel-3); border:1px solid var(--line); transition:background .25s ease; }
+      .pipe-seg.done{ background:var(--water-dim); }
+      .pipe-seg.now{ background:var(--accent); border-color:var(--accent); }
+      .walk-tabs{ display:flex; flex-wrap:wrap; gap:10px; margin:18px 0 20px; }
+      .walk-tabs button{
+        appearance:none; cursor:pointer; font:inherit; font-size:1.02rem; font-weight:700;
+        color:var(--soft); background:var(--panel-2); border:2px solid var(--line);
+        border-radius:999px; padding:8px 18px;
+      }
+      .walk-tabs button[aria-pressed="true"]{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .walk-tabs button:focus-visible, .walk-nav button:focus-visible{ outline:3px solid var(--water); outline-offset:2px; }
+      .walk-panel{ background:var(--bg-deep); border:1px solid var(--line); border-radius:14px; padding:22px; }
+      .walk-count{ margin:0 0 6px; color:var(--accent); font-weight:800; font-size:1rem; letter-spacing:.04em; }
+      .walk-panel h4{ margin:0 0 10px; font-size:1.5rem; line-height:1.3; }
+      .walk-panel p{ margin:0; color:var(--soft); font-size:1.1rem; }
+      .walk-nav{ display:flex; gap:12px; margin-top:20px; flex-wrap:wrap; }
+      .walk-nav button{
+        appearance:none; cursor:pointer; font:inherit; font-size:1.08rem; font-weight:800;
+        border-radius:12px; padding:10px 24px; border:2px solid var(--line);
+        background:var(--panel-2); color:var(--ink);
+      }
+      .walk-nav button.primary{ background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+      .walk-nav button:disabled{ opacity:.38; cursor:default; }
+
+      /* ---------- formats ---------- */
+      .format-grid{ display:grid; grid-template-columns:1fr; gap:16px; margin-top:20px; }
+      @media (min-width:900px){ .format-grid{ grid-template-columns:repeat(3,1fr); } }
+      .format-card{ background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px; }
+      .format-card .glyph{ width:46px; height:46px; margin-bottom:12px; }
+      .format-card h3{ margin:0 0 8px; font-size:1.3rem; line-height:1.3; }
+      .format-card p{ margin:0; color:var(--soft); font-size:1.05rem; }
+
+      /* ---------- examples ---------- */
+      .example-list{ display:grid; grid-template-columns:1fr; gap:16px; margin-top:20px; }
+      @media (min-width:760px){ .example-list{ grid-template-columns:1fr 1fr; } }
+      .example-card{ background:var(--panel); border:1px dashed var(--line); border-radius:var(--radius); padding:22px; }
+      .example-tag{
+        display:inline-block; font-size:.92rem; font-weight:800; letter-spacing:.03em;
+        color:var(--accent-ink); background:var(--accent); border-radius:999px; padding:3px 14px; margin-bottom:12px;
+      }
+      .example-card h3{ margin:0 0 8px; font-size:1.32rem; line-height:1.3; }
+      .example-card p{ margin:0; color:var(--soft); font-size:1.05rem; }
+      .example-fig{
+        margin-top:12px !important; padding:12px 14px; border-radius:12px;
+        background:var(--bg-deep); border:1px solid var(--line); color:var(--ink) !important; font-weight:700;
+      }
+      .example-fig .fig-num{ color:var(--accent); font-size:1.3rem; }
+
+      /* ---------- spec ---------- */
+      .scope-chain{
+        margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px;
+      }
+      .scope-chain p{ margin:0 0 10px; color:var(--soft); font-size:1.08rem; }
+      .scope-flow{ font-size:clamp(1.12rem, 3vw, 1.4rem); font-weight:800; color:var(--ink); line-height:1.7; }
+      .scope-flow .arr{ color:var(--accent); padding:0 2px; }
+
+      /* ---------- partner ---------- */
+      .partner{
+        border:3px solid var(--water-dim); border-radius:var(--radius);
+        background:linear-gradient(180deg, var(--panel-3), var(--panel)); padding:26px 24px;
+      }
+      .partner-label{
+        display:inline-block; font-weight:800; letter-spacing:.04em; font-size:1rem;
+        color:var(--bg-deep); background:var(--water); border-radius:999px; padding:4px 16px; margin-bottom:14px;
+      }
+      .partner h2{ margin-bottom:10px; }
+      .partner h2 a{ color:inherit; text-decoration:underline; text-decoration-color:var(--water); text-decoration-thickness:3px; text-underline-offset:7px; }
+      .partner h2 a:hover, .partner h2 a:focus-visible{ color:var(--water); outline:none; }
+      .partner-line{ font-size:clamp(1.2rem, 3.4vw, 1.5rem); font-weight:800; line-height:1.45; margin:0 0 12px; }
+      .partner-line .finds{ color:var(--water); }
+      .partner-line .cleans{ color:var(--accent); }
+      .partner p{ margin:0; color:var(--soft); font-size:1.1rem; }
+      .partner-open{
+        display:inline-flex; align-items:center; gap:10px; margin-top:20px;
+        text-decoration:none; background:var(--accent); color:var(--accent-ink);
+        font-weight:800; font-size:1.15rem; line-height:1.35; border-radius:12px; padding:12px 26px;
+      }
+      .partner-open:hover, .partner-open:focus-visible{ outline:3px solid var(--water); outline-offset:2px; }
+
+      /* ---------- doors ---------- */
+      .door-list{ display:grid; grid-template-columns:1fr; gap:14px; margin-top:18px; }
+      @media (min-width:760px){ .door-list{ grid-template-columns:repeat(3,1fr); } }
+      .door{
+        display:flex; align-items:center; gap:12px; text-decoration:none;
+        background:var(--panel); border:2px solid var(--line); border-radius:var(--radius);
+        padding:18px 20px; color:var(--ink); font-weight:800; font-size:1.12rem; line-height:1.35;
+      }
+      .door:hover, .door:focus-visible{ border-color:var(--accent); outline:none; }
+      .door .door-arrow{ margin-left:auto; color:var(--accent); font-size:1.4rem; flex:none; }
+
+      /* ---------- footer ---------- */
+      footer{ margin-top:56px; }
+      .honesty{
+        border:3px solid var(--accent); border-radius:var(--radius);
+        background:linear-gradient(180deg,#173f31,#0f352a); padding:22px 24px;
+      }
+      .honesty h2{ font-size:1.4rem; color:var(--accent); margin-bottom:8px; }
+      .honesty h2 .rule{ display:none; }
+      .honesty p{ margin:0; font-size:1.1rem; color:var(--ink); }
+
+      /* ---------- TV widths ---------- */
+      @media (min-width:1600px){
+        body{ font-size:24px; }
+        .wrap{ max-width:1500px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        .pipe-seg{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="langbar">
+        <div class="langswitch" role="group" aria-label="Language / 言語">
+          <button type="button" id="btn-en" aria-pressed="true">EN</button>
+          <button type="button" id="btn-jp" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <!-- 1. Masthead + CONCEPT banner -->
+      <header class="masthead">
+        <svg class="dropmark" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+          <path d="M24 3 C24 3 9 20 9 30 a15 15 0 0 0 30 0 C39 20 24 3 24 3 Z" fill="none" stroke="#5fd8c6" stroke-width="3"/>
+          <path d="M17 30 a7 8 0 0 0 5 7" fill="none" stroke="#ffb340" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        <h1 data-i18n="title">SAFE WATER FORGE</h1>
+        <p class="subtitle" data-i18n="subtitle">Multi-Modal Water Purification</p>
+        <div class="concept-banner">
+          <p class="cb-title" data-i18n="conceptTitle">CONCEPT — DESIGN PAGE ONLY</p>
+          <p data-i18n="conceptText">This is a design concept page. The fleet builds no plant, sells nothing, and endorses nothing.</p>
+        </div>
+      </header>
+
+      <!-- 2. The multi-barrier idea -->
+      <section aria-labelledby="h-barrier">
+        <h2 id="h-barrier"><span data-i18n="barrierTitle">The multi-barrier idea</span><span class="rule" aria-hidden="true"></span></h2>
+        <p class="lead" data-i18n="barrierBody1">A complete package integrates several treatment technologies into one coordinated solution to tackle a wide range of contaminants.</p>
+        <p class="body-text" data-i18n="barrierBody2">Instead of relying on one method, it uses a multi-barrier approach: each stage has a specific job and acts as a backup for the others, so the finished water stays consistent regardless of the source.</p>
+      </section>
+
+      <!-- 3. The four stages -->
+      <section aria-labelledby="h-stages">
+        <h2 id="h-stages"><span data-i18n="stagesTitle">The four stages of the train</span><span class="rule" aria-hidden="true"></span></h2>
+        <p class="lead" data-i18n="stagesIntro">While configurations vary, a comprehensive package typically includes these interconnected stages, in order.</p>
+        <div class="stage-grid">
+          <article class="stage-card">
+            <span class="stage-num" aria-hidden="true">1</span>
+            <h3 data-i18n="s1Title">Pre-treatment</h3>
+            <p data-i18n="s1Body">Removes large debris and protects the downstream units. Includes macro filters, multimedia filtration (sand / anthracite), and activated carbon for chlorine and organics removal.</p>
+          </article>
+          <article class="stage-card">
+            <span class="stage-num" aria-hidden="true">2</span>
+            <h3 data-i18n="s2Title">Primary Purification</h3>
+            <p data-i18n="s2Body">The core technology for dissolved contaminants. Uses Ultrafiltration (UF) for pathogens and colloids, Reverse Osmosis (RO) for dissolved salts, and Ion Exchange for softening.</p>
+          </article>
+          <article class="stage-card">
+            <span class="stage-num" aria-hidden="true">3</span>
+            <h3 data-i18n="s3Title">Disinfection</h3>
+            <p data-i18n="s3Body">Inactivates bacteria and viruses. Common methods are UV sterilization and chemical dosing — chlorine or ozone — for residual protection.</p>
+          </article>
+          <article class="stage-card">
+            <span class="stage-num" aria-hidden="true">4</span>
+            <h3 data-i18n="s4Title">Post-treatment &amp; Polishing</h3>
+            <p data-i18n="s4Body">Ensures final water quality. Includes mineralization to add back healthy minerals and pH adjustment for corrosion control.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. Concept illustration: walk the water -->
+      <section aria-labelledby="h-walk">
+        <h2 id="h-walk"><span data-i18n="walkTitle">Walk the water through the train</span><span class="rule" aria-hidden="true"></span></h2>
+        <div class="walk">
+          <span class="walk-label" data-i18n="walkLabel">CONCEPT ILLUSTRATION</span>
+          <p class="body-text" data-i18n="walkIntro">Follow one stream of raw water through the four stages in order, and see what each stage takes out or does. This shows the order and the jobs of the stages only — it carries no performance figures.</p>
+
+          <div class="pipe" aria-hidden="true">
+            <span class="pipe-end" data-i18n="walkRaw">RAW WATER IN</span>
+            <div class="pipe-track">
+              <div class="pipe-seg" id="seg-0"></div>
+              <div class="pipe-seg" id="seg-1"></div>
+              <div class="pipe-seg" id="seg-2"></div>
+              <div class="pipe-seg" id="seg-3"></div>
+            </div>
+            <span class="pipe-end" data-i18n="walkDone">FINISHED WATER → TO LABORATORY TESTING</span>
+          </div>
+
+          <div class="walk-tabs" role="group" aria-label="Stages">
+            <button type="button" class="walk-tab" data-step="0" aria-pressed="true" data-i18n="w1Tab">Pre-treatment</button>
+            <button type="button" class="walk-tab" data-step="1" aria-pressed="false" data-i18n="w2Tab">Primary Purification</button>
+            <button type="button" class="walk-tab" data-step="2" aria-pressed="false" data-i18n="w3Tab">Disinfection</button>
+            <button type="button" class="walk-tab" data-step="3" aria-pressed="false" data-i18n="w4Tab">Polishing</button>
+          </div>
+
+          <div class="walk-panel" aria-live="polite">
+            <p class="walk-count"><span data-i18n="walkStageWord">Stage</span> <span id="walk-num">1</span> / 4</p>
+            <h4 id="walk-step-title">Pre-treatment</h4>
+            <p id="walk-step-body"></p>
+          </div>
+
+          <div class="walk-nav">
+            <button type="button" id="walk-prev" data-i18n="walkPrev">← Previous stage</button>
+            <button type="button" id="walk-next" class="primary" data-i18n="walkNext">Next stage →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. Delivery formats -->
+      <section aria-labelledby="h-formats">
+        <h2 id="h-formats"><span data-i18n="formatsTitle">Three ways the package is delivered</span><span class="rule" aria-hidden="true"></span></h2>
+        <p class="lead" data-i18n="formatsIntro">These systems are delivered as integrated units to simplify installation and operation.</p>
+        <div class="format-grid">
+          <article class="format-card">
+            <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <rect x="5" y="30" width="38" height="5" rx="2" fill="#ffb340"/>
+              <rect x="10" y="12" width="9" height="18" rx="2" fill="none" stroke="#5fd8c6" stroke-width="3"/>
+              <rect x="24" y="8" width="9" height="22" rx="2" fill="none" stroke="#5fd8c6" stroke-width="3"/>
+              <rect x="36" y="16" width="6" height="14" rx="2" fill="none" stroke="#5fd8c6" stroke-width="3"/>
+            </svg>
+            <h3 data-i18n="f1Title">Skid-mounted</h3>
+            <p data-i18n="f1Body">All components are assembled on a single steel frame. They are pre-piped, pre-wired, and factory-tested for easy plug-and-play installation.</p>
+          </article>
+          <article class="format-card">
+            <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <rect x="4" y="12" width="40" height="24" rx="3" fill="none" stroke="#5fd8c6" stroke-width="3"/>
+              <path d="M13 12 v24 M22 12 v24 M31 12 v24 M40 12 v24" stroke="#5fd8c6" stroke-width="2"/>
+            </svg>
+            <h3 data-i18n="f2Title">Containerized</h3>
+            <p data-i18n="f2Body">The entire treatment plant is built inside a standard shipping container. This offers portability and rapid deployment, especially for remote or temporary sites.</p>
+          </article>
+          <article class="format-card">
+            <svg class="glyph" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+              <path d="M8 8 h32 v10 H8 Z" fill="none" stroke="#5fd8c6" stroke-width="3"/>
+              <path d="M24 18 v8" stroke="#5fd8c6" stroke-width="3"/>
+              <path d="M24 34 C24 34 17 40 17 43 a7 7 0 0 0 14 0 C31 40 24 34 24 34 Z" fill="none" stroke="#ffb340" stroke-width="3"/>
+            </svg>
+            <h3 data-i18n="f3Title">Integrated residential units</h3>
+            <p data-i18n="f3Body">For home use, whole-house filtration, softening, and RO drinking water are combined into one compact unit for under-sink installation.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. Named examples -->
+      <section aria-labelledby="h-examples">
+        <h2 id="h-examples"><span data-i18n="examplesTitle">Named examples from the source package</span><span class="rule" aria-hidden="true"></span></h2>
+        <p class="lead" data-i18n="examplesNote">Each example below is a real company's product named as an example in the source package. It is not the fleet's product, and naming it is not an endorsement.</p>
+        <div class="example-list">
+          <article class="example-card">
+            <span class="example-tag" data-i18n="exampleTag">EXAMPLE — ANOTHER COMPANY'S PRODUCT</span>
+            <h3>Veolia ORION®</h3>
+            <p data-i18n="e1Body">A skid-mounted pharmaceutical-grade system combining softening, RO, and CEDI (continuous electrodeionization), with options for UV and UF.</p>
+          </article>
+          <article class="example-card">
+            <span class="example-tag" data-i18n="exampleTag">EXAMPLE — ANOTHER COMPANY'S PRODUCT</span>
+            <h3 data-i18n="e2Title">Amiad containerized potable water plant</h3>
+            <p data-i18n="e2Body">A plant in a container featuring pH correction, media filtration, UV, and chlorination to treat bore water to drinking standards.</p>
+            <p class="example-fig"><span class="fig-num">68 m³/hr</span> — <span data-i18n="e2Fig">this example's own figure, as given in the source package.</span></p>
+          </article>
+          <article class="example-card">
+            <span class="example-tag" data-i18n="exampleTag">EXAMPLE — ANOTHER COMPANY'S PRODUCT</span>
+            <h3 data-i18n="e3Title">Packaged drinking water plants</h3>
+            <p data-i18n="e3Body">Turnkey systems that handle everything from raw water intake, RO purification, and mineralization, to sealed product packaging.</p>
+          </article>
+          <article class="example-card">
+            <span class="example-tag" data-i18n="exampleTag">EXAMPLE — ANOTHER COMPANY'S PRODUCT</span>
+            <h3>Angel M9</h3>
+            <p data-i18n="e4Body">The home-unit example: whole-house filtration, softening, and RO drinking water in one compact under-sink unit.</p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 7. Specification rule -->
+      <section aria-labelledby="h-spec">
+        <h2 id="h-spec"><span data-i18n="specTitle">The specification rule</span><span class="rule" aria-hidden="true"></span></h2>
+        <p class="lead" data-i18n="specBody">When specifying a complete package, the design must match the raw water analysis and the required finished-water quality. There is no honest one-size plant.</p>
+        <div class="scope-chain">
+          <p data-i18n="specScopeTitle">A proper full scope runs:</p>
+          <div class="scope-flow" data-i18n="specScope">Design → Equipment → Controls integration → Factory testing (FAT) → Installation → Startup</div>
+        </div>
+      </section>
+
+      <!-- 8. Partner panel -->
+      <section aria-labelledby="h-partner">
+        <div class="partner">
+          <span class="partner-label" data-i18n="partnerLabel">PARTNER APP</span>
+          <h2 id="h-partner"><a href="https://nickjaimes.github.io/SG-IPAD-FLEET/safe-water-radar/" target="_blank" rel="noopener noreferrer">SAFE WATER RADAR</a></h2>
+          <p class="partner-line"><span class="finds" data-i18n="partnerLineA">SAFE WATER RADAR FINDS safe water;</span> <span class="cleans" data-i18n="partnerLineB">SAFE WATER FORGE CLEANS unsafe water.</span></p>
+          <p data-i18n="partnerBody">SAFE WATER RADAR is the partner app — the finder half of this pair. It is live now: open it from the door below and see the safe water it finds.</p>
+          <a class="partner-open" href="https://nickjaimes.github.io/SG-IPAD-FLEET/safe-water-radar/" target="_blank" rel="noopener noreferrer"><span data-i18n="partnerOpen">Open SAFE WATER RADAR</span><span aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <!-- 9. Family doors -->
+      <section aria-labelledby="h-doors">
+        <h2 id="h-doors"><span data-i18n="doorsTitle">Family doors</span><span class="rule" aria-hidden="true"></span></h2>
+        <p class="lead" data-i18n="doorsIntro">Visit the fleet's related pages:</p>
+        <div class="door-list">
+          <a class="door" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener noreferrer"><span data-i18n="door1">SAFEWAY GUARDIAN</span><span class="door-arrow" aria-hidden="true">→</span></a>
+          <a class="door" href="https://nickjaimes.github.io/SG-IPAD-FLEET/panorama-outbreak-radar/" target="_blank" rel="noopener noreferrer"><span data-i18n="door2">PANORAMA — Outbreak Radar</span><span class="door-arrow" aria-hidden="true">→</span></a>
+          <a class="door" href="https://nickjaimes.github.io/SG-IPAD-FLEET/multi-modal-smart-city-cyber-shield/" target="_blank" rel="noopener noreferrer"><span data-i18n="door3">MULTI MODAL SMART CITY CYBER SHIELD</span><span class="door-arrow" aria-hidden="true">→</span></a>
+        </div>
+      </section>
+
+      <!-- 10. Footer honesty banner -->
+      <footer>
+        <div class="honesty">
+          <h2 data-i18n="footerTitle">Honesty banner</h2>
+          <p data-i18n="footerBody">Concept only. Named products are other companies' examples. Purified output is never guaranteed safe — finished water is confirmed by laboratory testing. This page is screening / design level only.</p>
+        </div>
+      </footer>
+
+    </div>
+
+    <script>
+      var STRINGS = {
+        en: {
+          title: "SAFE WATER FORGE",
+          subtitle: "Multi-Modal Water Purification",
+          conceptTitle: "CONCEPT — DESIGN PAGE ONLY",
+          conceptText: "This is a design concept page. The fleet builds no plant, sells nothing, and endorses nothing.",
+          barrierTitle: "The multi-barrier idea",
+          barrierBody1: "A complete package integrates several treatment technologies into one coordinated solution to tackle a wide range of contaminants.",
+          barrierBody2: "Instead of relying on one method, it uses a multi-barrier approach: each stage has a specific job and acts as a backup for the others, so the finished water stays consistent regardless of the source.",
+          stagesTitle: "The four stages of the train",
+          stagesIntro: "While configurations vary, a comprehensive package typically includes these interconnected stages, in order.",
+          s1Title: "Pre-treatment",
+          s1Body: "Removes large debris and protects the downstream units. Includes macro filters, multimedia filtration (sand / anthracite), and activated carbon for chlorine and organics removal.",
+          s2Title: "Primary Purification",
+          s2Body: "The core technology for dissolved contaminants. Uses Ultrafiltration (UF) for pathogens and colloids, Reverse Osmosis (RO) for dissolved salts, and Ion Exchange for softening.",
+          s3Title: "Disinfection",
+          s3Body: "Inactivates bacteria and viruses. Common methods are UV sterilization and chemical dosing — chlorine or ozone — for residual protection.",
+          s4Title: "Post-treatment & Polishing",
+          s4Body: "Ensures final water quality. Includes mineralization to add back healthy minerals and pH adjustment for corrosion control.",
+          walkTitle: "Walk the water through the train",
+          walkLabel: "CONCEPT ILLUSTRATION",
+          walkIntro: "Follow one stream of raw water through the four stages in order, and see what each stage takes out or does. This shows the order and the jobs of the stages only — it carries no performance figures.",
+          walkRaw: "RAW WATER IN",
+          walkDone: "FINISHED WATER → TO LABORATORY TESTING",
+          walkStageWord: "Stage",
+          walkPrev: "← Previous stage",
+          walkNext: "Next stage →",
+          w1Tab: "Pre-treatment",
+          w1Title: "Pre-treatment",
+          w1Body: "The raw water first meets macro filters and multimedia filtration (sand / anthracite), which take out large debris. Activated carbon then removes chlorine and organics. The water leaves this stage clearer — and the units downstream are protected.",
+          w2Tab: "Primary Purification",
+          w2Title: "Primary Purification",
+          w2Body: "Now the core purification begins. Ultrafiltration (UF) takes out pathogens and colloids. Reverse Osmosis (RO) takes out dissolved salts. Ion Exchange softens the water.",
+          w3Tab: "Disinfection",
+          w3Title: "Disinfection",
+          w3Body: "Next, UV sterilization inactivates bacteria and viruses. Chemical dosing — chlorine or ozone — adds residual protection that keeps working after this stage.",
+          w4Tab: "Polishing",
+          w4Title: "Post-treatment & Polishing",
+          w4Body: "Finally, mineralization adds back healthy minerals, and pH adjustment gives corrosion control. The finished water now goes to laboratory testing — only testing confirms whether finished water is fit to drink.",
+          formatsTitle: "Three ways the package is delivered",
+          formatsIntro: "These systems are delivered as integrated units to simplify installation and operation.",
+          f1Title: "Skid-mounted",
+          f1Body: "All components are assembled on a single steel frame. They are pre-piped, pre-wired, and factory-tested for easy plug-and-play installation.",
+          f2Title: "Containerized",
+          f2Body: "The entire treatment plant is built inside a standard shipping container. This offers portability and rapid deployment, especially for remote or temporary sites.",
+          f3Title: "Integrated residential units",
+          f3Body: "For home use, whole-house filtration, softening, and RO drinking water are combined into one compact unit for under-sink installation.",
+          examplesTitle: "Named examples from the source package",
+          examplesNote: "Each example below is a real company's product named as an example in the source package. It is not the fleet's product, and naming it is not an endorsement.",
+          exampleTag: "EXAMPLE — ANOTHER COMPANY'S PRODUCT",
+          e1Body: "A skid-mounted pharmaceutical-grade system combining softening, RO, and CEDI (continuous electrodeionization), with options for UV and UF.",
+          e2Title: "Amiad containerized potable water plant",
+          e2Body: "A plant in a container featuring pH correction, media filtration, UV, and chlorination to treat bore water to drinking standards.",
+          e2Fig: "this example's own figure, as given in the source package.",
+          e3Title: "Packaged drinking water plants",
+          e3Body: "Turnkey systems that handle everything from raw water intake, RO purification, and mineralization, to sealed product packaging.",
+          e4Body: "The home-unit example: whole-house filtration, softening, and RO drinking water in one compact under-sink unit.",
+          specTitle: "The specification rule",
+          specBody: "When specifying a complete package, the design must match the raw water analysis and the required finished-water quality. There is no honest one-size plant.",
+          specScopeTitle: "A proper full scope runs:",
+          specScope: "Design → Equipment → Controls integration → Factory testing (FAT) → Installation → Startup",
+          partnerLabel: "PARTNER APP",
+          partnerLineA: "SAFE WATER RADAR FINDS safe water;",
+          partnerLineB: "SAFE WATER FORGE CLEANS unsafe water.",
+          partnerBody: "SAFE WATER RADAR is the partner app — the finder half of this pair. It is live now: open it from the door below and see the safe water it finds.",
+          partnerOpen: "Open SAFE WATER RADAR",
+          doorsTitle: "Family doors",
+          doorsIntro: "Visit the fleet's related pages:",
+          door1: "SAFEWAY GUARDIAN",
+          door2: "PANORAMA — Outbreak Radar",
+          door3: "MULTI MODAL SMART CITY CYBER SHIELD",
+          footerTitle: "Honesty banner",
+          footerBody: "Concept only. Named products are other companies' examples. Purified output is never guaranteed safe — finished water is confirmed by laboratory testing. This page is screening / design level only."
+        },
+        jp: {
+          title: "SAFE WATER FORGE",
+          subtitle: "マルチモーダル水浄化システム",
+          conceptTitle: "コンセプト — 設計ページのみ",
+          conceptText: "これは設計コンセプトのページです。本フリートはプラントを建設しません。何も販売しません。何も推奨しません。",
+          barrierTitle: "多重バリアの考え方",
+          barrierBody1: "完全パッケージは、複数の処理技術を1つの連携したソリューションに統合し、幅広い汚染物質に対応します。",
+          barrierBody2: "1つの方法だけに頼るのではなく、多重バリア方式を使います。各段階には固有の役割があり、互いのバックアップとして働くため、水源が変わっても仕上がりの水は安定します。",
+          stagesTitle: "処理トレインの4段階",
+          stagesIntro: "構成はさまざまですが、総合的なパッケージには通常、次の相互接続された段階がこの順序で含まれます。",
+          s1Title: "前処理",
+          s1Body: "大きなゴミを取り除き、下流の装置を守ります。マクロフィルター、多層ろ過（砂／アンスラサイト）、塩素と有機物を除去する活性炭を含みます。",
+          s2Title: "主浄化",
+          s2Body: "溶存汚染物質に対応する中核技術です。病原体とコロイドには限外ろ過（UF）、溶存塩類には逆浸透（RO）、軟化にはイオン交換を使います。",
+          s3Title: "消毒",
+          s3Body: "細菌とウイルスを不活化します。一般的な方法はUV殺菌と、残留保護のための薬品注入（塩素またはオゾン）です。",
+          s4Title: "後処理と仕上げ",
+          s4Body: "最終的な水質を整えます。健康に良いミネラルを戻すミネラル化と、腐食防止のためのpH調整を含みます。",
+          walkTitle: "水と一緒にトレインを歩く",
+          walkLabel: "コンセプト・イラストレーション",
+          walkIntro: "1本の原水の流れを追って、4段階を順番に進み、各段階が何を取り除き、何をするのかを見てみましょう。これは段階の順序と役割を示すもので、性能数値は一切含みません。",
+          walkRaw: "原水が入る",
+          walkDone: "仕上がった水 → 検査機関の試験へ",
+          walkStageWord: "段階",
+          walkPrev: "← 前の段階",
+          walkNext: "次の段階 →",
+          w1Tab: "前処理",
+          w1Title: "前処理",
+          w1Body: "原水はまずマクロフィルターと多層ろ過（砂／アンスラサイト）を通り、大きなゴミが取り除かれます。次に活性炭が塩素と有機物を取り除きます。この段階を出る水はより澄み、下流の装置が守られます。",
+          w2Tab: "主浄化",
+          w2Title: "主浄化",
+          w2Body: "ここから中核の浄化が始まります。限外ろ過（UF）が病原体とコロイドを取り除きます。逆浸透（RO）が溶存塩類を取り除きます。イオン交換が水を軟化します。",
+          w3Tab: "消毒",
+          w3Title: "消毒",
+          w3Body: "次にUV殺菌が細菌とウイルスを不活化します。薬品注入（塩素またはオゾン）が残留保護を加え、この段階の後も働き続けます。",
+          w4Tab: "仕上げ",
+          w4Title: "後処理と仕上げ",
+          w4Body: "最後に、ミネラル化で健康に良いミネラルを戻し、pH調整で腐食を防ぎます。仕上がった水は次に検査機関の試験へ進みます。飲用に適するかどうかを確認できるのは試験だけです。",
+          formatsTitle: "パッケージの3つの納入形態",
+          formatsIntro: "これらのシステムは、設置と運用を簡単にするために、統合ユニットとして納入されます。",
+          f1Title: "スキッドマウント型",
+          f1Body: "すべての構成機器が1つの鋼製フレームに組み付けられます。配管と配線は済み、工場試験も完了しているため、プラグアンドプレイで簡単に設置できます。",
+          f2Title: "コンテナ型",
+          f2Body: "処理プラント全体が標準的な輸送コンテナの中に組み込まれます。可搬性に優れ、特に遠隔地や仮設現場で迅速に展開できます。",
+          f3Title: "一体型住宅用ユニット",
+          f3Body: "家庭用として、全館ろ過、軟化、RO飲料水を1つのコンパクトなユニットにまとめ、シンク下に設置します。",
+          examplesTitle: "出典パッケージに挙げられた実例",
+          examplesNote: "以下の各実例は、出典パッケージの中で実例として名前が挙げられた実在企業の製品です。本フリートの製品ではなく、名前を挙げることは推奨を意味しません。",
+          exampleTag: "実例 — 他社の製品",
+          e1Body: "軟化、RO、CEDI（連続電気脱イオン）を組み合わせ、UVとUFのオプションを持つ、スキッドマウント型の医薬品グレードシステムです。",
+          e2Title: "Amiad コンテナ型飲料水プラント",
+          e2Body: "pH補正、メディアろ過、UV、塩素処理を備え、井戸水を飲料基準まで処理するコンテナ型プラントです。",
+          e2Fig: "出典パッケージに記載された、この実例自体の数値です。",
+          e3Title: "パッケージ型飲料水プラント",
+          e3Body: "原水の取水からRO浄化、ミネラル化、密封包装まで、すべてを扱うターンキーシステムです。",
+          e4Body: "家庭用の実例です。全館ろ過、軟化、RO飲料水を1つのコンパクトなシンク下ユニットにまとめています。",
+          specTitle: "仕様決定のルール",
+          specBody: "完全パッケージを指定するとき、設計は原水の分析結果と、求められる仕上がり水質に合っていなければなりません。万能なプラントは正直には存在しません。",
+          specScopeTitle: "適切な全範囲は次の順序で進みます：",
+          specScope: "設計 → 機器 → 制御統合 → 工場試験（FAT）→ 設置 → 起動",
+          partnerLabel: "パートナーアプリ",
+          partnerLineA: "SAFE WATER RADAR は安全な水を「見つけ」ます；",
+          partnerLineB: "SAFE WATER FORGE は安全でない水を「きれいに」します。",
+          partnerBody: "SAFE WATER RADAR はパートナーアプリであり、このペアの「見つける」側です。現在公開中です。下の扉から開いて、見つけた安全な水をご覧ください。",
+          partnerOpen: "SAFE WATER RADAR を開く",
+          doorsTitle: "ファミリーへの扉",
+          doorsIntro: "フリートの関連ページをご覧ください：",
+          door1: "SAFEWAY GUARDIAN",
+          door2: "PANORAMA — Outbreak Radar",
+          door3: "MULTI MODAL SMART CITY CYBER SHIELD",
+          footerTitle: "正直バナー",
+          footerBody: "コンセプトのみです。名前のある製品は他社の実例です。浄化した水が安全である保証は決してありません。仕上がった水は検査機関の試験によって確認されます。このページはスクリーニング／設計レベルのみです。"
+        }
+      };
+
+      var lang = "en";
+      var step = 0;
+      var WALK_KEYS = [
+        { title: "w1Title", body: "w1Body" },
+        { title: "w2Title", body: "w2Body" },
+        { title: "w3Title", body: "w3Body" },
+        { title: "w4Title", body: "w4Body" }
+      ];
+
+      function applyLang(next) {
+        lang = next;
+        document.documentElement.lang = (lang === "jp") ? "ja" : "en";
+        document.getElementById("btn-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        document.getElementById("btn-jp").setAttribute("aria-pressed", lang === "jp" ? "true" : "false");
+        var dict = STRINGS[lang];
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key] !== undefined) nodes[i].textContent = dict[key];
+        }
+        renderStep();
+      }
+
+      function renderStep() {
+        var dict = STRINGS[lang];
+        document.getElementById("walk-num").textContent = String(step + 1);
+        document.getElementById("walk-step-title").textContent = dict[WALK_KEYS[step].title];
+        document.getElementById("walk-step-body").textContent = dict[WALK_KEYS[step].body];
+        var tabs = document.querySelectorAll(".walk-tab");
+        for (var i = 0; i < tabs.length; i++) {
+          tabs[i].setAttribute("aria-pressed", i === step ? "true" : "false");
+          var seg = document.getElementById("seg-" + i);
+          seg.className = "pipe-seg" + (i < step ? " done" : (i === step ? " now" : ""));
+        }
+        document.getElementById("walk-prev").disabled = (step === 0);
+        document.getElementById("walk-next").disabled = (step === WALK_KEYS.length - 1);
+      }
+
+      function goStep(n) {
+        step = Math.max(0, Math.min(WALK_KEYS.length - 1, n));
+        renderStep();
+      }
+
+      document.getElementById("btn-en").addEventListener("click", function () { applyLang("en"); });
+      document.getElementById("btn-jp").addEventListener("click", function () { applyLang("jp"); });
+      document.getElementById("walk-prev").addEventListener("click", function () { goStep(step - 1); });
+      document.getElementById("walk-next").addEventListener("click", function () { goStep(step + 1); });
+      var tabNodes = document.querySelectorAll(".walk-tab");
+      for (var t = 0; t < tabNodes.length; t++) {
+        tabNodes[t].addEventListener("click", function () { goStep(parseInt(this.getAttribute("data-step"), 10)); });
+      }
+
+      applyLang("en");
+    </script>
+  </body>
+</html>
