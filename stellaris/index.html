@@ -180,6 +180,11 @@
   .tile-open{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;background:var(--ink);
     color:var(--bg);text-decoration:none;font-weight:800;font-size:16px;padding:9px 18px;border-radius:8px}
   .tile-open:hover{background:var(--teal);color:#fff}
+  .tile.featured{border-color:var(--teal);background:var(--panel2)}
+  .tile-glyph{font-size:34px;line-height:1.1}
+  .tile-motto{font-style:italic;font-weight:700;color:var(--gold);font-size:17px;margin:0}
+  @media (prefers-color-scheme: dark){ .tile-motto{color:var(--gold2)} }
+  .tile-desc{color:var(--ink2);font-size:16.5px;margin:0}
 
   /* ---------- SG Utilities ---------- */
   :root{ --term-green:#1e7d4f; --ok:#1e7d4f; }
@@ -760,7 +765,7 @@
   <section id="dock">
     <div class="sec-head">
       <p class="kicker">The Fleet</p>
-      <h2>The Fleet Dock — 104 strong</h2>
+      <h2>The Fleet Dock — 108 strong</h2>
       <p class="lede">Every other app of the fleet, docked inside STELLARIS. Tap OPEN and step straight into any of Nick's published works.</p>
     </div>
     <div class="dock-grid" id="dockGrid"></div>
@@ -929,7 +934,8 @@
     [72,"ORGANOS","https://nickjaimes.github.io/SG-IPAD-FLEET/organos/"],
     [73,"SG-STALLION-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-stallion-os/"],
     [74,"SG-HIS-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-his-os/"],
-    [75,"QUENNE-Space-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-space-os/"]
+    [75,"QUENNE-Space-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-space-os/"],
+    [108,"MY TUTOR","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tutor/","Every page becomes a lesson.","Photograph a book page, pick a topic, or paste your own text — MY TUTOR turns it into a full lesson with key points, new words, practice questions, a test, flashcards and a study plan, at your level, for any subject. It teaches only from your page's own words. Free, on your device, no sign-up.","📚"]
   ];
   var grid = document.getElementById("dockGrid");
   var frag = document.createDocumentFragment();
@@ -939,15 +945,35 @@
     var num = document.createElement("span");
     num.className = "tile-num";
     num.textContent = "№ " + item[0];
+    tile.appendChild(num);
+    if (item[5]) {
+      tile.classList.add("featured");
+      var glyph = document.createElement("span");
+      glyph.className = "tile-glyph";
+      glyph.setAttribute("aria-hidden", "true");
+      glyph.textContent = item[5];
+      tile.appendChild(glyph);
+    }
     var name = document.createElement("h3");
     name.className = "tile-name";
     name.textContent = item[1];
+    tile.appendChild(name);
+    if (item[3]) {
+      var motto = document.createElement("p");
+      motto.className = "tile-motto";
+      motto.textContent = "“" + item[3] + "”";
+      tile.appendChild(motto);
+    }
+    if (item[4]) {
+      var desc = document.createElement("p");
+      desc.className = "tile-desc";
+      desc.textContent = item[4];
+      tile.appendChild(desc);
+    }
     var link = document.createElement("a");
     link.className = "tile-open";
     link.href = item[2];
     link.textContent = "OPEN →";
-    tile.appendChild(num);
-    tile.appendChild(name);
     tile.appendChild(link);
     frag.appendChild(tile);
   });
