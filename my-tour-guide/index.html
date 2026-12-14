@@ -1,0 +1,646 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>MY TOUR GUIDE</title>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #081426;
+    background: -webkit-linear-gradient(top, #0B1E3C 0%, #081426 60%, #060F1E 100%);
+    background: linear-gradient(180deg, #0B1E3C 0%, #081426 60%, #060F1E 100%);
+    color: #FFF6DC;
+    font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 20px; line-height: 1.6;
+    padding-bottom: 40px;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    overflow-x: clip;
+  }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 48px; }
+  .wrap { max-width: 1020px; margin: 0 auto; padding: 18px 16px 30px 16px; }
+  .topbar { text-align: center; padding: 10px 4px 4px 4px; }
+  .appname { font-size: 44px; line-height: 1.1; font-weight: 900; letter-spacing: 2px; color: #FFD34D; margin: 6px 0 4px 0; text-shadow: 0 3px 0 #7A5A00, 0 6px 18px rgba(0,0,0,.5); }
+  .tagline { font-size: 21px; color: #EDE3C2; margin: 0 0 14px 0; font-weight: 600; }
+  .langrow { text-align: center; margin: 10px 0 16px 0; }
+  .langrow .lbl { display:block; font-size: 17px; color:#CBBF96; margin-bottom: 8px; font-weight:700; letter-spacing:1px; }
+  .btn {
+    display: inline-block; border: 3px solid #FFE9A8; border-radius: 16px;
+    background: #1D4ED8; background: -webkit-linear-gradient(top, #2E6BF0, #173F9E); background: linear-gradient(180deg, #2E6BF0, #173F9E);
+    color: #FFFFFF; font-size: 21px; font-weight: 800; line-height: 1.3;
+    padding: 16px 22px; cursor: pointer; text-align: center;
+    box-shadow: 0 6px 0 #0A2560, 0 10px 18px rgba(0,0,0,.45);
+    -webkit-tap-highlight-color: transparent; text-decoration: none; min-width: 44px;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0A2560, 0 4px 8px rgba(0,0,0,.4); }
+  .btn:focus, a.btn:focus { outline: 4px solid #FFD34D; outline-offset: 3px; }
+  .btn.gold { background: #FFC93C; background: -webkit-linear-gradient(top, #FFE066, #F0A500); background: linear-gradient(180deg, #FFE066, #F0A500); color: #231A00; border-color: #FFF3C4; box-shadow: 0 6px 0 #8A5E00, 0 10px 18px rgba(0,0,0,.45); }
+  .btn.gold:active { box-shadow: 0 2px 0 #8A5E00, 0 4px 8px rgba(0,0,0,.4); }
+  .btn.soft { background: #16305C; background: -webkit-linear-gradient(top, #1E4179, #12294D); background: linear-gradient(180deg, #1E4179, #12294D); border-color: #5B7DB8; box-shadow: 0 6px 0 #081A38, 0 10px 18px rgba(0,0,0,.4); color: #FFF6DC; }
+  .btn.soft:active { box-shadow: 0 2px 0 #081A38, 0 4px 8px rgba(0,0,0,.35); }
+  .btn.on { background: #FFC93C; background: -webkit-linear-gradient(top, #FFE066, #F0A500); background: linear-gradient(180deg, #FFE066, #F0A500); color: #231A00; border-color: #FFF3C4; box-shadow: 0 6px 0 #8A5E00, 0 10px 18px rgba(0,0,0,.45); }
+  .btn.big { display: block; width: 100%; font-size: 25px; padding: 22px 20px; border-radius: 20px; }
+  .btn.small { font-size: 18px; padding: 12px 16px; }
+  .honest { background: #0E2A1E; border: 3px solid #2E9E6B; border-radius: 16px; padding: 16px 18px; font-size: 20px; font-weight: 700; color: #D9FFE9; margin: 6px 0 20px 0; text-align: center; }
+  .honest .big { color: #7CF2B0; }
+  .privacy { background: #10294E; border: 3px solid #5B7DB8; border-radius: 14px; padding: 14px 16px; font-size: 19px; color: #DCE9FF; margin: 12px 0; }
+  h2.sec { font-size: 30px; color: #FFD34D; margin: 28px 0 12px 0; font-weight: 900; border-bottom: 4px solid #B8860B; padding-bottom: 8px; }
+  h3.sub { font-size: 24px; color: #FFE9A8; margin: 20px 0 8px 0; font-weight: 800; }
+  p.note { font-size: 18px; color: #D8CBA0; margin: 8px 0; }
+  p.body { font-size: 20px; margin: 8px 0; }
+  .card { background: #12294D; border: 2px solid #33507F; border-radius: 18px; padding: 18px; margin: 14px 0; box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+  .card.goldline { border-color: #B8860B; }
+  .modes { margin: 6px -6px 0 -6px; }
+  .modes .btn { width: 23%; margin: 0 1% 12px 1%; vertical-align: top; font-size:19px; padding:14px 8px; }
+  @media (max-width: 720px) { .modes .btn { width: 48%; margin: 0 1% 12px 1%; } }
+  @media (max-width: 460px) { .modes .btn { width: 100%; margin: 0 0 12px 0; } .appname{font-size:36px;} }
+  textarea, input[type="text"] { width: 100%; background: #0A1E3E; color: #FFF6DC; border: 3px solid #5B7DB8; border-radius: 14px; font-size: 20px; line-height: 1.6; padding: 14px; font-family: inherit; }
+  textarea { min-height: 170px; resize: vertical; }
+  textarea:focus, input[type="text"]:focus { outline: 3px solid #FFD34D; border-color: #FFD34D; }
+  label.flabel { display: block; font-size: 20px; font-weight: 800; color: #FFE9A8; margin: 14px 0 8px 0; }
+  .chips { margin: 4px -5px; }
+  .chip { display: inline-block; margin: 5px; padding: 13px 18px; min-height: 52px; border-radius: 999px; border: 3px solid #5B7DB8; background: #16305C; color: #FFF6DC; font-size: 19px; font-weight: 700; cursor: pointer; box-shadow: 0 4px 0 #081A38; }
+  .chip:active { transform: translateY(3px); box-shadow: 0 1px 0 #081A38; }
+  .chip:focus { outline: 4px solid #FFD34D; outline-offset: 2px; }
+  .chip.on { background: #FFC93C; color: #231A00; border-color: #FFF3C4; box-shadow: 0 4px 0 #8A5E00; }
+  .msg { display: none; border-radius: 14px; padding: 16px 18px; font-size: 20px; font-weight: 700; margin: 14px 0; }
+  .msg.show { display: block; }
+  .msg.warn { background: #3A1408; border: 3px solid #E2703A; color: #FFD9C4; }
+  .msg.good { background: #0E2A1E; border: 3px solid #2E9E6B; color: #D9FFE9; }
+  .msg.info { background: #10294E; border: 3px solid #5B7DB8; color: #DCE9FF; }
+  .preview { display: none; margin: 12px 0; text-align: center; }
+  .preview img { max-width: 100%; max-height: 340px; border-radius: 12px; border: 3px solid #5B7DB8; }
+  .progress { font-size: 19px; font-weight: 700; color: #FFE9A8; min-height: 30px; margin: 8px 0; }
+  ul.pts { margin: 8px 0; padding-left: 26px; } ul.pts li { font-size: 20px; margin: 10px 0; }
+  .spotgrid { margin: 0 -6px; }
+  .spotcard { display: inline-block; vertical-align: top; width: 47%; margin: 6px 1%; background: #0E2242; border: 3px solid #33507F; border-radius: 16px; padding: 16px; text-align: left; color: #FFF6DC; font-family: inherit; cursor: pointer; min-height: 150px; }
+  @media (max-width: 620px) { .spotcard { width: 100%; margin: 6px 0; } }
+  .spotcard:focus { outline: 4px solid #FFD34D; outline-offset: 2px; }
+  .spotcard .sn { font-size: 23px; font-weight: 900; color: #FFD34D; line-height:1.3; display:block; }
+  .spotcard .sa { font-size: 18px; color: #D8CBA0; display:block; margin-top:4px; }
+  .spotcard .sw { font-size: 18px; display:block; margin-top:8px; line-height:1.45; }
+  .badge { display:inline-block; background:#FFC93C; color:#231A00; font-weight:900; border-radius:999px; padding:5px 14px; font-size:17px; margin:2px 4px 6px 0; border:2px solid #FFF3C4; }
+  .badge.blue { background:#2E6BF0; color:#fff; border-color:#FFE9A8; }
+  .dictrow { border-top: 2px solid #33507F; padding: 12px 2px; font-size:20px; }
+  .dictrow:first-child{border-top:none;}
+  .dictrow b{color:#FFD34D;}
+  .doorrow { margin: 12px -5px; } .doorrow .btn{margin:5px;}
+  .shelfitem { border: 2px solid #33507F; border-radius: 14px; padding: 14px 16px; margin: 12px 0; background: #0E2242; }
+  .shelfitem .st { font-size: 22px; font-weight: 900; color: #FFE9A8; }
+  .shelfitem .sd { font-size: 17px; color: #CBBF96; margin: 2px 0 10px 0; }
+  .shelfitem .btn { margin-right: 10px; margin-bottom: 6px; }
+  .empty { font-size: 19px; color: #D8CBA0; padding: 10px 2px; }
+  .answerbox { background:#0E2242; border:3px solid #B8860B; border-radius:16px; padding:18px; margin:14px 0; }
+  .answerbox p{font-size:20px;}
+  footer { margin-top: 34px; border-top: 4px solid #B8860B; padding: 18px 6px 8px 6px; text-align: center; font-size: 18px; color: #D8CBA0; }
+  footer .gold { color: #FFD34D; font-weight: 900; font-size: 20px; }
+  .hidden { display: none !important; }
+  /* sticky jump bar: static on phone/tablet, pinned only on wide desktop */
+  .jumpbar { background:#0B1E3C; border:2px solid #33507F; border-radius:14px; padding:8px; margin:10px 0; }
+  @media (min-width: 64rem) { .jumpbar { position: -webkit-sticky; position: sticky; top: 8px; z-index: 20; } }
+  /* TV */
+  html[data-hatch-target="tv"] body { font-size: 17px; line-height: 1.35; overflow: hidden; padding-bottom: 0; }
+  html[data-hatch-target="tv"] .wrap { max-width: none; padding: 30px 56px 6px 56px; }
+  html[data-hatch-target="tv"] .appname { font-size: 26px; display:inline-block; margin:0 16px 0 0; }
+  html[data-hatch-target="tv"] .tagline { display:none; }
+  html[data-hatch-target="tv"] .topbar{text-align:left;padding:0;}
+  html[data-hatch-target="tv"] .langrow{display:inline-block; float:right; margin:0;}
+  html[data-hatch-target="tv"] .langrow .lbl{display:none;}
+  html[data-hatch-target="tv"] .langrow .btn{min-height:38px;padding:5px 12px;font-size:16px;}
+  html[data-hatch-target="tv"] .honest{clear:both;font-size:13px;line-height:1.25;padding:5px 10px;margin:5px 0 3px 0;border-width:2px;}
+  html[data-hatch-target="tv"] .jumpbar{padding:4px;margin:3px 0;}
+  html[data-hatch-target="tv"] .jumpbar .btn{min-height:36px;padding:5px 8px;font-size:15px;margin:0 1% 3px 1%;}
+  html[data-hatch-target="tv"] h2.sec{font-size:19px;margin:5px 0 5px 0;padding-bottom:3px;border-bottom-width:3px;}
+  html[data-hatch-target="tv"] h3.sub{font-size:17px;margin:2px 0 4px 0;}
+  html[data-hatch-target="tv"] .card{padding:8px 12px;margin:5px 0;}
+  html[data-hatch-target="tv"] #photoSec .card .body, html[data-hatch-target="tv"] #photoSec p.note, html[data-hatch-target="tv"] #photoSec label.flabel { display:none; }
+  html[data-hatch-target="tv"] .progress{min-height:0;margin:0;font-size:14px;}
+  html[data-hatch-target="tv"] .preview{display:none !important;}
+  html[data-hatch-target="tv"] textarea{min-height:34px;font-size:16px;padding:6px;margin-top:4px;}
+  html[data-hatch-target="tv"] input[type="text"]{font-size:16px;padding:6px 10px;}
+  html[data-hatch-target="tv"] .btn{font-size:16px;padding:7px 12px;min-height:38px;}
+  html[data-hatch-target="tv"] .btn.big{font-size:17px;padding:6px 12px;border-radius:14px;}
+  html[data-hatch-target="tv"] .doorrow{margin:4px -3px;} html[data-hatch-target="tv"] .doorrow .btn{margin:3px;}
+  html[data-hatch-target="tv"] #shelfWrap, html[data-hatch-target="tv"] footer, html[data-hatch-target="tv"] #guidebookSec, html[data-hatch-target="tv"] #mapSec, html[data-hatch-target="tv"] #askSec { display:none; }
+  html[data-hatch-target="tv"] button:focus, html[data-hatch-target="tv"] .btn:focus { outline: 4px solid #FFD34D; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .btn:active { transform: none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="appname">MY TOUR GUIDE</div>
+    <p class="tagline" data-i18n="tagline">Your pocket guide — photograph a place, and learn its story.</p>
+    <div class="langrow">
+      <span class="lbl" data-i18n="langLabel">LANGUAGE / 言語</span>
+      <button type="button" class="btn gold" id="langEn" style="margin-right:10px;">ENGLISH</button>
+      <button type="button" class="btn soft" id="langJa">日本語</button>
+    </div>
+  </div>
+
+  <div class="honest">
+    <span class="big">★</span> <span data-i18n="honest">This guide teaches from its own guidebook and from your photo's own words. It adds no facts from outside. If its book does not carry a spot yet, it will say so plainly.</span>
+  </div>
+
+  <div class="jumpbar modes" role="navigation" aria-label="Guide sections">
+    <button type="button" class="btn on" data-jump="photoSec" data-i18n="navPhoto">📷 PHOTO</button>
+    <button type="button" class="btn soft" data-jump="guidebookSec" data-i18n="navBook">📖 GUIDEBOOK</button>
+    <button type="button" class="btn soft" data-jump="askSec" data-i18n="navAsk">💬 ASK</button>
+    <button type="button" class="btn soft" data-jump="mapSec" data-i18n="navMap">🗺️ MAP</button>
+  </div>
+
+  <!-- 1 PHOTO -->
+  <div id="photoSec">
+  <h2 class="sec" data-i18n="photoH">1 · Photograph a sign or plaque</h2>
+  <div class="card">
+    <h3 class="sub" data-i18n="photoTitle">Take a photo — the guide reads its words</h3>
+    <p class="body" data-i18n="photoHelp">Photograph a sign, a plaque, a monument board, or a menu. The guide reads the words on your device, explains them in plain words, translates the words it truly knows, and teaches from them.</p>
+    <input type="file" id="fileInput" accept="image/*" class="hidden" />
+    <button type="button" class="btn gold big" id="btnPhoto" data-i18n="btnPhoto">📷 TAKE PHOTO / PICK A PHOTO</button>
+    <div class="preview" id="previewBox"><img id="previewImg" alt="" /></div>
+    <div class="progress" id="ocrStatus" aria-live="polite"></div>
+    <p class="note" data-i18n="ocrNote">Honest note: reading a photo needs the free reading library (Tesseract.js). It needs a connection the FIRST time it loads. On a very old iPad (iOS 12) photo-reading may not run at all — then please type or paste the words in the box below. The guide will never fake a reading.</p>
+    <div class="msg warn" id="ocrFail"></div>
+    <label class="flabel" for="photoText" data-i18n="photoTextLabel">Words from your photo — check and fix them here:</label>
+    <textarea id="photoText" data-i18n-ph="photoTextPh" placeholder="The words from your photo will appear here. You can also type or paste words here."></textarea>
+    <div class="doorrow">
+      <button type="button" class="btn gold" id="btnExplain" data-i18n="btnExplain">★ EXPLAIN &amp; TEACH</button>
+      <button type="button" class="btn" id="btnTranslate" data-i18n="btnTranslate">TRANSLATE WORDS</button>
+    </div>
+    <div id="photoResult"></div>
+    <div class="doorrow">
+      <a class="btn soft" id="doorTranslateFull" href="https://translate.google.com/" target="_blank" rel="noopener" data-i18n="doorTranslateFull">FULL TRANSLATION — Google Translate (leaves this app) ↗</a>
+      <button type="button" class="btn soft" id="btnSavePhoto" data-i18n="btnSave">💾 SAVE THIS GUIDE LESSON</button>
+    </div>
+    <div class="msg good" id="savePhotoMsg"></div>
+  </div>
+  </div>
+
+  <!-- 2 GUIDEBOOK -->
+  <div id="guidebookSec">
+  <h2 class="sec" data-i18n="bookH">2 · Guidebook — famous spots</h2>
+  <p class="note" data-i18n="bookNote">28 true spots: Japan first, then the Philippines, then the world. Tap a spot to read what it is, its history, what to see, and the best time to go. Or type a spot's name below.</p>
+  <div class="chips" id="regionChips"></div>
+  <label class="flabel" for="spotSearch" data-i18n="spotSearchLabel">Type any spot's name:</label>
+  <input type="text" id="spotSearch" data-i18n-ph="spotSearchPh" placeholder="Example: Mount Fuji, Camiguin, Eiffel Tower…" />
+  <div style="margin-top:12px;"><button type="button" class="btn gold big" id="btnFindSpot" data-i18n="btnFindSpot">FIND THIS SPOT</button></div>
+  <div class="msg info" id="spotMsg"></div>
+  <div class="spotgrid" id="spotGrid"></div>
+  <div id="spotDetail"></div>
+  </div>
+
+  <!-- 3 ASK -->
+  <div id="askSec">
+  <h2 class="sec" data-i18n="askH">3 · Ask your guide anything</h2>
+  <div class="card">
+    <p class="body" data-i18n="askHelp">Ask about any spot in the guidebook, or about the words in your photo. Example: “What is the history of Himeji Castle?” or “When is the best time for White Island?”</p>
+    <label class="flabel" for="askInput" data-i18n="askLabel">Your question:</label>
+    <input type="text" id="askInput" data-i18n-ph="askPh" placeholder="Type your question here…" />
+    <div style="margin-top:12px;"><button type="button" class="btn gold big" id="btnAsk" data-i18n="btnAsk">ASK THE GUIDE</button></div>
+    <div id="askAnswer"></div>
+    <p class="note" data-i18n="askHonest">Honest line: the guide answers from its own guidebook and your photo's words. For anything else, please use the map, search and translate doors — it will not guess.</p>
+    <div class="doorrow">
+      <a class="btn soft" id="doorSearchAsk" href="https://www.google.com/" target="_blank" rel="noopener" data-i18n="doorSearch">SEARCH THE WEB (leaves this app) ↗</a>
+    </div>
+  </div>
+  </div>
+
+  <!-- 4 MAP & LOCATION -->
+  <div id="mapSec">
+  <h2 class="sec" data-i18n="mapH">4 · Map &amp; my location</h2>
+  <div class="card">
+    <div class="privacy" data-i18n="privacyLine">🔒 Privacy: your location is read only on your own device, to help you here. This page never sends your location anywhere and never stores it. Map doors open Google Maps in a new place — what you do there is between you and Google Maps.</div>
+    <button type="button" class="btn gold big" id="btnLocate" data-i18n="btnLocate">📍 FIND WHERE I AM</button>
+    <p class="body" id="locOut" aria-live="polite" style="min-height:32px;"></p>
+    <label class="flabel" for="homeInput" data-i18n="homeLabel">My home (for “directions home” — type a place or address):</label>
+    <input type="text" id="homeInput" data-i18n-ph="homePh" placeholder="Example: Asaka Station, Saitama" />
+    <h3 class="sub" data-i18n="doorsH">Map doors (open Google Maps)</h3>
+    <div class="doorrow">
+      <a class="btn" id="doorSpotMap" href="https://www.google.com/maps" target="_blank" rel="noopener" data-i18n="doorSpotMap">🗺️ THIS SPOT ON THE MAP ↗</a>
+      <a class="btn" id="doorNearMe" href="https://www.google.com/maps/search/tourist+attractions+near+me" target="_blank" rel="noopener" data-i18n="doorNearMe">📍 TOURIST SPOTS NEAR ME ↗</a>
+      <a class="btn" id="doorHome" href="https://www.google.com/maps" target="_blank" rel="noopener" data-i18n="doorHome">🏠 DIRECTIONS HOME ↗</a>
+    </div>
+    <p class="note" data-i18n="mapNote">“This spot” uses the spot you picked in the guidebook, or the words in your photo. Pick a spot first if the door has nothing to show yet.</p>
+  </div>
+  </div>
+
+  <!-- SHELF -->
+  <div id="shelfWrap">
+  <h2 class="sec" data-i18n="shelfH">My saved guide lessons</h2>
+  <p class="note" data-i18n="shelfNote">Your saved lessons stay on this device only. No sign-up. No account. Nothing leaves your device.</p>
+  <div id="shelfList"></div>
+  </div>
+
+  <footer>
+    <div class="gold">MY TOUR GUIDE</div>
+    <div data-i18n="foot1">Created by Nick Santiago · Free to use</div>
+    <div data-i18n="foot2">This guide teaches from its own guidebook and from your photo's own words. It adds no facts from outside.</div>
+    <div data-i18n="foot3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function mapsSearch(q){ return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q); }
+function mapsDir(dest, origin){ var u = "https://www.google.com/maps/dir/?api=1&destination=" + encodeURIComponent(dest); if(origin) u += "&origin=" + encodeURIComponent(origin); return u; }
+
+/* ================= DICTIONARY (only words it truly knows) ================= */
+var DICT = [
+["entrance","入口","iriguchi"],["exit","出口","deguchi"],["entry","入口","iriguchi"],["open","開館・営業中","aite imasu"],["closed","閉館・休業","heikan"],["opening hours","開館時間","kaikan jikan"],["ticket","切符・入場券","kippu / nyūjōken"],["ticket office","切符売り場","kippu uriba"],["platform","ホーム（番線）","hōmu"],["station","駅","eki"],["train","電車","densha"],["bus stop","バス停","basu tei"],["shrine","神社","jinja"],["temple","寺・お寺","tera"],["castle","城","shiro"],["museum","博物館・美術館","hakubutsukan"],["garden","庭園","teien"],["park","公園","kōen"],["mountain","山","yama"],["river","川","kawa"],["waterfall","滝","taki"],["island","島","shima"],["beach","浜・ビーチ","hama"],["hot spring","温泉","onsen"],["danger","危険","kiken"],["keep out","立入禁止","tachiiri kinshi"],["no entry","立入禁止","tachiiri kinshi"],["no photography","撮影禁止","satsuei kinshi"],["no smoking","禁煙","kin'en"],["emergency exit","非常口","hijōguchi"],["toilet","トイレ・お手洗い","toire"],["information","案内","annai"],["map","地図","chizu"],["north","北","kita"],["south","南","minami"],["east","東","higashi"],["west","西","nishi"],["left","左","hidari"],["right","右","migi"],["straight","まっすぐ","massugu"],["free admission","入場無料","nyūjō muryō"],["adult","大人","otona"],["child","子ども","kodomo"],["discount","割引","waribiki"],["souvenir","お土産","omiyage"],["restaurant","レストラン・食堂","resutoran"],["menu","メニュー","menyū"],["water","水","mizu"],["rice","ご飯","gohan"],["fish","魚","sakana"],["pork","豚肉","butaniku"],["chicken","鶏肉","toriniku"],["beef","牛肉","gyūniku"],["spicy","辛い","karai"],["sweet","甘い","amai"],["delicious","おいしい","oishii"],["bill","お会計","okaikei"],["thank you","ありがとうございます","arigatō gozaimasu"],["hello","こんにちは","konnichiwa"],["welcome","ようこそ","yōkoso"],["established","建立・創建","konryū"],["founded","創建","sōken"],["built","建立","konryū"],["national treasure","国宝","kokuhō"],["world heritage","世界遺産","sekai isan"],["important cultural property","重要文化財","jūyō bunkazai"],["please","お願いします","onegai shimasu"],["beware","注意","chūi"],["caution","注意","chūi"],["stairs","階段","kaidan"],["bridge","橋","hashi"],["gate","門","mon"],["tower","塔","tō"],["palace","宮殿","kyūden"],["king","王","ō"],["emperor","天皇・皇帝","tennō"],["god","神","kami"],["buddha","仏","hotoke"]
+];
+
+/* ================= GUIDEBOOK ================= */
+/* region: japan | philippines | world. Each spot: en + ja fields, true and plain. */
+var SPOTS = [
+{id:"sensoji",region:"japan",map:"Senso-ji Temple Asakusa Tokyo",kw:["senso-ji","sensoji","asakusa","kaminarimon","浅草寺","浅草","雷門"],en:{name:"Sensō-ji Temple",area:"Asakusa, Tokyo, Japan",what:"Tokyo's oldest Buddhist temple, famous for its giant red Kaminarimon lantern gate and the busy Nakamise shopping street.",history:"The temple began in the year 628, when two brothers found a small statue of Kannon, the goddess of mercy, in the Sumida River. A temple was built for it in 645. The great lantern gate and pagoda you see today were rebuilt after wartime damage, and the temple remains the heart of old Tokyo.",see:"Walk under the Kaminarimon lantern, shop and snack along Nakamise street, see the five-storey pagoda, and step into the main hall to pray.",best:"Early morning for quiet, or evening when the temple is lit. The Sanja Festival in May is its biggest celebration."},ja:{name:"浅草寺",area:"東京・浅草",what:"東京で一番古いお寺です。大きな赤い雷門のちょうちんと、にぎやかな仲見世通りで有名です。",history:"始まりは628年です。2人の兄弟が隅田川で小さな観音様の像を見つけ、645年にお寺が建てられました。今の雷門や五重塔は戦争の被害のあとに再建されたもので、今も昔の東京の心の場所です。",see:"雷門の大きなちょうちんをくぐり、仲見世で買い物や食べ歩きをし、五重塔を見て、本堂でお参りしてください。",best:"静かな早朝か、ライトアップされる夜がおすすめです。5月の三社祭が一番大きなお祭りです。"}},
+{id:"meiji",region:"japan",map:"Meiji Shrine Tokyo",kw:["meiji","meiji jingu","meiji shrine","明治神宮"],en:{name:"Meiji Shrine (Meiji Jingū)",area:"Shibuya, Tokyo, Japan",what:"A great Shinto shrine set in a calm forest in the middle of Tokyo, dedicated to Emperor Meiji and Empress Shōken.",history:"The shrine was finished in 1920, a few years after Emperor Meiji died. People from all over Japan gave about 100,000 trees to make its forest. The shrine was destroyed in the war and rebuilt in 1958 by donations from across the country.",see:"Walk the wide gravel paths under tall trees, see the great wooden torii gates, watch a traditional wedding procession, and write a wish on a wooden ema plaque.",best:"Early morning for peace. New Year brings huge crowds for the first shrine visit of the year."},ja:{name:"明治神宮",area:"東京・渋谷",what:"東京の真ん中の静かな森の中にある大きな神社です。明治天皇と昭憲皇太后をお祀りしています。",history:"明治天皇が亡くなって数年後の1920年に完成しました。森を作るため、日本中から約10万本の木が贈られました。戦争で焼けましたが、1958年に全国からの寄付で再建されました。",see:"高い木の下の広い砂利道を歩き、大きな木の鳥居を見て、伝統的な結婚式の行列に出会えたら見て、絵馬に願いを書いてください。",best:"静かな早朝がおすすめです。お正月は初詣でとても混みます。"}},
+{id:"skytree",region:"japan",map:"Tokyo Skytree",kw:["skytree","sky tree","tokyo skytree","スカイツリー"],en:{name:"Tokyo Skytree",area:"Sumida, Tokyo, Japan",what:"A broadcasting tower 634 metres tall — the tallest tower in the world — with viewing decks over the whole city.",history:"It opened in 2012 as Tokyo's new television and radio tower, replacing the ageing Tokyo Tower for digital broadcasts. Its height, 634, can be read in Japanese as “Musashi,” the old name of this region. Its design mixes old Japanese beauty with new technology and is built to stand strong in earthquakes.",see:"Ride to the two viewing decks, stand on the glass floor, and on a clear day look for Mount Fuji far away.",best:"A clear winter morning gives the best views. Sunset is beautiful but busy — book tickets ahead."},ja:{name:"東京スカイツリー",area:"東京・墨田",what:"高さ634メートルの電波塔で、世界で一番高いタワーです。展望台から街全体が見えます。",history:"デジタル放送のために、2012年に東京の新しい電波塔として開業しました。高さ634は「むさし」と読め、この土地の昔の名前です。日本の昔の美しさと新しい技術を合わせ、地震にも強く作られています。",see:"2つの展望台に上がり、ガラスの床に立ち、晴れた日には遠くの富士山を探してください。",best:"よく見えるのは晴れた冬の朝です。夕方はきれいですが混むので、切符は早めに買ってください。"}},
+{id:"fuji",region:"japan",map:"Mount Fuji Japan",kw:["fuji","mount fuji","fujisan","富士山"],en:{name:"Mount Fuji",area:"Honshu, Japan",what:"Japan's tallest mountain at 3,776 metres, a sacred volcano with a near-perfect cone shape.",history:"Fuji last erupted in 1707. For centuries it has been a holy place — pilgrims in white climbed it as an act of faith, and artists like Hokusai made it famous in woodblock prints. In 2013 it became a UNESCO World Heritage site as a sacred place and source of art.",see:"See it from Lake Kawaguchi or the Chureito Pagoda, visit the shrines at its base, or climb it in season with proper gear and rest.",best:"Clear views are most common in winter mornings. The climbing season is early July to early September only."},ja:{name:"富士山",area:"日本・本州",what:"高さ3,776メートル、日本で一番高い山です。形の美しい、神聖な火山です。",history:"最後の噴火は1707年です。何百年も神聖な場所で、白い服の巡礼者が信仰として登り、北斎などの絵師が版画で有名にしました。2013年に、信仰と芸術の源として世界遺産になりました。",see:"河口湖や忠霊塔から眺め、ふもとの神社を訪ねるか、季節に正しい装備で登ってください。",best:"よく見えるのは冬の朝です。登れるのは7月上旬から9月上旬だけです。"}},
+{id:"fushimi",region:"japan",map:"Fushimi Inari Taisha Kyoto",kw:["fushimi","inari","fushimi inari","伏見稲荷"],en:{name:"Fushimi Inari Shrine",area:"Kyoto, Japan",what:"A Shinto shrine famous for thousands of bright red torii gates forming tunnels up a mountain.",history:"The shrine was founded in 711, before Kyoto became the capital. It honours Inari, the god of rice, farming and business. Companies and families have donated the red gates for centuries, each gate carrying the donor's name, asking for good fortune.",see:"Walk through the Senbon Torii gate tunnels, see the fox statues — foxes are Inari's messengers — and hike partway up for a view over Kyoto.",best:"Early morning or late afternoon to avoid crowds. The full mountain loop takes 2 to 3 hours."},ja:{name:"伏見稲荷大社",area:"京都",what:"何千もの赤い鳥居が山の上にトンネルのように続くことで有名な神社です。",history:"京都が都になる前の711年に創建されました。米と農業と商売の神様、稲荷をお祀りしています。赤い鳥居は、幸運を願って会社や家族が何百年も贈ってきたもので、贈った人の名前が書かれています。",see:"千本鳥居のトンネルを歩き、稲荷のお使いである狐の像を見て、途中まで登って京都の景色を見てください。",best:"混雑を避けるなら早朝か夕方がよいです。山を一周すると2〜3時間かかります。"}},
+{id:"kinkakuji",region:"japan",map:"Kinkaku-ji Kyoto",kw:["kinkaku","kinkakuji","golden pavilion","金閣寺"],en:{name:"Kinkaku-ji — the Golden Pavilion",area:"Kyoto, Japan",what:"A Zen Buddhist temple covered in gold leaf, standing beside a mirror pond.",history:"It was built in 1397 as the retirement home of the shogun Ashikaga Yoshimitsu and became a temple after his death. The original was burned down by a young monk in 1950 — a famous sad story in Japan — and the pavilion today was rebuilt in 1955, shining as before.",see:"See the golden building reflected in Mirror Pond, walk the pine garden path, and try matcha tea in the garden tea house.",best:"A sunny morning makes the gold shine best. Autumn leaves and winter snow are both beautiful."},ja:{name:"金閣寺",area:"京都",what:"金箔で覆われた禅寺で、鏡のような池のそばに立っています。",history:"1397年、将軍・足利義満の別荘として建てられ、彼の死後にお寺になりました。元の建物は1950年に若い僧の放火で焼け、今の建物は1955年に元通りに再建されました。",see:"鏡湖池に映る金の建物を見て、松の庭の道を歩き、庭のお茶屋で抹茶を味わってください。",best:"晴れた朝が一番金色に輝きます。秋の紅葉も冬の雪も美しいです。"}},
+{id:"himeji",region:"japan",map:"Himeji Castle",kw:["himeji","himeji castle","white heron","姫路城"],en:{name:"Himeji Castle",area:"Himeji, Hyogo, Japan",what:"Japan's best-preserved feudal castle, nicknamed the White Heron for its bright white walls.",history:"The castle took its present form in 1609 under the lord Ikeda Terumasa. Unlike most Japanese castles, it was never destroyed by war, fire or earthquake, so its wooden towers, maze-like paths and defence tricks survive as they were. It was one of Japan's first UNESCO World Heritage sites, in 1993.",see:"Climb the main tower through steep wooden stairs, find the stone-dropping windows and hidden rooms, and view the castle from the garden next door.",best:"Cherry blossom season in early April is famous. Go on a weekday morning to climb with fewer crowds."},ja:{name:"姫路城",area:"兵庫・姫路",what:"日本で一番よく残っているお城で、白い壁から「白鷺城」と呼ばれます。",history:"今の姿は1609年、池田輝政の時代に完成しました。ほかの多くの城と違い、戦争でも火事でも地震でも壊れなかったので、木の天守や迷路のような道、守りの工夫がそのまま残っています。1993年に日本初の世界遺産の一つになりました。",see:"急な木の階段で天守に登り、石落としや隠し部屋を探し、隣の庭園からお城を眺めてください。",best:"4月上旬の桜が有名です。平日の朝が空いています。"}},
+{id:"itsukushima",region:"japan",map:"Itsukushima Shrine Miyajima",kw:["itsukushima","miyajima","floating torii","厳島","宮島"],en:{name:"Itsukushima Shrine",area:"Miyajima Island, Hiroshima, Japan",what:"A Shinto shrine built over the sea, whose great red gate seems to float on the water at high tide.",history:"The shrine was first built in 593 and took its present form in 1168 under the warlord Taira no Kiyomori. The island itself was worshipped as a goddess, so shrines were built over the water to keep the island pure. It is a UNESCO World Heritage site.",see:"See the great gate at high tide and walk to it at low tide, visit the shrine halls on stilts, and meet the friendly deer of the island.",best:"Check the tide times before you go — high tide for the floating view, low tide to walk to the gate."},ja:{name:"厳島神社",area:"広島・宮島",what:"海の上に建てられた神社で、大きな赤い鳥居が満潮のとき水に浮かんで見えます。",history:"最初は593年に建てられ、1168年に平清盛によって今の姿になりました。島そのものが女神として大切にされたので、島を清く保つため社殿は水の上に建てられました。世界遺産です。",see:"満潮の浮かぶ鳥居を見て、干潮のときは鳥居まで歩き、水の上の社殿を見て、島の鹿にも会ってください。",best:"行く前に潮の時間を確認してください。満潮は浮かぶ景色、干潮は鳥居まで歩けます。"}},
+{id:"todaiji",region:"japan",map:"Todai-ji Temple Nara",kw:["todaiji","todai-ji","nara","great buddha","東大寺","奈良","大仏"],en:{name:"Tōdai-ji and the Great Buddha",area:"Nara, Japan",what:"A great Buddhist temple holding one of Japan's largest bronze Buddha statues, with tame deer in the park outside.",history:"Emperor Shōmu ordered the temple in the 700s to protect the country, and the Great Buddha was completed in 752. The statue is about 15 metres tall. The hall has burned and been rebuilt twice; the present hall from 1709 is still one of the world's largest wooden buildings.",see:"Stand before the Great Buddha, try passing through the pillar hole said to bring good luck, and feed the bowing deer of Nara Park with special crackers.",best:"Morning is calm. The deer are active all day; keep your bags closed — they love paper and snacks."},ja:{name:"東大寺と大仏",area:"奈良",what:"日本最大級の銅の大仏様がいる大きなお寺で、外の公園には人懐っこい鹿がいます。",history:"聖武天皇が国を守るため700年代に建立を命じ、大仏は752年に完成しました。高さは約15メートルです。本堂は2回焼けて再建され、今の本堂は1709年のもので、今も世界最大級の木造建築です。",see:"大仏様の前に立ち、幸運を呼ぶと言われる柱の穴くぐりに挑戦し、奈良公園の鹿にお辞儀をもらいながら鹿せんべいをあげてください。",best:"朝は静かです。鹿は一日中いますが、紙やお菓子が大好きなので鞄は閉めてください。"}},
+{id:"hiroshima",region:"japan",map:"Hiroshima Peace Memorial Park",kw:["hiroshima","peace memorial","atomic bomb dome","広島","原爆ドーム","平和記念"],en:{name:"Hiroshima Peace Memorial",area:"Hiroshima, Japan",what:"A park, museum and the preserved Atomic Bomb Dome, remembering the victims of 1945 and calling for peace.",history:"On 6 August 1945 the first atomic bomb used in war exploded over Hiroshima. The Dome — then an exhibition hall — stood almost under the blast and its skeleton survived. The city kept it as it was. The museum tells the stories of the people of that day, and the park's flame will burn until nuclear weapons are gone from the world.",see:"Visit the museum first, walk to the Children's Peace Monument with its paper cranes, and stand quietly before the Dome across the river.",best:"Give it a slow half day. Early morning in the park is peaceful. 6 August holds the annual peace ceremony."},ja:{name:"広島平和記念",area:"広島",what:"公園と資料館、そして保存された原爆ドームです。1945年の犠牲者を思い、平和を願う場所です。",history:"1945年8月6日、戦争で初めて使われた原子爆弾が広島の上で爆発しました。爆心地の近くにあった展示館のドームは、骨組みが残りました。街はそれをそのまま残すことに決めました。資料館はその日の人々の物語を伝え、公園の炎は核兵器が世界から無くなるまで燃え続けます。",see:"まず資料館を見て、折り鶴のある原爆の子の像に歩き、川の向こうのドームの前で静かに立ってください。",best:"半日ゆっくり使ってください。朝の公園は静かです。8月6日には平和式典があります。"}},
+{id:"nikko",region:"japan",map:"Nikko Toshogu Shrine",kw:["nikko","toshogu","tōshōgū","日光","東照宮"],en:{name:"Nikkō Tōshō-gū Shrine",area:"Nikko, Tochigi, Japan",what:"A richly decorated shrine in a cedar forest — the resting place of Tokugawa Ieyasu, founder of the Edo shogunate.",history:"Ieyasu died in 1616 and was enshrined here the next year. His grandson rebuilt the shrine in 1636 with thousands of craftsmen, covering it in gold and carvings — including the famous three wise monkeys and the sleeping cat. It is a UNESCO World Heritage site.",see:"Find the three monkeys and the sleeping cat carvings, climb to Ieyasu's tomb, and walk among the giant cedar trees.",best:"Autumn colours in late October are stunning. Weekday mornings are quietest."},ja:{name:"日光東照宮",area:"栃木・日光",what:"杉の森の中の豪華な神社で、江戸幕府を開いた徳川家康が祀られています。",history:"家康は1616年に亡くなり、翌年ここに祀られました。孫の家光が1636年に何千人もの職人で建て直し、金や彫刻で飾りました。有名な三猿や眠り猫もその彫刻です。世界遺産です。",see:"三猿と眠り猫の彫刻を探し、家康のお墓まで登り、大きな杉の間を歩いてください。",best:"10月下旬の紅葉が見事です。平日の朝が一番静かです。"}},
+{id:"osaka",region:"japan",map:"Osaka Castle",kw:["osaka castle","osaka","大阪城"],en:{name:"Osaka Castle",area:"Osaka, Japan",what:"A great white-and-green castle with golden ornaments, standing in a wide park in the middle of Osaka.",history:"Toyotomi Hideyoshi, the warlord who united Japan, began the castle in 1583. It was destroyed in battle in 1615 and rebuilt by the Tokugawa shogunate, then struck by lightning and burned in 1665. The main tower today is a 1931 rebuild that also serves as a museum of Hideyoshi's life.",see:"Ride or walk up the tower museum for city views, see the huge stone walls, and enjoy the plum and cherry trees in the park.",best:"Cherry blossom season fills the park with picnics. The museum is best early in the day."},ja:{name:"大阪城",area:"大阪",what:"白と緑の大きなお城で、金の飾りがあり、大阪の真ん中の広い公園に立っています。",history:"日本を統一した豊臣秀吉が1583年に築城を始めました。1615年の戦いで落ち、徳川幕府が再建しましたが、1665年に落雷で焼けました。今の天守は1931年の再建で、秀吉の生涯を伝える博物館になっています。",see:"天守の博物館に上がって街を眺め、巨大な石垣を見て、公園の梅や桜を楽しんでください。",best:"桜の季節は花見でいっぱいになります。博物館は朝早めがおすすめです。"}},
+{id:"whiteisland",region:"philippines",map:"White Island Camiguin Philippines",kw:["white island","camiguin","カミギン","ホワイトアイランド"],en:{name:"White Island",area:"Camiguin, Philippines",what:"A pure white sandbar off the coast of Camiguin island, with no trees — just sand, sea and a view of the volcano island.",history:"White Island is a natural sandbar shaped by the tides. It sits off Mambajao, the capital of Camiguin, the island province where this app's creator was born. From the sand you can see Mount Hibok-Hibok, the island's active volcano, rising behind the shore.",see:"Take the short boat ride early, swim in the clear water, eat fresh sea urchin sold by boatmen, and take photos with the volcano behind you.",best:"Go at sunrise or early morning — there is no shade, and the sea is calmest then. Bring sun protection and water."},ja:{name:"ホワイトアイランド",area:"フィリピン・カミギン島",what:"カミギン島の沖にある真っ白な砂の島です。木は無く、砂と海と火山の景色だけがあります。",history:"ホワイトアイランドは潮の流れでできた自然の砂州です。カミギン州の州都マンバハオの沖にあり、このアプリの作者が生まれた島の沖です。砂の上からは、島の活火山ヒボクヒボク山が見えます。",see:"朝早く短い船に乗り、澄んだ海で泳ぎ、船頭さんが売る新鮮なウニを食べ、火山を背景に写真を撮ってください。",best:"日の出か朝早くが一番です。日陰が無いので、日焼け止めと水を持って行ってください。"}},
+{id:"sunken",region:"philippines",map:"Sunken Cemetery Camiguin Philippines",kw:["sunken cemetery","camiguin","沈没墓地","カミギン"],en:{name:"The Sunken Cemetery",area:"Camiguin, Philippines",what:"An old cemetery that sank beneath the sea after a volcanic eruption, marked today by a large cross standing in the water.",history:"When Mount Vulcan erupted in 1871, part of the old capital's cemetery sank into the sea. The graves remain under the water, and in 1982 a large cross was built on a platform to mark the place. It is now Camiguin's most famous landmark — beautiful and a little mysterious.",see:"See the cross at sunset for the best photos, take a small boat out to its base, and snorkel to see the old gravestones and corals below.",best:"Late afternoon and sunset. The sea is clearest on calm mornings for snorkelling."},ja:{name:"沈没墓地（サンケン・セメタリー）",area:"フィリピン・カミギン島",what:"火山の噴火で海に沈んだ古い墓地です。今は水の中に立つ大きな十字架が目印です。",history:"1871年にブルカン山が噴火したとき、昔の州都の墓地の一部が海に沈みました。墓は今も水の下にあり、1982年に場所を示す大きな十字架が建てられました。今はカミギンで一番有名な景色です。",see:"夕日の時間に十字架を見て、小さな船でその根元まで行き、シュノーケルで古い墓石とサンゴを見てください。",best:"夕方と夕日がおすすめです。シュノーケルは穏やかな朝が一番澄んでいます。"}},
+{id:"camiguin",region:"philippines",map:"Camiguin Island Philippines",kw:["camiguin island","カミギン島"],en:{name:"Camiguin Island",area:"Mindanao, Philippines",what:"A small pear-shaped volcanic island called the “Island Born of Fire,” with hot springs, cold springs, waterfalls and more volcanoes than towns.",history:"Camiguin has seven volcanoes, including the active Mount Hibok-Hibok, which erupted in 1951 and reshaped island life. The island is also famous for its sweet lanzones fruit, celebrated every October in the Lanzones Festival, and for the giant clams sanctuary at Kabila.",see:"Circle the whole island in a day: Katibawasan Falls, Ardent Hot Spring, the Sunken Cemetery, White Island, and the old church ruins of Gui-ob.",best:"October for the Lanzones Festival, or the dry months from December to May for travel."},ja:{name:"カミギン島",area:"フィリピン・ミンダナオ",what:"「火から生まれた島」と呼ばれる小さな火山島です。温泉、冷泉、滝があり、町より火山の方が多い島です。",history:"カミギンには7つの火山があり、活火山のヒボクヒボク山は1951年に噴火して島の暮らしを変えました。甘いランソネスという果物でも有名で、10月にはランソネス祭りがあります。カビラには大シャコ貝の保護区もあります。",see:"一日で島を一周できます：カティバワサン滝、アーデント温泉、沈没墓地、ホワイトアイランド、ギオブの古い教会跡です。",best:"10月はランソネス祭り、旅行には12月から5月の乾いた月がよいです。"}},
+{id:"intramuros",region:"philippines",map:"Intramuros Manila Philippines",kw:["intramuros","manila","fort santiago","イントラムロス","マニラ"],en:{name:"Intramuros — the Walled City",area:"Manila, Philippines",what:"The old Spanish walled city of Manila, with stone walls, Fort Santiago, churches and cobbled streets.",history:"The Spanish founded Intramuros in 1571 and ruled the Philippines from inside its walls for over 300 years. The national hero José Rizal was held in Fort Santiago before his execution in 1896. Much of the city was destroyed in the Battle of Manila in 1945 and has been carefully restored.",see:"Walk the old walls, visit Fort Santiago and Rizal's shrine, step into San Agustin Church — the oldest stone church in the country — and ride a horse carriage.",best:"Morning or late afternoon; midday is very hot. Sunday mornings are lively with families."},ja:{name:"イントラムロス（城壁都市）",area:"フィリピン・マニラ",what:"マニラの昔のスペインの城壁都市です。石の壁、サンチャゴ要塞、教会と石畳の道があります。",history:"スペインは1571年にイントラムロスを作り、300年以上フィリピンを治めました。国民的英雄ホセ・リサールは1896年の処刑の前にサンチャゴ要塞に捕らえられました。1945年のマニラの戦いで多くが壊れ、その後丁寧に復元されました。",see:"古い壁の上を歩き、サンチャゴ要塞とリサールの記念館を見て、国内最古の石の教会サン・アグスティン教会に入り、馬車に乗ってください。",best:"朝か夕方がよいです。昼はとても暑いです。日曜の朝は家族連れでにぎやかです。"}},
+{id:"chocolate",region:"philippines",map:"Chocolate Hills Bohol Philippines",kw:["chocolate hills","bohol","チョコレートヒルズ","ボホール"],en:{name:"Chocolate Hills",area:"Bohol, Philippines",what:"More than a thousand small, even hills that turn chocolate-brown in the dry season.",history:"The hills were formed from ancient coral deposits lifted from the sea and shaped by rain over millions of years. Local legend tells a kinder story: a giant who fell in love and wept, and his tears became the hills. They are a national geological monument of the Philippines.",see:"Climb the viewing deck at Carmen, count the hills to the horizon, and meet the tiny tarsiers — among the world's smallest primates — at the nearby sanctuary.",best:"February to May, when the hills turn brown like chocolate. Green season is beautiful too."},ja:{name:"チョコレート・ヒルズ",area:"フィリピン・ボホール",what:"千を超える小さな丸い丘が、乾いた季節にチョコレート色になる景色です。",history:"丘は昔のサンゴの堆積物が海から持ち上がり、何百万年も雨で形作られました。地元の伝説では、恋をした巨人が流した涙が丘になったと言います。国の地質記念物です。",see:"カルメンの展望台に登り、地平線まで続く丘を数え、近くの保護区で世界最小級の猿ターシャに会ってください。",best:"丘が茶色になる2月から5月が有名です。緑の季節も美しいです。"}},
+{id:"mayon",region:"philippines",map:"Mayon Volcano Albay Philippines",kw:["mayon","mayon volcano","albay","マヨン"],en:{name:"Mayon Volcano",area:"Albay, Philippines",what:"A volcano famous for its almost perfect cone, rising 2,463 metres over Albay province.",history:"Mayon is the most active volcano in the Philippines, with more than 50 eruptions in 500 years. Its most destructive eruption in 1814 buried the town of Cagsawa — only the church bell tower remains, now a famous photo spot. The name comes from “magayon,” the local word for beautiful.",see:"See the cone from the Cagsawa Ruins, Legazpi Boulevard, or Daraga Church on its hill. On clear mornings the whole cone shows itself.",best:"Early morning in the dry season, December to May, for a clear cone. Always follow local safety advice — Mayon is active."},ja:{name:"マヨン山",area:"フィリピン・アルバイ",what:"ほぼ完璧な円すい形で有名な火山で、高さは2,463メートルです。",history:"マヨンはフィリピンで一番活発な火山で、500年で50回以上噴火しています。1814年の一番大きな噴火ではカグサワの町が埋まり、教会の鐘楼だけが残りました。今は有名な写真の場所です。名前は「美しい」という地元の言葉から来ています。",see:"カグサワ遺跡、レガスピ大通り、丘の上のダラガ教会から円すいを見てください。晴れた朝は全体が見えます。",best:"12月から5月の朝がよく見えます。活火山なので、地元の安全の知らせには必ず従ってください。"}},
+{id:"elnido",region:"philippines",map:"El Nido Palawan Philippines",kw:["el nido","palawan","エルニド","パラワン"],en:{name:"El Nido",area:"Palawan, Philippines",what:"A seascape of tall limestone cliffs, hidden lagoons and clear turquoise water at the north of Palawan island.",history:"El Nido's cliffs are ancient limestone, formed about 250 million years ago. The town's name is Spanish for “the nest,” after the swiftlet birds whose nests were gathered from the cliffs. The Bacuit Bay islands are now a protected area, often listed among the most beautiful island seas in the world.",see:"Take an island-hopping boat to the Big Lagoon and Small Lagoon, snorkel over coral gardens, and watch sunset from Las Cabañas Beach.",best:"Dry season, November to May. Book boats a day ahead in busy months."},ja:{name:"エルニド",area:"フィリピン・パラワン",what:"高い石灰岩の崖、隠れたラグーン、澄んだ青緑の海が広がる、パラワン島北部の景色です。",history:"エルニドの崖は約2億5千万年前の石灰岩です。名前はスペイン語で「巣」という意味で、崖に巣を作る鳥から来ています。バクイット湾の島々は保護区で、世界で最も美しい島の海の一つと言われます。",see:"ボートでビッグ・ラグーンとスモール・ラグーンに行き、サンゴの庭で泳ぎ、ラス・カバニャス浜で夕日を見てください。",best:"11月から5月の乾季がよいです。混む月は前日に船を予約してください。"}},
+{id:"banaue",region:"philippines",map:"Banaue Rice Terraces Philippines",kw:["banaue","rice terraces","ifugao","バナウェ","棚田"],en:{name:"Banaue Rice Terraces",area:"Ifugao, Philippines",what:"Vast rice terraces carved into the mountains by hand, like green stairways climbing to the sky.",history:"The Ifugao people built these terraces starting around 2,000 years ago, using stone and mud walls and forest-fed irrigation, passed down through generations. They are often called the “Eighth Wonder of the World” and are a UNESCO World Heritage landscape — and they are still farmed today.",see:"See the terraces from the main viewpoint at sunrise, walk a terrace trail with a local guide, and visit the amphitheatre-like terraces of Batad village.",best:"March to May the terraces are bright green; after harvest they shine gold. Mornings avoid the mountain fog."},ja:{name:"バナウェの棚田",area:"フィリピン・イフガオ",what:"手で山に刻まれた広大な棚田で、空に登る緑の階段のようです。",history:"イフガオの人々が約2千年前から、石と泥の壁と森の水で作り、世代を超えて受け継いできました。「世界の第八の不思議」とも呼ばれ、世界遺産です。今も実際に米が作られています。",see:"日の出に展望台から棚田を見て、地元の案内人と棚田の道を歩き、円形劇場のようなバタッド村の棚田を訪ねてください。",best:"3月から5月は鮮やかな緑、収穫後は金色に輝きます。朝は山の霧を避けられます。"}},
+{id:"eiffel",region:"world",map:"Eiffel Tower Paris France",kw:["eiffel","paris","エッフェル"],en:{name:"Eiffel Tower",area:"Paris, France",what:"A 330-metre iron lattice tower, the symbol of Paris and of France.",history:"Gustave Eiffel's company built it for the 1889 World's Fair, marking 100 years since the French Revolution. Many artists first called it ugly, but it became the most visited paid monument in the world. It was meant to stand only 20 years — its use for radio signals saved it.",see:"Ride or climb to the decks, see it sparkle on the hour after dark, and picnic on the Champ de Mars lawn below.",best:"Book tickets well ahead. Evening, when it sparkles, is magical."},ja:{name:"エッフェル塔",area:"フランス・パリ",what:"高さ330メートルの鉄の塔で、パリとフランスの象徴です。",history:"1889年の万国博覧会のために、ギュスターヴ・エッフェルの会社が建てました。フランス革命から100年の記念です。最初は多くの芸術家が醜いと言いましたが、世界で一番訪れる有料の記念物になりました。20年だけの予定でしたが、電波塔として役立ち残りました。",see:"展望台に上がり、夜は毎時きらめく姿を見て、下のシャン・ド・マルス公園でピクニックをしてください。",best:"切符は早めに予約してください。きらめく夜が素敵です。"}},
+{id:"colosseum",region:"world",map:"Colosseum Rome Italy",kw:["colosseum","rome","コロッセオ","ローマ"],en:{name:"The Colosseum",area:"Rome, Italy",what:"The largest ancient amphitheatre ever built, where Rome watched gladiator games.",history:"Emperors of the Flavian family built it between 72 and 80 AD, holding up to 50,000 people for games, hunts and dramas. After Rome fell it became a fortress, a quarry and a Christian shrine. Today it is one of the New Seven Wonders of the World.",see:"Walk its tiers, see the underground tunnels on a guided tour, and visit the Roman Forum next door with a combined ticket.",best:"Early morning or late afternoon. Book online — lines are long."},ja:{name:"コロッセオ",area:"イタリア・ローマ",what:"古代最大の円形闘技場で、ローマの人々が剣闘士の試合を見た場所です。",history:"西暦72年から80年にフラウィウス家の皇帝たちが建て、5万人まで入って試合や狩りや劇を楽しみました。ローマの衰退後は要塞や石切り場、キリスト教の聖地になりました。今は新・世界七不思議の一つです。",see:"観客席を歩き、案内付きで地下の通路を見て、隣のフォロ・ロマーノも共通券で訪ねてください。",best:"早朝か夕方がよいです。行列が長いので、予約してください。"}},
+{id:"liberty",region:"world",map:"Statue of Liberty New York USA",kw:["statue of liberty","new york","liberty","自由の女神","ニューヨーク"],en:{name:"Statue of Liberty",area:"New York, USA",what:"A giant copper statue of a robed woman holding a torch — a symbol of freedom and welcome.",history:"France gave the statue to the United States in 1886, designed by Frédéric Auguste Bartholdi with an iron frame by Gustave Eiffel. Its copper skin turned green over time. For millions of immigrants arriving by ship, it was the first sight of their new home.",see:"Take the ferry to Liberty Island, visit the museum, and — with advance tickets — climb to the crown for harbour views.",best:"First ferry of the day avoids crowds. Crown tickets sell out months ahead."},ja:{name:"自由の女神",area:"アメリカ・ニューヨーク",what:"たいまつを持つ大きな銅の女神像で、自由と歓迎の象徴です。",history:"1886年にフランスがアメリカに贈りました。バルトルディがデザインし、エッフェルが鉄の骨組みを作りました。銅の表面は年月で緑色になりました。船で着いた何百万もの移民にとって、新しい故郷の最初の景色でした。",see:"フェリーでリバティ島に渡り、博物館を見て、予約があれば王冠まで登って港を眺めてください。",best:"最初のフェリーが空いています。王冠の切符は何か月も前に売り切れます。"}},
+{id:"greatwall",region:"world",map:"Great Wall of China Mutianyu",kw:["great wall","china","万里の長城","中国"],en:{name:"The Great Wall",area:"Northern China",what:"Thousands of kilometres of walls and watchtowers built across mountains to guard China's northern border.",history:"Many Chinese states built walls over 2,000 years; the first emperor Qin Shi Huang joined them, and the Ming dynasty (1368–1644) rebuilt them in stone — the wall you see today. It is the largest building project in human history, though it never fully stopped invasions.",see:"Walk the restored Mutianyu or Badaling sections, ride the cable car up, and stand in a watchtower over the mountain ridges.",best:"Spring and autumn are clear and cool. Weekdays are far less crowded."},ja:{name:"万里の長城",area:"中国北部",what:"中国北の国境を守るため、山々に何千キロも続く壁と見張り台です。",history:"2千年以上の間、多くの国が壁を建て、始皇帝がそれらをつなぎ、明の時代（1368〜1644年）に石で建て直したのが今の姿です。人類最大の建築ですが、侵入を完全には止められませんでした。",see:"復元された慕田峪や八達嶺を歩き、ケーブルカーで上がり、見張り台から山並みを眺めてください。",best:"春と秋が澄んで涼しいです。平日がずっと空いています。"}},
+{id:"taj",region:"world",map:"Taj Mahal Agra India",kw:["taj mahal","india","タージマハル","インド"],en:{name:"Taj Mahal",area:"Agra, India",what:"A white marble mausoleum by the Yamuna River, famous as the world's greatest monument to love.",history:"The Mughal emperor Shah Jahan built it between 1632 and 1653 for his beloved wife Mumtaz Mahal, who died giving birth. About 20,000 workers and a thousand elephants helped build it, inlaid with precious stones. It is a UNESCO World Heritage site.",see:"Enter through the great gate for the famous first view, walk the charbagh garden, and see the marble change colour at sunrise.",best:"Sunrise is the most beautiful and least crowded time. It is closed on Fridays."},ja:{name:"タージ・マハル",area:"インド・アグラ",what:"ヤムナ川のそばの白大理石のお墓で、愛の記念物として世界で一番有名です。",history:"ムガル帝国の皇帝シャー・ジャハーンが、亡くなった愛する妻ムムターズ・マハルのため、1632年から1653年に建てました。約2万人の職人と千頭の象が働き、宝石がはめ込まれています。世界遺産です。",see:"大きな門を入って有名な最初の景色を見て、庭園を歩き、日の出に色が変わる大理石を見てください。",best:"日の出が一番美しく空いています。金曜日は休みです。"}},
+{id:"sydney",region:"world",map:"Sydney Opera House Australia",kw:["sydney","opera house","シドニー","オペラハウス"],en:{name:"Sydney Opera House",area:"Sydney, Australia",what:"A performing arts centre whose white shells rise like sails over Sydney Harbour.",history:"Danish architect Jørn Utzon won the design contest in 1957; building ran from 1959 to 1973 and cost far more than planned, and Utzon left before it finished. Queen Elizabeth II opened it in 1973. It became a UNESCO World Heritage site in 2007 — one of the youngest ever listed.",see:"Take a guided tour inside the halls, hear a concert if you can, and walk around the harbour edge at sunset.",best:"Sunset around the harbour is golden. Tours run daily; book concerts ahead."},ja:{name:"シドニー・オペラハウス",area:"オーストラリア・シドニー",what:"白い帆のような屋根がシドニー湾に浮かぶ舞台芸術の殿堂です。",history:"デンマークの建築家ヨーン・ウッツォンが1957年に設計で選ばれ、1959年から1973年に建てられました。費用は予定を大きく超え、ウッツォンは完成前に去りました。1973年にエリザベス女王が開館し、2007年に一番若い世界遺産の一つになりました。",see:"案内付きでホールの中を見て、できれば演奏を聞き、夕日に港の周りを歩いてください。",best:"夕日の港が金色です。見学は毎日、演奏会は予約がよいです。"}},
+{id:"bigben",region:"world",map:"Big Ben Westminster London UK",kw:["big ben","london","westminster","ビッグベン","ロンドン"],en:{name:"Big Ben & Westminster",area:"London, United Kingdom",what:"The great bell and clock tower beside the Houses of Parliament on the River Thames.",history:"“Big Ben” is strictly the name of the Great Bell, first struck in 1859; the tower is now called the Elizabeth Tower, renamed for Queen Elizabeth II in 2012. The palace beside it is the seat of Britain's Parliament and a UNESCO World Heritage site.",see:"See the tower from Westminster Bridge, watch Parliament across the river, and walk to Westminster Abbey nearby.",best:"Evening, when the tower is lit. The area is walkable all day."},ja:{name:"ビッグベンとウェストミンスター",area:"イギリス・ロンドン",what:"テムズ川のそば、国会議事堂の隣に立つ大きな鐘と時計塔です。",history:"「ビッグベン」は正確には1859年に初めて鳴った大鐘の名前で、塔は2012年にエリザベス塔と改名されました。隣の宮殿はイギリス国会の場所で、世界遺産です。",see:"ウェストミンスター橋から塔を見て、川の向こうの国会を眺め、近くのウェストミンスター寺院まで歩いてください。",best:"塔に明かりがつく夜がきれいです。一日中歩いて回れます。"}},
+{id:"giza",region:"world",map:"Pyramids of Giza Egypt",kw:["pyramid","giza","egypt","ピラミッド","エジプト"],en:{name:"Pyramids of Giza",area:"Giza, Egypt",what:"Three great pyramids and the Sphinx, built as royal tombs on the edge of the Sahara desert.",history:"They were built about 4,500 years ago, around 2560 BC, for the pharaohs Khufu, Khafre and Menkaure. The Great Pyramid of Khufu was the tallest human-made structure for more than 3,800 years. How exactly the stones were moved is still studied today.",see:"Stand before the Great Pyramid and the Sphinx, enter a pyramid if tickets allow, and view all three from the desert panorama point.",best:"Early morning avoids heat and crowds. Winter months are coolest."},ja:{name:"ギザのピラミッド",area:"エジプト・ギザ",what:"サハラ砂漠のはしに立つ3つの大きなピラミッドとスフィンクスで、王のお墓として建てられました。",history:"約4,500年前、紀元前2560年頃に、クフ、カフラー、メンカウラー王のために建てられました。クフの大ピラミッドは3,800年以上、人類が作った一番高い建物でした。石をどう運んだかは今も研究されています。",see:"大ピラミッドとスフィンクスの前に立ち、切符があれば中に入り、砂漠の展望地点から3つ全部を眺めてください。",best:"暑さと混雑を避けるなら朝早く。冬が一番涼しいです。"}}
+];
+
+/* ================= I18N ================= */
+var I = {
+en:{tagline:"Your pocket guide — photograph a place, and learn its story.",langLabel:"LANGUAGE / 言語",honest:"This guide teaches from its own guidebook and from your photo's own words. It adds no facts from outside. If its book does not carry a spot yet, it will say so plainly.",navPhoto:"📷 PHOTO",navBook:"📖 GUIDEBOOK",navAsk:"💬 ASK",navMap:"🗺️ MAP",photoH:"1 · Photograph a sign or plaque",photoTitle:"Take a photo — the guide reads its words",photoHelp:"Photograph a sign, a plaque, a monument board, or a menu. The guide reads the words on your device, explains them in plain words, translates the words it truly knows, and teaches from them.",btnPhoto:"📷 TAKE PHOTO / PICK A PHOTO",ocrNote:"Honest note: reading a photo needs the free reading library (Tesseract.js). It needs a connection the FIRST time it loads. On a very old iPad (iOS 12) photo-reading may not run at all — then please type or paste the words in the box below. The guide will never fake a reading.",photoTextLabel:"Words from your photo — check and fix them here:",photoTextPh:"The words from your photo will appear here. You can also type or paste words here.",btnExplain:"★ EXPLAIN & TEACH",btnTranslate:"TRANSLATE WORDS",doorTranslateFull:"FULL TRANSLATION — Google Translate (leaves this app) ↗",btnSave:"💾 SAVE THIS GUIDE LESSON",bookH:"2 · Guidebook — famous spots",bookNote:"28 true spots: Japan first, then the Philippines, then the world. Tap a spot to read what it is, its history, what to see, and the best time to go. Or type a spot's name below.",spotSearchLabel:"Type any spot's name:",spotSearchPh:"Example: Mount Fuji, Camiguin, Eiffel Tower…",btnFindSpot:"FIND THIS SPOT",askH:"3 · Ask your guide anything",askHelp:"Ask about any spot in the guidebook, or about the words in your photo. Example: “What is the history of Himeji Castle?” or “When is the best time for White Island?”",askLabel:"Your question:",askPh:"Type your question here…",btnAsk:"ASK THE GUIDE",askHonest:"Honest line: the guide answers from its own guidebook and your photo's words. For anything else, please use the map, search and translate doors — it will not guess.",doorSearch:"SEARCH THE WEB (leaves this app) ↗",mapH:"4 · Map & my location",privacyLine:"🔒 Privacy: your location is read only on your own device, to help you here. This page never sends your location anywhere and never stores it. Map doors open Google Maps in a new place — what you do there is between you and Google Maps.",btnLocate:"📍 FIND WHERE I AM",homeLabel:"My home (for “directions home” — type a place or address):",homePh:"Example: Asaka Station, Saitama",doorsH:"Map doors (open Google Maps)",doorSpotMap:"🗺️ THIS SPOT ON THE MAP ↗",doorNearMe:"📍 TOURIST SPOTS NEAR ME ↗",doorHome:"🏠 DIRECTIONS HOME ↗",mapNote:"“This spot” uses the spot you picked in the guidebook, or the words in your photo. Pick a spot first if the door has nothing to show yet.",shelfH:"My saved guide lessons",shelfNote:"Your saved lessons stay on this device only. No sign-up. No account. Nothing leaves your device.",foot1:"Created by Nick Santiago · Free to use",foot2:"This guide teaches from its own guidebook and from your photo's own words. It adds no facts from outside.",foot3:"© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.",regions:{all:"ALL SPOTS",japan:"🇯🇵 JAPAN",philippines:"🇵🇭 PHILIPPINES",world:"🌍 WORLD"},whatH:"What it is",historyH:"Its history",seeH:"What to see",bestH:"Best time",mapDoor:"🗺️ OPEN ON GOOGLE MAPS ↗",saveSpot:"💾 SAVE THIS SPOT",reading:"Reading your photo… please wait.",readDone:"Done. The words are in the box below — please check them and fix any mistakes.",readNone:"The reader found no words in this photo. Try a clearer photo with more light, or type or paste the words below.",ocrFail:"Sorry — this device or browser could not run the photo reader. Nothing was read, and we will not pretend it was. Please type or paste the words in the box below instead.",noText:"There are no words yet. Take a photo, or type or paste the sign's words first.",explainTitle:"What your photo says — in plain words",matchedSpot:"Good news — your photo names a spot in the guidebook:",noSpot:"This guide's book does not carry that spot yet — so it teaches from your plaque's own words below, and adds nothing from outside. You can still open the map and search doors for it.",fromPlaque:"From the plaque itself:",keyWordsH:"Words to know from this text",dictTitle:"Pocket dictionary — words found in your text",dictNone:"No known tourist words were found in this text. For a full translation, use the Google Translate door below — it leaves this app.",dictNote:"This dictionary translates only the words it truly knows. It never guesses a translation.",notFound:"The guidebook does not carry “{q}” yet. It will not invent a history for it. Try the map door or the web search door for that spot.",foundSpot:"Here is your spot:",askNo:"I could not find that in my guidebook or in your photo's words, so I will not guess. Try naming a spot — for example Mount Fuji, Camiguin, or the Eiffel Tower — or use the doors below.",askFromPhoto:"From your photo's words:",locating:"Finding where you are…",locFound:"You are here: latitude {lat}, longitude {lon}. This stays on your device only.",locFail:"This device could not share its location. You can still use the map doors — just type the place name there.",locNone:"This browser has no location tool. You can still use the map doors below.",saved:"Saved. Find it on your shelf below.",openBtn:"OPEN",delBtn:"DELETE",shelfEmpty:"No saved lessons yet. Open a spot or explain a photo, then tap SAVE.",lessonFromPhoto:"Lesson from your photo",untitled:"Guide lesson"},
+ja:{tagline:"ポケットの中の案内人 — 場所を写真に撮れば、その物語を教えます。",langLabel:"LANGUAGE / 言語",honest:"この案内人は、自分のガイドブックと、あなたの写真の言葉だけから教えます。外からの事実は足しません。本にまだ無い場所は、無いとはっきり言います。",navPhoto:"📷 写真",navBook:"📖 ガイドブック",navAsk:"💬 質問",navMap:"🗺️ 地図",photoH:"1 · 看板や説明板を写真に撮る",photoTitle:"写真を撮る — 案内人が言葉を読みます",photoHelp:"看板、説明板、記念碑の板、メニューを写真に撮ってください。言葉はこの機械の中で読み、やさしい言葉で説明し、本当に知っている言葉だけを訳し、そこから教えます。",btnPhoto:"📷 写真を撮る / 写真を選ぶ",ocrNote:"正直なお知らせ：写真を読むには無料の読み取り道具（Tesseract.js）が必要です。最初の一回だけ接続が必要です。とても古いiPad（iOS 12）では写真読み取りが動かないことがあります — その時は下の箱に言葉を打つか貼ってください。読めたふりは決してしません。",photoTextLabel:"写真の言葉 — ここで確認して直してください：",photoTextPh:"写真の言葉がここに出ます。自分で打ったり貼ったりもできます。",btnExplain:"★ 説明して教えて",btnTranslate:"言葉を訳す",doorTranslateFull:"全文の翻訳 — Google翻訳（このアプリを出ます）↗",btnSave:"💾 この案内を保存する",bookH:"2 · ガイドブック — 有名な場所",bookNote:"本当の28の場所です：まず日本、次にフィリピン、そして世界。場所を押すと、それが何か、歴史、見るもの、一番よい時期が読めます。下に場所の名前を打っても探せます。",spotSearchLabel:"場所の名前を打ってください：",spotSearchPh:"例：富士山、カミギン、エッフェル塔…",btnFindSpot:"この場所を探す",askH:"3 · 案内人に何でも聞く",askHelp:"ガイドブックの場所について、または写真の言葉について聞いてください。例：「姫路城の歴史は？」「ホワイトアイランドの一番よい時期は？」",askLabel:"あなたの質問：",askPh:"質問をここに打ってください…",btnAsk:"案内人に聞く",askHonest:"正直な一文：案内人は自分のガイドブックとあなたの写真の言葉から答えます。それ以外は、地図・検索・翻訳の扉を使ってください — 推測はしません。",doorSearch:"ウェブで検索（このアプリを出ます）↗",mapH:"4 · 地図と私の場所",privacyLine:"🔒 プライバシー：あなたの場所は、この機械の中だけで読み、ここで役立てるためだけに使います。このページは場所をどこにも送らず、保存もしません。地図の扉はGoogleマップを新しい場所で開きます — そこでのことは、あなたとGoogleマップの間のことです。",btnLocate:"📍 今いる場所を探す",homeLabel:"私の家（「家への道」用 — 場所や住所を打ってください）：",homePh:"例：埼玉県・朝霞駅",doorsH:"地図の扉（Googleマップを開きます）",doorSpotMap:"🗺️ この場所を地図で ↗",doorNearMe:"📍 近くの観光地 ↗",doorHome:"🏠 家への道 ↗",mapNote:"「この場所」は、ガイドブックで選んだ場所、または写真の言葉を使います。まだ何も無いときは、先に場所を選んでください。",shelfH:"保存した案内の棚",shelfNote:"保存した案内はこの機械の中だけに残ります。登録なし、アカウントなし。外には出ません。",foot1:"作った人：Nick Santiago · 無料で使えます",foot2:"この案内人は、自分のガイドブックと、あなたの写真の言葉だけから教えます。外からの事実は足しません。",foot3:"© 2026 Nick Santiago · 無料で使えます · 許可なくコピーや転載はできません。",regions:{all:"全部の場所",japan:"🇯🇵 日本",philippines:"🇵🇭 フィリピン",world:"🌍 世界"},whatH:"それは何か",historyH:"その歴史",seeH:"見るもの",bestH:"一番よい時期",mapDoor:"🗺️ Googleマップで開く ↗",saveSpot:"💾 この場所を保存する",reading:"写真を読んでいます… お待ちください。",readDone:"できました。言葉は下の箱に入りました — 確認して間違いを直してください。",readNone:"この写真から言葉が見つかりませんでした。もっと明るくはっきりした写真にするか、下に言葉を打つか貼ってください。",ocrFail:"すみません — この機械やブラウザでは写真読み取りが動きませんでした。何も読めていません。読めたふりはしません。下の箱に言葉を打つか貼ってください。",noText:"まだ言葉がありません。写真を撮るか、看板の言葉を打つか貼ってください。",explainTitle:"あなたの写真の言葉 — やさしい言葉で",matchedSpot:"よい知らせです — あなたの写真は、ガイドブックにある場所の名前を言っています：",noSpot:"この案内人の本には、その場所はまだありません — だから下の説明板自身の言葉から教え、外からは足しません。地図と検索の扉は使えます。",fromPlaque:"説明板自身から：",keyWordsH:"この文章で知っておく言葉",dictTitle:"ポケット辞書 — あなたの文章で見つけた言葉",dictNone:"この文章で知っている観光の言葉は見つかりませんでした。全文の翻訳には、下のGoogle翻訳の扉を使ってください — このアプリを出ます。",dictNote:"この辞書は、本当に知っている言葉だけを訳します。翻訳を推測することは決してありません。",notFound:"ガイドブックには「{q}」はまだありません。歴史を作り出すことはしません。その場所には地図の扉かウェブ検索の扉を試してください。",foundSpot:"あなたの場所はこちらです：",askNo:"ガイドブックにも、あなたの写真の言葉にも見つかりませんでした。だから推測しません。場所の名前で試してください — 例：富士山、カミギン、エッフェル塔 — または下の扉を使ってください。",askFromPhoto:"あなたの写真の言葉から：",locating:"今いる場所を探しています…",locFound:"あなたはここにいます：緯度 {lat}、経度 {lon}。これはこの機械の中だけに残ります。",locFail:"この機械は場所を教えてくれませんでした。地図の扉は使えます — 場所の名前を打ってください。",locNone:"このブラウザには場所の道具がありません。下の地図の扉を使ってください。",saved:"保存しました。下の棚にあります。",openBtn:"開く",delBtn:"消す",shelfEmpty:"保存した案内はまだありません。場所を開くか写真を説明してから「保存する」を押してください。",lessonFromPhoto:"あなたの写真からの案内",untitled:"案内"}
+};
+var lang = "en";
+function t(k){ return I[lang][k]; }
+function spotField(s, f){ return (lang==="ja" ? s.ja[f] : s.en[f]); }
+
+/* state */
+var selectedSpot = null;
+var regionFilter = "all";
+var myPos = null;
+var lastPhotoLesson = null;
+
+/* ============ LANGUAGE ============ */
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = (l==="ja"?"ja":"en");
+  var els = document.querySelectorAll("[data-i18n]");
+  for (var i=0;i<els.length;i++){ var k=els[i].getAttribute("data-i18n"); if(I[l][k] && typeof I[l][k]==="string") els[i].textContent = I[l][k]; }
+  var phs = document.querySelectorAll("[data-i18n-ph]");
+  for (var j=0;j<phs.length;j++){ var k2=phs[j].getAttribute("data-i18n-ph"); if(I[l][k2]) phs[j].setAttribute("placeholder", I[l][k2]); }
+  $("langEn").className = "btn " + (l==="en"?"gold":"soft");
+  $("langJa").className = "btn " + (l==="ja"?"gold":"soft");
+  renderRegions(); renderSpots(); renderShelf();
+  if (selectedSpot) renderSpotDetail(selectedSpot);
+  updateDoors();
+}
+$("langEn").addEventListener("click", function(){ setLang("en"); });
+$("langJa").addEventListener("click", function(){ setLang("ja"); });
+
+/* jump bar */
+var jumps = document.querySelectorAll("[data-jump]");
+for (var ji=0; ji<jumps.length; ji++){
+  jumps[ji].addEventListener("click", function(){
+    var el = $(this.getAttribute("data-jump"));
+    if (el && el.scrollIntoView) el.scrollIntoView();
+    for (var a=0;a<jumps.length;a++) jumps[a].className = "btn soft";
+    this.className = "btn on";
+    var firstBtn = el ? el.querySelector("button, input, a.btn") : null;
+    if (firstBtn && document.documentElement.getAttribute("data-hatch-target")==="tv") firstBtn.focus();
+  });
+}
+
+/* ============ GUIDEBOOK UI ============ */
+function renderRegions(){
+  var box = $("regionChips"); box.innerHTML = "";
+  var keys = ["all","japan","philippines","world"];
+  for (var i=0;i<keys.length;i++){
+    (function(key){
+      var b = document.createElement("button"); b.type="button";
+      b.className = "chip" + (regionFilter===key?" on":"");
+      b.textContent = I[lang].regions[key];
+      b.addEventListener("click", function(){ regionFilter = key; renderRegions(); renderSpots(); });
+      box.appendChild(b);
+    })(keys[i]);
+  }
+}
+function renderSpots(){
+  var grid = $("spotGrid"); grid.innerHTML = "";
+  for (var i=0;i<SPOTS.length;i++){
+    var s = SPOTS[i];
+    if (regionFilter!=="all" && s.region!==regionFilter) continue;
+    (function(spot){
+      var b = document.createElement("button"); b.type="button"; b.className="spotcard";
+      b.innerHTML = "<span class='sn'>"+esc(spotField(spot,"name"))+"</span><span class='sa'>"+esc(spotField(spot,"area"))+"</span><span class='sw'>"+esc(spotField(spot,"what"))+"</span>";
+      b.addEventListener("click", function(){ selectSpot(spot, true); });
+      grid.appendChild(b);
+    })(s);
+  }
+}
+function renderSpotDetail(s){
+  var box = $("spotDetail");
+  var en = s.en, ja = s.ja;
+  box.innerHTML = "<div class='card goldline'><span class='badge'>"+esc(I[lang].regions[s.region])+"</span>"+
+    "<h3 class='sub' style='font-size:30px;margin-top:4px;'>"+esc(spotField(s,"name"))+"</h3>"+
+    "<p class='note' style='font-size:19px;'>"+esc(spotField(s,"area"))+"</p>"+
+    "<h3 class='sub'>"+esc(t("whatH"))+"</h3><p class='body'>"+esc(spotField(s,"what"))+"</p>"+
+    "<h3 class='sub'>"+esc(t("historyH"))+"</h3><p class='body'>"+esc(spotField(s,"history"))+"</p>"+
+    "<h3 class='sub'>"+esc(t("seeH"))+"</h3><p class='body'>"+esc(spotField(s,"see"))+"</p>"+
+    "<h3 class='sub'>"+esc(t("bestH"))+"</h3><p class='body'>"+esc(spotField(s,"best"))+"</p>"+
+    "<div class='doorrow'><a class='btn gold' target='_blank' rel='noopener' href='"+mapsSearch(s.map)+"'>"+esc(t("mapDoor"))+"</a>"+
+    "<button type='button' class='btn soft' id='btnSaveSpot'>"+esc(t("saveSpot"))+"</button></div>"+
+    "<div class='msg good' id='saveSpotMsg'></div></div>";
+  var sv = $("btnSaveSpot");
+  if (sv) sv.addEventListener("click", function(){
+    saveLesson({ title: (lang==="ja"?ja.name:en.name), body: (lang==="ja"? (ja.what+" "+ja.history+" "+ja.see+" "+ja.best) : (en.what+" "+en.history+" "+en.see+" "+en.best)), spotId: s.id });
+    var m = $("saveSpotMsg"); m.textContent = t("saved"); m.className="msg good show";
+  });
+}
+function selectSpot(s, scroll){
+  selectedSpot = s;
+  renderSpotDetail(s);
+  updateDoors();
+  if (scroll && $("spotDetail").scrollIntoView) $("spotDetail").scrollIntoView();
+}
+function findSpotInText(text){
+  if (!text) return null;
+  var low = text.toLowerCase();
+  for (var i=0;i<SPOTS.length;i++){
+    var s = SPOTS[i];
+    var names = [s.en.name.toLowerCase(), s.ja.name.toLowerCase(), s.map.toLowerCase()];
+    for (var n=0;n<names.length;n++){ if (names[n].length>=4 && low.indexOf(names[n])>=0) return s; }
+    for (var k=0;k<s.kw.length;k++){ if (low.indexOf(s.kw[k].toLowerCase())>=0) return s; }
+  }
+  return null;
+}
+$("btnFindSpot").addEventListener("click", function(){
+  var q = $("spotSearch").value.trim();
+  var m = $("spotMsg"); m.className="msg info"; m.textContent="";
+  if (!q) return;
+  var s = findSpotInText(q);
+  if (s){ m.textContent = t("foundSpot") + " " + spotField(s,"name"); m.className="msg info show"; selectSpot(s, true); }
+  else { m.textContent = t("notFound").replace("{q}", q); m.className="msg info show"; $("spotDetail").innerHTML=""; selectedSpot=null; updateDoors(); }
+});
+$("spotSearch").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("btnFindSpot").click(); } });
+
+/* ============ PHOTO + OCR ============ */
+$("btnPhoto").addEventListener("click", function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change", function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  $("previewImg").src = URL.createObjectURL(f);
+  $("previewBox").style.display = "block";
+  runOCR(f);
+});
+function ocrFailShow(){ $("ocrStatus").textContent=""; var m=$("ocrFail"); m.textContent=t("ocrFail"); m.className="msg warn show"; }
+function runOCR(file){
+  var m=$("ocrFail"); m.className="msg warn"; m.textContent="";
+  $("ocrStatus").textContent = t("reading");
+  if (typeof Tesseract==="undefined" || !Tesseract.recognize){ ocrFailShow(); return; }
+  var ocrLang = (lang==="ja" ? "jpn+eng" : "eng+jpn");
+  try {
+    Tesseract.recognize(file, ocrLang, { logger: function(p){ if(p && p.status==="recognizing text"){ $("ocrStatus").textContent = t("reading")+" "+Math.round((p.progress||0)*100)+"%"; } } })
+    .then(function(res){
+      var txt = (res && res.data && res.data.text) ? res.data.text : "";
+      txt = txt.replace(/\s+\n/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+      if (txt.length < 8){ $("ocrStatus").textContent=""; var mm=$("ocrFail"); mm.textContent=t("readNone"); mm.className="msg warn show"; return; }
+      $("photoText").value = txt; $("ocrStatus").textContent = t("readDone");
+    }).catch(function(){ ocrFailShow(); });
+  } catch(e){ ocrFailShow(); }
+}
+
+/* ============ DICTIONARY TRANSLATION ============ */
+function dictHits(text){
+  var low = text.toLowerCase(); var hits = [];
+  for (var i=0;i<DICT.length;i++){
+    var en = DICT[i][0], ja = DICT[i][1];
+    if (low.indexOf(en)>=0 || text.indexOf(ja)>=0) hits.push(DICT[i]);
+  }
+  return hits;
+}
+function dictHTML(text){
+  var hits = dictHits(text);
+  if (!hits.length) return "<div class='card'><h3 class='sub'>"+esc(t("dictTitle"))+"</h3><p class='body'>"+esc(t("dictNone"))+"</p><p class='note'>"+esc(t("dictNote"))+"</p></div>";
+  var h = "<div class='card'><h3 class='sub'>"+esc(t("dictTitle"))+"</h3>";
+  for (var i=0;i<hits.length;i++){ h += "<div class='dictrow'><b>"+esc(hits[i][0])+"</b> — "+esc(hits[i][1])+" <span style='color:#D8CBA0;'>("+esc(hits[i][2])+")</span></div>"; }
+  h += "<p class='note'>"+esc(t("dictNote"))+"</p></div>";
+  return h;
+}
+function updateTranslateDoor(){
+  var txt = $("photoText").value.trim();
+  var tl = (lang==="ja" ? "en" : "ja");
+  var url = "https://translate.google.com/?sl=auto&tl="+tl+"&op=translate";
+  if (txt) url += "&text=" + encodeURIComponent(txt.slice(0,900));
+  $("doorTranslateFull").href = url;
+}
+$("photoText").addEventListener("input", updateTranslateDoor);
+$("btnTranslate").addEventListener("click", function(){
+  var txt = $("photoText").value.trim();
+  if (!txt){ showPhotoMsg(t("noText")); return; }
+  $("photoResult").innerHTML = dictHTML(txt);
+  updateTranslateDoor();
+});
+function showPhotoMsg(msg){
+  $("photoResult").innerHTML = "<div class='msg warn show'>"+esc(msg)+"</div>";
+}
+function splitSentences(text){
+  var flat = text.replace(/\n+/g," ");
+  var parts = flat.match(/[^.!?。！？\n]+[.!?。！？]+["”']?|[^.!?。！？\n]+$/g) || [];
+  var out=[]; for (var i=0;i<parts.length;i++){ var s=parts[i].trim(); if(s.length>=10) out.push(s); }
+  return out.length?out:[text.trim()];
+}
+$("btnExplain").addEventListener("click", function(){
+  var txt = $("photoText").value.trim();
+  if (!txt){ showPhotoMsg(t("noText")); return; }
+  var s = findSpotInText(txt);
+  var sentences = splitSentences(txt);
+  var plain = sentences.slice(0,3).join(" ");
+  var h = "<div class='answerbox'><h3 class='sub' style='margin-top:0;'>"+esc(t("explainTitle"))+"</h3>";
+  if (s){
+    h += "<p class='body'><b>"+esc(t("matchedSpot"))+"</b> "+esc(spotField(s,"name"))+"</p>";
+    selectedSpot = s; updateDoors();
+    h += "<h3 class='sub'>"+esc(t("whatH"))+"</h3><p class='body'>"+esc(spotField(s,"what"))+"</p>";
+    h += "<h3 class='sub'>"+esc(t("historyH"))+"</h3><p class='body'>"+esc(spotField(s,"history"))+"</p>";
+    h += "<h3 class='sub'>"+esc(t("seeH"))+"</h3><p class='body'>"+esc(spotField(s,"see"))+"</p>";
+    h += "<h3 class='sub'>"+esc(t("bestH"))+"</h3><p class='body'>"+esc(spotField(s,"best"))+"</p>";
+    h += "<div class='doorrow'><a class='btn gold' target='_blank' rel='noopener' href='"+mapsSearch(s.map)+"'>"+esc(t("mapDoor"))+"</a></div>";
+    lastPhotoLesson = { title: spotField(s,"name"), body: spotField(s,"what")+" "+spotField(s,"history"), spotId: s.id };
+  } else {
+    h += "<p class='body'>"+esc(t("noSpot"))+"</p>";
+    h += "<h3 class='sub'>"+esc(t("fromPlaque"))+"</h3><p class='body'>"+esc(plain)+"</p>";
+    lastPhotoLesson = { title: t("lessonFromPhoto"), body: plain, spotId: "" };
+  }
+  h += "</div>";
+  $("photoResult").innerHTML = h + dictHTML(txt);
+  updateTranslateDoor();
+});
+$("btnSavePhoto").addEventListener("click", function(){
+  var txt = $("photoText").value.trim();
+  var lesson = lastPhotoLesson;
+  if (!lesson){
+    if (!txt){ showPhotoMsg(t("noText")); return; }
+    var s2 = findSpotInText(txt);
+    if (s2) lesson = { title: spotField(s2,"name"), body: spotField(s2,"what")+" "+spotField(s2,"history"), spotId: s2.id };
+    else lesson = { title: t("lessonFromPhoto"), body: splitSentences(txt).slice(0,3).join(" "), spotId: "" };
+  }
+  saveLesson(lesson);
+  var m=$("savePhotoMsg"); m.textContent=t("saved"); m.className="msg good show";
+});
+
+/* ============ ASK ============ */
+$("btnAsk").addEventListener("click", function(){
+  var q = $("askInput").value.trim();
+  var box = $("askAnswer");
+  if (!q){ box.innerHTML=""; return; }
+  var s = findSpotInText(q);
+  var low = q.toLowerCase();
+  var wantBest = (low.indexOf("best time")>=0 || low.indexOf("when")>=0 || q.indexOf("時期")>=0 || q.indexOf("いつ")>=0);
+  var wantHistory = (low.indexOf("history")>=0 || low.indexOf("old")>=0 || q.indexOf("歴史")>=0);
+  var wantSee = (low.indexOf("see")>=0 || low.indexOf("do ")>=0 || q.indexOf("見る")>=0 || q.indexOf("見どころ")>=0);
+  if (s){
+    var ans = spotField(s,"what");
+    if (wantHistory) ans = spotField(s,"history");
+    else if (wantBest) ans = spotField(s,"best");
+    else if (wantSee) ans = spotField(s,"see");
+    else ans = spotField(s,"what")+" "+spotField(s,"history");
+    box.innerHTML = "<div class='answerbox'><h3 class='sub' style='margin-top:0;'>"+esc(spotField(s,"name"))+"</h3><p class='body'>"+esc(ans)+"</p><div class='doorrow'><a class='btn gold' target='_blank' rel='noopener' href='"+mapsSearch(s.map)+"'>"+esc(t("mapDoor"))+"</a><button type='button' class='btn soft' id='btnOpenSpot'>"+esc(t("foundSpot"))+"</button></div></div>";
+    selectedSpot = s; updateDoors();
+    var ob = $("btnOpenSpot"); if(ob) ob.addEventListener("click", function(){ renderSpotDetail(s); if($("spotDetail").scrollIntoView) $("spotDetail").scrollIntoView(); });
+    $("doorSearchAsk").href = "https://www.google.com/search?q=" + encodeURIComponent(q);
+    return;
+  }
+  /* answer from photo text */
+  var ptxt = $("photoText").value.trim();
+  if (ptxt){
+    var words = low.replace(/[?？。！!]/g," ").split(/\s+/).filter(function(w){ return w.length>=4; });
+    var sents = splitSentences(ptxt); var found = [];
+    for (var i=0;i<sents.length;i++){ var sl = sents[i].toLowerCase(); for (var w=0;w<words.length;w++){ if (sl.indexOf(words[w])>=0){ found.push(sents[i]); break; } } }
+    if (found.length){
+      box.innerHTML = "<div class='answerbox'><h3 class='sub' style='margin-top:0;'>"+esc(t("askFromPhoto"))+"</h3><p class='body'>"+esc(found.slice(0,3).join(" "))+"</p></div>";
+      return;
+    }
+  }
+  box.innerHTML = "<div class='answerbox'><p class='body'>"+esc(t("askNo"))+"</p></div>";
+  $("doorSearchAsk").href = "https://www.google.com/search?q=" + encodeURIComponent(q);
+});
+$("askInput").addEventListener("keydown", function(e){ if(e.key==="Enter"){ e.preventDefault(); $("btnAsk").click(); } });
+
+/* ============ MAP & LOCATION ============ */
+function updateDoors(){
+  var q = "";
+  if (selectedSpot) q = selectedSpot.map;
+  else if ($("photoText").value.trim()) q = splitSentences($("photoText").value.trim())[0].slice(0,80);
+  if (q) $("doorSpotMap").href = mapsSearch(q);
+  var near = "tourist attractions near me";
+  if (myPos) near = "tourist attractions near " + myPos.lat + "," + myPos.lon;
+  else if (selectedSpot) near = "tourist attractions near " + selectedSpot.map;
+  $("doorNearMe").href = mapsSearch(near);
+  var home = $("homeInput").value.trim();
+  if (home){
+    var origin = myPos ? (myPos.lat + "," + myPos.lon) : "";
+    $("doorHome").href = mapsDir(home, origin);
+  }
+}
+$("homeInput").addEventListener("input", updateDoors);
+$("btnLocate").addEventListener("click", function(){
+  var out = $("locOut");
+  if (!navigator.geolocation){ out.textContent = t("locNone"); return; }
+  out.textContent = t("locating");
+  navigator.geolocation.getCurrentPosition(function(pos){
+    myPos = { lat: Math.round(pos.coords.latitude*10000)/10000, lon: Math.round(pos.coords.longitude*10000)/10000 };
+    out.textContent = t("locFound").replace("{lat}", myPos.lat).replace("{lon}", myPos.lon);
+    updateDoors();
+  }, function(){ out.textContent = t("locFail"); }, { timeout: 15000, maximumAge: 600000 });
+});
+
+/* ============ SAVED LESSONS (on-device only) ============ */
+var LSKEY = "myTourGuideLessons.v1";
+function loadLessons(){ try { var raw = localStorage.getItem(LSKEY); var arr = raw ? JSON.parse(raw) : []; return (arr && arr.length!==undefined) ? arr : []; } catch(e){ return []; } }
+function storeLessons(arr){ try { localStorage.setItem(LSKEY, JSON.stringify(arr)); } catch(e){} }
+function saveLesson(lesson){
+  if (!lesson || !lesson.title) return;
+  var arr = loadLessons();
+  arr.unshift({ id: "L"+Date.now(), title: lesson.title, body: lesson.body||"", spotId: lesson.spotId||"", date: new Date().toISOString().slice(0,10) });
+  if (arr.length>30) arr = arr.slice(0,30);
+  storeLessons(arr); renderShelf();
+}
+function renderShelf(){
+  var box = $("shelfList"); if(!box) return;
+  var arr = loadLessons();
+  if (!arr.length){ box.innerHTML = "<div class='empty'>"+esc(t("shelfEmpty"))+"</div>"; return; }
+  box.innerHTML = "";
+  for (var i=0;i<arr.length;i++){
+    (function(item){
+      var d = document.createElement("div"); d.className="shelfitem";
+      d.innerHTML = "<div class='st'>"+esc(item.title)+"</div><div class='sd'>"+esc(item.date||"")+"</div>";
+      var open = document.createElement("button"); open.type="button"; open.className="btn small"; open.textContent = t("openBtn");
+      open.addEventListener("click", function(){
+        if (item.spotId){
+          for (var s=0;s<SPOTS.length;s++){ if (SPOTS[s].id===item.spotId){ selectSpot(SPOTS[s], true); return; } }
+        }
+        $("spotDetail").innerHTML = "<div class='card goldline'><h3 class='sub' style='font-size:28px;margin-top:0;'>"+esc(item.title)+"</h3><p class='body'>"+esc(item.body)+"</p></div>";
+        if ($("spotDetail").scrollIntoView) $("spotDetail").scrollIntoView();
+      });
+      var del = document.createElement("button"); del.type="button"; del.className="btn soft small"; del.textContent = t("delBtn");
+      del.addEventListener("click", function(){
+        var arr2 = loadLessons().filter(function(x){ return x.id!==item.id; });
+        storeLessons(arr2); renderShelf();
+      });
+      d.appendChild(open); d.appendChild(del);
+      box.appendChild(d);
+    })(arr[i]);
+  }
+}
+
+/* init */
+renderRegions(); renderSpots(); renderShelf(); updateDoors(); updateTranslateDoor();
+/* TV: focus first control */
+if (document.documentElement.getAttribute("data-hatch-target")==="tv"){ var fb=$("btnPhoto"); if(fb) fb.focus(); }
+})();
+</script>
+</body>
+</html>
