@@ -287,6 +287,23 @@
   .tile-open{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;background:var(--ink);
     color:var(--bg);text-decoration:none;font-weight:800;font-size:16px;padding:9px 18px;border-radius:8px}
   .tile-open:hover{background:var(--green);color:#fff}
+  .tile.tourguide{background:linear-gradient(160deg,#0d3038,#08222b 55%,#04141a);border-color:#2e8a7a;
+    color:#eafaf6;position:relative;overflow:hidden}
+  .tile.tourguide::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
+    background:linear-gradient(90deg,transparent,#3fd8c2,#c9a227,transparent)}
+  .tile.tourguide .tile-num{color:#3fd8c2}
+  .tile.tourguide .tile-name{color:#ffffff}
+  .tile.tourguide .tile-open{background:#2e8a7a;color:#ffffff}
+  .tile.tourguide .tile-open:hover{background:#3fd8c2;color:#04141a}
+  .tile.buddy{background:linear-gradient(160deg,#3d1a2e,#2a1220 55%,#180a14);border-color:#a34a6e;
+  .tile.buddy::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;
+  .tile.buddy .tile-num{color:#f0a6c0}
+  .tile.buddy .tile-name{color:#ffffff}
+  .tile.buddy .tile-open{background:#a34a6e;color:#ffffff}
+  .tile.buddy .tile-open:hover{background:#f0a6c0;color:#180a14}
+  .tile-icon{font-size:34px;line-height:1.1}
+  .tile-motto{font-weight:700;font-size:17.5px;margin:0;color:inherit}
+  .tile-desc{font-size:16.5px;line-height:1.5;margin:0;color:inherit;opacity:.92}
 
   footer{margin-top:76px;background:var(--bg2);border-top:2px solid var(--line);padding:44px 0 60px}
   footer p{color:var(--ink2);font-size:18px;max-width:46em}
@@ -760,8 +777,8 @@
   <section id="dock">
     <div class="sec-head">
       <p class="kicker">The Fleet</p>
-      <h2>The Fleet Dock — 109 strong</h2>
-      <p class="lede">Every other app of the fleet — № 1 to № 109 — docked inside QUENNE-LINUX-AI-OS. Tap OPEN and step straight into any of Nick's published works.</p>
+      <h2>The Fleet Dock — 110 strong</h2>
+      <p class="lede">Every other app of the fleet — № 1 to № 110 — docked inside QUENNE-LINUX-AI-OS. Tap OPEN and step straight into any of Nick's published works.</p>
     </div>
     <div class="dock-grid" id="dockGrid"></div>
   </section>
@@ -918,25 +935,47 @@
     [74,"SG-HIS-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-his-os/"],
     [75,"QUENNE-Space-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-space-os/"],
     [108,"MY TUTOR","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tutor/"],
-    [109,"MY TOUR GUIDE","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tour-guide/"]
+    [109,"MY TOUR GUIDE","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tour-guide/","🧭","“Every place becomes a story.”","Snap a photo of any sign, plaque or menu — MY TOUR GUIDE reads its words, explains them in plain words, translates tourist words between English and Japanese, and teaches the history of the spot from its own guidebook of famous places in Japan, the Philippines and the world, with maps and directions. It teaches only from its guidebook and your photo's own words. Free, on your device, no sign-up."],
+    [110,"MY PERSONAL BUDDY","https://nickjaimes.github.io/SG-IPAD-FLEET/my-personal-buddy/","🤝","“A friend in your pocket — for every feeling, and every door.”","Tell it how you feel — MY PERSONAL BUDDY answers with warm, plain guidance from its own book of life's weathers, reads it aloud if you wish, and introduces the right app from the fleet for whatever you need, with the door open. A companion, not a therapist; your feelings never leave your device. Free, no sign-up."]
   ];
   var grid = document.getElementById("dockGrid");
   var frag = document.createDocumentFragment();
   fleet.forEach(function(item){
     var tile = document.createElement("div");
     tile.className = "tile";
+    if (item[0] === 109) tile.classList.add("tourguide");
+    if (item[0] === 110) tile.classList.add("buddy");
     var num = document.createElement("span");
     num.className = "tile-num";
     num.textContent = "№ " + item[0];
+    tile.appendChild(num);
+    if (item[3]) {
+      var icon = document.createElement("div");
+      icon.className = "tile-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = item[3];
+      tile.appendChild(icon);
+    }
     var name = document.createElement("h3");
     name.className = "tile-name";
     name.textContent = item[1];
+    tile.appendChild(name);
+    if (item[4]) {
+      var motto = document.createElement("p");
+      motto.className = "tile-motto";
+      motto.textContent = item[4];
+      tile.appendChild(motto);
+    }
+    if (item[5]) {
+      var desc = document.createElement("p");
+      desc.className = "tile-desc";
+      desc.textContent = item[5];
+      tile.appendChild(desc);
+    }
     var link = document.createElement("a");
     link.className = "tile-open";
     link.href = item[2];
     link.textContent = "OPEN →";
-    tile.appendChild(num);
-    tile.appendChild(name);
     tile.appendChild(link);
     frag.appendChild(tile);
   });
