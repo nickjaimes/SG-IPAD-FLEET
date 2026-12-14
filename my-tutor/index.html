@@ -1,0 +1,1142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>MY TUTOR</title>
+<script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+<style>
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: #081426;
+    background: -webkit-linear-gradient(top, #0B1E3C 0%, #081426 60%, #060F1E 100%);
+    background: linear-gradient(180deg, #0B1E3C 0%, #081426 60%, #060F1E 100%);
+    color: #FFF6DC;
+    font-family: -apple-system, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Segoe UI", Roboto, Arial, sans-serif;
+    font-size: 20px;
+    line-height: 1.6;
+    padding-bottom: 40px;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    overflow-x: clip;
+  }
+  button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 48px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 30px 16px; }
+
+  /* ---------- header ---------- */
+  .topbar { text-align: center; padding: 10px 4px 4px 4px; }
+  .appname {
+    font-size: 44px; line-height: 1.1; font-weight: 900; letter-spacing: 2px;
+    color: #FFD34D; margin: 6px 0 4px 0;
+    text-shadow: 0 3px 0 #7A5A00, 0 6px 18px rgba(0,0,0,.5);
+  }
+  .tagline { font-size: 21px; color: #EDE3C2; margin: 0 0 14px 0; font-weight: 600; }
+  .langrow { text-align: center; margin: 10px 0 16px 0; }
+  .langrow .lbl { display:block; font-size: 17px; color:#CBBF96; margin-bottom: 8px; font-weight:700; letter-spacing:1px; }
+
+  /* ---------- chunky buttons ---------- */
+  .btn {
+    display: inline-block; border: 3px solid #FFE9A8; border-radius: 16px;
+    background: #1D4ED8; background: -webkit-linear-gradient(top, #2E6BF0, #173F9E);
+    background: linear-gradient(180deg, #2E6BF0, #173F9E);
+    color: #FFFFFF; font-size: 21px; font-weight: 800; line-height: 1.3;
+    padding: 16px 22px; cursor: pointer; text-align: center;
+    box-shadow: 0 6px 0 #0A2560, 0 10px 18px rgba(0,0,0,.45);
+    -webkit-tap-highlight-color: transparent; text-decoration: none;
+    min-width: 44px;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #0A2560, 0 4px 8px rgba(0,0,0,.4); }
+  .btn:focus { outline: 4px solid #FFD34D; outline-offset: 3px; }
+  .btn.gold {
+    background: #FFC93C; background: -webkit-linear-gradient(top, #FFE066, #F0A500);
+    background: linear-gradient(180deg, #FFE066, #F0A500);
+    color: #231A00; border-color: #FFF3C4;
+    box-shadow: 0 6px 0 #8A5E00, 0 10px 18px rgba(0,0,0,.45);
+  }
+  .btn.gold:active { box-shadow: 0 2px 0 #8A5E00, 0 4px 8px rgba(0,0,0,.4); }
+  .btn.soft {
+    background: #16305C; background: -webkit-linear-gradient(top, #1E4179, #12294D);
+    background: linear-gradient(180deg, #1E4179, #12294D);
+    border-color: #5B7DB8; box-shadow: 0 6px 0 #081A38, 0 10px 18px rgba(0,0,0,.4);
+    color: #FFF6DC;
+  }
+  .btn.soft:active { box-shadow: 0 2px 0 #081A38, 0 4px 8px rgba(0,0,0,.35); }
+  .btn.on {
+    background: #FFC93C; background: -webkit-linear-gradient(top, #FFE066, #F0A500);
+    background: linear-gradient(180deg, #FFE066, #F0A500);
+    color: #231A00; border-color: #FFF3C4;
+    box-shadow: 0 6px 0 #8A5E00, 0 10px 18px rgba(0,0,0,.45);
+  }
+  .btn.big { display: block; width: 100%; font-size: 26px; padding: 22px 20px; border-radius: 20px; }
+  .btn.small { font-size: 18px; padding: 12px 16px; }
+
+  .honest {
+    background: #0E2A1E; border: 3px solid #2E9E6B; border-radius: 16px;
+    padding: 16px 18px; font-size: 20px; font-weight: 700; color: #D9FFE9;
+    margin: 6px 0 20px 0; text-align: center;
+  }
+  .honest .big { color: #7CF2B0; }
+  .scope { margin-top: 10px; font-size: 21px; font-weight: 900; color: #FFD34D; }
+  .lvlbadge {
+    display: inline-block; background: #FFC93C; color: #231A00; font-weight: 900;
+    border-radius: 999px; padding: 6px 18px; font-size: 19px; margin: 2px 0 6px 0;
+    border: 2px solid #FFF3C4;
+  }
+
+  h2.sec {
+    font-size: 30px; color: #FFD34D; margin: 26px 0 12px 0; font-weight: 900;
+    border-bottom: 4px solid #B8860B; padding-bottom: 8px;
+  }
+  h3.sub { font-size: 24px; color: #FFE9A8; margin: 20px 0 8px 0; font-weight: 800; }
+  p.note { font-size: 18px; color: #D8CBA0; margin: 8px 0; }
+  p.body { font-size: 20px; margin: 8px 0; }
+
+  .card {
+    background: #12294D; border: 2px solid #33507F; border-radius: 18px;
+    padding: 18px; margin: 14px 0;
+    box-shadow: 0 8px 22px rgba(0,0,0,.35);
+  }
+  .card.goldline { border-color: #B8860B; }
+
+  /* mode tabs */
+  .modes { margin: 6px -6px 0 -6px; }
+  .modes .btn { width: 31%; margin: 0 1% 12px 1%; vertical-align: top; }
+  @media (max-width: 620px) { .modes .btn { width: 100%; margin: 0 0 12px 0; } }
+
+  textarea, input[type="text"] {
+    width: 100%; background: #0A1E3E; color: #FFF6DC;
+    border: 3px solid #5B7DB8; border-radius: 14px;
+    font-size: 20px; line-height: 1.6; padding: 14px; font-family: inherit;
+  }
+  textarea { min-height: 190px; resize: vertical; }
+  textarea:focus, input[type="text"]:focus { outline: 3px solid #FFD34D; border-color: #FFD34D; }
+  label.flabel { display: block; font-size: 20px; font-weight: 800; color: #FFE9A8; margin: 14px 0 8px 0; }
+
+  .chips { margin: 4px -5px; }
+  .chip {
+    display: inline-block; margin: 5px; padding: 13px 18px; min-height: 52px;
+    border-radius: 999px; border: 3px solid #5B7DB8; background: #16305C;
+    color: #FFF6DC; font-size: 19px; font-weight: 700; cursor: pointer;
+    box-shadow: 0 4px 0 #081A38;
+  }
+  .chip:active { transform: translateY(3px); box-shadow: 0 1px 0 #081A38; }
+  .chip:focus { outline: 4px solid #FFD34D; outline-offset: 2px; }
+  .chip.on { background: #FFC93C; color: #231A00; border-color: #FFF3C4; box-shadow: 0 4px 0 #8A5E00; }
+
+  .msg {
+    display: none; border-radius: 14px; padding: 16px 18px; font-size: 20px; font-weight: 700; margin: 14px 0;
+  }
+  .msg.show { display: block; }
+  .msg.warn { background: #3A1408; border: 3px solid #E2703A; color: #FFD9C4; }
+  .msg.good { background: #0E2A1E; border: 3px solid #2E9E6B; color: #D9FFE9; }
+  .msg.info { background: #10294E; border: 3px solid #5B7DB8; color: #DCE9FF; }
+
+  .preview { display: none; margin: 12px 0; text-align: center; }
+  .preview img { max-width: 100%; max-height: 340px; border-radius: 12px; border: 3px solid #5B7DB8; }
+  .progress { font-size: 19px; font-weight: 700; color: #FFE9A8; min-height: 30px; margin: 8px 0; }
+
+  ul.pts { margin: 8px 0 8px 0; padding-left: 26px; }
+  ul.pts li { font-size: 20px; margin: 10px 0; }
+  .wordrow { border-top: 2px solid #33507F; padding: 12px 2px; }
+  .wordrow:first-child { border-top: none; }
+  .wterm { font-size: 22px; font-weight: 900; color: #FFD34D; }
+  .wdef { font-size: 19px; color: #FFF6DC; }
+  .wcheck { font-size: 18px; color: #FFB37C; font-weight: 700; }
+
+  .step { border: 2px solid #33507F; border-radius: 14px; padding: 14px 16px; margin: 12px 0; background: #0E2242; }
+  .step .n {
+    display: inline-block; background: #FFC93C; color: #231A00; font-weight: 900;
+    border-radius: 999px; padding: 4px 16px; font-size: 19px; margin-bottom: 6px;
+  }
+  .step .t { font-size: 23px; font-weight: 900; color: #FFE9A8; }
+  .step p { margin: 6px 0; font-size: 20px; }
+
+  .qa { border: 2px solid #33507F; border-radius: 14px; padding: 14px 16px; margin: 12px 0; background: #0E2242; }
+  .qa .q { font-size: 20px; font-weight: 700; }
+  .qa .a { display: none; font-size: 20px; color: #B9F5CE; font-weight: 700; margin-top: 10px; background:#0E2A1E; border-radius:10px; padding: 10px 12px; }
+  .qa .a.show { display: block; }
+  .opt {
+    display: block; width: 100%; text-align: left; margin: 8px 0;
+    background: #16305C; color: #FFF6DC; border: 3px solid #5B7DB8; border-radius: 12px;
+    font-size: 20px; font-weight: 700; padding: 14px 16px; cursor: pointer; min-height: 54px;
+  }
+  .opt:focus { outline: 4px solid #FFD34D; outline-offset: 2px; }
+  .opt.pick { border-color: #FFD34D; background: #3A2E05; }
+  .opt.right { border-color: #2E9E6B; background: #0E2A1E; }
+  .opt.wrong { border-color: #E2503A; background: #3A1408; }
+  .score { font-size: 24px; font-weight: 900; color: #FFD34D; text-align: center; margin: 12px 0; min-height: 34px; }
+
+  /* flashcards */
+  .fcgrid { margin: 0 -6px; }
+  .fc {
+    display: inline-block; vertical-align: top; width: 47%; margin: 6px 1%;
+    -webkit-perspective: 800px; perspective: 800px; cursor: pointer; background: none; border: none; padding: 0;
+    font-family: inherit; text-align: left;
+  }
+  @media (max-width: 620px) { .fc { width: 100%; margin: 6px 0; } }
+  .fc:focus { outline: 4px solid #FFD34D; outline-offset: 3px; border-radius: 16px; }
+  .fcinner {
+    position: relative; width: 100%; min-height: 190px;
+    -webkit-transform-style: preserve-3d; transform-style: preserve-3d;
+    -webkit-transition: -webkit-transform .5s; transition: transform .5s;
+  }
+  .fc.flipped .fcinner { -webkit-transform: rotateY(180deg); transform: rotateY(180deg); }
+  .fcface {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    -webkit-backface-visibility: hidden; backface-visibility: hidden;
+    border-radius: 16px; padding: 16px; overflow: hidden;
+    font-size: 19px; font-weight: 700; line-height: 1.5;
+  }
+  .fcfront { background: #1D4ED8; background: -webkit-linear-gradient(top, #2E6BF0, #173F9E); background: linear-gradient(180deg, #2E6BF0, #173F9E); color: #FFF; border: 3px solid #FFE9A8; }
+  .fcback { background: #FFC93C; color: #231A00; border: 3px solid #FFF3C4; -webkit-transform: rotateY(180deg); transform: rotateY(180deg); }
+  .fctag { display:block; font-size: 15px; font-weight: 900; letter-spacing: 1px; opacity: .85; margin-bottom: 6px; }
+
+  .plan { width: 100%; }
+  .planday { border: 2px solid #33507F; border-radius: 14px; padding: 12px 16px; margin: 10px 0; background: #0E2242; font-size: 20px; }
+  .planday b { color: #FFD34D; }
+
+  .shelfitem { border: 2px solid #33507F; border-radius: 14px; padding: 14px 16px; margin: 12px 0; background: #0E2242; }
+  .shelfitem .st { font-size: 22px; font-weight: 900; color: #FFE9A8; }
+  .shelfitem .sd { font-size: 17px; color: #CBBF96; margin: 2px 0 10px 0; }
+  .shelfitem .btn { margin-right: 10px; margin-bottom: 6px; }
+  .empty { font-size: 19px; color: #D8CBA0; padding: 10px 2px; }
+
+  footer {
+    margin-top: 34px; border-top: 4px solid #B8860B; padding: 18px 6px 8px 6px;
+    text-align: center; font-size: 18px; color: #D8CBA0;
+  }
+  footer .gold { color: #FFD34D; font-weight: 900; font-size: 20px; }
+  .hidden { display: none !important; }
+  .makewrap { margin-top: 20px; }
+
+  /* TV: one 960x540 screen, no scrolling — compact start screen, shelf and footer set aside */
+  html[data-hatch-target="tv"] body { font-size: 18px; line-height: 1.4; overflow: hidden; padding-bottom: 0; }
+  html[data-hatch-target="tv"] .wrap { max-width: none; padding: 28px 56px 4px 56px; }
+  html[data-hatch-target="tv"] .topbar { text-align: left; padding: 0; }
+  html[data-hatch-target="tv"] .appname { display: inline-block; font-size: 26px; margin: 0 18px 0 0; vertical-align: middle; }
+  html[data-hatch-target="tv"] .tagline { display: none; }
+  html[data-hatch-target="tv"] .langrow { display: inline-block; float: right; margin: 0; }
+  html[data-hatch-target="tv"] .langrow .lbl { display: none; }
+  html[data-hatch-target="tv"] .langrow .btn { min-height: 40px; padding: 6px 14px; font-size: 17px; }
+  html[data-hatch-target="tv"] .honest { clear: both; font-size: 13px; line-height: 1.25; padding: 4px 10px; margin: 5px 0 4px 0; border-width: 2px; }
+  html[data-hatch-target="tv"] h2.sec { font-size: 19px; margin: 4px 0 5px 0; padding-bottom: 3px; border-bottom-width: 3px; }
+  html[data-hatch-target="tv"] .btn { box-shadow: 0 4px 0 #0A2560, 0 5px 8px rgba(0,0,0,.4); }
+  html[data-hatch-target="tv"] .btn.gold, html[data-hatch-target="tv"] .btn.on { box-shadow: 0 4px 0 #8A5E00, 0 5px 8px rgba(0,0,0,.4); }
+  html[data-hatch-target="tv"] .modes .btn { width: 31%; margin: 0 1% 5px 1%; padding: 6px 6px; font-size: 16px; min-height: 40px; }
+  html[data-hatch-target="tv"] .card { padding: 8px 12px; margin: 5px 0; }
+  html[data-hatch-target="tv"] h3.sub { font-size: 18px; margin: 2px 0 4px 0; }
+  html[data-hatch-target="tv"] #panelPhoto .body, html[data-hatch-target="tv"] #panelPhoto p.note, html[data-hatch-target="tv"] #panelTopic p.note { display: none; }
+  html[data-hatch-target="tv"] .progress { min-height: 0; margin: 0; font-size: 15px; }
+  html[data-hatch-target="tv"] p.note { font-size: 14px; margin: 3px 0; }
+  html[data-hatch-target="tv"] label.flabel { display: none; }
+  html[data-hatch-target="tv"] textarea { min-height: 28px; font-size: 17px; padding: 6px; margin-top: 4px; }
+  html[data-hatch-target="tv"] input[type="text"] { font-size: 17px; padding: 6px 10px; }
+  html[data-hatch-target="tv"] .btn { font-size: 17px; padding: 8px 14px; }
+  html[data-hatch-target="tv"] .btn.big { font-size: 18px; padding: 6px 14px; border-radius: 14px; }
+  html[data-hatch-target="tv"] .makewrap { margin-top: 4px; }
+  html[data-hatch-target="tv"] #shelfWrap, html[data-hatch-target="tv"] footer { display: none; }
+  html[data-hatch-target="tv"] #chooseH, html[data-hatch-target="tv"] #levelNote { display: none; }
+  html[data-hatch-target="tv"] .card h3.sub { display: none; }
+  html[data-hatch-target="tv"] .scope { font-size: 13px; margin-top: 2px; }
+  html[data-hatch-target="tv"] #levelChips .chip { font-size: 13px; padding: 4px 9px; min-height: 32px; margin: 2px; border-width: 2px; box-shadow: 0 3px 0 #081A38; }
+  html[data-hatch-target="tv"] button:focus, html[data-hatch-target="tv"] .btn:focus { outline: 4px solid #FFD34D; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .fcinner { -webkit-transition: none; transition: none; }
+    .btn:active { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="appname">MY TUTOR</div>
+    <p class="tagline" data-i18n="tagline">Your own tutor — from your own page.</p>
+    <div class="langrow">
+      <span class="lbl" data-i18n="langLabel">LANGUAGE / 言語</span>
+      <button type="button" class="btn gold" id="langEn" style="margin-right:10px;">ENGLISH</button>
+      <button type="button" class="btn soft" id="langJa">日本語</button>
+    </div>
+  </div>
+
+  <div class="honest">
+    <span class="big">★</span> <span data-i18n="honest">Your tutor teaches from your page's own words. It does not add facts from outside. Everything in your lesson comes from the text you give.</span>
+    <div class="scope" data-i18n="scopeLine">MY TUTOR works for all levels and all subjects — it teaches from your page.</div>
+  </div>
+
+  <h2 class="sec" id="chooseH" data-i18n="chooseWay">1 · Choose how to start</h2>
+  <div class="modes">
+    <button type="button" class="btn on" id="tabPhoto" data-i18n="tabPhoto">📷 PHOTO — a book page</button>
+    <button type="button" class="btn soft" id="tabTopic" data-i18n="tabTopic">📚 TOPIC — pick a subject</button>
+    <button type="button" class="btn soft" id="tabText" data-i18n="tabText">✏️ TEXT — paste or type</button>
+  </div>
+
+  <!-- PHOTO PANEL -->
+  <div class="card" id="panelPhoto">
+    <h3 class="sub" data-i18n="photoTitle">Take a picture of a book page</h3>
+    <p class="body" data-i18n="photoHelp">Tap the big button. Take a photo of one page, or pick a photo you already have. The app reads the words on your device.</p>
+    <input type="file" id="fileInput" accept="image/*" class="hidden" />
+    <button type="button" class="btn gold big" id="btnPhoto" data-i18n="btnPhoto">📷 TAKE PHOTO / PICK A PHOTO</button>
+    <div class="preview" id="previewBox"><img id="previewImg" alt="" /></div>
+    <div class="progress" id="ocrStatus" aria-live="polite"></div>
+    <p class="note" data-i18n="ocrNet">Reading the page needs the free reading tool (Tesseract). It loads from the internet the FIRST time only. After that, your photo and its words stay on your device.</p>
+    <div class="msg warn" id="ocrFail"></div>
+    <label class="flabel" for="photoText" data-i18n="photoTextLabel">Words read from your photo — check and fix them here:</label>
+    <textarea id="photoText" data-i18n-ph="photoTextPh" placeholder="The words from your photo will appear here. You can also type or paste words here."></textarea>
+  </div>
+
+  <!-- TOPIC PANEL -->
+  <div class="card hidden" id="panelTopic">
+    <h3 class="sub" data-i18n="topicTitle">Pick a subject — or type your own</h3>
+    <div class="chips" id="subjectChips"></div>
+    <label class="flabel" for="topicInput" data-i18n="topicLabel">Your topic:</label>
+    <input type="text" id="topicInput" data-i18n-ph="topicPh" placeholder="Type any topic here…" />
+    <label class="flabel" for="topicText" data-i18n="topicTextLabel">Now paste or type your study text or notes for this topic:</label>
+    <textarea id="topicText" data-i18n-ph="topicTextPh" placeholder="Paste your notes or study text here. The tutor teaches only from these words."></textarea>
+    <p class="note" data-i18n="topicNote">The tutor makes the lesson from the text you give — it does not bring in facts from outside.</p>
+  </div>
+
+  <!-- TEXT PANEL -->
+  <div class="card hidden" id="panelText">
+    <h3 class="sub" data-i18n="textTitle">Paste or type any text</h3>
+    <label class="flabel" for="freeText" data-i18n="freeTextLabel">Your text:</label>
+    <textarea id="freeText" data-i18n-ph="freeTextPh" placeholder="Paste or type the text you want to learn here…"></textarea>
+  </div>
+
+  <h2 class="sec" data-i18n="levelH">2 · Pick your level</h2>
+  <div class="chips" id="levelChips"></div>
+  <p class="note" id="levelNote" data-i18n="levelNote">The level changes how deep the lesson goes — simpler and shorter for young learners, deeper for university and work. Any subject is welcome: a school book, a work manual, a licence exam, anything you study.</p>
+
+  <div class="makewrap">
+    <button type="button" class="btn gold big" id="btnMake" data-i18n="btnMake">★ MAKE MY LESSON ★</button>
+  </div>
+  <div class="msg warn" id="makeMsg"></div>
+
+  <!-- LESSON OUTPUT -->
+  <div id="lessonBox" class="hidden">
+    <h2 class="sec" data-i18n="yourLesson">2 · Your lesson</h2>
+    <div class="card goldline">
+      <h3 class="sub" id="lessonTitle" style="font-size:30px; margin-top:0;"></h3>
+      <div><span class="lvlbadge" id="lessonLevel"></span></div>
+      <h3 class="sub" data-i18n="summaryH">In plain words</h3>
+      <p class="body" id="lessonSummary"></p>
+      <h3 class="sub" data-i18n="keyH">Key points</h3>
+      <ul class="pts" id="lessonKeys"></ul>
+      <h3 class="sub" data-i18n="wordsH">New words from your page</h3>
+      <div id="lessonWords"></div>
+    </div>
+
+    <h2 class="sec" data-i18n="stepsH">3 · Learn step by step</h2>
+    <div id="lessonSteps"></div>
+
+    <h2 class="sec" data-i18n="practiceH">4 · Practice questions</h2>
+    <p class="note" data-i18n="practiceNote">Try each one first. Then tap SHOW ANSWER to check.</p>
+    <div id="lessonPractice"></div>
+
+    <h2 class="sec" data-i18n="quizH">5 · Short test</h2>
+    <p class="note" data-i18n="quizNote">Tap one answer for each question. Then tap CHECK MY SCORE.</p>
+    <div id="lessonQuiz"></div>
+    <button type="button" class="btn gold big" id="btnScore" data-i18n="btnScore">CHECK MY SCORE</button>
+    <div class="score" id="quizScore" aria-live="polite"></div>
+
+    <h2 class="sec" data-i18n="cardsH">6 · Flashcards</h2>
+    <p class="note" data-i18n="cardsNote">Tap a card to turn it over.</p>
+    <div class="fcgrid" id="lessonCards"></div>
+
+    <h2 class="sec" data-i18n="planH">7 · Your study plan</h2>
+    <div class="plan" id="lessonPlan"></div>
+
+    <div style="margin-top:22px;">
+      <button type="button" class="btn gold big" id="btnSave" data-i18n="btnSave">💾 SAVE THIS LESSON</button>
+    </div>
+    <div class="msg good" id="saveMsg"></div>
+  </div>
+
+  <div id="shelfWrap">
+  <h2 class="sec" data-i18n="shelfH">My Lessons shelf</h2>
+  <p class="note" data-i18n="shelfNote">Your saved lessons stay on this device only. No sign-up. No account. Nothing leaves your device.</p>
+  <div id="shelfList"></div>
+  </div>
+
+  <footer>
+    <div class="gold">MY TUTOR</div>
+    <div data-i18n="foot1">Created by Nick Santiago · Free to use</div>
+    <div data-i18n="foot2">Your tutor teaches from your page's own words. It does not add facts from outside.</div>
+    <div data-i18n="foot3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</div>
+  </footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.0.5/dist/tesseract.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+
+/* ============ LANGUAGE ============ */
+var I = {
+en: {
+  tagline: "Your own tutor — from your own page.",
+  langLabel: "LANGUAGE / 言語",
+  honest: "Your tutor teaches from your page's own words. It does not add facts from outside. Everything in your lesson comes from the text you give.",
+  scopeLine: "MY TUTOR works for all levels and all subjects — it teaches from your page.",
+  levelH: "2 · Pick your level",
+  levelNote: "The level changes how deep the lesson goes — simpler and shorter for young learners, deeper for university and work. Any subject is welcome: a school book, a work manual, a licence exam, anything you study.",
+  levels: ["Elementary","Junior High","High School","University","Adult / Work"],
+  levelBadge: "Level: ",
+  explainQ: "Explain in your own words: what does your page say about “{w}”?",
+  stepThink: "Think about the main idea of your page. Say it out loud in your own words. This sentence from your page can help you:",
+  stepUse: "Think of one place in your work or daily life where this page helps you. Read the key points once more and pick the one you will use first.",
+  stepTestShort: " Then try the small, friendly Short test below.",
+  chooseWay: "1 · Choose how to start",
+  tabPhoto: "📷 PHOTO — a book page",
+  tabTopic: "📚 TOPIC — pick a subject",
+  tabText: "✏️ TEXT — paste or type",
+  photoTitle: "Take a picture of a book page",
+  photoHelp: "Tap the big button. Take a photo of one page, or pick a photo you already have. The app reads the words on your device.",
+  btnPhoto: "📷 TAKE PHOTO / PICK A PHOTO",
+  ocrNet: "Reading the page needs the free reading tool (Tesseract). It loads from the internet the FIRST time only. After that, your photo and its words stay on your device.",
+  photoTextLabel: "Words read from your photo — check and fix them here:",
+  photoTextPh: "The words from your photo will appear here. You can also type or paste words here.",
+  topicTitle: "Pick a subject — or type your own",
+  topicLabel: "Your topic:",
+  topicPh: "Type any topic here…",
+  topicTextLabel: "Now paste or type your study text or notes for this topic:",
+  topicTextPh: "Paste your notes or study text here. The tutor teaches only from these words.",
+  topicNote: "The tutor makes the lesson from the text you give — it does not bring in facts from outside.",
+  textTitle: "Paste or type any text",
+  freeTextLabel: "Your text:",
+  freeTextPh: "Paste or type the text you want to learn here…",
+  btnMake: "★ MAKE MY LESSON ★",
+  yourLesson: "3 · Your lesson",
+  summaryH: "In plain words",
+  keyH: "Key points",
+  wordsH: "New words from your page",
+  stepsH: "4 · Learn step by step",
+  practiceH: "5 · Practice questions",
+  practiceNote: "Try each one first. Then tap SHOW ANSWER to check.",
+  quizH: "6 · Short test",
+  quizNote: "Tap one answer for each question. Then tap CHECK MY SCORE.",
+  btnScore: "CHECK MY SCORE",
+  cardsH: "7 · Flashcards",
+  cardsNote: "Tap a card to turn it over.",
+  planH: "8 · Your study plan",
+  btnSave: "💾 SAVE THIS LESSON",
+  shelfH: "My Lessons shelf",
+  shelfNote: "Your saved lessons stay on this device only. No sign-up. No account. Nothing leaves your device.",
+  foot1: "Created by Nick Santiago · Free to use",
+  foot2: "Your tutor teaches from your page's own words. It does not add facts from outside.",
+  foot3: "© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.",
+  subjects: ["Mathematics","Science","English","History","Geography","Cooking","Gardening","Health & Safety","Money","Computers"],
+  tooShort: "This text is too short to make a lesson. Please add more text — a full page or a few paragraphs works best.",
+  noText: "There is no text yet. Take a photo, or type or paste your study text first.",
+  reading: "Reading your page… please wait.",
+  readDone: "Done. The words are in the box below — please check them and fix any mistakes, then tap MAKE MY LESSON.",
+  readNone: "The reader found no words in this photo. Try a clearer photo with more light, or type or paste the text in the box below.",
+  ocrFail: "Sorry — this device or browser could not run the page reader. Nothing was read, and we will not pretend it was. Please type or paste the text in the box below instead — your lesson will be made from your words just the same.",
+  showAnswer: "SHOW ANSWER",
+  hideAnswer: "HIDE ANSWER",
+  fillQ: "Fill the gap — which word from your page goes in the blank?",
+  termQ: "What does your page say about “{w}”?",
+  cardFront: "KEY POINT",
+  cardBack: "FROM YOUR PAGE",
+  cardTap: "Tap to turn over",
+  stepNames: { read: "READ", understand: "UNDERSTAND", example: "EXAMPLE", think: "THINK", use: "USE IT", practice: "PRACTICE", test: "TEST" },
+  stepRead: "Read your page slowly, from the top. Read it one more time. The words below are your page's own words.",
+  stepUnderstand: "These are the main ideas of your page, in plain words:",
+  stepExampleIntro: "Here is an example sentence from your own page:",
+  stepPractice: "Now try the Practice questions below. They are made from your page's own sentences.",
+  stepTest: "Last, take the Short test below. Then check your score. You can take it again any day.",
+  noExample: "Your page does not give a separate example sentence, so read the key points once more — they are your examples.",
+  planDays: [
+    ["Today", "Read your page and read the plain-words summary. Say the key points out loud."],
+    ["Tomorrow", "Do the Practice questions. Turn the flashcards over until you know them all."],
+    ["Day 3", "Take the Short test again. Try to beat your score."]
+  ],
+  scoreLine: "Your score: {a} out of {b}",
+  scoreGreat: " — Great work!",
+  scoreGood: " — Good. Read the key points once more and try again.",
+  scoreTry: " — That is fine. Go back to Step 1, read again, and try once more.",
+  pickAll: "Please answer every question first, then check your score.",
+  saved: "Saved. Find it on your My Lessons shelf below.",
+  openBtn: "OPEN",
+  delBtn: "DELETE",
+  shelfEmpty: "No saved lessons yet. Make a lesson, then tap SAVE THIS LESSON.",
+  checkMeaning: "from your page — check its meaning",
+  myLesson: "My Lesson",
+  wordsNone: "No hard new words stood out on this page. Read the key points again — you know these words.",
+  practiceNone: "Your page is short, so practice with the flashcards below.",
+  quizNone: "Your page is short, so there is no test this time. Use the flashcards to practice."
+},
+ja: {
+  tagline: "あなたのページから学ぶ、あなた専用の先生です。",
+  langLabel: "LANGUAGE / 言語",
+  honest: "この先生は、あなたのページの言葉だけを使って教えます。外からの事実は足しません。レッスンの内容はすべて、あなたが入れた文章からできています。",
+  scopeLine: "MY TUTORは、すべての学年とすべての科目に対応します — あなたのページから教えます。",
+  levelH: "2 · 学年（レベル）をえらぶ",
+  levelNote: "レベルでレッスンの深さが変わります — 小さい学年にはやさしく短く、大学や仕事には深く。科目は何でも大丈夫です：学校の本、仕事のマニュアル、免許の試験、あなたが学ぶものなら何でも。",
+  levels: ["小学生","中学生","高校生","大学生","大人・仕事"],
+  levelBadge: "レベル：",
+  explainQ: "自分の言葉で説明してください：あなたのページは「{w}」について何と言っていますか？",
+  stepThink: "ページの一番大切な考えについて考えてください。自分の言葉で声に出して言ってください。あなたのページのこの文が助けになります：",
+  stepUse: "仕事や毎日の生活の中で、このページが役に立つ場面を1つ考えてください。大切なポイントをもう一度読み、最初に使うものを1つえらんでください。",
+  stepTestShort: " それから下の小さな小テストを受けてください。",
+  chooseWay: "1 · はじめ方をえらぶ",
+  tabPhoto: "📷 写真 — 本のページ",
+  tabTopic: "📚 科目 — テーマをえらぶ",
+  tabText: "✏️ 文章 — 貼る・打つ",
+  photoTitle: "本のページを写真に撮る",
+  photoHelp: "大きなボタンを押してください。ページを1枚撮るか、すでにある写真をえらんでください。言葉はこの機械の中で読みます。",
+  btnPhoto: "📷 写真を撮る / 写真をえらぶ",
+  ocrNet: "ページを読むには、無料の読み取り道具（Tesseract）が必要です。最初の一回だけ、インターネットから読み込みます。そのあとは、写真も言葉もあなたの機械の中だけに残ります。",
+  photoTextLabel: "写真から読んだ言葉 — ここで確認して、直してください：",
+  photoTextPh: "写真の言葉がここに出ます。ここに自分で打ったり貼ったりもできます。",
+  topicTitle: "科目をえらぶ — または自分で打つ",
+  topicLabel: "あなたのテーマ：",
+  topicPh: "どんなテーマでも打ってください…",
+  topicTextLabel: "次に、このテーマの勉強の文章やメモを貼るか打ってください：",
+  topicTextPh: "メモや勉強の文章をここに貼ってください。先生はこの言葉だけから教えます。",
+  topicNote: "先生はあなたが入れた文章からレッスンを作ります。外からの事実は入れません。",
+  textTitle: "どんな文章でも貼る・打つ",
+  freeTextLabel: "あなたの文章：",
+  freeTextPh: "学びたい文章をここに貼るか打ってください…",
+  btnMake: "★ レッスンを作る ★",
+  yourLesson: "3 · あなたのレッスン",
+  summaryH: "やさしい言葉で",
+  keyH: "大切なポイント",
+  wordsH: "ページに出てきた新しい言葉",
+  stepsH: "4 · 順番に学ぶ",
+  practiceH: "5 · 練習問題",
+  practiceNote: "まず自分で考えてください。それから「答えを見る」を押して確認します。",
+  quizH: "6 · 小テスト",
+  quizNote: "各問題で答えを1つ押してください。それから「点数を確認」を押します。",
+  btnScore: "点数を確認する",
+  cardsH: "7 · 単語カード",
+  cardsNote: "カードを押すと裏返ります。",
+  planH: "8 · 勉強の計画",
+  btnSave: "💾 このレッスンを保存する",
+  shelfH: "マイレッスンの棚",
+  shelfNote: "保存したレッスンはこの機械の中だけに残ります。登録なし、アカウントなし。外には出ません。",
+  foot1: "作った人：Nick Santiago · 無料で使えます",
+  foot2: "この先生は、あなたのページの言葉だけを使って教えます。外からの事実は足しません。",
+  foot3: "© 2026 Nick Santiago · 無料で使えます · 許可なくコピーや転載はできません。",
+  subjects: ["数学","理科","英語","歴史","地理","料理","園芸","健康と安全","お金","コンピュータ"],
+  tooShort: "この文章は短すぎて、レッスンが作れません。もう少し文章を足してください — 1ページ分や数段落あると一番よいです。",
+  noText: "まだ文章がありません。写真を撮るか、勉強の文章を打つか貼ってください。",
+  reading: "ページを読んでいます… お待ちください。",
+  readDone: "できました。言葉は下の箱に入りました — 確認して、間違いを直してから「レッスンを作る」を押してください。",
+  readNone: "この写真から言葉が見つかりませんでした。もっと明るくはっきりした写真にするか、下の箱に文章を打つか貼ってください。",
+  ocrFail: "すみません — この機械やブラウザではページ読み取りが動きませんでした。何も読めていません。読めたふりはしません。下の箱に文章を打つか貼ってください — あなたの言葉から同じようにレッスンを作ります。",
+  showAnswer: "答えを見る",
+  hideAnswer: "答えを隠す",
+  fillQ: "穴埋め — 空らんに入る、あなたのページの言葉はどれですか？",
+  termQ: "あなたのページは「{w}」について何と言っていますか？",
+  cardFront: "大切なポイント",
+  cardBack: "あなたのページから",
+  cardTap: "押すと裏返ります",
+  stepNames: { read: "読む", understand: "分かる", example: "例を見る", think: "考える", use: "使ってみる", practice: "練習する", test: "テスト" },
+  stepRead: "ページを上からゆっくり読んでください。もう一度読んでください。下の言葉は、あなたのページ自身の言葉です。",
+  stepUnderstand: "これはあなたのページの大切な考えを、やさしい言葉で書いたものです：",
+  stepExampleIntro: "あなたのページ自身の文から、例を1つ出します：",
+  stepPractice: "次に、下の練習問題をやってみてください。あなたのページの文から作ってあります。",
+  stepTest: "最後に、下の小テストを受けてください。それから点数を確認します。別の日にまた受けられます。",
+  noExample: "あなたのページには別の例の文がないので、大切なポイントをもう一度読んでください — それがあなたの例です。",
+  planDays: [
+    ["今日", "ページを読み、やさしい言葉のまとめを読んでください。大切なポイントを声に出して言ってください。"],
+    ["明日", "練習問題をやってください。単語カードを全部分かるまで裏返してください。"],
+    ["3日目", "小テストをもう一度受けてください。前の点数より上を目指してください。"]
+  ],
+  scoreLine: "あなたの点数： {b}問中 {a}問 正解",
+  scoreGreat: " — よくできました！",
+  scoreGood: " — よいです。大切なポイントをもう一度読んで、もう一度やってみてください。",
+  scoreTry: " — 大丈夫です。ステップ1に戻って、もう一度読んでからやってみてください。",
+  pickAll: "先に全部の問題に答えてから、点数を確認してください。",
+  saved: "保存しました。下の「マイレッスンの棚」にあります。",
+  openBtn: "開く",
+  delBtn: "消す",
+  shelfEmpty: "保存したレッスンはまだありません。レッスンを作ってから「このレッスンを保存する」を押してください。",
+  checkMeaning: "あなたのページの言葉です — 意味を確認してください",
+  myLesson: "マイレッスン",
+  wordsNone: "このページで目立つ難しい新しい言葉はありませんでした。大切なポイントをもう一度読んでください — 知っている言葉ばかりです。",
+  practiceNone: "ページが短いので、下の単語カードで練習してください。",
+  quizNone: "ページが短いので、今回はテストはありません。単語カードで練習してください。"
+}};
+var lang = "en";
+function t(k){ return I[lang][k]; }
+
+var SUBJECT_KEYS = ["Mathematics","Science","English","History","Geography","Cooking","Gardening","Health & Safety","Money","Computers"];
+var chosenSubject = "";
+
+/* ============ LEVELS (founder ruling: all levels, all subjects) ============ */
+var LEVELS = ["elementary","junior","high","university","adult"];
+var LCFG = {
+  elementary: { sum: 1, sumChars: 260, keys: 3, words: 4, readChars: 180, pGaps: 1, term: 1, explain: 0, quiz: 2, extra: null },
+  junior:     { sum: 2, sumChars: 420, keys: 4, words: 5, readChars: 320, pGaps: 2, term: 1, explain: 0, quiz: 3, extra: null },
+  high:       { sum: 3, sumChars: 600, keys: 5, words: 6, readChars: 420, pGaps: 3, term: 2, explain: 1, quiz: 4, extra: null },
+  university: { sum: 4, sumChars: 900, keys: 6, words: 8, readChars: 560, pGaps: 3, term: 2, explain: 2, quiz: 5, extra: "think" },
+  adult:      { sum: 4, sumChars: 900, keys: 6, words: 8, readChars: 560, pGaps: 3, term: 2, explain: 2, quiz: 5, extra: "use" }
+};
+var chosenLevel = "junior";
+function cfgOf(level){ return LCFG[level] || LCFG.junior; }
+function levelLabel(level){
+  var idx = LEVELS.indexOf(level || "junior");
+  if (idx < 0) idx = 1;
+  return I[lang].levels[idx];
+}
+function renderLevelChips(){
+  var box = $("levelChips"); if (!box) return;
+  box.innerHTML = "";
+  var list = I[lang].levels;
+  for (var i = 0; i < list.length; i++){
+    (function(idx){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (chosenLevel === LEVELS[idx] ? " on" : "");
+      b.textContent = list[idx];
+      b.addEventListener("click", function(){ chosenLevel = LEVELS[idx]; renderLevelChips(); });
+      box.appendChild(b);
+    })(i);
+  }
+}
+
+/* ============ MODE TABS ============ */
+var mode = "photo";
+function setMode(m){
+  mode = m;
+  var tabs = { photo: $("tabPhoto"), topic: $("tabTopic"), text: $("tabText") };
+  var panels = { photo: $("panelPhoto"), topic: $("panelTopic"), text: $("panelText") };
+  for (var k in tabs){
+    tabs[k].className = "btn " + (k === m ? "on" : "soft");
+    panels[k].className = "card" + (k === m ? "" : " hidden");
+  }
+}
+$("tabPhoto").addEventListener("click", function(){ setMode("photo"); });
+$("tabTopic").addEventListener("click", function(){ setMode("topic"); });
+$("tabText").addEventListener("click", function(){ setMode("text"); });
+
+/* ============ SUBJECT CHIPS ============ */
+function renderChips(){
+  var box = $("subjectChips"); box.innerHTML = "";
+  var list = I[lang].subjects;
+  for (var i = 0; i < list.length; i++){
+    (function(idx){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip" + (chosenSubject === SUBJECT_KEYS[idx] ? " on" : "");
+      b.textContent = list[idx];
+      b.addEventListener("click", function(){
+        chosenSubject = SUBJECT_KEYS[idx];
+        $("topicInput").value = I[lang].subjects[idx];
+        renderChips();
+      });
+      box.appendChild(b);
+    })(i);
+  }
+}
+
+/* ============ LANGUAGE SWITCH ============ */
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = (l === "ja" ? "ja" : "en");
+  var els = document.querySelectorAll("[data-i18n]");
+  for (var i = 0; i < els.length; i++){
+    var k = els[i].getAttribute("data-i18n");
+    if (I[l][k]) els[i].textContent = I[l][k];
+  }
+  var phs = document.querySelectorAll("[data-i18n-ph]");
+  for (var j = 0; j < phs.length; j++){
+    var k2 = phs[j].getAttribute("data-i18n-ph");
+    if (I[l][k2]) phs[j].setAttribute("placeholder", I[l][k2]);
+  }
+  $("langEn").className = "btn " + (l === "en" ? "gold" : "soft");
+  $("langJa").className = "btn " + (l === "ja" ? "gold" : "soft");
+  renderChips();
+  renderLevelChips();
+  renderShelf();
+  if (currentLesson) renderLesson(currentLesson);
+}
+$("langEn").addEventListener("click", function(){ setLang("en"); });
+$("langJa").addEventListener("click", function(){ setLang("ja"); });
+
+/* ============ PHOTO + OCR ============ */
+$("btnPhoto").addEventListener("click", function(){ $("fileInput").click(); });
+$("fileInput").addEventListener("change", function(){
+  var f = this.files && this.files[0];
+  if (!f) return;
+  var url = URL.createObjectURL(f);
+  $("previewImg").src = url;
+  $("previewBox").style.display = "block";
+  runOCR(f);
+});
+function ocrFailShow(){
+  $("ocrStatus").textContent = "";
+  var m = $("ocrFail"); m.textContent = t("ocrFail"); m.className = "msg warn show";
+}
+function runOCR(file){
+  var m = $("ocrFail"); m.className = "msg warn"; m.textContent = "";
+  $("ocrStatus").textContent = t("reading");
+  if (typeof Tesseract === "undefined" || !Tesseract.recognize){
+    ocrFailShow(); return;
+  }
+  var ocrLang = (lang === "ja" ? "jpn+eng" : "eng");
+  try {
+    Tesseract.recognize(file, ocrLang, {
+      logger: function(p){
+        if (p && p.status === "recognizing text"){
+          $("ocrStatus").textContent = t("reading") + " " + Math.round((p.progress||0)*100) + "%";
+        }
+      }
+    }).then(function(res){
+      var txt = (res && res.data && res.data.text) ? res.data.text : "";
+      txt = txt.replace(/\s+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
+      if (txt.length < 10){
+        $("ocrStatus").textContent = "";
+        var mm = $("ocrFail"); mm.textContent = t("readNone"); mm.className = "msg warn show";
+        return;
+      }
+      $("photoText").value = txt;
+      $("ocrStatus").textContent = t("readDone");
+    }).catch(function(){ ocrFailShow(); });
+  } catch(e){ ocrFailShow(); }
+}
+
+/* ============ TEXT HELPERS ============ */
+function cleanText(s){ return (s||"").replace(/\r/g,"").trim(); }
+function splitSentences(text){
+  var flat = text.replace(/\n+/g, " ");
+  var parts = flat.match(/[^.!?。！？\n]+[.!?。！？]+["”']?|[^.!?。！？\n]+$/g) || [];
+  var out = [];
+  for (var i = 0; i < parts.length; i++){
+    var s = parts[i].trim();
+    if (s.length >= 12) out.push(s);
+  }
+  return out;
+}
+function wordsOf(text){
+  var m = text.toLowerCase().match(/[a-z][a-z\-']{2,}/g) || [];
+  return m;
+}
+var STOP = {};
+("the of and to in is are was were be been being a an it its this that these those with for from by on at as or but not no yes can could will would shall should may might must have has had do does did you we they he she i me my your our their his her them him us one two also than then so such into about over under more most other some any all each".split(" ")).forEach(function(w){ STOP[w]=1; });
+function freqMap(text){
+  var ws = wordsOf(text), f = {};
+  for (var i = 0; i < ws.length; i++){ if (!STOP[ws[i]]) f[ws[i]] = (f[ws[i]]||0)+1; }
+  return f;
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function cap(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
+
+/* ============ LESSON BUILDER (from the given text only) ============ */
+function buildLesson(text, topic, level){
+  level = level || "junior";
+  var cfg = cfgOf(level);
+  var sentences = splitSentences(text);
+  var freq = freqMap(text);
+  var ranked = Object.keys(freq).sort(function(a,b){
+    return (freq[b]-freq[a]) || (b.length - a.length);
+  });
+  var keyWords = ranked.slice(0, 10);
+
+  /* title */
+  var title = "";
+  var lines = text.split("\n");
+  for (var li = 0; li < lines.length; li++){
+    var L = lines[li].trim();
+    if (L.length >= 4 && L.length <= 70 && wordsOf(L).length <= 9){ title = L; break; }
+  }
+  if (topic && topic.trim()) title = topic.trim();
+  if (!title){
+    if (sentences.length){
+      var sw = wordsOf(sentences[0]).filter(function(w){ return !STOP[w]; }).slice(0,5);
+      title = cap(sw.join(" "));
+    }
+    if (!title) title = t("myLesson");
+  }
+  title = title.replace(/[#*_]+/g,"").trim();
+  if (title.length > 80) title = title.slice(0,80);
+
+  /* summary: depth set by level — short and plain for young learners, fuller at the top levels */
+  var summary = sentences.slice(0, cfg.sum).join(" ");
+  if (summary.length > cfg.sumChars) summary = summary.slice(0, cfg.sumChars) + "…";
+  if (!summary) summary = text.slice(0, 400);
+
+  /* key points: score sentences by key-word hits + position */
+  var scored = sentences.map(function(s, idx){
+    var ws = wordsOf(s), hit = 0;
+    for (var i = 0; i < ws.length; i++){ if (keyWords.indexOf(ws[i]) >= 0) hit++; }
+    var score = hit * 3 + Math.max(0, 5 - idx) + Math.min(2, s.length / 120);
+    return { s: s, score: score, idx: idx };
+  });
+  scored.sort(function(a,b){ return b.score - a.score; });
+  var picked = scored.slice(0, cfg.keys).sort(function(a,b){ return a.idx - b.idx; });
+  var keyPoints = picked.map(function(p){ return p.s; });
+  if (!keyPoints.length && sentences.length) keyPoints = sentences.slice(0,3);
+
+  /* new words: long / frequent words; definition only if the text itself gives one */
+  var newWords = [];
+  var cand = ranked.filter(function(w){ return w.length >= 6; }).slice(0, cfg.words);
+  for (var ci = 0; ci < cand.length; ci++){
+    var w = cand[ci], def = "";
+    var low = text.toLowerCase();
+    var pats = [" is ", " means ", " refers to ", " is called ", " is a ", " is the ", " are "];
+    for (var pi = 0; pi < pats.length; pi++){
+      var needle = w + pats[pi];
+      var pos = low.indexOf(needle);
+      if (pos >= 0){
+        var rest = text.slice(pos + needle.length);
+        var end = rest.search(/[.!?\n。]/);
+        var frag = (end >= 0 ? rest.slice(0, end) : rest.slice(0, 90)).trim();
+        if (frag.length >= 4) def = cap(w) + pats[pi] + frag + ".";
+        break;
+      }
+    }
+    newWords.push({ word: cap(w), def: def });
+  }
+  /* Japanese text: pick long kanji compounds if no latin candidates */
+  if (!newWords.length){
+    var jm = text.match(/[一-龯]{2,5}/g) || [];
+    var jf = {}, jo = [];
+    for (var ji = 0; ji < jm.length; ji++){ if (!jf[jm[ji]]){ jf[jm[ji]] = 1; jo.push(jm[ji]); } }
+    jo.slice(0, 6).forEach(function(w){ newWords.push({ word: w, def: "" }); });
+  }
+
+  /* example sentence: one that signals an example, else a rich middle sentence */
+  var example = "";
+  var cues = ["for example", "such as", "e.g.", "たとえば", "例えば"];
+  for (var ei = 0; ei < sentences.length && !example; ei++){
+    var sl = sentences[ei].toLowerCase();
+    for (var qi = 0; qi < cues.length; qi++){ if (sl.indexOf(cues[qi]) >= 0){ example = sentences[ei]; break; } }
+  }
+  if (!example && sentences.length > 3) example = sentences[Math.floor(sentences.length/2)];
+
+  /* fill-gap items from the page's own sentences */
+  function makeGap(sentence){
+    var ws = sentence.match(/[A-Za-z][A-Za-z\-']{4,}/g) || [];
+    var best = "";
+    for (var i = 0; i < ws.length; i++){
+      var lw = ws[i].toLowerCase();
+      if (!STOP[lw] && keyWords.indexOf(lw) >= 0 && ws[i].length > best.length) best = ws[i];
+    }
+    if (!best){
+      for (var j = 0; j < ws.length; j++){ if (ws[j].length > best.length && !STOP[ws[j].toLowerCase()]) best = ws[j]; }
+    }
+    if (!best) return null;
+    var idx = sentence.indexOf(best);
+    if (idx < 0) return null;
+    return { shown: sentence.slice(0, idx) + "________" + sentence.slice(idx + best.length), answer: best, full: sentence };
+  }
+  var gaps = [];
+  var pool = keyPoints.concat(sentences);
+  var seen = {};
+  for (var gi = 0; gi < pool.length && gaps.length < 9; gi++){
+    if (seen[pool[gi]]) continue; seen[pool[gi]] = 1;
+    var g = makeGap(pool[gi]);
+    if (g) gaps.push(g);
+  }
+  var practice = gaps.slice(0, cfg.pGaps);
+  var quizOrder = gaps.slice(cfg.pGaps).concat(gaps.slice(0, cfg.pGaps));
+  var quizSrc = quizOrder.slice(0, cfg.quiz);
+  /* quiz: give 3 choices each — correct word + 2 other key words from the page */
+  var quiz = quizSrc.map(function(g, n){
+    var opts = [g.answer];
+    var others = keyWords.map(cap).filter(function(w){ return w.toLowerCase() !== g.answer.toLowerCase(); });
+    for (var oi = 0; oi < others.length && opts.length < 3; oi++){
+      var cand2 = others[(n + oi) % others.length];
+      if (opts.indexOf(cand2) < 0) opts.push(cand2);
+    }
+    /* deterministic shuffle */
+    opts.sort(function(a,b){ return (a.length + n) % 3 - (b.length) % 3; });
+    return { shown: g.shown, answer: g.answer, options: opts, full: g.full };
+  });
+  /* term questions for practice (from page sentences) */
+  var termQs = [];
+  for (var ti = 0; ti < Math.min(cfg.term, keyWords.length); ti++){
+    var kw = keyWords[ti], found = "";
+    for (var si = 0; si < sentences.length; si++){
+      if (sentences[si].toLowerCase().indexOf(kw) >= 0){ found = sentences[si]; break; }
+    }
+    if (found) termQs.push({ q: t("termQ").replace("{w}", cap(kw)), a: found });
+  }
+  /* "explain in your own words" prompts — higher levels only, answers are the page's own sentences */
+  var explainQs = [];
+  for (var xi = cfg.term; xi < Math.min(cfg.term + cfg.explain, keyWords.length); xi++){
+    var kw2 = keyWords[xi], found2 = "";
+    for (var sj = 0; sj < sentences.length; sj++){
+      if (sentences[sj].toLowerCase().indexOf(kw2) >= 0){ found2 = sentences[sj]; break; }
+    }
+    if (found2) explainQs.push({ q: t("explainQ").replace("{w}", cap(kw2)), a: found2 });
+  }
+
+  return {
+    title: title, summary: summary, keyPoints: keyPoints, newWords: newWords,
+    example: example, practice: practice, termQs: termQs, explainQs: explainQs, quiz: quiz,
+    sourceText: text, topic: topic || "", level: level
+  };
+}
+
+/* ============ RENDER LESSON ============ */
+var currentLesson = null;
+var quizPicks = {};
+function renderLesson(L){
+  currentLesson = L;
+  quizPicks = {};
+  $("quizScore").textContent = "";
+  $("saveMsg").className = "msg good";
+  $("lessonTitle").textContent = L.title;
+  $("lessonLevel").textContent = t("levelBadge") + levelLabel(L.level);
+  $("lessonSummary").textContent = L.summary;
+
+  var kh = "";
+  for (var i = 0; i < L.keyPoints.length; i++) kh += "<li>" + esc(L.keyPoints[i]) + "</li>";
+  $("lessonKeys").innerHTML = kh || "<li>" + esc(L.summary) + "</li>";
+
+  var wh = "";
+  if (!L.newWords.length) wh = '<p class="body">' + esc(t("wordsNone")) + "</p>";
+  for (var wi = 0; wi < L.newWords.length; wi++){
+    var nw = L.newWords[wi];
+    wh += '<div class="wordrow"><span class="wterm">' + esc(nw.word) + "</span><br/>" +
+      (nw.def ? '<span class="wdef">' + esc(nw.def) + "</span>"
+              : '<span class="wcheck">' + esc(t("checkMeaning")) + "</span>") + "</div>";
+  }
+  $("lessonWords").innerHTML = wh;
+
+  /* steps — count and depth set by level: gentle 4 steps at Elementary, an extra deep step at the top levels */
+  var cfg = cfgOf(L.level);
+  var names = t("stepNames");
+  var firstBit = L.sourceText.replace(/\n+/g, " ");
+  if (firstBit.length > cfg.readChars) firstBit = firstBit.slice(0, cfg.readChars) + "…";
+  var steps = [
+    { name: names.read, body: esc(t("stepRead")) + "<br/><br/>" + esc(firstBit) },
+    { name: names.understand, body: esc(t("stepUnderstand")) + "<br/>" + esc(L.summary) },
+    { name: names.example, body: L.example ? esc(t("stepExampleIntro")) + "<br/><br/><i>" + esc(L.example) + "</i>" : esc(t("noExample")) }
+  ];
+  if (cfg.extra === "think"){
+    var thinkSrc = L.example || (L.keyPoints.length ? L.keyPoints[0] : L.summary);
+    steps.push({ name: names.think, body: esc(t("stepThink")) + "<br/><br/><i>" + esc(thinkSrc) + "</i>" });
+  }
+  if (cfg.extra === "use"){
+    steps.push({ name: names.use, body: esc(t("stepUse")) });
+  }
+  var practiceBody = esc(t("stepPractice"));
+  if (L.level === "elementary") practiceBody += esc(t("stepTestShort"));
+  steps.push({ name: names.practice, body: practiceBody });
+  if (L.level !== "elementary"){
+    steps.push({ name: names.test, body: esc(t("stepTest")) });
+  }
+  var sh = "";
+  for (var s2 = 0; s2 < steps.length; s2++){
+    sh += '<div class="step"><span class="n">' + (s2+1) + " · " + esc(steps[s2].name) + '</span><div>' + steps[s2].body + "</div></div>";
+  }
+  $("lessonSteps").innerHTML = sh;
+
+  /* practice */
+  var ph = "";
+  if (!L.practice.length && !L.termQs.length && !(L.explainQs && L.explainQs.length)) ph = '<p class="body">' + esc(t("practiceNone")) + "</p>";
+  var pn = 1;
+  L.termQs.forEach(function(item){
+    ph += '<div class="qa"><div class="q">' + pn + ". " + esc(item.q) + '</div>' +
+      '<button type="button" class="btn soft small qaBtn" style="margin-top:10px;">' + esc(t("showAnswer")) + '</button>' +
+      '<div class="a">' + esc(item.a) + "</div></div>";
+    pn++;
+  });
+  (L.explainQs || []).forEach(function(item){
+    ph += '<div class="qa"><div class="q">' + pn + ". " + esc(item.q) + '</div>' +
+      '<button type="button" class="btn soft small qaBtn" style="margin-top:10px;">' + esc(t("showAnswer")) + '</button>' +
+      '<div class="a">' + esc(item.a) + "</div></div>";
+    pn++;
+  });
+  L.practice.forEach(function(g){
+    ph += '<div class="qa"><div class="q">' + pn + ". " + esc(t("fillQ")) + "<br/><br/>" + esc(g.shown) + '</div>' +
+      '<button type="button" class="btn soft small qaBtn" style="margin-top:10px;">' + esc(t("showAnswer")) + '</button>' +
+      '<div class="a">' + esc(g.answer) + " — " + esc(g.full) + "</div></div>";
+    pn++;
+  });
+  $("lessonPractice").innerHTML = ph;
+  var qbtns = $("lessonPractice").querySelectorAll(".qaBtn");
+  for (var bi = 0; bi < qbtns.length; bi++){
+    qbtns[bi].addEventListener("click", function(){
+      var a = this.parentNode.querySelector(".a");
+      var show = a.className.indexOf("show") < 0;
+      a.className = "a" + (show ? " show" : "");
+      this.textContent = show ? t("hideAnswer") : t("showAnswer");
+    });
+  }
+
+  /* quiz */
+  var qh = "";
+  if (!L.quiz.length) qh = '<p class="body">' + esc(t("quizNone")) + "</p>";
+  L.quiz.forEach(function(q, qi){
+    qh += '<div class="qa" data-quiz="' + qi + '"><div class="q">' + (qi+1) + ". " + esc(t("fillQ")) + "<br/><br/>" + esc(q.shown) + "</div>";
+    q.options.forEach(function(o){
+      qh += '<button type="button" class="opt" data-q="' + qi + '" data-v="' + esc(o) + '">' + esc(o) + "</button>";
+    });
+    qh += "</div>";
+  });
+  $("lessonQuiz").innerHTML = qh;
+  var opts = $("lessonQuiz").querySelectorAll(".opt");
+  for (var oi2 = 0; oi2 < opts.length; oi2++){
+    opts[oi2].addEventListener("click", function(){
+      var q = this.getAttribute("data-q");
+      quizPicks[q] = this.getAttribute("data-v");
+      var sibs = $("lessonQuiz").querySelectorAll('.opt[data-q="' + q + '"]');
+      for (var s3 = 0; s3 < sibs.length; s3++) sibs[s3].className = "opt";
+      this.className = "opt pick";
+      $("quizScore").textContent = "";
+    });
+  }
+  $("btnScore").style.display = L.quiz.length ? "block" : "none";
+
+  /* flashcards */
+  var ch = "";
+  L.keyPoints.forEach(function(kp, ki){
+    var ws = wordsOf(kp).filter(function(w){ return !STOP[w]; });
+    var head = ws.length ? cap(ws.slice(0,3).join(" ")) : (lang === "ja" ? "ポイント" : "Point");
+    ch += '<button type="button" class="fc" aria-label="' + esc(t("cardTap")) + '"><span class="fcinner">' +
+      '<span class="fcface fcfront"><span class="fctag">' + esc(t("cardFront")) + " " + (ki+1) + "</span>" + esc(head) + "…<br/><br/>" + esc(t("cardTap")) + "</span>" +
+      '<span class="fcface fcback"><span class="fctag">' + esc(t("cardBack")) + "</span>" + esc(kp) + "</span>" +
+      "</span></button>";
+  });
+  $("lessonCards").innerHTML = ch;
+  var fcs = $("lessonCards").querySelectorAll(".fc");
+  for (var fi = 0; fi < fcs.length; fi++){
+    fcs[fi].addEventListener("click", function(){
+      this.className = this.className.indexOf("flipped") >= 0 ? "fc" : "fc flipped";
+    });
+  }
+
+  /* study plan */
+  var pl = "";
+  t("planDays").forEach(function(d){
+    pl += '<div class="planday"><b>' + esc(d[0]) + ":</b> " + esc(d[1]) + "</div>";
+  });
+  $("lessonPlan").innerHTML = pl;
+
+  $("lessonBox").className = "";
+}
+
+$("btnScore").addEventListener("click", function(){
+  if (!currentLesson || !currentLesson.quiz.length) return;
+  var total = currentLesson.quiz.length, answered = 0, right = 0;
+  currentLesson.quiz.forEach(function(q, qi){
+    if (quizPicks[qi] !== undefined && quizPicks[qi] !== null) answered++;
+  });
+  if (answered < total){ $("quizScore").textContent = t("pickAll"); return; }
+  var allOpts = $("lessonQuiz").querySelectorAll(".opt");
+  for (var i = 0; i < allOpts.length; i++){
+    var q2 = parseInt(allOpts[i].getAttribute("data-q"), 10);
+    var v = allOpts[i].getAttribute("data-v");
+    var isAns = v.toLowerCase() === currentLesson.quiz[q2].answer.toLowerCase();
+    var isPick = quizPicks[q2] === v;
+    allOpts[i].className = "opt" + (isAns ? " right" : (isPick ? " wrong" : ""));
+  }
+  currentLesson.quiz.forEach(function(q, qi){
+    if (quizPicks[qi] && quizPicks[qi].toLowerCase() === q.answer.toLowerCase()) right++;
+  });
+  var msg = t("scoreLine").replace("{a}", right).replace("{b}", total);
+  if (right === total) msg += t("scoreGreat");
+  else if (right >= Math.ceil(total/2)) msg += t("scoreGood");
+  else msg += t("scoreTry");
+  $("quizScore").textContent = msg;
+});
+
+/* ============ MAKE LESSON ============ */
+function currentInput(){
+  if (mode === "photo") return { text: cleanText($("photoText").value), topic: "" };
+  if (mode === "topic") return { text: cleanText($("topicText").value), topic: cleanText($("topicInput").value) };
+  return { text: cleanText($("freeText").value), topic: "" };
+}
+$("btnMake").addEventListener("click", function(){
+  var inp = currentInput();
+  var m = $("makeMsg");
+  if (!inp.text){ m.textContent = t("noText"); m.className = "msg warn show"; return; }
+  var wordCount = wordsOf(inp.text).length;
+  var enough = inp.text.length >= 120 && (wordCount >= 15 || inp.text.length >= 200);
+  if (!enough){ m.textContent = t("tooShort"); m.className = "msg warn show"; return; }
+  m.className = "msg warn"; m.textContent = "";
+  var L = buildLesson(inp.text, inp.topic, chosenLevel);
+  renderLesson(L);
+  $("lessonBox").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
+/* ============ SHELF (this device only) ============ */
+var KEY = "myTutorLessonsV1";
+function loadShelf(){
+  try { var raw = localStorage.getItem(KEY); var arr = raw ? JSON.parse(raw) : []; return (arr && arr.length !== undefined) ? arr : []; }
+  catch(e){ return []; }
+}
+function storeShelf(arr){
+  try { localStorage.setItem(KEY, JSON.stringify(arr)); } catch(e){}
+}
+$("btnSave").addEventListener("click", function(){
+  if (!currentLesson) return;
+  var arr = loadShelf();
+  var L = currentLesson;
+  arr.unshift({
+    id: String(new Date().getTime()),
+    date: new Date().toLocaleDateString(lang === "ja" ? "ja-JP" : "en-GB", { year: "numeric", month: "short", day: "numeric" }),
+    title: L.title, summary: L.summary, keyPoints: L.keyPoints, newWords: L.newWords,
+    example: L.example, practice: L.practice, termQs: L.termQs, explainQs: L.explainQs || [], quiz: L.quiz,
+    sourceText: L.sourceText, topic: L.topic, level: L.level || "junior"
+  });
+  storeShelf(arr);
+  renderShelf();
+  var m = $("saveMsg"); m.textContent = t("saved"); m.className = "msg good show";
+});
+function renderShelf(){
+  var arr = loadShelf();
+  var box = $("shelfList");
+  if (!arr.length){ box.innerHTML = '<div class="empty">' + esc(t("shelfEmpty")) + "</div>"; return; }
+  box.innerHTML = "";
+  arr.forEach(function(item){
+    var d = document.createElement("div"); d.className = "shelfitem";
+    var html = '<div class="st">' + esc(item.title) + '</div><div class="sd">' + esc(item.date) + " · " + esc(t("levelBadge")) + esc(levelLabel(item.level)) + "</div>";
+    d.innerHTML = html;
+    var open = document.createElement("button");
+    open.type = "button"; open.className = "btn gold small"; open.textContent = t("openBtn");
+    open.addEventListener("click", function(){
+      renderLesson(item);
+      $("lessonBox").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    var del = document.createElement("button");
+    del.type = "button"; del.className = "btn soft small"; del.textContent = t("delBtn");
+    del.addEventListener("click", function(){
+      var a2 = loadShelf().filter(function(x){ return x.id !== item.id; });
+      storeShelf(a2); renderShelf();
+    });
+    d.appendChild(open); d.appendChild(del);
+    box.appendChild(d);
+  });
+}
+
+/* ============ INIT ============ */
+setMode("photo");
+setLang("en");
+renderShelf();
+/* TV: start focus on the main button */
+if (document.documentElement.getAttribute("data-hatch-target") === "tv"){
+  var mb = $("btnMake"); if (mb && mb.focus) { try { mb.focus(); } catch(e){} }
+}
+})();
+</script>
+</body>
+</html>
