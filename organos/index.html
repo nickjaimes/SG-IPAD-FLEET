@@ -278,6 +278,15 @@
   .tile-open{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;background:var(--ink);
     color:var(--bg);text-decoration:none;font-weight:800;font-size:16px;padding:9px 18px;border-radius:8px}
   .tile-open:hover{background:var(--leaf);color:#fff}
+  .tile-icon{width:52px;height:52px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-size:28px;line-height:1;background:#0f766e;margin-bottom:4px}
+  .tile-motto{font-style:italic;font-weight:700;font-size:17.5px;margin:0;color:#cdeee9}
+  .tile-desc{font-size:16.5px;line-height:1.5;margin:0 0 10px;color:#dbe9f7}
+  .tile.tutor{background:#0d2b4d;border-color:#0d2b4d;color:#f2f7ff}
+  .tile.tutor .tile-num{color:#f5cd6a}
+  .tile.tutor .tile-name{color:#ffffff}
+  .tile.tutor .tile-open{background:#e9b949;color:#12240f}
+  .tile.tutor .tile-open:hover{background:#f5cd6a;color:#12240f}
 
   footer{margin-top:76px;background:var(--bg2);border-top:2px solid var(--line);padding:44px 0 60px}
   footer p{color:var(--ink2);font-size:18px;max-width:46em}
@@ -740,7 +749,7 @@
   <section id="dock">
     <div class="sec-head">
       <p class="kicker">The Fleet</p>
-      <h2>The Fleet Dock — 104 strong</h2>
+      <h2>The Fleet Dock — 108 strong</h2>
       <p class="lede">Every other app of the fleet, docked inside ORGANOS. Tap OPEN and step straight into any of Nick's published works.</p>
     </div>
     <div class="dock-grid" id="dockGrid"></div>
@@ -909,25 +918,45 @@
     [71,"STELLARIS","https://nickjaimes.github.io/SG-IPAD-FLEET/stellaris/"],
     [73,"🐎 SG-STALLION-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-stallion-os/"],
     [74,"SG-HIS-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-his-os/"],
-    [75,"QUENNE-Space-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-space-os/"]
+    [75,"QUENNE-Space-OS","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-space-os/"],
+    [108,"MY TUTOR","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tutor/","Every page becomes a lesson.","Photograph a book page, pick a topic, or paste your own text — MY TUTOR turns it into a full lesson with key points, new words, practice questions, a test, flashcards and a study plan, at your level, for any subject. It teaches only from your page's own words. Free, on your device, no sign-up.","📚"]
   ];
   var grid = document.getElementById("dockGrid");
   var frag = document.createDocumentFragment();
   fleet.forEach(function(item){
     var tile = document.createElement("div");
-    tile.className = "tile";
+    tile.className = item[3] ? "tile tutor" : "tile";
+    if (item[5]) {
+      var icon = document.createElement("span");
+      icon.className = "tile-icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = item[5];
+      tile.appendChild(icon);
+    }
     var num = document.createElement("span");
     num.className = "tile-num";
     num.textContent = "№ " + item[0];
     var name = document.createElement("h3");
     name.className = "tile-name";
     name.textContent = item[1];
+    tile.appendChild(num);
+    tile.appendChild(name);
+    if (item[3]) {
+      var motto = document.createElement("p");
+      motto.className = "tile-motto";
+      motto.textContent = "\u201C" + item[3] + "\u201D";
+      tile.appendChild(motto);
+    }
+    if (item[4]) {
+      var desc = document.createElement("p");
+      desc.className = "tile-desc";
+      desc.textContent = item[4];
+      tile.appendChild(desc);
+    }
     var link = document.createElement("a");
     link.className = "tile-open";
     link.href = item[2];
     link.textContent = "OPEN →";
-    tile.appendChild(num);
-    tile.appendChild(name);
     tile.appendChild(link);
     frag.appendChild(tile);
   });
