@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>MY PERSONAL BUDDY</title>
+<style>
+  * { box-sizing: border-box; }
+  html { font-size: 20px; }
+  body {
+    margin: 0;
+    background: #081226;
+    color: #f6f1de;
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, "Segoe UI", Verdana, sans-serif;
+    line-height: 1.55;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    overflow-x: clip;
+  }
+  .wrap { max-width: 62rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+  h1 {
+    font-size: 2.1rem; line-height: 1.15; margin: 0.6rem 0 0.3rem;
+    color: #ffd94d; letter-spacing: 0.02em; text-align: center;
+    text-shadow: 0 2px 0 #5a4300;
+  }
+  .motto { text-align: center; font-size: 1.15rem; color: #ffe9a8; margin: 0.2rem 0 1rem; }
+  .heart { text-align: center; font-size: 2.2rem; margin: 0.4rem 0 0; }
+  /* Language switch */
+  .langrow { display: flex; gap: 0.8rem; margin: 0.8rem 0 1.4rem; }
+  .langrow button {
+    flex: 1 1 0; min-height: 3.4rem; font-size: 1.25rem; font-weight: bold;
+    border-radius: 0.8rem; border: 3px solid #ffd94d; cursor: pointer;
+    background: #12294f; color: #f6f1de;
+    box-shadow: 0 4px 0 #00000088;
+  }
+  .langrow button.active {
+    background: linear-gradient(#ffe27a, #e8a90c); color: #231a00;
+  }
+  .langrow button:active { transform: translateY(3px); box-shadow: 0 1px 0 #00000088; }
+  /* Room doors — royal-blue gradient panels, white double frame */
+  .door {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    margin: 0 0 1rem; padding: 1.1rem 1.2rem; min-height: 4.6rem;
+    font-size: 1.35rem; font-weight: bold; color: #ffffff;
+    background: linear-gradient(#2f63c4, #173a75);
+    border: 3px solid #ffffff; border-radius: 0.9rem;
+    box-shadow: inset 0 0 0 3px #173a75, inset 0 0 0 5px #ffffff, 0 5px 0 #00000088;
+  }
+  .door:active { transform: translateY(3px); }
+  .door .sub { display: block; font-size: 1rem; font-weight: normal; color: #dbe8ff; margin-top: 0.25rem; }
+  /* Panels */
+  .panelbox {
+    background: #0e2142; border: 2px solid #ffd94d; border-radius: 1rem;
+    padding: 1.1rem 1.2rem; margin: 0 0 1.2rem;
+  }
+  .panelbox h2 { margin: 0 0 0.6rem; font-size: 1.3rem; color: #ffd94d; }
+  .panelbox p { margin: 0.4rem 0; font-size: 1.08rem; }
+  .goldbox { border: 3px solid #ffd94d; background: #14294f; }
+  footer { text-align: center; color: #cdbf8f; font-size: 1rem; margin-top: 1.6rem; }
+  /* Overlay rooms */
+  .overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: #081226; z-index: 60; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .overlay.open { display: block; }
+  .obar {
+    background: #0e2142; border-bottom: 3px solid #ffd94d;
+    padding: 0.7rem 1rem; display: flex; align-items: center; gap: 0.8rem;
+  }
+  @media (min-width: 64rem) { .obar { position: sticky; top: 0; z-index: 5; } }
+  .obar .otitle { font-size: 1.25rem; font-weight: bold; color: #ffd94d; flex: 1 1 auto; }
+  .closebtn {
+    min-height: 3.2rem; min-width: 3.2rem; padding: 0.5rem 1.1rem;
+    font-size: 1.15rem; font-weight: bold; cursor: pointer;
+    background: linear-gradient(#ffe27a, #e8a90c); color: #231a00;
+    border: 3px solid #ffffff; border-radius: 0.8rem; box-shadow: 0 4px 0 #00000088;
+  }
+  .closebtn:active { transform: translateY(3px); }
+  .obody { max-width: 62rem; margin: 0 auto; padding: 1.1rem 1rem 4rem; }
+  /* Mood grid */
+  .moodgrid { display: block; }
+  @media (min-width: 40rem) { .moodgrid { display: flex; flex-wrap: wrap; gap: 1rem; } .moodgrid .mood { flex: 1 1 42%; } }
+  @media (min-width: 64rem) { .moodgrid .mood { flex: 1 1 29%; } }
+  .mood {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    margin: 0 0 1rem; padding: 1rem 1.1rem; min-height: 4.4rem;
+    font-size: 1.3rem; font-weight: bold; color: #ffffff;
+    background: linear-gradient(#2f63c4, #173a75);
+    border: 3px solid #ffffff; border-radius: 0.9rem;
+    box-shadow: inset 0 0 0 3px #173a75, inset 0 0 0 5px #ffffff, 0 5px 0 #00000088;
+  }
+  @media (min-width: 40rem) { .mood { margin-bottom: 0; } }
+  .mood:active { transform: translateY(3px); }
+  .mood.dark { background: linear-gradient(#3a3a46, #14141c); border-color: #ffd94d; box-shadow: inset 0 0 0 3px #14141c, inset 0 0 0 5px #ffd94d, 0 5px 0 #00000088; width: 100%; flex: none; }
+  /* Guidance pages */
+  .gtitle { font-size: 1.7rem; color: #ffd94d; margin: 0.2rem 0 0.8rem; line-height: 1.25; }
+  .gtext p { font-size: 1.18rem; margin: 0 0 0.9rem; }
+  .steps { background: #0e2142; border: 2px solid #7fa6e8; border-radius: 1rem; padding: 1rem 1.2rem 0.6rem; margin: 1rem 0; }
+  .steps h3 { margin: 0 0 0.5rem; color: #ffe9a8; font-size: 1.2rem; }
+  .steps li { font-size: 1.12rem; margin-bottom: 0.55rem; }
+  .nextdoor { margin: 1.2rem 0; }
+  .nextdoor .ndlabel { font-size: 1.1rem; color: #ffe9a8; margin-bottom: 0.5rem; }
+  a.openbtn, .openbtn {
+    display: block; text-align: center; text-decoration: none; cursor: pointer;
+    padding: 1rem 1.2rem; min-height: 3.8rem; margin: 0 0 0.8rem;
+    font-size: 1.3rem; font-weight: bold; color: #231a00;
+    background: linear-gradient(#ffe27a, #e8a90c);
+    border: 3px solid #ffffff; border-radius: 0.9rem; box-shadow: 0 5px 0 #00000088;
+  }
+  a.openbtn:active, .openbtn:active { transform: translateY(3px); }
+  /* Speak */
+  .speakrow { display: flex; gap: 0.8rem; flex-wrap: wrap; margin: 1rem 0; }
+  .speakbtn, .stopbtn {
+    flex: 1 1 10rem; min-height: 3.8rem; font-size: 1.3rem; font-weight: bold; cursor: pointer;
+    border-radius: 0.9rem; border: 3px solid #ffffff; box-shadow: 0 5px 0 #00000088;
+  }
+  .speakbtn { background: linear-gradient(#37b06b, #1c7a44); color: #ffffff; }
+  .stopbtn { background: linear-gradient(#d95f4b, #a52f1d); color: #ffffff; display: none; }
+  .speakbtn:active, .stopbtn:active { transform: translateY(3px); }
+  .speakbtn[disabled] { opacity: 0.55; }
+  .speaknote { font-size: 1rem; color: #d8e4f8; }
+  /* Ask box */
+  .askbox textarea {
+    width: 100%; min-height: 6rem; font-size: 1.2rem; padding: 0.8rem;
+    border-radius: 0.8rem; border: 3px solid #7fa6e8; background: #ffffff; color: #101828;
+    font-family: inherit;
+  }
+  .askrow { display: flex; gap: 0.8rem; margin-top: 0.8rem; flex-wrap: wrap; }
+  .askbtn {
+    flex: 1 1 10rem; min-height: 3.8rem; font-size: 1.3rem; font-weight: bold; cursor: pointer;
+    background: linear-gradient(#ffe27a, #e8a90c); color: #231a00;
+    border: 3px solid #ffffff; border-radius: 0.9rem; box-shadow: 0 5px 0 #00000088;
+  }
+  .micbtn {
+    flex: 0 1 6rem; min-height: 3.8rem; font-size: 1.5rem; cursor: pointer;
+    background: linear-gradient(#2f63c4, #173a75); color: #ffffff;
+    border: 3px solid #ffffff; border-radius: 0.9rem; box-shadow: 0 5px 0 #00000088; display: none;
+  }
+  .askbtn:active, .micbtn:active { transform: translateY(3px); }
+  /* Fleet cards */
+  .catbtn {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    margin: 0 0 1rem; padding: 1.05rem 1.15rem; min-height: 4.2rem;
+    font-size: 1.3rem; font-weight: bold; color: #ffffff;
+    background: linear-gradient(#2f63c4, #173a75);
+    border: 3px solid #ffffff; border-radius: 0.9rem;
+    box-shadow: inset 0 0 0 3px #173a75, inset 0 0 0 5px #ffffff, 0 5px 0 #00000088;
+  }
+  .catbtn:active { transform: translateY(3px); }
+  .appcard {
+    background: #0e2142; border: 2px solid #7fa6e8; border-radius: 1rem;
+    padding: 1rem 1.1rem; margin: 0 0 1.1rem;
+  }
+  .appcard .aicon { font-size: 2.4rem; line-height: 1; }
+  .appcard .aname { font-size: 1.3rem; font-weight: bold; color: #ffffff; margin: 0.35rem 0 0.2rem; }
+  .appcard .amotto { font-size: 1.1rem; color: #ffe9a8; font-style: italic; margin: 0 0 0.3rem; }
+  .appcard .aintro { font-size: 1.08rem; color: #d8e4f8; margin: 0 0 0.8rem; }
+  .appcard a.openbtn { margin-bottom: 0; }
+  /* Daily cards */
+  .daycard { background: #0e2142; border: 2px solid #ffd94d; border-radius: 1rem; padding: 1.1rem 1.2rem; margin: 0 0 1.2rem; }
+  .daycard h3 { margin: 0 0 0.5rem; color: #ffd94d; font-size: 1.3rem; }
+  .daycard p, .daycard li { font-size: 1.14rem; }
+  .daycard li { margin-bottom: 0.5rem; }
+  .wordbig { font-size: 1.5rem; font-weight: bold; color: #ffffff; line-height: 1.35; }
+  .credo { background: linear-gradient(#3a2c05, #241a00); border: 3px solid #ffd94d; }
+  .credo p { font-size: 1.25rem; color: #ffe9a8; }
+  /* Darkest days */
+  .callbtn {
+    display: block; text-align: left; text-decoration: none;
+    padding: 1rem 1.2rem; min-height: 4.2rem; margin: 0 0 1rem;
+    background: linear-gradient(#2f63c4, #173a75); color: #ffffff;
+    border: 3px solid #ffd94d; border-radius: 0.9rem; box-shadow: 0 5px 0 #00000088;
+  }
+  .callbtn .cname { display: block; font-size: 1.2rem; font-weight: bold; }
+  .callbtn .cnum { display: block; font-size: 1.6rem; font-weight: bold; color: #ffd94d; margin-top: 0.2rem; }
+  .bigwarm { font-size: 1.3rem; line-height: 1.5; }
+  .checkin-item { font-size: 1.08rem; padding: 0.35rem 0; border-bottom: 1px solid #2c4a7d; }
+  .smallbtn {
+    min-height: 3rem; padding: 0.5rem 1.2rem; font-size: 1.05rem; font-weight: bold; cursor: pointer;
+    background: #12294f; color: #ffe9a8; border: 2px solid #ffd94d; border-radius: 0.7rem; margin-top: 0.7rem;
+  }
+  .backbtn {
+    display: block; width: 100%; min-height: 3.6rem; font-size: 1.2rem; font-weight: bold; cursor: pointer;
+    background: #12294f; color: #ffe9a8; border: 3px solid #ffd94d; border-radius: 0.9rem; margin: 1rem 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="home">
+  <p class="heart">💛</p>
+  <h1>MY PERSONAL BUDDY</h1>
+  <p class="motto" id="motto"></p>
+  <div class="langrow">
+    <button type="button" id="btnEn">ENGLISH</button>
+    <button type="button" id="btnJa">日本語</button>
+  </div>
+
+  <button type="button" class="door" id="door1"></button>
+  <button type="button" class="door" id="door2"></button>
+  <button type="button" class="door" id="door3"></button>
+
+  <section class="panelbox" id="checkinBox" style="display:none">
+    <h2 id="checkinTitle"></h2>
+    <div id="checkinList"></div>
+    <p id="checkinNote" style="font-size:1rem;color:#d8e4f8"></p>
+    <button type="button" class="smallbtn" id="checkinClear"></button>
+  </section>
+
+  <section class="panelbox goldbox">
+    <h2 id="honestyTitle"></h2>
+    <p id="honestyText"></p>
+  </section>
+  <section class="panelbox goldbox">
+    <h2 id="privacyTitle"></h2>
+    <p id="privacyText"></p>
+  </section>
+
+  <footer id="footerText"></footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="obar">
+    <span class="otitle" id="otitle"></span>
+    <button type="button" class="closebtn" id="closeBtn">✕</button>
+  </div>
+  <div class="obody" id="obody"></div>
+</div>
+
+<script>
+"use strict";
+var LANG = "en";
+function T(en, ja) { return LANG === "ja" ? ja : en; }
+
+/* ============ UI STRINGS ============ */
+var UI = {
+  motto: { en: "A friend in your pocket — for every feeling, and every door.",
+           ja: "ポケットの中の友だち ― どんな気持ちにも、艦隊のどのドアにも。" },
+  door1: { en: "💛 HOW ARE YOU TODAY?", ja: "💛 今日はどんな気持ち？" },
+  door1sub: { en: "Tell your Buddy how you feel — it opens the right page for you.",
+              ja: "今の気持ちを教えてください。あなたに合うページを開きます。" },
+  door2: { en: "🧭 YOUR FLEET GUIDE", ja: "🧭 艦隊ガイド" },
+  door2sub: { en: "What do you need? Your Buddy introduces the right app.",
+              ja: "何が必要ですか？ぴったりのアプリを紹介します。" },
+  door3: { en: "🌅 DAILY GUIDANCE", ja: "🌅 毎日の導き" },
+  door3sub: { en: "Today's word, a gentle morning, a gentle evening.",
+              ja: "今日の言葉、やさしい朝、やさしい夜。" },
+  honestyTitle: { en: "An honest word", ja: "正直なお知らせ" },
+  honesty: { en: "Your Buddy is a companion, not a therapist or a doctor. It gives emotional support and daily-life guidance from its own built-in book — it does not diagnose and does not treat. For the darkest days, it will always point you to real people and real help lines.",
+             ja: "バディは仲間であり、セラピストでも医者でもありません。自分の本から、心の支えと毎日の暮らしの導きを届けます ― 診断も治療もしません。いちばん暗い日には、いつも本物の人と、本物の相談窓口へ案内します。" },
+  privacyTitle: { en: "Your privacy", ja: "あなたのプライバシー" },
+  privacy: { en: "Your feelings stay on this device. Check-ins are saved only here, in this browser, and are never sent anywhere. No sign-up.",
+             ja: "あなたの気持ちは、この端末の中だけに残ります。チェックインはこのブラウザの中だけに保存され、どこにも送られません。登録も不要です。" },
+  footer: { en: "Created by Nick Santiago · Free to use · Copying or republishing without permission is not allowed.",
+            ja: "Created by Nick Santiago · 無料で使えます · 許可なくコピー・再公開することはできません。" },
+  close: { en: "✕ CLOSE", ja: "✕ 閉じる" },
+  back: { en: "← BACK", ja: "← もどる" },
+  speak: { en: "🔊 SPEAK", ja: "🔊 読み上げ" },
+  stop: { en: "⏹ STOP", ja: "⏹ 止める" },
+  speakNote: { en: "Every word is also written here in big print — the voice is only a second door.",
+               ja: "すべての言葉は、ここに大きな文字でも書かれています ― 声は、もう一つのドアにすぎません。" },
+  noSpeak: { en: "This device cannot read aloud.", ja: "この端末では読み上げができません。" },
+  stepsTitle: { en: "Small steps for today", ja: "今日の小さな一歩" },
+  nextDoor: { en: "Your Buddy suggests this door next:", ja: "バディが次におすすめするドア：" },
+  open: { en: "OPEN →", ja: "開く →" },
+  askTitle: { en: "What's on your mind?", ja: "何を考えていますか？" },
+  askNote: { en: "Your Buddy answers from its built-in book only — it is not a live AI. Type how you feel, in English or Japanese, then tap ASK.",
+             ja: "バディは自分の本の中からだけ答えます ― ライブAIではありません。今の気持ちを、英語でも日本語でも書いて、「聞く」を押してください。" },
+  askBtn: { en: "💛 ASK MY BUDDY", ja: "💛 バディに聞く" },
+  askPlaceholder: { en: "Type here… for example: I feel tired today", ja: "ここに書いてください… 例：今日は疲れた" },
+  listening: { en: "Listening… speak now.", ja: "聞いています…どうぞ話してください。" },
+  moodTitle: { en: "How are you today?", ja: "今日はどんな気持ち？" },
+  moodLead: { en: "Tap the feeling that is closest to yours. Your Buddy will open its page for you.",
+              ja: "今の気持ちにいちばん近いものを押してください。バディがそのページを開きます。" },
+  checkinTitle: { en: "My Check-ins", ja: "わたしのチェックイン" },
+  checkinNote: { en: "Saved on this device only. Never sent anywhere. You can delete them any time.",
+                 ja: "この端末の中だけに保存されています。どこにも送られません。いつでも消せます。" },
+  checkinClear: { en: "Delete all check-ins", ja: "チェックインを全部消す" },
+  fleetTitle: { en: "Your Fleet Guide", ja: "艦隊ガイド" },
+  fleetLead: { en: "Your Buddy knows 75 doors of the fleet by heart — and the whole fleet of 109 lives on the App Dashboard. Tap what you need.",
+               ja: "バディは艦隊の75のドアを覚えています ― そして109すべてのアプリは App Dashboard にあります。必要なものを押してください。" },
+  dailyTitle: { en: "Daily Guidance", ja: "毎日の導き" },
+  todaysWord: { en: "⭐ TODAY'S WORD", ja: "⭐ 今日の言葉" },
+  morning: { en: "🌅 A GENTLE MORNING", ja: "🌅 やさしい朝" },
+  evening: { en: "🌙 A GENTLE EVENING", ja: "🌙 やさしい夜" },
+  credo: { en: "💛 THE FOUNDER'S CREDO", ja: "💛 創設者の信条" },
+  credoText: { en: "Every being created with a purpose. And the fulfillment of that purpose is what gives the creator's joy and happiness. Nothing more.",
+               ja: "すべての存在は、目的を持って創られた。その目的を果たすことこそが、創り手の喜びであり、幸せである。それ以上のものはない。" },
+  noMatchTitle: { en: "Your Buddy listened carefully", ja: "バディは、よく聞きました" },
+  noMatch: { en: "My book does not have a page for those words yet — and I will not pretend that it does. Please choose the feeling closest to yours below, or visit the Fleet Guide to find the app you need.",
+             ja: "その言葉のページは、わたしの本にはまだありません ― あるふりはしません。下から、いちばん近い気持ちを選んでください。または艦隊ガイドで、必要なアプリを探してください。" },
+  seeMoods: { en: "💛 SEE THE FEELINGS", ja: "💛 気持ちの一覧を見る" },
+  seeFleet: { en: "🧭 OPEN THE FLEET GUIDE", ja: "🧭 艦隊ガイドを開く" },
+  catIntroLabel: { en: "Your Buddy says:", ja: "バディから：" }
+};
+function U(key) { var v = UI[key]; return v ? (LANG === "ja" ? v.ja : v.en) : key; }
+
+/* ============ DOOR URLS ============ */
+var URLS = {
+  daybook: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-daybook/",
+  morningboard: "https://nickjaimes.github.io/SG-MORNING-BOARD/",
+  eventstudio: "https://nickjaimes.github.io/SG-IPAD-FLEET/event-studio-first-edition/",
+  massage: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-diy-massage-tutorial/",
+  workroutine: "https://nickjaimes.github.io/SG-IPAD-FLEET/daily-work-routine/",
+  peoplecircle: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle/",
+  socialcircle: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-social-circle/",
+  guardian: "https://nickjaimes.github.io/SAFEWAY-GUARDIAN/",
+  cooking: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cooking-tutorial/",
+  games: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/"
+};
+
+/* ============ THE BOOK OF WEATHERS ============ */
+var MOODS = [
+{ id:"happy", emoji:"😊", en:"Happy", ja:"嬉しい",
+  titleEn:"A Happy Day — Keep It Safe", titleJa:"嬉しい日 ― 大切にしまおう",
+  pEn:["Happiness is a gift, and today it came to you. Do not rush past it. Stop for a moment and feel it fully — a happy day noticed is a happy day doubled.",
+       "Share it. Joy grows when it is given away. Tell one person what made you smile, and watch their face light up too.",
+       "Write down what made today good, in one or two lines. On a grey day in the future, those lines will be a lamp you lit for yourself."],
+  pJa:["幸せは贈り物です。今日、それがあなたのところへ来ました。急いで通り過ぎないでください。少し立ち止まって、しっかり味わいましょう ― 気づいた幸せは、二倍になります。",
+       "分かち合いましょう。喜びは、分けるほど大きくなります。一人に、今日笑顔になった理由を話してみてください。相手の顔も明るくなります。",
+       "今日の良かったことを、一行か二行、書き残しましょう。未来のどんよりした日に、その行は、あなたが自分で灯した明かりになります。"],
+  sEn:["Write down the one best moment of today.","Tell one person what made you happy.","Do one small kind thing for somebody else.","Save a photo or a note from this day."],
+  sJa:["今日いちばん良かった瞬間を書き残す。","一人に、嬉しかった理由を話す。","誰かに小さな親切を一つする。","今日の写真やメモを残す。"],
+  doors:[["SG DAYBOOK", URLS.daybook]],
+  kw:["happy","glad","joy","嬉しい","うれしい","楽しい","幸せ"] },
+{ id:"calm", emoji:"😌", en:"Calm", ja:"穏やか",
+  titleEn:"A Calm Day — Protect the Quiet", titleJa:"穏やかな日 ― 静けさを守ろう",
+  pEn:["Calm is precious, and it is fragile. Today your heart is like still water. You do not need to fill this day with noise to prove it was worth something.",
+       "Do one slow thing at a time. Drink your tea while it is warm. Walk without hurrying. Let the quiet do its quiet work in you.",
+       "Guard the edges of the day: fewer screens, softer sounds, and no battles that can wait until tomorrow."],
+  pJa:["穏やかさは貴重で、壊れやすいものです。今日のあなたの心は、静かな水のようです。この日を騒がしさで埋める必要はありません。",
+       "一つずつ、ゆっくりやりましょう。お茶は温かいうちに。歩くときは急がずに。静けさに、静かな仕事をさせてあげてください。",
+       "一日の端を守りましょう。画面は少なめに、音はやさしく、明日まで待てる争いは今日はしない。"],
+  sEn:["Drink one cup of tea or water slowly, with no phone.","Take a short, slow walk.","Say no to one thing that would steal the calm.","End the day a little earlier than usual."],
+  sJa:["お茶か水を一杯、スマホなしでゆっくり飲む。","短く、ゆっくり歩く。","穏やかさを奪うものを一つ断る。","いつもより少し早く一日を終える。"],
+  doors:[["SG MORNING BOARD", URLS.morningboard]],
+  kw:["calm","peaceful","relaxed","穏やか","落ち着","のんびり","平和"] },
+{ id:"grateful", emoji:"🙏", en:"Grateful", ja:"感謝",
+  titleEn:"A Grateful Heart", titleJa:"感謝の心",
+  pEn:["Gratitude is a way of seeing. The same day can look poor or rich, depending on the eyes that look at it. Today your eyes are seeing the gifts.",
+       "Name three gifts of today out loud — a person, a small comfort, a moment that went right. Saying them makes them real twice.",
+       "Gratitude grows what it touches. The people you thank today will carry your words for a long time."],
+  pJa:["感謝は、ものの見方です。同じ一日でも、見る目によって貧しくも豊かにも見えます。今日のあなたの目は、贈り物を見ています。",
+       "今日の贈り物を三つ、声に出して言いましょう ― 一人の人、小さな安らぎ、うまくいった一瞬。声に出すと、二倍確かなものになります。",
+       "感謝は、触れたものを育てます。今日あなたが礼を言った人は、その言葉を長く持ち続けるでしょう。"],
+  sEn:["Say three gifts of today out loud.","Thank one person, by name, today.","Write the three gifts in your daybook.","Give one small thing away, freely."],
+  sJa:["今日の贈り物を三つ、声に出して言う。","一人に、名前を呼んで礼を言う。","三つの贈り物を日記に書く。","小さなものを一つ、惜しみなく誰かにあげる。"],
+  doors:[["SG DAYBOOK", URLS.daybook]],
+  kw:["grateful","thankful","thanks","感謝","ありがたい","ありがとう"] },
+{ id:"proud", emoji:"🎉", en:"Proud / a day to celebrate", ja:"誇らしい／お祝いの日",
+  titleEn:"A Day to Celebrate — Mark It Properly", titleJa:"お祝いの日 ― しっかり祝おう",
+  pEn:["You did something worth marking. Do not let it slip by like an ordinary day. Good days deserve a small ceremony — they are the proof that your effort is real.",
+       "Tell someone. A joy told is a joy kept. And keep the proof: a photo, a note, the date written down. Future-you will want to see this.",
+       "Celebrating is not bragging. It is saying, honestly: this mattered, and I am glad."],
+  pJa:["記念に残す価値のあることを、あなたは成し遂げました。普通の日みたいに流してしまわないでください。良い日には小さな儀式が似合います ― それが努力の証です。",
+       "誰かに話しましょう。話した喜びは、残る喜びです。そして証を残しましょう：写真、メモ、日付。未来のあなたが、きっと見たくなります。",
+       "祝うことは自慢ではありません。「これは大切だった。嬉しい」と、正直に言うことです。"],
+  sEn:["Write down what you achieved, with today's date.","Tell one person who will be glad for you.","Take one photo to keep the proof.","Eat or drink something a little special."],
+  sJa:["成し遂げたことを、今日の日付と一緒に書く。","喜んでくれる一人に話す。","証として写真を一枚撮る。","少し特別なものを食べるか飲む。"],
+  doors:[["EVENT STUDIO", URLS.eventstudio]],
+  kw:["proud","celebrate","celebration","success","achieved","お祝い","祝","誇らしい","成功","やった"] },
+{ id:"tired", emoji:"😴", en:"Tired", ja:"疲れた",
+  titleEn:"Tired — Rest Is Work Too", titleJa:"疲れた ― 休むことも仕事",
+  pEn:["Your body is speaking plainly: it needs rest. Listen to it the way you would listen to a good friend. Rest is not laziness — rest is part of the work.",
+       "Lower today's bar, kindly. Not everything must be done today, and not everything must be done perfectly. Do the few things that truly matter, and let the rest wait.",
+       "Water first. Then food. Then a short lie-down if you can. Tonight, an early night is the best medicine you own."],
+  pJa:["体が正直に言っています：休みが必要だ、と。良い友だちの言うことを聞くように、体の声を聞いてあげてください。休むことは怠けではありません ― 休むことも仕事の一部です。",
+       "今日のハードルを、やさしく下げましょう。全部を今日やる必要はないし、全部を完璧にやる必要もありません。本当に大切なことだけやって、あとは待たせましょう。",
+       "まず水。次に食事。できれば短く横になる。今夜は、早く寝ることがいちばんの薬です。"],
+  sEn:["Drink a full glass of water now.","Eat something warm and simple.","Lie down for 20 minutes, eyes closed.","Plan an early night tonight."],
+  sJa:["今、水をコップ一杯飲む。","温かくて簡単なものを食べる。","20分、目を閉じて横になる。","今夜は早く寝る計画を立てる。"],
+  doors:[["SG DIY MASSAGE TUTORIAL", URLS.massage]],
+  kw:["tired","exhausted","sleepy","no energy","疲れた","疲れ","眠い","だるい","へとへと"] },
+{ id:"stress", emoji:"😖", en:"Stressed at work", ja:"仕事のストレス",
+  titleEn:"Stressed at Work — One Task Only", titleJa:"仕事のストレス ― 一つだけに集中",
+  pEn:["Stress makes everything look like it must be done at once. It is lying. Nothing real arrives all at once — it only feels that way.",
+       "Breathe out slowly, longer than you breathe in. Then choose ONE task — the smallest or the most urgent — and give it all of your attention. One finished thing calms the mind more than ten half-done things.",
+       "Write the worry down and close the notebook. On paper, a worry has edges. In the head, it has none."],
+  pJa:["ストレスは、全部を一度にやらなければならないように見せます。それは嘘です。本当の仕事は一度には来ません ― そう感じるだけです。",
+       "ゆっくり息を吐きましょう。吸うより長く吐くのです。そして仕事を一つだけ選びましょう ― いちばん小さいものか、いちばん急ぐもの ― そこに全注意を向けます。一つ終わらせることは、十個の中途半端より心を落ち着かせます。",
+       "心配を紙に書いて、ノートを閉じましょう。紙の上の心配には輪郭があります。頭の中の心配には、ありません。"],
+  sEn:["Breathe out slowly, five times.","Pick ONE task and finish only that.","Take a short walk — even five minutes.","Write the worry down, then close the notebook."],
+  sJa:["ゆっくり息を吐くことを五回。","仕事を一つ選び、それだけを終わらせる。","五分でもいいので、短く歩く。","心配を書いて、ノートを閉じる。"],
+  doors:[["Daily Work Routine", URLS.workroutine]],
+  kw:["stress","stressed","pressure","work","ストレス","仕事","プレッシャー","忙しい","職場"] },
+{ id:"heavy", emoji:"🌧️", en:"A heavy day", ja:"重い日",
+  titleEn:"A Heavy Day — Weather, Not Climate", titleJa:"重い日 ― 天気であって、気候ではない",
+  pEn:["Some days are simply heavy, and there does not have to be a reason you can name. Heavy days are weather, not climate. Weather passes. Climate is who you are — and you are still here.",
+       "On a heavy day, shrink the day. Small warm things are not small today — they are the whole plan. A hot drink. Light on your face. A shower. One kind voice.",
+       "You do not have to fix the whole day. You only have to walk through it, gently, one hour at a time."],
+  pJa:["理由が言えなくても、ただ重い日というものがあります。重い日は天気であって、気候ではありません。天気は過ぎます。気候はあなた自身 ― そしてあなたは、まだここにいます。",
+       "重い日は、一日を小さくしましょう。小さな温かいものは、今日は小さくありません ― それが計画のすべてです。温かい飲み物。顔に当たる光。シャワー。一つのやさしい声。",
+       "一日全部を直す必要はありません。やさしく、一時間ずつ、通り抜けるだけでいいのです。"],
+  sEn:["Make one hot drink and drink it warm.","Get light on your face — a window or a short step outside.","Take a warm shower or wash your face slowly.","Hear one kind voice — call or message one person."],
+  sJa:["温かい飲み物を一つ作って、温かいうちに飲む。","窓辺か短い外出で、顔に光を受ける。","温かいシャワーを浴びるか、ゆっくり顔を洗う。","一つのやさしい声を聞く ― 一人に電話かメッセージを。"],
+  doors:[["SG PEOPLE CIRCLE", URLS.peoplecircle]],
+  kw:["heavy day","bad day","down","gloomy","重い","つらい日","どんより","落ち込"] },
+{ id:"lonely", emoji:"🥺", en:"Lonely", ja:"寂しい",
+  titleEn:"Lonely — A Signal, Not a Sentence", titleJa:"寂しい ― 合図であって、宣告ではない",
+  pEn:["Loneliness is a signal, like hunger. It is not a sentence, and it is not who you are. It simply says: your heart needs people today, the way your body needs food.",
+       "Do not wait to be found. Send one small message to one person — even just 'thinking of you.' Most people are glad to hear it, and many feel the same way you do.",
+       "Go where people are: a shop, a park, a familiar street. And remember — your circle is closer than it feels. It is one tap away."],
+  pJa:["寂しさは、お腹が空くような合図です。宣告でもなければ、あなたの本質でもありません。ただ言っているのです：今日は心に人が必要だ、体に食べ物が必要なように、と。",
+       "見つけてもらうのを待たないでください。一人に小さなメッセージを送りましょう ― 「元気かなと思って」とだけでも。たいていの人は嬉しいものですし、同じ気持ちの人も多いのです。",
+       "人のいるところへ行きましょう：お店、公園、なじみの通り。そして思い出してください ― あなたの輪は、感じるより近くにあります。一回のタップの先です。"],
+  sEn:["Send one message to one person, right now.","Go out to a place where people are.","Say yes to any small invitation today.","Open your circle and look at the faces there."],
+  sJa:["今、一人にメッセージを送る。","人のいるところへ出かける。","今日は小さな誘いにも「はい」と言う。","自分の輪を開いて、みんなの顔を見る。"],
+  doors:[["SG SOCIAL CIRCLE", URLS.socialcircle]],
+  kw:["lonely","alone","loneliness","寂しい","一人ぼっち","ひとり","孤独"] },
+{ id:"family", emoji:"👨‍👩‍👧", en:"Worried about family", ja:"家族が心配",
+  titleEn:"Worried About Family — Love Makes Worry", titleJa:"家族が心配 ― 愛があるから、心配する",
+  pEn:["You worry because you love. That is not weakness — that is the shape love takes when the people we love are far, or unwell, or facing something hard.",
+       "Separate what is true from what is feared. Fear is a storyteller; facts are quieter. If you can, call them. A real voice answers more than an hour of imagining.",
+       "Then do the one helpful thing that is yours to do — a call, a message, a plan, a prayer. And let the rest rest in hands bigger than worry."],
+  pJa:["心配するのは、愛しているからです。それは弱さではありません ― 大切な人が遠くにいたり、具合が悪かったり、大変なことに向き合っているとき、愛が取る形です。",
+       "本当のことと、怖れていることを分けましょう。恐れは物語を語ります；事実はもっと静かです。できれば電話を。一つの本物の声は、一時間の想像より多くに答えます。",
+       "そして、自分にできる役立つことを一つしましょう ― 電話、メッセージ、計画、祈り。あとは、心配より大きな手に委ねましょう。"],
+  sEn:["Write down what you know is true — only the facts.","Call or message them, and hear a real voice.","Do the one helpful thing that is yours to do.","Tell one person that you are worried."],
+  sJa:["本当だと分かっていることだけを書く ― 事実だけ。","電話かメッセージで、本物の声を聞く。","自分にできる役立つことを一つする。","一人に、心配だと打ち明ける。"],
+  doors:[["SG PEOPLE CIRCLE", URLS.peoplecircle],["SAFEWAY GUARDIAN", URLS.guardian]],
+  kw:["family","mother","father","daughter","son","wife","husband","家族","母","父","娘","息子","妻","夫","親"] },
+{ id:"anxious", emoji:"😟", en:"Worried / anxious", ja:"心配・不安",
+  titleEn:"Worried — Shrink the Day to One Hour", titleJa:"心配・不安 ― 一日を一時間に小さく",
+  pEn:["Worry speaks in a loud voice, but it is a poor prophet. Most of what we fear never arrives — and what does arrive, we somehow walk through, as we always have.",
+       "Name the worry in one sentence. Then ask three small questions: Is it true? Is it now? Is it mine to carry? Many worries fail at least one of these — and the ones that pass become smaller, because now they have a name and a size.",
+       "Shrink the day to the next hour. You do not have to carry next week today. Just this hour, gently."],
+  pJa:["心配は大きな声で話しますが、予言は下手です。怖れることのほとんどは来ません ― そして来たものは、いつもそうしてきたように、私たちは何とか通り抜けます。",
+       "心配を一文で言いましょう。そして三つの小さな問いを：本当か？今か？自分が背負うものか？多くの心配は、このどれかで小さくなります。そして残ったものも、名前と大きさが分かれば、もう小さくなっています。",
+       "一日を、次の一時間に小さくしましょう。来週を今日背負う必要はありません。この一時間だけ、やさしく。"],
+  sEn:["Write the worry in one sentence.","Ask: is it true? Is it now? Is it mine?","Breathe slowly — out longer than in.","Choose one small thing for the next hour only."],
+  sJa:["心配を一文で書く。","問う：本当か？今か？自分のものか？","ゆっくり息をする ― 吐く方を長く。","次の一時間のためだけに、小さなことを一つ選ぶ。"],
+  doors:[["SAFEWAY GUARDIAN", URLS.guardian]],
+  kw:["worried","worry","anxious","anxiety","afraid","心配","不安","怖い","こわい"] },
+{ id:"sleep", emoji:"🌙", en:"Can't sleep", ja:"眠れない",
+  titleEn:"Can't Sleep — Park the Day", titleJa:"眠れない ― 一日を置いて、休もう",
+  pEn:["A busy mind at midnight is not a broken mind. It is a mind that has not been told the day is over. So tell it — with small, quiet signals.",
+       "Dim the lights an hour before bed. Park the phone away from the bed. Write tomorrow's list now, on paper, so your mind does not have to hold it all night.",
+       "Keep the room cool and dark, and do not watch the clock. Sleep comes to a room that is not chasing it."],
+  pJa:["真夜中に忙しい心は、壊れた心ではありません。一日が終わったと、まだ伝えられていない心です。だから伝えましょう ― 小さな静かな合図で。",
+       "寝る一時間前に明かりを落としましょう。スマホはベッドから離して置く。明日のリストは今、紙に書く ― 心が一晩中抱えなくていいように。",
+       "部屋は涼しく、暗く。時計は見ない。眠りは、追いかけない部屋にやって来ます。"],
+  sEn:["Dim the lights now.","Write tomorrow's list on paper.","Put the phone away from the bed.","Make the room cool and dark — and no clock-watching."],
+  sJa:["今、明かりを落とす。","明日のリストを紙に書く。","スマホをベッドから離す。","部屋を涼しく暗く ― 時計は見ない。"],
+  doors:[["SG MORNING BOARD", URLS.morningboard]],
+  kw:["sleep","insomnia","awake at night","眠れない","眠れ","不眠","寝つけない","夜中"] },
+{ id:"sad", emoji:"😢", en:"Sad", ja:"悲しい",
+  titleEn:"Sad — Let It Move Slowly", titleJa:"悲しい ― ゆっくり流してあげよう",
+  pEn:["Sadness is love with nowhere to go. It is not an enemy and it is not a failure. It is the heart doing slow, honest work.",
+       "Let it move slowly. Do not force a smile and do not hide away all day. Sunlight helps more than we expect. So does finishing one very small thing — proof that your hands still work and your day still moves.",
+       "Tell one person. You do not need advice; you need a witness. 'I am sad today' is a complete and brave sentence."],
+  pJa:["悲しみは、行き場のない愛です。敵でもなければ、失敗でもありません。心がゆっくり、正直な仕事をしているのです。",
+       "ゆっくり流してあげましょう。無理に笑わず、一日中隠れもしない。日の光は、思うより効きます。とても小さなことを一つ終わらせることも ― 手がまだ動き、一日がまだ進む証になります。",
+       "一人に話しましょう。アドバイスはいりません。証人が必要です。「今日は悲しい」は、完全で勇気のある一文です。"],
+  sEn:["Get ten minutes of sunlight or bright light.","Finish one very small thing, completely.","Tell one person: 'I am sad today.'","Eat one warm meal, sitting down."],
+  sJa:["十分間、日の光か明るい光を浴びる。","とても小さなことを一つ、最後まで終わらせる。","一人に「今日は悲しい」と話す。","座って、温かい食事を一回とる。"],
+  doors:[["SG PEOPLE CIRCLE", URLS.peoplecircle]],
+  kw:["sad","sadness","cry","tears","悲しい","泣きたい","泣く","涙","さみしい気持ち"] },
+{ id:"angry", emoji:"😠", en:"Angry", ja:"怒り",
+  titleEn:"Angry — Write It First, Speak It Later", titleJa:"怒り ― 先に書いて、後で話そう",
+  pEn:["Anger is energy with a message. The energy is real, and the message may even be right — but words spoken at full heat often burn the wrong things.",
+       "Pause before words. Cold water on the face. A walk around the block. Give the wave time to pass its peak; it always does, usually within twenty minutes.",
+       "Write it first — all of it, unedited, for your eyes only. Then, later, speak the true part of it calmly. You will say less, and it will land better."],
+  pJa:["怒りは、メッセージを持ったエネルギーです。エネルギーは本物で、メッセージが正しいことさえあります ― でも、熱の頂点で話した言葉は、間違ったものを燃やしがちです。",
+       "言葉の前に、一息。顔に冷たい水。一区画の散歩。波の頂点が過ぎるのを待ちましょう ― いつも過ぎます。たいてい二十分以内に。",
+       "先に書きましょう ― 全部、直さず、自分の目だけのために。そして後で、その本当の部分を静かに話す。言うことは少なくなり、届き方は良くなります。"],
+  sEn:["Splash cold water on your face.","Walk for ten minutes before answering anyone.","Write the whole thing down, unedited.","Speak later — the true part only, calmly."],
+  sJa:["顔に冷たい水をかける。","誰かに返事する前に、十分歩く。","全部を、直さずに書き出す。","後で話す ― 本当の部分だけを、静かに。"],
+  doors:[["SG DAYBOOK", URLS.daybook]],
+  kw:["angry","anger","mad","furious","怒り","イライラ","腹が立つ","怒"] },
+{ id:"bored", emoji:"🥱", en:"Bored", ja:"退屈",
+  titleEn:"Bored — A Door, Not a Room", titleJa:"退屈 ― 部屋ではなく、ドア",
+  pEn:["Boredom feels like an empty room, but it is really a door. Behind it is the thing your mind has been quietly asking for: something new, something made, something played.",
+       "You do not need a big plan. Learn one small thing — one word, one fact, one skill for five minutes. Or make one small thing with your hands.",
+       "Play counts too. A game is exercise for the mind, and learning hides inside it, smiling."],
+  pJa:["退屈は空っぽの部屋のように感じますが、本当はドアです。その向こうに、心が静かに求めていたものがあります：新しいこと、作ること、遊ぶこと。",
+       "大きな計画はいりません。小さなことを一つ学びましょう ― 一語、一つの知識、五分の一つの技。または手で小さなものを一つ作る。",
+       "遊びも大切です。ゲームは心の運動で、その中には学びが笑って隠れています。"],
+  sEn:["Learn one small thing for five minutes.","Make one small thing with your hands.","Play one game, fully, without guilt.","Go outside and look at one thing closely."],
+  sJa:["五分間、小さなことを一つ学ぶ。","手で小さなものを一つ作る。","罪悪感なしに、ゲームを一つしっかり遊ぶ。","外に出て、一つのものをじっくり見る。"],
+  doors:[["QUENNE GAMES", URLS.games]],
+  kw:["bored","boring","nothing to do","退屈","暇","ひま"] },
+{ id:"homesick", emoji:"🏝️", en:"Homesick", ja:"ホームシック",
+  titleEn:"Homesick — Home Lives in Small Things", titleJa:"ホームシック ― 故郷は小さなものの中に",
+  pEn:["Home is not only a place on the map. Home lives in food, in songs, and in voices — and all three can travel to where you are now.",
+       "Cook one home dish, even a simple one. The smell alone is a kind of return ticket. Eat it slowly, and let the memories come without fighting them.",
+       "Then call home. Hearing the voices closes the distance more than any map can. And look at the photos — home kept them safe for you."],
+  pJa:["故郷は、地図の上の場所だけではありません。故郷は、食べ物の中に、歌の中に、声の中に生きています ― その三つは、今あなたがいるところへ旅して来られます。",
+       "故郷の料理を一つ作りましょう。簡単なものでいい。その香りだけでも、一種の帰りの切符です。ゆっくり食べて、思い出と争わずに来させてあげてください。",
+       "そして故郷に電話を。声を聞くことは、どんな地図より距離を縮めます。写真も見ましょう ― 故郷は、あなたのためにそれらを守ってくれています。"],
+  sEn:["Cook one dish from home, even a simple one.","Call home and hear the voices.","Look through your photos of home, slowly.","Play one song from home while you eat."],
+  sJa:["故郷の料理を一つ作る。簡単なものでいい。","故郷に電話して、声を聞く。","故郷の写真を、ゆっくり見る。","食べながら、故郷の歌を一曲かける。"],
+  doors:[["SG COOKING TUTORIAL", URLS.cooking]],
+  kw:["homesick","miss home","miss my country","ホームシック","故郷","国が恋しい","帰りたい","実家"] },
+{ id:"overwhelmed", emoji:"🌊", en:"Overwhelmed", ja:"いっぱいいっぱい",
+  titleEn:"Overwhelmed — The Smallest Thing First", titleJa:"いっぱいいっぱい ― いちばん小さいことから",
+  pEn:["When everything shouts at once, the mind cannot hear any of it clearly. That is not failure. That is a full cup — and a full cup needs emptying, not scolding.",
+       "The list can wait. You cannot. So: breathe, sit down, and choose the smallest thing on the list — the two-minute thing — and do only that. One small done-thing is a rope out of the flood.",
+       "Then rest a moment. Then the next smallest thing. Mountains are climbed exactly this way, and nobody climbs one in a single step."],
+  pJa:["全部が一度に叫ぶと、心はどれもはっきり聞き取れません。それは失敗ではありません。いっぱいの杯です ― いっぱいの杯に必要なのは、叱ることではなく、少し空けることです。",
+       "リストは待てます。あなたは待てません。だから：息をして、座って、リストのいちばん小さいもの ― 二分で終わるもの ― を選び、それだけをやる。小さな「終わった」が一つあれば、洪水から出るロープになります。",
+       "そして少し休む。次に小さいものを。山はまさにこうして登るもので、一歩で登る人はいません。"],
+  sEn:["Sit down and breathe slowly, five breaths.","Write the whole list down — out of your head, onto paper.","Do the smallest thing on it. Only that one.","Rest for ten minutes. Then look again."],
+  sJa:["座って、ゆっくり五回息をする。","リスト全部を書く ― 頭の中から、紙の上へ。","その中のいちばん小さいものをやる。それだけ。","十分休む。それからもう一度見る。"],
+  doors:[["SG DAYBOOK", URLS.daybook]],
+  kw:["overwhelmed","too much","can't cope","いっぱいいっぱい","パンク","余裕がない","どうしよう"] }
+];
+
+var DARK_WORDS = ["die","dying","kill myself","end my life","hurt myself","self-harm","self harm","suicide","no reason to live","want to disappear","死にたい","消えたい","自殺","自分を傷つけ","生きていたくない","死んだほうが","いなくなりたい"];
+
+/* ============ TODAY'S WORDS ============ */
+var WORDS = [
+ ["Begin small. Begin now.","小さく始めよう。今、始めよう。"],
+ ["Rest is also work.","休むことも、仕事です。"],
+ ["One kind word can carry a whole day.","一つのやさしい言葉が、一日を運んでくれます。"],
+ ["Do the one thing in front of you.","目の前の一つを、やりましょう。"],
+ ["A heavy day is weather, not climate.","重い日は天気であって、気候ではありません。"],
+ ["You have come this far. That is proof.","ここまで来た。それが証です。"],
+ ["Slow is not the same as stopped.","ゆっくりは、止まっているのとは違います。"],
+ ["Ask for help early. It is strength, not shame.","助けは早く求めましょう。それは強さであり、恥ではありません。"],
+ ["Finish one small thing, and the day has a flag on it.","小さなことを一つ終わらせれば、その日に旗が立ちます。"],
+ ["Your people are your treasure. Call one today.","あなたの人々が宝物です。今日、一人に電話を。"],
+ ["Light first: open the curtains, then the plans.","まず光を：カーテンを開けて、それから計画を。"],
+ ["What you can do today is enough for today.","今日できることは、今日には十分です。"],
+ ["A grateful eye finds gifts in ordinary days.","感謝の目は、普通の日に贈り物を見つけます。"],
+ ["Every being created with a purpose.","すべての存在は、目的を持って創られました。"],
+ ["The smallest step still moves you.","いちばん小さい一歩でも、前へ進みます。"],
+ ["Be kind to yourself the way you are kind to others.","他人にやさしいように、自分にもやさしく。"]
+];
+
+var MORNING = {
+  en:["Open the curtains and let the light in — light is the day's first word.",
+      "Drink a glass of water before anything else.",
+      "Take one deep breath, slowly, and let it out even slower.",
+      "Choose today's ONE thing — just one. The rest is bonus."],
+  ja:["カーテンを開けて、光を入れましょう ― 光は一日の最初の言葉です。",
+      "何より先に、水を一杯飲みましょう。",
+      "深呼吸を一つ、ゆっくりして、もっとゆっくり吐きましょう。",
+      "今日の「一つ」を選びましょう ― 一つだけ。あとはおまけです。"]
+};
+var EVENING = {
+  en:["Name one good thing from today, out loud or on paper.",
+      "Write tomorrow's list now — park it on paper, not in your head.",
+      "Dim the lights and put the phone to rest.",
+      "You did what today asked of you. Now let the day go, and rest."],
+  ja:["今日の良かったことを一つ、声に出すか紙に書きましょう。",
+      "明日のリストを今書きましょう ― 頭の中ではなく、紙の上に置いて。",
+      "明かりを落として、スマホも休ませましょう。",
+      "今日が求めたことは、あなたはやりました。さあ一日を手放して、休みましょう。"]
+};
+/* ============ THE FLEET GUIDE ============ */
+/* app: [icon, name, motto|null, introEn, introJa, url] */
+var FLEET = [
+{ id:"safety", icon:"🛡️", en:"Safety & Disaster", ja:"安全と防災",
+  introEn:"When the ground shakes or the sky turns, these are the doors that guard life. Your Buddy keeps them at the front of the shelf.",
+  introJa:"地面が揺れたり、空が荒れたりしたとき、命を守るドアたちです。バディは棚のいちばん前に置いています。",
+  apps:[
+   ["🛡️","SAFEWAY GUARDIAN","Every second counts. Stay safe.","","","https://nickjaimes.github.io/SAFEWAY-GUARDIAN/"],
+   ["📍","CALAMITY REPORT","So your loved ones know.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/calamity-report/"],
+   ["⛈️","SG STORM CHASER",null,"For watching a storm with your own eyes.","嵐を自分の目で見守るために。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-storm-chaser/"],
+   ["🛟","SAFEWAY GUARDIAN — THE RESCUE SYSTEM","Find them. Reach them. Keep them alive.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/safeway-guardian-rescue-system/"],
+   ["📡","SAFE WATER RADAR",null,"For finding safe drinking water.","安全な飲み水を見つけるために。","https://nickjaimes.github.io/SG-IPAD-FLEET/safe-water-radar/"],
+   ["🛟","SG COCOON X-T",null,"The one-person survival capsule for tsunami and flood.","津波と洪水のための、一人用生存カプセル。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cocoon-x-t/"],
+   ["🌍","SG EARTH GUARDIAN","A Guardian's Earth — spin it, speak to it, see its places.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-earth-guardian/"]
+  ]},
+{ id:"learning", icon:"📚", en:"Learning", ja:"学び",
+  introEn:"For the mind that wants to grow — lessons, books, languages and knowledge, all in plain words.",
+  introJa:"育ちたい心のために ― レッスン、本、言葉と知識、すべて平易な言葉で。",
+  apps:[
+   ["📚","MY TUTOR","Every page becomes a lesson.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tutor/"],
+   ["🎓","SG WEB APP UNIVERSITY",null,"The record house — every work and its story.","記録の家 ― すべての作品と、その物語。","https://nickjaimes.github.io/SG-UNIVERSITY/"],
+   ["📚","SG eLIBRARY",null,"Every app bound as its own book.","すべてのアプリが、それぞれ一冊の本に。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-elibrary/"],
+   ["💻","SG LEARN PROGRAMMING",null,"Learn programming, from the first step up.","プログラミングを、最初の一歩から学ぶ。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-learn-programming/"],
+   ["🈁","SG NIHONGO & KANJI",null,"Learn the writing of the country you live in.","住んでいる国の文字を学ぶ。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-nihongo-kanji/"],
+   ["🌏","SG KNOWLEDGE ATLAS",null,"An encyclopedia that maps its knowledge honestly.","知識を正直に地図にする百科事典。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-encyclopedia/"],
+   ["🗂️","THE EXPANDED ARCHIVE","The gold mine, refined.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/the-expanded-archive/"]
+  ]},
+{ id:"travel", icon:"🧭", en:"Travel & Places", ja:"旅と場所",
+  introEn:"For journeys near and far — guides, maps, tickets and holiday plans, so every place becomes a story.",
+  introJa:"近くの旅にも遠くの旅にも ― ガイド、地図、チケットと休日の計画で、すべての場所が物語になります。",
+  apps:[
+   ["🧭","MY TOUR GUIDE","Every place becomes a story.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tour-guide/"],
+   ["✈️","SG TRAVEL",null,"Every journey planned before your feet leave the ground.","足が地面を離れる前に、すべての旅を計画する。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-travel/"],
+   ["🧳","SG JAPAN TRAVEL BUDDY",null,"A companion for travelling in Japan.","日本を旅する仲間。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-japan-travel-buddy/"],
+   ["🇵🇭","SG PHILIPPINES TRAVEL BUDDY",null,"The mirror companion for the Philippines.","フィリピンのための、鏡の仲間。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-philippines-travel-buddy/"],
+   ["🌍","SG WORLD TRAVEL BUDDY",null,"A companion for the whole world.","世界全体のための仲間。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-world-travel-buddy/"],
+   ["🗺️","SG MAP",null,"The guardian's own map, with gold pins.","守護者自身の地図、金のピン付き。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-map/"],
+   ["🎫","SG BUDGET TICKET CHASER",null,"A big-print hunter for cheaper fares.","安い運賃を探す、大きな文字のハンター。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-budget-ticket-chaser/"],
+   ["🏖️","SG HOLIDAY PLANNER",null,"Plan the next holiday, with a live countdown.","次の休日を計画、ライブカウントダウン付き。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-holiday-planner/"]
+  ]},
+{ id:"photos", icon:"🎬", en:"Photos, Film & Cameras", ja:"写真・映画・カメラ",
+  introEn:"For the eye that captures — editing studios, camera wisdom, and guides for shooters of every level.",
+  introJa:"撮る目のために ― 編集スタジオ、カメラの知恵、あらゆる腕前の撮影者のガイド。",
+  apps:[
+   ["🎬","PROCUT STUDIO","Cut. Create. Conquer.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/procut-studio/"],
+   ["✨","SnapMagic","Edit Smarter. Create Faster.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/snapmagic-first-edition/"],
+   ["📷","SG CAMERA TREASURES",null,"The hunter's guide to Japan's second-hand camera kingdom.","日本の中古カメラ王国への、ハンターのガイド。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-camera-treasures/"],
+   ["👁️","SG SHOOTER'S EYE",null,"A school of photography and videography.","写真と映像の学校。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shooter-s-eye/"],
+   ["📸","SG STANDOUT CAMERA",null,"Which camera stands out, for every kind of shot.","どんな撮影にも、際立つカメラはどれか。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-standout-camera/"],
+   ["🗾","SG SHOOTER'S MAP JAPAN",null,"A shooter's map of Japan's best places.","日本の最高の場所の、撮影者の地図。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shooter-s-map-japan/"],
+   ["🔧","SG CAMERA DIY MAINTENANCE",null,"A bench book for safe camera care.","安全なカメラケアの作業台の本。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-camera-diy-maintenance/"],
+   ["📷","SG WB + ISO METER",null,"A light guide that reads a venue photo for you.","会場の写真を読んでくれる、光のガイド。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-wb-iso-meter/"],
+   ["🎥","EVENT STUDIO","The studio that knows it's a festival.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/event-studio-first-edition/"],
+   ["📸","SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE",null,"A field guide for event shooters.","イベント撮影者のフィールドガイド。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-event-photographers-videographers-guide/"]
+  ]},
+{ id:"money", icon:"💰", en:"Money & Shopping", ja:"お金と買い物",
+  introEn:"For a household that runs kindly — budgets, ledgers, markets and honest planning for the long road.",
+  introJa:"やさしく回る家計のために ― 予算、帳簿、市場、そして長い道のりの正直な計画。",
+  apps:[
+   ["💰","SG BUDGET WISE",null,"A budget planner for any situation.","どんな状況にも合う予算プランナー。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-budget-wise/"],
+   ["📡","SG MARKET RADAR",null,"See the whole market from above.","市場全体を上から見る。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-market-radar/"],
+   ["🧺","SG SHOPPING BUDDY",null,"The friend who walks beside you in the store.","店の中で隣を歩いてくれる友だち。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shopping-buddy/"],
+   ["📒","SG LEDGER",null,"Keep the record straight.","記録を正しく保つ。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-ledger/"],
+   ["🏪","SG MARKETPLACE","Post it. Find it. Give it a new home.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-marketplace/"],
+   ["🎁","SG PROMO DESK",null,"For offers and promotions.","お得な情報とプロモーションのために。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-promo-desk/"],
+   ["🌅","SG RETIREMENT PLANNER",null,"Plan the long road kindly.","長い道のりを、やさしく計画する。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-retirement-planner/"],
+   ["🔄","SG CONVERTER",null,"Convert anything to anything.","何でも何にでも変換する。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-converter/"]
+  ]},
+{ id:"health", icon:"🩺", en:"Health Awareness", ja:"健康への気づき",
+  introEn:"These pages educate and warn — they never diagnose. For real illness, always a real doctor; for daily awareness, start here.",
+  introJa:"これらのページは、教え、注意を促すためのものです ― 診断は決してしません。本当の病気には本当の医者を。毎日の気づきには、ここから。",
+  apps:[
+   ["🩺","BP DIARY — Public Edition",null,"A public diary for blood-pressure records.","血圧記録のための、公開版日記。","https://nickjaimes.github.io/SG-IPAD-FLEET/bp-diary-public-edition/"],
+   ["🩺","SG HEALTH DESK",null,"Health information in plain words.","健康の情報を、平易な言葉で。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-health-desk/"],
+   ["⚠️","SG HEALTH RISK AWARENESS",null,"Know the risks early, in plain words.","リスクを早く知る、平易な言葉で。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-health-risk-awareness/"],
+   ["🌿","HERBAL GUARDIAN","The plants are near, when the hospital is far.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/herbal-guardian/"],
+   ["💆","SG DIY MASSAGE TUTORIAL",null,"Gentle self-massage lessons.","やさしいセルフマッサージのレッスン。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-diy-massage-tutorial/"],
+   ["🔭","PANORAMA — Outbreak Radar",null,"An early-warning radar for outbreaks.","感染症の早期警戒レーダー。","https://nickjaimes.github.io/SG-IPAD-FLEET/panorama-outbreak-radar/"]
+  ]},
+{ id:"work", icon:"💼", en:"Work & Business", ja:"仕事とビジネス",
+  introEn:"For the working road — finding jobs, building businesses, fixing computers, and plain legal directions.",
+  introJa:"働く道のために ― 仕事探し、ビジネスづくり、パソコン修理、そして平易な法律の道案内。",
+  apps:[
+   ["💼","SG JOB FINDER",null,"Find the next job.","次の仕事を見つける。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-job-finder/"],
+   ["🧭","SG CAREER ADVISER",null,"Plain advice for your working road.","働く道への、平易なアドバイス。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-career-adviser/"],
+   ["🏗️","BUSINESS ARCHITECT / ENGINEER","Design the business. Engineer the system.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/business-architect-engineer/"],
+   ["🗂️","SG OFFICE",null,"The office desk, in one place.","オフィスの机を、一か所に。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-office/"],
+   ["🩺💻","COMPUTER MEDIC",null,"A doctor for sick computers.","病気のパソコンの医者。","https://nickjaimes.github.io/SG-IPAD-FLEET/computer-medic/"],
+   ["🔨","SG BUILDMASTER",null,"For builders and their work.","建てる人と、その仕事のために。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-buildmaster/"],
+   ["📶","SG WIFI SPEED",null,"An honest Wi-Fi toolkit.","正直なWi-Fiツールキット。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-wifi-speed/"],
+   ["⚖️","SG LEGAL COMPASS",null,"Legal directions in plain words.","法律の道案内を、平易な言葉で。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-legal-compass/"]
+  ]},
+{ id:"family", icon:"👨‍👩‍👧", en:"Family & People", ja:"家族と人々",
+  introEn:"For the people you love — circles that keep everyone close, and family stories kept safe.",
+  introJa:"大切な人々のために ― みんなを近くに保つ輪と、安全に守られる家族の物語。",
+  apps:[
+   ["👨‍👩‍👧","SG PEOPLE CIRCLE",null,"Your people, in one circle.","あなたの人々を、一つの輪の中に。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle/"],
+   ["🔒","SG SOCIAL CIRCLE","Your circle. Your data.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-social-circle/"],
+   ["🌳","SG FAMILY TREE ARCHIVE",null,"Keep the family's story safe.","家族の物語を安全に守る。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-family-tree-archive/"],
+   ["🛡️","SG PEOPLE CIRCLE + SAFEWAY GUARDIAN","Every circle. Every member.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle-safeway-guardian/"]
+  ]},
+{ id:"fun", icon:"🎵", en:"Fun, Music & Food", ja:"遊び・音楽・食べ物",
+  introEn:"For the joyful hours — music made from nothing, games that teach, cooking that comforts, and light that is kept.",
+  introJa:"楽しい時間のために ― 何もないところから生まれる音楽、学べるゲーム、心を温める料理、そして守られる光。",
+  apps:[
+   ["🎵","SG AI BAND","Can't sing? Can't write? Can't play? No problem.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-ai-band-first-edition/"],
+   ["🎮","QUENNE GAMES","Ten games. One hall. Learn while you play.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/"],
+   ["🍳","SG COOKING TUTORIAL",null,"Learn to cook, step by step.","料理を、一歩ずつ学ぶ。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cooking-tutorial/"],
+   ["🍱","SG COOKING PLANNER",null,"Plan the week's meals.","一週間の食事を計画する。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cooking-planner/"],
+   ["👗","SG FASHION DESIGN",null,"Design your own style.","自分のスタイルをデザインする。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-fashion-design/"],
+   ["📖","SG LOOKBOOK",null,"A book of looks and ideas.","装いとアイデアの本。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-lookbook/"],
+   ["🏛️","MUSEUM OF LIGHT — GENESIS HALL","Where light is kept.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/museum-of-light-genesis-hall/"]
+  ]},
+{ id:"daily", icon:"🌅", en:"Daily Life & The Big Systems", ja:"毎日の暮らしと大きなシステム",
+  introEn:"For every day and for the whole house — morning boards, daybooks, and the great systems that carry the fleet.",
+  introJa:"毎日のために、そして家全体のために ― 朝のボード、日記、そして艦隊を運ぶ大きなシステムたち。",
+  apps:[
+   ["🌅","SG MORNING BOARD",null,"Start the day relaxed and energetic.","一日を、くつろいで元気に始める。","https://nickjaimes.github.io/SG-MORNING-BOARD/"],
+   ["📔","SG DAYBOOK",null,"Your day, written kindly.","あなたの日を、やさしく書く。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-daybook/"],
+   ["⏰","Daily Work Routine",null,"The shape of a good working day.","良い仕事の日の形。","https://nickjaimes.github.io/SG-IPAD-FLEET/daily-work-routine/"],
+   ["🖥️","SG CORE OS","Easy to understand, built to serve.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-core-os/"],
+   ["📱","QUENNE OS",null,"The house's own system for any old iPad.","どんな古いiPadにも合う、この家自身のシステム。","https://nickjaimes.github.io/QUENNE-OS/"],
+   ["🚪","SG OS GATE",null,"One gate to every operating system in the fleet.","艦隊のすべてのOSへの、一つの門。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-os-gate/"],
+   ["🛡️","SG CYBER SHIELD X","AI-Assisted Hybrid Cyber Defense.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cyber-shield-x/"],
+   ["⚡","QUENNE SUPERCOMPUTER",null,"The fleet's big thinking engine.","艦隊の大きな思考エンジン。","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-supercomputer/"],
+   ["🌌","Nick's GitHub Universe","397 experiments · one imagination.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/nick-s-github-universe/"],
+   ["🏠","QUENNE INITIATIVE","The founder's home.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-initiative/"]
+  ]}
+];
+
+/* ============ SPEECH ============ */
+var synthOK = ("speechSynthesis" in window) && ("SpeechSynthesisUtterance" in window);
+var currentStopBtn = null;
+function stopSpeak() {
+  if (synthOK) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  if (currentStopBtn) { currentStopBtn.style.display = "none"; currentStopBtn = null; }
+}
+function speakText(text, stopBtn) {
+  if (!synthOK) return;
+  stopSpeak();
+  var u = new SpeechSynthesisUtterance(text);
+  u.lang = (LANG === "ja") ? "ja-JP" : "en-US";
+  u.rate = 0.95;
+  if (stopBtn) {
+    currentStopBtn = stopBtn;
+    stopBtn.style.display = "block";
+    u.onend = function () { if (currentStopBtn === stopBtn) { stopBtn.style.display = "none"; currentStopBtn = null; } };
+    u.onerror = u.onend;
+  }
+  window.speechSynthesis.speak(u);
+}
+function speakBlock(text) {
+  if (!synthOK) return '<p class="speaknote">' + esc(U("noSpeak")) + '</p>';
+  var id = "sp" + Math.random().toString(36).slice(2, 9);
+  setTimeout(function () {
+    var b = document.getElementById(id), s = document.getElementById(id + "s");
+    if (b) b.addEventListener("click", function () { speakText(text, s); });
+    if (s) s.addEventListener("click", stopSpeak);
+  }, 0);
+  return '<div class="speakrow"><button type="button" class="speakbtn" id="' + id + '">' + esc(U("speak")) + '</button>' +
+         '<button type="button" class="stopbtn" id="' + id + 's">' + esc(U("stop")) + '</button></div>' +
+         '<p class="speaknote">' + esc(U("speakNote")) + '</p>';
+}
+function esc(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
+/* ============ CHECK-INS (this device only) ============ */
+var CK_KEY = "mpb_checkins_v1";
+function loadCheckins() {
+  try { var v = window.localStorage.getItem(CK_KEY); return v ? JSON.parse(v) : []; } catch (e) { return []; }
+}
+function saveCheckin(moodId, label) {
+  try {
+    var arr = loadCheckins();
+    arr.push({ d: new Date().toISOString(), m: moodId, label: label });
+    if (arr.length > 60) arr = arr.slice(arr.length - 60);
+    window.localStorage.setItem(CK_KEY, JSON.stringify(arr));
+  } catch (e) {}
+  renderCheckins();
+}
+function renderCheckins() {
+  var arr = loadCheckins();
+  var box = document.getElementById("checkinBox");
+  document.getElementById("checkinTitle").textContent = U("checkinTitle");
+  document.getElementById("checkinNote").textContent = U("checkinNote");
+  document.getElementById("checkinClear").textContent = U("checkinClear");
+  if (!arr.length) { box.style.display = "none"; return; }
+  box.style.display = "block";
+  var html = "", i, item, d;
+  var recent = arr.slice(-5).reverse();
+  for (i = 0; i < recent.length; i++) {
+    item = recent[i]; d = new Date(item.d);
+    var ds = isNaN(d.getTime()) ? "" : d.toLocaleDateString(LANG === "ja" ? "ja-JP" : "en-US", { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString(LANG === "ja" ? "ja-JP" : "en-US", { hour: "2-digit", minute: "2-digit" });
+    html += '<div class="checkin-item">' + esc(ds) + " — " + esc(item.label) + "</div>";
+  }
+  document.getElementById("checkinList").innerHTML = html;
+}
+
+/* ============ OVERLAY NAVIGATION ============ */
+var overlay = document.getElementById("overlay");
+var obody = document.getElementById("obody");
+var otitle = document.getElementById("otitle");
+function openOverlay(title) {
+  stopSpeak();
+  otitle.textContent = title;
+  overlay.classList.add("open");
+  overlay.scrollTop = 0;
+  document.body.style.overflow = "hidden";
+}
+function closeOverlay() {
+  stopSpeak();
+  overlay.classList.remove("open");
+  document.body.style.overflow = "";
+}
+document.getElementById("closeBtn").addEventListener("click", closeOverlay);
+
+function moodById(id) { for (var i = 0; i < MOODS.length; i++) if (MOODS[i].id === id) return MOODS[i]; return null; }
+
+/* ---- Room 1: mood grid + ask box ---- */
+function showMoods() {
+  openOverlay(U("moodTitle"));
+  var html = '<p class="gtext" style="font-size:1.15rem">' + esc(U("moodLead")) + "</p>";
+  html += speakBlock(U("moodLead"));
+  html += '<div class="moodgrid">';
+  for (var i = 0; i < MOODS.length; i++) {
+    var m = MOODS[i];
+    html += '<button type="button" class="mood" data-mood="' + m.id + '">' + m.emoji + " " + esc(LANG === "ja" ? m.ja : m.en) + "</button>";
+  }
+  html += "</div>";
+  html += '<button type="button" class="mood dark" data-mood="darkest" style="margin-top:1rem">' +
+          (LANG === "ja" ? "🖤 とても重い／暗い日" : "🖤 Very heavy / dark today") + "</button>";
+  html += '<div class="panelbox askbox" style="margin-top:1.4rem"><h2>' + esc(U("askTitle")) + "</h2>" +
+          '<p style="font-size:1.05rem">' + esc(U("askNote")) + "</p>" +
+          '<textarea id="askText" placeholder="' + esc(U("askPlaceholder")) + '"></textarea>' +
+          '<div class="askrow"><button type="button" class="askbtn" id="askBtn">' + esc(U("askBtn")) + "</button>" +
+          '<button type="button" class="micbtn" id="micBtn" aria-label="microphone">🎤</button></div>' +
+          '<p class="speaknote" id="micNote" style="display:none"></p></div>';
+  obody.innerHTML = html;
+  var btns = obody.querySelectorAll("[data-mood]");
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].addEventListener("click", function () {
+      var id = this.getAttribute("data-mood");
+      if (id === "darkest") { showDarkest(); return; }
+      var m = moodById(id);
+      if (m) { saveCheckin(m.id, m.emoji + " " + (LANG === "ja" ? m.ja : m.en)); showGuide(m); }
+    });
+  }
+  document.getElementById("askBtn").addEventListener("click", handleAsk);
+  setupMic();
+}
+function setupMic() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var mic = document.getElementById("micBtn");
+  if (!SR || !mic) return;
+  mic.style.display = "block";
+  mic.addEventListener("click", function () {
+    var note = document.getElementById("micNote");
+    try {
+      var rec = new SR();
+      rec.lang = (LANG === "ja") ? "ja-JP" : "en-US";
+      rec.interimResults = false;
+      rec.onresult = function (ev) {
+        var t = ev.results[0][0].transcript;
+        document.getElementById("askText").value = t;
+        if (note) note.style.display = "none";
+      };
+      rec.onerror = function () { if (note) note.style.display = "none"; };
+      if (note) { note.textContent = U("listening"); note.style.display = "block"; }
+      rec.start();
+    } catch (e) { if (note) note.style.display = "none"; }
+  });
+}
+function handleAsk() {
+  var ta = document.getElementById("askText");
+  var raw = ta ? ta.value : "";
+  var text = raw.toLowerCase();
+  if (!raw.replace(/\s/g, "")) return;
+  var i, w;
+  for (i = 0; i < DARK_WORDS.length; i++) {
+    var dw = DARK_WORDS[i], hit = false;
+    if (dw === "die" || dw === "dying") {
+      hit = new RegExp("(^|[^a-z])" + dw + "([^a-z]|$)").test(text);
+    } else {
+      hit = (text.indexOf(dw) !== -1 || raw.indexOf(dw) !== -1);
+    }
+    if (hit) { showDarkest(); return; }
+  }
+  /* word-boundary check for short English dark words is handled by phrases above */
+  var best = null;
+  for (i = 0; i < MOODS.length; i++) {
+    var m = MOODS[i];
+    for (w = 0; w < m.kw.length; w++) {
+      var kw = m.kw[w];
+      if (text.indexOf(kw.toLowerCase()) !== -1 || raw.indexOf(kw) !== -1) { best = m; break; }
+    }
+    if (best) break;
+  }
+  if (best) { saveCheckin(best.id, best.emoji + " " + (LANG === "ja" ? best.ja : best.en)); showGuide(best); }
+  else showNoMatch();
+}
+function showNoMatch() {
+  openOverlay(U("noMatchTitle"));
+  var html = '<div class="gtext"><p class="bigwarm">' + esc(U("noMatch")) + "</p></div>";
+  html += speakBlock(U("noMatch"));
+  html += '<button type="button" class="openbtn" id="nmMoods">' + esc(U("seeMoods")) + "</button>";
+  html += '<button type="button" class="openbtn" id="nmFleet">' + esc(U("seeFleet")) + "</button>";
+  obody.innerHTML = html;
+  document.getElementById("nmMoods").addEventListener("click", showMoods);
+  document.getElementById("nmFleet").addEventListener("click", showFleet);
+}
+
+/* ---- Guidance page ---- */
+function showGuide(m) {
+  openOverlay(m.emoji + " " + (LANG === "ja" ? m.ja : m.en));
+  var paras = LANG === "ja" ? m.pJa : m.pEn;
+  var steps = LANG === "ja" ? m.sJa : m.sEn;
+  var title = LANG === "ja" ? m.titleJa : m.titleEn;
+  var speakParts = [title].concat(paras);
+  speakParts.push(U("stepsTitle") + ": " + steps.join(" "));
+  var html = '<h2 class="gtitle">' + m.emoji + " " + esc(title) + "</h2>";
+  html += speakBlock(speakParts.join(" "));
+  html += '<div class="gtext">';
+  for (var i = 0; i < paras.length; i++) html += "<p>" + esc(paras[i]) + "</p>";
+  html += "</div>";
+  html += '<div class="steps"><h3>' + esc(U("stepsTitle")) + "</h3><ol>";
+  for (i = 0; i < steps.length; i++) html += "<li>" + esc(steps[i]) + "</li>";
+  html += "</ol></div>";
+  html += '<div class="nextdoor"><p class="ndlabel">' + esc(U("nextDoor")) + "</p>";
+  for (i = 0; i < m.doors.length; i++) {
+    html += '<a class="openbtn" href="' + m.doors[i][1] + '" target="_blank" rel="noopener">🚪 ' + esc(m.doors[i][0]) + " — " + esc(U("open")) + "</a>";
+  }
+  html += "</div>";
+  html += '<button type="button" class="backbtn" id="gBack">' + esc(U("back")) + "</button>";
+  obody.innerHTML = html;
+  document.getElementById("gBack").addEventListener("click", showMoods);
+}
+
+/* ---- The darkest-days page ---- */
+function showDarkest() {
+  openOverlay(LANG === "ja" ? "🖤 いちばん暗い日のために" : "🖤 For the darkest days");
+  saveCheckinSilent("darkest", "🖤 " + (LANG === "ja" ? "とても重い日" : "Very heavy day"));
+  var opening = T("You matter. Please do not carry this alone — real people are ready to listen, right now. Your Buddy is only a page; these are human voices.",
+                  "あなたは大切な人です。どうか一人で抱えないでください ― 今すぐ、本物の人が聞く準備をしています。バディはただのページです。こちらは、人間の声です。");
+  var tellLine = T("If you can, tell one trusted person — family, a friend, a neighbour — 'I am having a very hard time.' Asking for help is strength.",
+                   "できれば、信頼できる一人 ― 家族、友だち、近所の人 ― に「とてもつらい」と伝えてください。助けを求めることは、強さです。");
+  var calls = [
+    ["よりそいホットライン (Yorisoi Hotline — free, 24 hours, many languages)", "0120-279-338", "tel:0120279338"],
+    ["いのちの電話 (Inochi no Denwa)", "0570-783-556", "tel:0570783556"],
+    ["TELL Lifeline (English, in Japan)", "03-5774-0992", "tel:0357740992"],
+    [T("Emergency — Police", "緊急 — 警察"), "110", "tel:110"],
+    [T("Emergency — Ambulance / Fire", "緊急 — 救急／消防"), "119", "tel:119"]
+  ];
+  var speakParts = [opening];
+  for (var i = 0; i < calls.length; i++) speakParts.push(calls[i][0] + ": " + calls[i][1]);
+  speakParts.push(tellLine);
+  var html = '<div class="gtext"><p class="bigwarm">' + esc(opening) + "</p></div>";
+  html += speakBlock(speakParts.join(" "));
+  for (i = 0; i < calls.length; i++) {
+    html += '<a class="callbtn" href="' + calls[i][2] + '"><span class="cname">📞 ' + esc(calls[i][0]) + '</span><span class="cnum">' + esc(calls[i][1]) + "</span></a>";
+  }
+  html += '<div class="gtext"><p class="bigwarm">' + esc(tellLine) + "</p></div>";
+  html += '<button type="button" class="backbtn" id="dBack">' + esc(U("back")) + "</button>";
+  obody.innerHTML = html;
+  document.getElementById("dBack").addEventListener("click", showMoods);
+}
+function saveCheckinSilent(id, label) {
+  try {
+    var arr = loadCheckins();
+    arr.push({ d: new Date().toISOString(), m: id, label: label });
+    if (arr.length > 60) arr = arr.slice(arr.length - 60);
+    window.localStorage.setItem(CK_KEY, JSON.stringify(arr));
+  } catch (e) {}
+  renderCheckins();
+}
+
+/* ---- Room 2: Fleet Guide ---- */
+function showFleet() {
+  openOverlay(U("fleetTitle"));
+  var html = '<p style="font-size:1.15rem">' + esc(U("fleetLead")) + "</p>";
+  html += speakBlock(U("fleetLead"));
+  for (var i = 0; i < FLEET.length; i++) {
+    var c = FLEET[i];
+    html += '<button type="button" class="catbtn" data-cat="' + c.id + '">' + c.icon + " " + esc(LANG === "ja" ? c.ja : c.en) + " (" + c.apps.length + ")</button>";
+  }
+  obody.innerHTML = html;
+  var btns = obody.querySelectorAll("[data-cat]");
+  for (var j = 0; j < btns.length; j++) {
+    btns[j].addEventListener("click", function () { showShelf(this.getAttribute("data-cat")); });
+  }
+}
+function showShelf(catId) {
+  var cat = null, i;
+  for (i = 0; i < FLEET.length; i++) if (FLEET[i].id === catId) cat = FLEET[i];
+  if (!cat) return;
+  openOverlay(cat.icon + " " + (LANG === "ja" ? cat.ja : cat.en));
+  var intro = LANG === "ja" ? cat.introJa : cat.introEn;
+  var html = '<p style="font-size:1.12rem"><strong>' + esc(U("catIntroLabel")) + "</strong> " + esc(intro) + "</p>";
+  html += speakBlock(intro);
+  for (i = 0; i < cat.apps.length; i++) {
+    var a = cat.apps[i];
+    html += '<div class="appcard"><div class="aicon">' + a[0] + '</div><div class="aname">' + esc(a[1]) + "</div>";
+    if (a[2]) html += '<p class="amotto">&ldquo;' + esc(a[2]) + '&rdquo;</p>';
+    else html += '<p class="aintro">' + esc(LANG === "ja" ? a[4] : a[3]) + "</p>";
+    html += '<a class="openbtn" href="' + a[5] + '" target="_blank" rel="noopener">🚪 ' + esc(U("open")) + "</a></div>";
+  }
+  html += '<button type="button" class="backbtn" id="sBack">' + esc(U("back")) + "</button>";
+  obody.innerHTML = html;
+  document.getElementById("sBack").addEventListener("click", showFleet);
+}
+
+/* ---- Room 3: Daily Guidance ---- */
+function showDaily() {
+  openOverlay(U("dailyTitle"));
+  var now = new Date();
+  var start = new Date(now.getFullYear(), 0, 0);
+  var doy = Math.floor((now - start) / 86400000);
+  var word = WORDS[doy % WORDS.length];
+  var wordText = LANG === "ja" ? word[1] : word[0];
+  var morning = LANG === "ja" ? MORNING.ja : MORNING.en;
+  var evening = LANG === "ja" ? EVENING.ja : EVENING.en;
+  var html = "";
+  html += '<div class="daycard"><h3>' + esc(U("todaysWord")) + '</h3><p class="wordbig">' + esc(wordText) + "</p>" + speakBlock(wordText) + "</div>";
+  html += '<div class="daycard"><h3>' + esc(U("morning")) + "</h3><ol>";
+  for (var i = 0; i < morning.length; i++) html += "<li>" + esc(morning[i]) + "</li>";
+  html += "</ol>" + speakBlock(morning.join(" ")) + "</div>";
+  html += '<div class="daycard"><h3>' + esc(U("evening")) + "</h3><ol>";
+  for (i = 0; i < evening.length; i++) html += "<li>" + esc(evening[i]) + "</li>";
+  html += "</ol>" + speakBlock(evening.join(" ")) + "</div>";
+  html += '<div class="daycard credo"><h3>' + esc(U("credo")) + "</h3><p>" + esc(U("credoText")) + "</p>" + speakBlock(U("credoText")) + "</div>";
+  obody.innerHTML = html;
+}
+
+/* ============ HOME / LANGUAGE ============ */
+function renderHome() {
+  document.documentElement.lang = (LANG === "ja") ? "ja" : "en";
+  document.getElementById("motto").textContent = U("motto");
+  document.getElementById("btnEn").className = (LANG === "en") ? "active" : "";
+  document.getElementById("btnJa").className = (LANG === "ja") ? "active" : "";
+  document.getElementById("door1").innerHTML = esc(U("door1")) + '<span class="sub">' + esc(U("door1sub")) + "</span>";
+  document.getElementById("door2").innerHTML = esc(U("door2")) + '<span class="sub">' + esc(U("door2sub")) + "</span>";
+  document.getElementById("door3").innerHTML = esc(U("door3")) + '<span class="sub">' + esc(U("door3sub")) + "</span>";
+  document.getElementById("honestyTitle").textContent = U("honestyTitle");
+  document.getElementById("honestyText").textContent = U("honesty");
+  document.getElementById("privacyTitle").textContent = U("privacyTitle");
+  document.getElementById("privacyText").textContent = U("privacy");
+  document.getElementById("footerText").textContent = U("footer");
+  document.getElementById("closeBtn").textContent = U("close");
+  renderCheckins();
+}
+function setLang(l) {
+  if (LANG === l) return;
+  LANG = l;
+  stopSpeak();
+  renderHome();
+  if (overlay.classList.contains("open")) closeOverlay();
+}
+document.getElementById("btnEn").addEventListener("click", function () { setLang("en"); });
+document.getElementById("btnJa").addEventListener("click", function () { setLang("ja"); });
+document.getElementById("door1").addEventListener("click", showMoods);
+document.getElementById("door2").addEventListener("click", showFleet);
+document.getElementById("door3").addEventListener("click", showDaily);
+document.getElementById("checkinClear").addEventListener("click", function () {
+  try { window.localStorage.removeItem(CK_KEY); } catch (e) {}
+  renderCheckins();
+});
+renderHome();
+</script>
+</body>
+</html>
