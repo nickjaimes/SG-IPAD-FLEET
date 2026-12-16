@@ -1,0 +1,1161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>SG ULTIMATE LINUX</title>
+<script id="hatch-space-target">
+  (() => {
+    const params = new URLSearchParams(location.hash.slice(1));
+    const root = document.documentElement;
+    const target = params.get("hatch_target");
+    if (target === "tv" || target === "charm") root.dataset.hatchTarget = target;
+    const widget = params.get("hatch_view") === "widget";
+    root.dataset.hatchView = widget ? "widget" : "app";
+    if (widget) {
+      root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+      root.dataset.hatchInstance = params.get("hatch_instance") || "";
+      const sizes = ["small", "medium", "large", "watch", "watch_round"];
+      root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+      const style = document.createElement("style");
+      style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+      document.head.prepend(style);
+    }
+  })();
+</script>
+<style>
+  :root{
+    --bg:#020a11;
+    --bg2:#04141f;
+    --panel:rgba(10,38,48,.72);
+    --panel-solid:#07222e;
+    --line:rgba(94,234,212,.38);
+    --line-soft:rgba(94,234,212,.18);
+    --teal:#5ff2d0;
+    --cyan:#4fd8f7;
+    --blue:#7db8ff;
+    --ink:#eefeff;
+    --muted:#a9cdd2;
+    --gold:#ffd98a;
+    --good:#4ade80;
+    --warn:#fbbf24;
+    --radius:18px;
+    --bottom-padding:0px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:
+      radial-gradient(900px 500px at 85% -5%, rgba(79,216,247,.14), transparent 60%),
+      radial-gradient(800px 600px at -10% 30%, rgba(95,242,208,.10), transparent 55%),
+      linear-gradient(180deg,#03121d 0%, var(--bg) 45%, #01060a 100%);
+    color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, "Hiragino Kaku Gothic ProN", sans-serif;
+    font-size:19px;
+    line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  /* faint binary rain columns, like the first drawing */
+  .rain{position:fixed; inset:0; pointer-events:none; opacity:.16; z-index:0; overflow:hidden}
+  .rain span{position:absolute; top:-10%; font-family:ui-monospace,Menlo,monospace; font-size:13px; color:var(--teal); writing-mode:vertical-rl; letter-spacing:.5em; animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(120vh)}}
+  @media (prefers-reduced-motion: reduce){ .rain span{animation:none} html{scroll-behavior:auto} }
+  main{position:relative; z-index:1; max-width:1180px; margin:0 auto; padding:0 18px 64px}
+  button{font:inherit; cursor:pointer; min-height:44px}
+  :focus-visible{outline:3px solid var(--teal); outline-offset:3px; border-radius:8px}
+
+  /* ---------- HERO ---------- */
+  .hero{text-align:center; padding:52px 10px 30px}
+  .hero .over{color:var(--teal); font-weight:700; letter-spacing:.22em; font-size:clamp(17px,3.4vw,30px); text-shadow:0 0 18px rgba(95,242,208,.65)}
+  .hero h1{
+    margin:10px 0 6px; font-size:clamp(56px,13vw,148px); line-height:.98; font-weight:900; letter-spacing:.01em;
+    color:#c9fff2; text-shadow:0 0 14px rgba(95,242,208,.85), 0 0 55px rgba(95,242,208,.45);
+  }
+  .hero .tag{font-size:clamp(20px,3.6vw,30px); color:var(--ink); margin:14px auto 6px; max-width:760px}
+  .hero .tagline2{color:var(--muted); font-size:clamp(17px,2.6vw,21px); margin:0 auto; max-width:720px}
+  .pills{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:26px}
+  .pill{
+    background:linear-gradient(180deg, rgba(255,255,255,.13), rgba(255,255,255,.03));
+    border:1px solid rgba(190,255,244,.4); border-radius:14px; padding:12px 26px;
+    font-weight:800; letter-spacing:.14em; font-size:20px; color:#eafffa;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.25), 0 6px 22px rgba(0,0,0,.45);
+    backdrop-filter:blur(6px);
+  }
+  .pill small{display:block; font-size:13px; letter-spacing:.08em; color:var(--muted); font-weight:600}
+  .hero .founder{margin-top:26px; color:var(--muted); font-size:17px}
+  .hero .founder strong{color:var(--ink)}
+
+  /* ---------- SECTION TITLES ---------- */
+  section{margin-top:56px}
+  h2{font-size:clamp(28px,5vw,40px); margin:0 0 8px; color:#d9fff6; text-shadow:0 0 12px rgba(95,242,208,.35)}
+  .sec-sub{color:var(--muted); margin:0 0 22px; font-size:19px; max-width:820px}
+
+  /* ---------- GLASS PANELS ---------- */
+  .glass{
+    background:linear-gradient(180deg, rgba(16,52,66,.78), rgba(5,24,33,.85));
+    border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 10px 30px rgba(0,0,0,.45);
+    backdrop-filter:blur(8px);
+  }
+
+  /* ---------- DESKTOP ---------- */
+  .desktop{padding:20px}
+  .desk-top{display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:18px}
+  .shield{width:52px; height:52px; flex:0 0 auto}
+  .desk-name{font-size:30px; font-weight:800}
+  .desk-clock{margin-left:auto; text-align:right}
+  .desk-clock .time{font-size:34px; font-weight:800; line-height:1.05}
+  .desk-clock .date{color:var(--muted); font-size:16px}
+  .desk-grid{display:grid; grid-template-columns:250px 1fr 250px; gap:16px}
+  .widget{padding:16px}
+  .widget h3{margin:0 0 10px; font-size:18px; color:var(--teal); letter-spacing:.04em}
+  .health-row{display:flex; align-items:center; gap:10px; font-size:19px; margin:8px 0}
+  .dot{width:14px; height:14px; border-radius:50%; background:var(--good); box-shadow:0 0 10px var(--good); flex:0 0 auto}
+  .alert-row{display:flex; gap:10px; align-items:flex-start; font-size:18px; margin:8px 0}
+  .alert-row .dot{background:var(--cyan); box-shadow:0 0 10px var(--cyan); margin-top:7px}
+  .appgrid{display:grid; grid-template-columns:repeat(auto-fill,minmax(104px,1fr)); gap:12px}
+  .appbtn{
+    background:linear-gradient(180deg, rgba(30,80,98,.65), rgba(8,30,42,.8));
+    border:1px solid var(--line-soft); border-radius:16px; color:var(--ink);
+    padding:14px 6px 10px; display:flex; flex-direction:column; align-items:center; gap:8px;
+    font-size:15.5px; font-weight:700; min-height:96px; text-align:center;
+  }
+  .appbtn:hover,.appbtn[aria-pressed="true"]{border-color:var(--teal); box-shadow:0 0 14px rgba(95,242,208,.35)}
+  .appbtn svg{width:38px; height:38px}
+  .appbtn.sos{color:#ff9d9d}
+  .desk-window{margin-top:16px; padding:18px 20px; min-height:118px}
+  .desk-window h3{margin:0 0 6px; font-size:22px; color:var(--teal)}
+  .desk-window p{margin:0; color:var(--ink); font-size:18.5px}
+  .appbtn span{overflow-wrap:anywhere; line-height:1.25}
+  .desk-open{
+    display:inline-flex; align-items:center; gap:10px; margin-top:14px;
+    background:linear-gradient(180deg, rgba(95,242,208,.32), rgba(95,242,208,.12));
+    border:1px solid var(--line); color:#eafffa; border-radius:12px; font-weight:800;
+    padding:12px 26px; font-size:19px; text-decoration:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 6px 18px rgba(0,0,0,.35);
+  }
+  .desk-open:hover,.desk-open:focus-visible{border-color:var(--teal); box-shadow:0 0 16px rgba(95,242,208,.4)}
+  .desk-open:active{transform:translateY(2px)}
+  .dock{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:18px; padding:12px; border-radius:16px}
+  .dock span{width:46px; height:46px; border-radius:12px; display:grid; place-items:center; background:rgba(255,255,255,.07); border:1px solid var(--line-soft)}
+  .dock svg{width:28px; height:28px}
+
+  /* ---------- FOUR MODULES ---------- */
+  .mods{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px}
+  .mod{padding:20px; display:flex; flex-direction:column; gap:8px}
+  .mod svg{width:46px; height:46px}
+  .mod h3{margin:4px 0 0; font-size:23px}
+  .mod .what{color:var(--muted); margin:0; font-size:17.5px; flex:1}
+  .mod .status{border-top:1px solid var(--line-soft); padding-top:10px; font-family:ui-monospace,Menlo,monospace; font-size:16.5px; color:var(--teal)}
+  .mod button{
+    background:linear-gradient(180deg, rgba(95,242,208,.22), rgba(95,242,208,.08));
+    border:1px solid var(--line); color:#eafffa; border-radius:12px; font-weight:700; padding:10px 14px;
+  }
+  .mod button:active{transform:translateY(2px)}
+
+  /* ---------- TERMINAL ---------- */
+  .term{padding:0; overflow:hidden}
+  .term-bar{display:flex; align-items:center; gap:8px; padding:12px 16px; border-bottom:1px solid var(--line-soft); background:rgba(0,0,0,.35)}
+  .term-bar i{width:14px; height:14px; border-radius:50%; display:block}
+  .term-bar .t{margin-left:8px; font-family:ui-monospace,Menlo,monospace; color:var(--muted); font-size:16px}
+  .term-out{
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:17px; line-height:1.6;
+    padding:16px 18px; height:300px; overflow-y:auto; white-space:pre-wrap; word-break:break-word; color:#b9ffe9;
+  }
+  .term-out .cmd{color:#7dd3fc}
+  .term-out .dim{color:#6f9aa1}
+  .term-form{display:flex; gap:10px; padding:12px 14px; border-top:1px solid var(--line-soft); background:rgba(0,0,0,.35)}
+  .term-form label{font-family:ui-monospace,Menlo,monospace; color:var(--teal); align-self:center; font-size:17px}
+  .term-form input{
+    flex:1; min-width:0; background:#02141c; border:1px solid var(--line); border-radius:10px; color:#eafffa;
+    font-family:ui-monospace,Menlo,monospace; font-size:17px; padding:10px 12px; min-height:44px;
+  }
+  .term-form button{background:var(--teal); color:#03211a; border:none; border-radius:10px; font-weight:800; padding:10px 20px}
+  .chips{display:flex; flex-wrap:wrap; gap:10px; margin-top:14px}
+  .chips button{
+    background:rgba(255,255,255,.06); border:1px solid var(--line); color:var(--ink);
+    border-radius:999px; padding:10px 18px; font-size:16.5px; font-weight:600;
+  }
+
+  /* ---------- CLARA + SECURITY ---------- */
+  .duo{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  .pad{padding:22px}
+  .pad h3{margin:0 0 6px; font-size:24px}
+  .pad .sub{color:var(--muted); margin:0 0 14px; font-size:17.5px}
+  .clara-say{background:rgba(0,0,0,.32); border:1px solid var(--line-soft); border-radius:14px; padding:16px 18px; font-size:18.5px; min-height:96px}
+  .clara-say strong{color:var(--teal)}
+  .meter{margin:14px 0}
+  .meter .lab{display:flex; justify-content:space-between; font-size:17px; margin-bottom:6px}
+  .meter .bar{height:16px; border-radius:99px; background:rgba(255,255,255,.08); overflow:hidden}
+  .meter .fill{height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--cyan),var(--teal)); transition:width .8s ease}
+  .bigbtn{
+    background:linear-gradient(180deg, rgba(95,242,208,.28), rgba(95,242,208,.1));
+    border:1px solid var(--line); color:#eafffa; border-radius:12px; font-weight:800; padding:12px 22px; font-size:18px;
+  }
+  .bigbtn:active{transform:translateY(2px)}
+  .sec-status{font-family:ui-monospace,Menlo,monospace; color:var(--teal); margin-top:12px; font-size:16.5px}
+
+  /* ---------- LINUX APPS DRAWER ---------- */
+  .drawer-note{font-size:17.5px; color:var(--muted); max-width:860px}
+  .linux-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:14px}
+  .linux-tile{
+    background:linear-gradient(180deg, rgba(30,80,98,.6), rgba(8,30,42,.85));
+    border:1px solid var(--line-soft); border-radius:18px; color:var(--ink);
+    padding:20px 10px 16px; display:flex; flex-direction:column; align-items:center; gap:10px;
+    font-size:17.5px; font-weight:700; min-height:132px; text-align:center;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.1);
+  }
+  .linux-tile:hover,.linux-tile[aria-pressed="true"]{border-color:var(--teal); box-shadow:0 0 16px rgba(95,242,208,.35)}
+  .linux-tile svg{width:48px; height:48px}
+  .linux-tile small{color:var(--muted); font-weight:600; font-size:14.5px}
+  .linux-detail{margin-top:16px; padding:20px 22px}
+  .linux-detail h3{margin:0 0 6px; font-size:24px; color:var(--teal)}
+  .linux-detail p{margin:0 0 8px; font-size:18.5px}
+  .linux-detail .free{color:var(--gold); font-weight:700; font-size:16.5px; letter-spacing:.05em}
+
+  /* ---------- TASTE LINUX — REAL DOORS ---------- */
+  .taste-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:16px}
+  .door{
+    display:flex; flex-direction:column; gap:10px; padding:24px; text-decoration:none; color:var(--ink);
+    min-height:260px;
+  }
+  .door:hover,.door:focus-visible{border-color:var(--teal); box-shadow:inset 0 1px 0 rgba(255,255,255,.12), 0 0 22px rgba(95,242,208,.35), 0 10px 30px rgba(0,0,0,.45)}
+  .door svg{width:52px; height:52px}
+  .door h3{margin:2px 0 0; font-size:26px; color:#d9fff6}
+  .door .door-tag{color:var(--teal); font-weight:800; letter-spacing:.08em; font-size:14.5px; text-transform:uppercase}
+  .door p{color:var(--muted); margin:0; font-size:18px; flex:1}
+  .door p strong{color:var(--ink)}
+  .door .open{
+    display:inline-flex; align-items:center; gap:10px; align-self:flex-start;
+    background:linear-gradient(180deg, rgba(95,242,208,.28), rgba(95,242,208,.1));
+    border:1px solid var(--line); color:#eafffa; border-radius:12px; font-weight:800; padding:12px 20px; font-size:18px;
+  }
+  .door:active .open{transform:translateY(2px)}
+  .door .door-note{
+    flex:0 0 auto; margin:0; padding:12px 14px; border-radius:12px;
+    background:rgba(251,191,36,.12); border:1px solid rgba(255,217,138,.5);
+    color:#ffe9b0; font-size:16.5px; line-height:1.45;
+  }
+  .door .door-note strong{color:var(--gold)}
+  .taste-note{
+    margin-top:16px; padding:20px 22px; border-color:rgba(255,217,138,.45);
+  }
+  .taste-note h3{margin:0 0 8px; font-size:21px; color:var(--gold)}
+  .taste-note p{margin:0; font-size:18.5px}
+  .taste-note p + p{margin-top:8px}
+  .taste-note strong{color:var(--gold)}
+
+  /* ---------- FUSION ---------- */
+  .fusion{display:grid; grid-template-columns:1fr auto 1fr; gap:16px; align-items:stretch}
+  .side{padding:24px}
+  .side h3{font-size:27px; margin:10px 0 12px}
+  .side ul{margin:0; padding-left:22px; font-size:18.5px}
+  .side li{margin:9px 0}
+  .side svg{width:58px; height:58px}
+  .plus{align-self:center; font-size:44px; font-weight:900; color:var(--teal); text-shadow:0 0 16px rgba(95,242,208,.6)}
+  .fusion-result{margin-top:16px; padding:22px 24px; text-align:center}
+  .fusion-result .big{font-size:clamp(22px,4vw,30px); font-weight:800}
+  .fusion-result p{color:var(--muted); margin:8px auto 0; max-width:760px; font-size:18.5px}
+  .fusion-result strong{color:var(--teal)}
+
+  /* ---------- DRAWINGS ---------- */
+  .drawings{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:16px}
+  figure{margin:0; padding:12px}
+  figure img{width:100%; height:300px; object-fit:cover; object-position:top; border-radius:12px; display:block; border:1px solid var(--line-soft)}
+  figcaption{padding:12px 4px 4px; font-size:17px}
+  figcaption strong{display:block; font-size:18.5px; color:var(--teal)}
+
+  footer{margin-top:64px; text-align:center; border-top:1px solid var(--line-soft); padding-top:28px}
+  footer .fname{font-size:21px; font-weight:700}
+  footer .fbrand{letter-spacing:.28em; color:var(--muted); font-size:15px; margin-top:6px}
+  footer .fnote{color:var(--muted); font-size:16.5px; max-width:700px; margin:14px auto 0}
+
+  @media (max-width:900px){
+    .desk-grid{grid-template-columns:1fr 1fr}
+    .desk-grid .apps-cell{grid-column:1 / -1; order:3}
+    .duo{grid-template-columns:1fr}
+    .fusion{grid-template-columns:1fr}
+    .plus{text-align:center; padding:2px 0}
+  }
+  @media (max-width:560px){
+    body{font-size:18px}
+    .desk-grid{grid-template-columns:1fr}
+    .desk-clock{margin-left:0; text-align:left}
+    .term-out{height:260px}
+    figure img{height:340px}
+  }
+
+  /* ---------- BOOT SEQUENCE ---------- */
+  #boot{position:fixed; inset:0; z-index:60; background:radial-gradient(700px 420px at 50% 28%, rgba(95,242,208,.09), transparent 60%), #010609; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px; text-align:center; transition:opacity .6s ease}
+  #boot.done{opacity:0; pointer-events:none}
+  #boot .boot-shield{width:84px; height:84px; filter:drop-shadow(0 0 18px rgba(95,242,208,.55))}
+  #boot .boot-title{font-size:clamp(30px,7vw,52px); font-weight:900; letter-spacing:.05em; color:#c9fff2; text-shadow:0 0 16px rgba(95,242,208,.85), 0 0 46px rgba(95,242,208,.4)}
+  #bootLines{font-family:ui-monospace,Menlo,monospace; font-size:clamp(15px,3.4vw,19px); color:var(--teal); min-height:118px}
+  #bootLines div{opacity:0; transform:translateY(4px); transition:opacity .3s ease, transform .3s ease; margin:5px 0}
+  #bootLines div.on{opacity:1; transform:none}
+  #bootSkip{background:rgba(255,255,255,.06); border:1px solid var(--line); color:var(--ink); border-radius:999px; padding:10px 28px; font-weight:700; font-size:17px}
+  html[data-hatch-target="tv"] #boot{display:none}
+  @media (prefers-reduced-motion: reduce){ #bootLines div{transition:none} .flame svg{animation:none} }
+
+  /* ---------- CREATION CHAIN ---------- */
+  .chain-bar{display:flex; flex-wrap:wrap; gap:10px}
+  .chain-step{flex:1 1 148px; display:flex; align-items:center; gap:12px; padding:14px 16px; border-radius:14px; background:rgba(0,0,0,.28); border:1px solid var(--line-soft); color:var(--muted); transition:border-color .5s ease, box-shadow .5s ease, color .5s ease}
+  .chain-step .cnode{width:20px; height:20px; border-radius:50%; border:2px solid var(--line); flex:0 0 auto; background:rgba(255,255,255,.05); transition:background .5s ease, box-shadow .5s ease}
+  .chain-step .cname{font-weight:800; font-size:17.5px; letter-spacing:.02em; line-height:1.25}
+  .chain-step .csub{display:block; font-weight:600; font-size:13.5px; color:var(--muted)}
+  .chain-step.lit{color:var(--ink); border-color:var(--teal); box-shadow:0 0 16px rgba(95,242,208,.3)}
+  .chain-step.lit .cnode{background:var(--teal); box-shadow:0 0 12px var(--teal)}
+  .chain-quote{margin:16px 0 0; font-size:19px; color:var(--ink); max-width:900px}
+  .chain-quote strong{color:var(--teal)}
+
+  /* ---------- FORGIVING TERMINAL note ---------- */
+  .forgive-note{padding:16px 20px; margin-bottom:16px; font-size:18.5px}
+  .forgive-note strong{color:var(--gold)}
+  .term-out .kind{color:var(--gold)}
+
+  /* ---------- TRINITY ENGINE ROOM ---------- */
+  .flames{display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin:8px 0 6px}
+  .flame{text-align:center; flex:1 1 150px; max-width:220px; padding:14px 8px 6px}
+  .flame svg{width:76px; height:76px; opacity:.4; transition:opacity .6s ease, filter .6s ease}
+  .flame.on svg{opacity:1; filter:drop-shadow(0 0 16px rgba(95,242,208,.65)); animation:flicker 2.6s ease-in-out infinite}
+  @keyframes flicker{0%,100%{transform:scale(1)} 50%{transform:scale(1.05)}}
+  .flame .fname2{font-weight:800; font-size:19px; margin-top:6px}
+  .flame .fjob{color:var(--muted); font-size:16px}
+  .trinity-status{font-family:ui-monospace,Menlo,monospace; color:var(--teal); text-align:center; font-size:16.5px; margin-top:10px}
+
+  /* ---------- AI FARM ---------- */
+  .farm-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px}
+  .seed{padding:20px}
+  .seed svg{width:44px; height:44px}
+  .seed h3{margin:6px 0 4px; font-size:21px}
+  .seed p{margin:0; color:var(--muted); font-size:17.5px}
+  .seed .seed-tag{display:inline-block; margin-top:12px; font-family:ui-monospace,Menlo,monospace; font-size:14.5px; color:var(--gold); border:1px solid rgba(255,217,138,.5); border-radius:999px; padding:4px 12px}
+
+  /* ---------- TV: 960x540, no scroll, big focus ---------- */
+  html[data-hatch-target="tv"] body{font-size:16px; overflow:hidden}
+  html[data-hatch-target="tv"] main{max-width:864px; padding:27px 0 0; height:540px; overflow:hidden}
+  html[data-hatch-target="tv"] .hero{padding:0}
+  html[data-hatch-target="tv"] .hero h1{font-size:40px; margin:0; text-shadow:0 0 10px rgba(95,242,208,.7)}
+  html[data-hatch-target="tv"] .hero h1 br{display:none}
+  html[data-hatch-target="tv"] .hero .over{font-size:17px}
+  html[data-hatch-target="tv"] .hero .tag{font-size:17px; margin:4px auto 0}
+  html[data-hatch-target="tv"] .hero .tagline2, html[data-hatch-target="tv"] .hero .founder{display:none}
+  html[data-hatch-target="tv"] .pills{margin-top:10px; gap:10px}
+  html[data-hatch-target="tv"] .pill{padding:6px 16px; font-size:15px}
+  html[data-hatch-target="tv"] .pill small{display:none}
+  html[data-hatch-target="tv"] section{margin-top:10px}
+  html[data-hatch-target="tv"] section:not(.tv-keep){display:none}
+  html[data-hatch-target="tv"] h2{font-size:22px; margin-bottom:6px}
+  html[data-hatch-target="tv"] .sec-sub{display:none}
+  html[data-hatch-target="tv"] .desktop{padding:12px 14px}
+  html[data-hatch-target="tv"] .desk-top{margin-bottom:10px}
+  html[data-hatch-target="tv"] .shield{width:36px; height:36px}
+  html[data-hatch-target="tv"] .desk-name{font-size:22px}
+  html[data-hatch-target="tv"] .desk-clock .time{font-size:24px}
+  html[data-hatch-target="tv"] .desk-clock .date{font-size:13px}
+  html[data-hatch-target="tv"] .desk-grid{grid-template-columns:1fr}
+  html[data-hatch-target="tv"] .desk-grid .widget{display:none}
+  html[data-hatch-target="tv"] .appgrid{grid-template-columns:repeat(5,1fr); gap:8px}
+  html[data-hatch-target="tv"] .appbtn{min-height:58px; padding:6px 4px 5px; font-size:13.5px; gap:3px}
+  html[data-hatch-target="tv"] .appbtn svg{width:24px; height:24px}
+  html[data-hatch-target="tv"] .desk-window{margin-top:8px; padding:8px 14px; min-height:0; display:flex; align-items:center; gap:14px}
+  html[data-hatch-target="tv"] .desk-window h3{font-size:16px; margin:0; flex:0 1 auto}
+  html[data-hatch-target="tv"] .desk-window p{font-size:14px; flex:1 1 auto}
+  html[data-hatch-target="tv"] .desk-open{margin-top:0; padding:6px 14px; font-size:14px; min-height:36px; flex:0 0 auto}
+  html[data-hatch-target="tv"] .hero h1{font-size:34px}
+  html[data-hatch-target="tv"] .pills{margin-top:8px}
+  html[data-hatch-target="tv"] .pill{padding:5px 14px}
+  html[data-hatch-target="tv"] .desktop{padding:10px 12px}
+  html[data-hatch-target="tv"] .desk-top{margin-bottom:6px}
+  html[data-hatch-target="tv"] .desk-name{font-size:20px}
+  html[data-hatch-target="tv"] .desk-clock .time{font-size:21px}
+  html[data-hatch-target="tv"] .appbtn{min-height:50px; padding:4px 4px; font-size:12.5px; gap:2px}
+  html[data-hatch-target="tv"] .appbtn svg{width:20px; height:20px}
+  html[data-hatch-target="tv"] .dock{display:none}
+  html[data-hatch-target="tv"] footer{display:none}
+  html[data-hatch-target="tv"] button:focus-visible{outline:4px solid var(--gold); outline-offset:2px}
+  html[data-hatch-target="tv"] .rain{display:none}
+</style>
+</head>
+<body>
+<!-- BOOT SEQUENCE — the page wakes like a real OS -->
+<div id="boot" role="dialog" aria-label="SG ULTIMATE LINUX is starting">
+  <svg class="boot-shield" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 7 10v13c0 11 7.4 18.4 17 22 9.6-3.6 17-11 17-22V10L24 3z" fill="rgba(79,216,247,.25)" stroke="#4fd8f7" stroke-width="2.5"/><path d="M17 24.5 22 30l9-11" fill="none" stroke="#5ff2d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <div class="boot-title">SG ULTIMATE LINUX</div>
+  <div id="bootLines" aria-live="polite">
+    <div>SGOS 1.0 — Cockpit waking…</div>
+    <div>Fedora Engine — standing by…</div>
+    <div>TRINITY AI — active</div>
+    <div>Welcome, Captain.</div>
+  </div>
+  <button type="button" id="bootSkip">Skip &#8594;</button>
+</div>
+
+<div class="rain" aria-hidden="true">
+  <span style="left:4%; animation-duration:17s">010101 110010 001011</span>
+  <span style="left:22%; animation-duration:23s">101100 011010 110011</span>
+  <span style="left:55%; animation-duration:19s">001101 111000 010110</span>
+  <span style="left:78%; animation-duration:26s">110010 001111 101001</span>
+  <span style="left:94%; animation-duration:21s">011011 100101 010111</span>
+</div>
+
+<main>
+  <!-- HERO — from the first drawing -->
+  <header class="hero">
+    <div class="over">SGOS + FEDORA CORE OS</div>
+    <h1>ULTIMATE<br />LINUX</h1>
+    <p class="tag">Stability of Linux, Intelligence of Safeway Guardian.</p>
+    <p class="tagline2">Fedora is the <strong>Engine</strong>. SGOS is the <strong>Cockpit &amp; Autopilot</strong>. Together they make one strong, kind computer system — with glassy buttons and style.</p>
+    <p class="tagline2" style="margin-top:14px; color:var(--teal); font-weight:700">Two families, two homes: <strong>Linux apps are for computers</strong> — installed on the machine. <strong>SG apps are for the web</strong> — opened by link, on any screen.</p>
+    <div class="pills">
+      <div class="pill">SGOS 1.0<small>THE COCKPIT</small></div>
+      <div class="pill">FEDORA 38<small>THE ENGINE</small></div>
+      <div class="pill">SAFETY FIRST<small>GUARDIAN INSIDE</small></div>
+    </div>
+    <p class="founder">Founder &amp; Captain <strong>Nicolas E. Santiago</strong> · SAFEWAY GUARDIAN OS</p>
+  </header>
+
+  <!-- THE CREATION CHAIN — the living spine -->
+  <section aria-label="The Creation Chain">
+    <h2>The Creation Chain</h2>
+    <p class="sec-sub">The founder's method, alive on this page. Use the parts of the system below — the terminal, the apps, CLARA, the doors — and watch each step of the chain light up as you reach it.</p>
+    <div class="glass pad" style="padding:20px">
+      <div class="chain-bar" id="chainBar">
+        <div class="chain-step" data-chain="intelligence"><span class="cnode"></span><span class="cname">Intelligence<span class="csub">Observed in nature — light it in the Library below</span></span></div>
+        <div class="chain-step" data-chain="algorithm"><span class="cnode"></span><span class="cname">Algorithm<span class="csub">Give an order in the Terminal</span></span></div>
+        <div class="chain-step" data-chain="applications"><span class="cnode"></span><span class="cname">Applications<span class="csub">Open an app on the Desktop</span></span></div>
+        <div class="chain-step" data-chain="os"><span class="cnode"></span><span class="cname">Operating System<span class="csub">Open a Linux app in the drawer</span></span></div>
+        <div class="chain-step" data-chain="mind"><span class="cnode"></span><span class="cname">Mind<span class="csub">Ask CLARA a question</span></span></div>
+        <div class="chain-step" data-chain="server"><span class="cnode"></span><span class="cname">Server<span class="csub">Open a Taste Linux door</span></span></div>
+      </div>
+      <p class="chain-quote">The founder's own words: <strong>&ldquo;Every system observed becomes intelligence; with AI it becomes an algorithm — and so on and forth.&rdquo;</strong> Intelligence &#8594; Algorithm &#8594; Applications &#8594; Operating System &#8594; Mind &#8594; Server — that is the end point, and the road every SG creation travels.</p>
+    </div>
+  </section>
+
+  <!-- TWO FAMILIES — the Captain's rule -->
+  <section aria-label="Two families, two homes">
+    <h2>Two Families, Two Homes</h2>
+    <p class="sec-sub">One clear rule keeps everything in its right place.</p>
+    <div class="duo">
+      <article class="glass pad">
+        <h3 style="color:var(--cyan)">Linux Apps — For Computers</h3>
+        <p class="sub" style="color:var(--ink)">Installed on the machine itself.</p>
+        <ul style="margin:0; padding-left:22px; font-size:18.5px">
+          <li style="margin:8px 0">Live inside the computer — Terminal, Files, GIMP, VLC and the rest</li>
+          <li style="margin:8px 0">Use the machine's full power for heavy work</li>
+          <li style="margin:8px 0">Work with no internet, files stay at home</li>
+          <li style="margin:8px 0">One system at a time — built for that computer</li>
+        </ul>
+      </article>
+      <article class="glass pad">
+        <h3 style="color:var(--teal)">SG Apps — For the Web</h3>
+        <p class="sub" style="color:var(--ink)">Opened in a browser, from a link.</p>
+        <ul style="margin:0; padding-left:22px; font-size:18.5px">
+          <li style="margin:8px 0">Nothing to install — a link or QR code and you are inside</li>
+          <li style="margin:8px 0">Run everywhere: phone, tablet, old iPad, computer, big TV</li>
+          <li style="margin:8px 0">One update reaches everyone at once</li>
+          <li style="margin:8px 0">Light and shared — made for people, not for one machine</li>
+        </ul>
+      </article>
+    </div>
+    <p style="color:var(--muted); font-size:18.5px; max-width:860px; margin:18px 0 0">On a computer, the two meet in one place: the Linux browser opens the SG web apps, while the Linux apps do the heavy work beside them. Each stays in its own home.</p>
+  </section>
+
+  <!-- DESKTOP — SG CoreOS, from the laptop drawing -->
+  <section class="tv-keep" aria-label="SG CoreOS desktop">
+    <h2>SG RUNNING APPS — FOR THE WEB</h2>
+    <p class="sec-sub">This is the home screen from the Captain's drawing — clock, system health, and Guardian alerts on the computer side. The nine apps below are <strong>real, running SG web apps</strong>: they are not installed here — tap one to read what it does, then press its big OPEN door and the real app opens in a new tab, the web way, from a link.</p>
+    <div class="glass desktop">
+      <div class="desk-top">
+        <svg class="shield" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3 7 10v13c0 11 7.4 18.4 17 22 9.6-3.6 17-11 17-22V10L24 3z" fill="rgba(79,216,247,.25)" stroke="#4fd8f7" stroke-width="2.5"/><path d="M17 24.5 22 30l9-11" fill="none" stroke="#5ff2d0" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="desk-name">SG CoreOS</div>
+        <div class="desk-clock">
+          <div class="time" id="clock">--:--</div>
+          <div class="date" id="dateline">Loading…</div>
+        </div>
+      </div>
+      <div class="desk-grid">
+        <div class="glass widget">
+          <h3>SYSTEM HEALTH</h3>
+          <div class="health-row"><span class="dot"></span> All systems normal</div>
+          <div class="health-row"><span class="dot"></span> Engine running steady</div>
+          <div class="health-row"><span class="dot"></span> Guard on duty</div>
+        </div>
+        <div class="apps-cell">
+          <div class="appgrid" id="sgApps"></div>
+        </div>
+        <div class="glass widget">
+          <h3>GUARDIAN ALERTS</h3>
+          <div class="alert-row"><span class="dot"></span><span><strong>Power outage reported</strong><br />Guardian is watching the area.</span></div>
+          <div class="alert-row"><span class="dot"></span><span>Weather watch is on for today.</span></div>
+          <div class="alert-row"><span class="dot"></span><span>All family check-ins received.</span></div>
+        </div>
+      </div>
+      <div class="glass desk-window" id="appWindow" aria-live="polite">
+        <h3 id="appWinTitle">SAFEWAY GUARDIAN</h3>
+        <p id="appWinText">The flagship: disaster safety for Japan, live warnings, SOS and evacuation.</p>
+        <a class="desk-open" id="appWinOpen" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener noreferrer">OPEN &#8594;</a>
+      </div>
+      <div class="glass dock" aria-hidden="true">
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#4fd8f7" stroke-width="1.8"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#5ff2d0" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.5 3 14 0 18M12 3c-3 3.5-3 14 0 18"/></svg></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#7db8ff" stroke-width="1.8"><path d="M4 6h16M4 12h16M4 18h10"/></svg></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#ffd98a" stroke-width="1.8"><path d="M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5z"/></svg></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#5ff2d0" stroke-width="1.8"><path d="M12 3 4 6v6c0 5 3.4 7.8 8 9 4.6-1.2 8-4 8-9V6l-8-3z"/></svg></span>
+        <span><svg viewBox="0 0 24 24" fill="none" stroke="#4fd8f7" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 12h6M12 9v6"/></svg></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOUR MODULES — from the poster drawing -->
+  <section aria-label="The four working modules">
+    <h2>Four Working Modules</h2>
+    <p class="sec-sub">The four panels from the Captain's poster, alive on this page. Each one opens and works right here.</p>
+    <div class="mods">
+      <article class="glass mod">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#5ff2d0" stroke-width="2.4" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="4"/><path d="M15 19l7 6-7 6M26 32h8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <h3>System Terminal</h3>
+        <p class="what">The speaking door of the system. Type a plain order and the machine answers.</p>
+        <div class="status">Status: active</div>
+        <button type="button" data-goto="#terminal">Open the Terminal</button>
+      </article>
+      <article class="glass mod">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#4fd8f7" stroke-width="2.2" aria-hidden="true"><path d="M24 8a8 8 0 0 1 8 8c4 1 6 4.4 6 8a10 10 0 0 1-4 8 10 10 0 0 1-10 4V8zM24 8a8 8 0 0 0-8 8c-4 1-6 4.4-6 8a10 10 0 0 0 4 8 10 10 0 0 0 10 4"/><path d="M24 16v4M24 26v4" stroke-linecap="round"/></svg>
+        <h3>TRINITY AI Engine</h3>
+        <p class="what">The mind of the system. It watches over maintenance, speed, and security — quietly, all the time.</p>
+        <div class="status">Powered by TRINITY AI</div>
+        <button type="button" data-cmd="trinity">Ask the Engine</button>
+      </article>
+      <article class="glass mod">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#7db8ff" stroke-width="2.4" aria-hidden="true"><circle cx="24" cy="17" r="8"/><path d="M9 40c2-8 8-12 15-12s13 4 15 12" stroke-linecap="round"/></svg>
+        <h3>CLARA AI Assistant</h3>
+        <p class="what">Your friendly helper. She gives code suggestions and plain answers, in simple words.</p>
+        <div class="status">Code suggestions · Plain words</div>
+        <button type="button" data-goto="#clara">Talk to CLARA</button>
+      </article>
+      <article class="glass mod">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#ffd98a" stroke-width="2.4" aria-hidden="true"><rect x="12" y="20" width="24" height="18" rx="3"/><path d="M17 20v-5a7 7 0 0 1 14 0v5"/><circle cx="24" cy="29" r="3"/></svg>
+        <h3>Security Dashboard</h3>
+        <p class="what">The guard's report board. One look shows how safe the system stands today.</p>
+        <div class="status">Posture overview</div>
+        <button type="button" data-goto="#security">See the Dashboard</button>
+      </article>
+    </div>
+  </section>
+
+  <!-- TERMINAL -->
+  <section id="terminal" aria-label="System terminal">
+    <h2>The Forgiving Terminal</h2>
+    <p class="sec-sub">Try it. Type <strong>help</strong> and press Run — or tap one of the ready orders below.</p>
+    <div class="glass forgive-note"><strong>This terminal forgives spelling</strong> — because its founder taught machines to understand the person, not punish the letter. Long ago, on his corner Mac, he improvised a terminal that understood his plain words even when the spelling was wrong. An ordinary Mac terminal answers a wrong letter with silence. This one answers <em>you</em>. Try typing <strong>stauts</strong> or <strong>securty</strong> and see.</div>
+    <div class="glass term">
+      <div class="term-bar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#4ade80"></i><span class="t">captain@sgos — SG ULTIMATE LINUX</span></div>
+      <div class="term-out" id="termOut" tabindex="0" aria-label="Terminal output"></div>
+      <form class="term-form" id="termForm">
+        <label for="termIn">sgos&gt;</label>
+        <input id="termIn" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type an order — spelling does not need to be perfect…" />
+        <button type="submit">Run</button>
+      </form>
+    </div>
+    <div class="chips" role="group" aria-label="Ready orders">
+      <button type="button" data-cmd="help">help</button>
+      <button type="button" data-cmd="status">status</button>
+      <button type="button" data-cmd="security">security</button>
+      <button type="button" data-cmd="clara">clara</button>
+      <button type="button" data-cmd="apps">apps</button>
+      <button type="button" data-cmd="about">about</button>
+      <button type="button" data-cmd="clear">clear</button>
+    </div>
+  </section>
+
+  <!-- CLARA + SECURITY -->
+  <section aria-label="CLARA and security">
+    <div class="duo">
+      <article class="glass pad" id="clara">
+        <h3>CLARA AI Assistant</h3>
+        <p class="sub">Tap a question. CLARA answers in plain words.</p>
+        <div class="clara-say" id="claraSay" aria-live="polite"><strong>CLARA:</strong> Hello, Captain. I am CLARA, your assistant inside SGOS. Ask me anything below — I answer in plain words.</div>
+        <div class="chips">
+          <button type="button" data-clara="safe">Is my system safe?</button>
+          <button type="button" data-clara="code">Give me a code idea</button>
+          <button type="button" data-clara="speed">Make it faster</button>
+          <button type="button" data-clara="who">Who made this system?</button>
+        </div>
+      </article>
+      <article class="glass pad" id="security">
+        <h3>Security Dashboard</h3>
+        <p class="sub">The guard's posture overview. Press the button to run today's check.</p>
+        <div class="meter"><div class="lab"><span>Shield &amp; Firewall</span><span id="m1v">—</span></div><div class="bar"><div class="fill" id="m1"></div></div></div>
+        <div class="meter"><div class="lab"><span>System Updates</span><span id="m2v">—</span></div><div class="bar"><div class="fill" id="m2"></div></div></div>
+        <div class="meter"><div class="lab"><span>Guardian Watch</span><span id="m3v">—</span></div><div class="bar"><div class="fill" id="m3"></div></div></div>
+        <button type="button" class="bigbtn" id="secRun">Run Security Check</button>
+        <div class="sec-status" id="secStatus">Posture: waiting for first check.</div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TRINITY AI ENGINE ROOM -->
+  <section aria-label="TRINITY AI Engine room">
+    <h2>TRINITY AI — The Engine Room</h2>
+    <p class="sec-sub">Three flames, one engine. Each light has its own duty, and the three work as one mind inside the machine.</p>
+    <div class="glass pad">
+      <div class="flames">
+        <div class="flame" data-flame>
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4c3 7 10 11 10 21a10 10 0 0 1-20 0c0-4 2-7 4-10 0 3 1.5 5 3 6-1-6 0-12 3-17z" fill="rgba(95,242,208,.3)" stroke="#5ff2d0" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <div class="fname2">The Keeper</div>
+          <div class="fjob">Maintenance — small fixes before problems grow</div>
+        </div>
+        <div class="flame" data-flame>
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4c3 7 10 11 10 21a10 10 0 0 1-20 0c0-4 2-7 4-10 0 3 1.5 5 3 6-1-6 0-12 3-17z" fill="rgba(79,216,247,.3)" stroke="#4fd8f7" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <div class="fname2">The Swift</div>
+          <div class="fjob">Speed — keeps the machine light and quick</div>
+        </div>
+        <div class="flame" data-flame>
+          <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M24 4c3 7 10 11 10 21a10 10 0 0 1-20 0c0-4 2-7 4-10 0 3 1.5 5 3 6-1-6 0-12 3-17z" fill="rgba(255,217,138,.3)" stroke="#ffd98a" stroke-width="2.2" stroke-linejoin="round"/></svg>
+          <div class="fname2">The Guard</div>
+          <div class="fjob">Security — the watch that never sleeps</div>
+        </div>
+      </div>
+      <p style="font-size:18.5px; margin:12px 0 0">This engine is not new. <strong style="color:var(--teal)">TRINITY AI was already active in the founder's Mac 2019 terminal — appearing on his screen long before the web fleet existed.</strong> The corner experiments came first; the fleet simply brought the engine room into the light.</p>
+      <div style="text-align:center; margin-top:16px">
+        <button type="button" class="bigbtn" id="trinityWake">Wake the Engine</button>
+        <div class="trinity-status" id="trinityStatus">Engine room: the three flames rest, ready.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- THE INTELLIGENCE LIBRARY -->
+  <section aria-label="The Intelligence Library">
+    <h2>The Intelligence Library</h2>
+    <p class="sec-sub">The founder's first school was the world itself. He observed creatures — crow, stallion, ant, termites — and each one taught an algorithm. Tap a creature to read what he observed, and the lesson it gives the machine. This is where the Creation Chain begins: <strong>Intelligence</strong>.</p>
+    <div class="linux-grid" id="creatureGrid">
+      <button type="button" class="linux-tile" data-creature="crow" aria-pressed="true">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#7db8ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 30c8 2 14 0 18-6l8-3-4 7c2 6-1 12-8 13-6 1-12-3-14-11z"/><circle cx="27" cy="19" r="1.6" fill="#7db8ff"/><path d="M14 30l-5 8M20 33l-2 8"/></svg>
+        <span>Crow</span><small>The clever mind</small>
+      </button>
+      <button type="button" class="linux-tile" data-creature="stallion" aria-pressed="false">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#fdba74" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 40V26l-3-9c4-1 7-3 9-7l3-4c1 3 3 5 6 6l9 3c3 1 4 3 4 6v19M14 33h28M20 40v-8M36 40v-8"/></svg>
+        <span>Stallion</span><small>Strength and spirit</small>
+      </button>
+      <button type="button" class="linux-tile" data-creature="ant" aria-pressed="false">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#4ade80" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13" cy="28" r="5"/><circle cx="24" cy="24" r="6"/><circle cx="36" cy="27" r="5"/><path d="M22 19l-3-7M27 19l4-6M12 23l-5-5M37 22l5-5"/></svg>
+        <span>Ant</span><small>The colony mind</small>
+      </button>
+      <button type="button" class="linux-tile" data-creature="termites" aria-pressed="false">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#ffd98a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 42c0-12 3-24 10-32 7 8 10 20 10 32z"/><path d="M20 42c0-8 1.5-15 4-20 2.5 5 4 12 4 20M24 14v4M24 26v4" /></svg>
+        <span>Termites</span><small>The mound that breathes</small>
+      </button>
+    </div>
+    <div class="glass linux-detail" id="creatureDetail" aria-live="polite">
+      <h3 id="creatureTitle">Crow — the clever mind</h3>
+      <p id="creatureText"></p>
+      <p id="creatureAlgo" style="color:var(--ink)"></p>
+      <div class="free">OBSERVED BY THE FOUNDER · TAUGHT TO THE MACHINE</div>
+    </div>
+  </section>
+
+  <!-- LINUX APPS DRAWER -->
+  <section aria-label="Linux apps drawer">
+    <h2>Linux Apps — For Computers</h2>
+    <p class="sec-sub">These are computer apps. On a real machine they are installed in SG ULTIMATE LINUX itself — they live on the computer, work offline, and use its full power. They are not web apps.</p>
+    <p class="drawer-note">In this web edition, each tile opens a panel that shows the app's job in plain words. On the real computer, the same tile is the real free program, installed at home on the machine.</p>
+    <div class="linux-grid" id="linuxGrid" style="margin-top:18px"></div>
+    <div class="glass linux-detail" id="linuxDetail" aria-live="polite">
+      <h3 id="linuxTitle">Open the drawer</h3>
+      <p id="linuxText">Eight trusted Linux computer apps, all free, all famous around the world — installed on the machine, not on the web. Tap a tile above and its panel opens here.</p>
+      <div class="free" id="linuxFree">FREE · OPEN SOURCE · NO COST, EVER</div>
+    </div>
+  </section>
+
+  <!-- TASTE LINUX — REAL DOORS -->
+  <section aria-label="Taste Linux — real doors">
+    <h2>TASTE LINUX — REAL DOORS</h2>
+    <p class="sec-sub">Real Linux, running for real on the web. Each big door below opens a free tasting room in a new tab — nothing to install, nothing heavy added to this page. Tap a door, wait a short moment while Linux wakes up, and try it with your own hands.</p>
+    <div class="taste-grid">
+      <a class="glass door" href="https://bellard.org/jslinux/" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#5ff2d0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="9" width="36" height="30" rx="4"/><path d="M15 19l7 6-7 6M26 32h8"/></svg>
+        <div class="door-tag">Runs inside the browser · No server</div>
+        <h3>JSLinux</h3>
+        <p>A real Linux that runs <strong>inside your browser itself</strong> — no server does the work, your own device does. Best of all, it offers <strong>Fedora</strong> among its systems: the very engine of this page, ready to taste for real.</p>
+        <span class="open">Open the Door &#8594;</span>
+      </a>
+      <a class="glass door" href="https://webvm.io" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#4fd8f7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="8" width="38" height="32" rx="4"/><path d="M5 17h38"/><path d="M12 26l6 5-6 5M22 36h10"/></svg>
+        <div class="door-tag">Runs inside the browser · Working terminal</div>
+        <h3>WebVM</h3>
+        <p>A real <strong>Debian Linux</strong> environment running in the browser, with a <strong>working terminal</strong>. Type real Linux orders and watch the machine answer — a true taste of the Linux way of working.</p>
+        <p class="door-note"><strong>Heavy room</strong> — opens best in Safari or on a computer; it may fail inside the app viewer.</p>
+        <span class="open">Open the Door &#8594;</span>
+      </a>
+      <a class="glass door" href="https://distrosea.com" target="_blank" rel="noopener noreferrer">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#7db8ff" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="7" width="36" height="27" rx="4"/><path d="M18 42h12M24 34v8"/><circle cx="24" cy="20" r="6"/><path d="M24 14v-3M24 29v-3M18 20h-3M33 20h-3"/></svg>
+        <div class="door-tag">Streamed to the browser · 80+ systems</div>
+        <h3>DistroSea</h3>
+        <p>Real Linux <strong>desktops</strong> streamed to your browser — <strong>Fedora among more than 80 systems</strong> to try. Free, and nothing to install: pick a system, and its real desktop opens in front of you.</p>
+        <span class="open">Open the Door &#8594;</span>
+      </a>
+    </div>
+    <div class="glass taste-note">
+      <h3>Plain safety words — read before you taste</h3>
+      <p>These doors are <strong>tasting rooms, not your home</strong>. Each visit is a temporary session: when you close the tab, the session ends and <strong>files do not stay</strong>.</p>
+      <p><strong>Do not type passwords, bank details, or private things inside them.</strong> Taste, learn, and explore freely — then come back home to your own system for real work.</p>
+      <p><strong>For the best taste, open these doors in Safari.</strong></p>
+    </div>
+  </section>
+
+  <!-- THE AI FARM — MIND FARM -->
+  <section aria-label="The AI Farm">
+    <h2>The AI Farm — A Mind Farm Is Planting</h2>
+    <p class="sec-sub">In a corner of the founder's home stands his <strong>2015 Mac</strong> — long ago he erased macOS from it and planted Linux in its place, then life called him to other work and the machine waited, quietly, exactly as he left it. Now it has a new job: to become the first field of the <strong>AI Farm</strong>, growing small Llama minds that think at home, with no internet and no cost.</p>
+    <div class="farm-grid">
+      <article class="glass seed">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#4fd8f7" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="10" width="34" height="24" rx="3"/><path d="M18 42h12M24 34v8"/></svg>
+        <h3>The Field — 2015 Mac</h3>
+        <p>The soil is ready: the machine already wears SG CORE OS / Linux, planted by the founder's own hand long ago. 8 GB of memory — a small field, and small fields grow lively small minds.</p>
+        <span class="seed-tag">SOIL READY · LINUX PLANTED</span>
+      </article>
+      <article class="glass seed">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#4ade80" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 42V24M24 24c0-7-5-11-12-11 0 8 4 12 12 11zM24 24c0-7 5-11 12-11 0 8-4 12-12 11z"/></svg>
+        <h3>Seedling One — Llama 3B</h3>
+        <p>The worker. A small Llama mind (3B) — big enough to answer, help, and learn the farm's daily work, light enough to run lively on the old machine.</p>
+        <span class="seed-tag">THE WORKER · TO BE PLANTED</span>
+      </article>
+      <article class="glass seed">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#5ff2d0" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M24 44V28M24 28c0-6-4-9-10-9 0 6 3 9 10 9zM24 28c0-6 4-9 10-9 0 6-3 9-10 9zM24 16V8"/></svg>
+        <h3>Seedling Two — Llama 1B</h3>
+        <p>The scout. The smallest Llama (1B) — quick and light, first to wake, first to answer, watching the field while the worker thinks.</p>
+        <span class="seed-tag">THE SCOUT · TO BE PLANTED</span>
+      </article>
+    </div>
+    <div class="glass taste-note" style="margin-top:16px">
+      <h3>Honest label</h3>
+      <p><strong>First experiment — planting ahead.</strong> The field is real and ready, but the seedlings are not planted yet: the first planting is a home-evening job, the founder's hands on the machine. Nothing on this panel is live data — when the first Llama answers offline on that old Mac, the first AI Farm is alive, and this page will say so.</p>
+    </div>
+  </section>
+
+  <!-- FUSION -->
+  <section aria-label="Why Fedora and SGOS together">
+    <h2>Why Unique Together</h2>
+    <p class="sec-sub">From the Captain's fusion drawing: a strong engine below, a kind cockpit above.</p>
+    <div class="fusion">
+      <article class="glass side">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#7db8ff" stroke-width="2.2" aria-hidden="true"><path d="M24 3 7 10v13c0 11 7.4 18.4 17 22 9.6-3.6 17-11 17-22V10L24 3z"/><circle cx="19" cy="22" r="5"/><circle cx="29" cy="22" r="5"/></svg>
+        <h3>Fedora Core OS — The Engine</h3>
+        <ul>
+          <li>Stable, enterprise-grade Linux base</li>
+          <li>Security-focused, container-optimized</li>
+          <li>Designed for cloud &amp; edge reliability</li>
+          <li>Open-source trust &amp; flexibility</li>
+        </ul>
+      </article>
+      <div class="plus" aria-hidden="true">+</div>
+      <article class="glass side">
+        <svg viewBox="0 0 48 48" fill="none" stroke="#5ff2d0" stroke-width="2.2" aria-hidden="true"><path d="M24 3 7 10v13c0 11 7.4 18.4 17 22 9.6-3.6 17-11 17-22V10L24 3z"/><text x="24" y="29" text-anchor="middle" font-size="13" font-weight="800" fill="#5ff2d0" stroke="none">SG</text></svg>
+        <h3>SGOS — The Cockpit &amp; Autopilot</h3>
+        <ul>
+          <li>AI native: TRINITY AI for maintenance, optimization, security</li>
+          <li>Human-centric design: CLARA AI, glassy UI, safety dashboards</li>
+          <li>The SG web apps reached through the browser — Travel, Vital, Media, Code…</li>
+          <li>Made for people first: big print, plain words</li>
+        </ul>
+      </article>
+    </div>
+    <div class="glass fusion-result">
+      <div class="big">Fedora = Engine · SGOS = Cockpit &amp; Autopilot</div>
+      <p><strong>Fusion</strong> = an enterprise-hardened + human-focused OS. The engine keeps the machine strong and safe. The cockpit keeps the person calm and in command.</p>
+    </div>
+  </section>
+
+  <!-- THE OLD DRAWER -->
+  <section aria-label="The original drawings">
+    <h2>From the Old Drawer</h2>
+    <p class="sec-sub">The four founding drawings the Captain kept — the seed this whole page grew from.</p>
+    <div class="drawings">
+      <figure class="glass">
+        <img src="assets/img-01.jpg" alt="Original poster drawing: SGOS + Fedora Core OS, ULTIMATE LINUX in glowing teal letters, with panels for System Terminal, TRINITY AI Engine, CLARA AI Assistant and Security Dashboard" />
+        <figcaption><strong>The Poster</strong>The name, the glow, and the four working modules.</figcaption>
+      </figure>
+      <figure class="glass">
+        <img src="assets/img-02.jpg" alt="Original drawing: ULTIMATE LINUX with the words Glassy buttons and style, and two glassy buttons reading SGOS 1.0 and FEDORA 38" />
+        <figcaption><strong>Glassy Buttons and Style</strong>SGOS 1.0 meets Fedora 38 — the look of the system.</figcaption>
+      </figure>
+      <figure class="glass">
+        <img src="assets/img-03.jpg" alt="Original fusion drawing comparing Fedora Core OS and SGOS side by side, with Why Unique Together and Fusion panels below" />
+        <figcaption><strong>The Fusion</strong>Engine and Cockpit — why the two belong together.</figcaption>
+      </figure>
+      <figure class="glass">
+        <img src="assets/img-04.jpg" alt="Original laptop drawing of the SG CoreOS desktop with clock, system health, Guardian alerts and the SG app family above a dock" />
+        <figcaption><strong>The Desktop</strong>SG CoreOS at home on a laptop — the family on one screen.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <footer>
+    <div class="fname">Founder &amp; Captain Nicolas E. Santiago</div>
+    <div class="fbrand">SAFEWAY GUARDIAN ECOSYSTEM</div>
+    <p class="fnote">SG ULTIMATE LINUX — a design edition of the Captain's original drawings. Remember the rule: Linux apps are for computers, SG apps are for the web. This edition itself is a web page: light, clear, and open on every screen, from phone to big TV.</p>
+  </footer>
+</main>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- helpers ---------- */
+  function $(id){ return document.getElementById(id); }
+  function svgWrap(inner, color){ return '<svg viewBox="0 0 48 48" fill="none" stroke="'+color+'" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+inner+'</svg>'; }
+  var C = { teal:"#5ff2d0", cyan:"#4fd8f7", blue:"#7db8ff", gold:"#ffd98a", pink:"#f9a8d4", green:"#4ade80", red:"#f87171", violet:"#c4b5fd", orange:"#fdba74" };
+
+  /* ---------- boot sequence ---------- */
+  (function boot(){
+    var bootEl = $("boot");
+    if (!bootEl) return;
+    var done = false;
+    function finish(){
+      if (done) return; done = true;
+      bootEl.classList.add("done");
+      setTimeout(function(){ if (bootEl.parentNode) bootEl.parentNode.removeChild(bootEl); }, 700);
+    }
+    if (document.documentElement.dataset.hatchTarget === "tv" ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+      finish(); return;
+    }
+    var lines = bootEl.querySelectorAll("#bootLines div");
+    for (var i=0;i<lines.length;i++){
+      (function(idx){ setTimeout(function(){ lines[idx].classList.add("on"); }, 320*(idx+1)); })(i);
+    }
+    setTimeout(finish, 320*(lines.length+1) + 350);
+    $("bootSkip").addEventListener("click", finish);
+    bootEl.addEventListener("click", function(e){ if (e.target === bootEl) finish(); });
+  })();
+
+  /* ---------- creation chain ---------- */
+  function lightChain(step){
+    var el = document.querySelector('.chain-step[data-chain="'+step+'"]');
+    if (el) el.classList.add("lit");
+  }
+
+  /* ---------- clock ---------- */
+  function tick(){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes();
+    $("clock").textContent = (h<10?"0":"")+h + ":" + (m<10?"0":"")+m;
+    var days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var months=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    $("dateline").textContent = days[now.getDay()] + " · " + months[now.getMonth()] + " " + now.getDate() + ", " + now.getFullYear();
+  }
+  tick(); setInterval(tick, 20000);
+
+  /* ---------- SG running apps (desktop) — real apps, real doors ---------- */
+  var sgApps = [
+    { name:"SAFEWAY GUARDIAN", color:C.gold, icon:'<path d="M24 5 9 11v11c0 9.5 6.4 15.9 15 19 8.6-3.1 15-9.5 15-19V11L24 5z"/><path d="M17 24l5 5 9-10"/>', url:"https://nickjaimes.github.io/SAFEWAY-GUARDIAN/", text:"The flagship: disaster safety for Japan, live warnings, SOS and evacuation." },
+    { name:"SnapMagic", color:C.violet, icon:'<path d="M24 6l3.5 8.5L36 18l-8.5 3.5L24 30l-3.5-8.5L12 18l8.5-3.5z"/><path d="M35 32l1.8 4.2L41 38l-4.2 1.8L35 44l-1.8-4.2L29 38l4.2-1.8z"/>', url:"https://nickjaimes.github.io/SG-IPAD-FLEET/snapmagic-first-edition/", text:"Photo and video editing with the Manual Studio." },
+    { name:"SG CHANNEL", color:C.cyan, icon:'<circle cx="24" cy="24" r="4"/><path d="M15.5 15.5a12 12 0 0 0 0 17M32.5 15.5a12 12 0 0 1 0 17M10 10a20 20 0 0 0 0 28M38 10a20 20 0 0 1 0 28"/>', url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/", text:"Disaster news and preparedness for Japan, the Philippines and the world." },
+    { name:"SG DIGITAL FRONTLINE", color:C.blue, icon:'<rect x="9" y="7" width="30" height="34" rx="3"/><path d="M16 15h16M16 22h16M16 29h10"/>', url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-digital-frontline/", text:"Outside technology news and QUENNE TECHNOLOGY filings." },
+    { name:"QUENNE-META", color:C.teal, icon:'<circle cx="24" cy="24" r="5"/><circle cx="10" cy="12" r="3.5"/><circle cx="38" cy="12" r="3.5"/><circle cx="10" cy="36" r="3.5"/><circle cx="38" cy="36" r="3.5"/><path d="M13 14.5l7.5 6M35 14.5l-7.5 6M13 33.5l7.5-6M35 33.5l-7.5-6"/>', url:"https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-meta/", text:"Every subsystem, one system." },
+    { name:"QUENNE OS", color:C.green, icon:'<rect x="8" y="10" width="32" height="28" rx="4"/><path d="M8 19h32M24 19v19M15 14.5h.5M24 28.5h10"/>', url:"https://nickjaimes.github.io/QUENNE-OS/", text:"The light operating door for every device." },
+    { name:"SG WEB APP UNIVERSITY", color:C.orange, icon:'<path d="M10 12l14-6 14 6M12 20v14M20 20v14M28 20v14M36 20v14M8 40h32M8 34h32"/>', url:"https://nickjaimes.github.io/SG-UNIVERSITY/", text:"The record house: every work, every story." },
+    { name:"SG MORNING BOARD", color:C.pink, icon:'<circle cx="24" cy="20" r="6"/><path d="M24 7v3M10 20h3M35 20h3M13 10l2 2M35 10l-2 2M10 40h28M14 34h20"/>', url:"https://nickjaimes.github.io/SG-MORNING-BOARD/", text:"The Captain's morning board." },
+    { name:"THE HARBOR", color:C.cyan, icon:'<circle cx="24" cy="10" r="3.5"/><path d="M24 13.5V38M10 24h28M24 38c-7 0-12-5-14-11M24 38c7 0 12-5 14-11M17 31l7 7 7-7"/>', url:"https://nickjaimes.github.io/SG-IPAD-FLEET/", text:"The fleet of plain doors for the old iPad." }
+  ];
+  var grid = $("sgApps");
+  sgApps.forEach(function(app, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "appbtn";
+    b.setAttribute("aria-pressed", i===0 ? "true" : "false");
+    b.innerHTML = svgWrap(app.icon, app.color) + "<span>" + app.name + "</span>";
+    b.addEventListener("click", function(){
+      var all = grid.querySelectorAll(".appbtn");
+      for (var k=0;k<all.length;k++) all[k].setAttribute("aria-pressed","false");
+      b.setAttribute("aria-pressed","true");
+      $("appWinTitle").textContent = app.name;
+      $("appWinText").textContent = app.text;
+      var open = $("appWinOpen");
+      if (open){ open.setAttribute("href", app.url); open.textContent = "OPEN " + app.name + " \u2192"; }
+    });
+    grid.appendChild(b);
+  });
+  (function(){
+    var open = $("appWinOpen");
+    if (open && sgApps.length) open.textContent = "OPEN " + sgApps[0].name + " \u2192";
+  })();
+
+  /* ---------- Linux apps drawer ---------- */
+  var linuxApps = [
+    { name:"Terminal", sub:"System orders", color:C.teal, icon:'<rect x="7" y="9" width="34" height="30" rx="4"/><path d="M14 19l7 6-7 6M25 32h9"/>',
+      text:"The speaking door of Linux. Type a plain order and the machine does it — open files, fix settings, run tools. The same terminal you can try in the module above lives here on the real system." },
+    { name:"Files", sub:"Folders & documents", color:C.cyan, icon:'<path d="M7 13a3 3 0 0 1 3-3h9l4 5h15a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H10a3 3 0 0 1-3-3z"/>',
+      text:"Every folder and file in one clear window. Photos, letters, films — all kept in tidy places you can reach in two taps, with big icons and plain names." },
+    { name:"Firefox", sub:"Web browser", color:C.orange, icon:'<circle cx="24" cy="24" r="16"/><path d="M12 20c6-7 16-6 20 2-5-2-8 0-9 3-4-1-8-2-11-5z"/><circle cx="19" cy="30" r="4"/>',
+      text:"The free web browser from Mozilla — a Linux computer app, installed on the machine. It is also the door where the two families meet: SG apps are web apps, so they open inside Firefox here, just as they open in any browser on a phone, tablet or TV." },
+    { name:"LibreOffice Writer", sub:"Letters & documents", color:C.blue, icon:'<path d="M14 6h14l8 8v28H14z"/><path d="M28 6v8h8M19 24h12M19 30h12M19 36h8"/>',
+      text:"The free word writer. Letters, proposals, and the Captain's documents — written and saved without paying for office software, ever." },
+    { name:"LibreOffice Calc", sub:"Tables & numbers", color:C.green, icon:'<rect x="9" y="8" width="30" height="32" rx="3"/><path d="M9 18h30M9 28h30M19 8v32M29 8v32"/>',
+      text:"The free table maker. Lists, counts, and budgets in clean rows and columns — the fleet's numbers, the household's numbers, all in order." },
+    { name:"GIMP", sub:"Photo editor", color:C.violet, icon:'<circle cx="24" cy="24" r="16"/><circle cx="19" cy="21" r="2.4" fill="'+ "#c4b5fd" +'"/><path d="M28 30c3 4 8 4 10 1-4 1-7 0-10-1zM14 33c4 3 8 4 12 3"/>',
+      text:"The free photo workshop. The Captain's general quality edit — natural, clean, true to the moment — done with a tool that costs nothing and can do almost everything." },
+    { name:"VLC", sub:"Films & music", color:C.gold, icon:'<path d="M17 8h14l7 26a3 3 0 0 1-3 4H13a3 3 0 0 1-3-4z"/><path d="M14.5 20h19M12.7 28h22.6" />',
+      text:"The famous orange cone that plays everything. Films, festival footage, and music — if it is a video, VLC can play it, on any machine, free." },
+    { name:"Software Center", sub:"Get more apps", color:C.pink, icon:'<path d="M10 14h28l-2.5 24h-23z"/><path d="M17 14a7 7 0 0 1 14 0M24 24v8M19 27l5 5 5-5"/>',
+      text:"The app shop of Linux — but everything is free. Thousands of trusted programs, one tap to install, kept safe and updated by the system itself." }
+  ];
+  var lgrid = $("linuxGrid");
+  linuxApps.forEach(function(app, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "linux-tile";
+    b.setAttribute("aria-pressed", i===0 ? "true" : "false");
+    b.innerHTML = svgWrap(app.icon, app.color) + "<span>" + app.name + "</span><small>" + app.sub + "</small>";
+    b.addEventListener("click", function(){
+      var all = lgrid.querySelectorAll(".linux-tile");
+      for (var k=0;k<all.length;k++) all[k].setAttribute("aria-pressed","false");
+      b.setAttribute("aria-pressed","true");
+      $("linuxTitle").textContent = app.name;
+      $("linuxText").textContent = app.text;
+    });
+    lgrid.appendChild(b);
+  });
+  if (linuxApps.length){
+    $("linuxTitle").textContent = linuxApps[0].name;
+    $("linuxText").textContent = linuxApps[0].text;
+  }
+
+  /* ---------- terminal ---------- */
+  var out = $("termOut"), input = $("termIn");
+  function print(text, cls){
+    var div = document.createElement("div");
+    if (cls) div.className = cls;
+    div.textContent = text;
+    out.appendChild(div);
+    out.scrollTop = out.scrollHeight;
+  }
+  function printBlock(lines){ for (var i=0;i<lines.length;i++) print(lines[i]); }
+  var answers = {
+    help: ["Orders you can give me:",
+      "  status    — how the system stands",
+      "  security  — the guard's report",
+      "  trinity   — hear from the AI engine",
+      "  clara     — a word from CLARA",
+      "  apps      — list the app family",
+      "  about     — who built this system",
+      "  clear     — wipe the screen clean",
+      "Plain words are enough — and spelling does not need",
+      "to be perfect. I understand the person, not the letter."],
+    status: ["SG ULTIMATE LINUX — system status",
+      "  Engine (Fedora Core OS) ... RUNNING, steady",
+      "  Cockpit (SGOS 1.0) ........ ACTIVE",
+      "  TRINITY AI ................ ON WATCH",
+      "  CLARA ..................... READY",
+      "  Security posture .......... STRONG",
+      "  All systems normal, Captain."],
+    security: ["Security posture overview:",
+      "  Shield & firewall .... 98 / 100",
+      "  System updates ....... 95 / 100",
+      "  Guardian watch ....... 100 / 100",
+      "  Verdict: the guard is on duty. Nothing to fear."],
+    trinity: ["TRINITY AI Engine speaking:",
+      "  I watch maintenance, speed, and security.",
+      "  Small problems are fixed before they grow.",
+      "  The Captain commands. I keep the machine true."],
+    clara: ["CLARA: Hello, Captain!",
+      "  Plain words, one clear step at a time —",
+      "  that is how we work together. Ask me in the CLARA panel below."],
+    apps: ["Two families, two homes:",
+      "  SG apps — FOR THE WEB: Vital · Office · Code · Travel · Shield · SOS · Pulse · Media · Pioneer",
+      "    Open by link in a browser. No install. Phone, tablet, TV, computer.",
+      "  Linux apps — FOR COMPUTERS: Terminal · Files · Firefox · Writer · Calc · GIMP · VLC · Software Center",
+      "    Installed on the machine. Full power. Work offline.",
+      "  All free. Each in its right place."],
+    about: ["SG ULTIMATE LINUX",
+      "  SGOS + Fedora Core OS — Engine and Cockpit as one.",
+      "  Designed by Founder & Captain Nicolas E. Santiago,",
+      "  from drawings kept in the old drawer.",
+      "  SAFEWAY GUARDIAN ECOSYSTEM."]
+  };
+  /* The Forgiving Terminal: plain words and wrong spelling still understood.
+     Edit distance lets stauts, securty, halp, opne apps reach their orders. */
+  function lev(a, b){
+    var m = a.length, n = b.length, i, j;
+    if (!m) return n; if (!n) return m;
+    var prev = [], cur = [];
+    for (j=0;j<=n;j++) prev[j] = j;
+    for (i=1;i<=m;i++){
+      cur[0] = i;
+      for (j=1;j<=n;j++){
+        var cost = a.charAt(i-1) === b.charAt(j-1) ? 0 : 1;
+        cur[j] = Math.min(prev[j]+1, cur[j-1]+1, prev[j-1]+cost);
+        /* a swapped pair of letters costs one, not two — stauts -> status */
+        if (i>1 && j>1 && a.charAt(i-1)===b.charAt(j-2) && a.charAt(i-2)===b.charAt(j-1)){
+          cur[j] = Math.min(cur[j], prev[j-2]+1);
+        }
+      }
+      var tmp = prev; prev = cur; cur = tmp;
+    }
+    return prev[n];
+  }
+  var CMD_LIST = ["help","status","security","trinity","clara","apps","about","clear"];
+  function bestMatch(word){
+    var best = null, bestD = 99;
+    for (var i=0;i<CMD_LIST.length;i++){
+      var d = lev(word, CMD_LIST[i]);
+      if (d < bestD){ bestD = d; best = CMD_LIST[i]; }
+    }
+    var limit = best && best.length <= 4 ? 1 : 2;
+    return bestD <= limit ? best : null;
+  }
+  function resolveCmd(raw){
+    var norm = (raw || "").toLowerCase().replace(/[^a-z\s]/g," ").replace(/\s+/g," ").replace(/^\s+|\s+$/g,"");
+    if (!norm) return null;
+    if (CMD_LIST.indexOf(norm) >= 0) return { cmd:norm, exact:true };
+    var words = norm.split(" "), hit = null;
+    for (var i=0;i<words.length;i++){
+      var w = words[i];
+      if (CMD_LIST.indexOf(w) >= 0){ hit = w; break; }
+      var m = bestMatch(w);
+      if (m){ hit = m; break; }
+    }
+    if (hit) return { cmd:hit, exact:false };
+    var whole = bestMatch(norm.replace(/\s/g,""));
+    if (whole) return { cmd:whole, exact:false };
+    return null;
+  }
+  function runCmd(raw){
+    print("sgos> " + (raw || ""), "cmd");
+    var r = resolveCmd(raw);
+    if (!r){
+      if (!(raw || "").trim()) return;
+      print("I do not know that one yet — but I am listening. Type help to see my orders.", "dim");
+      return;
+    }
+    if (!r.exact && r.cmd !== "clear") print("Understood — you meant " + r.cmd.toUpperCase() + ".", "kind");
+    lightChain("algorithm");
+    if (r.cmd === "clear"){ out.innerHTML = ""; if (!r.exact) print("Understood — you meant CLEAR.", "kind"); print("Screen cleared. Type help for orders.", "dim"); return; }
+    if (answers[r.cmd]) printBlock(answers[r.cmd]);
+  }
+  print("SG ULTIMATE LINUX — The Forgiving Terminal", "dim");
+  print("Engine: Fedora Core OS · Cockpit: SGOS 1.0", "dim");
+  print("Status: active. Type help and press Run.", "dim");
+  print("Plain words welcome — wrong spelling forgiven.", "dim");
+  print("");
+  $("termForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    runCmd(input.value);
+    input.value = "";
+    input.focus();
+  });
+  var cmdBtns = document.querySelectorAll("[data-cmd]");
+  for (var i=0;i<cmdBtns.length;i++){
+    cmdBtns[i].addEventListener("click", function(){
+      runCmd(this.getAttribute("data-cmd"));
+      var t = $("terminal");
+      if (t) t.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+  }
+  var gotoBtns = document.querySelectorAll("[data-goto]");
+  for (var j=0;j<gotoBtns.length;j++){
+    gotoBtns[j].addEventListener("click", function(){
+      var el = document.querySelector(this.getAttribute("data-goto"));
+      if (el) el.scrollIntoView({ behavior:"smooth", block:"start" });
+    });
+  }
+
+  /* ---------- CLARA ---------- */
+  var claraAnswers = {
+    safe: "<strong>CLARA:</strong> Yes, Captain. The shield is up, updates are done, and TRINITY AI is on watch. Run the Security Check beside me and you will see the numbers yourself.",
+    code: "<strong>CLARA:</strong> Here is a code idea in SG PROGRAM LANGUAGE — capital letters, plain words:<br /><br />WHEN DOOR OPENS<br />SAY HELLO<br />TURN LIGHT ON<br /><br />One clear order per line. Any person can read it. That is the point.",
+    speed: "<strong>CLARA:</strong> Three plain steps: close apps you are not using, let TRINITY AI clear old temp files, and keep updates on. A light machine is a fast machine — the same lesson as our web fleet on the old iPad.",
+    who: "<strong>CLARA:</strong> This system was designed by Founder &amp; Captain Nicolas E. Santiago — drawn first on paper, kept in the old drawer, and now built. Fedora is the engine. SGOS is the cockpit. The Captain commands both."
+  };
+  var claraBtns = document.querySelectorAll("[data-clara]");
+  for (var c=0;c<claraBtns.length;c++){
+    claraBtns[c].addEventListener("click", function(){
+      $("claraSay").innerHTML = claraAnswers[this.getAttribute("data-clara")] || "";
+    });
+  }
+
+  /* ---------- security check ---------- */
+  $("secRun").addEventListener("click", function(){
+    var vals = [ ["m1","m1v",98], ["m2","m2v",95], ["m3","m3v",100] ];
+    $("secStatus").textContent = "Posture: checking…";
+    vals.forEach(function(v, idx){
+      setTimeout(function(){
+        $(v[0]).style.width = v[2] + "%";
+        $(v[1]).textContent = v[2] + " / 100";
+        if (idx === vals.length-1) $("secStatus").textContent = "Posture: STRONG — shield up, updates done, Guardian on watch.";
+      }, 250 * (idx+1));
+    });
+  });
+
+  /* ---------- creation chain hooks ---------- */
+  function hookAll(nodes, step){
+    for (var i=0;i<nodes.length;i++) nodes[i].addEventListener("click", function(){ lightChain(step); });
+  }
+  hookAll(grid.querySelectorAll(".appbtn"), "applications");
+  var appOpenBtn = $("appWinOpen");
+  if (appOpenBtn) appOpenBtn.addEventListener("click", function(){ lightChain("applications"); });
+  hookAll(lgrid.querySelectorAll(".linux-tile"), "os");
+  hookAll(document.querySelectorAll("[data-clara]"), "mind");
+  hookAll(document.querySelectorAll("a.door"), "server");
+  $("secRun").addEventListener("click", function(){ lightChain("os"); });
+
+  /* ---------- TRINITY engine room ---------- */
+  $("trinityWake").addEventListener("click", function(){
+    var flames = document.querySelectorAll("[data-flame]");
+    $("trinityStatus").textContent = "Engine room: waking the three flames…";
+    for (var i=0;i<flames.length;i++){
+      (function(idx){
+        setTimeout(function(){
+          flames[idx].classList.add("on");
+          if (idx === flames.length-1) $("trinityStatus").textContent = "TRINITY AI — active. Keeper, Swift and Guard working as one.";
+        }, 350*(idx+1));
+      })(i);
+    }
+  });
+
+  /* ---------- intelligence library ---------- */
+  var creatures = {
+    crow: { title:"Crow — the clever mind",
+      seen:"What the founder observed: the crow remembers faces for years, bends wire into hooks to fish out food, and solves a puzzle one step at a time — tool in beak, plan in mind. Nothing about its cleverness is an accident; it watches, it remembers, it tries again.",
+      algo:"The algorithm it teaches: REMEMBER, then TRY, then LEARN. A mind that keeps what it learns, uses tools in the right order, and never wastes a lesson — the seed of every student mind in the Training Facility." },
+    stallion: { title:"Stallion — strength and spirit",
+      seen:"What the founder observed: the stallion is pure power, yet its ears turn at a sound long before danger arrives. Its strength is real, but it is the spirit — alert, proud, alive — that decides where the strength goes.",
+      algo:"The algorithm it teaches: STRONG POWER, GUIDED BY SPIRIT. Build the engine strong like Fedora — then let an alert, living watchfulness steer it, the way SGOS steers the machine. Power without spirit is only weight." },
+    ant: { title:"Ant — the colony mind",
+      seen:"What the founder observed: no single ant gives the orders, yet the colony finds the shortest road to food, builds bridges from its own bodies, and farms its own food. Each ant follows a few simple rules — and together, a mind appears that no one ant holds alone.",
+      algo:"The algorithm it teaches: MANY SMALL WORKERS, SIMPLE RULES, ONE GREAT RESULT. This is the law of the coming AI Farm — many small Llama minds on an old machine, each doing a small job well, thinking together like a colony." },
+    termites: { title:"Termites — the mound that breathes",
+      seen:"What the founder observed: the termite mound stands in hot country, yet inside it the air stays cool. No machine, no fan — the shape of the mound itself pulls warm air up and draws cool air in, all day and all night. The building breathes.",
+      algo:"The algorithm it teaches: LET THE SHAPE DO THE WORK. Design so the structure itself moves the air, the heat, the data — cooling and order with no power spent. A system built like the mound stays calm because it was shaped to breathe." }
+  };
+  var cgrid = $("creatureGrid");
+  function showCreature(key, light){
+    var c = creatures[key];
+    if (!c) return;
+    $("creatureTitle").textContent = c.title;
+    $("creatureText").textContent = c.seen;
+    $("creatureAlgo").textContent = c.algo;
+    if (light !== false) lightChain("intelligence");
+  }
+  var cbtns = cgrid.querySelectorAll("[data-creature]");
+  for (var ci=0; ci<cbtns.length; ci++){
+    cbtns[ci].addEventListener("click", function(){
+      var all = cgrid.querySelectorAll("[data-creature]");
+      for (var k=0;k<all.length;k++) all[k].setAttribute("aria-pressed","false");
+      this.setAttribute("aria-pressed","true");
+      showCreature(this.getAttribute("data-creature"));
+    });
+  }
+  showCreature("crow", false);
+
+  /* ---------- TV: start focus on first desktop app ---------- */
+  if (document.documentElement.dataset.hatchTarget === "tv"){
+    var first = grid.querySelector(".appbtn");
+    if (first) first.focus();
+  }
+})();
+</script>
+</body>
+</html>
