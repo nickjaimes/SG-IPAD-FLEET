@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>SG-HIMS — SG Hybrid Intelligent Memory System</title>
+    <style>
+      :root{
+        --bg:#e9edf6;
+        --panel:#ffffff;
+        --panel2:#f2f5fb;
+        --ink:#0d1b3e;
+        --ink-soft:#3c4a6e;
+        --line:#c9d2e6;
+        --navy:#0a1633;
+        --navy2:#12245a;
+        --gold:#b8860b;
+        --gold-bright:#8a6508;
+        --gold-soft:#f3e3b3;
+        --term-bg:#060d24;
+        --term-panel:#0b173a;
+        --term-line:#22336b;
+        --term-ink:#dbe6ff;
+        --term-dim:#8fa3d9;
+        --green:#1d7a3a;
+        --green-bg:#e2f4e7;
+        --amber:#9a6200;
+        --amber-bg:#fdf0d3;
+        --red:#b3261e;
+        --red-bg:#fbe3e1;
+        --bar-track:#d5dcee;
+        --shadow:0 2px 10px rgba(10,22,51,.10);
+      }
+      @media (prefers-color-scheme: dark){
+        :root{
+          --bg:#060d24;
+          --panel:#0d1b3e;
+          --panel2:#12245a;
+          --ink:#eef2ff;
+          --ink-soft:#b9c6ea;
+          --line:#2a3c74;
+          --gold:#e3b93c;
+          --gold-bright:#f0cd62;
+          --gold-soft:#3a2f10;
+          --green:#5fd68a;
+          --green-bg:#0f3520;
+          --amber:#ffc44d;
+          --amber-bg:#3d2c07;
+          --red:#ff7a72;
+          --red-bg:#40120f;
+          --bar-track:#22336b;
+          --shadow:0 2px 12px rgba(0,0,0,.45);
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Avenir Next","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+        font-size:19px;
+        line-height:1.55;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      body.ts-2{ font-size:22px; }
+      body.ts-3{ font-size:25px; }
+      button, select, input{ font:inherit; }
+      button, [role="button"], select, input:not([type="checkbox"],[type="radio"]){ min-height:3rem; }
+      .wrap{ max-width:1120px; margin:0 auto; padding:0 18px 56px; }
+
+      /* ---------- Header ---------- */
+      header.hero{
+        background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 78%);
+        color:#eef2ff;
+        border-bottom:5px solid var(--gold);
+        padding:34px 18px 28px;
+        text-align:center;
+      }
+      .hero-inner{ max-width:1120px; margin:0 auto; }
+      .hero .brain{ font-size:52px; line-height:1; }
+      .hero h1{
+        margin:8px 0 4px;
+        font-size:clamp(38px,7vw,64px);
+        letter-spacing:.04em;
+        color:#fff;
+        font-weight:800;
+      }
+      .hero h1 .gold{ color:var(--gold-bright); }
+      @media (prefers-color-scheme: dark){ .hero h1 .gold{ color:#f0cd62; } }
+      .hero .fullname{
+        font-size:clamp(17px,2.6vw,23px);
+        color:#ffe9a8; font-weight:700; letter-spacing:.08em; margin:0 0 8px;
+      }
+      .hero .tagline{
+        font-size:clamp(18px,2.6vw,24px);
+        color:#cdd9fb;
+        margin:0 auto 14px;
+        max-width:840px;
+      }
+      .hero-badges{
+        display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:14px 0 6px;
+      }
+      .hero-badges span{
+        border:2px solid var(--gold);
+        color:#ffe9a8;
+        border-radius:999px;
+        padding:7px 16px;
+        font-size:17px;
+        font-weight:700;
+        letter-spacing:.02em;
+      }
+      .hero .author{ color:#cdd9fb; font-size:18px; margin:10px 0 2px; }
+      .hero-tools{
+        display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:18px;
+      }
+      .hero-tools button{
+        border:2px solid var(--gold); background:transparent; color:#ffe9a8;
+        border-radius:10px; padding:10px 20px; cursor:pointer; font-weight:800; font-size:18px; min-height:52px;
+      }
+      .hero-tools button.on{ background:var(--gold); color:#131313; }
+
+      .honest{
+        background:var(--gold-soft);
+        border:2px solid var(--gold);
+        color:var(--ink);
+        border-radius:12px;
+        padding:14px 18px;
+        margin:22px 0 6px;
+        font-size:18px;
+      }
+      .honest strong{ color:var(--gold-bright); }
+
+      /* ---------- Nav chips ---------- */
+      nav.rooms{
+        display:flex; flex-wrap:wrap; gap:10px; margin:20px 0 4px;
+      }
+      nav.rooms a{
+        flex:1 1 170px;
+        text-align:center;
+        background:var(--panel);
+        border:2px solid var(--line);
+        border-radius:12px;
+        color:var(--ink);
+        text-decoration:none;
+        font-weight:700;
+        font-size:18px;
+        padding:12px 8px;
+        min-height:52px;
+        box-shadow:var(--shadow);
+        display:flex; align-items:center; justify-content:center;
+      }
+      nav.rooms a:hover{ border-color:var(--gold); }
+
+      /* ---------- Sections ---------- */
+      section.room{
+        background:var(--panel);
+        border:2px solid var(--line);
+        border-radius:16px;
+        padding:22px 20px 26px;
+        margin-top:26px;
+        box-shadow:var(--shadow);
+      }
+      section.room h2{
+        margin:0 0 6px;
+        font-size:clamp(26px,4vw,36px);
+        color:var(--ink);
+      }
+      section.room h2 .accent{ color:var(--gold-bright); }
+      .room-sub{ color:var(--ink-soft); font-size:18px; margin:0 0 16px; max-width:880px; }
+
+      /* ---------- Buttons & controls ---------- */
+      .btn{
+        border:none; cursor:pointer; border-radius:10px;
+        font-weight:800; font-size:19px;
+        padding:12px 24px; min-height:54px;
+        background:var(--navy2); color:#fff;
+      }
+      .btn.gold{ background:var(--gold); color:#131313; }
+      .btn.ghost{ background:var(--panel2); color:var(--ink); border:2px solid var(--line); }
+      .btn:active{ transform:translateY(2px); }
+      .console-controls{
+        display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-bottom:14px;
+      }
+      .speed-group{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+      .speed-group .lbl{ font-weight:700; color:var(--ink-soft); }
+      .speed-btn{
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        border-radius:10px; padding:8px 18px; cursor:pointer; font-weight:700; min-height:48px; font-size:18px;
+      }
+      .speed-btn.on{ border-color:var(--gold); background:var(--gold-soft); }
+
+      /* ---------- Memory bar ---------- */
+      .pressure-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin-bottom:10px; }
+      .pressure-badge{
+        font-size:21px; font-weight:800; letter-spacing:.04em;
+        padding:8px 20px; border-radius:99px; border:2px solid var(--green);
+        background:var(--green-bg); color:var(--green);
+      }
+      .pressure-badge.warn{ border-color:var(--amber); background:var(--amber-bg); color:var(--amber); }
+      .pressure-badge.crit{ border-color:var(--red); background:var(--red-bg); color:var(--red); }
+      .pressure-num{ font-size:34px; font-weight:800; line-height:1; }
+      .pressure-num small{ font-size:17px; color:var(--ink-soft); font-weight:700; }
+      .membar{
+        display:flex; height:38px; border-radius:10px; overflow:hidden;
+        border:2px solid var(--line); background:var(--bar-track); margin-bottom:8px;
+      }
+      .membar i{ display:block; height:100%; transition:width .5s ease; }
+      .seg-wired{ background:#5b6fa6; }
+      .seg-active{ background:#2e9e5b; }
+      .seg-comp{ background:#e8a91c; }
+      .seg-free{ background:transparent; }
+      .legend{ display:flex; flex-wrap:wrap; gap:6px 20px; font-size:16.5px; color:var(--ink-soft); margin-bottom:16px; }
+      .legend b{ color:var(--ink); }
+      .dot{ display:inline-block; width:13px; height:13px; border-radius:3px; margin-right:6px; vertical-align:-1px; }
+
+      .stats{ display:flex; flex-wrap:wrap; gap:10px; margin:0 0 16px; }
+      .stat{
+        flex:1 1 120px; text-align:center;
+        background:var(--panel2); border:2px solid var(--line); border-radius:12px;
+        padding:8px 6px;
+      }
+      .stat b{ display:block; font-size:29px; line-height:1.15; }
+      .stat span{ font-size:15px; font-weight:700; letter-spacing:.05em; color:var(--ink-soft); text-transform:uppercase; }
+      .stat.s-amber b{ color:var(--amber); }
+      .stat.s-red b{ color:var(--red); }
+      .stat.s-green b{ color:var(--green); }
+
+      /* ---------- Process list ---------- */
+      .proc-list{ display:grid; gap:10px; margin-bottom:18px; }
+      .proc{
+        display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px;
+        border:2px solid var(--line); background:var(--panel2);
+        border-radius:12px; padding:10px 14px;
+      }
+      .proc.inuse{ border-color:var(--gold); }
+      .proc .pname{ font-weight:800; font-size:19px; flex:1 1 190px; word-break:break-word; }
+      .proc .pname .learned{ color:var(--gold-bright); font-size:15.5px; font-weight:800; letter-spacing:.03em; }
+      .proc .pbar{ flex:1 1 130px; height:13px; background:var(--bar-track); border-radius:99px; overflow:hidden; }
+      .proc .pbar i{ display:block; height:100%; background:var(--navy2); transition:width .5s ease; }
+      @media (prefers-color-scheme: dark){ .proc .pbar i{ background:#7ea2ff; } }
+      .proc.resting .pbar i{ background:#98a5c4; }
+      .proc.compressed .pbar i{ background:#e8a91c; }
+      .proc .pmb{ font-family:ui-monospace,Menlo,Consolas,monospace; font-weight:700; font-size:17px; min-width:96px; text-align:right; }
+      .chip{
+        font-size:14.5px; font-weight:800; letter-spacing:.05em; text-transform:uppercase;
+        padding:4px 12px; border-radius:99px;
+      }
+      .chip.awake{ background:var(--green-bg); color:var(--green); border:2px solid var(--green); }
+      .chip.comp{ background:var(--amber-bg); color:var(--amber); border:2px solid var(--amber); }
+      .chip.rest{ background:var(--panel); color:var(--ink-soft); border:2px solid var(--line); }
+      .chip.wired{ background:var(--panel); color:var(--ink-soft); border:2px solid var(--line); }
+      .use-btn{
+        background:var(--navy2); color:#fff; border:none; border-radius:10px;
+        font-weight:800; padding:9px 18px; cursor:pointer; min-height:48px; font-size:16.5px;
+      }
+
+      /* ---------- Daemon log ---------- */
+      .terminal{
+        background:var(--term-bg);
+        border:2px solid var(--term-line);
+        border-radius:12px;
+        padding:14px;
+        font-family:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+        height:400px;
+        overflow-y:auto;
+        color:var(--term-ink);
+        font-size:16px;
+      }
+      .t-boot{ color:var(--term-dim); margin:2px 0 10px; white-space:pre-wrap; word-break:break-word; }
+      .log-line{ margin:0 0 7px; white-space:pre-wrap; word-break:break-word; }
+      .log-line .cyc{ color:var(--gold-bright); font-weight:700; }
+      .log-line.act{ color:#9fe8b4; }
+      .log-line.warn{ color:#ffc44d; }
+      .log-line.crit{ color:#ff8a80; }
+      .log-line.learn{ color:#c9a7ff; }
+
+      /* ---------- Command line ---------- */
+      .cmd-row{ display:flex; gap:10px; flex-wrap:wrap; margin-top:16px; }
+      .cmd-row input{
+        flex:1 1 260px; padding:12px 14px; font-size:19px;
+        border:2px solid var(--line); border-radius:10px;
+        background:var(--panel2); color:var(--ink);
+      }
+      .cmd-reply{
+        margin-top:12px; border:2px solid var(--line); border-radius:12px;
+        background:var(--panel2); padding:12px 16px; font-size:18px; display:none;
+      }
+      .cmd-reply.show{ display:block; }
+      .cmd-reply .understood{ color:var(--gold-bright); font-weight:800; }
+      .cmd-examples{ color:var(--ink-soft); font-size:16.5px; margin-top:8px; }
+
+      /* ---------- Real device ---------- */
+      .real-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+      @media (min-width:760px){ .real-grid{ grid-template-columns:repeat(2,1fr); } }
+      .real-card{
+        background:var(--panel2); border:2px solid var(--line); border-radius:12px; padding:16px 18px;
+      }
+      .real-card h3{ margin:0 0 2px; font-size:18px; letter-spacing:.02em; }
+      .real-card .big{ font-size:36px; font-weight:800; line-height:1.15; }
+      .real-card .note{ color:var(--ink-soft); font-size:16.5px; margin:4px 0 0; }
+      .bar{ height:12px; background:var(--bar-track); border-radius:99px; overflow:hidden; margin:8px 0 6px; }
+      .bar i{ display:block; height:100%; background:var(--navy2); transition:width .6s ease; }
+      @media (prefers-color-scheme: dark){ .bar i{ background:#7ea2ff; } }
+
+      /* ---------- Policies ---------- */
+      .pol-grid{ display:grid; grid-template-columns:1fr; gap:18px; }
+      @media (min-width:860px){ .pol-grid{ grid-template-columns:1fr 1fr; } }
+      .pol-card{ background:var(--panel2); border:2px solid var(--line); border-radius:12px; padding:16px 18px; }
+      .pol-card h3{ margin:0 0 4px; font-size:20px; }
+      .pol-val{ font-size:40px; font-weight:800; line-height:1.1; }
+      .pol-card.amber .pol-val{ color:var(--amber); }
+      .pol-card.red .pol-val{ color:var(--red); }
+      .pol-note{ color:var(--ink-soft); font-size:17px; }
+      input[type="range"]{ width:100%; accent-color:var(--gold); min-height:48px; }
+      .toggle-row{ display:grid; grid-template-columns:1fr; gap:12px; margin-top:18px; }
+      @media (min-width:860px){ .toggle-row{ grid-template-columns:repeat(3,1fr); } }
+      .toggle-btn{
+        border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+        border-radius:12px; padding:14px; cursor:pointer; font-weight:700; font-size:18px; min-height:60px; text-align:left;
+      }
+      .toggle-btn .tstate{ display:block; font-size:15px; font-weight:800; letter-spacing:.06em; color:var(--ink-soft); text-transform:uppercase; margin-top:2px; }
+      .toggle-btn.on{ border-color:var(--gold); background:var(--gold-soft); }
+      .toggle-btn.on .tstate{ color:var(--gold-bright); }
+
+      /* ---------- TRINITY voices ---------- */
+      .voice-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+      @media (min-width:860px){ .voice-grid{ grid-template-columns:repeat(3,1fr); } }
+      .voice{
+        background:var(--panel2); border:2px solid var(--line); border-radius:12px; padding:16px 18px;
+      }
+      .voice h3{ margin:0 0 4px; font-size:21px; }
+      .voice h3 .vtag{ color:var(--gold-bright); }
+      .voice p{ margin:0; color:var(--ink-soft); font-size:17px; }
+      .voice .says{
+        margin-top:10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:16px;
+        background:var(--term-bg); color:var(--term-ink); border-radius:8px; padding:10px 12px; min-height:64px;
+      }
+
+      /* ---------- Crew modules ---------- */
+      .mod-grid{ display:grid; grid-template-columns:1fr; gap:12px; }
+      @media (min-width:700px){ .mod-grid{ grid-template-columns:repeat(2,1fr); } }
+      @media (min-width:1020px){ .mod-grid{ grid-template-columns:repeat(3,1fr); } }
+      .mod{
+        background:var(--panel2); border:2px solid var(--line); border-radius:12px; padding:16px 18px;
+      }
+      .mod .mfile{
+        display:inline-block; background:var(--navy2); color:#ffe9a8; font-weight:700;
+        border-radius:8px; padding:3px 11px; font-size:15.5px; margin-bottom:8px;
+        font-family:ui-monospace,Menlo,Consolas,monospace; word-break:break-all;
+      }
+      .mod h3{ margin:0 0 4px; font-size:20px; }
+      .mod p{ margin:0; color:var(--ink-soft); font-size:17px; }
+
+      .story p{ font-size:19.5px; max-width:900px; }
+      .story .birth{
+        border:2px solid var(--gold); background:var(--gold-soft); border-radius:12px;
+        padding:16px 20px; font-size:19.5px;
+      }
+
+      footer{
+        margin-top:34px; text-align:center; color:var(--ink-soft); font-size:17px;
+      }
+      footer .credo{ font-style:italic; color:var(--gold-bright); font-size:19px; font-weight:700; }
+
+      @media (min-width:1700px){
+        body{ font-size:23px; }
+        body.ts-2{ font-size:26px; }
+        body.ts-3{ font-size:30px; }
+        .wrap, .hero-inner{ max-width:1500px; }
+        .terminal{ height:520px; }
+        .hero h1{ font-size:76px; }
+      }
+      @media (prefers-reduced-motion: reduce){
+        html{ scroll-behavior:auto; }
+        .btn:active{ transform:none; }
+        .membar i, .proc .pbar i, .bar i{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <header class="hero">
+      <div class="hero-inner">
+        <div class="brain" aria-hidden="true">🧠</div>
+        <h1>SG-<span class="gold">HIMS</span></h1>
+        <p class="fullname" data-i18n="fullname">SG HYBRID INTELLIGENT MEMORY SYSTEM</p>
+        <p class="tagline" data-i18n="tagline">A mind for the memory of a small machine. When the MacBook Pro 2015 — only 8 GB of RAM — was struggling to run, SG-HIMS was built to watch its memory, decide what stays awake, what is squeezed smaller, and what rests, so the little machine could keep working.</p>
+        <div class="hero-badges">
+          <span data-i18n="badge1">Born on MacBook Pro 2015 · 8 GB RAM</span>
+          <span data-i18n="badge2">TRINITY Agent inside</span>
+          <span data-i18n="badge3">SAFEWAY GUARDIAN Ecosystem</span>
+        </div>
+        <p class="author"><span data-i18n="author">Designed by</span> <strong>Nicolas E. Santiago</strong> · <span data-i18n="city">Asaka City, Japan</span></p>
+        <div class="hero-tools" role="group" aria-label="Display tools">
+          <button type="button" id="langBtn">日本語</button>
+          <button type="button" id="sizeBtn"><span data-i18n="sizeBtn">Text: BIG</span></button>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+
+      <div class="honest">
+        <strong data-i18n="honestT">Honest note:</strong> <span data-i18n="honest">the real SG-HIMS is a Python system that lives on the Mac — a daemon, metrics, telemetry, a policy bus and the TRINITY agent, working on the machine’s real memory. This web edition is its travelling model: the Memory Console below is a faithful working simulation of that 8 GB machine, run entirely in your browser. One room is real: “This Device’s Own Memory” reads the true figures your browser is willing to share about the device in your hands — nothing is uploaded, ever.</span>
+      </div>
+
+      <nav class="rooms" aria-label="Rooms">
+        <a href="#console" data-i18n="nav1">🖥️ Memory Console</a>
+        <a href="#device" data-i18n="nav2">📊 This Device’s Memory</a>
+        <a href="#policies" data-i18n="nav3">🎚️ Policy Control</a>
+        <a href="#trinity" data-i18n="nav4">🧠 TRINITY &amp; AAMO</a>
+        <a href="#crew" data-i18n="nav5">🧩 The Crew Inside</a>
+        <a href="#story" data-i18n="nav6">📖 The Story</a>
+      </nav>
+
+      <!-- ============ 1. MEMORY CONSOLE ============ -->
+      <section class="room" id="console">
+        <h2>🖥️ <span class="accent" data-i18n="cTitle">Memory</span> <span data-i18n="cTitle2">Console</span></h2>
+        <p class="room-sub" data-i18n="cSub">The daemon’s view of the little Mac: 8,192 MB of memory, watched cycle by cycle. Apps grow hungry; pressure rises; the policy bus carries the rules and the TRINITY agent decides — squeeze this one smaller, let that one rest, protect the app in use. Tap USE on any app to bring it to the front, and watch AAMO learn your habits.</p>
+
+        <div class="console-controls">
+          <button class="btn gold" id="btnPlay" type="button">⏸ <span data-i18n="pause">Pause</span></button>
+          <div class="speed-group" role="group" aria-label="Feed speed">
+            <span class="lbl" data-i18n="speed">Speed:</span>
+            <button class="speed-btn" data-speed="2800" type="button" data-i18n="slow">Slow</button>
+            <button class="speed-btn on" data-speed="1600" type="button" data-i18n="normal">Normal</button>
+            <button class="speed-btn" data-speed="750" type="button" data-i18n="fast">Fast</button>
+          </div>
+          <button class="btn ghost" id="btnHeavy" type="button" data-i18n="heavy">Open a heavy app</button>
+        </div>
+
+        <div class="pressure-row">
+          <span class="pressure-badge" id="pressureBadge">CALM</span>
+          <span class="pressure-num"><span id="pressurePct">0</span>% <small data-i18n="inUse">of memory in use</small></span>
+        </div>
+        <div class="membar" aria-hidden="true">
+          <i class="seg-wired" id="segWired" style="width:0%"></i>
+          <i class="seg-active" id="segActive" style="width:0%"></i>
+          <i class="seg-comp" id="segComp" style="width:0%"></i>
+          <i class="seg-free" id="segFree" style="width:100%"></i>
+        </div>
+        <div class="legend">
+          <span><span class="dot" style="background:#5b6fa6"></span><b data-i18n="lgWired">System (wired)</b> <span id="lgWiredMB">0 MB</span></span>
+          <span><span class="dot" style="background:#2e9e5b"></span><b data-i18n="lgAwake">Awake</b> <span id="lgAwakeMB">0 MB</span></span>
+          <span><span class="dot" style="background:#e8a91c"></span><b data-i18n="lgComp">Compressed</b> <span id="lgCompMB">0 MB</span></span>
+          <span><b data-i18n="lgFree">Free</b> <span id="lgFreeMB">0 MB</span></span>
+        </div>
+
+        <div class="stats" aria-label="Session totals">
+          <div class="stat"><b id="stCycles">0</b><span data-i18n="stCycles">Cycles</span></div>
+          <div class="stat s-green"><b id="stActions">0</b><span data-i18n="stActions">Actions taken</span></div>
+          <div class="stat s-amber"><b id="stComp">0</b><span data-i18n="stComp">Now compressed</span></div>
+          <div class="stat"><b id="stRest">0</b><span data-i18n="stRest">Now resting</span></div>
+        </div>
+
+        <div class="proc-list" id="procList" aria-label="Apps and their memory"></div>
+
+        <div class="terminal" id="terminal" aria-live="polite">
+          <p class="t-boot">sg_hims_daemon · web simulation boot
+Machine: MacBook Pro 2015 · RAM 8,192 MB · crew: metrics → telemetry → policy bus → TRINITY agent → macOS actions
+Policies: compress before rest · rest background apps · AAMO protects the app in use (adjustable below)</p>
+        </div>
+
+        <div class="cmd-row">
+          <input type="text" id="cmdInput" data-i18n-ph="cmdPh" placeholder="Speak to the daemon in plain words…" autocomplete="off" spellcheck="false" aria-label="Command for the daemon">
+          <button class="btn gold" id="cmdBtn" type="button" data-i18n="cmdBtn">Speak</button>
+        </div>
+        <div class="cmd-reply" id="cmdReply" aria-live="polite"></div>
+        <p class="cmd-examples" data-i18n="cmdEx">Try: “compress” · “rest photos” · “wake final cut” · “open ollama” · “status” · “free memory”. Plain words, forgiven spelling — the daemon answers, never stays silent.</p>
+      </section>
+
+      <!-- ============ 2. THIS DEVICE'S OWN MEMORY (real) ============ -->
+      <section class="room" id="device">
+        <h2>📊 <span class="accent" data-i18n="dTitle">This Device’s</span> <span data-i18n="dTitle2">Own Memory</span></h2>
+        <p class="room-sub" data-i18n="dSub">No simulation here. These are the true figures this browser shares about the device in your hands, read on this device only. Some browsers share more than others — where a figure is not shared, the card says so honestly instead of guessing.</p>
+        <div class="real-grid">
+          <div class="real-card">
+            <h3 data-i18n="dRam">Device memory (browser’s estimate)</h3>
+            <div class="big" id="devRam">—</div>
+            <p class="note" data-i18n="dRamN">Browsers round this number on purpose, to protect privacy. It is an honest estimate, not an exact size.</p>
+          </div>
+          <div class="real-card">
+            <h3 data-i18n="dCores">Processor cores</h3>
+            <div class="big" id="devCores">—</div>
+            <p class="note" data-i18n="dCoresN">How many workers this device’s processor offers to pages like this one.</p>
+          </div>
+          <div class="real-card">
+            <h3 data-i18n="dHeap">This page’s working memory (live)</h3>
+            <div class="big" id="devHeap">—</div>
+            <div class="bar"><i id="devHeapBar" style="width:0%"></i></div>
+            <p class="note" id="devHeapNote" data-i18n="dHeapN">Only Chromium browsers (Chrome, Edge) share this live figure.</p>
+          </div>
+          <div class="real-card">
+            <h3 data-i18n="dTouch">Screen &amp; touch</h3>
+            <div class="big" id="devScreen">—</div>
+            <p class="note" id="devScreenNote">—</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 3. POLICY CONTROL ============ -->
+      <section class="room" id="policies">
+        <h2>🎚️ <span class="accent" data-i18n="pTitle">Policy</span> <span data-i18n="pTitle2">Control</span></h2>
+        <p class="room-sub" data-i18n="pSub">On the Mac these rules live in policies.yaml and travel on the policy bus (sg_policy_bus.py) to every part of the system. Here you can touch them: move the sliders, switch the rules, and the console above obeys at once.</p>
+        <div class="pol-grid">
+          <div class="pol-card amber">
+            <h3 data-i18n="pWarn">⚠ Warning level</h3>
+            <div class="pol-val"><span id="warnVal">75</span>%</div>
+            <input type="range" id="warnSlider" min="50" max="90" value="75" aria-label="Warning threshold percent">
+            <p class="pol-note" data-i18n="pWarnN">When memory in use passes this line, the daemon starts squeezing apps smaller (compression).</p>
+          </div>
+          <div class="pol-card red">
+            <h3 data-i18n="pCrit">⛔ Critical level</h3>
+            <div class="pol-val"><span id="critVal">90</span>%</div>
+            <input type="range" id="critSlider" min="70" max="98" value="90" aria-label="Critical threshold percent">
+            <p class="pol-note" data-i18n="pCritN">Past this line, background apps are put to rest — swapped out — largest first. Always stays above the warning level.</p>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <button class="toggle-btn on" id="tgCompress" type="button"><span data-i18n="tg1">Squeeze before resting</span><span class="tstate" data-i18n="on1">On — compress first</span></button>
+          <button class="toggle-btn on" id="tgRest" type="button"><span data-i18n="tg2">Rest background apps</span><span class="tstate" data-i18n="on2">On — resting allowed</span></button>
+          <button class="toggle-btn on" id="tgAamo" type="button"><span data-i18n="tg3">AAMO protection</span><span class="tstate" data-i18n="on3">On — app in use is protected</span></button>
+        </div>
+        <p style="margin-top:16px;">
+          <button class="btn ghost" id="btnPolReset" type="button" data-i18n="pReset">Reset to the Mac’s defaults (75% / 90%, all on)</button>
+        </p>
+      </section>
+
+      <!-- ============ 4. TRINITY & AAMO ============ -->
+      <section class="room" id="trinity">
+        <h2>🧠 <span class="accent">TRINITY</span> <span data-i18n="tTitle2">&amp; AAMO Learning</span></h2>
+        <p class="room-sub" data-i18n="tSub">Every cycle, the TRINITY agent (trinity_agent.py) hears three voices before it acts — the founder’s Three Intelligences at work inside one small machine. Below, each voice speaks about the console’s present moment, live. And beside them, aamo_learning.py keeps learning which apps this machine’s owner truly uses, so they are the last to ever rest.</p>
+        <div class="voice-grid">
+          <div class="voice">
+            <h3><span class="vtag">BINARY</span> · <span data-i18n="v1">The Exact Rule</span></h3>
+            <p data-i18n="v1p">Reads policies.yaml word for word. A line is a line: past it, act; below it, wait. No guessing.</p>
+            <div class="says" id="sayBinary">…</div>
+          </div>
+          <div class="voice">
+            <h3><span class="vtag">QUANTUM</span> · <span data-i18n="v2">The Many Paths</span></h3>
+            <p data-i18n="v2p">Weighs every possible move at once — squeeze this, rest that, do nothing — and ranks them by the room each one frees.</p>
+            <div class="says" id="sayQuantum">…</div>
+          </div>
+          <div class="voice">
+            <h3><span class="vtag">PHOTONIC</span> · <span data-i18n="v3">The Fast Reflex</span></h3>
+            <p data-i18n="v3p">Answers at the speed of light: the moment pressure jumps, the reflex fires before the next cycle begins.</p>
+            <div class="says" id="sayPhotonic">…</div>
+          </div>
+        </div>
+        <p class="room-sub" style="margin-top:16px;" data-i18n="aamoNote">AAMO at work: in the console, the app marked ★ LEARNED has been used often — the daemon protects it from resting. Keep tapping USE on an app and watch AAMO learn it.</p>
+      </section>
+
+      <!-- ============ 5. THE CREW INSIDE ============ -->
+      <section class="room" id="crew">
+        <h2>🧩 <span class="accent" data-i18n="mTitle">The Crew</span> <span data-i18n="mTitle2">Inside SG-HIMS</span></h2>
+        <p class="room-sub" data-i18n="mSub">The true skeleton of the Mac original, exactly as it sits in the SG-HIMS folder — every file with its own job, a whole crew inside one small machine.</p>
+        <div class="mod-grid">
+          <div class="mod"><span class="mfile">sg_hims.py</span><h3 data-i18n="m1h">The Main Door</h3><p data-i18n="m1p">Where SG-HIMS starts — the heart that calls the whole crew together.</p></div>
+          <div class="mod"><span class="mfile">sg_hims_daemon.py</span><h3 data-i18n="m2h">The Daemon</h3><p data-i18n="m2p">The watcher that never sleeps — cycle after cycle, it keeps the memory watch.</p></div>
+          <div class="mod"><span class="mfile">sg_metrics.py</span><h3 data-i18n="m3h">Metrics</h3><p data-i18n="m3p">Measures the memory truth: how much is used, squeezed, resting, and free.</p></div>
+          <div class="mod"><span class="mfile">sg_telemetry.py</span><h3 data-i18n="m4h">Telemetry</h3><p data-i18n="m4p">Carries the readings onward, so every part of the system sees the same truth.</p></div>
+          <div class="mod"><span class="mfile">sg_power_monitor.py</span><h3 data-i18n="m5h">Power Monitor</h3><p data-i18n="m5p">Watches the power the work costs — memory wisdom is also battery wisdom.</p></div>
+          <div class="mod"><span class="mfile">sg_policy_bus.py</span><h3 data-i18n="m6h">The Policy Bus</h3><p data-i18n="m6p">The road the rules travel on — one policy, delivered to every module at once.</p></div>
+          <div class="mod"><span class="mfile">policies.yaml</span><h3 data-i18n="m7h">The Policies</h3><p data-i18n="m7p">The rules themselves, written plainly in one file anyone can read and change.</p></div>
+          <div class="mod"><span class="mfile">trinity_agent.py</span><h3 data-i18n="m8h">The TRINITY Agent</h3><p data-i18n="m8p">The decider — hears Binary, Quantum and Photonic, then gives one clear order.</p></div>
+          <div class="mod"><span class="mfile">trinity_config.yaml</span><h3 data-i18n="m9h">TRINITY’s Settings</h3><p data-i18n="m9p">How the agent is tuned — its thresholds and its temper, in one plain file.</p></div>
+          <div class="mod"><span class="mfile">aamo_learning.py</span><h3 data-i18n="m10h">AAMO Learning</h3><p data-i18n="m10p">Learns the machine’s habits — which apps matter to its owner, and which can rest.</p></div>
+          <div class="mod"><span class="mfile">sg_actions_macos.py</span><h3 data-i18n="m11h">The Hands</h3><p data-i18n="m11p">The macOS actions — where a decision becomes a real act on the real machine.</p></div>
+          <div class="mod"><span class="mfile">sg_notify.py</span><h3 data-i18n="m12h">The Voice</h3><p data-i18n="m12p">Speaks up when something matters — the owner is never left guessing.</p></div>
+          <div class="mod"><span class="mfile">sg_tui.py</span><h3 data-i18n="m13h">The Text Screen</h3><p data-i18n="m13p">The terminal window where the owner watches the whole crew at work.</p></div>
+          <div class="mod"><span class="mfile">sg_utils.py</span><h3 data-i18n="m14h">Shared Tools</h3><p data-i18n="m14p">The common toolbox every module reaches into.</p></div>
+          <div class="mod"><span class="mfile">setup.sh · scripts · service · logs</span><h3 data-i18n="m15h">Birth &amp; Memory</h3><p data-i18n="m15p">The installer that gives the system life, its helper scripts, its service clothing — and the logs, its written memory of every cycle.</p></div>
+        </div>
+      </section>
+
+      <!-- ============ 6. THE STORY ============ -->
+      <section class="room story" id="story">
+        <h2>📖 <span class="accent" data-i18n="sTitle">The</span> <span data-i18n="sTitle2">Story</span></h2>
+        <div class="birth">
+          <p style="margin:0;" data-i18n="sBirth">Born of a struggle: the MacBook Pro 2015, with only 8 GB of RAM, was gasping under its work. The easy answer was a bigger machine. The answer chosen instead was to build the small machine a mind for its memory.</p>
+        </div>
+        <p data-i18n="sP1">SG-HIMS — the SG Hybrid Intelligent Memory System — watches the machine’s memory the way a guardian watches a house: a daemon that never sleeps, metrics that tell the truth, a policy bus that carries the rules, and the TRINITY agent deciding, cycle by cycle, what stays awake, what is squeezed smaller, and what may rest. AAMO learns the owner’s habits, so the apps that matter are protected first and rested last.</p>
+        <p data-i18n="sP2">It is the founder’s method in its purest form: everyone else builds a more powerful device — he teaches a weak one to move like water. The Mac original still lives on that machine. This web edition is its travelling child, carrying the same crew and the same rules to any screen.</p>
+      </section>
+
+      <footer>
+        <p class="credo" data-i18n="credo">“Every being created with a purpose. And the fulfillment of that purpose is what gives the creator’s joy and happiness.”</p>
+        <p>SG-HIMS · SG HYBRID INTELLIGENT MEMORY SYSTEM · <span data-i18n="footBy">Web edition of the Mac original by</span> <strong>Nicolas E. Santiago</strong>, <span data-i18n="city2">Asaka City, Japan</span> · <span data-i18n="footPart">Part of the SAFEWAY GUARDIAN ecosystem.</span></p>
+      </footer>
+
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= LANGUAGE ================= */
+      var I18N = {
+        en: {
+          fullname:"SG HYBRID INTELLIGENT MEMORY SYSTEM",
+          tagline:"A mind for the memory of a small machine. When the MacBook Pro 2015 — only 8 GB of RAM — was struggling to run, SG-HIMS was built to watch its memory, decide what stays awake, what is squeezed smaller, and what rests, so the little machine could keep working.",
+          badge1:"Born on MacBook Pro 2015 · 8 GB RAM", badge2:"TRINITY Agent inside", badge3:"SAFEWAY GUARDIAN Ecosystem",
+          author:"Designed by", city:"Asaka City, Japan", sizeBtn:"Text: BIG",
+          honestT:"Honest note:",
+          honest:"the real SG-HIMS is a Python system that lives on the Mac — a daemon, metrics, telemetry, a policy bus and the TRINITY agent, working on the machine’s real memory. This web edition is its travelling model: the Memory Console below is a faithful working simulation of that 8 GB machine, run entirely in your browser. One room is real: “This Device’s Own Memory” reads the true figures your browser is willing to share about the device in your hands — nothing is uploaded, ever.",
+          nav1:"🖥️ Memory Console", nav2:"📊 This Device’s Memory", nav3:"🎚️ Policy Control", nav4:"🧠 TRINITY & AAMO", nav5:"🧩 The Crew Inside", nav6:"📖 The Story",
+          cTitle:"Memory", cTitle2:"Console",
+          cSub:"The daemon’s view of the little Mac: 8,192 MB of memory, watched cycle by cycle. Apps grow hungry; pressure rises; the policy bus carries the rules and the TRINITY agent decides — squeeze this one smaller, let that one rest, protect the app in use. Tap USE on any app to bring it to the front, and watch AAMO learn your habits.",
+          pause:"Pause", start:"Start", speed:"Speed:", slow:"Slow", normal:"Normal", fast:"Fast",
+          heavy:"Open a heavy app", inUse:"of memory in use",
+          lgWired:"System (wired)", lgAwake:"Awake", lgComp:"Compressed", lgFree:"Free",
+          stCycles:"Cycles", stActions:"Actions taken", stComp:"Now compressed", stRest:"Now resting",
+          cmdPh:"Speak to the daemon in plain words…", cmdBtn:"Speak",
+          cmdEx:"Try: “compress” · “rest photos” · “wake final cut” · “open ollama” · “status” · “free memory”. Plain words, forgiven spelling — the daemon answers, never stays silent.",
+          dTitle:"This Device’s", dTitle2:"Own Memory",
+          dSub:"No simulation here. These are the true figures this browser shares about the device in your hands, read on this device only. Some browsers share more than others — where a figure is not shared, the card says so honestly instead of guessing.",
+          dRam:"Device memory (browser’s estimate)", dRamN:"Browsers round this number on purpose, to protect privacy. It is an honest estimate, not an exact size.",
+          dCores:"Processor cores", dCoresN:"How many workers this device’s processor offers to pages like this one.",
+          dHeap:"This page’s working memory (live)", dHeapN:"Only Chromium browsers (Chrome, Edge) share this live figure.",
+          dTouch:"Screen & touch",
+          pTitle:"Policy", pTitle2:"Control",
+          pSub:"On the Mac these rules live in policies.yaml and travel on the policy bus (sg_policy_bus.py) to every part of the system. Here you can touch them: move the sliders, switch the rules, and the console above obeys at once.",
+          pWarn:"⚠ Warning level", pWarnN:"When memory in use passes this line, the daemon starts squeezing apps smaller (compression).",
+          pCrit:"⛔ Critical level", pCritN:"Past this line, background apps are put to rest — swapped out — largest first. Always stays above the warning level.",
+          tg1:"Squeeze before resting", tg2:"Rest background apps", tg3:"AAMO protection",
+          pReset:"Reset to the Mac’s defaults (75% / 90%, all on)",
+          tTitle2:"& AAMO Learning",
+          tSub:"Every cycle, the TRINITY agent (trinity_agent.py) hears three voices before it acts — the founder’s Three Intelligences at work inside one small machine. Below, each voice speaks about the console’s present moment, live. And beside them, aamo_learning.py keeps learning which apps this machine’s owner truly uses, so they are the last to ever rest.",
+          v1:"The Exact Rule", v1p:"Reads policies.yaml word for word. A line is a line: past it, act; below it, wait. No guessing.",
+          v2:"The Many Paths", v2p:"Weighs every possible move at once — squeeze this, rest that, do nothing — and ranks them by the room each one frees.",
+          v3:"The Fast Reflex", v3p:"Answers at the speed of light: the moment pressure jumps, the reflex fires before the next cycle begins.",
+          aamoNote:"AAMO at work: in the console, the app marked ★ LEARNED has been used often — the daemon protects it from resting. Keep tapping USE on an app and watch AAMO learn it.",
+          mTitle:"The Crew", mTitle2:"Inside SG-HIMS",
+          mSub:"The true skeleton of the Mac original, exactly as it sits in the SG-HIMS folder — every file with its own job, a whole crew inside one small machine.",
+          m1h:"The Main Door", m1p:"Where SG-HIMS starts — the heart that calls the whole crew together.",
+          m2h:"The Daemon", m2p:"The watcher that never sleeps — cycle after cycle, it keeps the memory watch.",
+          m3h:"Metrics", m3p:"Measures the memory truth: how much is used, squeezed, resting, and free.",
+          m4h:"Telemetry", m4p:"Carries the readings onward, so every part of the system sees the same truth.",
+          m5h:"Power Monitor", m5p:"Watches the power the work costs — memory wisdom is also battery wisdom.",
+          m6h:"The Policy Bus", m6p:"The road the rules travel on — one policy, delivered to every module at once.",
+          m7h:"The Policies", m7p:"The rules themselves, written plainly in one file anyone can read and change.",
+          m8h:"The TRINITY Agent", m8p:"The decider — hears Binary, Quantum and Photonic, then gives one clear order.",
+          m9h:"TRINITY’s Settings", m9p:"How the agent is tuned — its thresholds and its temper, in one plain file.",
+          m10h:"AAMO Learning", m10p:"Learns the machine’s habits — which apps matter to its owner, and which can rest.",
+          m11h:"The Hands", m11p:"The macOS actions — where a decision becomes a real act on the real machine.",
+          m12h:"The Voice", m12p:"Speaks up when something matters — the owner is never left guessing.",
+          m13h:"The Text Screen", m13p:"The terminal window where the owner watches the whole crew at work.",
+          m14h:"Shared Tools", m14p:"The common toolbox every module reaches into.",
+          m15h:"Birth & Memory", m15p:"The installer that gives the system life, its helper scripts, its service clothing — and the logs, its written memory of every cycle.",
+          sTitle:"The", sTitle2:"Story",
+          sBirth:"Born of a struggle: the MacBook Pro 2015, with only 8 GB of RAM, was gasping under its work. The easy answer was a bigger machine. The answer chosen instead was to build the small machine a mind for its memory.",
+          sP1:"SG-HIMS — the SG Hybrid Intelligent Memory System — watches the machine’s memory the way a guardian watches a house: a daemon that never sleeps, metrics that tell the truth, a policy bus that carries the rules, and the TRINITY agent deciding, cycle by cycle, what stays awake, what is squeezed smaller, and what may rest. AAMO learns the owner’s habits, so the apps that matter are protected first and rested last.",
+          sP2:"It is the founder’s method in its purest form: everyone else builds a more powerful device — he teaches a weak one to move like water. The Mac original still lives on that machine. This web edition is its travelling child, carrying the same crew and the same rules to any screen.",
+          credo:"“Every being created with a purpose. And the fulfillment of that purpose is what gives the creator’s joy and happiness.”",
+          footBy:"Web edition of the Mac original by", city2:"Asaka City, Japan", footPart:"Part of the SAFEWAY GUARDIAN ecosystem.",
+          calm:"CALM", warnB:"WARNING", critB:"CRITICAL",
+          awake:"Awake", comp:"Compressed", rest:"Resting", wired:"System",
+          useBtn:"USE", inUseTag:"IN USE", learnedTag:"★ LEARNED",
+          notShared:"Not shared by this browser", touchPts:"touch points", noTouch:"no touch screen",
+          onWord:"On", offWord:"Off"
+        },
+        jp: {
+          fullname:"SG ハイブリッド インテリジェント メモリー システム",
+          tagline:"小さなマシンのメモリーのための「心」。わずか8GBのRAMしかないMacBook Pro 2015が動くのに苦しんでいたとき、SG-HIMSは生まれました。メモリーを見守り、何を起こし続け、何を小さく圧縮し、何を休ませるかを決め、小さなマシンが働き続けられるようにします。",
+          badge1:"MacBook Pro 2015生まれ · RAM 8GB", badge2:"TRINITYエージェント内蔵", badge3:"SAFEWAY GUARDIAN エコシステム",
+          author:"設計", city:"日本・埼玉県朝霞市", sizeBtn:"文字：大",
+          honestT:"正直なご案内：",
+          honest:"本物のSG-HIMSはMacの中で生きるPythonシステムです。デーモン、メトリクス、テレメトリ、ポリシーバス、TRINITYエージェントが、本物のメモリーを相手に働きます。このウェブ版はその旅するモデルです。下のメモリーコンソールは、その8GBマシンを忠実に再現したシミュレーションで、すべてあなたのブラウザの中で動きます。ただし一室だけは本物です。「このデバイス自身のメモリー」は、今あなたの手にあるデバイスについて、ブラウザが教えてくれる本当の数字を読みます。アップロードは一切しません。",
+          nav1:"🖥️ メモリーコンソール", nav2:"📊 このデバイスのメモリー", nav3:"🎚️ ポリシー設定", nav4:"🧠 TRINITYとAAMO", nav5:"🧩 中の仲間たち", nav6:"📖 物語",
+          cTitle:"メモリー", cTitle2:"コンソール",
+          cSub:"小さなMacを見守るデーモンの視点です。メモリーは8,192MB。一周期ごとに監視します。アプリが大きくなり、圧力が上がると、ポリシーバスがルールを運び、TRINITYエージェントが決めます。どれを小さく圧縮し、どれを休ませ、使用中のアプリを守るか。アプリの「使う」を押すと前面に来て、AAMOがあなたの習慣を学ぶ様子が見られます。",
+          pause:"止める", start:"始める", speed:"速さ：", slow:"ゆっくり", normal:"ふつう", fast:"速い",
+          heavy:"重いアプリを開く", inUse:"のメモリー使用中",
+          lgWired:"システム（固定）", lgAwake:"使用中", lgComp:"圧縮", lgFree:"空き",
+          stCycles:"周期", stActions:"実行した対策", stComp:"圧縮中", stRest:"休息中",
+          cmdPh:"デーモンに普通の言葉で話しかけてください…", cmdBtn:"話す",
+          cmdEx:"例：「compress」「rest photos」「wake final cut」「open ollama」「status」「free memory」。普通の言葉で、スペルの間違いは許されます。デーモンは必ず答えます。",
+          dTitle:"このデバイス", dTitle2:"自身のメモリー",
+          dSub:"ここはシミュレーションではありません。今あなたの手にあるデバイスについて、ブラウザが教えてくれる本当の数字を、このデバイスの中だけで読みます。ブラウザによって共有する量は違います。教えてくれない数字は、推測せず正直にそう書きます。",
+          dRam:"デバイスメモリー（ブラウザの推定）", dRamN:"ブラウザはプライバシー保護のため、この数字をわざと丸めます。正確なサイズではなく、正直な推定です。",
+          dCores:"プロセッサのコア数", dCoresN:"このデバイスのプロセッサが、このようなページに提供する働き手の数です。",
+          dHeap:"このページの作業メモリー（ライブ）", dHeapN:"このライブ数字を共有するのはChromium系ブラウザ（Chrome、Edge）だけです。",
+          dTouch:"画面とタッチ",
+          pTitle:"ポリシー", pTitle2:"設定",
+          pSub:"Macでは、これらのルールはpolicies.yamlに書かれ、ポリシーバス（sg_policy_bus.py）を通ってシステムの全部品に届きます。ここでは触って変えられます。スライダーを動かし、ルールを切り替えると、上のコンソールがすぐに従います。",
+          pWarn:"⚠ 警告レベル", pWarnN:"メモリー使用量がこの線を越えると、デーモンはアプリの圧縮（小さくすること）を始めます。",
+          pCrit:"⛔ 危険レベル", pCritN:"この線を越えると、後ろのアプリは大きいものから順に休息（スワップアウト）に入ります。常に警告レベルより上に保たれます。",
+          tg1:"休ませる前に圧縮する", tg2:"後ろのアプリを休ませる", tg3:"AAMOの保護",
+          pReset:"Macの初期値に戻す（75% / 90%、すべてオン）",
+          tTitle2:"とAAMO学習",
+          tSub:"一周期ごとに、TRINITYエージェント（trinity_agent.py）は行動する前に三つの声を聞きます。小さなマシンの中で働く、創設者の「三つの知性」です。下では、それぞれの声がコンソールの今この瞬間についてライブで語ります。そして隣では、aamo_learning.pyがこのマシンの持ち主が本当に使うアプリを学び続け、それらが最後まで休まないようにします。",
+          v1:"正確なルール", v1p:"policies.yamlを一字一句読みます。線は線。越えたら動き、下なら待つ。推測はしません。",
+          v2:"多くの道", v2p:"可能な手をすべて同時に量ります。これを圧縮、あれを休息、何もしない。それぞれが空ける広さで順位をつけます。",
+          v3:"速い反射", v3p:"光の速さで答えます。圧力が跳ねた瞬間、次の周期が始まる前に反射が発動します。",
+          aamoNote:"AAMOの働き：コンソールで★学習済みと付いたアプリは、よく使われているため、デーモンが休息から守ります。アプリの「使う」を押し続けると、AAMOが学習する様子が見られます。",
+          mTitle:"中の", mTitle2:"仲間たち",
+          mSub:"Macの本物の骨格そのまま。SG-HIMSフォルダにある通りの姿です。一つひとつのファイルに仕事があり、小さなマシンの中の全員が仲間です。",
+          m1h:"正門", m1p:"SG-HIMSの始まるところ。仲間全員を呼び集める心臓です。",
+          m2h:"デーモン", m2p:"眠らない番人。一周期ごとに、メモリーの見張りを続けます。",
+          m3h:"メトリクス", m3p:"メモリーの真実を測ります。使用中、圧縮、休息、空きがどれだけか。",
+          m4h:"テレメトリ", m4p:"読み取った値を先へ運び、システムの全部品が同じ真実を見られるようにします。",
+          m5h:"電力モニター", m5p:"仕事にかかる電力を見守ります。メモリーの知恵は電池の知恵でもあります。",
+          m6h:"ポリシーバス", m6p:"ルールが旅する道。一つのポリシーを、全部品へ同時に届けます。",
+          m7h:"ポリシー", m7p:"ルールそのもの。誰でも読んで変えられるよう、一つのファイルに分かりやすく書かれています。",
+          m8h:"TRINITYエージェント", m8p:"決める者。Binary、Quantum、Photonicの声を聞き、一つの明確な命令を出します。",
+          m9h:"TRINITYの設定", m9p:"エージェントの調整方法。その境界値と気質が、一つの分かりやすいファイルにあります。",
+          m10h:"AAMO学習", m10p:"マシンの習慣を学びます。持ち主にとって大切なアプリはどれか、休んでよいのはどれか。",
+          m11h:"手", m11p:"macOSへのアクション。決断が本物のマシンでの本物の行為になるところです。",
+          m12h:"声", m12p:"大切なことがあると知らせます。持ち主が推測で迷うことはありません。",
+          m13h:"テキスト画面", m13p:"持ち主が仲間全員の働きを見守るターミナル画面です。",
+          m14h:"共用の道具", m14p:"全部品が手を伸ばす、共通の道具箱です。",
+          m15h:"誕生と記憶", m15p:"システムに命を与えるインストーラー、補助スクリプト、サービスの衣装。そしてログ。一周期ごとの書かれた記憶です。",
+          sTitle:"その", sTitle2:"物語",
+          sBirth:"苦しみから生まれました。RAMわずか8GBのMacBook Pro 2015は、仕事の下であえいでいました。簡単な答えは大きなマシンでした。選ばれた答えは、小さなマシンにメモリーのための心を作ることでした。",
+          sP1:"SG-HIMS ― SGハイブリッド・インテリジェント・メモリー・システム ― は、番人が家を見守るようにマシンのメモリーを見守ります。眠らないデーモン、真実を語るメトリクス、ルールを運ぶポリシーバス、そしてTRINITYエージェントが一周期ごとに決めます。何を起こし続け、何を小さく圧縮し、何を休ませるか。AAMOは持ち主の習慣を学び、大切なアプリを最初に守り、最後に休ませます。",
+          sP2:"これは創設者の方法の最も純粋な形です。皆がより強力なデバイスを作る中で、彼は弱いものに水のように動くことを教えました。Macの本物は今もそのマシンの中で生きています。このウェブ版はその旅する子であり、同じ仲間と同じルールを、あらゆる画面へ運びます。",
+          credo:"「すべての存在は目的を持って創られた。そしてその目的を果たすことが、創り主に喜びと幸せを与える。」",
+          footBy:"Macの本物のウェブ版 · 制作", city2:"日本・埼玉県朝霞市", footPart:"SAFEWAY GUARDIANエコシステムの一員です。",
+          calm:"穏やか", warnB:"警告", critB:"危険",
+          awake:"使用中", comp:"圧縮", rest:"休息中", wired:"システム",
+          useBtn:"使う", inUseTag:"使用中", learnedTag:"★ 学習済み",
+          notShared:"このブラウザは共有していません", touchPts:"タッチポイント", noTouch:"タッチ画面なし",
+          onWord:"オン", offWord:"オフ"
+        }
+      };
+      var lang = "en";
+      function T(k){ return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+      function applyLang(){
+        document.documentElement.lang = lang === "jp" ? "ja" : "en";
+        var els = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < els.length; i++){
+          var k = els[i].getAttribute("data-i18n");
+          if (I18N[lang][k]) els[i].textContent = I18N[lang][k];
+        }
+        var phs = document.querySelectorAll("[data-i18n-ph]");
+        for (var j = 0; j < phs.length; j++){
+          var pk = phs[j].getAttribute("data-i18n-ph");
+          if (I18N[lang][pk]) phs[j].setAttribute("placeholder", I18N[lang][pk]);
+        }
+        document.getElementById("langBtn").textContent = lang === "jp" ? "ENGLISH" : "日本語";
+        refreshToggleLabels();
+        renderProcs();
+        updateVoices();
+      }
+      document.getElementById("langBtn").addEventListener("click", function(){
+        lang = lang === "en" ? "jp" : "en";
+        applyLang();
+      });
+
+      /* Text size: BIG → BIGGER → BIGGEST */
+      var tsLevel = 1;
+      var sizeBtn = document.getElementById("sizeBtn");
+      sizeBtn.addEventListener("click", function(){
+        tsLevel = tsLevel % 3 + 1;
+        document.body.classList.remove("ts-2", "ts-3");
+        if (tsLevel === 2) document.body.classList.add("ts-2");
+        if (tsLevel === 3) document.body.classList.add("ts-3");
+        var word = lang === "jp" ? "文字：" : "Text: ";
+        var names = lang === "jp" ? ["", "大", "特大", "最大"] : ["", "BIG", "BIGGER", "BIGGEST"];
+        sizeBtn.textContent = word + names[tsLevel];
+      });
+
+      /* ================= THE SIMULATED 8 GB MACHINE ================= */
+      var TOTAL = 8192, WIRED = 1350;
+      var COMP_RATIO = 0.55, REST_RATIO = 0.12;
+
+      var procs = [
+        { id:"fcp",     name:"Final Cut Pro",        demand:1480, state:"awake", learned:0.30 },
+        { id:"safari",  name:"Safari — many tabs",   demand:960,  state:"awake", learned:0.20 },
+        { id:"ollama",  name:"Ollama — AI Farm",     demand:1750, state:"rest",  learned:0.10 },
+        { id:"photos",  name:"Photos",               demand:720,  state:"awake", learned:0.15 },
+        { id:"finder",  name:"Finder",               demand:330,  state:"awake", learned:0.40 },
+        { id:"mail",    name:"Mail",                 demand:290,  state:"awake", learned:0.10 },
+        { id:"music",   name:"Music",                demand:250,  state:"rest",  learned:0.10 },
+        { id:"term",    name:"SG HYBRID TERMINAL",   demand:190,  state:"awake", learned:0.25 },
+        { id:"notes",   name:"Notes",                demand:130,  state:"awake", learned:0.05 },
+        { id:"preview", name:"Preview",              demand:160,  state:"comp",  learned:0.05 }
+      ];
+      var inUseId = "fcp";
+
+      var policies = { warn: 0.75, crit: 0.90, compress: true, rest: true, aamo: true };
+
+      function footprint(p){
+        if (p.state === "comp") return Math.round(p.demand * COMP_RATIO);
+        if (p.state === "rest") return Math.round(p.demand * REST_RATIO);
+        return Math.round(p.demand);
+      }
+      function totals(){
+        var awake = 0, comp = 0, restSum = 0, nComp = 0, nRest = 0;
+        for (var i = 0; i < procs.length; i++){
+          var p = procs[i], f = footprint(p);
+          if (p.state === "awake") awake += f;
+          else if (p.state === "comp"){ comp += f; nComp++; }
+          else { restSum += f; nRest++; }
+        }
+        var used = WIRED + awake + comp + restSum;
+        return { used: used, free: TOTAL - used, awake: awake, comp: comp, restSum: restSum, nComp: nComp, nRest: nRest, pressure: used / TOTAL };
+      }
+      function isProtected(p){
+        if (!policies.aamo) return false;
+        return p.id === inUseId || p.learned >= 0.5;
+      }
+      function fmtMB(n){ return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+      function pctTxt(x){ return Math.round(x * 100) + "%"; }
+
+      /* ================= RENDER: PROCESS LIST ================= */
+      var procList = document.getElementById("procList");
+      function renderProcs(){
+        var html = "";
+        for (var i = 0; i < procs.length; i++){
+          var p = procs[i], f = footprint(p);
+          var chipCls = p.state === "awake" ? "awake" : p.state === "comp" ? "comp" : "rest";
+          var chipTxt = p.state === "awake" ? T("awake") : p.state === "comp" ? T("comp") : T("rest");
+          var tags = "";
+          if (p.id === inUseId) tags += ' <span class="learned">· ' + T("inUseTag") + "</span>";
+          if (p.learned >= 0.5) tags += ' <span class="learned">· ' + T("learnedTag") + "</span>";
+          html += '<div class="proc' + (p.id === inUseId ? " inuse" : "") + (p.state === "rest" ? " resting" : p.state === "comp" ? " compressed" : "") + '">' +
+            '<span class="pname">' + p.name + tags + "</span>" +
+            '<span class="pbar"><i style="width:' + Math.min(100, f / 2600 * 100) + '%"></i></span>' +
+            '<span class="pmb">' + fmtMB(f) + " MB</span>" +
+            '<span class="chip ' + chipCls + '">' + chipTxt + "</span>" +
+            '<button class="use-btn" type="button" data-use="' + p.id + '">' + T("useBtn") + "</button>" +
+            "</div>";
+        }
+        procList.innerHTML = html;
+      }
+      procList.addEventListener("click", function(e){
+        var btn = e.target.closest ? e.target.closest("[data-use]") : null;
+        if (!btn) return;
+        var id = btn.getAttribute("data-use");
+        bringToFront(id, true);
+      });
+      function findProc(id){
+        for (var i = 0; i < procs.length; i++) if (procs[i].id === id) return procs[i];
+        return null;
+      }
+      function bringToFront(id, byHand){
+        var p = findProc(id);
+        if (!p) return;
+        inUseId = id;
+        if (p.state !== "awake"){
+          p.state = "awake";
+          addLog((byHand ? "You brought " : "Opened: ") + p.name + " to the front — woken to full size (" + fmtMB(footprint(p)) + " MB).", "act");
+        } else if (byHand){
+          addLog("You are using " + p.name + " — AAMO is watching and learning.", "");
+        }
+        p.learned = Math.min(1, p.learned + 0.12);
+        renderAll();
+      }
+
+      /* ================= DAEMON LOG ================= */
+      var terminal = document.getElementById("terminal");
+      function addLog(text, cls){
+        var line = document.createElement("p");
+        line.className = "log-line" + (cls ? " " + cls : "");
+        line.innerHTML = '<span class="cyc">[cycle ' + cycle + "]</span> " + text;
+        terminal.appendChild(line);
+        var lines = terminal.querySelectorAll(".log-line");
+        while (lines.length > 42){
+          lines[0].remove();
+          lines = terminal.querySelectorAll(".log-line");
+        }
+        terminal.scrollTop = terminal.scrollHeight;
+      }
+
+      /* ================= TRINITY VOICES ================= */
+      var lastPressure = 0;
+      function bestMoves(){
+        var moves = [];
+        for (var i = 0; i < procs.length; i++){
+          var p = procs[i];
+          if (p.state === "awake" && p.id !== inUseId)
+            moves.push({ label: "Squeeze " + p.name, frees: Math.round(p.demand * (1 - COMP_RATIO)) });
+          if (p.state !== "rest" && !isProtected(p))
+            moves.push({ label: "Rest " + p.name, frees: footprint(p) - Math.round(p.demand * REST_RATIO) });
+        }
+        moves.sort(function(a, b){ return b.frees - a.frees; });
+        return moves.slice(0, 3);
+      }
+      function updateVoices(){
+        var t = totals();
+        var level = t.pressure >= policies.crit ? "CRITICAL" : t.pressure >= policies.warn ? "WARNING" : "CALM";
+        var bEl = document.getElementById("sayBinary");
+        var qEl = document.getElementById("sayQuantum");
+        var pEl = document.getElementById("sayPhotonic");
+        if (!bEl) return;
+        bEl.textContent = "Rules: warn " + pctTxt(policies.warn) + " · critical " + pctTxt(policies.crit) +
+          ". Now: " + pctTxt(t.pressure) + " → " + level + (level === "CALM" ? ". Below the line — wait." : ". Line crossed — act.");
+        var moves = bestMoves();
+        if (moves.length){
+          var parts = [];
+          for (var i = 0; i < moves.length; i++) parts.push(moves[i].label + " → frees " + fmtMB(moves[i].frees) + " MB");
+          qEl.textContent = parts.join(" · ") + ". Best path: " + moves[0].label + ".";
+        } else {
+          qEl.textContent = "No move frees anything right now. Best path: hold.";
+        }
+        var delta = t.pressure - lastPressure;
+        pEl.textContent = delta > 0.005
+          ? "Pressure jumped +" + Math.round(delta * 100) + "% this cycle — reflex fired in the same cycle."
+          : delta < -0.005
+          ? "Pressure fell " + Math.round(delta * 100) + "% — reflex stands down, watch continues."
+          : "No jump. Reflex armed, watching at light speed.";
+      }
+
+      /* ================= RENDER: EVERYTHING ================= */
+      var cycle = 0, nActions = 0;
+      function renderAll(){
+        var t = totals();
+        document.getElementById("pressurePct").textContent = Math.round(t.pressure * 100);
+        var badge = document.getElementById("pressureBadge");
+        if (t.pressure >= policies.crit){ badge.textContent = T("critB"); badge.className = "pressure-badge crit"; }
+        else if (t.pressure >= policies.warn){ badge.textContent = T("warnB"); badge.className = "pressure-badge warn"; }
+        else { badge.textContent = T("calm"); badge.className = "pressure-badge"; }
+        document.getElementById("segWired").style.width = (WIRED / TOTAL * 100) + "%";
+        document.getElementById("segActive").style.width = (t.awake / TOTAL * 100) + "%";
+        document.getElementById("segComp").style.width = ((t.comp + t.restSum) / TOTAL * 100) + "%";
+        document.getElementById("segFree").style.width = (t.free / TOTAL * 100) + "%";
+        document.getElementById("lgWiredMB").textContent = fmtMB(WIRED) + " MB";
+        document.getElementById("lgAwakeMB").textContent = fmtMB(t.awake) + " MB";
+        document.getElementById("lgCompMB").textContent = fmtMB(t.comp + t.restSum) + " MB";
+        document.getElementById("lgFreeMB").textContent = fmtMB(t.free) + " MB";
+        document.getElementById("stCycles").textContent = cycle;
+        document.getElementById("stActions").textContent = nActions;
+        document.getElementById("stComp").textContent = t.nComp;
+        document.getElementById("stRest").textContent = t.nRest;
+        renderProcs();
+        updateVoices();
+        lastPressure = t.pressure;
+      }
+
+      /* ================= THE DAEMON CYCLE ================= */
+      function rnd(a, b){ return a + Math.random() * (b - a); }
+      function pick(arr){ return arr[Math.floor(Math.random() * arr.length)]; }
+
+      function daemonCycle(){
+        cycle++;
+        /* apps grow and shrink like real work */
+        for (var i = 0; i < procs.length; i++){
+          var p = procs[i];
+          if (p.state === "rest") p.demand = Math.max(80, p.demand * rnd(0.995, 1.005));
+          else {
+            var growth = p.id === inUseId ? rnd(-0.01, 0.05) : rnd(-0.02, 0.038);
+            p.demand = Math.min(2600, Math.max(70, p.demand * (1 + growth)));
+          }
+        }
+        /* now and then, a resting app is opened by the owner */
+        if (Math.random() < 0.10){
+          var sleepers = procs.filter(function(x){ return x.state === "rest"; });
+          if (sleepers.length){
+            var w = pick(sleepers);
+            w.state = "awake"; w.demand = Math.min(2400, w.demand * rnd(1.05, 1.3));
+            inUseId = w.id;
+            addLog("Opened: " + w.name + " — woken to full size (" + fmtMB(footprint(w)) + " MB).", "");
+          }
+        }
+        /* AAMO learns */
+        var iu = findProc(inUseId);
+        if (iu) iu.learned = Math.min(1, iu.learned + 0.04);
+        for (var j = 0; j < procs.length; j++){
+          if (procs[j].id !== inUseId) procs[j].learned = Math.max(0, procs[j].learned - 0.002);
+          if (procs[j].learned >= 0.5 && procs[j].learned - 0.04 < 0.5 && procs[j].id === inUseId)
+            addLog("AAMO learned: " + procs[j].name + " matters to the owner — it will be rested last. ★", "learn");
+        }
+
+        var t = totals();
+        addLog("metrics → used " + fmtMB(t.used) + " MB · pressure " + pctTxt(t.pressure) +
+               " · free " + fmtMB(t.free) + " MB", "");
+
+        /* TRINITY decides */
+        var acted = false;
+        if (t.pressure >= policies.warn && policies.compress){
+          var candidates = procs.filter(function(x){ return x.state === "awake" && x.id !== inUseId; });
+          candidates.sort(function(a, b){ return b.demand - a.demand; });
+          if (candidates.length){
+            var c = candidates[0];
+            c.state = "comp"; nActions++; acted = true;
+            addLog("policy bus → TRINITY: pressure past warning. ORDER: squeeze " + c.name +
+                   " — " + fmtMB(c.demand) + " MB held in " + fmtMB(footprint(c)) + " MB.", "warn");
+          }
+        }
+        t = totals();
+        if (t.pressure >= policies.crit && policies.rest){
+          var restable = procs.filter(function(x){ return x.state !== "rest" && !isProtected(x); });
+          restable.sort(function(a, b){ return footprint(b) - footprint(a); });
+          if (restable.length){
+            var r = restable[0];
+            var before = footprint(r);
+            r.state = "rest"; nActions++; acted = true;
+            addLog("policy bus → TRINITY: CRITICAL. ORDER: rest " + r.name +
+                   " — freed " + fmtMB(before - footprint(r)) + " MB. It sleeps, its work is safe.", "crit");
+          }
+        }
+        t = totals();
+        if (!acted && t.pressure < policies.warn - 0.10){
+          var resting = procs.filter(function(x){ return x.state === "rest"; });
+          resting.sort(function(a, b){ return a.demand - b.demand; });
+          if (resting.length && Math.random() < 0.35){
+            var wk = resting[0];
+            wk.state = "awake"; nActions++;
+            addLog("Room again — waking " + wk.name + " back to full size (" + fmtMB(footprint(wk)) + " MB).", "act");
+          }
+        }
+        renderAll();
+      }
+
+      /* ================= CONSOLE CONTROLS ================= */
+      var running = true, speedMs = 1600, timer = null;
+      function loop(){
+        if (!running) return;
+        daemonCycle();
+        timer = setTimeout(loop, speedMs);
+      }
+      var btnPlay = document.getElementById("btnPlay");
+      btnPlay.addEventListener("click", function(){
+        running = !running;
+        btnPlay.innerHTML = running ? "⏸ <span>" + T("pause") + "</span>" : "▶ <span>" + T("start") + "</span>";
+        if (running) loop();
+        else if (timer) clearTimeout(timer);
+      });
+      var speedBtns = document.querySelectorAll(".speed-btn");
+      speedBtns.forEach(function(b){
+        b.addEventListener("click", function(){
+          speedBtns.forEach(function(x){ x.classList.remove("on"); });
+          b.classList.add("on");
+          speedMs = parseInt(b.getAttribute("data-speed"), 10);
+        });
+      });
+      document.getElementById("btnHeavy").addEventListener("click", function(){
+        var heavies = [
+          { name:"a Final Cut Pro render", proc:"fcp", add:850 },
+          { name:"a big Ollama model load", proc:"ollama", add:950 },
+          { name:"a Photos library scan", proc:"photos", add:600 },
+          { name:"a Safari tab storm", proc:"safari", add:550 }
+        ];
+        var h = pick(heavies);
+        var p = findProc(h.proc);
+        p.demand = Math.min(2800, p.demand + h.add);
+        if (p.state === "rest") p.state = "awake";
+        addLog("⚠ Heavy work arrived: " + h.name + " — " + p.name + " now wants " + fmtMB(p.demand) + " MB.", "warn");
+        renderAll();
+      });
+      renderAll();
+      loop();
+
+      /* ================= PLAIN-WORD COMMANDS (forgiving) ================= */
+      function lev(a, b){
+        var m = a.length, n = b.length, d = [], i, j;
+        for (i = 0; i <= m; i++){ d[i] = [i]; }
+        for (j = 0; j <= n; j++){ d[0][j] = j; }
+        for (i = 1; i <= m; i++) for (j = 1; j <= n; j++)
+          d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+        return d[m][n];
+      }
+      function matchWord(word, targets){
+        var best = null, bestD = 99;
+        for (var i = 0; i < targets.length; i++){
+          var t = targets[i];
+          if (t.indexOf(word) >= 0 || word.indexOf(t) >= 0) return { hit: t, exact: t === word };
+          var d = lev(word, t);
+          if (d < bestD){ bestD = d; best = t; }
+        }
+        if (bestD <= 2) return { hit: best, exact: false };
+        return null;
+      }
+      function procByWord(word){
+        var names = { "final": "fcp", "cut": "fcp", "fcp": "fcp", "safari": "safari", "tabs": "safari",
+          "ollama": "ollama", "ai": "ollama", "photos": "photos", "photo": "photos", "finder": "finder",
+          "mail": "mail", "music": "music", "terminal": "term", "notes": "notes", "note": "notes", "preview": "preview" };
+        var m = matchWord(word, Object.keys(names));
+        return m ? { proc: findProc(names[m.hit]), said: m.hit, exact: m.exact } : null;
+      }
+      var cmdReply = document.getElementById("cmdReply");
+      function replyCmd(understood, answer){
+        cmdReply.innerHTML = (understood ? '<span class="understood">Understood — ' + understood + ".</span> " : "") + answer;
+        cmdReply.classList.add("show");
+      }
+      function runCommand(raw){
+        var text = (raw || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+        if (!text){ replyCmd("", "I am listening — type a plain order, like “compress” or “rest photos”."); return; }
+        var words = text.split(" ");
+        var verbs = ["compress", "squeeze", "rest", "sleep", "wake", "open", "use", "status", "free", "help"];
+        var verb = null, verbExact = true, targetWord = null;
+        for (var i = 0; i < words.length; i++){
+          var m = matchWord(words[i], verbs);
+          if (m){ verb = m.hit; verbExact = m.exact; targetWord = words[i + 1] || null; break; }
+        }
+        if (!verb){
+          /* maybe they only named an app */
+          for (var k = 0; k < words.length; k++){
+            var pm = procByWord(words[k]);
+            if (pm){ bringToFront(pm.proc.id, false); replyCmd("you meant " + pm.proc.name, "It is now in front, at full size (" + fmtMB(footprint(pm.proc)) + " MB), and AAMO is learning it."); return; }
+          }
+          replyCmd("", "I could not find that order. Try “compress”, “rest photos”, “wake final cut”, or “status”.");
+          return;
+        }
+        var meant = verbExact ? "" : "you meant “" + verb + "”";
+        if (verb === "status"){
+          var t = totals();
+          replyCmd(meant, "Memory: " + fmtMB(t.used) + " of " + fmtMB(TOTAL) + " MB in use (" + pctTxt(t.pressure) + "), " +
+            fmtMB(t.free) + " MB free. " + t.nComp + " compressed, " + t.nRest + " resting. Pressure level: " +
+            (t.pressure >= policies.crit ? "CRITICAL" : t.pressure >= policies.warn ? "WARNING" : "CALM") + ".");
+          return;
+        }
+        if (verb === "help"){
+          replyCmd(meant, "My orders: compress · rest &lt;app&gt; · wake &lt;app&gt; · open &lt;app&gt; · free memory · status. Apps: Final Cut Pro, Safari, Ollama, Photos, Finder, Mail, Music, Terminal, Notes, Preview.");
+          return;
+        }
+        if (verb === "free"){
+          daemonCycle();
+          replyCmd(meant, "I ran a full daemon cycle — squeezing and resting by the rules. Watch the bar above.");
+          return;
+        }
+        /* verb with a target app, or the biggest candidate */
+        var target = null;
+        if (targetWord){
+          var pm2 = procByWord(targetWord);
+          if (pm2){ target = pm2.proc; if (!pm2.exact) meant = "you meant “" + verb + " " + pm2.said + "”"; }
+        }
+        if (verb === "compress" || verb === "squeeze"){
+          if (!target){
+            var cs = procs.filter(function(x){ return x.state === "awake" && x.id !== inUseId; });
+            cs.sort(function(a, b){ return b.demand - a.demand; });
+            target = cs[0] || null;
+          }
+          if (target && target.state === "awake"){
+            target.state = "comp"; nActions++;
+            addLog("Your order: squeeze " + target.name + " — now held in " + fmtMB(footprint(target)) + " MB.", "act");
+            replyCmd(meant, target.name + " is squeezed: " + fmtMB(target.demand) + " MB of work held in " + fmtMB(footprint(target)) + " MB.");
+          } else replyCmd(meant, target ? target.name + " is already squeezed or resting — nothing more to squeeze." : "Nothing awake to squeeze right now.");
+          renderAll(); return;
+        }
+        if (verb === "rest" || verb === "sleep"){
+          if (!target){
+            var rs = procs.filter(function(x){ return x.state !== "rest" && !isProtected(x); });
+            rs.sort(function(a, b){ return footprint(b) - footprint(a); });
+            target = rs[0] || null;
+          }
+          if (target && isProtected(target)){ replyCmd(meant, target.name + " is protected — it is in use or AAMO has learned it matters. I will not rest it."); return; }
+          if (target && target.state !== "rest"){
+            var freed = footprint(target) - Math.round(target.demand * REST_RATIO);
+            target.state = "rest"; nActions++;
+            addLog("Your order: rest " + target.name + " — freed " + fmtMB(freed) + " MB.", "act");
+            replyCmd(meant, target.name + " is resting. Freed " + fmtMB(freed) + " MB; its work is safe and it can wake in one tap.");
+          } else replyCmd(meant, target ? target.name + " is already resting." : "Everything is already resting.");
+          renderAll(); return;
+        }
+        if (verb === "wake" || verb === "open" || verb === "use"){
+          if (!target){ replyCmd(meant, "Name the app to wake — for example “wake final cut” or “open ollama”."); return; }
+          bringToFront(target.id, false);
+          replyCmd(meant, target.name + " is awake and in front, at full size (" + fmtMB(footprint(target)) + " MB).");
+          return;
+        }
+        replyCmd("", "I heard you, but that order is not in my book yet. Try “compress”, “rest photos”, or “status”.");
+      }
+      document.getElementById("cmdBtn").addEventListener("click", function(){
+        runCommand(document.getElementById("cmdInput").value);
+      });
+      document.getElementById("cmdInput").addEventListener("keydown", function(e){
+        if (e.key === "Enter"){ e.preventDefault(); runCommand(this.value); }
+      });
+
+      /* ================= POLICIES ================= */
+      var warnSlider = document.getElementById("warnSlider");
+      var critSlider = document.getElementById("critSlider");
+      function syncPolicies(fromSlider){
+        var w = parseInt(warnSlider.value, 10);
+        var c = parseInt(critSlider.value, 10);
+        if (c <= w){ if (fromSlider === "warn"){ c = Math.min(98, w + 2); critSlider.value = c; } else { w = Math.max(50, c - 2); warnSlider.value = w; } }
+        policies.warn = w / 100; policies.crit = c / 100;
+        document.getElementById("warnVal").textContent = w;
+        document.getElementById("critVal").textContent = c;
+        renderAll();
+      }
+      warnSlider.addEventListener("input", function(){ syncPolicies("warn"); });
+      critSlider.addEventListener("input", function(){ syncPolicies("crit"); });
+
+      function wireToggle(id, key){
+        var el = document.getElementById(id);
+        el.addEventListener("click", function(){
+          policies[key] = !policies[key];
+          el.classList.toggle("on", policies[key]);
+          refreshToggleLabels();
+          renderAll();
+        });
+      }
+      function refreshToggleLabels(){
+        var map = [["tgCompress", "compress"], ["tgRest", "rest"], ["tgAamo", "aamo"]];
+        for (var i = 0; i < map.length; i++){
+          var el = document.getElementById(map[i][0]);
+          if (!el) continue;
+          var st = el.querySelector(".tstate");
+          var on = policies[map[i][1]];
+          var detail = map[i][1] === "compress" ? (lang === "jp" ? "まず圧縮します" : "compress first")
+                     : map[i][1] === "rest" ? (lang === "jp" ? "休息を許可" : "resting allowed")
+                     : (lang === "jp" ? "使用中のアプリを守ります" : "app in use is protected");
+          st.textContent = (on ? T("onWord") : T("offWord")) + " — " + detail;
+        }
+      }
+      wireToggle("tgCompress", "compress");
+      wireToggle("tgRest", "rest");
+      wireToggle("tgAamo", "aamo");
+      document.getElementById("btnPolReset").addEventListener("click", function(){
+        warnSlider.value = 75; critSlider.value = 90;
+        policies.compress = true; policies.rest = true; policies.aamo = true;
+        var ids = ["tgCompress", "tgRest", "tgAamo"];
+        for (var i = 0; i < ids.length; i++) document.getElementById(ids[i]).classList.add("on");
+        refreshToggleLabels();
+        syncPolicies("");
+      });
+      refreshToggleLabels();
+
+      /* ================= THIS DEVICE'S REAL FIGURES ================= */
+      function updateDevice(){
+        var ramEl = document.getElementById("devRam");
+        if (typeof navigator.deviceMemory === "number") ramEl.textContent = "≈ " + navigator.deviceMemory + " GB";
+        else ramEl.textContent = T("notShared");
+        var coresEl = document.getElementById("devCores");
+        coresEl.textContent = navigator.hardwareConcurrency ? String(navigator.hardwareConcurrency) : T("notShared");
+        var scrEl = document.getElementById("devScreen");
+        scrEl.textContent = screen.width + " × " + screen.height;
+        var tp = navigator.maxTouchPoints || 0;
+        document.getElementById("devScreenNote").textContent = tp > 0 ? tp + " " + T("touchPts") : T("noTouch");
+        updateHeap();
+      }
+      function updateHeap(){
+        var heapEl = document.getElementById("devHeap");
+        var barEl = document.getElementById("devHeapBar");
+        if (performance && performance.memory){
+          var usedMB = performance.memory.usedJSHeapSize / 1048576;
+          var limitMB = performance.memory.jsHeapSizeLimit / 1048576;
+          heapEl.textContent = usedMB.toFixed(1) + " MB";
+          barEl.style.width = Math.min(100, usedMB / limitMB * 100) + "%";
+          document.getElementById("devHeapNote").textContent =
+            (lang === "jp" ? "このページの上限は約 " : "This page’s ceiling here is about ") + fmtMB(limitMB) + " MB.";
+        } else {
+          heapEl.textContent = T("notShared");
+          barEl.style.width = "0%";
+        }
+      }
+      updateDevice();
+      setInterval(updateHeap, 2000);
+
+      applyLang();
+    </script>
+  </body>
+</html>
