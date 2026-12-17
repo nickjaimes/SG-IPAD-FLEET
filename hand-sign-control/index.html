@@ -1,0 +1,753 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>HAND SIGN CONTROL</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#081226; --bg2:#0b1a36; --card:#0f2247; --card2:#132c59; --panel:#0a1830;
+        --ink:#f3f6fc; --muted:#aebbd6; --faint:#7e90b5;
+        --gold:#e3b94e; --gold2:#f6da85; --goldink:#231a02;
+        --line:#2a4472; --line2:#3a5a94;
+        --red:#ff6b5e; --redbg:#3d1220; --green:#57d98d; --greenbg:#0e2f1e;
+        --blue:#5ea0ff; --shadow:0 10px 30px rgba(0,0,0,.45);
+        color-scheme:dark;
+      }
+      @media (prefers-color-scheme: light){
+        :root{
+          --bg:#dde6f2; --bg2:#cfdcee; --card:#f4f8fd; --card2:#e8eff9; --panel:#ffffff;
+          --ink:#0b1c3a; --muted:#3c4f73; --faint:#61759c;
+          --gold:#a87b12; --gold2:#8a6408; --goldink:#fff8e1;
+          --line:#b9c9e2; --line2:#8fa9cf;
+          --red:#c22e22; --redbg:#fbe3df; --green:#177245; --greenbg:#dcf2e4;
+          --blue:#1d5fc4; --shadow:0 10px 24px rgba(20,40,80,.18);
+          color-scheme:light;
+        }
+      }
+      *{ box-sizing:border-box; }
+      html{ font-size:18px; }
+      html.fs2{ font-size:20.5px; }
+      html.fs3{ font-size:23px; }
+      body{
+        margin:0; background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+        color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Segoe UI",system-ui,-apple-system,sans-serif;
+        line-height:1.5; min-height:100vh;
+      }
+      .wrap{ max-width:1180px; margin:0 auto; padding:1rem clamp(.8rem,3vw,1.6rem) 2.5rem; }
+
+      /* ---------- header ---------- */
+      header.hero{ padding:.6rem 0 1rem; }
+      .hero h1{
+        margin:.2rem 0 .3rem; font-size:2.1rem; line-height:1.12; font-weight:900; letter-spacing:.01em;
+      }
+      .hero h1 .gold{ color:var(--gold); }
+      .hero p.lede{ margin:0; font-size:1.08rem; color:var(--muted); max-width:44rem; }
+      .hero p.lede strong{ color:var(--ink); }
+      .topbar{
+        display:flex; flex-wrap:wrap; gap:.55rem; margin-top:1rem; align-items:stretch;
+      }
+      .topbar .group{
+        display:flex; gap:.4rem; align-items:center; background:var(--card); border:1px solid var(--line);
+        border-radius:.8rem; padding:.35rem;
+      }
+      .topbar .glabel{ font-size:.82rem; font-weight:700; color:var(--faint); padding:0 .35rem; letter-spacing:.04em; }
+      button{
+        font:inherit; cursor:pointer; border-radius:.65rem; border:1px solid var(--line2);
+        background:var(--card2); color:var(--ink); padding:.5rem .95rem; font-weight:700; font-size:.98rem;
+        min-height:2.75rem; min-width:2.75rem;
+      }
+      button:hover{ border-color:var(--gold); }
+      button:active{ transform:translateY(1px); }
+      button.on{ background:var(--gold); color:var(--goldink); border-color:var(--gold); }
+      button.gold{ background:var(--gold); color:var(--goldink); border-color:var(--gold); }
+      button.red{ background:var(--red); border-color:var(--red); color:#fff; }
+      button:disabled{ opacity:.45; cursor:default; }
+
+      /* ---------- layout ---------- */
+      .grid{ display:grid; grid-template-columns:1fr; gap:1rem; margin-top:.4rem; }
+      @media (min-width:920px){ .grid{ grid-template-columns:1.15fr .85fr; } }
+      section.card{
+        background:var(--card); border:1px solid var(--line); border-radius:1.1rem;
+        padding:1rem; box-shadow:var(--shadow);
+      }
+      section.card h2{
+        margin:.1rem 0 .7rem; font-size:1.02rem; letter-spacing:.09em; font-weight:800; color:var(--gold);
+        text-transform:uppercase;
+      }
+      section.card h2 .sub{ display:block; letter-spacing:0; text-transform:none; color:var(--muted); font-size:.92rem; font-weight:600; margin-top:.15rem; }
+
+      /* ---------- camera stage ---------- */
+      .stage{
+        position:relative; border-radius:.9rem; overflow:hidden; background:#000;
+        border:2px solid var(--line2); aspect-ratio:4/3;
+      }
+      .stage video, .stage canvas{
+        position:absolute; inset:0; width:100%; height:100%; object-fit:cover;
+        transform:scaleX(-1);
+      }
+      .stage .off{
+        position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+        gap:.4rem; background:radial-gradient(120% 120% at 50% 20%, #16294f 0%, #060d1e 70%); color:#dbe6fa; text-align:center; padding:1rem;
+      }
+      .stage .off .big-hand{ font-size:4.2rem; line-height:1; }
+      .stage .off p{ margin:0; font-size:1rem; color:#aebbd6; max-width:22rem; }
+      .stage .live-dot{
+        position:absolute; top:.6rem; left:.6rem; z-index:3; display:none; align-items:center; gap:.4rem;
+        background:rgba(0,0,0,.55); color:#fff; font-size:.8rem; font-weight:800; letter-spacing:.08em;
+        padding:.3rem .6rem; border-radius:2rem;
+      }
+      .stage .live-dot i{ width:.6rem; height:.6rem; border-radius:50%; background:#ff5147; display:block; animation:blink 1.2s infinite; }
+      @keyframes blink{ 50%{ opacity:.25; } }
+      @media (prefers-reduced-motion: reduce){ .stage .live-dot i{ animation:none; } }
+      .stage.live .live-dot{ display:flex; }
+      .stage.live .off{ display:none; }
+
+      .readout{
+        display:flex; align-items:center; gap:.9rem; margin-top:.9rem; background:var(--panel);
+        border:1px solid var(--line); border-radius:.9rem; padding:.7rem .9rem; min-height:5.2rem;
+      }
+      .readout .glyph{ font-size:2.9rem; line-height:1; min-width:3.4rem; text-align:center; }
+      .readout .what{ flex:1; }
+      .readout .sign-name{ font-size:1.3rem; font-weight:900; line-height:1.15; }
+      .readout .sign-act{ color:var(--muted); font-size:.98rem; }
+      .holdbar{ height:.65rem; background:var(--card2); border-radius:1rem; overflow:hidden; margin-top:.6rem; border:1px solid var(--line); }
+      .holdbar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,var(--gold),var(--gold2)); transition:width .08s linear; }
+      .holdnote{ font-size:.85rem; color:var(--faint); margin-top:.35rem; }
+      .cam-btns{ display:flex; flex-wrap:wrap; gap:.55rem; margin-top:.9rem; }
+      .cam-note{ font-size:.88rem; color:var(--muted); margin:.6rem 0 0; }
+      .cam-err{ display:none; margin-top:.7rem; background:var(--redbg); color:var(--red); border:1px solid var(--red);
+        border-radius:.7rem; padding:.6rem .8rem; font-weight:700; font-size:.95rem; }
+
+      /* ---------- deck ---------- */
+      .doors{ display:flex; flex-direction:column; gap:.55rem; }
+      .door{
+        display:flex; align-items:center; gap:.8rem; width:100%; text-align:left;
+        padding:.7rem .85rem; border-radius:.85rem; font-size:1.05rem;
+      }
+      .door svg{ flex:0 0 auto; }
+      .door .dname{ font-weight:800; }
+      .door .ddesc{ display:block; font-size:.86rem; color:var(--muted); font-weight:600; }
+      .door.sel{ border-color:var(--gold); box-shadow:0 0 0 2px var(--gold) inset; }
+      .door .chev{ margin-left:auto; color:var(--gold); font-weight:900; font-size:1.2rem; }
+      .panel{
+        margin-top:.9rem; background:var(--panel); border:1px solid var(--line); border-radius:.9rem; padding:.95rem;
+        min-height:9rem;
+      }
+      .panel h3{ margin:.1rem 0 .5rem; font-size:1.25rem; font-weight:900; }
+      .panel p{ margin:.35rem 0; }
+      .panel .empty{ color:var(--muted); }
+      .baglist{ list-style:none; margin:.4rem 0; padding:0; display:grid; grid-template-columns:1fr 1fr; gap:.4rem .8rem; }
+      .baglist li{ background:var(--card2); border:1px solid var(--line); border-radius:.6rem; padding:.45rem .6rem; font-weight:700; font-size:.95rem; }
+      .steps{ margin:.3rem 0 .3rem 1.3rem; padding:0; }
+      .steps li{ margin:.3rem 0; font-weight:600; }
+      .callrow{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin-top:.6rem; }
+      a.call{
+        display:block; text-align:center; text-decoration:none; border-radius:.8rem; padding:.8rem .4rem;
+        font-weight:900; font-size:1.15rem; min-height:3.4rem;
+      }
+      a.call.police{ background:var(--blue); color:#fff; }
+      a.call.fire{ background:var(--red); color:#fff; }
+      a.call small{ display:block; font-size:.85rem; font-weight:700; opacity:.92; }
+      .safe-msg{
+        background:var(--greenbg); border:1px solid var(--green); color:var(--ink); border-radius:.7rem;
+        padding:.7rem .8rem; font-weight:700; margin:.5rem 0;
+      }
+      .stop-banner{
+        display:none; margin-top:.9rem; background:var(--red); color:#fff; border-radius:.9rem;
+        padding:.8rem 1rem; font-weight:900; font-size:1.3rem; text-align:center; letter-spacing:.06em;
+      }
+      .stop-banner.show{ display:block; }
+      .log{ list-style:none; margin:.8rem 0 0; padding:0; max-height:10.5rem; overflow:auto; }
+      .log li{ border-top:1px solid var(--line); padding:.42rem .1rem; font-size:.94rem; display:flex; gap:.6rem; }
+      .log li time{ color:var(--faint); font-size:.82rem; font-weight:700; padding-top:.15rem; white-space:nowrap; }
+      .log li b{ color:var(--gold); }
+
+      /* ---------- practice / trainer / guide ---------- */
+      .wide{ margin-top:1rem; }
+      .signrow{ display:grid; grid-template-columns:repeat(auto-fit,minmax(9.2rem,1fr)); gap:.6rem; }
+      .signbtn{
+        display:flex; flex-direction:column; align-items:center; gap:.15rem; padding:.8rem .5rem .7rem;
+        border-radius:.9rem; font-size:1rem;
+      }
+      .signbtn .g{ font-size:2.5rem; line-height:1.1; }
+      .signbtn .n{ font-weight:900; }
+      .signbtn .a{ font-size:.84rem; color:var(--muted); font-weight:700; }
+      .signbtn.on{ background:var(--gold); color:var(--goldink); border-color:var(--gold); }
+      .signbtn.on .a{ color:var(--goldink); }
+      .trainer-box{ display:flex; flex-wrap:wrap; gap:1rem; align-items:center; }
+      .trainer-target{
+        flex:0 0 auto; width:8.2rem; height:8.2rem; border-radius:1rem; border:2px dashed var(--gold);
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.1rem; background:var(--panel);
+      }
+      .trainer-target .g{ font-size:3.4rem; line-height:1; }
+      .trainer-target .n{ font-weight:900; font-size:.95rem; text-align:center; padding:0 .3rem; }
+      .trainer-info{ flex:1; min-width:14rem; }
+      .trainer-info p{ margin:.25rem 0; }
+      .score{ font-size:1.35rem; font-weight:900; }
+      .score span{ color:var(--gold); }
+      .guide{ display:grid; grid-template-columns:repeat(auto-fit,minmax(13.5rem,1fr)); gap:.7rem; }
+      .gcard{ background:var(--panel); border:1px solid var(--line); border-radius:.9rem; padding:.9rem; }
+      .gcard .g{ font-size:2.6rem; line-height:1; }
+      .gcard h3{ margin:.45rem 0 .2rem; font-size:1.12rem; font-weight:900; }
+      .gcard .does{ color:var(--gold); font-weight:800; font-size:.95rem; }
+      .gcard p{ margin:.35rem 0 0; color:var(--muted); font-size:.95rem; }
+      .why p{ margin:.3rem 0; font-size:1.02rem; }
+      .why strong{ color:var(--gold); }
+      footer{ margin-top:1.6rem; color:var(--faint); font-size:.88rem; text-align:center; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="hero">
+        <h1>HAND SIGN <span class="gold">CONTROL</span></h1>
+        <p class="lede" data-t="lede"><strong>Your hand is the remote.</strong> Show a sign to the camera — the screen obeys. No touching, even with wet, dirty, gloved hands, or hands that are holding something.</p>
+        <div class="topbar">
+          <div class="group" role="group" aria-label="Language">
+            <span class="glabel" data-t="langLabel">LANGUAGE</span>
+            <button id="langEn" class="on" type="button">ENGLISH</button>
+            <button id="langJa" type="button">日本語</button>
+          </div>
+          <div class="group" role="group" aria-label="Text size">
+            <span class="glabel" data-t="sizeLabel">TEXT SIZE</span>
+            <button id="sizeBtn" type="button">BIG</button>
+          </div>
+          <div class="group" role="group" aria-label="Sound">
+            <span class="glabel" data-t="soundLabel">SOUND</span>
+            <button id="soundBtn" class="on" type="button" data-t="soundOn">ON</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="grid">
+        <!-- CAMERA -->
+        <section class="card" aria-label="Camera">
+          <h2><span data-t="camTitle">Camera — the watching eye</span>
+            <span class="sub" data-t="camSub">Hold a sign in front of the camera. Keep it still until the gold bar fills — then it fires.</span>
+          </h2>
+          <div class="stage" id="stage">
+            <video id="video" playsinline muted></video>
+            <canvas id="overlay"></canvas>
+            <div class="live-dot"><i></i>LIVE</div>
+            <div class="off" id="stageOff">
+              <div class="big-hand" aria-hidden="true">✋</div>
+              <p data-t="camOff">The camera is off. Tap START CAMERA below, or use the practice signs under the stage — they work with no camera at all.</p>
+            </div>
+          </div>
+          <div class="readout" aria-live="polite">
+            <div class="glyph" id="detGlyph">—</div>
+            <div class="what">
+              <div class="sign-name" id="detName" data-t="detNone">No sign yet</div>
+              <div class="sign-act" id="detAct" data-t="detNoneSub">Show your hand to the camera, or tap a practice sign.</div>
+            </div>
+          </div>
+          <div class="holdbar" aria-hidden="true"><i id="holdFill"></i></div>
+          <div class="holdnote" data-t="holdNote">Hold the sign steady — a short hold stops accidents.</div>
+          <div class="cam-btns">
+            <button id="camStart" class="gold" type="button" data-t="camStart">▶ START CAMERA</button>
+            <button id="camStop" type="button" disabled data-t="camStop">■ STOP CAMERA</button>
+          </div>
+          <p class="cam-note" data-t="camNote">Your camera picture is read right here on this device — it is never sent anywhere.</p>
+          <div class="cam-err" id="camErr"></div>
+        </section>
+
+        <!-- CONTROL DECK -->
+        <section class="card" aria-label="Control deck">
+          <h2><span data-t="deckTitle">Control deck — Guardian doors</span>
+            <span class="sub" data-t="deckSub">👉 next door · ✌️ back · 👍 open · ✋ stop · ✊ SOS</span>
+          </h2>
+          <div class="doors" id="doors"></div>
+          <div class="stop-banner" id="stopBanner">✋ STOP</div>
+          <div class="panel" id="doorPanel"></div>
+          <h2 style="margin-top:1rem;"><span data-t="logTitle">What your hand did</span></h2>
+          <ul class="log" id="log"></ul>
+        </section>
+      </div>
+
+      <!-- PRACTICE -->
+      <section class="card wide" aria-label="Practice signs">
+        <h2><span data-t="pracTitle">Practice signs — no camera needed</span>
+          <span class="sub" data-t="pracSub">Tap a sign and the deck obeys, exactly as if the camera saw your hand. Good for learning, and good on any device.</span>
+        </h2>
+        <div class="signrow" id="signRow"></div>
+      </section>
+
+      <!-- TRAINER -->
+      <section class="card wide" aria-label="Sign trainer">
+        <h2><span data-t="trainTitle">Sign trainer</span>
+          <span class="sub" data-t="trainSub">The trainer calls a sign — you answer with your hand (or a practice tap). Ten right answers finishes the round.</span>
+        </h2>
+        <div class="trainer-box">
+          <div class="trainer-target">
+            <div class="g" id="trGlyph">✋</div>
+            <div class="n" id="trName">STOP</div>
+          </div>
+          <div class="trainer-info">
+            <p class="score"><span data-t="scoreWord">Score</span>: <span id="trScore">0</span> / 10</p>
+            <p id="trMsg" data-t="trainReady">Press START and show the sign in the box.</p>
+            <div class="cam-btns">
+              <button id="trStart" class="gold" type="button" data-t="trainStart">START TRAINER</button>
+              <button id="trReset" type="button" data-t="trainReset">RESET</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- GUIDE -->
+      <section class="card wide" aria-label="Sign guide">
+        <h2><span data-t="guideTitle">The five signs</span>
+          <span class="sub" data-t="guideSub">Big, plain signs — the same language rescue teams and families already use with their hands.</span>
+        </h2>
+        <div class="guide" id="guide"></div>
+      </section>
+
+      <!-- WHY -->
+      <section class="card wide why" aria-label="Why hand signs">
+        <h2><span data-t="whyTitle">Why hands?</span></h2>
+        <p data-t="whyBody">In a disaster, hands are rarely free and clean — they are <strong>wet, muddy, gloved, bandaged, or holding a child, a bag, a light</strong>. A screen that must be touched fails exactly when it is needed most. A screen that <strong>watches your hand</strong> still obeys. That is why HAND SIGN CONTROL was designed as a feature of the Guardian family: show the sign, and help moves.</p>
+      </section>
+
+      <footer data-t="foot">HAND SIGN CONTROL — a Guardian family work. Built to be read by big eyes, on a phone, a computer, or the big TV.</footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js"></script>
+    <script>
+    "use strict";
+    /* ================= DATA ================= */
+    var SIGNS = {
+      palm:  { glyph:"✋", en:"STOP",      ja:"ストップ",   actEn:"Stop — close the open door",        actJa:"ストップ — 開いたドアを閉じる", howEn:"Open your whole hand to the camera, all five fingers spread wide.", howJa:"手のひらをカメラに向け、5本の指を大きく広げます。" },
+      thumb: { glyph:"👍", en:"YES · OPEN", ja:"はい・開く", actEn:"Yes — open the chosen door",       actJa:"はい — 選んだドアを開く",     howEn:"Close your fingers into a fist and point your thumb straight up.", howJa:"指を閉じてこぶしにし、親指をまっすぐ上に向けます。" },
+      point: { glyph:"👉", en:"NEXT",      ja:"次へ",       actEn:"Move to the next door",              actJa:"次のドアへ進む",             howEn:"Point with your index finger only. Keep the other fingers closed.", howJa:"人差し指だけを伸ばして指さします。他の指は閉じます。" },
+      peace: { glyph:"✌️", en:"BACK",     ja:"もどる",     actEn:"Go back to the door before",         actJa:"前のドアへもどる",           howEn:"Hold up two fingers in a V — index and middle — like a peace sign.", howJa:"人差し指と中指の2本をVの字に立てます。" },
+      fist:  { glyph:"✊", en:"SOS",       ja:"SOS・助けて", actEn:"SOS — open the emergency door now", actJa:"SOS — 救急のドアを今すぐ開く", howEn:"Close your hand into a tight fist. The universal sign: I need help.", howJa:"手を固く握ってこぶしにします。助けを求める合図です。" }
+    };
+    var SIGN_ORDER = ["palm","thumb","point","peace","fist"];
+
+    var DOORS = [
+      { id:"home", icon:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b94e" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.6-3 7.8-7 10-4-2.2-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>',
+        en:"SAFEWAY GUARDIAN", ja:"SAFEWAY GUARDIAN", dEn:"The flagship — home door", dJa:"旗艦 — ホームのドア" },
+      { id:"bag", icon:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b94e" stroke-width="1.8"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+        en:"GO-BAG", ja:"防災バッグ", dEn:"What to grab when you run", dJa:"逃げるとき持つもの" },
+      { id:"evac", icon:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b94e" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg>',
+        en:"EVACUATION", ja:"避難", dEn:"The way out, step by step", dJa:"出口への道順" },
+      { id:"safe", icon:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#57d98d" stroke-width="1.8"><path d="M12 20s-7-4.3-9-9c-1.2-2.9.6-6 3.6-6C9 5 12 8 12 8s3-3 5.4-3c3 0 4.8 3.1 3.6 6-2 4.7-9 9-9 9z"/></svg>',
+        en:"I'M SAFE", ja:"無事です", dEn:"Tell your family you are alive", dJa:"家族に無事を知らせる" },
+      { id:"sos", icon:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#ff6b5e" stroke-width="1.8"><path d="M12 4L2.5 20h19z"/><path d="M12 10v4M12 17.2v.3"/></svg>',
+        en:"SOS — EMERGENCY", ja:"SOS — 緊急", dEn:"Police 110 · Fire & ambulance 119", dJa:"警察 110 ・ 消防・救急 119" }
+    ];
+
+    var BAG_EN = ["Water — 2 litres a person","Food for 3 days","Torch + spare batteries","Radio","Medicine you take daily","Copies of ID & insurance","Cash — small notes & coins","Phone charger & battery","Whistle","Towel, masks, gloves","Warm clothes","This list, on paper"];
+    var BAG_JA = ["水 — 1人2リットル","3日分の食料","懐中電灯と予備電池","ラジオ","毎日飲む薬","身分証・保険証のコピー","現金 — 小銭と小額紙幣","充電器とモバイル電池","ホイッスル","タオル・マスク・手袋","暖かい服","このリスト（紙）"];
+    var EVAC_EN = ["Stay calm. Check the people beside you first.","Take the go-bag. Leave heavy things behind.","Use the stairs — never the elevator.","Follow the signs to open ground, away from walls and glass.","Once outside, do not go back in for things.","Tell family you are safe — use the I'M SAFE door."];
+    var EVAC_JA = ["落ち着いて。まず隣の人の無事を確かめます。","防災バッグを持ちます。重い物は置いていきます。","階段を使います — エレベーターは絶対に使いません。","壁やガラスから離れ、広い場所へ進みます。","外に出たら、物を取りに戻りません。","「無事です」のドアで家族に知らせます。"];
+
+    var T = {
+      en:{ langLabel:"LANGUAGE", sizeLabel:"TEXT SIZE", soundLabel:"SOUND", soundOn:"ON", soundOff:"OFF",
+        lede:"<strong>Your hand is the remote.</strong> Show a sign to the camera — the screen obeys. No touching, even with wet, dirty, gloved hands, or hands that are holding something.",
+        camTitle:"Camera — the watching eye", camSub:"Hold a sign in front of the camera. Keep it still until the gold bar fills — then it fires.",
+        camOff:"The camera is off. Tap START CAMERA below, or use the practice signs under the stage — they work with no camera at all.",
+        detNone:"No sign yet", detNoneSub:"Show your hand to the camera, or tap a practice sign.",
+        holdNote:"Hold the sign steady — a short hold stops accidents.",
+        camStart:"▶ START CAMERA", camStop:"■ STOP CAMERA",
+        camNote:"Your camera picture is read right here on this device — it is never sent anywhere.",
+        deckTitle:"Control deck — Guardian doors", deckSub:"👉 next door · ✌️ back · 👍 open · ✋ stop · ✊ SOS",
+        logTitle:"What your hand did",
+        pracTitle:"Practice signs — no camera needed", pracSub:"Tap a sign and the deck obeys, exactly as if the camera saw your hand. Good for learning, and good on any device.",
+        trainTitle:"Sign trainer", trainSub:"The trainer calls a sign — you answer with your hand (or a practice tap). Ten right answers finishes the round.",
+        scoreWord:"Score", trainReady:"Press START and show the sign in the box.", trainStart:"START TRAINER", trainReset:"RESET",
+        guideTitle:"The five signs", guideSub:"Big, plain signs — the same language rescue teams and families already use with their hands.",
+        whyTitle:"Why hands?",
+        whyBody:"In a disaster, hands are rarely free and clean — they are <strong>wet, muddy, gloved, bandaged, or holding a child, a bag, a light</strong>. A screen that must be touched fails exactly when it is needed most. A screen that <strong>watches your hand</strong> still obeys. That is why HAND SIGN CONTROL was designed as a feature of the Guardian family: show the sign, and help moves.",
+        foot:"HAND SIGN CONTROL — a Guardian family work. Built to be read by big eyes, on a phone, a computer, or the big TV.",
+        sizes:["BIG","BIGGER","BIGGEST"],
+        panelEmpty:"No door is open. Choose a door with 👉 NEXT and ✌️ BACK, then open it with 👍 YES.",
+        homeBody:"The Guardian watches over daily life and disaster alike: weather, evacuation, the go-bag, and the words your family waits to hear — I'M SAFE. Here, your hand drives it all. No touch needed.",
+        bagTitle:"GO-BAG — grab and go", evacTitle:"EVACUATION — step by step",
+        safeTitle:"I'M SAFE — tell them now", safeMsg:"I am safe. I am not hurt. I will contact you again soon. — sent with HAND SIGN CONTROL",
+        copyBtn:"COPY THE MESSAGE", copied:"Copied ✓ — now paste it into any message app.",
+        sosTitle:"SOS — EMERGENCY CALLS (JAPAN)", sosBody:"Tap a number to call. Speak slowly. Say where you are first.",
+        police:"POLICE", fire:"FIRE · AMBULANCE",
+        logStart:"Camera started — watching for your hand.", logStop:"Camera stopped.",
+        logNext:"NEXT — moved to ", logBack:"BACK — moved to ", logOpen:"OPENED ", logStopSign:"STOP — door closed.", logSos:"SOS — emergency door opened!",
+        detHold:"Hold it steady…", detFired:"Fired!",
+        camErrDenied:"The camera did not open. Your browser may have refused it, or another app is using it. The practice signs below still work fully.",
+        camErrLib:"The hand-reading library could not load (it needs the internet once). The practice signs below still work fully.",
+        camErrNone:"This device or browser has no camera we can use. The practice signs below still work fully.",
+        trainGo:"Show this sign: ", trainGood:"Correct! Next sign…", trainDone:"ROUND COMPLETE — 10 of 10. Your hands speak clearly, Captain.", trainWrong:"That was ", trainWrong2:" — the trainer waits for ",
+        sizesNote:"" },
+      ja:{ langLabel:"言語", sizeLabel:"文字の大きさ", soundLabel:"音", soundOn:"オン", soundOff:"オフ",
+        lede:"<strong>あなたの手がリモコンです。</strong> カメラにサインを見せると、画面が従います。手が濡れていても、汚れていても、手袋でも、物を持っていても大丈夫です。",
+        camTitle:"カメラ — 見つめる目", camSub:"カメラの前でサインを保ちます。金のバーがいっぱいになるまで静止すると、実行されます。",
+        camOff:"カメラはオフです。下の「カメラ開始」を押すか、ステージ下の練習サインをお使いください — カメラなしで動きます。",
+        detNone:"まだサインがありません", detNoneSub:"カメラに手を見せるか、練習サインを押してください。",
+        holdNote:"サインを静止させてください — 短い静止が誤作動を防ぎます。",
+        camStart:"▶ カメラ開始", camStop:"■ カメラ停止",
+        camNote:"カメラの映像はこの端末の中だけで読み取られます — どこにも送信されません。",
+        deckTitle:"コントロールデッキ — ガーディアンのドア", deckSub:"👉 次へ · ✌️ もどる · 👍 開く · ✋ ストップ · ✊ SOS",
+        logTitle:"あなたの手が行ったこと",
+        pracTitle:"練習サイン — カメラ不要", pracSub:"サインを押すと、カメラが見たときと同じようにデッキが動きます。学習にも、どの端末でも使えます。",
+        trainTitle:"サイン・トレーナー", trainSub:"トレーナーがサインを出します — 手（または練習タップ）で答えてください。10問正解で1ラウンド完了です。",
+        scoreWord:"スコア", trainReady:"「開始」を押して、箱の中のサインを見せてください。", trainStart:"トレーナー開始", trainReset:"リセット",
+        guideTitle:"5つのサイン", guideSub:"大きくて分かりやすいサイン — 救助隊や家族が手で使うのと同じ言葉です。",
+        whyTitle:"なぜ手なのか？",
+        whyBody:"災害のとき、手が自由で清潔なことはまれです — <strong>濡れて、泥だらけで、手袋をしていて、包帯をしていて、子どもやバッグやライトを持っています</strong>。触らなければならない画面は、最も必要なときに使えません。<strong>あなたの手を見つめる画面</strong>は、それでも従います。だからHAND SIGN CONTROLはガーディアン家の機能として生まれました。サインを見せれば、助けが動きます。",
+        foot:"HAND SIGN CONTROL — ガーディアン家の作品。大きな目で読めるように、スマホでも、パソコンでも、大画面テレビでも。",
+        sizes:["大","特大","最大"],
+        panelEmpty:"ドアは開いていません。👉次へ と ✌️もどる でドアを選び、👍はい で開いてください。",
+        homeBody:"ガーディアンは日常と災害の両方を見守ります：天気、避難、防災バッグ、そして家族が待ち望む言葉 —「無事です」。ここでは、あなたの手がすべてを動かします。触れる必要はありません。",
+        bagTitle:"防災バッグ — 持って逃げる", evacTitle:"避難 — 一歩ずつ",
+        safeTitle:"無事です — 今すぐ知らせよう", safeMsg:"私は無事です。けがはありません。また連絡します。— HAND SIGN CONTROL より",
+        copyBtn:"メッセージをコピー", copied:"コピーしました ✓ — メッセージアプリに貼ってください。",
+        sosTitle:"SOS — 緊急電話（日本）", sosBody:"番号を押すと電話がかかります。ゆっくり話し、まず場所を伝えてください。",
+        police:"警察", fire:"消防・救急",
+        logStart:"カメラ開始 — あなたの手を見ています。", logStop:"カメラ停止。",
+        logNext:"次へ — ", logBack:"もどる — ", logOpen:"開きました：", logStopSign:"ストップ — ドアを閉じました。", logSos:"SOS — 緊急ドアを開きました！",
+        detHold:"そのまま静止…", detFired:"実行！",
+        camErrDenied:"カメラが開きませんでした。ブラウザが拒否したか、他のアプリが使用中かもしれません。下の練習サインはそのまま使えます。",
+        camErrLib:"手を読むライブラリを読み込めませんでした（最初にインターネットが必要です）。下の練習サインは使えます。",
+        camErrNone:"この端末・ブラウザでは使えるカメラがありません。下の練習サインは使えます。",
+        trainGo:"このサインを見せてください：", trainGood:"正解！次のサイン…", trainDone:"ラウンド完了 — 10問中10問。あなたの手ははっきり語ります、キャプテン。", trainWrong:"それは ", trainWrong2:" でした — トレーナーは次を待っています：",
+        sizesNote:"" }
+    };
+
+    /* ================= STATE ================= */
+    var lang = "en", sizeIdx = 0, soundOn = true;
+    var selDoor = 0, openDoorId = null;
+    var HOLD_MS = 850;
+    var audioCtx = null;
+
+    function $(id){ return document.getElementById(id); }
+    function t(k){ return T[lang][k]; }
+    function signName(id){ return lang === "ja" ? SIGNS[id].ja : SIGNS[id].en; }
+    function signAct(id){ return lang === "ja" ? SIGNS[id].actJa : SIGNS[id].actEn; }
+    function doorName(d){ return lang === "ja" ? d.ja : d.en; }
+
+    function beep(freq, dur){
+      if(!soundOn) return;
+      try{
+        if(!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if(audioCtx.state === "suspended") audioCtx.resume();
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.frequency.value = freq || 660; o.type = "sine";
+        g.gain.setValueAtTime(0.12, audioCtx.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (dur || 0.15));
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(); o.stop(audioCtx.currentTime + (dur || 0.15));
+      }catch(e){}
+    }
+
+    function nowTime(){
+      var d = new Date();
+      function p(n){ return (n < 10 ? "0" : "") + n; }
+      return p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+    }
+    function log(msg){
+      var li = document.createElement("li");
+      li.innerHTML = "<time>" + nowTime() + "</time><span>" + msg + "</span>";
+      var ul = $("log");
+      ul.insertBefore(li, ul.firstChild);
+      while(ul.children.length > 14) ul.removeChild(ul.lastChild);
+    }
+
+    /* ================= DECK ================= */
+    function doorIconSvg(d){ return d.icon; }
+    function renderDoors(){
+      var box = $("doors"); box.innerHTML = "";
+      DOORS.forEach(function(d, i){
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "door" + (i === selDoor ? " sel" : "");
+        b.innerHTML = doorIconSvg(d) + '<span><span class="dname">' + doorName(d) + '</span>' +
+          '<span class="ddesc">' + (lang === "ja" ? d.dJa : d.dEn) + '</span></span>' +
+          (openDoorId === d.id ? '<span class="chev">●</span>' : '<span class="chev">›</span>');
+        b.addEventListener("click", function(){ selDoor = i; openDoor(d.id); renderDoors(); });
+        box.appendChild(b);
+      });
+    }
+    function renderPanel(){
+      var p = $("doorPanel");
+      if(!openDoorId){ p.innerHTML = '<p class="empty">' + t("panelEmpty") + "</p>"; return; }
+      if(openDoorId === "home"){
+        p.innerHTML = "<h3>SAFEWAY GUARDIAN</h3><p>" + t("homeBody") + "</p>";
+      } else if(openDoorId === "bag"){
+        var items = (lang === "ja" ? BAG_JA : BAG_EN).map(function(x){ return "<li>" + x + "</li>"; }).join("");
+        p.innerHTML = "<h3>" + t("bagTitle") + '</h3><ul class="baglist">' + items + "</ul>";
+      } else if(openDoorId === "evac"){
+        var steps = (lang === "ja" ? EVAC_JA : EVAC_EN).map(function(x){ return "<li>" + x + "</li>"; }).join("");
+        p.innerHTML = "<h3>" + t("evacTitle") + '</h3><ol class="steps">' + steps + "</ol>";
+      } else if(openDoorId === "safe"){
+        p.innerHTML = "<h3>" + t("safeTitle") + '</h3><div class="safe-msg" id="safeMsg">' + t("safeMsg") + "</div>" +
+          '<button type="button" class="gold" id="copySafe">' + t("copyBtn") + '</button><p id="copyNote"></p>';
+        $("copySafe").addEventListener("click", function(){
+          var txt = t("safeMsg");
+          function done(){ $("copyNote").textContent = t("copied"); }
+          if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(txt).then(done, done); }
+          else{
+            var ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta);
+            ta.select(); try{ document.execCommand("copy"); }catch(e){} document.body.removeChild(ta); done();
+          }
+        });
+      } else if(openDoorId === "sos"){
+        p.innerHTML = "<h3>" + t("sosTitle") + "</h3><p>" + t("sosBody") + "</p>" +
+          '<div class="callrow">' +
+          '<a class="call police" href="tel:110">110<small>' + t("police") + '</small></a>' +
+          '<a class="call fire" href="tel:119">119<small>' + t("fire") + '</small></a></div>';
+      }
+    }
+    function openDoor(id){
+      openDoorId = id;
+      for(var i = 0; i < DOORS.length; i++) if(DOORS[i].id === id) selDoor = i;
+      $("stopBanner").className = "stop-banner";
+      renderDoors(); renderPanel();
+    }
+
+    /* ================= GESTURE ACTIONS ================= */
+    function setReadout(glyph, name, act){
+      $("detGlyph").textContent = glyph;
+      $("detName").textContent = name;
+      $("detAct").textContent = act;
+    }
+    function fireGesture(id, source){
+      var s = SIGNS[id];
+      setReadout(s.glyph, signName(id), t("detFired") + " " + signAct(id));
+      document.querySelectorAll(".signbtn").forEach(function(b){
+        b.classList.toggle("on", b.getAttribute("data-sign") === id);
+      });
+      if(id === "point"){
+        selDoor = (selDoor + 1) % DOORS.length;
+        beep(620, .12);
+        log("<b>" + s.glyph + " " + signName(id) + "</b> — " + t("logNext") + doorName(DOORS[selDoor]));
+      } else if(id === "peace"){
+        selDoor = (selDoor - 1 + DOORS.length) % DOORS.length;
+        beep(520, .12);
+        log("<b>" + s.glyph + " " + signName(id) + "</b> — " + t("logBack") + doorName(DOORS[selDoor]));
+      } else if(id === "thumb"){
+        openDoor(DOORS[selDoor].id);
+        beep(760, .18);
+        log("<b>" + s.glyph + " " + signName(id) + "</b> — " + t("logOpen") + doorName(DOORS[selDoor]));
+      } else if(id === "palm"){
+        openDoorId = null;
+        $("stopBanner").className = "stop-banner show";
+        beep(330, .25);
+        log("<b>" + s.glyph + " " + signName(id) + "</b> — " + t("logStopSign"));
+        renderDoors(); renderPanel();
+      } else if(id === "fist"){
+        openDoor("sos");
+        beep(180, .4); setTimeout(function(){ beep(180, .4); }, 220);
+        log("<b>" + s.glyph + " " + signName(id) + "</b> — " + t("logSos"));
+      }
+      if(id !== "palm") $("stopBanner").className = "stop-banner";
+      if(id === "point" || id === "peace"){ renderDoors(); }
+      trainerAnswer(id);
+    }
+
+    /* ================= PRACTICE ================= */
+    function renderPractice(){
+      var row = $("signRow"); row.innerHTML = "";
+      SIGN_ORDER.forEach(function(id){
+        var s = SIGNS[id];
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "signbtn"; b.setAttribute("data-sign", id);
+        b.innerHTML = '<span class="g">' + s.glyph + '</span><span class="n">' + signName(id) + '</span><span class="a">' + signAct(id) + "</span>";
+        b.addEventListener("click", function(){
+          setReadout(s.glyph, signName(id), signAct(id));
+          fireGesture(id, "tap");
+        });
+        row.appendChild(b);
+      });
+    }
+    function renderGuide(){
+      var g = $("guide"); g.innerHTML = "";
+      SIGN_ORDER.forEach(function(id){
+        var s = SIGNS[id];
+        var d = document.createElement("div"); d.className = "gcard";
+        d.innerHTML = '<div class="g">' + s.glyph + "</div><h3>" + signName(id) + '</h3><div class="does">' +
+          signAct(id) + "</div><p>" + (lang === "ja" ? s.howJa : s.howEn) + "</p>";
+        g.appendChild(d);
+      });
+    }
+
+    /* ================= TRAINER ================= */
+    var trActive = false, trScore = 0, trTarget = "palm", trLock = false;
+    function trNewTarget(){
+      var pool = SIGN_ORDER.filter(function(x){ return x !== trTarget; });
+      trTarget = pool[Math.floor(Math.random() * pool.length)];
+      $("trGlyph").textContent = SIGNS[trTarget].glyph;
+      $("trName").textContent = signName(trTarget);
+      $("trMsg").textContent = t("trainGo") + signName(trTarget) + " " + SIGNS[trTarget].glyph;
+    }
+    function trainerAnswer(id){
+      if(!trActive || trLock) return;
+      if(id === trTarget){
+        trScore++; $("trScore").textContent = trScore;
+        beep(880, .15); setTimeout(function(){ beep(1180, .2); }, 130);
+        if(trScore >= 10){
+          trActive = false; $("trMsg").textContent = t("trainDone");
+          $("trStart").textContent = t("trainStart");
+        } else {
+          $("trMsg").textContent = t("trainGood");
+          trLock = true;
+          setTimeout(function(){ trLock = false; if(trActive) trNewTarget(); }, 650);
+        }
+      } else {
+        $("trMsg").textContent = t("trainWrong") + signName(id) + t("trainWrong2") + signName(trTarget) + " " + SIGNS[trTarget].glyph;
+      }
+    }
+    $("trStart").addEventListener("click", function(){
+      trActive = true; trScore = 0; $("trScore").textContent = "0"; trLock = false;
+      trTarget = ""; trNewTarget();
+    });
+    $("trReset").addEventListener("click", function(){
+      trActive = false; trScore = 0; $("trScore").textContent = "0";
+      $("trGlyph").textContent = "✋"; $("trName").textContent = signName("palm");
+      $("trMsg").textContent = t("trainReady");
+    });
+
+    /* ================= LANGUAGE / SIZE / SOUND ================= */
+    function applyLang(){
+      document.documentElement.lang = (lang === "ja" ? "ja" : "en");
+      document.querySelectorAll("[data-t]").forEach(function(el){
+        var k = el.getAttribute("data-t");
+        if(T[lang][k] != null) el.innerHTML = T[lang][k];
+      });
+      $("langEn").classList.toggle("on", lang === "en");
+      $("langJa").classList.toggle("on", lang === "ja");
+      $("sizeBtn").textContent = T[lang].sizes[sizeIdx];
+      $("soundBtn").textContent = soundOn ? t("soundOn") : t("soundOff");
+      renderDoors(); renderPanel(); renderPractice(); renderGuide();
+      if(!trActive && trScore === 0){ $("trName").textContent = signName("palm"); $("trMsg").textContent = t("trainReady"); }
+      else if(trActive){ $("trName").textContent = signName(trTarget); }
+    }
+    $("langEn").addEventListener("click", function(){ lang = "en"; applyLang(); });
+    $("langJa").addEventListener("click", function(){ lang = "ja"; applyLang(); });
+    $("sizeBtn").addEventListener("click", function(){
+      sizeIdx = (sizeIdx + 1) % 3;
+      document.documentElement.className = sizeIdx === 1 ? "fs2" : (sizeIdx === 2 ? "fs3" : "");
+      $("sizeBtn").textContent = T[lang].sizes[sizeIdx];
+      beep(700, .08);
+    });
+    $("soundBtn").addEventListener("click", function(){
+      soundOn = !soundOn;
+      $("soundBtn").classList.toggle("on", soundOn);
+      $("soundBtn").textContent = soundOn ? t("soundOn") : t("soundOff");
+      if(soundOn) beep(700, .1);
+    });
+
+    /* ================= HAND READING (MediaPipe) ================= */
+    var video = $("video"), canvas = $("overlay"), ctx = canvas.getContext("2d");
+    var mpCamera = null, mpHands = null, camLive = false;
+    var candGesture = null, candSince = 0, candFired = false;
+
+    function dist(a, b){ var dx = a.x - b.x, dy = a.y - b.y; return Math.sqrt(dx * dx + dy * dy); }
+    function fingerUp(lm, tip, pip){ return dist(lm[tip], lm[0]) > dist(lm[pip], lm[0]) * 1.14; }
+
+    function classify(lm){
+      var idx = fingerUp(lm, 8, 6), mid = fingerUp(lm, 12, 10),
+          rng = fingerUp(lm, 16, 14), pky = fingerUp(lm, 20, 18);
+      var thumbOut = dist(lm[4], lm[17]) > dist(lm[3], lm[17]) * 1.12 && dist(lm[4], lm[0]) > dist(lm[2], lm[0]) * 1.05;
+      var thumbUp = thumbOut && lm[4].y < lm[0].y - 0.08;
+      var count = (idx ? 1 : 0) + (mid ? 1 : 0) + (rng ? 1 : 0) + (pky ? 1 : 0);
+      if(count === 4) return "palm";
+      if(idx && mid && !rng && !pky) return "peace";
+      if(idx && !mid && !rng && !pky) return "point";
+      if(count === 0 && thumbUp) return "thumb";
+      if(count === 0 && !thumbUp) return "fist";
+      return null;
+    }
+
+    function onResults(res){
+      ctx.save();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      var gesture = null;
+      if(res.multiHandLandmarks && res.multiHandLandmarks.length){
+        var lm = res.multiHandLandmarks[0];
+        if(window.drawConnectors && window.HAND_CONNECTIONS){
+          window.drawConnectors(ctx, lm, window.HAND_CONNECTIONS, { color:"#e3b94e", lineWidth:3 });
+          window.drawLandmarks(ctx, lm, { color:"#f6da85", lineWidth:1, radius:3 });
+        } else {
+          ctx.fillStyle = "#f6da85";
+          lm.forEach(function(p){ ctx.beginPath(); ctx.arc(p.x * canvas.width, p.y * canvas.height, 3, 0, 7); ctx.fill(); });
+        }
+        gesture = classify(lm);
+      }
+      ctx.restore();
+
+      var now = performance.now();
+      if(gesture){
+        var s = SIGNS[gesture];
+        if(gesture !== candGesture){ candGesture = gesture; candSince = now; candFired = false; }
+        var held = now - candSince;
+        $("holdFill").style.width = Math.min(100, held / HOLD_MS * 100) + "%";
+        if(!candFired){
+          setReadout(s.glyph, signName(gesture), t("detHold") + " " + signAct(gesture));
+          if(held >= HOLD_MS){ candFired = true; fireGesture(gesture, "camera"); }
+        }
+      } else {
+        candGesture = null; candFired = false;
+        $("holdFill").style.width = "0%";
+        if(camLive) setReadout("—", t("detNone"), t("detNoneSub"));
+      }
+    }
+
+    function showCamErr(msg){
+      var e = $("camErr"); e.textContent = msg; e.style.display = "block";
+    }
+    function hideCamErr(){ $("camErr").style.display = "none"; }
+
+    $("camStart").addEventListener("click", function(){
+      hideCamErr();
+      if(typeof Hands === "undefined" || typeof Camera === "undefined"){ showCamErr(t("camErrLib")); return; }
+      if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ showCamErr(t("camErrNone")); return; }
+      try{
+        if(!mpHands){
+          mpHands = new Hands({ locateFile: function(f){ return "https://cdn.jsdelivr.net/npm/@mediapipe/hands/" + f; } });
+          mpHands.setOptions({ maxNumHands: 1, modelComplexity: 0, minDetectionConfidence: 0.6, minTrackingConfidence: 0.5 });
+          mpHands.onResults(onResults);
+        }
+        if(!mpCamera){
+          mpCamera = new Camera(video, {
+            onFrame: function(){ return mpHands.send({ image: video }); },
+            width: 640, height: 480
+          });
+        }
+        mpCamera.start().then(function(){
+          camLive = true;
+          $("stage").classList.add("live");
+          $("camStart").disabled = true; $("camStop").disabled = false;
+          if(video.videoWidth){ canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+          log(t("logStart")); beep(700, .12);
+        }).catch(function(){ showCamErr(t("camErrDenied")); });
+        video.addEventListener("loadedmetadata", function(){
+          if(video.videoWidth){ canvas.width = video.videoWidth; canvas.height = video.videoHeight; }
+        });
+      }catch(e){ showCamErr(t("camErrDenied")); }
+    });
+    $("camStop").addEventListener("click", function(){
+      try{ if(mpCamera) mpCamera.stop(); }catch(e){}
+      if(video.srcObject){ video.srcObject.getTracks().forEach(function(tr){ tr.stop(); }); video.srcObject = null; }
+      camLive = false;
+      $("stage").classList.remove("live");
+      $("camStart").disabled = false; $("camStop").disabled = true;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      $("holdFill").style.width = "0%";
+      setReadout("—", t("detNone"), t("detNoneSub"));
+      log(t("logStop"));
+    });
+
+    /* ================= INIT ================= */
+    renderDoors(); renderPanel(); renderPractice(); renderGuide();
+    applyLang();
+    </script>
+  </body>
+</html>
