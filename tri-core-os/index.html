@@ -7,6 +7,7 @@
 <link rel="icon" href="data:," />
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>TRI-CORE OS</title>
+<script>try{if(window.localStorage&&localStorage.getItem("tri-core-weak-signal")==="on"){document.documentElement.className="weak";}}catch(e){}</script>
 <style>
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
@@ -301,6 +302,54 @@
   #chainpanel { font-size: 20px; }
   .lawline { text-align: center; font-size: 22px; font-weight: 800; color: #ffd97a; letter-spacing: 1px; margin: 20px 0 6px 0; }
 
+  /* ---------- weak-signal switch + light mode ---------- */
+  #weakrow { display: flex; flex-wrap: wrap; align-items: center; padding: 2px 12px 6px 12px; }
+  .wsw {
+    display: flex; align-items: center; background: #111d4d; color: #eef1ff;
+    border: 2px solid #33407c; border-radius: 14px; padding: 8px 14px; cursor: pointer; min-height: 52px;
+  }
+  .wsw-track { width: 56px; height: 30px; border-radius: 15px; background: #1a2450; border: 2px solid #33407c; position: relative; margin-right: 10px; flex: none; }
+  .wsw-knob { position: absolute; top: 2px; left: 2px; width: 22px; height: 22px; border-radius: 50%; background: #8d99c9; }
+  .wsw.on { border-color: #f2c14e; }
+  .wsw.on .wsw-track { background: #3a2c05; border-color: #f2c14e; }
+  .wsw.on .wsw-knob { left: 28px; background: #f2c14e; }
+  .wsw-lab { font-size: 19px; font-weight: 800; letter-spacing: 1px; }
+  .wsw-state { font-size: 18px; font-weight: 800; color: #ffd97a; margin-left: 10px; }
+  .weakline { font-size: 18px; color: #aab4e0; margin: 4px 0 4px 12px; flex: 1 1 240px; }
+  .weaksaved { font-size: 18px; font-weight: 700; color: #7dffb0; margin-left: 12px; display: none; }
+  .bootweak { margin-top: 26px; }
+  .bootweak .wsw { margin: 0 auto; }
+  .bootweak .weakline { margin: 10px auto 0 auto; max-width: 560px; flex: none; }
+  html.weak * { animation: none !important; transition: none !important; }
+  html.weak img.heavy { display: none !important; }
+
+  /* ---------- server gate ---------- */
+  .tile.cs { border-top: 6px solid #5c9dff; }
+  #serverwalk { display: flex; flex-wrap: wrap; margin: 0 -7px; }
+  #serverwalk .stagecard { cursor: default; }
+  .stagecard.dest { border-color: #ffd97a; background: #2a2005; box-shadow: 0 0 18px 2px rgba(242,193,78,.45); }
+  .stagecard .sdest { color: #f2c14e; font-size: 18px; font-weight: 800; letter-spacing: 1px; display: block; margin-top: 4px; }
+  .servercard { background: #0d173d; border: 2px solid #b98a1e; border-radius: 16px; padding: 18px; margin: 0 0 18px 0; }
+  .servercard h3 { font-size: 24px; margin: 0 0 8px 0; color: #ffd97a; }
+  .servercard p { font-size: 19px; margin: 0; }
+  .founderquote { font-size: 22px; color: #ffd97a; font-style: italic; margin: 0; }
+  .founderattr { font-size: 16px; color: #aab4e0; margin: 10px 0 0 0; }
+
+  /* ---------- fusion bench ---------- */
+  #benchroots { display: flex; flex-wrap: wrap; margin: 0 -7px 8px -7px; }
+  .benchcard {
+    flex: 1 1 180px; margin: 7px; background: #0d173d; border: 3px solid #26336e;
+    border-radius: 16px; color: #eef1ff; padding: 16px; text-align: center; cursor: pointer; min-height: 100px;
+  }
+  .benchcard .bic { font-size: 34px; display: block; }
+  .benchcard .bname { font-size: 20px; font-weight: 800; display: block; margin-top: 4px; }
+  .benchcard .bchosen { display: none; font-size: 18px; font-weight: 800; color: #050b24; background: #f2c14e; border-radius: 10px; padding: 3px 10px; margin-top: 8px; }
+  .benchcard.sel { border-color: #f2c14e; box-shadow: 0 0 0 3px #f2c14e; background: #16224f; }
+  .benchcard.sel .bchosen { display: inline-block; }
+  #composeBtn { width: 100%; font-size: 23px; padding: 16px; margin: 6px 0 14px 0; }
+  #composeBtn.quiet { background: #111d4d; color: #8d99c9; border: 2px solid #33407c; cursor: default; }
+  #benchout { display: flex; flex-wrap: wrap; margin: 0 -7px; }
+
   @media (max-width: 560px) {
     #brand { font-size: 22px; }
     #boot h1 { font-size: 40px; }
@@ -326,6 +375,11 @@
   </div>
   <button id="enterBtn" data-k="tapEnter">TAP TO ENTER</button>
   <p class="honest" data-k="honesty">TRI-CORE OS is architected around three intelligences and operates on conventional devices; no quantum or photonic hardware is claimed.</p>
+  <div class="bootweak">
+    <button class="wsw" data-wsw type="button"><span class="wsw-track"><span class="wsw-knob"></span></span><span class="wsw-lab" data-k="weakLabel">WEAK SIGNAL — LIGHT MODE</span><span class="wsw-state" data-wstate>OFF</span></button>
+    <p class="weakline" data-k="weakLine">For slow connections: films rest as posters, pages travel light. Print stays big.</p>
+    <span class="weaksaved" data-wsaved data-k="weakSaved">✓ Saved on this device</span>
+  </div>
 </div>
 
 <!-- FIXED CHROME -->
@@ -342,6 +396,11 @@
       <button class="langbtn active" id="langEn">ENGLISH</button>
       <button class="langbtn" id="langJp">日本語</button>
     </div>
+  </div>
+  <div id="weakrow">
+    <button class="wsw" data-wsw type="button"><span class="wsw-track"><span class="wsw-knob"></span></span><span class="wsw-lab" data-k="weakLabel">WEAK SIGNAL — LIGHT MODE</span><span class="wsw-state" data-wstate>OFF</span></button>
+    <p class="weakline" data-k="weakLine">For slow connections: films rest as posters, pages travel light. Print stays big.</p>
+    <span class="weaksaved" data-wsaved data-k="weakSaved">✓ Saved on this device</span>
   </div>
   <div id="guardian">
     <a class="gbtn police" href="tel:110" data-k="police">🚓 POLICE 110</a>
@@ -447,6 +506,13 @@
     <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
     <h2 class="roomtitle" style="color:#ff9d5c;" data-k="fusTitle">⚛️ TRIAD FUSION CHAMBER</h2>
     <p class="roomsub" data-k="fusSub">A chamber without counterpart. Select a root intelligence, and all three cores engage it simultaneously.</p>
+    <div class="panel" style="border-color:#ff9d5c;">
+      <h3 style="color:#ff9d5c;" data-k="benchTitle">THE FUSION BENCH — COMPOSE A FUSION</h3>
+      <p style="font-size:19px;margin:0 0 12px 0;" data-k="benchSub">Tap two root intelligences, then compose. The chamber builds the pair's fusion path — what it sees, how it moves, what it builds.</p>
+      <div id="benchroots"></div>
+      <button class="bigbtn quiet" id="composeBtn" data-k="composeBtn">⚛️ COMPOSE THE FUSION</button>
+      <div id="benchout"></div>
+    </div>
     <div class="panel" style="border-color:#2e8f57;">
       <p style="font-size:19px;margin:0;" data-k="fusMindLine">TRI-CORE-LLM, the resident mind, presents the work of the three cores within this chamber.</p>
       <button class="doorlink ghost" id="toMind" data-k="fusMindBtn" style="border:none;cursor:pointer;">🧠 OPEN THE RESIDENT MIND</button>
@@ -460,6 +526,7 @@
     <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
     <h2 class="roomtitle" style="color:#7dffb0;" data-k="mindTitle">🧠 TRI-CORE-LLM — THE RESIDENT MIND</h2>
     <p class="roomsub" data-k="mindLabel">TRI-CORE-LLM serves as the design mind of TRI-CORE OS — a curriculum-based mind prepared from the founder's design documents. No trained model is claimed.</p>
+    <p class="roomsub" data-k="mindStanding">🎓 TRI-CORE-LLM · 🌱 TRAINEE standing · Cycle 1: 1 of 6 drills passed (Honesty ✓) · Student № 18 of the QUENNE Crew Training Facility, enrolled December 17, 2026</p>
     <p class="roomsub" data-k="mindSub">The mind responds solely from the knowledge contained within this system — the root intelligences and the verified facts of the fleet — and responds in three modes simultaneously: EXACT · MANY PATHS · LIGHT.</p>
     <div id="mindqs"></div>
     <div id="mindanswer"></div>
@@ -472,7 +539,23 @@
     <p class="roomsub" data-k="chainSub">The founder's pathway, tracing how every work in the fleet comes into being. Select a stage to open it.</p>
     <div id="chainroad"></div>
     <div class="panel" id="chainpanel" style="margin-top:16px;"></div>
+    <p style="font-size:19px;" data-k="chainOnward">The road does not end here. The final stage stands as a room of its own — continue to Room 7, THE SERVER GATE, where the chain stands complete.</p>
+    <button class="doorlink ghost" id="toServer" data-k="chainOnwardBtn" style="border:none;cursor:pointer;">🖥️ ENTER ROOM 7 — THE SERVER GATE</button>
     <p class="lawline" data-k="lawLine">EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE.</p>
+  </section>
+
+  <!-- ROOM 7: THE SERVER GATE -->
+  <section class="screen" id="scr-server">
+    <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
+    <h2 class="roomtitle gold" data-k="srvTitle">🖥️ THE SERVER GATE — THE FINAL STAGE</h2>
+    <p class="roomsub" data-k="srvSub">The Creation Chain, completed. Walk the whole road — the Server is its destination, and its gate stands open.</p>
+    <div id="serverwalk"></div>
+    <div class="panel" style="margin-top:16px;">
+      <p class="founderquote" data-k="srvQuote">"I created only four servers, because I understood, looking down the line of the platform, that the final stage is the easiest to create."</p>
+      <p class="founderattr" data-k="srvAttr">— Nick Santiago, December 17, 2026 · his words, polished for presentation</p>
+    </div>
+    <p class="honestline" data-k="srvHonest" style="margin:0 0 16px 0;">These doors open each work's own repository — its public home.</p>
+    <div id="servercards"></div>
   </section>
 </main>
 
@@ -520,10 +603,24 @@ var I18N = {
   fusMindBtn: {en:"🧠 OPEN THE RESIDENT MIND", jp:"🧠 常駐の心を開く"},
   mindTitle: {en:"🧠 TRI-CORE-LLM — THE RESIDENT MIND", jp:"🧠 TRI-CORE-LLM ― 常駐の心"},
   mindLabel: {en:"TRI-CORE-LLM serves as the design mind of TRI-CORE OS — a curriculum-based mind prepared from the founder's design documents. No trained model is claimed.", jp:"TRI-CORE-LLM は TRI-CORE OS の設計の心です ― 創設者の設計文書から用意されたカリキュラムの心。訓練されたモデルであるとは主張しません。"},
+  mindStanding: {en:"🎓 TRI-CORE-LLM · 🌱 TRAINEE standing · Cycle 1: 1 of 6 drills passed (Honesty ✓) · Student № 18 of the QUENNE Crew Training Facility, enrolled December 17, 2026", jp:"🎓 TRI-CORE-LLM · 🌱 訓練生 · サイクル1：6つのドリルのうち1つ合格（正直さ ✓）· QUENNE Crew Training Facility 学生 № 18、2026年12月17日入学"},
   mindSub: {en:"The mind responds solely from the knowledge contained within this system — the root intelligences and the verified facts of the fleet — and responds in three modes simultaneously: EXACT · MANY PATHS · LIGHT.", jp:"この心は、この OS の中にあるもの ― 根の知性と艦隊の真の事実 ― だけから答えます。そして一度に三つの方法で答えます：正確 · 多くの道 · 光。"},
   chainTitle: {en:"🛤️ THE CREATION CHAIN — THE LIVING PANEL", jp:"🛤️ 創造の鎖 ― 生きたパネル"},
   chainSub: {en:"The founder's pathway, tracing how every work in the fleet comes into being. Select a stage to open it.", jp:"創設者の道：艦隊のすべての作品がどう生まれるか。ステージをタップして開いてください。"},
-  lawLine: {en:"EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE.", jp:"EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE."}
+  lawLine: {en:"EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE.", jp:"EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE."},
+  weakLabel: {en:"WEAK SIGNAL — LIGHT MODE", jp:"弱い電波 ― 軽量モード"},
+  weakLine: {en:"For slow connections: films rest as posters, pages travel light. Print stays big.", jp:"遅い回線のために：映像はポスターで休み、ページは軽く旅します。文字の大きさはそのままです。"},
+  weakSaved: {en:"✓ Saved on this device", jp:"✓ この端末に保存しました"},
+  benchTitle: {en:"THE FUSION BENCH — COMPOSE A FUSION", jp:"融合ベンチ ― 融合を作る"},
+  benchSub: {en:"Tap two root intelligences, then compose. The chamber builds the pair's fusion path — what it sees, how it moves, what it builds.", jp:"根の知性を二つタップしてから、作ってください。この部屋はその二つの融合の道を作ります ― 何が見えるか、どう動くか、何を作るか。"},
+  composeBtn: {en:"⚛️ COMPOSE THE FUSION", jp:"⚛️ 融合を作る"},
+  chainOnward: {en:"The road does not end here. The final stage stands as a room of its own — continue to Room 7, THE SERVER GATE, where the chain stands complete.", jp:"道はここで終わりません。最終段階は、それ自身の部屋として立っています ― 第7の部屋、サーバー・ゲートへ進んでください。そこで鎖は完成します。"},
+  chainOnwardBtn: {en:"🖥️ ENTER ROOM 7 — THE SERVER GATE", jp:"🖥️ 第7の部屋 ― サーバー・ゲートへ入る"},
+  srvTitle: {en:"🖥️ THE SERVER GATE — THE FINAL STAGE", jp:"🖥️ サーバー・ゲート ― 最終段階"},
+  srvSub: {en:"The Creation Chain, completed. Walk the whole road — the Server is its destination, and its gate stands open.", jp:"創造の鎖が完成しました。道全体を歩いてください ― サーバーはその終点であり、その門は開いています。"},
+  srvQuote: {en:"\"I created only four servers, because I understood, looking down the line of the platform, that the final stage is the easiest to create.\"", jp:"サーバーは4つだけ作りました。プラットフォームの流れを見渡せば、最終段階こそ最も作りやすいと分かっていたからです。"},
+  srvAttr: {en:"— Nick Santiago, December 17, 2026 · his words, polished for presentation", jp:"— Nick Santiago、2026年12月17日 · 彼の言葉を、発表のために整えたもの"},
+  srvHonest: {en:"These doors open each work's own repository — its public home.", jp:"これらのドアは、それぞれの作品自身のリポジトリ ― 公開の家 ― を開きます。"}
 };
 
 var TILES = [
@@ -532,7 +629,8 @@ var TILES = [
   {room:"photonic", cls:"cp", icon:"💡", name:{en:"PHOTONIC CORE", jp:"フォトニック・コア"}, desc:{en:"The light desk — the films and the illuminated road.", jp:"光のデスク ― 映画と光る道。"}},
   {room:"fusion", cls:"cf", icon:"⚛️", name:{en:"TRIAD FUSION CHAMBER", jp:"三位一体 融合チャンバー"}, desc:{en:"One root intelligence, engaged by all three cores at once.", jp:"一つの根に、三つのコアが一度に働く。"}},
   {room:"mind", cls:"cm", icon:"🧠", name:{en:"TRI-CORE-LLM", jp:"TRI-CORE-LLM"}, desc:{en:"The resident mind — responding in three modes at once.", jp:"常駐の心 ― 一度に三つの方法で答える。"}},
-  {room:"chain", cls:"cc", icon:"🛤️", name:{en:"THE CREATION CHAIN", jp:"創造の鎖"}, desc:{en:"The living pathway from intelligence to server.", jp:"知性からサーバーへ ― 生きた道。"}}
+  {room:"chain", cls:"cc", icon:"🛤️", name:{en:"THE CREATION CHAIN", jp:"創造の鎖"}, desc:{en:"The living pathway from intelligence to server.", jp:"知性からサーバーへ ― 生きた道。"}},
+  {room:"server", cls:"cs", icon:"🖥️", name:{en:"THE SERVER GATE", jp:"サーバー・ゲート"}, desc:{en:"The Creation Chain completed — the final stage, and its four true servers.", jp:"創造の鎖の完成 ― 最終段階と、その4つの真のサーバー。"}}
 ];
 
 var DOCK = [
@@ -659,6 +757,41 @@ var LAMPS = [
 
 var SERVER_QUOTE = "only 4 server I created because I know by looking downline platform it's easy the create the final stage";
 
+var SERVERS = [
+  {name:"PENTARCHON-SERVER-AI-OS", url:"https://github.com/nickjaimes/PENTARCHON-SERVER-AI-OS",
+   line:{en:"AI-native server operating system for intelligent infrastructure, built for governed autonomy from silicon to wisdom", jp:"知的なインフラのためのAIネイティブなサーバーオペレーティングシステムです。シリコンから知恵まで、管理された自律性のために作られています。"}},
+  {name:"QUENNE-MED-SERVER-AI-OS", url:"https://github.com/nickjaimes/QUENNE-MED-SERVER-AI-OS",
+   line:{en:"A server operating system that provides a research foundation for medical AI with quantum and neuromorphic capabilities.", jp:"量子とニューロモーフィックの力を持ち、医療AIの研究の土台を提供するサーバー用オペレーティングシステムです。"}},
+  {name:"QUANTUM-6G-SERVER-AI-OS", url:"https://github.com/nickjaimes/QUANTUM-6G-SERVER-AI-OS",
+   line:{en:"A server operating system that schedules work across quantum processors, 6G networking and AI cores.", jp:"量子プロセッサ、6G ネットワーク、AI コアにわたって作業をスケジュールするサーバー用オペレーティングシステムです。"}},
+  {name:"TRIFORM-INTELLIGENCE-SERVER-OS", url:"https://github.com/nickjaimes/TRIFORM-INTELLIGENCE-SERVER-OS",
+   line:{en:"Forms a quantum-advanced server operating system on the Stallion, Crow and Ant intelligence layers", jp:"Stallion、Crow、Ant の知能の層の上に、量子で先進的なサーバーオペレーティングシステムを作ります。"}}
+];
+
+/* fusion bench: root indexes ROOTS (0 crow, 1 stallion, 2 ant, 3 turmite, 4 coronavirus reversed) */
+var BENCH = [
+  {root:0,
+   sees:{en:"The crow sees how things connect — tool use, social learning and causal reasoning: what causes what, and what can be used.", jp:"カラスは物事のつながりを見ます ― 道具の使用、社会的な学習、因果の推論。何が何を引き起こすか、何が使えるかを見ます。"},
+   moves:{en:"It moves in four phases — Collect, Reason, Optimize, Weigh — gathering first, judging last.", jp:"4つの段階で動きます ― Collect（集める）、Reason（考える）、Optimize（最適化する）、Weigh（量る）。まず集め、最後に量ります。"},
+   builds:{en:"It builds problem-solving methods — and a defense, CROW-CYBER-DEFENSE — and lessons that teach problem-solving with the crow as teacher.", jp:"問題を解く方法を作ります ― そして防御 CROW-CYBER-DEFENSE を作り、カラスを先生として問題解決を教えるレッスンを作ります。"}},
+  {root:1,
+   sees:{en:"The stallion sees the field as territory and rank — a hierarchy in which competition and rank guide the search.", jp:"種馬は野を縄張りと順位として見ます ― 競争と順位が探索を導く階層として見ます。"},
+   moves:{en:"It moves by ranked search — the strong lead; better configurations are bred (STALLION_BREED) and harm is prevented (STALLION_CARE).", jp:"順位による探索で動きます ― 強い者が導き、より良い構成が育てられ（STALLION_BREED）、害は予防されます（STALLION_CARE）。"},
+   builds:{en:"It builds SG Stallion OS — a high-performance engine for national-scale AI, cyber defense, disaster response, finance, health and robotics.", jp:"SG Stallion OS を作ります ― 国家規模の AI、サイバー防衛、災害対応、金融、健康、ロボットのための高性能エンジンです。"}},
+  {root:2,
+   sees:{en:"The ant sees the colony and the scent trail — many small workers, shared work, and no single leader.", jp:"アリは群れと匂いの道を見ます ― 多くの小さな働き手、共同の仕事、そしてボスは一人もいません。"},
+   moves:{en:"It moves along scent trails — each worker lays a path and follows the paths of others, until the swarm moves as one.", jp:"匂いの道に沿って動きます ― それぞれの働き手が道を作り、他の道をたどり、やがて群れは一つとして動きます。"},
+   builds:{en:"It builds frameworks across many domains — healthcare colonies, CLIMATE-ANT climate paths, and swarm coordination.", jp:"多くの分野にわたる枠組みを作ります ― 医療の群れ、CLIMATE-ANT の気候の道、群れの連携です。"}},
+  {root:3,
+   sees:{en:"The turmite sees one cell of a shared grid at a time — its colour — and from tiny rules, complex emergent patterns grow.", jp:"ターミットは共有の格子のセルを一度に一つ見ます ― その色を見ます ― そして小さなルールから、複雑な創発パターンが育ちます。"},
+   moves:{en:"It moves one step at a time — read the colour, turn, flip the colour, move — following trails across the grid.", jp:"一歩ずつ動きます ― 色を読み、向きを変え、色を反転し、進む ― 格子の上の道をたどります。"},
+   builds:{en:"It builds TURMITE-ALGORITHM — simulations across 2D and 3D grids with genetic search — and TURMITE-LLM, a language model built from pheromone trails.", jp:"TURMITE-ALGORITHM を作ります ― 2D と 3D の格子にわたるシミュレーションと遺伝的探索 ― そしてフェロモンの道から作られた言語モデル TURMITE-LLM を作ります。"}},
+  {root:4,
+   sees:{en:"Read in reverse, the virus shows how it behaves — its hidden reservoirs — and the reversed understanding becomes the defense.", jp:"逆から読むと、ウイルスはその振る舞いと隠れた貯蔵庫を見せます ― そして逆転した理解が防御になります。"},
+   moves:{en:"It moves backwards — from the problem toward its source — mapping the hidden reservoirs on the way.", jp:"後ろ向きに動きます ― 問題からその源へ ― 途中で隠れた貯蔵庫を地図にします。"},
+   builds:{en:"It builds preparation: the Corona Protocol, a response system for disease outbreaks, and the Corona Crystalline Matrix — one language for virus behaviour and economic recovery. It educates and prepares; it never diagnoses.", jp:"備えを作ります：病気の発生に答える対応システム Corona Protocol と、ウイルスの行動と経済の回復のための一つの言語 Corona Crystalline Matrix です。教育と備えのためであり、診断は決してしません。"}}
+];
+
 var ROOTS = [
   {id:"crow", icon:"🐦‍⬛", name:{en:"CROW", jp:"CROW（カラス）"},
    facts:{en:"C.R.O.W. — Cognitively Robust Optimization & Wisdom: a four-phase method — Collect, Reason, Optimize, Weigh — derived from crow intelligence: tool use, social learning and causal reasoning.", jp:"C.R.O.W. ― Cognitively Robust Optimization & Wisdom：4つの段階の方法 ― Collect（集める）、Reason（考える）、Optimize（最適化する）、Weigh（量る）― カラスの知性から生まれました：道具の使用、社会的な学習、因果の推論。"},
@@ -761,7 +894,14 @@ var UI = {
   openDoor:{en:"OPEN THE DOOR →", jp:"扉を開く →"},
   pickRoot:{en:"Select a root above to awaken all three cores.", jp:"上の根をタップすると、三つのコアが目覚めます。"},
   tapStage:{en:"Select a stage above to open it.", jp:"上のステージをタップして開いてください。"},
-  tapLamp:{en:"Select a lamp above.", jp:"上のランプをタップしてください。"}
+  tapLamp:{en:"Select a lamp above.", jp:"上のランプをタップしてください。"},
+  destTag:{en:"★ THE DESTINATION", jp:"★ 終点"},
+  chosenLab:{en:"✓ CHOSEN", jp:"✓ 選択済み"},
+  watchFilm:{en:"🎬 WATCH THE FILM", jp:"🎬 映画を見る"},
+  fusPath:{en:"THE FUSION PATH", jp:"融合の道"},
+  fusSees:{en:"👁 WHAT THE PAIR SEES", jp:"👁 二つが見えるもの"},
+  fusMoves:{en:"🌀 HOW IT MOVES", jp:"🌀 その動き方"},
+  fusBuilds:{en:"🏗 WHAT IT BUILDS", jp:"🏗 それが作るもの"}
 };
 </script>
 
@@ -779,14 +919,19 @@ function tickClock(){
 setInterval(tickClock, 1000); tickClock();
 
 /* ---------- boot ---------- */
-setTimeout(function(){ el("bl-b").className = "blight lit"; }, 500);
-setTimeout(function(){ el("bl-q").className = "blight lit"; }, 1200);
-setTimeout(function(){ el("bl-p").className = "blight lit"; }, 1900);
-setTimeout(function(){ el("enterBtn").style.display = "inline-block"; }, 2300);
+if (document.documentElement.className.indexOf("weak") >= 0){
+  el("bl-b").className = "blight lit"; el("bl-q").className = "blight lit"; el("bl-p").className = "blight lit";
+  el("enterBtn").style.display = "inline-block";
+} else {
+  setTimeout(function(){ el("bl-b").className = "blight lit"; }, 500);
+  setTimeout(function(){ el("bl-q").className = "blight lit"; }, 1200);
+  setTimeout(function(){ el("bl-p").className = "blight lit"; }, 1900);
+  setTimeout(function(){ el("enterBtn").style.display = "inline-block"; }, 2300);
+}
 el("enterBtn").onclick = function(){ el("boot").style.display = "none"; showScreen("desktop"); syncSpacer(); };
 
 /* ---------- screens + core meter ---------- */
-var METER = { desktop:["b","q","p"], binary:["b"], quantum:["q"], photonic:["p"], fusion:["b","q","p"], mind:["b","q","p"], chain:["b","q","p"] };
+var METER = { desktop:["b","q","p"], binary:["b"], quantum:["q"], photonic:["p"], fusion:["b","q","p"], mind:["b","q","p"], chain:["b","q","p"], server:["b","q","p"] };
 function showScreen(name){
   var screens = document.querySelectorAll(".screen"), i;
   for (i=0;i<screens.length;i++){ screens[i].className = "screen"; }
@@ -801,6 +946,7 @@ function showScreen(name){
 var backs = document.querySelectorAll("[data-back]");
 for (var bi=0; bi<backs.length; bi++){ backs[bi].onclick = function(){ showScreen("desktop"); }; }
 el("toMind").onclick = function(){ showScreen("mind"); };
+el("toServer").onclick = function(){ showScreen("server"); };
 
 /* ---------- language ---------- */
 function applyStatic(){
@@ -819,6 +965,8 @@ function setLang(l){
   renderTiles(); renderDock(); renderLedger(); renderConvs(true);
   renderQuantum(); renderFilmsText(); renderLamps(true);
   renderRoots(); renderMindQs(); renderChain();
+  renderServerWalk(); renderServers(); renderBench();
+  if (benchDone) drawFusion();
   syncSpacer();
 }
 el("langEn").onclick = function(){ setLang("en"); };
@@ -1011,14 +1159,20 @@ function renderPaths(){
 
 /* ---------- photonic room: films ---------- */
 function renderFilms(){
-  var h = "";
+  var weak = isWeak(), h = "";
   for (var i=0;i<FILMS.length;i++){
     var f = FILMS[i];
-    h += '<div class="filmcard"><h3 id="film-t-'+i+'">'+esc(T(f.title))+'</h3><p class="fdur" id="film-d-'+i+'">'+esc(T(f.dur))+'</p>'
-      + '<div class="poster" data-film="'+i+'"><span class="play">▶</span><span class="pt">'+esc(T(UI.playFilm))+'</span></div>'
-      + '<video id="film-v-'+i+'" preload="none" controls playsinline></video></div>';
+    h += '<div class="filmcard"><h3 id="film-t-'+i+'">'+esc(T(f.title))+'</h3><p class="fdur" id="film-d-'+i+'">'+esc(T(f.dur))+'</p>';
+    if (weak){
+      h += '<div class="poster"><span class="play">▶</span><span class="pt">'+esc(T(f.title))+'</span></div>'
+        + '<a class="doorlink" href="'+f.src+'" target="_blank" rel="noopener">'+esc(T(UI.watchFilm))+'</a></div>';
+    } else {
+      h += '<div class="poster" data-film="'+i+'"><span class="play">▶</span><span class="pt">'+esc(T(UI.playFilm))+'</span></div>'
+        + '<video id="film-v-'+i+'" preload="none" controls playsinline></video></div>';
+    }
   }
   el("films").innerHTML = h;
+  if (weak) return;
   var posters = el("films").querySelectorAll(".poster");
   for (var j=0;j<posters.length;j++){
     posters[j].onclick = function(){
@@ -1164,11 +1318,95 @@ function renderChain(){
     : '<p style="margin:0;">'+esc(T(UI.tapStage))+'</p>';
 }
 
+/* ---------- weak-signal switch ---------- */
+function isWeak(){ return document.documentElement.className.indexOf("weak") >= 0; }
+function renderWeakSwitches(){
+  var on = isWeak(), i;
+  var btns = document.querySelectorAll("[data-wsw]");
+  for (i=0;i<btns.length;i++){ btns[i].className = "wsw" + (on ? " on" : ""); btns[i].setAttribute("aria-pressed", on ? "true" : "false"); }
+  var sts = document.querySelectorAll("[data-wstate]");
+  for (i=0;i<sts.length;i++){ sts[i].textContent = on ? "ON" : "OFF"; }
+}
+var weakSaveTimer = null;
+function setWeak(on){
+  var h = document.documentElement;
+  if (on){ if (!isWeak()) h.className = (h.className ? h.className + " " : "") + "weak"; }
+  else { h.className = h.className.replace(/(^|\s)weak(\s|$)/g, " ").replace(/^\s+|\s+$/g, ""); }
+  try { localStorage.setItem("tri-core-weak-signal", on ? "on" : "off"); } catch(e){}
+  renderWeakSwitches();
+  renderFilms();
+  var notes = document.querySelectorAll("[data-wsaved]"), i;
+  for (i=0;i<notes.length;i++){ notes[i].style.display = "inline"; }
+  if (weakSaveTimer) clearTimeout(weakSaveTimer);
+  weakSaveTimer = setTimeout(function(){
+    var n2 = document.querySelectorAll("[data-wsaved]");
+    for (var j=0;j<n2.length;j++){ n2[j].style.display = "none"; }
+    syncSpacer();
+  }, 2600);
+  syncSpacer();
+}
+var wswBtns = document.querySelectorAll("[data-wsw]");
+for (var wi=0; wi<wswBtns.length; wi++){ wswBtns[wi].onclick = function(){ setWeak(!isWeak()); }; }
+
+/* ---------- server gate room ---------- */
+function renderServerWalk(){
+  var h = "";
+  for (var i=0;i<6;i++){
+    var c = CHAIN[i], dest = (i===5);
+    h += '<div class="stagecard'+(dest ? " dest" : "")+'"><span class="snum">STAGE '+(i+1)+'</span><span class="sname">'+esc(T(c.name))+'</span><span class="scount">'+esc(T(c.count))+'</span>'
+      + (dest ? '<span class="sdest">'+esc(T(UI.destTag))+'</span>' : '') + '</div>';
+  }
+  el("serverwalk").innerHTML = h;
+}
+function renderServers(){
+  var h = "";
+  for (var i=0;i<SERVERS.length;i++){
+    var s = SERVERS[i];
+    h += '<div class="servercard"><h3>'+esc(s.name)+'</h3><p>'+esc(T(s.line))+'</p><a class="doorlink" href="'+s.url+'" target="_blank" rel="noopener">'+esc(T(UI.openDoor))+'</a></div>';
+  }
+  el("servercards").innerHTML = h;
+}
+
+/* ---------- fusion bench ---------- */
+var benchSel = [], benchDone = false;
+function renderBench(){
+  var h = "";
+  for (var i=0;i<BENCH.length;i++){
+    var r = ROOTS[BENCH[i].root], sel = benchSel.indexOf(i) >= 0;
+    h += '<button class="benchcard'+(sel ? " sel" : "")+'" data-bench="'+i+'"><span class="bic">'+r.icon+'</span><span class="bname">'+esc(T(r.name))+'</span><span class="bchosen">'+esc(T(UI.chosenLab))+'</span></button>';
+  }
+  el("benchroots").innerHTML = h;
+  var cards = el("benchroots").querySelectorAll(".benchcard");
+  for (var j=0;j<cards.length;j++){ cards[j].onclick = function(){ benchTap(parseInt(this.getAttribute("data-bench"),10)); }; }
+  el("composeBtn").className = "bigbtn" + (benchSel.length===2 ? "" : " quiet");
+}
+function benchTap(idx){
+  var pos = benchSel.indexOf(idx);
+  if (pos >= 0){ benchSel.splice(pos,1); }
+  else { benchSel.push(idx); if (benchSel.length > 2) benchSel.shift(); }
+  benchDone = false;
+  el("benchout").innerHTML = "";
+  renderBench();
+}
+function drawFusion(){
+  var a = BENCH[benchSel[0]], b = BENCH[benchSel[1]];
+  var ra = ROOTS[a.root], rb = ROOTS[b.root];
+  var h = '<div class="fuspanel" style="flex:1 1 100%;margin:7px;border:2px solid #ff9d5c;"><h4 style="color:#ff9d5c;font-size:21px;">'+esc(T(ra.name))+' × '+esc(T(rb.name))+' — '+esc(T(UI.fusPath))+'</h4></div>';
+  h += '<div class="fuspanel pb"><h4 class="cyan">'+esc(T(UI.fusSees))+'</h4><p>'+esc(T(a.sees))+'</p><p>'+esc(T(b.sees))+'</p></div>';
+  h += '<div class="fuspanel pq"><h4 class="violet">'+esc(T(UI.fusMoves))+'</h4><p>'+esc(T(a.moves))+'</p><p>'+esc(T(b.moves))+'</p></div>';
+  h += '<div class="fuspanel pp"><h4 class="gold">'+esc(T(UI.fusBuilds))+'</h4><p>'+esc(T(a.builds))+'</p><p>'+esc(T(b.builds))+'</p><div>'
+    + '<a class="doorlink" href="'+ra.doors[0].url+'" target="_blank" rel="noopener">'+esc(T(UI.openDoor))+' '+esc(ra.doors[0].label)+'</a> '
+    + '<a class="doorlink" href="'+rb.doors[0].url+'" target="_blank" rel="noopener">'+esc(T(UI.openDoor))+' '+esc(rb.doors[0].label)+'</a></div></div>';
+  el("benchout").innerHTML = h;
+}
+el("composeBtn").onclick = function(){ if (benchSel.length === 2){ benchDone = true; drawFusion(); } };
+
 /* ---------- first render ---------- */
 applyStatic();
 renderTiles(); renderDock(); renderLedger(); renderConvs(false);
 renderQuantum(); renderFilms(); renderLamps(false);
 renderRoots(); renderMindQs(); renderChain();
+renderServerWalk(); renderServers(); renderBench(); renderWeakSwitches();
 calcShow();
 syncSpacer();
 setTimeout(syncSpacer, 300);
