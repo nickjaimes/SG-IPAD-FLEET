@@ -371,6 +371,36 @@
       .gp-stars{ font-size:2rem; letter-spacing:.18em; color:var(--gold); margin:0; text-shadow:0 2px 6px rgba(0,0,0,.6); }
       @media (prefers-reduced-motion: reduce){ .gp-board.shake, .gp-badge.next, .gp-cell.flash{ animation:none; } }
       @media (prefers-reduced-motion: reduce){ .memcard{ transition:none; } }
+      /* ---------- Nick's Invaders ---------- */
+      .door-invaders{ background:linear-gradient(180deg,#4a2f9e,#241463 60%,#170b45); }
+      .door-invaders .jewel{ background:radial-gradient(circle at 32% 28%, #e6d9ff, #8b5cf6 45%, #3d1475 90%); }
+      .inv-hud{ display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+      .inv-hud > span{ flex:1 1 96px; text-align:center; font-weight:700; font-size:1.05rem; background:#0e1748; border:2px solid #3c4da3; border-radius:10px; padding:8px 6px; }
+      .inv-hud b{ color:var(--gold-hi); font-variant-numeric:tabular-nums; }
+      .inv-stage{ position:relative; margin-top:12px; border-radius:14px; overflow:hidden; border:3px solid var(--gold); background:#04061a; }
+      .inv-stage canvas{ display:block; width:100%; height:auto; aspect-ratio:4/3; touch-action:none; }
+      .inv-result{ position:absolute; inset:0; top:0; right:0; bottom:0; left:0; display:none; align-items:center; justify-content:center; background:rgba(4,8,26,.72); padding:14px; }
+      .inv-result.show{ display:flex; }
+      .inv-result-card{ background:#0e1748; color:var(--ink); border:3px solid var(--gold); border-radius:14px; padding:18px 20px; max-width:460px; width:100%; text-align:center; }
+      .inv-result-card h3{ margin:0 0 6px; font-size:1.6rem; color:var(--gold-hi); }
+      .inv-result-card .score{ font-size:2.4rem; font-weight:900; color:var(--gold); margin:6px 0 0; }
+      .inv-controls{ display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:10px; margin-top:12px; }
+      .inv-ctl{
+        border-radius:12px; border:3px solid #8d9bdb; min-height:72px; cursor:pointer; touch-action:none;
+        user-select:none; -webkit-user-select:none;
+        background:linear-gradient(180deg,#2a3a8f,#16236b); color:var(--ink);
+        font-size:1.1rem; font-weight:900; padding:12px 6px; line-height:1.15;
+        box-shadow:inset 0 2px 0 rgba(255,255,255,.3), inset 0 -4px 0 rgba(0,0,0,.35), 0 4px 0 #04061a;
+        display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px;
+      }
+      .inv-ctl .arrow{ font-size:1.6rem; line-height:1; }
+      .inv-ctl small{ font-size:.78rem; font-weight:700; color:var(--soft); }
+      .inv-ctl.held, .inv-ctl:active{ background:linear-gradient(180deg,#3f7dff,#0b5a9e); color:#fff; transform:translateY(2px); box-shadow:none; }
+      .inv-ctl.fire{ color:#231a00; background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,#d99a1f); border-color:#fff3c4; }
+      .inv-ctl.fire small{ color:#5a4300; }
+      .inv-ctl:disabled{ opacity:.45; cursor:not-allowed; transform:none; }
+      .inv-how{ margin-top:16px; } .inv-how h3{ color:var(--gold-hi); margin:12px 0 6px; }
+      .inv-how li, .inv-how p{ font-size:1.02rem; }
       /* ---------- Footer ---------- */
       footer{ text-align:center; margin-top:34px; padding:0 10px; }
       footer .f1{ font-family:Georgia,"Hiragino Mincho ProN",serif; color:var(--gold-hi); font-size:1.15rem; }
@@ -409,7 +439,7 @@
         <section class="dq">
           <h2 class="gold-text" data-i18n="hallTitle">Welcome to the Games Hall</h2>
           <p data-i18n="hallIntro" style="margin:0;">Choose a door and come in. Every game is free, gentle, and made for learning. There are no timers — play at your own pace.</p>
-          <p data-i18n="tenLine" style="margin:10px 0 0;font-weight:700;color:var(--gold-hi);">Twelve games — learn by playing.</p>
+          <p data-i18n="tenLine" style="margin:10px 0 0;font-weight:700;color:var(--gold-hi);">Thirteen games — learn by playing.</p>
           <div class="doors">
             <button type="button" class="door door-sapphire" data-open="quiz">
               <span class="jewel" aria-hidden="true">🧠</span>
@@ -505,6 +535,14 @@
                 <span class="dname" data-i18n="g12name">AERO-DUO Flight Simulator</span>
                 <span class="ddesc" data-i18n="g12desc" style="display:block;">Fly the AERO-DUO — take off, watch the battery, and land on a pad, field, or water.</span>
                 <span class="dbest" id="best-flight" style="display:block;"></span>
+              </span>
+            </button>
+            <button type="button" class="door door-invaders" data-open="invaders">
+              <span class="jewel" aria-hidden="true">👾</span>
+              <span>
+                <span class="dname" data-i18n="g13name">Nick's Invaders</span>
+                <span class="ddesc" data-i18n="g13desc" style="display:block;">Guard the sky — steer your ship, shoot the invader rows, and keep them from landing.</span>
+                <span class="dbest" id="best-invaders" style="display:block;"></span>
               </span>
             </button>
           </div>
@@ -789,6 +827,53 @@
         </div>
       </section>
 
+      <!-- ============ GAME 13 : NICK'S INVADERS ============ -->
+      <section class="panel" id="panel-invaders" aria-label="Nick's Invaders">
+        <button type="button" class="backbtn" data-back data-i18n="back">← Back to the Hall</button>
+        <div class="dq">
+          <h2 class="gold-text">👾 <span data-i18n="g13name">Nick's Invaders</span></h2>
+          <p class="rulesline" data-i18n="invIntro" style="margin:0;">The invaders are coming down from the sky. Steer your ship, shoot them down row by row, and do not let them land. You have three ships — guard them well, Captain.</p>
+          <div class="inv-hud">
+            <span><span data-i18n="invScore">SCORE</span> <b id="inv-score">0</b></span>
+            <span><span data-i18n="invShips">SHIPS</span> <b id="inv-lives">🚀🚀🚀</b></span>
+            <span><span data-i18n="invWave">WAVE</span> <b id="inv-wave">1</b></span>
+          </div>
+          <div class="inv-stage" id="inv-stage">
+            <canvas id="inv-cv" width="720" height="540" aria-label="Nick's Invaders game view"></canvas>
+            <div class="inv-result" id="inv-result">
+              <div class="inv-result-card">
+                <h3 id="inv-resTitle">Game Over</h3>
+                <p id="inv-resText" style="margin:6px 0;font-size:1.05rem;"></p>
+                <div class="score"><span id="inv-resScore">0</span></div>
+                <div style="font-size:.8rem;font-weight:700;letter-spacing:.1em;color:var(--soft)" data-i18n="invPoints">POINTS</div>
+                <button class="jewelbtn gold" id="inv-againBtn" type="button" style="width:100%;margin-top:12px"><span data-i18n="invPlayAgain">PLAY AGAIN</span></button>
+              </div>
+            </div>
+          </div>
+          <p class="msg" id="inv-msg" role="status" style="text-align:center;"></p>
+          <div class="inv-controls">
+            <button class="inv-ctl" id="inv-btnLeft" type="button"><span class="arrow">◀</span><span data-i18n="invLeft">LEFT</span><small data-i18n="invHoldMove">hold to move</small></button>
+            <button class="inv-ctl fire" id="inv-btnFire" type="button"><span class="arrow">★</span><span data-i18n="invFire">FIRE</span><small data-i18n="invHoldFire">hold to keep firing</small></button>
+            <button class="inv-ctl" id="inv-btnRight" type="button"><span class="arrow">▶</span><span data-i18n="invRight">RIGHT</span><small data-i18n="invHoldMove">hold to move</small></button>
+          </div>
+          <div class="btnrow" style="justify-content:center;">
+            <button type="button" class="jewelbtn gold" id="inv-startBtn"><span data-i18n="invStart">▶ START</span></button>
+            <button type="button" class="jewelbtn" id="inv-newBtn"><span data-i18n="invNewGame">NEW GAME</span></button>
+          </div>
+          <p class="aero-keys" data-i18n="invKeys">Computer keys: ← → move · Space fire · P pause · You can also drag on the sky to steer your ship.</p>
+          <div class="inv-how">
+            <h3 data-i18n="invHowTitle">How to play — plain words</h3>
+            <ol style="margin:0;padding-left:22px;">
+              <li data-i18n="invStep1">Tap START. Your ship waits at the bottom of the sky.</li>
+              <li data-i18n="invStep2">Hold LEFT and RIGHT to steer. Hold FIRE to shoot the invaders down.</li>
+              <li data-i18n="invStep3">The top row is worth the most points. Clear every invader to reach the next wave.</li>
+              <li data-i18n="invStep4">Dodge the invaders' shots. If one hits your ship, you lose a ship — and if the invaders reach the ground, the game ends.</li>
+            </ol>
+          </div>
+          <p class="bestline" id="inv-best"></p>
+        </div>
+      </section>
+
       <footer>
         <div class="f1">Created by Nick Santiago</div>
         <div class="f2">Powered by Muse AI</div>
@@ -809,7 +894,7 @@ var store = {
 var lang = store.get("qg-lang", "en");
 if (lang !== "jp") lang = "en";
 var best = store.get("qg-best", { quiz: -1, s4: 0, s6: 0, cross: 0, guess: 0 });
-var bestDefaults2 = { memory: 0, math: -1, unscramble: 0, flags: -1, truefalse: -1, sequences: -1, goldenpath: 0, flight: -1 };
+var bestDefaults2 = { memory: 0, math: -1, unscramble: 0, flags: -1, truefalse: -1, sequences: -1, goldenpath: 0, flight: -1, invaders: -1 };
 for (var bk in bestDefaults2){ if (typeof best[bk] === "undefined") best[bk] = bestDefaults2[bk]; }
 function saveBest(){ store.set("qg-best", best); }
 
@@ -860,7 +945,7 @@ var STR = {
   erase:{en:"⌫ Erase",jp:"⌫ 消す"},
   across:{en:"Across",jp:"ヨコ"},
   down:{en:"Down",jp:"タテ"},
-  tenLine:{en:"Twelve games — learn by playing.",jp:"12のゲーム — 遊んで学ぼう。"},
+  tenLine:{en:"Thirteen games — learn by playing.",jp:"13のゲーム — 遊んで学ぼう。"},
   g5name:{en:"Memory Match",jp:"メモリーマッチ"},
   g5desc:{en:"Flip the cards and match each English word with its Japanese meaning.",jp:"カードをめくって、英語の言葉と日本語の意味を合わせよう。"},
   g6name:{en:"Math Practice",jp:"計算れんしゅう"},
@@ -970,7 +1055,29 @@ var STR = {
   aeroBestScore:{en:"Best flight score: {a}",jp:"最高フライトスコア： {a}"},
   aeroModOk:{en:"ALL OK",jp:"全て正常"}, aeroModLow:{en:"MODULE B LOW",jp:"モジュールB低下"}, aeroModIso:{en:"MODULE ISOLATED",jp:"モジュール切り離し"},
   aeroModeParked:{en:"AT HANGAR",jp:"格納庫"}, aeroModeFlying:{en:"FLYING",jp:"飛行中"}, aeroModeAuto:{en:"AERO-AI LANDING",jp:"AERO-AI着陸中"}, aeroModeChute:{en:"PARACHUTE",jp:"パラシュート"}, aeroModeLanded:{en:"LANDED",jp:"着陸完了"}, aeroModeStopped:{en:"STOPPED",jp:"停止"},
-  aeroZoneHangar:{en:"Hangar",jp:"格納庫"}, aeroZoneField:{en:"Green field",jp:"緑の野原"}, aeroZoneCity:{en:"City — fly high!",jp:"街 — 高く飛んで!"}, aeroZoneWater:{en:"Water — floats ready",jp:"水 — フロート準備OK"}, aeroZonePad:{en:"Landing pad",jp:"着陸パッド"}
+  aeroZoneHangar:{en:"Hangar",jp:"格納庫"}, aeroZoneField:{en:"Green field",jp:"緑の野原"}, aeroZoneCity:{en:"City — fly high!",jp:"街 — 高く飛んで!"}, aeroZoneWater:{en:"Water — floats ready",jp:"水 — フロート準備OK"}, aeroZonePad:{en:"Landing pad",jp:"着陸パッド"},
+  g13name:{en:"Nick's Invaders",jp:"ニックのインベーダー"},
+  g13desc:{en:"Guard the sky — steer your ship, shoot the invader rows, and keep them from landing.",jp:"空を守ろう — 船を操り、インベーダーの列を撃ち落として、着陸を止めよう。"},
+  invIntro:{en:"The invaders are coming down from the sky. Steer your ship, shoot them down row by row, and do not let them land. You have three ships — guard them well, Captain.",jp:"インベーダーが空から降りてきます。船を操って一行ずつ撃ち落とし、着陸させないでください。船は3つあります — 大切に守ってください、キャプテン。"},
+  invScore:{en:"SCORE",jp:"スコア"}, invShips:{en:"SHIPS",jp:"船"}, invWave:{en:"WAVE",jp:"ウェーブ"},
+  invPoints:{en:"POINTS",jp:"ポイント"}, invPlayAgain:{en:"PLAY AGAIN",jp:"もう一度遊ぶ"},
+  invLeft:{en:"LEFT",jp:"左"}, invRight:{en:"RIGHT",jp:"右"}, invFire:{en:"FIRE",jp:"発射"},
+  invHoldMove:{en:"hold to move",jp:"長押しで移動"}, invHoldFire:{en:"hold to keep firing",jp:"長押しで連射"},
+  invStart:{en:"▶ START",jp:"▶ スタート"}, invPause:{en:"⏸ PAUSE",jp:"⏸ 一時停止"}, invNewGame:{en:"NEW GAME",jp:"新しいゲーム"},
+  invKeys:{en:"Computer keys: ← → move · Space fire · P pause · You can also drag on the sky to steer your ship.",jp:"キーボード: ← → 移動 · スペース 発射 · P 一時停止 · 空をドラッグしても船を操れます。"},
+  invHowTitle:{en:"How to play — plain words",jp:"遊び方 — やさしい言葉で"},
+  invStep1:{en:"Tap START. Your ship waits at the bottom of the sky.",jp:"「スタート」を押します。あなたの船は空の下で待っています。"},
+  invStep2:{en:"Hold LEFT and RIGHT to steer. Hold FIRE to shoot the invaders down.",jp:"「左」「右」を長押しで操縦。「発射」を長押しでインベーダーを撃ち落とします。"},
+  invStep3:{en:"The top row is worth the most points. Clear every invader to reach the next wave.",jp:"一番上の列がいちばん高得点です。全部撃ち落とすと次のウェーブへ進みます。"},
+  invStep4:{en:"Dodge the invaders' shots. If one hits your ship, you lose a ship — and if the invaders reach the ground, the game ends.",jp:"インベーダーの弾をよけてください。当たると船を1つ失います — インベーダーが地面に着くとゲーム終了です。"},
+  invBestScore:{en:"Best score: {a}",jp:"最高スコア： {a}"},
+  invReady:{en:"Tap START when you are ready, Captain.",jp:"準備ができたら「スタート」を押してください、キャプテン。"},
+  invWaveGo:{en:"Wave {a} — here they come!",jp:"ウェーブ {a} — 来ますよ!"},
+  invWaveClear:{en:"Wave clear! Beautiful shooting, Captain.",jp:"ウェーブクリア! 見事な射撃です、キャプテン。"},
+  invShipHit:{en:"Your ship was hit! {a} left.",jp:"船が当たりました! 残り {a} つです。"},
+  invOverTitle:{en:"Game Over",jp:"ゲームオーバー"},
+  invOverText:{en:"The invaders were stopped at wave {a}. Thank you for guarding the sky, Captain.",jp:"インベーダーはウェーブ {a} で止まりました。空を守ってくれてありがとう、キャプテン。"},
+  invLandedText:{en:"The invaders reached the ground on wave {a}. The sky thanks you for fighting bravely, Captain.",jp:"インベーダーがウェーブ {a} で地面に着きました。勇敢に戦ってくれてありがとう、キャプテン。"}
 };
 function t(key){ var s = STR[key]; return s ? (s[lang] || s.en) : key; }
 function tf(key, map){ var s = t(key); for (var k in map) s = s.replace("{"+k+"}", map[k]); return s; }
@@ -1007,6 +1114,8 @@ function renderHallBest(){
   document.getElementById("best-goldenpath").textContent = best.goldenpath > 0 ? tf("gpBoardsDone", {a: best.goldenpath}) : t("noBestYet");
   var bf = document.getElementById("best-flight");
   if (bf) bf.textContent = (typeof best.flight === "number" && best.flight >= 0) ? tf("aeroBestScore", {a: best.flight.toLocaleString()}) : t("noBestYet");
+  var bi = document.getElementById("best-invaders");
+  if (bi) bi.textContent = (typeof best.invaders === "number" && best.invaders >= 0) ? tf("invBestScore", {a: best.invaders.toLocaleString()}) : t("noBestYet");
 }
 function openPanel(name){
   document.getElementById("hall").style.display = "none";
@@ -1027,9 +1136,11 @@ function openPanel(name){
   if (name === "sequences") startSeq();
   if (name === "goldenpath") startGolden();
   if (name === "flight" && typeof startAero === "function") startAero();
+  if (name === "invaders" && typeof startInvaders === "function") startInvaders();
 }
 function backToHall(){
   if (typeof stopAero === "function") stopAero();
+  if (typeof stopInvaders === "function") stopInvaders();
   document.getElementById("hall").style.display = "";
   var panels = document.querySelectorAll(".panel");
   for (var i = 0; i < panels.length; i++) panels[i].classList.remove("open");
@@ -1056,6 +1167,7 @@ function refreshOpenGame(){
   if (currentPanel === "sequences") renderSeq();
   if (currentPanel === "goldenpath") renderGolden();
   if (currentPanel === "flight" && typeof refreshAeroLang === "function") refreshAeroLang();
+  if (currentPanel === "invaders" && typeof refreshInvadersLang === "function") refreshInvadersLang();
 }
 
 /* ================= GAME 1 : QUIZ ================= */
@@ -2959,6 +3071,416 @@ function refreshAeroLang(){
   if (aeroS && aeroS.endInfo) aeroShowResult(aeroS.endInfo);
   var sb = document.getElementById("aero-soundBtn");
   if (sb) sb.innerHTML = aeroSoundOn ? "🔊 <span>" + t("aeroSoundOn") + "</span>" : "🔇 <span>" + t("aeroSoundOff") + "</span>";
+}
+</script>
+
+<script>
+"use strict";
+/* ================= GAME 13 : NICK'S INVADERS ================= */
+/* A gentle Space Invaders: steer the ship, clear the rows wave by wave.
+   Three ships, no timer pressure — the invaders set the pace. */
+var INV_W = 720, INV_H = 540, INV_GROUND = 506;
+var INV_COLS = 8, INV_ROWS = 4, INV_DX = 64, INV_DY = 52;
+var INV_POINTS = [40, 30, 20, 10];
+var invS = null, invRunning = false, invRaf = null, invLastT = 0, invInited = false;
+var invInput = { left: false, right: false, fire: false };
+var invCv = null, invCtx = null;
+var invStars = [];
+for (var isi = 0; isi < 80; isi++) invStars.push({ x: Math.random() * INV_W, y: Math.random() * (INV_GROUND - 30), r: Math.random() * 1.7 + 0.5, p: Math.random() * 6.28 });
+var invAudioCtx = null;
+function invBeep(freq, dur, delay, type, vol){
+  try{
+    if (!invAudioCtx) invAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (invAudioCtx.state === "suspended") invAudioCtx.resume();
+    var t0 = invAudioCtx.currentTime + (delay || 0);
+    var o = invAudioCtx.createOscillator(), g = invAudioCtx.createGain();
+    o.type = type || "square"; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.05, t0 + 0.012);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(invAudioCtx.destination);
+    o.start(t0); o.stop(t0 + dur + 0.03);
+  }catch(e){}
+}
+function invSndShoot(){ invBeep(760, 0.06, 0, "square", 0.028); }
+function invSndPop(){ invBeep(190, 0.09, 0, "sawtooth", 0.05); invBeep(90, 0.12, 0.02, "square", 0.04); }
+function invSndHit(){ invBeep(320, 0.16, 0, "sawtooth", 0.06); invBeep(140, 0.3, 0.1, "sawtooth", 0.06); }
+function invSndWave(){ invBeep(523, 0.11, 0, "sine", 0.06); invBeep(659, 0.11, 0.12, "sine", 0.06); invBeep(784, 0.2, 0.24, "sine", 0.06); }
+function invSndOver(){ invBeep(392, 0.18, 0, "sine", 0.06); invBeep(330, 0.18, 0.19, "sine", 0.06); invBeep(262, 0.34, 0.38, "sine", 0.06); }
+
+function invSetupWave(){
+  var alive = [];
+  for (var r = 0; r < INV_ROWS; r++){ var row = []; for (var c = 0; c < INV_COLS; c++) row.push(true); alive.push(row); }
+  invS.alive = alive;
+  invS.aliveCount = INV_ROWS * INV_COLS;
+  invS.offX = (INV_W - (INV_COLS - 1) * INV_DX) / 2;
+  invS.offY = 78;
+  invS.dir = 1;
+  invS.bullets = [];
+  invS.ebullets = [];
+  invS.fireCd = 0;
+  invS.shootT = 0.9;
+  invS.parts = [];
+}
+function invResetGame(){
+  invS = { mode: "ready", score: 0, lives: 3, wave: 1, playerX: INV_W / 2, dragX: null, invuln: 0, waveT: 0, landed: false, time: 0 };
+  invSetupWave();
+  document.getElementById("inv-result").classList.remove("show");
+  invSetMsg("invReady");
+  invUpdateHUD();
+  invRenderBest();
+  invUpdateStartBtn();
+}
+function invSetMsg(key, map){
+  var el = document.getElementById("inv-msg");
+  if (el) el.textContent = key ? tf(key, map || {}) : "";
+}
+function invLivesText(){
+  var s = "";
+  for (var i = 0; i < 3; i++) s += i < invS.lives ? "🚀" : "·";
+  return s;
+}
+function invUpdateHUD(){
+  if (!invS) return;
+  document.getElementById("inv-score").textContent = invS.score.toLocaleString();
+  document.getElementById("inv-lives").textContent = invLivesText();
+  document.getElementById("inv-wave").textContent = invS.wave;
+}
+function invRenderBest(){
+  var el = document.getElementById("inv-best");
+  if (el) el.textContent = (typeof best.invaders === "number" && best.invaders >= 0) ? tf("invBestScore", {a: best.invaders.toLocaleString()}) : "";
+}
+function invUpdateStartBtn(){
+  var btn = document.getElementById("inv-startBtn");
+  if (!btn || !invS) return;
+  var span = btn.querySelector("span");
+  var key = invS.mode === "playing" ? "invPause" : "invStart";
+  if (span) span.textContent = t(key);
+}
+function invInvaderPos(r, c){ return { x: invS.offX + c * INV_DX, y: invS.offY + r * INV_DY }; }
+function invToggleStart(){
+  if (!invS) return;
+  if (invS.mode === "over"){ invNewGame(); return; }
+  if (invS.mode === "ready" || invS.mode === "paused"){
+    var fresh = invS.mode === "ready" && invS.wave === 1 && invS.score === 0;
+    invS.mode = "playing";
+    if (fresh) invSetMsg("invWaveGo", {a: invS.wave});
+    else invSetMsg(null);
+  } else if (invS.mode === "playing"){
+    invS.mode = "paused";
+    invSetMsg(null);
+  }
+  invUpdateStartBtn();
+}
+function invNewGame(){
+  invResetGame();
+  invS.mode = "playing";
+  invSetMsg("invWaveGo", {a: 1});
+  invUpdateStartBtn();
+}
+function invGameOver(landed){
+  invS.mode = "over";
+  invS.landed = landed;
+  if (typeof best.invaders !== "number" || invS.score > best.invaders){ best.invaders = invS.score; saveBest(); renderHallBest(); }
+  invRenderBest();
+  document.getElementById("inv-resTitle").textContent = t("invOverTitle");
+  document.getElementById("inv-resText").textContent = tf(landed ? "invLandedText" : "invOverText", {a: invS.wave});
+  document.getElementById("inv-resScore").textContent = invS.score.toLocaleString();
+  document.getElementById("inv-result").classList.add("show");
+  invSetMsg(null);
+  invUpdateStartBtn();
+  invSndOver();
+}
+function invPlayerHit(){
+  invS.lives--;
+  invS.ebullets = [];
+  invS.invuln = 1.6;
+  invUpdateHUD();
+  if (invS.lives <= 0){ invGameOver(false); return; }
+  invSetMsg("invShipHit", {a: invS.lives});
+  invSndHit();
+}
+function invUpdate(dt){
+  if (!invS) return;
+  invS.time += dt;
+  if (invS.invuln > 0) invS.invuln -= dt;
+  /* particles always drift */
+  for (var pi = invS.parts.length - 1; pi >= 0; pi--){
+    var p = invS.parts[pi];
+    p.t += dt; p.x += p.vx * dt; p.y += p.vy * dt;
+    if (p.t > 0.45) invS.parts.splice(pi, 1);
+  }
+  if (invS.mode === "waveclear"){
+    invS.waveT -= dt;
+    if (invS.waveT <= 0){
+      invS.wave++;
+      invSetupWave();
+      invS.mode = "playing";
+      invSetMsg("invWaveGo", {a: invS.wave});
+      invUpdateHUD();
+    }
+    return;
+  }
+  if (invS.mode !== "playing") return;
+  /* player */
+  var spd = 330;
+  if (invInput.left) invS.playerX -= spd * dt;
+  if (invInput.right) invS.playerX += spd * dt;
+  if (invS.dragX !== null){
+    var diff = invS.dragX - invS.playerX;
+    invS.playerX += Math.max(-spd * 1.7 * dt, Math.min(spd * 1.7 * dt, diff));
+    if (Math.abs(diff) < 2) invS.dragX = null;
+  }
+  invS.playerX = Math.max(30, Math.min(INV_W - 30, invS.playerX));
+  /* firing */
+  invS.fireCd -= dt;
+  if (invInput.fire && invS.fireCd <= 0 && invS.bullets.length < 4){
+    invS.bullets.push({ x: invS.playerX, y: INV_GROUND - 34 });
+    invS.fireCd = 0.27;
+    invSndShoot();
+  }
+  /* invader march */
+  var total = INV_ROWS * INV_COLS;
+  var speed = (13 + invS.wave * 4) * (1 + (1 - invS.aliveCount / total) * 1.15);
+  invS.offX += invS.dir * speed * dt;
+  var minX = 1e9, maxX = -1e9, maxY = -1e9;
+  for (var r = 0; r < INV_ROWS; r++) for (var c = 0; c < INV_COLS; c++){
+    if (!invS.alive[r][c]) continue;
+    var pos = invInvaderPos(r, c);
+    if (pos.x < minX) minX = pos.x;
+    if (pos.x > maxX) maxX = pos.x;
+    if (pos.y > maxY) maxY = pos.y;
+  }
+  if (invS.aliveCount > 0){
+    if ((invS.dir > 0 && maxX > INV_W - 40) || (invS.dir < 0 && minX < 40)){
+      invS.dir *= -1;
+      invS.offY += 20;
+      maxY += 20;
+    }
+    if (maxY > INV_GROUND - 58){ invGameOver(true); return; }
+  }
+  /* invader shooting */
+  invS.shootT -= dt;
+  if (invS.shootT <= 0 && invS.ebullets.length < 3 && invS.aliveCount > 0){
+    invS.shootT = Math.max(0.5, 1.15 - invS.wave * 0.08) * (0.7 + Math.random() * 0.6);
+    var colsAlive = [];
+    for (var cc = 0; cc < INV_COLS; cc++) for (var rr = INV_ROWS - 1; rr >= 0; rr--) if (invS.alive[rr][cc]){ colsAlive.push({r: rr, c: cc}); break; }
+    if (colsAlive.length){
+      var pick = colsAlive[Math.floor(Math.random() * colsAlive.length)];
+      var pp = invInvaderPos(pick.r, pick.c);
+      invS.ebullets.push({ x: pp.x, y: pp.y + 20 });
+    }
+  }
+  /* player bullets */
+  for (var bi = invS.bullets.length - 1; bi >= 0; bi--){
+    var b = invS.bullets[bi];
+    b.y -= 545 * dt;
+    if (b.y < 12){ invS.bullets.splice(bi, 1); continue; }
+    var hit = false;
+    for (var r2 = 0; r2 < INV_ROWS && !hit; r2++) for (var c2 = 0; c2 < INV_COLS && !hit; c2++){
+      if (!invS.alive[r2][c2]) continue;
+      var ip = invInvaderPos(r2, c2);
+      if (Math.abs(b.x - ip.x) < 25 && Math.abs(b.y - ip.y) < 23){
+        invS.alive[r2][c2] = false;
+        invS.aliveCount--;
+        invS.score += INV_POINTS[r2];
+        for (var pk = 0; pk < 7; pk++) invS.parts.push({ x: ip.x, y: ip.y, vx: (Math.random() - 0.5) * 130, vy: (Math.random() - 0.5) * 130, t: 0 });
+        invS.bullets.splice(bi, 1);
+        hit = true;
+        invSndPop();
+        invUpdateHUD();
+      }
+    }
+  }
+  /* enemy bullets */
+  for (var ei = invS.ebullets.length - 1; ei >= 0; ei--){
+    var eb = invS.ebullets[ei];
+    eb.y += (185 + invS.wave * 13) * dt;
+    if (eb.y > INV_GROUND - 4){ invS.ebullets.splice(ei, 1); continue; }
+    if (invS.invuln <= 0 && Math.abs(eb.x - invS.playerX) < 24 && eb.y > INV_GROUND - 42 && eb.y < INV_GROUND - 2){
+      invS.ebullets.splice(ei, 1);
+      invPlayerHit();
+      if (!invS || invS.mode !== "playing") return;
+    }
+  }
+  /* wave clear */
+  if (invS.aliveCount <= 0 && invS.mode === "playing"){
+    invS.score += 50;
+    invS.mode = "waveclear";
+    invS.waveT = 1.7;
+    invS.bullets = []; invS.ebullets = [];
+    invSetMsg("invWaveClear");
+    invUpdateHUD();
+    invSndWave();
+  }
+}
+function invDrawShip(x, y){
+  var ctx = invCtx;
+  ctx.save();
+  ctx.translate(x, y);
+  if (invS && invS.invuln > 0 && Math.floor(invS.time * 9) % 2 === 0) ctx.globalAlpha = 0.35;
+  /* flame */
+  ctx.fillStyle = "#ff9f2e";
+  ctx.beginPath();
+  ctx.moveTo(-6, 16); ctx.lineTo(0, 26 + Math.random() * 6); ctx.lineTo(6, 16); ctx.closePath(); ctx.fill();
+  /* fins */
+  ctx.fillStyle = "#b8860b";
+  ctx.beginPath(); ctx.moveTo(-11, 2); ctx.lineTo(-24, 16); ctx.lineTo(-11, 16); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(11, 2); ctx.lineTo(24, 16); ctx.lineTo(11, 16); ctx.closePath(); ctx.fill();
+  /* body */
+  var grad = ctx.createLinearGradient(0, -22, 0, 17);
+  grad.addColorStop(0, "#ffe9a8"); grad.addColorStop(0.55, "#f2c14e"); grad.addColorStop(1, "#c9931b");
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.moveTo(0, -23); ctx.quadraticCurveTo(12, -8, 12, 8); ctx.quadraticCurveTo(12, 15, 6, 17);
+  ctx.lineTo(-6, 17); ctx.quadraticCurveTo(-12, 15, -12, 8); ctx.quadraticCurveTo(-12, -8, 0, -23);
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = "rgba(35,26,0,.5)"; ctx.lineWidth = 1.6; ctx.stroke();
+  /* cockpit */
+  ctx.fillStyle = "#7fd4ff";
+  ctx.beginPath(); ctx.arc(0, -4, 5.4, 0, 7); ctx.fill();
+  ctx.fillStyle = "rgba(255,255,255,.85)";
+  ctx.beginPath(); ctx.arc(-1.8, -6, 1.8, 0, 7); ctx.fill();
+  ctx.restore();
+}
+function invDraw(){
+  if (!invCtx || !invS) return;
+  var ctx = invCtx;
+  var sky = ctx.createLinearGradient(0, 0, 0, INV_H);
+  sky.addColorStop(0, "#070d33"); sky.addColorStop(0.7, "#0a1440"); sky.addColorStop(1, "#060a24");
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, INV_W, INV_H);
+  /* stars */
+  for (var i = 0; i < invStars.length; i++){
+    var st = invStars[i];
+    var tw = 0.45 + 0.55 * Math.abs(Math.sin(invS.time * 1.4 + st.p));
+    ctx.fillStyle = "rgba(255,240,200," + (tw * 0.85).toFixed(2) + ")";
+    ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, 7); ctx.fill();
+  }
+  /* invaders */
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = "36px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif";
+  for (var r = 0; r < INV_ROWS; r++) for (var c = 0; c < INV_COLS; c++){
+    if (!invS.alive[r][c]) continue;
+    var pos = invInvaderPos(r, c);
+    var bob = (invS.mode === "playing" || invS.mode === "waveclear") ? Math.sin(invS.time * 3 + c * 0.7 + r) * 1.6 : 0;
+    ctx.fillText("👾", pos.x, pos.y + bob);
+  }
+  /* particles */
+  for (var pi = 0; pi < invS.parts.length; pi++){
+    var p = invS.parts[pi];
+    ctx.fillStyle = "rgba(242,193,78," + (1 - p.t / 0.45).toFixed(2) + ")";
+    ctx.beginPath(); ctx.arc(p.x, p.y, 3.4, 0, 7); ctx.fill();
+  }
+  /* player bullets */
+  ctx.fillStyle = "#ffe9a8";
+  for (var bi = 0; bi < invS.bullets.length; bi++){
+    var b = invS.bullets[bi];
+    ctx.shadowColor = "#f2c14e"; ctx.shadowBlur = 8;
+    ctx.fillRect(b.x - 2.4, b.y - 9, 4.8, 15);
+  }
+  ctx.shadowBlur = 0;
+  /* enemy bullets */
+  ctx.fillStyle = "#ff8fa8";
+  for (var ei = 0; ei < invS.ebullets.length; ei++){
+    var eb = invS.ebullets[ei];
+    ctx.shadowColor = "#ff5f8f"; ctx.shadowBlur = 7;
+    ctx.fillRect(eb.x - 2.4, eb.y - 6, 4.8, 13);
+  }
+  ctx.shadowBlur = 0;
+  /* ground */
+  ctx.fillStyle = "#123524"; ctx.fillRect(0, INV_GROUND, INV_W, INV_H - INV_GROUND);
+  ctx.fillStyle = "#f2c14e"; ctx.fillRect(0, INV_GROUND, INV_W, 3);
+  ctx.fillStyle = "rgba(55,214,122,.35)";
+  for (var gx = 14; gx < INV_W; gx += 34) ctx.fillRect(gx, INV_GROUND + 12 + ((gx * 7) % 14), 12, 3);
+  /* ship */
+  if (invS.mode !== "over") invDrawShip(invS.playerX, INV_GROUND - 22);
+  /* paused veil */
+  if (invS.mode === "paused" || invS.mode === "ready"){
+    ctx.fillStyle = "rgba(4,8,26,.38)"; ctx.fillRect(0, 0, INV_W, INV_H);
+    ctx.fillStyle = "#ffe9a8";
+    ctx.font = "800 30px Georgia, 'Hiragino Mincho ProN', serif";
+    ctx.fillText(invS.mode === "paused" ? t("invPause") : t("invStart"), INV_W / 2, INV_H / 2 - 30);
+  }
+}
+function invLoop(nowMs){
+  if (!invRunning) return;
+  var dt = Math.min(0.033, (nowMs - invLastT) / 1000 || 0.016);
+  invLastT = nowMs;
+  invUpdate(dt);
+  invDraw();
+  invRaf = requestAnimationFrame(invLoop);
+}
+function invBindHold(id, key){
+  var el = document.getElementById(id);
+  if (!el) return;
+  function on(e){ e.preventDefault(); invInput[key] = true; el.classList.add("held"); }
+  function off(e){ if (e) e.preventDefault(); invInput[key] = false; el.classList.remove("held"); }
+  el.addEventListener("pointerdown", on);
+  el.addEventListener("pointerup", off);
+  el.addEventListener("pointerleave", off);
+  el.addEventListener("pointercancel", off);
+  el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
+}
+function invInit(){
+  if (invInited) return;
+  invInited = true;
+  invCv = document.getElementById("inv-cv");
+  invCtx = invCv.getContext("2d");
+  invBindHold("inv-btnLeft", "left");
+  invBindHold("inv-btnRight", "right");
+  invBindHold("inv-btnFire", "fire");
+  document.getElementById("inv-startBtn").addEventListener("click", invToggleStart);
+  document.getElementById("inv-newBtn").addEventListener("click", invNewGame);
+  document.getElementById("inv-againBtn").addEventListener("click", invNewGame);
+  function canvasPoint(e){
+    var r = invCv.getBoundingClientRect();
+    return (e.clientX - r.left) / r.width * INV_W;
+  }
+  invCv.addEventListener("pointerdown", function(e){ if (!invS) return; e.preventDefault(); invS.dragX = canvasPoint(e); });
+  invCv.addEventListener("pointermove", function(e){ if (invS && e.buttons) invS.dragX = canvasPoint(e); });
+  document.addEventListener("keydown", function(e){
+    if (currentPanel !== "invaders" || !invS) return;
+    if (e.key === "ArrowLeft"){ invInput.left = true; e.preventDefault(); }
+    else if (e.key === "ArrowRight"){ invInput.right = true; e.preventDefault(); }
+    else if (e.key === " "){ invInput.fire = true; e.preventDefault(); }
+    else if (e.key === "p" || e.key === "P"){ invToggleStart(); }
+  });
+  document.addEventListener("keyup", function(e){
+    if (currentPanel !== "invaders") return;
+    if (e.key === "ArrowLeft") invInput.left = false;
+    else if (e.key === "ArrowRight") invInput.right = false;
+    else if (e.key === " ") invInput.fire = false;
+  });
+}
+function startInvaders(){
+  invInit();
+  if (!invS || invS.mode === "over") invResetGame();
+  invUpdateHUD();
+  invRenderBest();
+  invUpdateStartBtn();
+  if (!invRunning){
+    invRunning = true;
+    invLastT = performance.now();
+    invRaf = requestAnimationFrame(function(n){ invLastT = n; invRaf = requestAnimationFrame(invLoop); });
+  }
+}
+function stopInvaders(){
+  invRunning = false;
+  if (invRaf) cancelAnimationFrame(invRaf);
+  invRaf = null;
+  invInput = { left: false, right: false, fire: false };
+  if (invS && invS.mode === "playing"){ invS.mode = "paused"; invUpdateStartBtn(); }
+}
+function refreshInvadersLang(){
+  if (!invS) return;
+  invUpdateHUD();
+  invRenderBest();
+  invUpdateStartBtn();
+  if (invS.mode === "ready") invSetMsg("invReady");
+  if (invS.mode === "over"){
+    document.getElementById("inv-resTitle").textContent = t("invOverTitle");
+    document.getElementById("inv-resText").textContent = tf(invS.landed ? "invLandedText" : "invOverText", {a: invS.wave});
+  }
 }
 </script>
 </body>
