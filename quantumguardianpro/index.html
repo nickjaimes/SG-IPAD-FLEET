@@ -1,0 +1,1132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>QuantumGuardianPro — Terminal Edition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#071426; --bg2:#0a1d38; --panel:#0e2547; --panel2:#12305c; --line:#24466f;
+  --ink:#f2f6fc; --muted:#b9c9de; --faint:#8ba3c2;
+  --gold:#eeb83d; --gold2:#ffd968; --gold-ink:#1a1405;
+  --green:#3ddc97; --cyan:#4cc9f0; --violet:#b79cff;
+  --amber:#ffc44d; --red:#ff6b6b; --red-bg:#3d1420;
+  --term-bg:#050d1a; --term-ink:#d9fbe8; --term-dim:#7fb89a;
+  --card:#0d2142; --shadow:0 10px 30px rgba(0,0,0,.35);
+  --radius:18px;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root{
+    --bg:#dfe7f1; --bg2:#eaf0f7; --panel:#ffffff; --panel2:#f2f6fb; --line:#c3d2e4;
+    --ink:#10233f; --muted:#42597a; --faint:#637b9c;
+    --gold:#c98f0a; --gold2:#eeb83d; --gold-ink:#1a1405;
+    --card:#ffffff; --shadow:0 10px 26px rgba(16,35,63,.14);
+    color-scheme:light;
+  }
+}
+*{box-sizing:border-box}
+html{font-size:100%}
+body{
+  margin:0; background:linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  color:var(--ink);
+  font-family:"Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-size:1.125rem; line-height:1.55;
+  padding:0 0 max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) 0;
+}
+button,[role="button"],select,input{font:inherit}
+button{min-height:44px; cursor:pointer}
+:focus-visible{outline:3px solid var(--gold); outline-offset:2px; border-radius:8px}
+.wrap{max-width:1180px; margin:0 auto; padding:16px 16px 40px}
+svg.ic{width:26px;height:26px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- status bar ---------- */
+.statusbar{
+  display:flex; flex-wrap:wrap; gap:12px; align-items:stretch; justify-content:space-between;
+  background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px 16px; box-shadow:var(--shadow);
+}
+.clockbox{display:flex; align-items:center; gap:14px; min-width:0}
+.clockbox .ic{width:34px;height:34px;color:var(--gold)}
+#clock{font-family:"JetBrains Mono",monospace; font-weight:700; font-size:2rem; line-height:1; letter-spacing:.02em}
+#dateline{color:var(--muted); font-size:1rem; font-weight:500}
+.livepill{display:flex; align-items:center; gap:10px; font-weight:700; letter-spacing:.04em}
+.dot{width:13px;height:13px;border-radius:50%;background:var(--green); box-shadow:0 0 0 5px rgba(61,220,151,.18)}
+.controls{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+.ctl-btn{
+  border:1px solid var(--line); background:var(--panel2); color:var(--ink);
+  border-radius:999px; padding:8px 16px; font-weight:700; min-height:44px;
+}
+.ctl-btn[aria-pressed="true"]{background:var(--gold); color:var(--gold-ink); border-color:var(--gold)}
+
+/* ---------- intro + modes ---------- */
+.intro{padding:26px 4px 6px}
+.intro h1{font-size:clamp(1.9rem,5.2vw,3.1rem); line-height:1.12; margin:0 0 10px; font-weight:900; letter-spacing:-.01em}
+.intro h1 .gold{color:var(--gold)}
+.intro p{margin:0; max-width:46rem; color:var(--muted); font-size:1.2rem}
+.intro p strong{color:var(--ink)}
+.modebar{margin-top:20px}
+.modebar .label{font-weight:900; font-size:1rem; letter-spacing:.06em; text-transform:uppercase; color:var(--faint); margin-bottom:8px}
+.modes{display:grid; grid-template-columns:repeat(3,1fr); gap:10px}
+.mode-btn{
+  text-align:left; border:2px solid var(--line); background:var(--panel); color:var(--ink);
+  border-radius:16px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; min-height:64px;
+}
+.mode-btn .ic{margin-top:2px}
+.mode-btn b{display:block; font-size:1.15rem; line-height:1.2}
+.mode-btn span{display:block; color:var(--muted); font-size:.98rem; margin-top:2px}
+.mode-btn[data-mode="binary"] .ic{color:var(--cyan)}
+.mode-btn[data-mode="quantum"] .ic{color:var(--violet)}
+.mode-btn[data-mode="photonic"] .ic{color:var(--gold)}
+.mode-btn[aria-pressed="true"]{border-color:var(--gold); background:var(--panel2); box-shadow:0 0 0 3px rgba(238,184,61,.22)}
+
+/* ---------- layout ---------- */
+.grid{display:grid; grid-template-columns:minmax(0,1fr) 360px; gap:16px; margin-top:18px; align-items:start}
+@media (max-width:900px){ .grid{grid-template-columns:1fr} .modes{grid-template-columns:1fr} }
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); overflow:hidden}
+.panel-head{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px 18px; border-bottom:1px solid var(--line)}
+.panel-head h2{margin:0; font-size:1.25rem; font-weight:900; display:flex; align-items:center; gap:10px}
+.panel-head h2 .ic{color:var(--gold)}
+.small-btn{border:1px solid var(--line); background:var(--panel2); color:var(--ink); border-radius:10px; padding:6px 14px; font-weight:700; min-height:44px}
+
+/* ---------- terminal ---------- */
+.term-out{
+  background:var(--term-bg); color:var(--term-ink);
+  font-family:"JetBrains Mono","Noto Sans JP",monospace;
+  font-size:1.02rem; line-height:1.65; padding:18px;
+  height:470px; overflow-y:auto; overflow-x:hidden; overflow-wrap:anywhere;
+}
+.term-out .sys{color:#9fd8ff}
+.term-out .gold{color:var(--gold2)}
+.term-out .dim{color:var(--term-dim)}
+.term-out .bad{color:#ff9c9c}
+.term-out .warn{color:#ffd166}
+.term-out .user{color:#fff; font-weight:700}
+.term-out .jp{color:#a9c6b4; font-size:.94em}
+.term-out div{margin:0 0 4px}
+.caret{display:inline-block;width:9px;height:1.1em;background:var(--green);vertical-align:text-bottom;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+@media (prefers-reduced-motion: reduce){ .caret{animation:none} }
+.chips{display:flex; flex-wrap:wrap; gap:8px; padding:12px 14px 0; background:var(--term-bg)}
+.chip{
+  border:1px solid #2b4a3a; background:#0b1f16; color:#bdf5d8; border-radius:999px;
+  padding:8px 16px; font-family:"JetBrains Mono",monospace; font-weight:700; font-size:.98rem; min-height:44px;
+}
+.chip:hover{border-color:var(--green)}
+.chip[aria-pressed="true"]{border-color:var(--gold); color:var(--gold2)}
+.term-form{display:flex; gap:10px; padding:12px 14px 16px; background:var(--term-bg); align-items:stretch}
+.prompt{font-family:"JetBrains Mono",monospace; font-weight:700; color:var(--green); display:flex; align-items:center; font-size:1.15rem}
+#cmd{
+  flex:1; min-width:0; background:#0a1729; border:2px solid #2b4a6f; color:#fff; border-radius:12px;
+  padding:12px 14px; font-family:"JetBrains Mono","Noto Sans JP",monospace; font-size:1.1rem; min-height:52px;
+}
+#cmd::placeholder{color:#7d94b3}
+.run-btn{background:var(--gold); color:var(--gold-ink); border:none; border-radius:12px; font-weight:900; padding:0 26px; font-size:1.1rem; min-height:52px}
+.term-hint{padding:0 18px 16px; color:var(--muted); font-size:1rem; background:var(--panel)}
+.term-hint code{font-family:"JetBrains Mono",monospace; background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:1px 7px; color:var(--ink)}
+
+/* ---------- side tools ---------- */
+.side{display:grid; gap:16px}
+.side-body{padding:16px 18px 20px; display:grid; gap:14px}
+.side-body p{margin:0; color:var(--muted); font-size:1rem}
+.field label{display:block; font-weight:800; font-size:1.05rem; margin-bottom:6px}
+.field input[type="text"], .field select{
+  width:100%; padding:12px 14px; font-size:1.1rem; min-height:52px;
+  border:2px solid var(--line); border-radius:12px;
+  background:var(--panel2); color:var(--ink);
+}
+.field .hint{color:var(--muted); font-size:.95rem; margin-top:4px}
+input[type="range"]{width:100%; accent-color:var(--gold); min-height:48px}
+.toggle-row{display:flex; gap:10px; flex-wrap:wrap}
+.toggle-btn{
+  flex:1 1 140px; border:2px solid var(--line); background:var(--panel2); color:var(--ink);
+  border-radius:12px; padding:12px; cursor:pointer; font-weight:700; font-size:1.02rem; min-height:52px;
+}
+.toggle-btn.on{border-color:var(--gold); background:rgba(238,184,61,.16)}
+.toggle-btn.on.bad{border-color:var(--red); background:var(--red-bg); color:#ffd9d9}
+@media (prefers-color-scheme: light){ .toggle-btn.on.bad{color:#7a1420} }
+.big-btn{
+  width:100%; border:none; border-radius:12px; font-weight:900; font-size:1.2rem;
+  padding:14px 16px; min-height:56px; background:var(--gold); color:var(--gold-ink);
+}
+.big-btn:active{transform:translateY(2px)}
+.choose-btn{
+  display:block; text-align:center; cursor:pointer;
+  background:var(--gold); color:var(--gold-ink);
+  font-weight:900; font-size:1.25rem; letter-spacing:.02em;
+  padding:18px 14px; border-radius:12px; min-height:60px;
+}
+.choose-btn:active{transform:translateY(2px)}
+#realFile{position:absolute; width:1px; height:1px; opacity:0; overflow:hidden}
+.choose-btn.kb-focus{outline:3px solid var(--gold); outline-offset:3px}
+.chosen-name{font-weight:700; word-break:break-all; color:var(--ink) !important}
+.privacy-note{
+  border:2px solid var(--green); border-radius:12px; padding:12px 14px; font-size:1rem; color:var(--ink);
+}
+.thr-val{font-size:2.2rem; font-weight:900; line-height:1.1; font-family:"JetBrains Mono",monospace}
+.thr-card .thr-val.amber{color:var(--amber)} .thr-card .thr-val.red{color:var(--red)}
+@media (prefers-color-scheme: light){ .thr-card .thr-val.amber{color:#9a6200} .thr-card .thr-val.red{color:#b3261e} }
+
+/* ---------- result cards ---------- */
+.result{margin-top:4px; display:grid; gap:12px}
+.result.hidden{display:none}
+.sig-cards{display:grid; grid-template-columns:1fr; gap:10px}
+.sig-card{background:var(--panel2); border:2px solid var(--line); border-radius:12px; padding:12px 14px}
+.sig-card h3{margin:0 0 2px; font-size:1rem; letter-spacing:.03em}
+.sig-card .big{font-size:2rem; font-weight:800; line-height:1.15; font-family:"JetBrains Mono",monospace}
+.sig-card .parts{font-size:.92rem; color:var(--muted); font-family:"JetBrains Mono",monospace; word-break:break-word}
+.sig-card.hot{border-color:var(--amber)}
+.sig-tag{display:block; font-size:.85rem; font-weight:800; letter-spacing:.05em; text-transform:uppercase; margin-bottom:2px}
+.sig-tag.measured{color:var(--green)} .sig-tag.chosen{color:var(--amber)}
+.bar{height:12px; background:var(--panel); border:1px solid var(--line); border-radius:99px; overflow:hidden; margin:8px 0 6px}
+.bar i{display:block; height:100%; background:var(--cyan)}
+.fusion-line{font-size:1.05rem; margin:0}
+.fusion-line code{font-family:"JetBrains Mono",monospace; font-size:.98rem}
+.boost-note{font-weight:800; color:var(--amber)}
+.final-risk{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.final-risk .num{font-size:2.6rem; font-weight:800; line-height:1; font-family:"JetBrains Mono",monospace}
+.final-risk .bar{flex:1 1 160px; height:18px}
+.verdict-big{font-size:1.25rem; font-weight:900; padding:10px 20px; border-radius:12px; letter-spacing:.03em}
+.vb-log{background:rgba(61,220,151,.14); color:var(--green); border:2px solid var(--green)}
+.vb-sus{background:rgba(255,196,77,.14); color:var(--amber); border:2px solid var(--amber)}
+.vb-qua{background:var(--red-bg); color:var(--red); border:2px solid var(--red)}
+.real-facts{font-size:1.02rem; line-height:1.75}
+.real-facts b{color:var(--gold)}
+.real-facts .mono{font-family:"JetBrains Mono",monospace; font-size:.95rem; word-break:break-all}
+
+/* ---------- vault ---------- */
+.vault-list{display:grid; gap:10px}
+.vault-item{
+  display:flex; flex-wrap:wrap; gap:8px 14px; align-items:center;
+  border:2px solid var(--red); background:var(--red-bg); border-radius:12px; padding:12px 14px;
+}
+.vault-item.released{border-color:var(--line); background:var(--panel2)}
+.vault-item .fname{font-weight:800; font-size:1.05rem; word-break:break-all; flex:1 1 180px}
+.vault-item .meta{color:var(--muted); font-size:.95rem}
+.vault-item .risk-chip{
+  font-family:"JetBrains Mono",monospace; font-weight:800; font-size:1rem;
+  background:var(--panel); border:2px solid var(--red); color:var(--red);
+  border-radius:99px; padding:4px 14px;
+}
+.vault-item.released .risk-chip{border-color:var(--line); color:var(--muted)}
+.release-btn{
+  background:var(--panel2); color:var(--ink); border:1px solid var(--line); border-radius:10px;
+  font-weight:800; padding:10px 18px; cursor:pointer; min-height:48px; font-size:1rem;
+}
+.released-tag{font-weight:800; color:var(--green); letter-spacing:.04em}
+.vault-empty{
+  border:2px dashed var(--line); border-radius:12px; padding:18px; text-align:center;
+  color:var(--muted); font-size:1rem;
+}
+
+/* ---------- sections ---------- */
+section.block{margin-top:34px}
+section.block > h2{font-size:1.7rem; font-weight:900; margin:0 0 6px}
+section.block > p.lede{margin:0 0 16px; color:var(--muted); max-width:46rem}
+.doors{display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:12px}
+.door{
+  text-align:left; background:var(--card); border:1px solid var(--line); border-radius:16px;
+  padding:18px; color:var(--ink); display:flex; flex-direction:column; gap:8px; min-height:120px; box-shadow:var(--shadow);
+}
+.door .top{display:flex; align-items:center; gap:12px}
+.tile{width:52px;height:52px;border-radius:14px; display:grid; place-items:center; background:var(--panel2); border:1px solid var(--line); font-family:"JetBrains Mono",monospace; font-weight:700; font-size:1.05rem; color:var(--gold)}
+.door b{font-size:1.22rem; line-height:1.25}
+.door .motto{color:var(--gold); font-weight:700; font-style:italic}
+.door .desc{color:var(--muted); font-size:1rem}
+.door .go{margin-top:auto; font-weight:900; color:var(--gold); letter-spacing:.03em}
+.formula-box{
+  background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px 20px; box-shadow:var(--shadow);
+  font-family:"JetBrains Mono",monospace; font-size:1rem; line-height:1.8; overflow-wrap:anywhere;
+}
+.formula-box b{color:var(--gold)}
+.formula-box .fh{
+  font-family:"Noto Sans JP",sans-serif; font-weight:900; font-size:1.15rem; color:var(--ink); display:block; margin-bottom:6px;
+}
+.cmdlist{list-style:none; margin:0; padding:10px}
+.cmdlist li{border-bottom:1px solid var(--line)}
+.cmdlist li:last-child{border-bottom:none}
+.cmdlist button{
+  width:100%; text-align:left; background:none; border:none; color:var(--ink);
+  display:flex; gap:12px; align-items:baseline; padding:12px 10px; min-height:48px;
+}
+.cmdlist code{font-family:"JetBrains Mono",monospace; font-weight:700; color:var(--gold); white-space:nowrap}
+.cmdlist span{color:var(--muted)}
+footer{margin-top:40px; border-top:1px solid var(--line); padding-top:16px; color:var(--faint); font-size:1rem; display:flex; flex-wrap:wrap; gap:8px 18px; justify-content:space-between}
+footer a{color:var(--gold); font-weight:700}
+@media (min-width:1700px){
+  body{font-size:1.35rem}
+  .wrap{max-width:1500px}
+  .term-out{height:620px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- STATUS BAR -->
+  <div class="statusbar" role="region" aria-label="Status">
+    <div class="clockbox">
+      <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.6-8 9-4.8-1.4-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>
+      <div>
+        <div id="clock">--:--:--</div>
+        <div id="dateline">Tokyo · 東京</div>
+      </div>
+    </div>
+    <div class="livepill"><span class="dot" aria-hidden="true"></span><span data-i18n="online">GUARDIAN WATCHING</span></div>
+    <div class="controls">
+      <button class="ctl-btn" id="langBtn" type="button" aria-pressed="false">日本語</button>
+      <button class="ctl-btn" id="sizeBtn" type="button" aria-pressed="false"><span data-i18n="textsize">Text size</span>: <span id="sizeLabel">BIG</span></button>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="intro">
+    <h1><span data-i18n="h1a">The Guardian,</span> <span class="gold" data-i18n="h1b">in plain words.</span></h1>
+    <p data-i18n="intro">This is <strong>QuantumGuardianPro</strong> as a terminal — the web edition of the Mac-born engine, twin of the SG HYBRID TERMINAL. Type in your own plain words, even with wrong spelling, or tap a big door. It runs the engine's <strong>real mathematics</strong>: three signals — Heuristic, Behavioural, EAGLE EYE — fused by TRINITY into one risk score.</p>
+
+    <div class="modebar">
+      <div class="label" data-i18n="modelabel">Answer mode · 答え方</div>
+      <div class="modes" role="group" aria-label="Answer mode">
+        <button class="mode-btn" type="button" data-mode="binary" aria-pressed="false">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="16" rx="2"/><rect x="13" y="4" width="8" height="16" rx="2"/></svg>
+          <span><b>BINARY</b><span data-i18n="binaryd">Exact. The verdict, nothing extra.</span></span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="quantum" aria-pressed="true">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2.4"/><circle cx="19" cy="5" r="2.4"/><circle cx="19" cy="19" r="2.4"/><path d="M7 11l10-5M7 13l10 5"/></svg>
+          <span><b>QUANTUM</b><span data-i18n="quantumd">Full picture. Verdict, signals, and other paths.</span></span>
+        </button>
+        <button class="mode-btn" type="button" data-mode="photonic" aria-pressed="false">
+          <svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.5 4.5l2 2M17.5 17.5l2 2M19.5 4.5l-2 2M6.5 17.5l-2 2"/></svg>
+          <span><b>PHOTONIC</b><span data-i18n="photonicd">Light and fast. The shortest answer that works.</span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TERMINAL + TOOLS -->
+  <div class="grid">
+    <section class="panel" aria-label="Guardian terminal">
+      <div class="panel-head">
+        <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17l6-5-6-5M12 19h8"/><rect x="2" y="3" width="20" height="18" rx="2"/></svg><span data-i18n="term">GUARDIAN TERMINAL</span></h2>
+        <span class="small-btn" id="modeBadge" style="display:inline-flex;align-items:center;min-height:36px">MODE: QUANTUM</span>
+      </div>
+      <div class="chips" aria-label="Quick commands">
+        <button class="chip" type="button" data-run="help">HELP</button>
+        <button class="chip" type="button" data-run="status">STATUS</button>
+        <button class="chip" type="button" id="watchChip" aria-pressed="true">⏸ PAUSE WATCH</button>
+        <button class="chip" type="button" data-run="scan crypto_stealer.exe">SCAN A THREAT</button>
+        <button class="chip" type="button" data-run="vault">VAULT</button>
+        <button class="chip" type="button" data-run="modules">MODULES</button>
+        <button class="chip" type="button" data-run="formula">FORMULA</button>
+      </div>
+      <div class="term-out" id="out" role="log" aria-live="polite" aria-label="Terminal output"></div>
+      <form class="term-form" id="termForm">
+        <span class="prompt" aria-hidden="true">QG&gt;</span>
+        <input id="cmd" type="text" autocomplete="off" autocapitalize="off" spellcheck="false"
+          placeholder="Type plain words… try: scan urgent_invoice_7781.docm" aria-label="Type a command in plain words" />
+        <button class="run-btn" type="submit" data-i18n="run">RUN</button>
+      </form>
+      <p class="term-hint"><span data-i18n="hint">Try it:</span> <code>scan birthday_photo.jpg</code> · <code>scna ransom_payload.exe</code> · <code>watch</code> · <code>set alert 0.5</code> · <code>vault</code> — <span data-i18n="hint2">wrong spelling is forgiven.</span> <button class="small-btn" type="button" id="clearBtn" data-i18n="clear">Clear screen</button></p>
+    </section>
+
+    <div class="side">
+      <!-- SCAN A FILE (typed) -->
+      <section class="panel" aria-label="Scan a file">
+        <div class="panel-head">
+          <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><span data-i18n="scanh">Scan a File</span></h2>
+        </div>
+        <div class="side-body">
+          <div class="field">
+            <label for="scanName" data-i18n="fname">Filename</label>
+            <input type="text" id="scanName" value="urgent_invoice_1042.docm" autocomplete="off" spellcheck="false">
+            <div class="hint" data-i18n="fhint">The engine reads the extension and the words inside the name.</div>
+          </div>
+          <div class="field">
+            <label for="scanEvent" data-i18n="evtype">Event type</label>
+            <select id="scanEvent">
+              <option value="create" selected>Created</option>
+              <option value="modify">Modified</option>
+              <option value="move">Moved</option>
+            </select>
+            <div class="hint" data-i18n="ehint">Behavioural signal: modify weighs 0.40, create 0.25, move 0.10.</div>
+          </div>
+          <div class="field">
+            <label for="scanBurst"><span data-i18n="burst">Burst level</span> — <span id="burstVal">High (1.00)</span></label>
+            <input type="range" id="scanBurst" min="0" max="100" value="80">
+            <div class="hint" data-i18n="bhint">How fast files are appearing around this event.</div>
+          </div>
+          <div class="field">
+            <label data-i18n="hdr">File header vs. extension</label>
+            <div class="toggle-row" role="group" aria-label="Header check">
+              <button class="toggle-btn" id="hdrOk" type="button">✓ Header matches</button>
+              <button class="toggle-btn on bad" id="hdrBad" type="button">⚠ Header MISMATCH</button>
+            </div>
+            <div class="hint" data-i18n="hhint">EAGLE EYE intel: a header that lies about its file type weighs 0.60.</div>
+          </div>
+          <button class="big-btn" id="btnScan" type="button" data-i18n="runscan">RUN THE SCAN</button>
+          <div class="result hidden" id="scanResult" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- SCAN A REAL FILE -->
+      <section class="panel" aria-label="Scan a file you choose">
+        <div class="panel-head">
+          <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 012-2h4l2 2h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg><span data-i18n="realh">Scan a File You Choose</span></h2>
+        </div>
+        <div class="side-body">
+          <div class="privacy-note">🔒 <strong data-i18n="priv1">Your file never leaves this device</strong> <span data-i18n="priv2">— it is read right here in the browser, nothing is uploaded.</span></div>
+          <label class="choose-btn" for="realFile" id="chooseBtn" tabindex="0" role="button" data-i18n="choose">📂 CHOOSE A FILE</label>
+          <input type="file" id="realFile" aria-label="Choose a file to scan">
+          <p class="chosen-name" id="chosenName" data-i18n="nofile">No file chosen yet — tap CHOOSE A FILE to hand one to the Guardian.</p>
+          <div class="field">
+            <label for="realEvent" data-i18n="rev">Event context — chosen, not measured</label>
+            <select id="realEvent">
+              <option value="create" selected>Created</option>
+              <option value="modify">Modified</option>
+              <option value="move">Moved</option>
+            </select>
+            <div class="hint" data-i18n="revhint">A handed file has no behaviour of its own, so you pick the event it arrived with. CPU load uses a neutral mid value (0.50), honestly labelled simulated context.</div>
+          </div>
+          <div class="field">
+            <label for="realBurst"><span data-i18n="burst">Burst level</span> — <span id="realBurstVal">High (1.00)</span></label>
+            <input type="range" id="realBurst" min="0" max="100" value="80">
+          </div>
+          <div class="result hidden" id="realResult" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- THRESHOLDS -->
+      <section class="panel" aria-label="Threshold control">
+        <div class="panel-head">
+          <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h10M18 8h2M4 16h4M12 16h8"/><circle cx="16" cy="8" r="2.2"/><circle cx="10" cy="16" r="2.2"/></svg><span data-i18n="thrh">Threshold Control</span></h2>
+        </div>
+        <div class="side-body">
+          <div class="field thr-card">
+            <label for="alertSlider">⚠ <span data-i18n="alertl">Alert threshold — SUSPICIOUS</span></label>
+            <div class="thr-val amber" id="alertVal">0.60</div>
+            <input type="range" id="alertSlider" min="30" max="90" value="60" aria-label="Alert threshold">
+            <div class="hint" data-i18n="alerth">At or above this risk, a file is flagged SUSPICIOUS. Engine default: 0.60.</div>
+          </div>
+          <div class="field thr-card">
+            <label for="quaSlider">⛔ <span data-i18n="qual">Quarantine threshold</span></label>
+            <div class="thr-val red" id="quaVal">0.80</div>
+            <input type="range" id="quaSlider" min="40" max="98" value="80" aria-label="Quarantine threshold">
+            <div class="hint" data-i18n="quah">At or above this risk, a file is QUARANTINED. It always stays above the alert level. Engine default: 0.80.</div>
+          </div>
+          <button class="small-btn" id="btnThrReset" type="button" data-i18n="thrreset">Reset to engine defaults (0.60 / 0.80)</button>
+          <p data-i18n="thrnote">Sliders, the typed command SET ALERT / SET QUARANTINE, and every scan on this page all share these two numbers.</p>
+        </div>
+      </section>
+
+      <!-- VAULT -->
+      <section class="panel" aria-label="Quarantine vault">
+        <div class="panel-head">
+          <h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="10" width="18" height="10" rx="2"/><path d="M7 10V7a5 5 0 0110 0v3"/></svg><span data-i18n="vaulth">Quarantine Vault</span></h2>
+        </div>
+        <div class="side-body">
+          <p data-i18n="vaultp">Every file judged QUARANTINE — by the watcher, by a scan, or by a real file you hand over — lands here with its risk score. Release returns it, marked released. This web vault lives only on this page; the Mac engine really moves files into a .guardian_quarantine folder.</p>
+          <div class="vault-list" id="vaultList">
+            <div class="vault-empty" id="vaultEmpty" data-i18n="vaultempty">The vault is empty. The Guardian is watching.</div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- MODULE DOORS -->
+  <section class="block" aria-label="The nine modules">
+    <h2 data-i18n="modh">The Nine Modules — Tap, Don't Type</h2>
+    <p class="lede" data-i18n="modp">The engine room of the Mac original: nine Python modules, each atomic and replaceable — Universal, Modular, Atomic. Tap one and the terminal tells its story. The full engine lives on GitHub, linked in the footer.</p>
+    <div class="doors" id="doors"></div>
+  </section>
+
+  <!-- FORMULA -->
+  <section class="block" aria-label="The engine mathematics">
+    <h2 data-i18n="formh">The Engine's Real Mathematics</h2>
+    <p class="lede" data-i18n="formp">The same weights, lists and thresholds from the Python source — nothing on this page invents its own numbers.</p>
+    <div class="formula-box">
+      <b>HEURISTIC</b> = 0.35·entropy + 0.25·suspicious-ext + 0.25·min(sizeMB/50, 1) + 0.15·name-hit<br>
+      <b>BEHAVIOURAL</b> = 0.40·modify + 0.25·create + 0.15·burst + 0.10·cpu + 0.10·move<br>
+      <b>INTEL (EAGLE EYE)</b> = 0.60·header-mismatch + 0.40·blocklist-hit<br>
+      <b>TRINITY FUSION</b> = 0.45·H + 0.30·B + 0.25·I &nbsp;(+0.10 boost, capped at 1.0, when 2+ signals exceed 0.60)<br>
+      Verdicts: below alert → <b>LOGGED</b> · alert and up → <b>SUSPICIOUS</b> · quarantine level and up → <b>QUARANTINE</b>
+    </div>
+  </section>
+
+  <!-- GUIDE -->
+  <section class="block">
+    <div class="panel">
+      <div class="panel-head"><h2><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V4H6.5A2.5 2.5 0 004 6.5v13z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg><span data-i18n="guideh">Words That Work</span></h2></div>
+      <ul class="cmdlist" id="cmdList"></ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>QuantumGuardianPro · Terminal Edition — web child of the Mac-born engine by Nicolas E. Santiago, Asaka City, Japan</span>
+    <span>Real engine: <a href="https://github.com/nickjaimes/-QuantumGuardian-Pro-" target="_blank" rel="noopener">github.com/nickjaimes/-QuantumGuardian-Pro-</a> · “Serving, guiding, saving, and protecting humanity.”</span>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var out=document.getElementById('out');
+var input=document.getElementById('cmd');
+var mode='quantum';
+var history=[]; var hIdx=-1;
+
+/* ---------- helpers ---------- */
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function print(html,cls){var d=document.createElement('div'); if(cls)d.className=cls; d.innerHTML=html; out.appendChild(d); trimOut(); out.scrollTop=out.scrollHeight;}
+function line(t,cls){print(esc(t),cls);}
+function trimOut(){var kids=out.querySelectorAll('div'); if(kids.length>140){for(var i=0;i<kids.length-140;i++){out.removeChild(kids[i]);}}}
+function nowTokyo(){
+  try{
+    var t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(new Date());
+    var d=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Tokyo',weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date());
+    var dj=new Intl.DateTimeFormat('ja-JP',{timeZone:'Asia/Tokyo',month:'long',day:'numeric',weekday:'short'}).format(new Date());
+    return {t:t,d:d,dj:dj};
+  }catch(e){var n=new Date();return{t:n.toLocaleTimeString(),d:n.toDateString(),dj:''};}
+}
+function tick(){var n=nowTokyo();document.getElementById('clock').textContent=n.t;document.getElementById('dateline').textContent=n.d+' · '+n.dj+' · Tokyo';}
+tick(); setInterval(tick,1000);
+function lev(a,b){
+  var m=a.length,n=b.length,i,j; if(!m)return n; if(!n)return m;
+  var prev=[],cur=[];
+  for(j=0;j<=n;j++)prev[j]=j;
+  for(i=1;i<=m;i++){cur[0]=i;for(j=1;j<=n;j++){cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));}var tmp=prev;prev=cur;cur=tmp;}
+  return prev[n];
+}
+function answer(main,jp,others){
+  if(mode==='binary'){ line(main,'gold'); if(jp)line(jp,'jp'); }
+  else if(mode==='photonic'){ line(main,'gold'); }
+  else{ line(main,'gold'); if(jp)line(jp,'jp'); if(others&&others.length){line('Other paths · 他の道:','dim'); others.forEach(function(o){line('  · '+o,'dim');}); } }
+}
+
+/* ================= THE ENGINE'S REAL MATHEMATICS ================= */
+var SUSP_EXTS = [".exe",".scr",".js",".vbs",".bat",".cmd",".dll",".jar",".lnk",".ps1",".apk",".pkg",".iso",".dmg",".rtf",".docm",".xlsm",".pptm"];
+var NAME_WORDS = ["password","secret","key","wallet","backup","urgent","report"];
+var BLOCK_WORDS = ["stealer","ransom","crypto","inject","keylogger","trojan"];
+var thresholds = { alert: 0.60, quarantine: 0.80 };
+
+function extOf(name){ var i=name.lastIndexOf("."); return i>=0 ? name.slice(i).toLowerCase() : ""; }
+function nameHit(name){
+  var n=name.toLowerCase();
+  for (var i=0;i<NAME_WORDS.length;i++){ if(n.indexOf(NAME_WORDS[i])>=0) return 1; }
+  if(/invoice\D*\d/.test(n)) return 1;
+  return 0;
+}
+function nameHitReal(name){ return /(password|secret|key|wallet|backup|invoice\D*\d{3,}|urgent|report)/i.test(name)?1:0; }
+function blockHit(name){
+  var n=name.toLowerCase();
+  for (var i=0;i<BLOCK_WORDS.length;i++){ if(n.indexOf(BLOCK_WORDS[i])>=0) return 1; }
+  return 0;
+}
+function verdictFor(risk){
+  if(risk>=thresholds.quarantine) return "QUARANTINE";
+  if(risk>=thresholds.alert) return "SUSPICIOUS";
+  return "LOGGED";
+}
+/* f: {name, sizeMB, entropy, event, burst, cpu, headerMismatch, realName?} */
+function scoreFile(f){
+  var suspExt = SUSP_EXTS.indexOf(extOf(f.name))>=0 ? 1:0;
+  var nHit = f.realName ? nameHitReal(f.name) : nameHit(f.name);
+  var heuristic = 0.35*f.entropy + 0.25*suspExt + 0.25*Math.min(f.sizeMB/50,1) + 0.15*nHit;
+  var behavioural = 0.40*(f.event==="modify"?1:0) + 0.25*(f.event==="create"?1:0)
+                  + 0.15*f.burst + 0.10*f.cpu + 0.10*(f.event==="move"?1:0);
+  var bHit = blockHit(f.name);
+  var intel = 0.60*(f.headerMismatch?1:0) + 0.40*bHit;
+  var base = 0.45*heuristic + 0.30*behavioural + 0.25*intel;
+  var hot=0;
+  if(heuristic>0.6) hot++;
+  if(behavioural>0.6) hot++;
+  if(intel>0.6) hot++;
+  var boost = hot>=2;
+  var risk = boost ? Math.min(base+0.10,1.0) : base;
+  return { heuristic:heuristic, behavioural:behavioural, intel:intel,
+           suspExt:suspExt, nameHit:nHit, blockHit:bHit,
+           base:base, boost:boost, hot:hot, risk:risk, verdict:verdictFor(risk) };
+}
+function fmt(x){ return x.toFixed(2); }
+function pct(x){ return Math.round(x*100); }
+function hashStr(str){
+  var h=2166136261;
+  for (var i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=(h*16777619)>>>0; }
+  return h;
+}
+function scanFeatures(name){
+  var h=hashStr(name.toLowerCase());
+  return { entropy: 0.22+((h%720)/1000), sizeMB: 0.05+(((h>>4)%4600)/100), cpu: 0.05+(((h>>9)%85)/100) };
+}
+
+/* ================= SESSION + VAULT ================= */
+var stats={cycles:0, logged:0, sus:0, qua:0};
+var vaultItems=[];
+var vaultList=document.getElementById('vaultList');
+function addToVault(name, risk, source){
+  var empty=document.getElementById('vaultEmpty');
+  if(empty) empty.remove();
+  var rec={name:name, risk:risk, source:source, released:false};
+  vaultItems.unshift(rec);
+  var item=document.createElement('div');
+  item.className='vault-item';
+  item.innerHTML='<span class="fname">⛔ '+esc(name)+'</span>'+
+                 '<span class="risk-chip">Risk '+fmt(risk)+'</span>'+
+                 '<span class="meta">'+esc(source)+'</span>';
+  var btn=document.createElement('button');
+  btn.className='release-btn'; btn.type='button'; btn.textContent='RELEASE';
+  btn.addEventListener('click',function(){
+    rec.released=true;
+    item.classList.add('released');
+    btn.remove();
+    var tag=document.createElement('span');
+    tag.className='released-tag'; tag.textContent='✓ RELEASED';
+    item.appendChild(tag);
+    line('Released from the vault: '+name,'sys');
+  });
+  item.appendChild(btn);
+  vaultList.prepend(item);
+}
+
+/* ================= WATCHER FEED ================= */
+var SAMPLE_FILES = [
+  { name:"meeting_notes.txt",            sizeMB:0.04, entropy:0.34 },
+  { name:"family_photo.jpg",             sizeMB:3.8,  entropy:0.62 },
+  { name:"budget_2026.xlsx",             sizeMB:0.6,  entropy:0.48 },
+  { name:"team_presentation.pptx",       sizeMB:8.4,  entropy:0.55 },
+  { name:"holiday_video.mp4",            sizeMB:46.0, entropy:0.71 },
+  { name:"song_collection.mp3",          sizeMB:6.2,  entropy:0.58 },
+  { name:"project_archive.zip",          sizeMB:22.0, entropy:0.88 },
+  { name:"readme.md",                    sizeMB:0.01, entropy:0.28 },
+  { name:"festival_poster.png",          sizeMB:4.6,  entropy:0.66 },
+  { name:"recipe_adobo.txt",             sizeMB:0.02, entropy:0.30 },
+  { name:"photo_backup_2026.zip",        sizeMB:38.0, entropy:0.93 },
+  { name:"invoice_1042.pdf",             sizeMB:0.4,  entropy:0.44 },
+  { name:"software_update.exe",          sizeMB:18.0, entropy:0.79 },
+  { name:"driver_pack.iso",              sizeMB:49.0, entropy:0.84 },
+  { name:"monthly_report.rtf",           sizeMB:0.3,  entropy:0.41 },
+  { name:"wallet_export.csv",            sizeMB:0.2,  entropy:0.52 },
+  { name:"urgent_invoice_7781.docm",     sizeMB:1.1,  entropy:0.67, mismatch:0.85 },
+  { name:"crypto_stealer.exe",           sizeMB:12.0, entropy:0.96, mismatch:0.8 },
+  { name:"ransom_payload.exe",           sizeMB:9.0,  entropy:0.95, mismatch:0.75 },
+  { name:"keylogger.dll",                sizeMB:0.9,  entropy:0.95, mismatch:0.55 },
+  { name:"password_backup.xlsm",         sizeMB:0.7,  entropy:0.63, mismatch:0.45 },
+  { name:"trojan_dropper.js",            sizeMB:1.5,  entropy:0.93, mismatch:0.6 },
+  { name:"ransom_note.txt",              sizeMB:0.05, entropy:0.39, mismatch:0.3 },
+  { name:"secret_keys_backup.ps1",       sizeMB:0.2,  entropy:0.90, mismatch:0.5 },
+  { name:"free_movie.scr",               sizeMB:30.0, entropy:0.90, mismatch:0.7 }
+];
+var EVENTS=["create","modify","create","modify","move","delete","create"];
+var watching=true, watchTimer=null, watchSpeed=1700;
+function rnd(a,b){ return a+Math.random()*(b-a); }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function nextEvent(){
+  var f=pick(SAMPLE_FILES);
+  var ev=pick(EVENTS);
+  var hostile=typeof f.mismatch==="number";
+  return {
+    name:f.name,
+    sizeMB:Math.max(0.01, f.sizeMB*rnd(0.7,1.3)),
+    entropy:Math.min(0.99, Math.max(0.05, f.entropy+rnd(-0.06,0.06))),
+    event:ev,
+    burst: hostile && Math.random()<0.7 ? rnd(0.55,1.0) : Math.random()<0.22 ? rnd(0.6,1.0) : rnd(0,0.45),
+    cpu: hostile ? rnd(0.5,0.98) : rnd(0.02,0.55),
+    headerMismatch: Math.random() < (hostile ? f.mismatch : 0.05)
+  };
+}
+function sigShort(label,val){ return label+' '+fmt(val)+(val>0.6?'▲':''); }
+function runCycle(){
+  stats.cycles++;
+  var f=nextEvent();
+  var s=scoreFile(f);
+  if(s.verdict==="QUARANTINE") stats.qua++;
+  else if(s.verdict==="SUSPICIOUS") stats.sus++;
+  else stats.logged++;
+  var cls = s.verdict==="QUARANTINE" ? "bad" : s.verdict==="SUSPICIOUS" ? "warn" : "";
+  var head='Cycle '+stats.cycles+': '+f.event.toUpperCase()+' '+f.name+' ('+f.sizeMB.toFixed(2)+' MB)';
+  var sigs='  '+sigShort('H',s.heuristic)+' · '+sigShort('B',s.behavioural)+' · '+sigShort('EAGLE',s.intel)+
+           ' → Risk '+fmt(s.risk)+' → '+s.verdict+(s.verdict==="QUARANTINE"?' → sent to the Vault':'');
+  if(mode==='photonic'){
+    line(head+' → '+fmt(s.risk)+' '+s.verdict, cls||undefined);
+  } else {
+    line(head, cls||undefined);
+    line(sigs, cls||undefined);
+  }
+  if(s.verdict==="QUARANTINE") addToVault(f.name, s.risk, 'Watcher · Cycle '+stats.cycles);
+}
+function watchLoop(){
+  if(!watching) return;
+  runCycle();
+  watchTimer=setTimeout(watchLoop, watchSpeed);
+}
+var watchChip=document.getElementById('watchChip');
+function setWatch(on, silent){
+  watching=on;
+  watchChip.textContent = on ? '⏸ PAUSE WATCH' : '▶ START WATCH';
+  watchChip.setAttribute('aria-pressed', on?'true':'false');
+  if(on){ watchLoop(); if(!silent) line('Watcher running — sample file events are being scored live.','sys'); }
+  else { if(watchTimer) clearTimeout(watchTimer); if(!silent) line('Watcher paused. Type WATCH to start it again.','sys'); }
+}
+
+/* ================= SHARED RESULT RENDERER ================= */
+function burstLabel(v){
+  if(v<=0.05) return "None (0.00)";
+  if(v<0.4) return "Low ("+fmt(v)+")";
+  if(v<0.75) return "Medium ("+fmt(v)+")";
+  return "High ("+fmt(v)+")";
+}
+function sigCard(title, val, parts, tag){
+  return '<div class="sig-card'+(val>0.6?' hot':'')+'"><h3>'+(tag||'')+title+'</h3>'+
+         '<div class="big">'+fmt(val)+'</div>'+
+         '<div class="bar"><i style="width:'+pct(val)+'%"></i></div>'+
+         '<div class="parts">'+parts+'</div></div>';
+}
+function renderResult(resEl, f, s, noteHTML){
+  var hParts="0.35×entropy "+fmt(f.entropy)+" + 0.25×ext "+s.suspExt+
+             " + 0.25×size "+fmt(Math.min(f.sizeMB/50,1))+" + 0.15×name "+s.nameHit;
+  var bParts="0.40×modify "+(f.event==="modify"?1:0)+" + 0.25×create "+(f.event==="create"?1:0)+
+             " + 0.15×burst "+fmt(f.burst)+" + 0.10×cpu "+fmt(f.cpu)+" + 0.10×move "+(f.event==="move"?1:0);
+  var iParts="0.60×header-mismatch "+(f.headerMismatch?1:0)+" + 0.40×blocklist "+s.blockHit;
+  var boostText = s.boost
+    ? '<span class="boost-note">Agreement boost FIRED: '+s.hot+' of 3 signals exceed 0.60 → +0.10 added.</span>'
+    : 'No agreement boost: only '+s.hot+' of 3 signals exceed 0.60 (needs 2 or more).';
+  var vClass = s.verdict==="QUARANTINE" ? "vb-qua" : s.verdict==="SUSPICIOUS" ? "vb-sus" : "vb-log";
+  var barColor = s.verdict==="QUARANTINE" ? "#e5483c" : s.verdict==="SUSPICIOUS" ? "#e8a91c" : "#3f9e5f";
+  resEl.innerHTML =
+    '<div class="sig-cards">'+
+      sigCard("HEURISTIC", s.heuristic, hParts)+
+      sigCard("BEHAVIOURAL", s.behavioural, bParts)+
+      sigCard("INTEL · EAGLE EYE", s.intel, iParts)+
+    '</div>'+
+    '<p class="fusion-line"><strong>TRINITY FUSION</strong> &nbsp;<code>0.45×'+fmt(s.heuristic)+
+    ' + 0.30×'+fmt(s.behavioural)+' + 0.25×'+fmt(s.intel)+' = '+fmt(s.base)+'</code><br>'+boostText+'</p>'+
+    (noteHTML||'')+
+    '<div class="final-risk"><span class="num">'+fmt(s.risk)+'</span>'+
+    '<span class="bar"><i style="width:'+pct(s.risk)+'%;background:'+barColor+'"></i></span>'+
+    '<span class="verdict-big '+vClass+'">'+s.verdict+'</span></div>';
+  resEl.classList.remove("hidden");
+}
+function reportToTerminal(kind, name, f, s){
+  var cls = s.verdict==="QUARANTINE" ? "bad" : s.verdict==="SUSPICIOUS" ? "warn" : "gold";
+  line(kind+' — '+name, 'sys');
+  if(mode!=="photonic"){
+    line('  H '+fmt(s.heuristic)+' · B '+fmt(s.behavioural)+' · EAGLE EYE '+fmt(s.intel)+
+         ' → TRINITY '+fmt(s.base)+(s.boost?' + boost 0.10':'')+' → Risk '+fmt(s.risk), cls);
+  }
+  line('  → '+s.verdict+(s.verdict==="QUARANTINE"?' — sent to the Vault':''), cls);
+  if(s.verdict==="QUARANTINE") stats.qua++;
+  else if(s.verdict==="SUSPICIOUS") stats.sus++;
+  else stats.logged++;
+}
+
+/* ================= SCAN A FILE (typed form) ================= */
+var headerMismatch=true;
+var hdrOk=document.getElementById("hdrOk");
+var hdrBad=document.getElementById("hdrBad");
+function setHeader(mismatch){
+  headerMismatch=mismatch;
+  hdrOk.classList.toggle("on", !mismatch);
+  hdrBad.classList.toggle("on", mismatch);
+  hdrBad.classList.toggle("bad", mismatch);
+}
+hdrOk.addEventListener("click", function(){ setHeader(false); });
+hdrBad.addEventListener("click", function(){ setHeader(true); });
+
+var burstSlider=document.getElementById("scanBurst");
+var burstVal=document.getElementById("burstVal");
+burstSlider.addEventListener("input", function(){ burstVal.textContent=burstLabel(burstSlider.value/100); });
+burstVal.textContent=burstLabel(burstSlider.value/100);
+
+function runTypedScan(name, ev, burst, mismatch){
+  var est=scanFeatures(name);
+  var f={ name:name, sizeMB:est.sizeMB, entropy:est.entropy, event:ev,
+          burst:burst, cpu:est.cpu, headerMismatch:mismatch };
+  var s=scoreFile(f);
+  var note='<p class="fusion-line" style="color:var(--muted)">Estimated for this simulation from the filename: entropy '+
+    fmt(f.entropy)+' · size '+f.sizeMB.toFixed(2)+' MB · CPU load '+fmt(f.cpu)+
+    ' — the Mac engine measures the real file. Thresholds: alert ≥ '+fmt(thresholds.alert)+
+    ' · quarantine ≥ '+fmt(thresholds.quarantine)+'.</p>';
+  renderResult(document.getElementById("scanResult"), f, s, note);
+  reportToTerminal("SCAN", name, f, s);
+  if(s.verdict==="QUARANTINE") addToVault(name, s.risk, "Typed scan");
+  return s;
+}
+document.getElementById("btnScan").addEventListener("click", function(){
+  var name=document.getElementById("scanName").value.trim()||"unnamed_file";
+  runTypedScan(name, document.getElementById("scanEvent").value, burstSlider.value/100, headerMismatch);
+  document.getElementById("scanResult").scrollIntoView({behavior:"smooth", block:"nearest"});
+});
+
+/* ================= SCAN A FILE YOU CHOOSE (real file) ================= */
+var MAGIC_TABLE = {
+  ".pdf":  [0x25,0x50,0x44,0x46],
+  ".png":  [0x89,0x50,0x4E,0x47],
+  ".jpg":  [0xFF,0xD8],
+  ".zip":  [0x50,0x4B,0x03,0x04],
+  ".exe":  [0x4D,0x5A],
+  ".docx": [0x50,0x4B,0x03,0x04]
+};
+function hexBytes(bytes, n){
+  var out=[];
+  for (var i=0;i<Math.min(n,bytes.length);i++){
+    var h=bytes[i].toString(16).toUpperCase();
+    out.push(h.length<2 ? "0"+h : h);
+  }
+  return out.join(" ");
+}
+function byteEntropy(bytes){
+  if(bytes.length===0) return {bits:0, norm:0};
+  var counts=new Array(256);
+  for (var i=0;i<256;i++) counts[i]=0;
+  for (var j=0;j<bytes.length;j++) counts[bytes[j]]++;
+  var h=0;
+  for (var k=0;k<256;k++){
+    if(counts[k]===0) continue;
+    var p=counts[k]/bytes.length;
+    h-=p*(Math.log(p)/Math.LN2);
+  }
+  return {bits:h, norm:h/8};
+}
+function headerCheck(ext, bytes){
+  var magic=MAGIC_TABLE[ext];
+  if(!magic) return {inTable:false, mismatch:0, magic:null};
+  var ok=bytes.length>=magic.length;
+  for (var i=0;i<magic.length && ok;i++){ if(bytes[i]!==magic[i]) ok=false; }
+  return {inTable:true, mismatch: ok?0:1, magic:magic};
+}
+function fmtBytes(n){
+  if(n<1024) return n+" bytes";
+  if(n<1024*1024) return (n/1024).toFixed(1)+" KB";
+  if(n<1024*1024*1024) return (n/(1024*1024)).toFixed(2)+" MB";
+  return (n/(1024*1024*1024)).toFixed(2)+" GB";
+}
+
+var realMeasured=null;
+var realFileInput=document.getElementById("realFile");
+var realEventSel=document.getElementById("realEvent");
+var realBurstSlider=document.getElementById("realBurst");
+var realBurstVal=document.getElementById("realBurstVal");
+var realResult=document.getElementById("realResult");
+
+document.getElementById("chooseBtn").addEventListener("keydown", function(e){
+  if(e.key==="Enter" || e.key===" "){ e.preventDefault(); realFileInput.click(); }
+});
+realFileInput.addEventListener("focus", function(){ document.getElementById("chooseBtn").classList.add("kb-focus"); });
+realFileInput.addEventListener("blur", function(){ document.getElementById("chooseBtn").classList.remove("kb-focus"); });
+realBurstVal.textContent=burstLabel(realBurstSlider.value/100);
+realBurstSlider.addEventListener("input", function(){
+  realBurstVal.textContent=burstLabel(realBurstSlider.value/100);
+  if(realMeasured) renderReal();
+});
+realEventSel.addEventListener("change", function(){ if(realMeasured) renderReal(); });
+
+realFileInput.addEventListener("change", function(){
+  var file=realFileInput.files && realFileInput.files[0];
+  if(!file) return;
+  document.getElementById("chosenName").textContent="Chosen: "+file.name+" ("+fmtBytes(file.size)+")";
+  var slice=file.slice(0, 8192);
+  var reader=new FileReader();
+  reader.onload=function(){
+    var bytes=new Uint8Array(reader.result);
+    var ent=byteEntropy(bytes);
+    realMeasured={ name:file.name, sizeBytes:file.size, sizeMB:file.size/(1024*1024),
+                   sampleLen:bytes.length, head:bytes, entropyBits:ent.bits, entropyNorm:ent.norm };
+    renderReal();
+  };
+  reader.onerror=function(){
+    realResult.innerHTML='<p class="fusion-line">That file could not be read on this device. Try another file.</p>';
+    realResult.classList.remove("hidden");
+  };
+  reader.readAsArrayBuffer(slice);
+});
+
+function renderReal(){
+  var m=realMeasured;
+  var ext=extOf(m.name);
+  var hc=headerCheck(ext, m.head);
+  var f={ name:m.name, sizeMB:m.sizeMB, entropy:m.entropyNorm,
+          event:realEventSel.value, burst:realBurstSlider.value/100, cpu:0.50,
+          headerMismatch: hc.inTable ? (hc.mismatch===1) : false, realName:true };
+  var s=scoreFile(f);
+  var expected = hc.magic ? hc.magic.map(function(b){ var h=b.toString(16).toUpperCase(); return h.length<2?"0"+h:h; }).join(" ") : "—";
+  var headLine = hc.inTable
+    ? (hc.mismatch===1
+        ? 'Header check: <b>MISMATCH</b> — the first bytes do not match the "'+esc(ext)+'" signature ('+expected+').'
+        : 'Header check: <b>matches</b> — the first bytes carry the true "'+esc(ext)+'" signature ('+expected+').')
+    : 'Header check: "'+esc(ext||"(no extension)")+'" is not in the EAGLE EYE magic table, so no header verdict — mismatch counts 0.';
+  var facts='<div class="real-facts">'+
+    '<span class="sig-tag measured">Measured from the real file</span>'+
+    'Name: <b>'+esc(m.name)+'</b> · Real size: <b>'+fmtBytes(m.sizeBytes)+'</b> ('+m.sizeMB.toFixed(2)+' MB)<br>'+
+    'Entropy: <b>'+m.entropyBits.toFixed(2)+' bits</b> → normalised <b>'+fmt(m.entropyNorm)+'</b>, measured from the first '+m.sampleLen.toLocaleString()+' bytes (the engine samples 8,192)<br>'+
+    'First bytes: <span class="mono">'+hexBytes(m.head, 8)+'</span><br>'+headLine+'<br>'+
+    '<span class="sig-tag chosen">Chosen context — not measured</span>'+
+    'Event: '+f.event+' · Burst: '+fmt(f.burst)+' · CPU: 0.50 (neutral mid value)'+
+    '</div>';
+  renderResult(realResult, f, s, facts);
+  reportToTerminal("REAL FILE SCAN", m.name, f, s);
+  if(s.verdict==="QUARANTINE") addToVault(m.name, s.risk, "Real file you chose");
+}
+
+/* ================= THRESHOLDS ================= */
+var alertSlider=document.getElementById("alertSlider");
+var quaSlider=document.getElementById("quaSlider");
+var alertVal=document.getElementById("alertVal");
+var quaVal=document.getElementById("quaVal");
+function syncThresholdUI(){
+  alertVal.textContent=fmt(thresholds.alert);
+  quaVal.textContent=fmt(thresholds.quarantine);
+  alertSlider.value=Math.round(thresholds.alert*100);
+  quaSlider.value=Math.round(thresholds.quarantine*100);
+}
+function setThresholds(a, q, silent){
+  a=Math.min(0.95, Math.max(0.05, a));
+  q=Math.min(0.99, Math.max(0.10, q));
+  if(q<=a) q=Math.min(0.99, a+0.05);
+  thresholds.alert=a; thresholds.quarantine=q;
+  syncThresholdUI();
+  if(!silent) line('Thresholds now: alert ≥ '+fmt(a)+' · quarantine ≥ '+fmt(q)+'. Every scan honours them at once.','sys');
+}
+alertSlider.addEventListener("input", function(){ setThresholds(alertSlider.value/100, thresholds.quarantine, true); alertVal.textContent=fmt(thresholds.alert); });
+quaSlider.addEventListener("input", function(){ setThresholds(thresholds.alert, quaSlider.value/100, true); quaVal.textContent=fmt(thresholds.quarantine); });
+alertSlider.addEventListener("change", function(){ setThresholds(thresholds.alert, thresholds.quarantine); });
+quaSlider.addEventListener("change", function(){ setThresholds(thresholds.alert, thresholds.quarantine); });
+document.getElementById("btnThrReset").addEventListener("click", function(){
+  setThresholds(0.60, 0.80);
+  line('Thresholds reset to the engine defaults: alert 0.60 · quarantine 0.80.','sys');
+});
+syncThresholdUI();
+
+/* ================= THE NINE MODULES ================= */
+var MODULES=[
+ {n:1, file:'settings.py',   name:'Settings',   desc:'Thresholds & weights — the tuning dials every other module reads.'},
+ {n:2, file:'utils.py',      name:'Utilities',  desc:'Hashing, paths and logging — the shared toolbox of the engine.'},
+ {n:3, file:'features.py',   name:'Features',   desc:'Feature extraction — reads entropy, size, name and extension from each file event.'},
+ {n:4, file:'risk.py',       name:'Risk',       desc:'Heuristic + statistical risk — scores how suspicious a file looks on its own evidence.'},
+ {n:5, file:'fusion.py',     name:'Fusion',     desc:'TRINITY Fusion — belief aggregation that blends the three signals into one risk.'},
+ {n:6, file:'intel.py',      name:'Intel',      desc:'EAGLE EYE — the local intel: header checks and blocklist matching.'},
+ {n:7, file:'quarantine.py', name:'Quarantine', desc:'The quarantine workflow — isolates high-risk files into the quarantine folder.'},
+ {n:8, file:'watcher.py',    name:'Watcher',    desc:'The Watcher — file-system events plus burst tracking. It feeds this terminal.'},
+ {n:9, file:'cli.py',        name:'CLI',        desc:'The CLI entry — the command-line front door that starts the engine. This page is its web child.'}
+];
+var doorsEl=document.getElementById('doors');
+MODULES.forEach(function(m){
+  var b=document.createElement('button'); b.type='button'; b.className='door';
+  b.innerHTML='<span class="top"><span class="tile">'+m.n+'</span><b>'+esc(m.name)+'</b></span>'+
+              '<span class="motto">'+esc(m.file)+'</span><span class="desc">'+esc(m.desc)+'</span>'+
+              '<span class="go">ASK THE TERMINAL →</span>';
+  b.addEventListener('click',function(){
+    run('module '+m.n);
+    window.scrollTo({top:0,behavior:'smooth'});
+    out.scrollTop=out.scrollHeight;
+  });
+  doorsEl.appendChild(b);
+});
+
+/* ================= COMMAND BRAIN ================= */
+function printFormula(){
+  line('THE ENGINE MATHEMATICS — from the Python source:','gold');
+  line('  HEURISTIC  = 0.35·entropy + 0.25·suspicious-ext + 0.25·min(sizeMB/50, 1) + 0.15·name-hit');
+  line('  BEHAVIOUR  = 0.40·modify + 0.25·create + 0.15·burst + 0.10·cpu + 0.10·move');
+  line('  EAGLE EYE  = 0.60·header-mismatch + 0.40·blocklist-hit');
+  line('  TRINITY    = 0.45·H + 0.30·B + 0.25·I  (+0.10 boost, capped at 1.0, when 2+ signals exceed 0.60)');
+  line('  Verdicts: below '+fmt(thresholds.alert)+' LOGGED · '+fmt(thresholds.alert)+' and up SUSPICIOUS · '+fmt(thresholds.quarantine)+' and up QUARANTINE','dim');
+}
+function printStatus(){
+  var n=nowTokyo();
+  answer('STATUS — GUARDIAN WATCHING · Tokyo '+n.t+' · Watcher: '+(watching?'RUNNING':'PAUSED')+
+         ' · Cycles: '+stats.cycles+' · Logged: '+stats.logged+' · Suspicious: '+stats.sus+' · Quarantined: '+stats.qua+
+         ' · Vault holds: '+vaultItems.filter(function(v){return !v.released;}).length+
+         ' · Thresholds: alert ≥ '+fmt(thresholds.alert)+' · quarantine ≥ '+fmt(thresholds.quarantine),
+         '状態 — 監視中 · 東京 '+n.t,
+         ['SCAN <filename> — judge any file by name.','VAULT — see what is locked away.','FORMULA — the mathematics, in full.']);
+}
+function printVault(){
+  var held=vaultItems.filter(function(v){return !v.released;});
+  if(!held.length){ line('The vault is empty — nothing is locked away right now.','gold'); return; }
+  line('QUARANTINE VAULT — '+held.length+' file(s) held:','gold');
+  held.forEach(function(v){ line('  ⛔ '+v.name+' — Risk '+fmt(v.risk)+' ('+v.source+')'); });
+  line('Release a file with the RELEASE button in the Vault panel, beside the terminal.','dim');
+}
+var COMMANDS=[
+ {name:'help',aliases:['help','commands','menu','what can you do','i need help','need help','how'],run:function(){
+   answer('HELP — type any of these, in your own words: STATUS · WATCH · PAUSE · SCAN <filename> · VAULT · MODULES · FORMULA · THRESHOLDS · SET ALERT 0.5 · SET QUARANTINE 0.9 · TIME · CLEAR — or use the Scan panel and tap a module door.','ヘルプ — 上の言葉を、そのまま打ってください。つづりを間違えても大丈夫です。',['Try: scan crypto_stealer.exe — then scan birthday_photo.jpg and compare.','Tap CHOOSE A FILE beside the terminal to judge a real file from this device.']);}},
+ {name:'status',aliases:['status','system','how are you','online','health','report'],run:function(){printStatus();}},
+ {name:'watch',aliases:['watch','start','resume','play','run watcher'],run:function(){
+   if(watching){ line('The watcher is already running.','sys'); } else { setWatch(true); } }},
+ {name:'pause',aliases:['pause','stop','halt','freeze'],run:function(){
+   if(!watching){ line('The watcher is already paused.','sys'); } else { setWatch(false); } }},
+ {name:'vault',aliases:['vault','quarantine','quarantined','locked','jail'],run:function(){printVault();}},
+ {name:'modules',aliases:['modules','module','engine','parts','nine'],run:function(){
+   line('THE NINE MODULES — Universal · Modular · Atomic:','gold');
+   MODULES.forEach(function(m){ line('  '+m.n+'. '+m.name+' ('+m.file+') — '+m.desc); });
+   line('Type MODULE 5 (or any number) for one module on its own. Tap a door below for the same.','dim');
+ }},
+ {name:'formula',aliases:['formula','math','maths','mathematics','weights','how scored','scoring'],run:function(){printFormula();}},
+ {name:'thresholds',aliases:['thresholds','threshold','limits','settings','dials'],run:function(){
+   answer('THRESHOLDS — alert ≥ '+fmt(thresholds.alert)+' (SUSPICIOUS) · quarantine ≥ '+fmt(thresholds.quarantine)+' (QUARANTINE). Engine defaults: 0.60 / 0.80. Change them with the sliders beside the terminal, or type SET ALERT 0.5 / SET QUARANTINE 0.9.','しきい値 — 警告 '+fmt(thresholds.alert)+' · 隔離 '+fmt(thresholds.quarantine),['FORMULA — how the thresholds meet the score.']);}},
+ {name:'eagle',aliases:['eagle','eagle eye','intel','intelligence'],run:function(){
+   answer('EAGLE EYE — the intel signal (intel.py). It checks a file\'s real first bytes against its claimed type — a header that lies weighs 0.60 — and matches names against the blocklist: stealer, ransom, crypto, inject, keylogger, trojan (0.40).','イーグルアイ — ファイルの本当の顔を見抜く目です。',['FORMULA — where EAGLE EYE sits in TRINITY.','SCAN a real file you choose, and its real header is checked.']);}},
+ {name:'trinity',aliases:['trinity','fusion','fuse','blend'],run:function(){
+   answer('TRINITY FUSION (fusion.py) — three signals become one risk: 0.45·Heuristic + 0.30·Behavioural + 0.25·EAGLE EYE. When two or more signals exceed 0.60, they agree — and agreement adds a +0.10 boost, capped at 1.0.','トリニティ融合 — 3つの信号を1つの危険度にします。',['FORMULA — the full mathematics.']);}},
+ {name:'time',aliases:['time','clock','what time'],run:function(){var n=nowTokyo();
+   answer('TIME — Tokyo '+n.t+' · '+n.d,'時刻 — 東京 '+n.t,['STATUS — time plus the whole Guardian.']);}},
+ {name:'date',aliases:['date','today','what day','day'],run:function(){var n=nowTokyo();
+   answer('DATE — '+n.d+' ('+n.dj+')','日付 — '+n.dj,['TIME — the clock.']);}},
+ {name:'chain',aliases:['chain','creation','creation chain','how made','method'],run:function(){
+   answer('THE CREATION CHAIN — Intelligence → Algorithm → Applications → Operating System → AI, the Mind → Server, the end point. QuantumGuardianPro was born on this chain: an intelligence (a guardian that judges files) became an algorithm, then this application.','創造の鎖 — 知性 → アルゴリズム → 応用 → OS → AI（心）→ サーバー。',['ABOUT — what this terminal is.']);}},
+ {name:'about',aliases:['about','who are you','what are you','terminal','quantumguardianpro','guardian'],run:function(){
+   answer('QuantumGuardianPro — Terminal Edition. The web child of the engine Nicolas E. Santiago built on his Mac: core, modules, config, logs, and two installers — one for the quantum guardian, one for Safeway Guardian. This page runs the engine\'s real mathematics in your browser: the watcher feed is a simulation on sample files, typed scans estimate from the filename, and a file you hand over yourself is measured for real, on this device only.','クアンタムガーディアンプロ — Macで生まれたエンジンの、ウェブの子です。',['MODULES — the nine parts of the engine.','HELP — everything it can do.']);}},
+ {name:'clear',aliases:['clear','clean','wipe','cls'],run:function(){out.innerHTML='';boot(false);}}
+];
+function findCommand(raw){
+  var s=' '+raw.toLowerCase().replace(/[^a-z0-9\s\-\u3040-\u30ff\u4e00-\u9faf]/g,' ').replace(/\s+/g,' ').trim()+' ';
+  var i,j;
+  for(i=0;i<COMMANDS.length;i++){for(j=0;j<COMMANDS[i].aliases.length;j++){if(s.indexOf(' '+COMMANDS[i].aliases[j]+' ')!==-1)return{cmd:COMMANDS[i],exact:true};}}
+  var words=raw.toLowerCase().replace(/[^a-z0-9\s\-]/g,' ').split(/\s+/).filter(Boolean);
+  var best=null,bestD=99;
+  for(i=0;i<COMMANDS.length;i++){for(j=0;j<COMMANDS[i].aliases.length;j++){
+    var aw=COMMANDS[i].aliases[j].split(/\s+/);
+    for(var k=0;k<words.length;k++){for(var q=0;q<aw.length;q++){
+      if(aw[q].length>=3&&words[k].length>=3){var d=lev(words[k],aw[q]); if(d<bestD){bestD=d;best=COMMANDS[i];}}
+    }}
+  }}
+  if(best&&bestD<=2)return{cmd:best,exact:false};
+  return null;
+}
+function suggestions(raw){
+  var words=raw.toLowerCase().split(/\s+/).filter(Boolean);
+  var scored=COMMANDS.map(function(c){
+    var d=99; c.aliases.forEach(function(a){a.split(/\s+/).forEach(function(aw){words.forEach(function(w){if(aw.length>=3&&w.length>=3)d=Math.min(d,lev(w,aw));});});});
+    return{c:c,d:d};
+  }).sort(function(a,b){return a.d-b.d;});
+  return scored.slice(0,3).map(function(x){return x.c.name.toUpperCase();});
+}
+function run(rawText){
+  var raw=(rawText||'').trim(); if(!raw)return;
+  print('<span class="dim">QG&gt;</span> <span class="user">'+esc(raw)+'</span>');
+  history.unshift(raw); hIdx=-1;
+  var low=raw.toLowerCase();
+
+  /* SCAN <filename> */
+  var scanM=/^sc\w*\s+(.+)$/i.exec(raw);
+  if(scanM && /[.\w]/.test(scanM[1]) && low.indexOf('scan')===0 || /^scna\s+/i.test(raw)){
+    var fname=raw.replace(/^sc\w*\s+/i,'').trim();
+    if(fname){ runTypedScan(fname,'create',0.8,headerMismatch); return; }
+  }
+  if(/^(scan|scna)$/i.test(low)){
+    line('SCAN needs a filename — try: scan crypto_stealer.exe','bad'); return;
+  }
+  /* MODULE <n> */
+  var modM=/^module\s+(\d)$/i.exec(raw);
+  if(modM){
+    var m=MODULES[parseInt(modM[1],10)-1];
+    if(m){ answer('MODULE '+m.n+' — '+m.name.toUpperCase()+' · '+m.file+' — '+m.desc,'モジュール '+m.n+' — '+m.file,['MODULES — all nine at a glance.']); }
+    else line('There are nine modules — pick a number from 1 to 9.','bad');
+    return;
+  }
+  /* SET ALERT / SET QUARANTINE */
+  var setM=/^set\s+(alert|quarantine)\s+([0-9]*\.?[0-9]+)$/i.exec(raw);
+  if(setM){
+    var v=parseFloat(setM[2]);
+    if(setM[1].toLowerCase()==='alert') setThresholds(v, thresholds.quarantine);
+    else setThresholds(thresholds.alert, v);
+    return;
+  }
+  var found=findCommand(low);
+  if(found){
+    if(!found.exact) line('Understood — I read that as: '+found.cmd.name.toUpperCase()+' (spelling forgiven)','dim');
+    found.cmd.run(); return;
+  }
+  var sug=suggestions(low);
+  if(mode==='binary'){ line('No exact match. Closest word: '+sug[0]+'. Type HELP to see every word that works.','bad'); }
+  else if(mode==='photonic'){ line('Not found — try: '+sug[0],'bad'); }
+  else{ line('I could not place that one — but here are the closest paths:','bad'); sug.forEach(function(x){line('  · '+x,'dim');}); line('Or type HELP for the full list.','dim'); }
+}
+function boot(full){
+  if(full){
+    line('QuantumGuardianPro · TERMINAL EDITION — ready.','sys');
+    line('Watcher: sample folder · Signals: HEURISTIC + BEHAVIOURAL + EAGLE EYE → TRINITY FUSION','dim');
+    line('Thresholds: alert ≥ '+fmt(thresholds.alert)+' · quarantine ≥ '+fmt(thresholds.quarantine)+' (adjustable beside the terminal)','dim');
+    line('Plain words welcome. Wrong spelling forgiven. Type HELP, or tap a door.','dim');
+    line('ようこそ。やさしい言葉で、そのまま打ってください。','jp');
+  } else { line('QuantumGuardianPro — ready. Type HELP any time.','sys'); }
+  print('<span class="caret" aria-hidden="true"></span>');
+}
+boot(true);
+watchLoop();
+
+document.getElementById('termForm').addEventListener('submit',function(e){e.preventDefault();var v=input.value;input.value='';run(v);input.focus();});
+document.getElementById('clearBtn').addEventListener('click',function(){out.innerHTML='';boot(false);});
+watchChip.addEventListener('click',function(){ setWatch(!watching); });
+input.addEventListener('keydown',function(e){
+  if(e.key==='ArrowUp'){e.preventDefault();if(hIdx<history.length-1){hIdx++;input.value=history[hIdx]||'';}}
+  else if(e.key==='ArrowDown'){e.preventDefault();if(hIdx>0){hIdx--;input.value=history[hIdx]||'';}else{hIdx=-1;input.value='';}}
+});
+document.querySelectorAll('[data-run]').forEach(function(b){b.addEventListener('click',function(){run(b.getAttribute('data-run'));});});
+
+/* ---------- guide list ---------- */
+var GUIDE=[
+ ['HELP','See everything this terminal can do'],
+ ['STATUS','Guardian, watcher, vault and thresholds at a glance'],
+ ['WATCH / PAUSE','Start or stop the live watcher feed'],
+ ['SCAN CRYPTO_STEALER.EXE','Judge a file by its name'],
+ ['VAULT','What is locked in quarantine'],
+ ['MODULES','The nine modules of the engine'],
+ ['FORMULA','The real mathematics, line by line'],
+ ['SET ALERT 0.5','Move a threshold by typing']
+];
+var listEl=document.getElementById('cmdList');
+GUIDE.forEach(function(g){
+  var li=document.createElement('li');
+  var b=document.createElement('button'); b.type='button';
+  b.innerHTML='<code>'+esc(g[0])+'</code><span>'+esc(g[1])+'</span>';
+  b.addEventListener('click',function(){run(g[0].toLowerCase()); window.scrollTo({top:0,behavior:'smooth'});});
+  li.appendChild(b); listEl.appendChild(li);
+});
+
+/* ---------- modes ---------- */
+var badge=document.getElementById('modeBadge');
+document.querySelectorAll('.mode-btn').forEach(function(b){
+  b.addEventListener('click',function(){
+    mode=b.getAttribute('data-mode');
+    document.querySelectorAll('.mode-btn').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});
+    badge.textContent='MODE: '+mode.toUpperCase();
+    line('Mode set: '+mode.toUpperCase()+' — '+(mode==='binary'?'exact answers only.':mode==='quantum'?'answers with other paths.':'the shortest answers, at light speed.'),'sys');
+  });
+});
+
+/* ---------- text size ---------- */
+var sizes=[{v:'100%',l:'BIG'},{v:'112.5%',l:'BIGGER'},{v:'125%',l:'BIGGEST'}]; var sIdx=0;
+document.getElementById('sizeBtn').addEventListener('click',function(){
+  sIdx=(sIdx+1)%sizes.length;
+  document.documentElement.style.fontSize=sizes[sIdx].v;
+  document.getElementById('sizeLabel').textContent=sizes[sIdx].l;
+  this.setAttribute('aria-pressed',sIdx>0?'true':'false');
+});
+
+/* ---------- language ---------- */
+var I18N={
+ en:{online:'GUARDIAN WATCHING',textsize:'Text size',h1a:'The Guardian,',h1b:'in plain words.',intro:'This is <strong>QuantumGuardianPro</strong> as a terminal — the web edition of the Mac-born engine, twin of the SG HYBRID TERMINAL. Type in your own plain words, even with wrong spelling, or tap a big door. It runs the engine\'s <strong>real mathematics</strong>: three signals — Heuristic, Behavioural, EAGLE EYE — fused by TRINITY into one risk score.',modelabel:'Answer mode · 答え方',binaryd:'Exact. The verdict, nothing extra.',quantumd:'Full picture. Verdict, signals, and other paths.',photonicd:'Light and fast. The shortest answer that works.',term:'GUARDIAN TERMINAL',run:'RUN',hint:'Try it:',hint2:'wrong spelling is forgiven.',clear:'Clear screen',scanh:'Scan a File',fname:'Filename',fhint:'The engine reads the extension and the words inside the name.',evtype:'Event type',ehint:'Behavioural signal: modify weighs 0.40, create 0.25, move 0.10.',burst:'Burst level',bhint:'How fast files are appearing around this event.',hdr:'File header vs. extension',hhint:'EAGLE EYE intel: a header that lies about its file type weighs 0.60.',runscan:'RUN THE SCAN',realh:'Scan a File You Choose',priv1:'Your file never leaves this device',priv2:'— it is read right here in the browser, nothing is uploaded.',choose:'📂 CHOOSE A FILE',nofile:'No file chosen yet — tap CHOOSE A FILE to hand one to the Guardian.',rev:'Event context — chosen, not measured',revhint:'A handed file has no behaviour of its own, so you pick the event it arrived with. CPU load uses a neutral mid value (0.50), honestly labelled simulated context.',thrh:'Threshold Control',alertl:'Alert threshold — SUSPICIOUS',alerth:'At or above this risk, a file is flagged SUSPICIOUS. Engine default: 0.60.',qual:'Quarantine threshold',quah:'At or above this risk, a file is QUARANTINED. It always stays above the alert level. Engine default: 0.80.',thrreset:'Reset to engine defaults (0.60 / 0.80)',thrnote:'Sliders, the typed command SET ALERT / SET QUARANTINE, and every scan on this page all share these two numbers.',vaulth:'Quarantine Vault',vaultp:'Every file judged QUARANTINE — by the watcher, by a scan, or by a real file you hand over — lands here with its risk score. Release returns it, marked released. This web vault lives only on this page; the Mac engine really moves files into a .guardian_quarantine folder.',vaultempty:'The vault is empty. The Guardian is watching.',modh:"The Nine Modules — Tap, Don't Type",modp:'The engine room of the Mac original: nine Python modules, each atomic and replaceable — Universal, Modular, Atomic. Tap one and the terminal tells its story. The full engine lives on GitHub, linked in the footer.',formh:"The Engine's Real Mathematics",formp:'The same weights, lists and thresholds from the Python source — nothing on this page invents its own numbers.',guideh:'Words That Work'},
+ ja:{online:'ガーディアン監視中',textsize:'文字サイズ',h1a:'ガーディアンを、',h1b:'やさしい言葉で。',intro:'これはターミナルになった <strong>QuantumGuardianPro</strong> です — Macで生まれたエンジンのウェブ版で、SGハイブリッド・ターミナルの兄弟です。自分の言葉で、そのまま打ってください。つづりを間違えても大丈夫。エンジンの<strong>本物の計算</strong>が動きます:3つの信号 — ヒューリスティック、振る舞い、イーグルアイ — をトリニティが1つの危険度に融合します。',modelabel:'回答モード · Answer mode',binaryd:'正確に。判定だけを。',quantumd:'全体像。判定と信号と、他の道も。',photonicd:'光のように速く。一番短い答えを。',term:'ガーディアン・ターミナル',run:'実行',hint:'試してみて:',hint2:'つづりの間違いは許されます。',clear:'画面を消す',scanh:'ファイルをスキャン',fname:'ファイル名',fhint:'エンジンは拡張子と、名前の中の言葉を読みます。',evtype:'イベントの種類',ehint:'振る舞いの信号:変更は0.40、作成は0.25、移動は0.10の重みです。',burst:'バーストレベル',bhint:'このイベントの周りで、ファイルが現れる速さです。',hdr:'ファイルヘッダーと拡張子',hhint:'イーグルアイ情報:種類を偽るヘッダーは0.60の重みです。',runscan:'スキャン実行',realh:'選んだファイルをスキャン',priv1:'ファイルはこの端末から出ません',priv2:'— ブラウザの中で読みます。アップロードはしません。',choose:'📂 ファイルを選ぶ',nofile:'まだ選ばれていません — 「ファイルを選ぶ」をタップして、ガーディアンに渡してください。',rev:'イベントの文脈 — 選ぶもので、測るものではありません',revhint:'渡されたファイルには自分の振る舞いがないので、届いたイベントをあなたが選びます。CPU負荷は中間の値(0.50)を使い、正直に模擬の文脈と表示します。',thrh:'しきい値コントロール',alertl:'警告しきい値 — SUSPICIOUS',alerth:'この危険度以上で、ファイルは SUSPICIOUS(疑わしい)になります。エンジンの既定値:0.60。',qual:'隔離しきい値',quah:'この危険度以上で、ファイルは QUARANTINE(隔離)されます。警告レベルより常に上に保たれます。エンジンの既定値:0.80。',thrreset:'エンジンの既定値に戻す (0.60 / 0.80)',thrnote:'スライダーも、打つ命令 SET ALERT / SET QUARANTINE も、このページのすべてのスキャンも、この2つの数字を共有します。',vaulth:'隔離ボールト',vaultp:'QUARANTINE と判定されたファイルは — 監視からでも、スキャンからでも、あなたが渡した実ファイルからでも — 危険度と一緒にここへ届きます。解放すると、解放済みの印がついて戻ります。このウェブのボールトはこのページの中だけにあります。Macのエンジンは本当に .guardian_quarantine フォルダへファイルを移します。',vaultempty:'ボールトは空です。ガーディアンが見張っています。',modh:'9つのモジュール — 打たずにタップ',modp:'Macの原作のエンジンルーム:9つのPythonモジュール。一つひとつが独立して交換できます — ユニバーサル、モジュラー、アトミック。タップすると、ターミナルがその物語を語ります。本物のエンジンはGitHubにあります(フッターのリンク)。',formh:'エンジンの本物の計算',formp:'Pythonの原作と同じ重み、リスト、しきい値です — このページが数字を作ることはありません。',guideh:'使える言葉'}
+};
+var lang='en';
+document.getElementById('langBtn').addEventListener('click',function(){
+  lang=(lang==='en')?'ja':'en';
+  document.documentElement.lang=lang;
+  this.textContent=(lang==='en')?'日本語':'ENGLISH';
+  this.setAttribute('aria-pressed',lang==='ja'?'true':'false');
+  document.querySelectorAll('[data-i18n]').forEach(function(el){
+    var k=el.getAttribute('data-i18n'); if(I18N[lang][k])el.innerHTML=I18N[lang][k];
+  });
+  line(lang==='ja'?'言語: 日本語 — 答えは英語と日本語で出ます。':'Language: English — answers come in English and Japanese.','sys');
+});
+})();
+</script>
+</body>
+</html>
