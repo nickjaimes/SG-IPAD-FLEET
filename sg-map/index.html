@@ -443,6 +443,32 @@
   .offline-status{ min-height:28px; margin:6px 0 0; font-size:19px; font-weight:800; color:var(--gold-2); }
   .offline-honest{ margin:2px 0 0; font-size:16.5px; font-weight:600; color:var(--ink-dim); }
   @media (max-width:600px){ #offline-save{ flex:1 1 100%; width:100%; } }
+
+  /* ---------- SG7 · seven upgrades (Dec 18, 2026) ---------- */
+  .layers-title{ font-family:"Archivo","Hiragino Kaku Gothic ProN",sans-serif; font-weight:800; font-size:22px; margin:18px 0 0; color:var(--ink); }
+  .layer-chips{ margin-top:10px; }
+  .shelter-status{ margin-top:2px; }
+  #search-form{ position:relative; }
+  #search-suggest{ position:absolute; top:100%; left:0; right:0; z-index:3000; background:var(--navy-2); border:2px solid var(--gold); border-radius:14px; margin-top:6px; overflow:hidden; box-shadow:0 12px 30px rgba(0,0,0,.5); }
+  #search-suggest[hidden]{ display:none; }
+  .suggest-item{ display:block; width:100%; text-align:left; background:transparent; border:0; border-bottom:1px solid var(--line); color:var(--ink); padding:14px 16px; font-size:18px; font-weight:600; min-height:52px; }
+  .suggest-item:last-child{ border-bottom:0; }
+  .sg-pin.shelter .drop{ background:linear-gradient(160deg,#8bf0b0,#1f9d55 60%,#146c39); border-color:#eafff2; border-radius:50%; transform:none; }
+  .sg-pin.shelter .drop::after{ content:"\907f"; background:transparent; border:0; color:#ffffff; font-size:19px; font-weight:900; width:auto; height:auto; line-height:1; }
+  .pop-btn{ display:block; width:100%; margin-top:10px; padding:12px; min-height:52px; border-radius:12px; border:2px solid var(--gold); background:linear-gradient(180deg,var(--gold-2),var(--gold)); color:#231a00; font-weight:800; font-size:18px; }
+  .pop-coords{ display:block; font-weight:700; color:var(--gold-2); margin-top:2px; }
+  .sg7-compass{ background:rgba(13,29,61,.94); border:2px solid var(--gold); border-radius:50%; width:68px; height:68px; text-align:center; color:var(--ink); cursor:pointer; padding-top:5px; }
+  .sg7-needle{ font-size:23px; line-height:30px; color:#ff5a4e; }
+  .sg7-compass-deg{ font-size:14px; font-weight:800; color:var(--gold-2); line-height:16px; }
+  .measure-bar{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; margin:14px 0 0; padding:14px 16px; border:2px solid var(--gold); border-radius:14px; background:rgba(14,32,68,.85); font-size:21px; font-weight:800; color:var(--gold-2); }
+  .measure-bar[hidden]{ display:none; }
+  .elevation-box{ margin-top:16px; }
+  .elevation-box[hidden]{ display:none; }
+  #elevation-chart{ background:rgba(14,32,68,.72); border:2px solid var(--line); border-radius:12px; padding:8px; }
+  .elev-meta{ font-size:18px; font-weight:700; color:var(--ink-dim); margin:8px 2px 0; }
+  .pack-row{ display:flex; flex-wrap:wrap; gap:12px; margin:12px 0 0; }
+  .pack-meter{ font-size:17px; font-weight:600; color:var(--ink-dim); margin:8px 2px 0; min-height:24px; }
+  .voice-btn{ margin-top:12px; width:100%; }
 </style>
 </head>
 <body>
@@ -484,6 +510,7 @@
     <form class="searchbox" id="search-form">
       <input type="search" id="search-input" data-i18n-ph="searchPh" placeholder="Search any place — try “Shibuya” or “Kyoto”" autocomplete="off" />
       <button class="btn" type="submit" data-i18n="searchBtn">SEARCH</button>
+    <div id="search-suggest" hidden></div>
     </form>
     <button class="btn btn-ghost" type="button" id="find-me" aria-pressed="false" data-i18n="findMe">◎ FIND ME</button>
     <button class="btn" type="button" id="fullscreen-btn" aria-pressed="false">⛶ FULLSCREEN</button>
@@ -502,9 +529,20 @@
     <p class="offline-status" id="offline-status" role="status" aria-live="polite"></p>
     <p class="offline-honest" data-i18n="offlineHonest">Saved areas live in this browser on this device.</p>
   </div>
+  <div class="pack-row" id="pack-row">
+    <button class="btn btn-ghost" type="button" id="pack-home">⌂ SAVE PACK: HOME</button>
+    <button class="btn btn-ghost" type="button" id="pack-work">🏢 SAVE PACK: WORK</button>
+    <button class="btn btn-ghost" type="button" id="pack-asaka">🏯 SAVE PACK: ASAKA CITY</button>
+  </div>
+  <p class="pack-meter" id="pack-meter" role="status"></p>
 
   <!-- family chips -->
   <div class="chips" id="chips" role="group" aria-label="Pin families"></div>
+
+  <!-- SG7 · guardian layers -->
+  <h2 class="layers-title" id="layers-title">GUARDIAN LAYERS</h2>
+  <div class="chips layer-chips" id="layer-chips" role="group" aria-label="Guardian layers"></div>
+  <p class="status shelter-status" id="shelter-status" role="status" aria-live="polite"></p>
 
   <!-- map + pins -->
   <div class="map-layout">
@@ -518,6 +556,11 @@
       <h2 data-i18n="pinListTitle">The Guardian's Places</h2>
       <div id="pin-list"></div>
     </aside>
+  </div>
+
+  <div class="measure-bar" id="measure-bar" hidden>
+    <span id="measure-text"></span>
+    <button class="btn btn-ghost" type="button" id="measure-clear">CLEAR</button>
   </div>
 
   <!-- directions -->
@@ -545,8 +588,14 @@
       <button class="btn btn-ghost" type="button" id="clear-route" data-i18n="clearRoute">CLEAR ROUTE</button>
     </div>
     <div class="route-result" id="route-result" role="status" aria-live="polite"></div>
+    <div class="elevation-box" id="elevation-box" hidden>
+      <h3 class="steps-title" id="elevation-title">ELEVATION</h3>
+      <div id="elevation-chart"></div>
+      <p class="elev-meta" id="elevation-meta"></p>
+    </div>
     <div class="guide-box" id="guide-box" hidden>
       <button class="btn guide-start" type="button" id="guide-start">▶ START GUIDANCE</button>
+      <button class="btn btn-ghost voice-btn" type="button" id="voice-btn" aria-pressed="false">🔇 VOICE OFF</button>
       <div class="guide-bar" id="guide-bar" hidden>
         <p class="guide-next" id="guide-next"></p>
         <p class="guide-meta"><span id="guide-left"></span> <span class="guide-note" id="guide-note"></span></p>
@@ -633,7 +682,7 @@
       fromLbl:"FROM", toLbl:"TO", routeBtn:"ROUTE",
       homeWork:"⌂ HOME → WORK", clearRoute:"CLEAR ROUTE",
       honestTitle:"Plain and honest:",
-      honestBody:"Map data © OpenStreetMap contributors · Directions by OSRM · SG MAP has no live traffic — that needs millions of phones. What it has is the guardian's places.",
+      honestBody:"Map data © OpenStreetMap contributors · Directions by OSRM · SG MAP has no live traffic — that needs millions of phones. What it has is the guardian's places. Hazard layers: GSI (Geospatial Information Authority of Japan) · Rain radar: RainViewer · Elevation: Open-Meteo.",
       feedback:"✉ Send feedback",
       searching:"Searching…", notFound:"No place found with that name. Try another spelling.",
       searchFail:"Search could not be reached. Check the connection and try again.",
@@ -656,7 +705,7 @@
       newRoute:"New route",
       guideNoLoc:"Location was not shared, so guidance cannot start.",
       guideArrived:"You have arrived.",
-      dirHonest:"SG MAP guides with written turns and your live dot. It has no live traffic and no voice — yet.",
+      dirHonest:"SG MAP guides with written turns, your live dot, and voice when you switch it on. It has no live traffic — that needs millions of phones.",
       typeFirst:"Type a place name first.",
       loading3d:"Loading the 3D map…",
       tiltMsg:"Real 3D could not load on this device — this is the tilt view.",
@@ -667,7 +716,26 @@
       offlineSaved:"Saved ✓ This area now opens with no internet.",
       offlineFail:"Offline saving is not available on this device — the online map still works.",
       findMeFollowing:"◎ FOLLOWING — TAP TO STOP",
-      buildingsFail:"Buildings could not load on this device — the map carries on."
+      buildingsFail:"Buildings could not load on this device — the map carries on.",
+      layersTitle:"Guardian Layers",
+      chipFlood:"FLOOD", chipLandslide:"LANDSLIDE", chipTsunami:"TSUNAMI",
+      chipRain:"RAIN RADAR", chipSat:"SATELLITE", chipTopo:"MOUNTAIN",
+      chipMeasure:"MEASURE", chipShelters:"FIND SHELTERS",
+      rainFail:"Rain radar could not be reached. Check the connection and try again.",
+      shelterSearching:"Looking for evacuation places near the map centre…",
+      shelterFound:"Evacuation places found:", shelterNearest:"nearest",
+      shelterNone:"No evacuation places were found near here in the open map data.",
+      shelterFail:"Evacuation places could not be reached. Check the connection and try again.",
+      shelterName:"Evacuation place",
+      shelterDesc:"A designated evacuation / assembly place from the open map data.",
+      walkHere:"🚶 WALK HERE",
+      voiceOn:"🔊 VOICE ON", voiceOff:"🔇 VOICE OFF",
+      copyBtn:"📋 COPY COORDINATES", pinLinkBtn:"🔗 COPY PIN LINK", copied:"Copied ✓",
+      measurePts:"points", measureClear:"CLEAR",
+      elevTitle:"ELEVATION", elevHigh:"highest", elevLow:"lowest",
+      packHome:"SAVE PACK: HOME", packWork:"SAVE PACK: WORK", packAsaka:"SAVE PACK: ASAKA CITY",
+      packGo:"Going to the pack area…",
+      tilesSaved:"map tiles saved on this device", storageUsed:"storage used"
     },
     ja:{
       tagline:"SAFEWAY GUARDIAN の地図 · 初版",
@@ -685,7 +753,7 @@
       fromLbl:"出発", toLbl:"到着", routeBtn:"ルート検索",
       homeWork:"⌂ 自宅 → 仕事場", clearRoute:"ルートを消す",
       honestTitle:"正直にお伝えします：",
-      honestBody:"地図データ © OpenStreetMap contributors · ルート案内 OSRM · SG MAP にはライブ交通情報はありません — それには何百万台もの携帯電話が必要です。SG MAP にあるのは、ガーディアンの場所です。",
+      honestBody:"地図データ © OpenStreetMap contributors · ルート案内 OSRM · SG MAP にはライブ交通情報はありません — それには何百万台もの携帯電話が必要です。SG MAP にあるのは、ガーディアンの場所です。 ハザードマップ：国土地理院 · 雨雲レーダー：RainViewer · 標高：Open-Meteo。",
       feedback:"✉ フィードバックを送る",
       searching:"検索中…", notFound:"その名前の場所は見つかりませんでした。別の書き方でお試しください。",
       searchFail:"検索に接続できませんでした。接続を確認してもう一度お試しください。",
@@ -708,7 +776,7 @@
       newRoute:"新しいルート",
       guideNoLoc:"位置が共有されなかったため、案内を開始できません。",
       guideArrived:"到着しました。",
-      dirHonest:"SG MAP は文字の案内と、現在地の青い点で案内します。ライブ交通情報と音声案内は、まだありません。",
+      dirHonest:"SG MAP は文字の案内と、現在地の青い点、そしてオンにしたときの音声で案内します。ライブ交通情報はありません。",
       typeFirst:"まず場所の名前を入力してください。",
       loading3d:"3Dマップを読み込んでいます…",
       tiltMsg:"この端末では本物の3Dを表示できませんでした — これは傾けた表示（チルトビュー）です。",
@@ -719,7 +787,26 @@
       offlineSaved:"保存しました ✓ このエリアはインターネットなしで開けます。",
       offlineFail:"この端末ではオフライン保存は使えません — オンラインの地図はそのまま使えます。",
       findMeFollowing:"◎ 追跡中 — タップで停止",
-      buildingsFail:"この端末では建物を表示できませんでした — 地図はそのまま使えます。"
+      buildingsFail:"この端末では建物を表示できませんでした — 地図はそのまま使えます。",
+      layersTitle:"ガーディアンのレイヤー",
+      chipFlood:"洪水", chipLandslide:"土砂災害", chipTsunami:"津波",
+      chipRain:"雨雲レーダー", chipSat:"衛星写真", chipTopo:"山の地図",
+      chipMeasure:"距離をはかる", chipShelters:"避難場所を探す",
+      rainFail:"雨雲レーダーに接続できませんでした。接続を確認してもう一度お試しください。",
+      shelterSearching:"地図の中心の近くで避難場所を探しています…",
+      shelterFound:"避難場所が見つかりました：", shelterNearest:"いちばん近い場所まで",
+      shelterNone:"この近くの避難場所は、オープンマップのデータに見つかりませんでした。",
+      shelterFail:"避難場所に接続できませんでした。接続を確認してもう一度お試しください。",
+      shelterName:"避難場所",
+      shelterDesc:"オープンマップのデータにある指定避難場所・集合場所です。",
+      walkHere:"🚶 ここまで歩く",
+      voiceOn:"🔊 音声 ON", voiceOff:"🔇 音声 OFF",
+      copyBtn:"📋 座標をコピー", pinLinkBtn:"🔗 ピンのリンクをコピー", copied:"コピーしました ✓",
+      measurePts:"地点", measureClear:"消す",
+      elevTitle:"標高", elevHigh:"最高", elevLow:"最低",
+      packHome:"保存パック：自宅", packWork:"保存パック：仕事場", packAsaka:"保存パック：朝霞市",
+      packGo:"パックのエリアへ移動中…",
+      tilesSaved:"枚の地図タイルがこの端末に保存されています", storageUsed:"使用中の保存容量"
     }
   };
 
@@ -1163,6 +1250,7 @@
   }
   function routeName(pt){
     if(pt && pt.pinId){ var p = pinById(pt.pinId); if(p) return pinText(p).name; }
+    if(pt && pt.label) return pt.label;
     return t("youAreHere");
   }
 
@@ -1329,6 +1417,7 @@
       }
       renderRouteSummary();
       renderSteps();
+      sevenElevation(); sg7.lastSpokenIdx = -1;
       guideBox.hidden = false;
       if(!guiding) guideStartBtn.hidden = false;
       setStatus("");
@@ -1463,6 +1552,7 @@
       guideLeftEl.textContent = fmtDist(remaining) + " " + t("guideLeft");
     }
     guideNoteEl.textContent = guideNote;
+    sevenSpeakCheck(arrived);
     if(guideIdx !== lastGuideIdx) renderSteps();
   }
   if(guideStartBtn) guideStartBtn.addEventListener("click", startGuidance);
@@ -1820,13 +1910,591 @@
     if(tb) tb.textContent = t("backTo2d");
     renderChips(); renderList(); renderSelects();
     renderModeBtns(); renderGuideLabels();
-    syncFindBtn(); renderOfflineStatus();
+    syncFindBtn(); renderOfflineStatus(); renderSeven();
     if(currentRoute){ renderRouteSummary(); renderSteps(); }
     else{ resultEl.classList.remove("show"); resultEl.innerHTML = ""; }
     setStatus(viewMode === "tilt" ? t("tiltMsg") : "");
   }
   document.getElementById("lang-en").addEventListener("click", function(){ if(lang!=="en") applyLang("en"); });
   document.getElementById("lang-ja").addEventListener("click", function(){ if(lang!=="ja") applyLang("ja"); });
+
+
+  /* ================= SG7 · SEVEN UPGRADES — Dec 18, 2026 =================
+     The founder's order: "Build all seven upgrades." One ordered hall under
+     the family chips — evacuation layers, rain, views, measure, shelters —
+     plus voice guidance, smarter search, tap-the-map, elevation and named
+     offline packs. Every road is free and key-less; every failure is one
+     plain line and the map carries on. */
+  var sg7 = {
+    flood:null, land:null, tsunami:null, rain:null, sat:null, topo:null,
+    floodOn:false, landOn:false, tsunamiOn:false, rainOn:false,
+    view:"street", shelters:[], shelterLayer:null, shelterMarks:[],
+    measureOn:false, measurePts:[], measureLayer:null,
+    voice:false, lastSpokenIdx:-1, tapPoint:null, elevKey:"", storageTxt:""
+  };
+  try{ sg7.voice = (window.localStorage && localStorage.getItem("sgmap-voice") === "1"); }catch(e){}
+
+  var layersTitleEl = document.getElementById("layers-title");
+  var layerChipsEl = document.getElementById("layer-chips");
+  var shelterStatusEl = document.getElementById("shelter-status");
+  var voiceBtn = document.getElementById("voice-btn");
+  var suggestEl = document.getElementById("search-suggest");
+  var searchInputEl = document.getElementById("search-input");
+  var elevBox = document.getElementById("elevation-box");
+  var elevChart = document.getElementById("elevation-chart");
+  var elevMeta = document.getElementById("elevation-meta");
+  var elevTitle = document.getElementById("elevation-title");
+  var measureBar = document.getElementById("measure-bar");
+  var measureText = document.getElementById("measure-text");
+  var packMeterEl = document.getElementById("pack-meter");
+
+  /* -------- the guardian layers hall (chips) -------- */
+  var SG7_CHIPS = [
+    { id:"flood", icon:"💧", key:"chipFlood" },
+    { id:"landslide", icon:"⛰️", key:"chipLandslide" },
+    { id:"tsunami", icon:"🌊", key:"chipTsunami" },
+    { id:"rain", icon:"🌧️", key:"chipRain" },
+    { id:"sat", icon:"🛰️", key:"chipSat" },
+    { id:"topo", icon:"🏔️", key:"chipTopo" },
+    { id:"measure", icon:"📏", key:"chipMeasure" },
+    { id:"shelters", icon:"🆘", key:"chipShelters" }
+  ];
+  function sg7ChipState(id){
+    if(id==="flood") return sg7.floodOn;
+    if(id==="landslide") return sg7.landOn;
+    if(id==="tsunami") return sg7.tsunamiOn;
+    if(id==="rain") return sg7.rainOn;
+    if(id==="sat") return sg7.view==="sat";
+    if(id==="topo") return sg7.view==="topo";
+    if(id==="measure") return sg7.measureOn;
+    return false;
+  }
+  function buildLayerChips(){
+    if(!layerChipsEl) return;
+    layerChipsEl.innerHTML = "";
+    SG7_CHIPS.forEach(function(c){
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.id = "chip7-" + c.id;
+      b.setAttribute("aria-pressed", sg7ChipState(c.id) ? "true" : "false");
+      b.innerHTML = '<span class="dot"></span>' + c.icon + " " + t(c.key);
+      b.addEventListener("click", function(){ sg7ChipTap(c.id); });
+      layerChipsEl.appendChild(b);
+    });
+  }
+  function syncLayerChips(){
+    SG7_CHIPS.forEach(function(c){
+      var b = document.getElementById("chip7-" + c.id);
+      if(b){
+        b.setAttribute("aria-pressed", sg7ChipState(c.id) ? "true" : "false");
+        b.innerHTML = '<span class="dot"></span>' + c.icon + " " + t(c.key);
+      }
+    });
+  }
+  function sg7ChipTap(id){
+    if(id==="flood") toggleHazard("flood");
+    else if(id==="landslide") toggleHazard("landslide");
+    else if(id==="tsunami") toggleHazard("tsunami");
+    else if(id==="rain") toggleRain();
+    else if(id==="sat") setView7(sg7.view==="sat" ? "street" : "sat");
+    else if(id==="topo") setView7(sg7.view==="topo" ? "street" : "topo");
+    else if(id==="measure") setMeasure(!sg7.measureOn);
+    else if(id==="shelters") findShelters();
+    syncLayerChips();
+  }
+
+  /* -------- 1 · EVACUATION : official GSI hazard tiles -------- */
+  var GSI = "https://disaportaldata.gsi.go.jp/raster/";
+  function hazardLayer(kind){
+    if(kind==="flood"){
+      if(!sg7.flood) sg7.flood = L.tileLayer(GSI + "01_flood_l2_shinsuishin_data/{z}/{x}/{y}.png",
+        { opacity:.55, maxNativeZoom:17, attribution:"Hazard data: GSI" });
+      return sg7.flood;
+    }
+    if(kind==="tsunami"){
+      if(!sg7.tsunami) sg7.tsunami = L.tileLayer(GSI + "04_tsunami_newlegend_data/{z}/{x}/{y}.png",
+        { opacity:.55, maxNativeZoom:14, attribution:"Hazard data: GSI" });
+      return sg7.tsunami;
+    }
+    if(!sg7.land){
+      sg7.land = L.layerGroup([
+        L.tileLayer(GSI + "05_kyukeishakeikaikuiki/{z}/{x}/{y}.png", { opacity:.6, maxNativeZoom:16 }),
+        L.tileLayer(GSI + "05_dosekiryukeikaikuiki/{z}/{x}/{y}.png", { opacity:.6, maxNativeZoom:16 }),
+        L.tileLayer(GSI + "05_jisuberikeikaikuiki/{z}/{x}/{y}.png", { opacity:.6, maxNativeZoom:16, attribution:"Hazard data: GSI" })
+      ]);
+    }
+    return sg7.land;
+  }
+  function toggleHazard(kind){
+    if(!map || !window.L) return;
+    var layer = hazardLayer(kind);
+    var onKey = kind==="flood" ? "floodOn" : (kind==="tsunami" ? "tsunamiOn" : "landOn");
+    if(sg7[onKey]){ map.removeLayer(layer); sg7[onKey] = false; }
+    else { layer.addTo(map); sg7[onKey] = true; }
+  }
+
+  /* -------- 1b · designated evacuation places (Overpass, free) -------- */
+  function shelterIcon(){
+    return L.divIcon({ className:"sg-pin shelter", html:'<div class="drop"></div>',
+      iconSize:[38,38], iconAnchor:[19,34], popupAnchor:[0,-32] });
+  }
+  function setShelterStatus(msg){ if(shelterStatusEl) shelterStatusEl.textContent = msg || ""; }
+  function findShelters(){
+    if(!map || !window.L) return;
+    var c = map.getCenter();
+    var la = c.lat.toFixed(5), ln = c.lng.toFixed(5);
+    setShelterStatus(t("shelterSearching"));
+    var q = '[out:json][timeout:25];(' +
+      'node["emergency"="assembly_point"](around:6000,' + la + ',' + ln + ');' +
+      'node["amenity"="shelter"](around:6000,' + la + ',' + ln + ');' +
+      'way["emergency"="assembly_point"](around:6000,' + la + ',' + ln + '););out center 40;';
+    fetch("https://overpass-api.de/api/interpreter", {
+      method:"POST",
+      headers:{ "Content-Type":"application/x-www-form-urlencoded" },
+      body:"data=" + encodeURIComponent(q)
+    }).then(function(r){ return r.json(); }).then(function(d){
+      var els = (d && d.elements) || [];
+      sg7.shelters = [];
+      els.forEach(function(e){
+        var lat = e.lat, lng = e.lon;
+        if(lat == null && e.center){ lat = e.center.lat; lng = e.center.lon; }
+        if(lat == null || lng == null) return;
+        var name = (e.tags && (e.tags.name || e.tags["name:en"])) || "";
+        sg7.shelters.push({ lat:lat, lng:lng, name:name });
+      });
+      if(sg7.shelterLayer){ map.removeLayer(sg7.shelterLayer); }
+      sg7.shelterLayer = L.layerGroup();
+      sg7.shelterMarks = [];
+      var origin = (meMarker && meMarker.getLatLng) ? meMarker.getLatLng() : c;
+      var best = null, bestD = Infinity;
+      sg7.shelters.forEach(function(sh){
+        var label = sh.name || t("shelterName");
+        var m = L.marker([sh.lat, sh.lng], { icon: shelterIcon() });
+        m._shelter = sh;
+        m.bindPopup("<b>" + esc(label) + "</b>" + esc(t("shelterDesc")) +
+          '<button type="button" class="pop-btn sg7-walk-btn">' + t("walkHere") + "</button>");
+        sg7.shelterLayer.addLayer(m);
+        sg7.shelterMarks.push(m);
+        var dd = havM(origin.lat, origin.lng, sh.lat, sh.lng);
+        if(dd < bestD){ bestD = dd; best = m; }
+      });
+      sg7.shelterLayer.addTo(map);
+      if(!sg7.shelters.length){ setShelterStatus(t("shelterNone")); return; }
+      setShelterStatus(t("shelterFound") + " " + sg7.shelters.length + " · " +
+        t("shelterNearest") + " " + fmtDist(bestD) + ".");
+      if(best) setTimeout(function(){ try{ best.openPopup(); }catch(e){} }, 350);
+    }).catch(function(){ setShelterStatus(t("shelterFail")); });
+  }
+  function walkToShelter(sh){
+    if(!map) return;
+    var from = (meMarker && meMarker.getLatLng) ? meMarker.getLatLng() : map.getCenter();
+    if(routeMode !== "walk"){ routeMode = "walk"; renderModeBtns(); }
+    try{ map.closePopup(); }catch(e){}
+    doRoute({ lat:from.lat, lng:from.lng, pinId:null },
+            { lat:sh.lat, lng:sh.lng, pinId:null, label:(sh.name || t("shelterName")) });
+  }
+
+  /* -------- 3 · RAIN RADAR (RainViewer, free, no key) -------- */
+  function toggleRain(){
+    if(!map || !window.L) return;
+    if(sg7.rainOn){ if(sg7.rain) map.removeLayer(sg7.rain); sg7.rainOn = false; syncLayerChips(); return; }
+    if(sg7.rain){ sg7.rain.addTo(map); sg7.rainOn = true; syncLayerChips(); return; }
+    fetch("https://api.rainviewer.com/public/weather-maps.json")
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        try{
+          var past = d.radar.past, frame = past[past.length - 1];
+          sg7.rain = L.tileLayer(d.host + frame.path + "/256/{z}/{x}/{y}/2/1_1.png",
+            { opacity:.6, maxNativeZoom:7, attribution:"Weather data by RainViewer" });
+          sg7.rain.addTo(map); sg7.rainOn = true;
+        }catch(e){ setStatus(t("rainFail")); }
+        syncLayerChips();
+      }).catch(function(){ setStatus(t("rainFail")); syncLayerChips(); });
+  }
+
+  /* -------- 6 · MORE VIEWS : satellite + mountain (raster only) -------- */
+  function setView7(kind){
+    if(!map || !window.L) return;
+    if(kind === sg7.view) return;
+    var cur = (sg7.view === "street") ? baseLayer : (sg7.view === "sat" ? sg7.sat : sg7.topo);
+    var target = null;
+    if(kind === "sat"){
+      if(!sg7.sat) sg7.sat = L.tileLayer(
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+        { maxZoom:19, attribution:"Tiles &copy; Esri &mdash; World Imagery" });
+      target = sg7.sat;
+    } else if(kind === "topo"){
+      if(!sg7.topo) sg7.topo = L.tileLayer("https://a.tile.opentopomap.org/{z}/{x}/{y}.png",
+        { maxZoom:19, maxNativeZoom:15, attribution:"&copy; OpenStreetMap contributors &middot; OpenTopoMap (CC-BY-SA)" });
+      target = sg7.topo;
+    } else {
+      target = tileLayers ? tileLayers[mapLang] : null;
+    }
+    if(!target) return;
+    if(cur && map.hasLayer(cur)) map.removeLayer(cur);
+    target.addTo(map);
+    sg7.view = kind;
+    baseLayer = target;
+    if(kind === "street" && saveControl){ try{ saveControl.setLayer(baseLayer); }catch(e){} }
+    syncLayerChips();
+  }
+
+  /* -------- 4 · SMARTER SEARCH : type-ahead + tap-the-map -------- */
+  function pickPlace(lat, lon, name){
+    if(!map || !window.L) return;
+    if(foundMarker) map.removeLayer(foundMarker);
+    foundMarker = L.marker([lat, lon], { icon: plainIcon("found") }).addTo(map)
+      .bindPopup("<b>" + esc(name.split(",").slice(0,2).join(",")) + "</b>" + esc(name));
+    map.flyTo([lat, lon], Math.max(map.getZoom(), 14), { duration:1.2 });
+    setTimeout(function(){ if(foundMarker) foundMarker.openPopup(); }, 1250);
+    setStatus(name);
+  }
+  var suggestTimer = null;
+  function hideSuggest(){ if(suggestEl){ suggestEl.hidden = true; suggestEl.innerHTML = ""; } }
+  function runSuggest(q){
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=5&q=" + encodeURIComponent(q),
+      { headers:{ "Accept":"application/json" } })
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if(!suggestEl) return;
+        suggestEl.innerHTML = "";
+        if(!rows || !rows.length){ hideSuggest(); return; }
+        rows.forEach(function(row){
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "suggest-item";
+          b.textContent = row.display_name;
+          b.addEventListener("click", function(){
+            hideSuggest();
+            if(searchInputEl) searchInputEl.value = row.display_name.split(",")[0];
+            pickPlace(parseFloat(row.lat), parseFloat(row.lon), row.display_name);
+          });
+          suggestEl.appendChild(b);
+        });
+        suggestEl.hidden = false;
+      }).catch(function(){ hideSuggest(); });
+  }
+  if(searchInputEl){
+    searchInputEl.addEventListener("input", function(){
+      var q = searchInputEl.value.trim();
+      if(suggestTimer) clearTimeout(suggestTimer);
+      if(q.length < 3){ hideSuggest(); return; }
+      suggestTimer = setTimeout(function(){ runSuggest(q); }, 350);
+    });
+    searchInputEl.addEventListener("blur", function(){ setTimeout(hideSuggest, 300); });
+  }
+  function copyText7(str, doneMsg){
+    function done(){ setStatus(doneMsg); }
+    function fallback(){
+      try{
+        var ta = document.createElement("textarea");
+        ta.value = str; ta.style.position = "absolute"; ta.style.left = "-9999px"; ta.style.top = "0";
+        document.body.appendChild(ta); ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta); done();
+      }catch(e){ setStatus(str); }
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(str).then(done, fallback);
+    } else fallback();
+  }
+  function openTapPopup(lat, lng, addrText){
+    if(!map || !window.L) return;
+    var coords = lat.toFixed(5) + ", " + lng.toFixed(5);
+    var html = (addrText ? "<b>" + esc(addrText) + "</b>" : "") +
+      '<span class="pop-coords">' + coords + "</span>" +
+      '<button type="button" class="pop-btn sg7-copy-btn">' + t("copyBtn") + "</button>" +
+      '<button type="button" class="pop-btn sg7-link-btn">' + t("pinLinkBtn") + "</button>";
+    sg7.tapPoint = { lat:lat, lng:lng };
+    L.popup({ maxWidth:300 }).setLatLng([lat, lng]).setContent(html).openOn(map);
+  }
+  function onMapTap(e){
+    if(!map) return;
+    if(sg7.measureOn){ measureAdd(e.latlng); return; }
+    var lat = e.latlng.lat, lng = e.latlng.lng;
+    openTapPopup(lat, lng, "");
+    fetch("https://nominatim.openstreetmap.org/reverse?format=json&zoom=16&lat=" + lat + "&lon=" + lng,
+      { headers:{ "Accept":"application/json" } })
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        if(d && d.display_name) openTapPopup(lat, lng, d.display_name.split(",").slice(0,3).join(","));
+      }).catch(function(){});
+  }
+  function sg7PopupOpen(e){
+    var el = (e.popup && e.popup.getElement) ? e.popup.getElement() : null;
+    if(!el) return;
+    var cb = el.querySelector(".sg7-copy-btn");
+    if(cb && sg7.tapPoint){
+      cb.addEventListener("click", function(){
+        copyText7(sg7.tapPoint.lat.toFixed(5) + ", " + sg7.tapPoint.lng.toFixed(5), t("copied"));
+      });
+    }
+    var lb = el.querySelector(".sg7-link-btn");
+    if(lb && sg7.tapPoint){
+      lb.addEventListener("click", function(){
+        var url = location.href.split("#")[0] + "#m=" + sg7.tapPoint.lat.toFixed(5) + "," +
+          sg7.tapPoint.lng.toFixed(5) + "," + map.getZoom();
+        try{ history.replaceState(null, "", url); }catch(err){}
+        copyText7(url, t("copied"));
+      });
+    }
+    var wb = el.querySelector(".sg7-walk-btn");
+    if(wb){
+      for(var i = 0; i < sg7.shelterMarks.length; i++){
+        var mk = sg7.shelterMarks[i];
+        if(mk.getPopup && mk.getPopup() === e.popup){
+          (function(sh){ wb.addEventListener("click", function(){ walkToShelter(sh); }); })(mk._shelter);
+          break;
+        }
+      }
+    }
+  }
+  function readHashPin(){
+    var h = location.hash || "";
+    var m = h.match(/m=(-?[0-9]+\.?[0-9]*),(-?[0-9]+\.?[0-9]*),([0-9]+)/);
+    if(!m || !map) return;
+    var lat = parseFloat(m[1]), lng = parseFloat(m[2]), z = parseInt(m[3], 10) || 14;
+    map.setView([lat, lng], z);
+    setTimeout(function(){ openTapPopup(lat, lng, ""); }, 700);
+  }
+
+  /* -------- 5a · MEASURE -------- */
+  function setMeasure(on){
+    sg7.measureOn = on;
+    if(on && !sg7.measureLayer && window.L && map) sg7.measureLayer = L.layerGroup().addTo(map);
+    if(!on) measureReset();
+    if(measureBar) measureBar.hidden = !on;
+    if(on) renderMeasure();
+    syncLayerChips();
+  }
+  function measureAdd(ll){
+    sg7.measurePts.push(ll);
+    if(sg7.measureLayer && window.L){
+      L.circleMarker(ll, { radius:7, color:"#ffd23e", weight:3, fillColor:"#f2b705", fillOpacity:.9 }).addTo(sg7.measureLayer);
+      if(sg7.measurePts.length > 1)
+        L.polyline(sg7.measurePts, { color:"#f2b705", weight:5, opacity:.95, dashArray:"10 8" }).addTo(sg7.measureLayer);
+    }
+    renderMeasure();
+  }
+  function measureTotal(){
+    var s = 0;
+    for(var i = 1; i < sg7.measurePts.length; i++)
+      s += havM(sg7.measurePts[i-1].lat, sg7.measurePts[i-1].lng, sg7.measurePts[i].lat, sg7.measurePts[i].lng);
+    return s;
+  }
+  function renderMeasure(){
+    if(measureText) measureText.textContent = "📏 " + fmtDist(measureTotal()) + " · " + sg7.measurePts.length + " " + t("measurePts");
+  }
+  function measureReset(){
+    sg7.measurePts = [];
+    if(sg7.measureLayer) sg7.measureLayer.clearLayers();
+    renderMeasure();
+  }
+
+  /* -------- 5b · COMPASS (hand-rolled, fails quietly) -------- */
+  var compassNeedle = null, compassDeg = null;
+  function onOrient(e){
+    var h = null;
+    if(e && typeof e.webkitCompassHeading === "number") h = e.webkitCompassHeading;
+    else if(e && e.alpha != null) h = 360 - e.alpha;
+    if(h == null || isNaN(h)) return;
+    if(compassNeedle) compassNeedle.style.transform = "rotate(" + (-h) + "deg)";
+    if(compassDeg) compassDeg.textContent = Math.round(h) + "°";
+  }
+  function askCompassPermission(){
+    try{
+      if(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === "function")
+        DeviceOrientationEvent.requestPermission().then(function(){}, function(){});
+    }catch(e){}
+  }
+  function setupCompass(){
+    if(!map || !window.L || !L.control) return;
+    try{
+      var Compass = L.Control.extend({
+        options:{ position:"topright" },
+        onAdd:function(){
+          var div = L.DomUtil.create("div", "sg7-compass");
+          div.innerHTML = '<div class="sg7-needle" id="sg7-needle">▲</div><div class="sg7-compass-deg" id="sg7-deg">N</div>';
+          L.DomEvent.disableClickPropagation(div);
+          L.DomEvent.disableScrollPropagation(div);
+          div.addEventListener("click", askCompassPermission);
+          return div;
+        }
+      });
+      new Compass().addTo(map);
+      compassNeedle = document.getElementById("sg7-needle");
+      compassDeg = document.getElementById("sg7-deg");
+      window.addEventListener("deviceorientation", onOrient, true);
+      window.addEventListener("deviceorientationabsolute", onOrient, true);
+    }catch(e){}
+  }
+
+  /* -------- 2 · VOICE guidance (the phone's own voice, no API) -------- */
+  function speak7(text){
+    if(!sg7.voice || !window.speechSynthesis || !text) return;
+    try{
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = (lang === "ja") ? "ja-JP" : "en-US";
+      u.rate = 1.0;
+      var vs = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+      for(var i = 0; i < vs.length; i++){
+        if(vs[i].lang && vs[i].lang.indexOf(u.lang.slice(0,2)) === 0){ u.voice = vs[i]; break; }
+      }
+      speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  function sevenSpeakCheck(arrived){
+    if(!sg7.voice) return;
+    if(arrived){
+      if(sg7.lastSpokenIdx !== 9999){ sg7.lastSpokenIdx = 9999; speak7(t("guideArrived")); }
+      return;
+    }
+    if(!currentRoute || typeof guideIdx === "undefined") return;
+    if(guideIdx !== sg7.lastSpokenIdx){
+      sg7.lastSpokenIdx = guideIdx;
+      var step = currentRoute.steps[guideIdx];
+      if(step) speak7(maneuverText(step));
+    }
+  }
+  function sevenStopSpeak(){
+    try{ if(window.speechSynthesis) speechSynthesis.cancel(); }catch(e){}
+  }
+  function renderVoiceBtn(){
+    if(!voiceBtn) return;
+    voiceBtn.textContent = sg7.voice ? t("voiceOn") : t("voiceOff");
+    voiceBtn.setAttribute("aria-pressed", sg7.voice ? "true" : "false");
+  }
+  if(voiceBtn) voiceBtn.addEventListener("click", function(){
+    sg7.voice = !sg7.voice;
+    try{ if(window.localStorage) localStorage.setItem("sgmap-voice", sg7.voice ? "1" : "0"); }catch(e){}
+    if(!sg7.voice) sevenStopSpeak();
+    renderVoiceBtn();
+    if(sg7.voice) speak7(lang === "ja" ? "音声案内オン" : "Voice guidance on");
+  });
+  if(guideStopBtn) guideStopBtn.addEventListener("click", sevenStopSpeak);
+  var clearRouteBtn7 = document.getElementById("clear-route");
+  if(clearRouteBtn7) clearRouteBtn7.addEventListener("click", function(){
+    sevenStopSpeak();
+    if(elevBox) elevBox.hidden = true;
+    sg7.elevKey = "";
+  });
+
+  /* -------- 5c · ELEVATION profile (Open-Meteo, free, no key) -------- */
+  function sevenElevation(){
+    if(!elevBox) return;
+    if(!currentRoute || (routeMode !== "walk" && routeMode !== "bike") ||
+       !currentRoute.coords || currentRoute.coords.length < 2){
+      elevBox.hidden = true; return;
+    }
+    var coords = currentRoute.coords;
+    var key = routeMode + ":" + coords.length + ":" + coords[0][0].toFixed(4) + ":" +
+      coords[coords.length-1][0].toFixed(4) + ":" + coords[coords.length-1][1].toFixed(4);
+    if(key === sg7.elevKey && !elevBox.hidden) return;
+    sg7.elevKey = key;
+    var N = 36, pts = [], i, idx;
+    for(i = 0; i < N; i++){ idx = Math.floor(i * (coords.length - 1) / (N - 1)); pts.push(coords[idx]); }
+    var lats = pts.map(function(p){ return p[0].toFixed(5); }).join(",");
+    var lngs = pts.map(function(p){ return p[1].toFixed(5); }).join(",");
+    fetch("https://api.open-meteo.com/v1/elevation?latitude=" + lats + "&longitude=" + lngs)
+      .then(function(r){ return r.json(); })
+      .then(function(d){
+        var es = d && d.elevation;
+        if(!es || !es.length){ elevBox.hidden = true; return; }
+        drawElevation(es);
+      }).catch(function(){ elevBox.hidden = true; });
+  }
+  function drawElevation(es){
+    var min = Math.min.apply(null, es), max = Math.max.apply(null, es);
+    var W = 300, H = 84, range = Math.max(10, max - min), ptsStr = "", i, x, y;
+    for(i = 0; i < es.length; i++){
+      x = (i / (es.length - 1)) * W;
+      y = H - 8 - ((es[i] - min) / range) * (H - 20);
+      ptsStr += x.toFixed(1) + "," + y.toFixed(1) + " ";
+    }
+    elevChart.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H +
+      '" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + ptsStr +
+      '" fill="none" stroke="#ffd23e" stroke-width="3" /></svg>';
+    elevMeta.textContent = "▲ " + t("elevHigh") + " " + Math.round(max) + " m · ▼ " + t("elevLow") + " " + Math.round(min) + " m";
+    if(elevTitle) elevTitle.textContent = t("elevTitle");
+    elevBox.hidden = false;
+  }
+
+  /* -------- 7 · NAMED OFFLINE PACKS + storage meter -------- */
+  var PACKS = {
+    home:{ lat:35.8168, lng:139.5778, z:14 },
+    work:{ lat:35.6689, lng:139.4714, z:14 },
+    asaka:{ lat:35.7973, lng:139.5936, z:13 }
+  };
+  function runPack(name){
+    var p = PACKS[name];
+    if(!p || !map) return;
+    if(!offlineReady || !saveControl){ offlineState = "fail"; renderOfflineStatus(); return; }
+    if(sg7.view !== "street") setView7("street");
+    setStatus(t("packGo"));
+    map.flyTo([p.lat, p.lng], p.z, { duration:1.0 });
+    setTimeout(function(){
+      saveThisAreaOffline();
+      setTimeout(renderPackMeter, 5000);
+    }, 1800);
+  }
+  function renderPackMeter(){
+    if(!packMeterEl) return;
+    if(window.LeafletOffline && typeof window.LeafletOffline.getStorageLength === "function"){
+      try{
+        window.LeafletOffline.getStorageLength().then(function(n){
+          packMeterEl.textContent = "💾 " + n + " " + t("tilesSaved") + (sg7.storageTxt ? " · " + sg7.storageTxt : "");
+        }, function(){});
+      }catch(e){}
+    }
+    if(navigator.storage && navigator.storage.estimate){
+      try{
+        navigator.storage.estimate().then(function(est){
+          if(est && est.usage != null){
+            sg7.storageTxt = t("storageUsed") + " ≈ " + (est.usage / 1048576).toFixed(1) + " MB";
+            if(packMeterEl.textContent) packMeterEl.textContent += " · " + sg7.storageTxt;
+          }
+        }, function(){});
+      }catch(e){}
+    }
+  }
+  ["home", "work", "asaka"].forEach(function(nm){
+    var b = document.getElementById("pack-" + nm);
+    if(b) b.addEventListener("click", function(){ runPack(nm); });
+  });
+  var measureClearBtn = document.getElementById("measure-clear");
+  if(measureClearBtn) measureClearBtn.addEventListener("click", measureReset);
+  ["map-lang-en", "map-lang-ja"].forEach(function(id){
+    var b = document.getElementById(id);
+    if(b) b.addEventListener("click", function(){
+      setTimeout(function(){
+        if(tileLayers && baseLayer === tileLayers[mapLang]) sg7.view = "street";
+        syncLayerChips();
+      }, 60);
+    });
+  });
+
+  /* -------- labels for every new control, in the page language -------- */
+  function renderSeven(){
+    if(layersTitleEl) layersTitleEl.textContent = t("layersTitle");
+    syncLayerChips();
+    renderVoiceBtn();
+    var ph = document.getElementById("pack-home"); if(ph) ph.textContent = "⌂ " + t("packHome");
+    var pw = document.getElementById("pack-work"); if(pw) pw.textContent = "🏢 " + t("packWork");
+    var pa = document.getElementById("pack-asaka"); if(pa) pa.textContent = "🏯 " + t("packAsaka");
+    var mc = document.getElementById("measure-clear"); if(mc) mc.textContent = t("measureClear");
+    if(elevTitle) elevTitle.textContent = t("elevTitle");
+    if(sg7.measureOn) renderMeasure();
+    renderPackMeter();
+  }
+
+  /* -------- SG7 init -------- */
+  buildLayerChips();
+  setupCompass();
+  if(map){
+    map.on("click", onMapTap);
+    map.on("popupopen", sg7PopupOpen);
+  }
+  readHashPin();
+  renderSeven();
 
   syncFsBtn();
   renderChips(); renderList(); renderSelects();
