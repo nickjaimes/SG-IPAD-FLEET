@@ -1,0 +1,1174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>TRI-CORE OS</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #050b24;
+    color: #eef1ff;
+    font-family: -apple-system, "Segoe UI", Roboto, "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
+    font-size: 19px;
+    line-height: 1.5;
+    overflow-x: hidden;
+    overflow-x: clip;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  button, a.btn, input, textarea, select { font-family: inherit; }
+  button, [role="button"], a.btn { min-height: 48px; }
+  a { color: #ffd97a; }
+
+  /* ---------- fixed chrome: top bar + guardian strip ---------- */
+  #chrome {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 40;
+    background: #070f2e;
+    border-bottom: 2px solid #b98a1e;
+  }
+  #topbar {
+    display: flex; flex-wrap: wrap; align-items: center;
+    padding: 8px 12px 4px 12px;
+  }
+  #brand { font-size: 26px; font-weight: 800; letter-spacing: 1px; color: #ffd97a; margin-right: 14px; white-space: nowrap; }
+  #brand .tri { color: #eef1ff; }
+  #meter { display: flex; align-items: center; margin-right: 14px; }
+  .mlight { display: flex; align-items: center; margin-right: 12px; }
+  .dot {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: #1a2450; border: 2px solid #33407c;
+    margin-right: 6px; flex: none;
+  }
+  .mlight .mlab { font-size: 14px; font-weight: 700; letter-spacing: 1px; color: #8d99c9; }
+  .mlight.on .mlab { color: #eef1ff; }
+  .mlight.on .dot.b { background: #38e1ff; border-color: #38e1ff; box-shadow: 0 0 14px 3px rgba(56,225,255,.75); }
+  .mlight.on .dot.q { background: #b78cff; border-color: #b78cff; box-shadow: 0 0 14px 3px rgba(183,140,255,.75); }
+  .mlight.on .dot.p { background: #f2c14e; border-color: #f2c14e; box-shadow: 0 0 14px 3px rgba(242,193,78,.8); }
+  #clock { font-size: 20px; font-weight: 700; color: #eef1ff; margin-left: auto; margin-right: 12px; white-space: nowrap; }
+  #langsw { display: flex; }
+  .langbtn {
+    background: #111d4d; color: #aab4e0; border: 2px solid #33407c;
+    font-size: 17px; font-weight: 700; padding: 8px 14px; cursor: pointer;
+    border-radius: 10px; margin-right: 8px; min-height: 48px;
+  }
+  .langbtn.active { background: #f2c14e; color: #050b24; border-color: #f2c14e; }
+  #guardian {
+    display: flex; flex-wrap: wrap; padding: 6px 12px 10px 12px;
+  }
+  .gbtn {
+    flex: 1 1 200px; margin: 4px; text-align: center; text-decoration: none;
+    font-size: 21px; font-weight: 800; border-radius: 14px; padding: 12px 8px;
+    display: block; min-height: 56px; line-height: 1.3;
+  }
+  .gbtn.police { background: #123a8f; color: #ffffff; border: 2px solid #4d7dff; }
+  .gbtn.fire { background: #8f1d1d; color: #ffffff; border: 2px solid #ff6b5e; }
+  .gbtn.guard { background: #f2c14e; color: #050b24; border: 2px solid #ffd97a; }
+
+  #spacer { height: 150px; }
+  main { max-width: 1180px; margin: 0 auto; padding: 10px 14px 30px 14px; }
+
+  /* ---------- boot screen ---------- */
+  #boot {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0; z-index: 100;
+    background: #050b24; text-align: center;
+    padding: 8% 20px 40px 20px;
+  }
+  #boot h1 { font-size: 54px; margin: 10px 0 6px 0; color: #ffd97a; letter-spacing: 2px; }
+  #boot .sub { font-size: 22px; color: #eef1ff; max-width: 720px; margin: 0 auto; }
+  #bootlights { display: flex; justify-content: center; margin: 44px 0 10px 0; }
+  .blight { margin: 0 18px; text-align: center; }
+  .bdot {
+    width: 64px; height: 64px; border-radius: 50%; margin: 0 auto 8px auto;
+    background: #131c42; border: 3px solid #2b386e;
+  }
+  .blight .blab { font-size: 16px; font-weight: 800; letter-spacing: 2px; color: #8d99c9; }
+  .blight.lit .blab { color: #eef1ff; }
+  .blight.lit .bdot.b { background: #38e1ff; border-color: #38e1ff; box-shadow: 0 0 34px 8px rgba(56,225,255,.7); }
+  .blight.lit .bdot.q { background: #b78cff; border-color: #b78cff; box-shadow: 0 0 34px 8px rgba(183,140,255,.7); }
+  .blight.lit .bdot.p { background: #f2c14e; border-color: #f2c14e; box-shadow: 0 0 34px 8px rgba(242,193,78,.75); }
+  #enterBtn {
+    display: none; margin-top: 38px; background: #f2c14e; color: #050b24;
+    border: none; border-radius: 16px; font-size: 26px; font-weight: 800;
+    padding: 18px 44px; cursor: pointer; min-height: 64px;
+  }
+  #boot .honest { margin-top: 34px; font-size: 16px; color: #8d99c9; max-width: 760px; margin-left: auto; margin-right: auto; }
+
+  /* ---------- shared ---------- */
+  .screen { display: none; }
+  .screen.active { display: block; }
+  h2.roomtitle { font-size: 34px; margin: 8px 0 4px 0; }
+  .roomsub { font-size: 20px; color: #aab4e0; margin: 0 0 16px 0; }
+  .backbtn {
+    background: #111d4d; color: #ffd97a; border: 2px solid #b98a1e;
+    border-radius: 12px; font-size: 20px; font-weight: 800;
+    padding: 12px 22px; cursor: pointer; margin: 6px 0 18px 0; min-height: 56px;
+  }
+  .panel {
+    background: #0d173d; border: 2px solid #26336e; border-radius: 16px;
+    padding: 18px; margin: 0 0 18px 0;
+  }
+  .panel h3 { font-size: 24px; margin: 0 0 10px 0; }
+  .gold { color: #ffd97a; } .cyan { color: #38e1ff; } .violet { color: #c9a9ff; }
+  .honestline { font-size: 17px; color: #aab4e0; }
+  .doorlink {
+    display: inline-block; background: #f2c14e; color: #050b24; text-decoration: none;
+    font-weight: 800; font-size: 19px; border-radius: 12px; padding: 12px 20px;
+    margin-top: 10px; min-height: 52px;
+  }
+  .doorlink.ghost { background: #111d4d; color: #ffd97a; border: 2px solid #b98a1e; }
+  input[type="text"], input[type="number"], textarea {
+    background: #070f2e; color: #eef1ff; border: 2px solid #33407c;
+    border-radius: 10px; font-size: 20px; padding: 12px; width: 100%;
+  }
+  textarea { min-height: 90px; }
+  .bigbtn {
+    background: #f2c14e; color: #050b24; border: none; border-radius: 12px;
+    font-size: 20px; font-weight: 800; padding: 13px 22px; cursor: pointer; min-height: 54px;
+  }
+  .bigbtn.alt { background: #111d4d; color: #ffd97a; border: 2px solid #b98a1e; }
+
+  /* ---------- desktop ---------- */
+  #deskhead { text-align: center; padding: 14px 0 4px 0; }
+  #deskhead h1 { font-size: 44px; margin: 0; color: #ffd97a; letter-spacing: 2px; }
+  #deskhead .sub { font-size: 21px; color: #eef1ff; margin: 6px 0 0 0; }
+  #tiles { display: flex; flex-wrap: wrap; margin: 14px -8px 0 -8px; }
+  .tile {
+    flex: 1 1 300px; margin: 8px; background: #0d173d; border-radius: 18px;
+    border: 2px solid #26336e; padding: 20px; cursor: pointer; text-align: left;
+    color: #eef1ff; width: auto;
+  }
+  .tile .tic { font-size: 44px; display: block; margin-bottom: 8px; }
+  .tile .tname { font-size: 25px; font-weight: 800; display: block; }
+  .tile .tdesc { font-size: 18px; color: #aab4e0; display: block; margin-top: 4px; }
+  .tile.cb { border-top: 6px solid #38e1ff; }
+  .tile.cq { border-top: 6px solid #b78cff; }
+  .tile.cp { border-top: 6px solid #f2c14e; }
+  .tile.cf { border-top: 6px solid #ff9d5c; }
+  .tile.cm { border-top: 6px solid #7dffb0; }
+  .tile.cc { border-top: 6px solid #ffd97a; }
+
+  #dockwrap { margin-top: 26px; }
+  #dockwrap h3 { font-size: 22px; color: #ffd97a; margin: 0 0 6px 0; letter-spacing: 1px; }
+  #dock { display: flex; flex-wrap: wrap; margin: 0 -6px; }
+  .dockitem {
+    flex: 1 1 150px; margin: 6px; background: #111d4d; border: 2px solid #33407c;
+    border-radius: 14px; text-align: center; text-decoration: none; color: #eef1ff;
+    padding: 14px 6px; display: block; min-height: 96px;
+  }
+  .dockitem .dic { font-size: 34px; display: block; }
+  .dockitem .dname { font-size: 16px; font-weight: 700; display: block; margin-top: 4px; line-height: 1.3; }
+  footer { margin-top: 30px; border-top: 2px solid #26336e; padding-top: 16px; }
+  footer p { font-size: 17px; color: #aab4e0; margin: 6px 0; }
+  footer .found { color: #eef1ff; font-size: 18px; }
+
+  /* ---------- calculator ---------- */
+  #calcdisp {
+    background: #070f2e; border: 2px solid #38e1ff; border-radius: 12px;
+    font-size: 38px; font-weight: 700; text-align: right; padding: 14px 16px;
+    min-height: 74px; color: #eef1ff; word-break: break-all; margin-bottom: 12px;
+  }
+  .calcgrid { display: flex; flex-wrap: wrap; margin: 0 -4px; }
+  .ckey {
+    flex: 1 1 21%; margin: 4px; background: #111d4d; color: #eef1ff;
+    border: 2px solid #33407c; border-radius: 12px; font-size: 26px; font-weight: 700;
+    padding: 16px 0; cursor: pointer; min-height: 64px;
+  }
+  .ckey.op { background: #0e2a3d; color: #38e1ff; border-color: #38e1ff; }
+  .ckey.eq { background: #38e1ff; color: #050b24; border-color: #38e1ff; }
+  .ckey.cl { background: #3d1428; color: #ff9db0; border-color: #8f2d4a; }
+
+  /* ---------- converter / ledger / translator ---------- */
+  .conv { border-top: 1px solid #26336e; padding: 14px 0; }
+  .conv:first-of-type { border-top: none; }
+  .conv .cname { font-size: 21px; font-weight: 700; color: #38e1ff; margin-bottom: 8px; }
+  .convrow { display: flex; flex-wrap: wrap; align-items: center; }
+  .convrow input { flex: 1 1 140px; margin: 4px 8px 4px 0; width: auto; }
+  .convbtn {
+    background: #0e2a3d; color: #38e1ff; border: 2px solid #38e1ff; border-radius: 10px;
+    font-size: 18px; font-weight: 700; padding: 11px 14px; margin: 4px 6px 4px 0; cursor: pointer; min-height: 52px;
+  }
+  .convres { font-size: 24px; font-weight: 800; color: #eef1ff; margin-top: 8px; min-height: 34px; }
+  .factor { font-size: 16px; color: #8d99c9; }
+  .ledrow { display: flex; flex-wrap: wrap; border-top: 1px solid #26336e; padding: 12px 0; }
+  .ledrow:first-of-type { border-top: none; }
+  .ledlab { flex: 1 1 240px; font-size: 20px; color: #aab4e0; margin-right: 12px; }
+  .ledval { flex: 2 1 300px; font-size: 21px; font-weight: 700; color: #eef1ff; }
+  .binout {
+    background: #070f2e; border: 2px solid #33407c; border-radius: 10px;
+    padding: 12px; font-size: 18px; word-break: break-all; min-height: 60px;
+    font-family: "SF Mono", Consolas, monospace; color: #9be9ff; margin-top: 10px; white-space: pre-wrap;
+  }
+
+  /* ---------- quantum ---------- */
+  .qcard {
+    display: block; width: 100%; text-align: left; background: #170f36;
+    border: 2px solid #6d4fc2; border-radius: 16px; color: #eef1ff;
+    font-size: 23px; font-weight: 800; padding: 18px; margin: 0 0 12px 0; cursor: pointer; min-height: 64px;
+  }
+  #paths { display: flex; flex-wrap: wrap; margin: 8px -7px 0 -7px; }
+  .pathcard {
+    flex: 1 1 300px; margin: 7px; background: #150d33; border: 2px solid #6d4fc2;
+    border-radius: 16px; padding: 16px;
+  }
+  .pathcard h4 { font-size: 21px; margin: 0 0 6px 0; color: #c9a9ff; }
+  .pathcard p { font-size: 18px; margin: 0; color: #d9dcf5; }
+  .pathcard .deep { display: none; margin-top: 10px; border-top: 1px solid #4a3590; padding-top: 10px; font-size: 18px; color: #eef1ff; }
+  .pathcard.open .deep { display: block; }
+  .deeptoggle {
+    background: none; border: 2px solid #6d4fc2; color: #c9a9ff; border-radius: 10px;
+    font-size: 17px; font-weight: 700; padding: 9px 14px; margin-top: 10px; cursor: pointer; min-height: 48px;
+  }
+
+  /* ---------- photonic ---------- */
+  .filmcard { background: #0d173d; border: 2px solid #b98a1e; border-radius: 16px; padding: 16px; margin: 0 0 18px 0; }
+  .filmcard h3 { font-size: 23px; margin: 0 0 4px 0; color: #ffd97a; }
+  .filmcard .fdur { color: #aab4e0; font-size: 17px; margin: 0 0 10px 0; }
+  .poster {
+    position: relative; background: #131038; border-radius: 12px; text-align: center;
+    padding: 44px 16px; cursor: pointer; border: 2px dashed #b98a1e;
+  }
+  .poster .play { font-size: 56px; color: #f2c14e; display: block; }
+  .poster .pt { font-size: 20px; font-weight: 700; color: #eef1ff; display: block; margin-top: 6px; }
+  .filmcard video { width: 100%; display: none; border-radius: 12px; background: #000; }
+  #lamps { display: flex; flex-wrap: wrap; margin: 0 -6px; }
+  .lamp {
+    flex: 1 1 120px; margin: 6px; background: #0d173d; border: 2px solid #33407c;
+    border-radius: 14px; color: #8d99c9; font-size: 17px; font-weight: 700;
+    padding: 14px 6px; text-align: center; cursor: pointer; min-height: 92px;
+  }
+  .lamp .ldot { width: 30px; height: 30px; border-radius: 50%; background: #1a2450; margin: 0 auto 8px auto; border: 2px solid #33407c; }
+  .lamp.lit { color: #050b24; background: #f2c14e; border-color: #ffd97a; }
+  .lamp.lit .ldot { background: #fff3c4; border-color: #fff3c4; box-shadow: 0 0 16px 4px rgba(242,193,78,.85); }
+  #lampline { font-size: 21px; margin-top: 14px; min-height: 60px; color: #eef1ff; }
+
+  /* ---------- fusion ---------- */
+  #roots { display: flex; flex-wrap: wrap; margin: 0 -7px 8px -7px; }
+  .rootcard {
+    flex: 1 1 240px; margin: 7px; background: #0d173d; border: 2px solid #26336e;
+    border-radius: 16px; color: #eef1ff; padding: 18px; text-align: left; cursor: pointer; min-height: 84px;
+  }
+  .rootcard .ric { font-size: 36px; display: block; }
+  .rootcard .rname { font-size: 23px; font-weight: 800; display: block; margin-top: 4px; }
+  .rootcard.sel { border-color: #f2c14e; background: #16224f; }
+  #fuspanels { display: flex; flex-wrap: wrap; margin: 0 -7px; }
+  .fuspanel { flex: 1 1 300px; margin: 7px; border-radius: 16px; padding: 16px; background: #0d173d; }
+  .fuspanel.pb { border: 2px solid #38e1ff; }
+  .fuspanel.pq { border: 2px solid #b78cff; }
+  .fuspanel.pp { border: 2px solid #f2c14e; }
+  .fuspanel h4 { font-size: 20px; margin: 0 0 8px 0; letter-spacing: 1px; }
+  .fuspanel p, .fuspanel li { font-size: 18px; }
+  .fuspanel ul { margin: 6px 0; padding-left: 22px; }
+  .fuspanel li { margin-bottom: 8px; }
+  blockquote.fq {
+    margin: 12px 0; padding: 12px 14px; background: #131c42; border-radius: 10px;
+    font-size: 19px; color: #ffd97a; font-style: italic;
+  }
+
+  /* ---------- LLM ---------- */
+  .mindq {
+    display: block; width: 100%; text-align: left; background: #0c2417;
+    border: 2px solid #2e8f57; border-radius: 14px; color: #eef1ff;
+    font-size: 21px; font-weight: 700; padding: 15px 18px; margin: 0 0 10px 0; cursor: pointer; min-height: 58px;
+  }
+  .modepanel { border-radius: 14px; padding: 16px; margin: 0 0 14px 0; background: #0d173d; }
+  .modepanel.mb { border: 2px solid #38e1ff; }
+  .modepanel.mq { border: 2px solid #b78cff; }
+  .modepanel.mp { border: 2px solid #f2c14e; }
+  .modepanel h4 { margin: 0 0 8px 0; font-size: 20px; letter-spacing: 1px; }
+  .modepanel p, .modepanel li { font-size: 19px; }
+  .modepanel ul { margin: 6px 0; padding-left: 22px; }
+  .routechips { margin: 8px 0; }
+  .rchip {
+    display: inline-block; background: #131c42; border: 2px solid #b98a1e; color: #ffd97a;
+    border-radius: 20px; padding: 6px 14px; font-size: 17px; font-weight: 700; margin: 3px 2px;
+  }
+  .rarrow { color: #f2c14e; font-weight: 800; }
+
+  /* ---------- chain room ---------- */
+  #chainroad { display: flex; flex-wrap: wrap; margin: 0 -7px; }
+  .stagecard {
+    flex: 1 1 200px; margin: 7px; background: #0d173d; border: 2px solid #b98a1e;
+    border-radius: 16px; color: #eef1ff; padding: 16px; text-align: left; cursor: pointer; min-height: 96px;
+  }
+  .stagecard .snum { font-size: 15px; color: #ffd97a; font-weight: 800; letter-spacing: 1px; display: block; }
+  .stagecard .sname { font-size: 22px; font-weight: 800; display: block; margin-top: 2px; }
+  .stagecard .scount { font-size: 17px; color: #aab4e0; display: block; margin-top: 2px; }
+  .stagecard.sel { background: #16224f; border-color: #ffd97a; }
+  #chainpanel { font-size: 20px; }
+  .lawline { text-align: center; font-size: 22px; font-weight: 800; color: #ffd97a; letter-spacing: 1px; margin: 20px 0 6px 0; }
+
+  @media (max-width: 560px) {
+    #brand { font-size: 22px; }
+    #boot h1 { font-size: 40px; }
+    #deskhead h1 { font-size: 34px; }
+    .blight { margin: 0 8px; }
+    .bdot { width: 50px; height: 50px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- BOOT SCREEN -->
+<div id="boot">
+  <h1>TRI-CORE OS</h1>
+  <p class="sub" data-k="subtitle">Binary · Quantum · Photonic — Three Intelligences, Unified in One System</p>
+  <div id="bootlights">
+    <div class="blight" id="bl-b"><div class="bdot b"></div><div class="blab">BINARY</div></div>
+    <div class="blight" id="bl-q"><div class="bdot q"></div><div class="blab">QUANTUM</div></div>
+    <div class="blight" id="bl-p"><div class="bdot p"></div><div class="blab">PHOTONIC</div></div>
+  </div>
+  <button id="enterBtn" data-k="tapEnter">TAP TO ENTER</button>
+  <p class="honest" data-k="honesty">TRI-CORE OS is architected around three intelligences and operates on conventional devices; no quantum or photonic hardware is claimed.</p>
+</div>
+
+<!-- FIXED CHROME -->
+<div id="chrome">
+  <div id="topbar">
+    <div id="brand">TRI-CORE <span class="tri">OS</span></div>
+    <div id="meter">
+      <div class="mlight" id="m-b"><div class="dot b"></div><div class="mlab">BINARY</div></div>
+      <div class="mlight" id="m-q"><div class="dot q"></div><div class="mlab">QUANTUM</div></div>
+      <div class="mlight" id="m-p"><div class="dot p"></div><div class="mlab">PHOTONIC</div></div>
+    </div>
+    <div id="clock">--:--:--</div>
+    <div id="langsw">
+      <button class="langbtn active" id="langEn">ENGLISH</button>
+      <button class="langbtn" id="langJp">日本語</button>
+    </div>
+  </div>
+  <div id="guardian">
+    <a class="gbtn police" href="tel:110" data-k="police">🚓 POLICE 110</a>
+    <a class="gbtn fire" href="tel:119" data-k="fire">🚑 FIRE &amp; AMBULANCE 119</a>
+    <a class="gbtn guard" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener" data-k="guardianOpen">🛡 OPEN SAFEWAY GUARDIAN</a>
+  </div>
+</div>
+<div id="spacer"></div>
+
+<main>
+  <!-- DESKTOP -->
+  <section class="screen active" id="scr-desktop">
+    <div id="deskhead">
+      <h1>TRI-CORE OS</h1>
+      <p class="sub" data-k="subtitle">Binary · Quantum · Photonic — Three Intelligences, Unified in One System</p>
+    </div>
+    <div id="tiles"></div>
+    <div id="dockwrap">
+      <h3 data-k="dockTitle">THE DOCK — DISTINGUISHED GATEWAYS OF THE FLEET</h3>
+      <div id="dock"></div>
+    </div>
+    <div class="panel" style="margin-top:26px;">
+      <h3 class="gold" data-k="foundTitle">ABOUT — THE FOUNDATION</h3>
+      <p style="font-size:19px;margin:0;" data-k="foundBody">TRI-CORE OS is founded upon the founder's foundational repository TRILUX-OS — "One fabric. Three intelligences. Light speed. A converged OS orchestrating binary, photonic, and quantum resources as a single heterogeneous fabric" — and upon the fleet doctrine THE THREE INTELLIGENCES (December 14, 2026): Binary provides discipline, Quantum provides vision, and Photonic — light itself — provides speed. The system is paired with its resident mind, TRI-CORE-LLM: three cores, conceived together, beneath one roof.</p>
+    </div>
+    <footer>
+      <p class="found" data-k="foundation">TRI-CORE OS — founded upon the founder's foundational repository TRILUX-OS · One fabric. Three intelligences. Light speed.</p>
+      <p data-k="honesty">TRI-CORE OS is architected around three intelligences and operates on conventional devices; no quantum or photonic hardware is claimed.</p>
+      <p data-k="copyright">© 2026 Nick Santiago · QUENNE Initiative · Fleet № 115 candidate — awaiting the founder's review</p>
+    </footer>
+  </section>
+
+  <!-- ROOM 1: BINARY -->
+  <section class="screen" id="scr-binary">
+    <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
+    <h2 class="roomtitle cyan" data-k="binTitle">🔢 BINARY CORE — THE EXACT ROOM</h2>
+    <p class="roomsub" data-k="binSub">Binary provides discipline: one question, one precise answer — with the reasoning always made transparent.</p>
+
+    <div class="panel">
+      <h3 class="cyan" data-k="calcTitle">THE EXACT CALCULATOR</h3>
+      <div id="calcdisp">0</div>
+      <div class="calcgrid" id="calcgrid"></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="cyan" data-k="convTitle">THE CONVERTER STATION — EXACT FACTORS</h3>
+      <div id="convs"></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="cyan" data-k="ledgerTitle">THE FLEET LEDGER — EXACT NUMBERS ONLY</h3>
+      <div id="ledger"></div>
+    </div>
+
+    <div class="panel">
+      <h3 class="cyan" data-k="bintTitle">THE BINARY TRANSLATOR</h3>
+      <p class="honestline" data-k="bintSub">Enter text to reveal its exact binary representation — eight bits per character — then decode it back into words.</p>
+      <label data-k="bintInLab" style="display:block;margin:10px 0 6px 0;font-weight:700;">WORDS → BINARY</label>
+      <textarea id="binIn" rows="2"></textarea>
+      <div style="margin-top:10px;"><button class="bigbtn" id="binEncode" data-k="bintEncode">MAKE BINARY</button></div>
+      <div class="binout" id="binOut"></div>
+      <label data-k="bintOutLab" style="display:block;margin:18px 0 6px 0;font-weight:700;">BINARY → WORDS</label>
+      <textarea id="binBackIn" rows="2"></textarea>
+      <div style="margin-top:10px;"><button class="bigbtn" id="binDecode" data-k="bintDecode">MAKE WORDS</button></div>
+      <div class="binout" id="binBackOut"></div>
+    </div>
+  </section>
+
+  <!-- ROOM 2: QUANTUM -->
+  <section class="screen" id="scr-quantum">
+    <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
+    <h2 class="roomtitle violet" data-k="quaTitle">🌀 QUANTUM CORE — THE MANY-PATHS ROOM</h2>
+    <p class="roomsub" data-k="quaSub">Quantum provides vision. Select a question, and the chamber presents multiple valid paths simultaneously. Choose a path to explore it in depth.</p>
+    <div id="qlist"></div>
+    <h3 id="qpathTitle" style="font-size:24px;color:#c9a9ff;margin:18px 0 4px 0;"></h3>
+    <div id="paths"></div>
+  </section>
+
+  <!-- ROOM 3: PHOTONIC -->
+  <section class="screen" id="scr-photonic">
+    <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
+    <h2 class="roomtitle gold" data-k="phoTitle">💡 PHOTONIC CORE — THE LIGHT DESK</h2>
+    <p class="roomsub" data-k="phoSub">Photonic provides speed, with light as the carrier of the work. Films stream only upon selection; nothing loads in advance.</p>
+
+    <h3 style="font-size:24px;color:#ffd97a;" data-k="streamsTitle">THE LIGHT STREAMS — THE FOUNDER'S FILMS</h3>
+    <div id="films"></div>
+    <div class="panel">
+      <h3 style="margin-top:0;" data-k="filmDoorTitle">ALL FILMS LIVE AT THE UNIVERSITY</h3>
+      <p data-k="filmDoorText" style="font-size:19px;margin:0;">The complete film collection of the fleet resides at the SG WEB APP UNIVERSITY.</p>
+      <a class="doorlink" href="https://nickjaimes.github.io/SG-UNIVERSITY/" target="_blank" rel="noopener" data-k="filmDoorBtn">🎓 OPEN THE UNIVERSITY</a>
+    </div>
+
+    <div class="panel">
+      <h3 class="gold" data-k="boardTitle">THE LIGHT-BOARD — THE CREATION CHAIN IN LAMPS</h3>
+      <p class="honestline" data-k="boardSub">Select a stage, and the entire road illuminates up to that point.</p>
+      <div id="lamps"></div>
+      <div id="lampline"></div>
+    </div>
+  </section>
+
+  <!-- ROOM 4: FUSION -->
+  <section class="screen" id="scr-fusion">
+    <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
+    <h2 class="roomtitle" style="color:#ff9d5c;" data-k="fusTitle">⚛️ TRIAD FUSION CHAMBER</h2>
+    <p class="roomsub" data-k="fusSub">A chamber without counterpart. Select a root intelligence, and all three cores engage it simultaneously.</p>
+    <div class="panel" style="border-color:#2e8f57;">
+      <p style="font-size:19px;margin:0;" data-k="fusMindLine">TRI-CORE-LLM, the resident mind, presents the work of the three cores within this chamber.</p>
+      <button class="doorlink ghost" id="toMind" data-k="fusMindBtn" style="border:none;cursor:pointer;">🧠 OPEN THE RESIDENT MIND</button>
+    </div>
+    <div id="roots"></div>
+    <div id="fuspanels"></div>
+  </section>
+
+  <!-- ROOM 5: TRI-CORE-LLM -->
+  <section class="screen" id="scr-mind">
+    <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
+    <h2 class="roomtitle" style="color:#7dffb0;" data-k="mindTitle">🧠 TRI-CORE-LLM — THE RESIDENT MIND</h2>
+    <p class="roomsub" data-k="mindLabel">TRI-CORE-LLM serves as the design mind of TRI-CORE OS — a curriculum-based mind prepared from the founder's design documents. No trained model is claimed.</p>
+    <p class="roomsub" data-k="mindSub">The mind responds solely from the knowledge contained within this system — the root intelligences and the verified facts of the fleet — and responds in three modes simultaneously: EXACT · MANY PATHS · LIGHT.</p>
+    <div id="mindqs"></div>
+    <div id="mindanswer"></div>
+  </section>
+
+  <!-- ROOM 6: CREATION CHAIN -->
+  <section class="screen" id="scr-chain">
+    <button class="backbtn" data-back data-k="back">← BACK TO DESKTOP</button>
+    <h2 class="roomtitle gold" data-k="chainTitle">🛤️ THE CREATION CHAIN — THE LIVING PANEL</h2>
+    <p class="roomsub" data-k="chainSub">The founder's pathway, tracing how every work in the fleet comes into being. Select a stage to open it.</p>
+    <div id="chainroad"></div>
+    <div class="panel" id="chainpanel" style="margin-top:16px;"></div>
+    <p class="lawline" data-k="lawLine">EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE.</p>
+  </section>
+</main>
+
+<script>
+var LANG = "en";
+function T(o){ return LANG === "jp" ? o.jp : o.en; }
+
+var I18N = {
+  subtitle: {en:"Binary · Quantum · Photonic — Three Intelligences, Unified in One System", jp:"バイナリ・量子・フォトニック ― 三つの知性、ひとつのシステム"},
+  tapEnter: {en:"TAP TO ENTER", jp:"タップして入る"},
+  honesty: {en:"TRI-CORE OS is architected around three intelligences and operates on conventional devices; no quantum or photonic hardware is claimed.", jp:"TRI-CORE OS は三つの知性で設計されています。通常の機器で動作し、量子・光のハードウェアを主張するものではありません。"},
+  police: {en:"🚓 POLICE 110", jp:"🚓 警察 110"},
+  fire: {en:"🚑 FIRE & AMBULANCE 119", jp:"🚑 消防・救急 119"},
+  guardianOpen: {en:"🛡 OPEN SAFEWAY GUARDIAN", jp:"🛡 SAFEWAY GUARDIAN を開く"},
+  back: {en:"← BACK TO DESKTOP", jp:"← デスクトップへ戻る"},
+  dockTitle: {en:"THE DOCK — DISTINGUISHED GATEWAYS OF THE FLEET", jp:"ドック ― 艦隊の誇りの扉"},
+  foundation: {en:"TRI-CORE OS — founded upon the founder's foundational repository TRILUX-OS · One fabric. Three intelligences. Light speed.", jp:"TRI-CORE OS ― 創設者の基盤リポジトリ TRILUX-OS から誕生 · One fabric. Three intelligences. Light speed."},
+  foundTitle: {en:"ABOUT — THE FOUNDATION", jp:"この OS について ― 基盤"},
+  foundBody: {en:"TRI-CORE OS is founded upon the founder's foundational repository TRILUX-OS — \"One fabric. Three intelligences. Light speed. A converged OS orchestrating binary, photonic, and quantum resources as a single heterogeneous fabric\" — and upon the fleet doctrine THE THREE INTELLIGENCES (December 14, 2026): Binary provides discipline, Quantum provides vision, and Photonic — light itself — provides speed. The system is paired with its resident mind, TRI-CORE-LLM: three cores, conceived together, beneath one roof.", jp:"TRI-CORE OS は、創設者自身の基盤リポジトリ TRILUX-OS から作られました ― \"One fabric. Three intelligences. Light speed. A converged OS orchestrating binary, photonic, and quantum resources as a single heterogeneous fabric\"（一つの織物。三つの知性。光の速さ。バイナリ、フォトニック、量子のリソースを一つの異種混合の織物として束ねる統合 OS）― そして彼の艦隊の教義 THE THREE INTELLIGENCES（2026 年 12 月 14 日）から：バイナリは規律を与え、量子はビジョンを与え、フォトニック（光）は速さを与えます。この OS は常駐の心 TRI-CORE-LLM と対になっています ― 一つの屋根の下の三つのコア、共に生まれました。"},
+  copyright: {en:"© 2026 Nick Santiago · QUENNE Initiative · Fleet № 115 candidate — awaiting the founder's review", jp:"© 2026 Nick Santiago · QUENNE Initiative · 艦隊 № 115 候補 ― 創設者の目を待っています"},
+  binTitle: {en:"🔢 BINARY CORE — THE EXACT ROOM", jp:"🔢 バイナリ・コア ― 正確の部屋"},
+  binSub: {en:"Binary provides discipline: one question, one precise answer — with the reasoning always made transparent.", jp:"バイナリは規律を与えます。一つの問い、一つの正確な答え ― そして計算の途中は常に見せます。"},
+  calcTitle: {en:"THE EXACT CALCULATOR", jp:"正確な計算機"},
+  convTitle: {en:"THE CONVERTER STATION — EXACT FACTORS", jp:"変換ステーション ― 正確な換算率"},
+  ledgerTitle: {en:"THE FLEET LEDGER — EXACT NUMBERS ONLY", jp:"艦隊台帳 ― 正確な数字だけ"},
+  bintTitle: {en:"THE BINARY TRANSLATOR", jp:"バイナリ翻訳機"},
+  bintSub: {en:"Enter text to reveal its exact binary representation — eight bits per character — then decode it back into words.", jp:"言葉を入力してください。その正確なバイナリコードが見えます ― 1文字につき8ビット。そして元に戻せます。"},
+  bintInLab: {en:"WORDS → BINARY", jp:"言葉 → バイナリ"},
+  bintEncode: {en:"MAKE BINARY", jp:"バイナリにする"},
+  bintOutLab: {en:"BINARY → WORDS", jp:"バイナリ → 言葉"},
+  bintDecode: {en:"MAKE WORDS", jp:"言葉にする"},
+  quaTitle: {en:"🌀 QUANTUM CORE — THE MANY-PATHS ROOM", jp:"🌀 量子コア ― 多くの道の部屋"},
+  quaSub: {en:"Quantum provides vision. Select a question, and the chamber presents multiple valid paths simultaneously. Choose a path to explore it in depth.", jp:"量子はビジョンを与えます。問いを選ぶと、この部屋は多くの真の道を一度に開きます。道をタップすると、さらに深く進めます。"},
+  phoTitle: {en:"💡 PHOTONIC CORE — THE LIGHT DESK", jp:"💡 フォトニック・コア ― 光のデスク"},
+  phoSub: {en:"Photonic provides speed, with light as the carrier of the work. Films stream only upon selection; nothing loads in advance.", jp:"フォトニックは速さを与えます。光が仕事を運びます。映画はタップしたときだけ流れます ― 先に読み込むものはありません。"},
+  streamsTitle: {en:"THE LIGHT STREAMS — THE FOUNDER'S FILMS", jp:"光のストリーム ― 創設者の映画"},
+  filmDoorTitle: {en:"ALL FILMS LIVE AT THE UNIVERSITY", jp:"すべての映画は大学にあります"},
+  filmDoorText: {en:"The complete film collection of the fleet resides at the SG WEB APP UNIVERSITY.", jp:"艦隊のすべての映画は SG WEB APP UNIVERSITY に座っています。"},
+  filmDoorBtn: {en:"🎓 OPEN THE UNIVERSITY", jp:"🎓 大学を開く"},
+  boardTitle: {en:"THE LIGHT-BOARD — THE CREATION CHAIN IN LAMPS", jp:"ライトボード ― ランプで見る創造の鎖"},
+  boardSub: {en:"Select a stage, and the entire road illuminates up to that point.", jp:"ステージをタップしてください。そこまでの道全体が光ります。"},
+  fusTitle: {en:"⚛️ TRIAD FUSION CHAMBER", jp:"⚛️ 三位一体 融合チャンバー"},
+  fusSub: {en:"A chamber without counterpart. Select a root intelligence, and all three cores engage it simultaneously.", jp:"他の誰も持たない部屋。一つの根の知性を選ぶと、三つのコアが一度に働きます。"},
+  fusMindLine: {en:"TRI-CORE-LLM, the resident mind, presents the work of the three cores within this chamber.", jp:"常駐の心 TRI-CORE-LLM が、この部屋で三つのコアの仕事を紹介します。"},
+  fusMindBtn: {en:"🧠 OPEN THE RESIDENT MIND", jp:"🧠 常駐の心を開く"},
+  mindTitle: {en:"🧠 TRI-CORE-LLM — THE RESIDENT MIND", jp:"🧠 TRI-CORE-LLM ― 常駐の心"},
+  mindLabel: {en:"TRI-CORE-LLM serves as the design mind of TRI-CORE OS — a curriculum-based mind prepared from the founder's design documents. No trained model is claimed.", jp:"TRI-CORE-LLM は TRI-CORE OS の設計の心です ― 創設者の設計文書から用意されたカリキュラムの心。訓練されたモデルであるとは主張しません。"},
+  mindSub: {en:"The mind responds solely from the knowledge contained within this system — the root intelligences and the verified facts of the fleet — and responds in three modes simultaneously: EXACT · MANY PATHS · LIGHT.", jp:"この心は、この OS の中にあるもの ― 根の知性と艦隊の真の事実 ― だけから答えます。そして一度に三つの方法で答えます：正確 · 多くの道 · 光。"},
+  chainTitle: {en:"🛤️ THE CREATION CHAIN — THE LIVING PANEL", jp:"🛤️ 創造の鎖 ― 生きたパネル"},
+  chainSub: {en:"The founder's pathway, tracing how every work in the fleet comes into being. Select a stage to open it.", jp:"創設者の道：艦隊のすべての作品がどう生まれるか。ステージをタップして開いてください。"},
+  lawLine: {en:"EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE.", jp:"EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE."}
+};
+
+var TILES = [
+  {room:"binary", cls:"cb", icon:"🔢", name:{en:"BINARY CORE", jp:"バイナリ・コア"}, desc:{en:"Precision instruments — one question, one definitive answer.", jp:"正確な道具 ― 一つの問い、一つの真の答え。"}},
+  {room:"quantum", cls:"cq", icon:"🌀", name:{en:"QUANTUM CORE", jp:"量子コア"}, desc:{en:"Multiple pathways, held open in parallel.", jp:"多くの道を、並べて開いておく部屋。"}},
+  {room:"photonic", cls:"cp", icon:"💡", name:{en:"PHOTONIC CORE", jp:"フォトニック・コア"}, desc:{en:"The light desk — the films and the illuminated road.", jp:"光のデスク ― 映画と光る道。"}},
+  {room:"fusion", cls:"cf", icon:"⚛️", name:{en:"TRIAD FUSION CHAMBER", jp:"三位一体 融合チャンバー"}, desc:{en:"One root intelligence, engaged by all three cores at once.", jp:"一つの根に、三つのコアが一度に働く。"}},
+  {room:"mind", cls:"cm", icon:"🧠", name:{en:"TRI-CORE-LLM", jp:"TRI-CORE-LLM"}, desc:{en:"The resident mind — responding in three modes at once.", jp:"常駐の心 ― 一度に三つの方法で答える。"}},
+  {room:"chain", cls:"cc", icon:"🛤️", name:{en:"THE CREATION CHAIN", jp:"創造の鎖"}, desc:{en:"The living pathway from intelligence to server.", jp:"知性からサーバーへ ― 生きた道。"}}
+];
+
+var DOCK = [
+  {icon:"🛡", name:{en:"SAFEWAY GUARDIAN", jp:"SAFEWAY GUARDIAN"}, url:"https://nickjaimes.github.io/SAFEWAY-GUARDIAN/"},
+  {icon:"✨", name:{en:"SnapMagic", jp:"SnapMagic"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/snapmagic-first-edition/"},
+  {icon:"📺", name:{en:"SG CHANNEL", jp:"SG CHANNEL"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/"},
+  {icon:"📰", name:{en:"SG DIGITAL FRONTLINE", jp:"SG DIGITAL FRONTLINE"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-digital-frontline/"},
+  {icon:"👑", name:{en:"QUENNE OS", jp:"QUENNE OS"}, url:"https://nickjaimes.github.io/QUENNE-OS/"},
+  {icon:"🎓", name:{en:"SG WEB APP UNIVERSITY", jp:"SG WEB APP UNIVERSITY"}, url:"https://nickjaimes.github.io/SG-UNIVERSITY/"},
+  {icon:"🎨", name:{en:"SG MORNING BOARD", jp:"SG MORNING BOARD"}, url:"https://nickjaimes.github.io/SG-MORNING-BOARD/"},
+  {icon:"🚪", name:{en:"MY DOORS", jp:"MY DOORS"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/my-doors/"},
+  {icon:"⚓", name:{en:"THE HARBOR", jp:"THE HARBOR"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/"},
+  {icon:"📚", name:{en:"SG eLIBRARY", jp:"SG eLIBRARY"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-elibrary/"},
+  {icon:"🎮", name:{en:"QUENNE GAMES", jp:"QUENNE GAMES"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/"}
+];
+
+var LEDGER = [
+  {lab:{en:"Fleet applications", jp:"艦隊アプリ"}, val:{en:"№ 1–114 — the next in sequence is № 115", jp:"№ 1〜114 ― 次は № 115"}},
+  {lab:{en:"GitHub repositories", jp:"GitHub リポジトリ"}, val:{en:"412 = 393 public + 19 private", jp:"412 = 公開 393 ＋ 非公開 19"}},
+  {lab:{en:"SG WEB APP UNIVERSITY", jp:"SG WEB APP UNIVERSITY"}, val:{en:"115 lessons · 339 Algorithm Records", jp:"115 レッスン · 339 アルゴリズム記録"}},
+  {lab:{en:"Algorithm Records — stories", jp:"アルゴリズム記録 ― 物語"}, val:{en:"301 stories completed · 38 awaiting completion", jp:"物語 301 済み · 38 待ち"}},
+  {lab:{en:"SG eLIBRARY", jp:"SG eLIBRARY"}, val:{en:"115 volumes / 468 chapters", jp:"115 巻 / 468 章"}},
+  {lab:{en:"iPad harbor doors", jp:"iPad ハーバーの扉"}, val:{en:"136 doors", jp:"136 の扉"}},
+  {lab:{en:"Creation Chain stages in the 339 records", jp:"339 記録の中の創造の鎖のステージ"}, val:{en:"Source Intelligence 6 · Algorithm 116 · Applications 142 · Operating System 44 · Mind 23 · Server 4 · Stage Not Shown 4", jp:"Source Intelligence 6 · Algorithm 116 · Applications 142 · Operating System 44 · Mind 23 · Server 4 · Stage Not Shown 4"}},
+  {lab:{en:"Server-stage works", jp:"サーバーステージの作品"}, val:{en:"Exactly 4", jp:"ちょうど 4"}}
+];
+
+/* converter: mode a=first unit, b=second unit; f converts a->b, g converts b->a */
+var CONVS = [
+  {name:{en:"Kilometres ⇄ Miles", jp:"キロメートル ⇄ マイル"}, ua:"km", ub:{en:"miles", jp:"マイル"},
+   f:function(v){return v/1.609344;}, g:function(v){return v*1.609344;},
+   factor:{en:"Exact factor: 1 mile = 1.609344 km", jp:"正確な換算率：1 マイル = 1.609344 km"}},
+  {name:{en:"Kilograms ⇄ Pounds", jp:"キログラム ⇄ ポンド"}, ua:"kg", ub:{en:"pounds (lb)", jp:"ポンド (lb)"},
+   f:function(v){return v/0.45359237;}, g:function(v){return v*0.45359237;},
+   factor:{en:"Exact factor: 1 lb = 0.45359237 kg", jp:"正確な換算率：1 lb = 0.45359237 kg"}},
+  {name:{en:"Celsius ⇄ Fahrenheit", jp:"摂氏 ⇄ 華氏"}, ua:"°C", ub:{en:"°F", jp:"°F"},
+   f:function(v){return v*9/5+32;}, g:function(v){return (v-32)*5/9;},
+   factor:{en:"Exact formula: °F = °C × 9/5 + 32", jp:"正確な式：°F = °C × 9/5 + 32"}},
+  {name:{en:"Metres ⇄ Feet", jp:"メートル ⇄ フィート"}, ua:"m", ub:{en:"feet (ft)", jp:"フィート (ft)"},
+   f:function(v){return v/0.3048;}, g:function(v){return v*0.3048;},
+   factor:{en:"Exact factor: 1 ft = 0.3048 m", jp:"正確な換算率：1 ft = 0.3048 m"}},
+  {name:{en:"Litres ⇄ US Gallons", jp:"リットル ⇄ 米ガロン"}, ua:"L", ub:{en:"US gallons (gal)", jp:"米ガロン (gal)"},
+   f:function(v){return v/3.785411784;}, g:function(v){return v*3.785411784;},
+   factor:{en:"Exact factor: 1 gal = 3.785411784 L", jp:"正確な換算率：1 gal = 3.785411784 L"}}
+];
+
+var QUANTUM = [
+  {q:{en:"I have an idea. Where does it go?", jp:"アイデアがあります。どこへ行きますか？"}, paths:[
+    {t:{en:"The Creation Chain road", jp:"創造の鎖の道"}, b:{en:"Intelligence → Algorithm → Applications → OS → Mind → Server.", jp:"知性 → アルゴリズム → アプリケーション → OS → 心 → サーバー。"},
+     d:{en:"Every work in the fleet follows this pathway. An intelligence discovered in nature or in life becomes an algorithm, then applications, then an operating system — the body — then a mind, and finally a server: that is the end point.", jp:"艦隊のすべての作品はこの道を歩きます。自然や命の中に見つけた知性がアルゴリズムになり、アプリケーションになり、オペレーティングシステム ― 体 ― になり、心になり、サーバーになります：それが終点です。"},
+     url:"https://nickjaimes.github.io/SG-UNIVERSITY/", dl:{en:"🎓 OPEN THE UNIVERSITY", jp:"🎓 大学を開く"}},
+    {t:{en:"The University road", jp:"大学の道"}, b:{en:"Record it formally. Give it both a lesson and a story.", jp:"記録してください。レッスンと物語を与えてください。"},
+     d:{en:"The University serves as the house of record: every work retains its complete documentation — and the story behind it. EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE.", jp:"大学は記録の家です：すべてに記録があり、その背後の物語があります。EVERY INVENTION TELLS A STORY. EVERY STORY PROTECTS A LIFE."},
+     url:"https://nickjaimes.github.io/SG-UNIVERSITY/", dl:{en:"🎓 OPEN THE UNIVERSITY", jp:"🎓 大学を開く"}},
+    {t:{en:"The Harbor road", jp:"ハーバーの道"}, b:{en:"Make it light. Provide it a plain door accessible to older devices.", jp:"軽くしてください。古い機器のための素朴な扉を与えてください。"},
+     d:{en:"Under the harbor treatment, the master remains secure at home while a light copy travels — so that even a 2013 iPad opens it smoothly.", jp:"ハーバー・トリートメント：重いマスターは家で安全に、軽いコピーが旅をします ― だから 2013 年の iPad でも滑らかに開きます。"},
+     url:"https://nickjaimes.github.io/SG-IPAD-FLEET/", dl:{en:"⚓ OPEN THE HARBOR", jp:"⚓ ハーバーを開く"}},
+    {t:{en:"The Guardian road", jp:"ガーディアンの道"}, b:{en:"If it protects people, it belongs at the forefront of SAFEWAY GUARDIAN.", jp:"人々を守るものなら、SAFEWAY GUARDIAN の顔にふさわしい。"},
+     d:{en:"The Guardian presents public, working tools that safeguard people both in times of disaster and in daily life. That is why it is all in one.", jp:"ガーディアンは、災害のときも日々の暮らしでも人々を守る、公開の道具を運びます。だからこそ、すべてが一つになっています。"},
+     url:"https://nickjaimes.github.io/SAFEWAY-GUARDIAN/", dl:{en:"🛡 OPEN SAFEWAY GUARDIAN", jp:"🛡 SAFEWAY GUARDIAN を開く"}}
+  ]},
+  {q:{en:"Which door best suits my device?", jp:"私の機器に合う扉はどれですか？"}, paths:[
+    {t:{en:"Old iPad → the Harbor's plain doors", jp:"古い iPad → ハーバーの素朴な扉"}, b:{en:"Plain doors and light copies — proven to run smoothly on a 2013 iPad.", jp:"素朴な扉、軽いコピー ― 2013 年の iPad で滑らかだと証明済み。"},
+     d:{en:"The harbor is the travelling edition: lighter, with quality preserved, and tap-to-play. No account is required. The master remains secure at home.", jp:"ハーバーは旅をするコピーです：軽く、品質はそのまま、タップで再生。アカウントは要りません。マスターは家で安全です。"},
+     url:"https://nickjaimes.github.io/SG-IPAD-FLEET/", dl:{en:"⚓ OPEN THE HARBOR", jp:"⚓ ハーバーを開く"}},
+    {t:{en:"Phone → the fleet's plain doors", jp:"電話 → 艦隊の素朴な扉"}, b:{en:"Large print, single-tap access, designed for the phone in hand.", jp:"大きな文字、ワンタップ、手の中の電話のために。"},
+     d:{en:"Every application in the fleet runs on smartphone and computer alike, and scales to the large smart-TV screen — with large print throughout.", jp:"艦隊のすべてのアプリはスマートフォンとコンピューターで動き、大きなスマートTV画面にも合わせます ― すべて大きな文字です。"},
+     url:"https://nickjaimes.github.io/SG-IPAD-FLEET/", dl:{en:"⚓ OPEN THE HARBOR", jp:"⚓ ハーバーを開く"}},
+    {t:{en:"Computer → the full doors", jp:"コンピューター → 完全な扉"}, b:{en:"The full doors are built for demanding work.", jp:"完全な扉が重い仕事を担います。"},
+     d:{en:"Web applications form the fleet's principal road. Only the most demanding work requires another platform — and time and again, innovative and creative ideas move mountains.", jp:"ウェブアプリは艦隊の道です。重い仕事のときだけ別の土台が要ります ― 革新的で創造的なアイデアで、山を動かすことが何度もあります。"},
+     url:"https://nickjaimes.github.io/SG-UNIVERSITY/", dl:{en:"🎓 OPEN THE UNIVERSITY", jp:"🎓 大学を開く"}},
+    {t:{en:"Big TV → big-print doors", jp:"大きな TV → 大きな文字の扉"}, b:{en:"Every door adapts itself to the large screen.", jp:"すべての扉が大きな画面に合わせて広がります。"},
+     d:{en:"The fleet is built for comfortable reading in large rooms: clear, large print on phone, computer and television alike.", jp:"艦隊は目に優しく、大きな部屋のために作られています：電話でもコンピューターでも TV でも、はっきりした大きな文字です。"},
+     url:"https://nickjaimes.github.io/SG-UNIVERSITY/", dl:{en:"🎓 OPEN THE UNIVERSITY", jp:"🎓 大学を開く"}},
+    {t:{en:"Weak signal → the lightest door", jp:"弱い電波 → いちばん軽い扉"}, b:{en:"The lightest door travels; the master remains secure at home.", jp:"いちばん軽い扉が旅をし、マスターは家で安全に。"},
+     d:{en:"Smart Connectivity ensures each creation reaches people through the door suited to their connection and device. Its root lies in Camiguin wifi — \"so weak and slow\".", jp:"スマート・コネクティビティ：それぞれの作品は、その人の回線と機器に合う扉から届きます。その根はカミギンの wifi ― \"so weak and slow\"（とても弱くて遅い）。"},
+     url:"https://nickjaimes.github.io/SG-IPAD-FLEET/", dl:{en:"⚓ OPEN THE HARBOR", jp:"⚓ ハーバーを開く"}}
+  ]},
+  {q:{en:"A disaster approaches. What are my options?", jp:"災害が来ます。私の道は？"}, paths:[
+    {t:{en:"Check official warnings", jp:"公式の警報を確認する"}, b:{en:"JMA / PAGASA warnings, carried on SG CHANNEL.", jp:"気象庁 / PAGASA の警報を SG CHANNEL が運びます。"},
+     d:{en:"SG CHANNEL, seated within SAFEWAY GUARDIAN, carries the official word. Verify first; act early.", jp:"SG CHANNEL は SAFEWAY GUARDIAN の中に立ち、公式の言葉を運びます。まず確認し、早く動いてください。"},
+     url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/", dl:{en:"📺 OPEN SG CHANNEL", jp:"📺 SG CHANNEL を開く"}},
+    {t:{en:"Prepare the house", jp:"家を備える"}, b:{en:"Go-bag, water and contacts — prepared before conditions turn.", jp:"防災バッグ、水、連絡先 ― 空が変わる前に用意を。"},
+     d:{en:"The Guardian's go-bag and daily-life tools exist for precisely this hour. Prepare in calm, not in panic.", jp:"ガーディアンの防災バッグと日常の道具は、この時のためにあります。慌てず、平和のうちに備えてください。"},
+     url:"https://nickjaimes.github.io/SAFEWAY-GUARDIAN/", dl:{en:"🛡 OPEN SAFEWAY GUARDIAN", jp:"🛡 SAFEWAY GUARDIAN を開く"}},
+    {t:{en:"Evacuate early", jp:"早く避難する"}, b:{en:"GPS-guided evacuation stands at the forefront of SAFEWAY GUARDIAN.", jp:"GPS 避難は SAFEWAY GUARDIAN の顔に立っています。"},
+     d:{en:"Uncertainty among foreign residents about where to evacuate lies at the root of the Guardian's work — its evacuation door stands at the forefront, one tap away, in disaster and in daily life alike.", jp:"外国人がどこへ避難すべきか分からなかったこと ― それがガーディアンの仕事の根です。避難の扉はその顔にあり、災害のときも日常でも、ワンタップです。"},
+     url:"https://nickjaimes.github.io/SAFEWAY-GUARDIAN/", dl:{en:"🛡 OPEN SAFEWAY GUARDIAN", jp:"🛡 SAFEWAY GUARDIAN を開く"}},
+    {t:{en:"Tell family: \"I'm Safe\"", jp:"家族に伝える：「I'm Safe」"}, b:{en:"A single, reassuring word to the people who love you.", jp:"あなたを愛する人々へ、一つの真の言葉を。"},
+     d:{en:"The Guardian carries the \"I'm Safe\" message so that family receives it quickly, wherever they may be.", jp:"ガーディアンには「I'm Safe」の言葉があり、家族がどこにいても早く届きます。"},
+     url:"https://nickjaimes.github.io/SAFEWAY-GUARDIAN/", dl:{en:"🛡 OPEN SAFEWAY GUARDIAN", jp:"🛡 SAFEWAY GUARDIAN を開く"}}
+  ]},
+  {q:{en:"What can I learn today?", jp:"今日は何を学べますか？"}, paths:[
+    {t:{en:"A University lesson", jp:"大学のレッスン"}, b:{en:"115 lessons reside in the SG WEB APP UNIVERSITY.", jp:"SG WEB APP UNIVERSITY に 115 のレッスンが立っています。"},
+     d:{en:"Every completed work, method and census retains its record and its story there. Visit · Study · Learn · Use.", jp:"完成したすべての作品、方法、調査に、そこには記録と物語があります。訪れて、学んで、使ってください。"},
+     url:"https://nickjaimes.github.io/SG-UNIVERSITY/", dl:{en:"🎓 OPEN THE UNIVERSITY", jp:"🎓 大学を開く"}},
+    {t:{en:"A book in the eLIBRARY", jp:"eLIBRARY の本"}, b:{en:"115 volumes, 468 chapters.", jp:"115 巻、468 章。"},
+     d:{en:"The library holds the books of the fleet — open one and read a chapter today.", jp:"図書館には艦隊の本があります ― 一冊開いて、今日一章読んでください。"},
+     url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-elibrary/", dl:{en:"📚 OPEN THE eLIBRARY", jp:"📚 eLIBRARY を開く"}},
+    {t:{en:"A game in QUENNE GAMES", jp:"QUENNE GAMES のゲーム"}, b:{en:"Learning, too, can play.", jp:"学びは遊びでもあります。"},
+     d:{en:"QUENNE GAMES is the game room of the fleet — a light door, a single tap to play.", jp:"QUENNE GAMES は艦隊のゲーム室 ― 軽い扉、ワンタップで遊べます。"},
+     url:"https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/", dl:{en:"🎮 OPEN QUENNE GAMES", jp:"🎮 QUENNE GAMES を開く"}},
+    {t:{en:"A film in the Photonic Core", jp:"フォトニック・コアの映画"}, b:{en:"View the work as light — 25 to 78 seconds each.", jp:"作品を光として見る ― 一本 25 秒から 78 秒。"},
+     d:{en:"The founder's films reside in the Photonic Core of this system, one room away. Select a poster, and the light streams.", jp:"創設者の映画は、この OS のフォトニック・コアにあります ― 隣の部屋です。ポスターをタップすると光が流れます。"},
+     roomlink:"photonic", dl:{en:"💡 OPEN THE PHOTONIC CORE", jp:"💡 フォトニック・コアを開く"}}
+  ]}
+];
+
+var FILMS = [
+  {title:{en:"THE CREATION CHAIN — The Film", jp:"THE CREATION CHAIN ― 映画"}, dur:{en:"78 seconds · tap to play", jp:"78 秒 · タップで再生"}, src:"https://nickjaimes.github.io/QUENNE-FILMS/the-creation-chain-film.mp4"},
+  {title:{en:"🎬 THE OPENING FILM — MEET SAFEWAY GUARDIAN", jp:"🎬 オープニング映画 ― SAFEWAY GUARDIAN に会う"}, dur:{en:"25 seconds · tap to play", jp:"25 秒 · タップで再生"}, src:"https://nickjaimes.github.io/QUENNE-FILMS/safeway-guardian-film.mp4"},
+  {title:{en:"THE ALGORITHM RECORDS HALL — THE FILM", jp:"THE ALGORITHM RECORDS HALL ― 映画"}, dur:{en:"35 seconds · tap to play", jp:"35 秒 · タップで再生"}, src:"https://nickjaimes.github.io/QUENNE-FILMS/algorithm-hall-film.mp4"}
+];
+
+var LAMPS = [
+  {name:{en:"THE LIGHT", jp:"光"}, line:{en:"Light carries every stage of the road. Photonic provides the speed — this lamp is the carrier itself.", jp:"光は道のすべてのステージを運びます。フォトニックは速さを与えます ― このランプは運ぶ者そのものです。"}},
+  {name:{en:"Intelligence", jp:"知性"}, line:{en:"An intelligence is discovered — in nature, in creatures, in civilizations, in life itself. 6 source-intelligence records stand among the 339.", jp:"知性は見つかります ― 自然、生き物、文明、命の中に。339 の記録の中に 6 の根の知性の記録が立っています。"}},
+  {name:{en:"Algorithm", jp:"アルゴリズム"}, line:{en:"The intelligence becomes an algorithm — a method that can be repeated, tested and taught. 116 algorithm records.", jp:"知性はアルゴリズムになります ― 繰り返し、教えることのできる方法。116 の記録。"}},
+  {name:{en:"Applications", jp:"アプリケーション"}, line:{en:"The algorithm becomes applications that people can hold and use. 142 application records.", jp:"アルゴリズムは、人々が手に取り使えるアプリケーションになります。142 の記録。"}},
+  {name:{en:"Operating System", jp:"オペレーティングシステム"}, line:{en:"Applications gather into an operating system — the body. 44 OS records.", jp:"アプリケーションが集まってオペレーティングシステム ― 体 ― になります。44 の記録。"}},
+  {name:{en:"Mind", jp:"心"}, line:{en:"The mind enters the body — \"without the mind the body becomes static\". 23 mind records.", jp:"心が体に入ります ― \"without the mind the body becomes static\"（心がなければ体は静止する）。23 の記録。"}},
+  {name:{en:"Server", jp:"サーバー"}, line:{en:"The end point. The founder's teaching is presented here in his own words: \"only 4 server I created because I know by looking downline platform it's easy the create the final stage\" — Nick Santiago, December 17, 2026. Only 4 server records.", jp:"終点。創設者の教えが、彼の言葉のままここに立ちます：\"only 4 server I created because I know by looking downline platform it's easy the create the final stage\" — Nick Santiago, December 17, 2026。サーバーの記録は 4 だけです。"}}
+];
+
+var SERVER_QUOTE = "only 4 server I created because I know by looking downline platform it's easy the create the final stage";
+
+var ROOTS = [
+  {id:"crow", icon:"🐦‍⬛", name:{en:"CROW", jp:"CROW（カラス）"},
+   facts:{en:"C.R.O.W. — Cognitively Robust Optimization & Wisdom: a four-phase method — Collect, Reason, Optimize, Weigh — derived from crow intelligence: tool use, social learning and causal reasoning.", jp:"C.R.O.W. ― Cognitively Robust Optimization & Wisdom：4つの段階の方法 ― Collect（集める）、Reason（考える）、Optimize（最適化する）、Weigh（量る）― カラスの知性から生まれました：道具の使用、社会的な学習、因果の推論。"},
+   paths:{en:["Resolve a problem in four phases — Collect, Reason, Optimize, Weigh.","Defend with it — CROW-CYBER-DEFENSE.","Teach problem-solving, with the crow as the teacher."], jp:["4つの段階で問題を解く ― Collect、Reason、Optimize、Weigh。","それで守る ― CROW-CYBER-DEFENSE。","カラスを先生として、問題解決を教える。"]},
+   doors:[{label:"CROW-ALGORITHM", url:"https://github.com/nickjaimes/CROW-ALGORITHM"}]},
+  {id:"stallion", icon:"🐎", name:{en:"STALLION", jp:"STALLION（種馬）"},
+   facts:{en:"The STALLION Algorithm transforms stallion territorial and dominance behaviour into a hierarchical optimization method in which competition and rank guide the search; SG Stallion OS is a high-performance engine for national-scale AI, cyber defense, disaster response, finance, health and robotics.", jp:"STALLION アルゴリズムは、種馬の縄張りと支配の行動を、競争と順位が探索を導く階層的な最適化の方法に変えます。SG Stallion OS は、国家規模の AI、サイバー防衛、災害対応、金融、健康、ロボットのための高性能エンジンです。"},
+   paths:{en:["Ranked search — competition and rank guide the way.","Breed better configurations — STALLION_BREED.","Preventive care — STALLION_CARE."], jp:["順位による探索 ― 競争と順位が道を導く。","より良い構成を育てる ― STALLION_BREED。","予防のケア ― STALLION_CARE。"]},
+   doors:[{label:"STALLION-ALGORITHM", url:"https://github.com/nickjaimes/STALLION-ALGORITHM-"}]},
+  {id:"ant", icon:"🐜", name:{en:"ANT", jp:"ANT（アリ）"},
+   facts:{en:"The ANT Algorithm transforms ant colony behaviour into a digital algorithm for solving problems across many domains — colonies, scent trails and shared work, with no single leader.", jp:"ANT アルゴリズムは、アリの群れの行動を、多くの分野の問題を解くデジタルのアルゴリズムに変えます ― 群れ、匂いの道、共同の仕事、そしてボスは一人もいません。"},
+   paths:{en:["Healthcare colonies — the Digital Ant Colony Healthcare Framework.","Climate paths — CLIMATE-ANT: carbon paths, renewable grids, extreme weather.","Swarm coordination — many small workers, one shared pathway."], jp:["医療の群れ ― Digital Ant Colony Healthcare Framework。","気候の道 ― CLIMATE-ANT：炭素の道、再生可能グリッド、異常気象。","群れの連携 ― 多くの小さな働き手、一つの共有の道。"]},
+   doors:[{label:"ANT-ALGORITHM", url:"https://github.com/nickjaimes/ANT-ALGORITHM-"}]},
+  {id:"turmite", icon:"🌀", name:{en:"TURMITE", jp:"TURMITE（ターミット）"},
+   facts:{en:"A single, simple agent on a 2D grid reads the colour of a cell, turns, flips the colour and moves — from the tiny rules of Langton's Ant, complex emergent patterns grow; TURMITE-LLM applies turmite trail-following agents on a shared grid as a language model, replacing matrix attention with pheromone trails.", jp:"2D の格子の上のシンプルなエージェントが、セルの色を読み、向きを変え、色を反転し、進みます ― Langton's Ant の小さなルールから、複雑な創発パターンが育ちます。TURMITE-LLM は、共有の格子の上で道をたどるターミット型エージェントを言語モデルとして応用し、行列の注意をフェロモンの道に置き換えます。"},
+   paths:{en:["Simulate and evolve new rules — TURMITE-ALGORITHM, across 2D and 3D grids, with genetic search.","A language model from trails — TURMITE-LLM.","The founder's words: \"the intelligence of turmite is really amazing\" and \"other intelligence like crow, stallion, ant and turmites very easy to understand\"."], jp:["新しいルールをシミュレーションし進化させる ― TURMITE-ALGORITHM、2D と 3D の格子、遺伝的探索。","道から生まれる言語モデル ― TURMITE-LLM。","創設者の言葉：\"the intelligence of turmite is really amazing\"（ターミットの知性は本当に驚くべきだ）、\"other intelligence like crow, stallion, ant and turmites very easy to understand\"（カラス、種馬、アリ、ターミットのような他の知性はとても理解しやすい）。"]},
+   quotes:["the intelligence of turmite is really amazing","other intelligence like crow, stallion, ant and turmites very easy to understand"],
+   doors:[{label:"TURMITE", url:"https://github.com/nickjaimes/TURMITE"},{label:"TURMITE-ALGORITHM", url:"https://github.com/nickjaimes/TURMITE-ALGORITHM"},{label:"TURMITE-LLM", url:"https://github.com/nickjaimes/TURMITE-LLM"}]},
+  {id:"corona", icon:"🔄", name:{en:"CORONAVIRUS, REVERSED", jp:"コロナウイルス、逆転"},
+   facts:{en:"The founder's method — even corona virus reverse — studies the problem in reverse, so that the reversed understanding becomes the defense. The Corona Protocol was conceived in the pandemic era as a response system, designed to answer disease outbreaks with global health intelligence and care. (These are design works — health content educates and prepares; it never diagnoses.)", jp:"創設者の方法：even corona virus reverse（コロナウイルスでさえ逆転させる）― 問題を逆から学ぶと、逆転した理解が防御になります。Corona Protocol はパンデミックの時代に、世界の健康の知性とケアで病気の発生に答える対応システムとして生まれました。（これらは設計の作品です ― 健康の内容は教育と備えのためであり、診断は決してしません。）"},
+   paths:{en:["Reverse the problem in order to discover the defense.","Map the hidden reservoirs.","Global health intelligence — the Corona Crystalline Matrix: one language for virus behaviour and economic recovery."], jp:["問題を逆転させて防御を見つける。","隠れた貯蔵庫を地図にする。","世界の健康の知性 ― Corona Crystalline Matrix：ウイルスの行動と経済の回復のための一つの言語。"]},
+   doors:[{label:"The Corona Crystalline Matrix", url:"https://github.com/nickjaimes/The-Corona-Crystalline-Matrix-A-Decoding"}]},
+  {id:"server", icon:"🖥️", name:{en:"SERVER", jp:"SERVER（サーバー）"},
+   facts:{en:"The final stage of the Creation Chain — the end point. Exactly 4 server-stage works are recorded in the University records: PENTARCHON-SERVER-AI-OS, QUENNE-MED-SERVER-AI-OS, QUANTUM-6G-SERVER-AI-OS, TRIFORM-INTELLIGENCE-SERVER-OS.", jp:"創造の鎖の最終ステージ ― 終点。大学の記録には、サーバーステージの作品がちょうど 4 つ立っています：PENTARCHON-SERVER-AI-OS、QUENNE-MED-SERVER-AI-OS、QUANTUM-6G-SERVER-AI-OS、TRIFORM-INTELLIGENCE-SERVER-OS。"},
+   paths:{en:["The downline platforms already carry the fleet — GitHub Pages serves every door.","A server is created when the time of its stage arrives.","Four is enough, by design."], jp:["下流の土台がすでに艦隊を運んでいます ― GitHub Pages がすべての扉を提供しています。","サーバーは、そのステージの時が来たときに作られます。","4 つで十分 ― それが設計です。"]},
+   quotes:[SERVER_QUOTE],
+   doors:[{label:"PENTARCHON-SERVER-AI-OS", url:"https://github.com/nickjaimes/PENTARCHON-SERVER-AI-OS"},{label:"QUANTUM-6G-SERVER-AI-OS", url:"https://github.com/nickjaimes/QUANTUM-6G-SERVER-AI-OS"}]}
+];
+
+var MIND = [
+  {q:{en:"What is a turmite?", jp:"ターミットとは何ですか？"},
+   exact:{en:"A single, simple agent on a 2D grid reads the colour of a cell, turns, flips the colour and moves. From the tiny rules of Langton's Ant, complex emergent patterns grow.", jp:"2D の格子の上のシンプルなエージェントが、セルの色を読み、向きを変え、色を反転し、進みます。Langton's Ant の小さなルールから、複雑な創発パターンが育ちます。"},
+   paths:{en:["Simulate and evolve new rules — TURMITE-ALGORITHM, across 2D and 3D grids, with genetic search.","A language model from trails — TURMITE-LLM, replacing matrix attention with pheromone trails.","The founder's words: \"the intelligence of turmite is really amazing\"."], jp:["新しいルールをシミュレーションし進化させる ― TURMITE-ALGORITHM、2D と 3D の格子、遺伝的探索。","道から生まれる言語モデル ― TURMITE-LLM。行列の注意をフェロモンの道に置き換える。","創設者の言葉：\"the intelligence of turmite is really amazing\"。"]},
+   light:{en:"View it as light: a single agent walks a grid, and its trail glows into pattern. The pathway: ROOT → ALGORITHM → OS → MIND → SERVER.", jp:"光として見てください：一つのエージェントが格子を歩き、その道がパターンへと光ります。道：根 → アルゴリズム → OS → 心 → サーバー。"},
+   route:["TURMITE","ALGORITHM","OS","MIND","SERVER"], door:{label:"TURMITE", url:"https://github.com/nickjaimes/TURMITE"}},
+  {q:{en:"Why are there only 4 servers?", jp:"なぜサーバーは 4 つだけですか？"},
+   exact:{en:"Exactly 4 server-stage works are recorded in the University records: PENTARCHON-SERVER-AI-OS, QUENNE-MED-SERVER-AI-OS, QUANTUM-6G-SERVER-AI-OS, TRIFORM-INTELLIGENCE-SERVER-OS. The founder's words: \"only 4 server I created because I know by looking downline platform it's easy the create the final stage\" — Nick Santiago, December 17, 2026.", jp:"大学の記録にはサーバーステージの作品がちょうど 4 つ立っています：PENTARCHON-SERVER-AI-OS、QUENNE-MED-SERVER-AI-OS、QUANTUM-6G-SERVER-AI-OS、TRIFORM-INTELLIGENCE-SERVER-OS。創設者の言葉：\"only 4 server I created because I know by looking downline platform it's easy the create the final stage\" — Nick Santiago、2026 年 12 月 17 日。"},
+   paths:{en:["The downline platforms already carry the fleet — GitHub Pages serves every door.","A server is created when the time of its stage arrives.","Four is enough, by design."], jp:["下流の土台がすでに艦隊を運んでいます ― GitHub Pages がすべての扉を提供しています。","サーバーは、そのステージの時が来たときに作られます。","4 つで十分 ― それが設計です。"]},
+   light:{en:"The server is the final lamp on the road — view the entire chain illuminated in the Photonic Core's Light-Board.", jp:"サーバーは道の最後のランプです ― フォトニック・コアのライトボードで、鎖全体が光るのを見てください。"},
+   route:["INTELLIGENCE","ALGORITHM","APPLICATIONS","OS","MIND","SERVER"], door:{label:"PENTARCHON-SERVER-AI-OS", url:"https://github.com/nickjaimes/PENTARCHON-SERVER-AI-OS"}},
+  {q:{en:"What does the crow teach?", jp:"カラスは何を教えてくれますか？"},
+   exact:{en:"C.R.O.W. — Cognitively Robust Optimization & Wisdom: a four-phase method — Collect, Reason, Optimize, Weigh — derived from crow intelligence: tool use, social learning and causal reasoning.", jp:"C.R.O.W. ― Cognitively Robust Optimization & Wisdom：4つの段階の方法 ― Collect、Reason、Optimize、Weigh ― カラスの知性から生まれました：道具の使用、社会的な学習、因果の推論。"},
+   paths:{en:["Solve a problem in four phases.","Defend — CROW-CYBER-DEFENSE.","Teach problem-solving, with the crow as teacher."], jp:["4つの段階で問題を解く。","守る ― CROW-CYBER-DEFENSE。","カラスを先生として問題解決を教える。"]},
+   light:{en:"View the crow's pathway: COLLECT → REASON → OPTIMIZE → WEIGH — four lamps, one wise bird.", jp:"カラスの道を見てください：COLLECT → REASON → OPTIMIZE → WEIGH ― 4 つのランプ、一羽の賢い鳥。"},
+   route:["COLLECT","REASON","OPTIMIZE","WEIGH"], door:{label:"CROW-ALGORITHM", url:"https://github.com/nickjaimes/CROW-ALGORITHM"}},
+  {q:{en:"How does the stallion search?", jp:"種馬はどう探索しますか？"},
+   exact:{en:"STALLION transforms stallion territorial and dominance behaviour into a hierarchical optimization method in which competition and rank guide the search.", jp:"STALLION は、種馬の縄張りと支配の行動を、競争と順位が探索を導く階層的な最適化の方法に変えます。"},
+   paths:{en:["Ranked search — the strong lead, the herd follows.","Breed better configurations — STALLION_BREED.","Preventive care — STALLION_CARE."], jp:["順位による探索 ― 強い者が導き、群れが続く。","より良い構成を育てる ― STALLION_BREED。","予防のケア ― STALLION_CARE。"]},
+   light:{en:"View it as light: the herd spreads across the field, and the brightest path is the road home of the highest rank.", jp:"光として見てください：群れが野に広がり、いちばん明るい道が最高位の帰り道です。"},
+   route:["STALLION","ALGORITHM","OS","MIND","SERVER"], door:{label:"STALLION-ALGORITHM", url:"https://github.com/nickjaimes/STALLION-ALGORITHM-"}},
+  {q:{en:"What do ants know that we don't?", jp:"アリは、私たちが知らない何を知っていますか？"},
+   exact:{en:"The ANT Algorithm transforms ant colony behaviour into a digital algorithm — colonies, scent trails and shared work, with no single leader. Many small workers discover the road together.", jp:"ANT アルゴリズムは、アリの群れの行動をデジタルのアルゴリズムに変えます ― 群れ、匂いの道、共同の仕事、そしてボスは一人もいません。多くの小さな働き手が一緒に道を見つけます。"},
+   paths:{en:["Healthcare colonies — the Digital Ant Colony Healthcare Framework.","Climate paths — CLIMATE-ANT: carbon paths, renewable grids, extreme weather.","Swarm coordination across many domains."], jp:["医療の群れ ― Digital Ant Colony Healthcare Framework。","気候の道 ― CLIMATE-ANT：炭素の道、再生可能グリッド、異常気象。","多くの分野にわたる群れの連携。"]},
+   light:{en:"View it as light: a thousand tiny trails merge into a single glowing road that no individual ant could draw.", jp:"光として見てください：千の小さな道が、一匹では描けない一つの光る道に合わさります。"},
+   route:["ANT","ALGORITHM","OS","MIND","SERVER"], door:{label:"ANT-ALGORITHM", url:"https://github.com/nickjaimes/ANT-ALGORITHM-"}},
+  {q:{en:"What is TRI-CORE OS?", jp:"TRI-CORE OS とは何ですか？"},
+   exact:{en:"TRI-CORE OS is a single system with three design intelligences: Binary provides discipline, Quantum provides vision, and Photonic provides speed. It is founded upon the founder's foundational repository TRILUX-OS and paired with its resident mind, TRI-CORE-LLM. It operates on conventional devices; no quantum or photonic hardware is claimed.", jp:"TRI-CORE OS は、三つの設計の知性を持つ一つのシステムです：バイナリは規律を、量子はビジョンを、フォトニックは速さを与えます。創設者の基盤リポジトリ TRILUX-OS から作られ、常駐の心 TRI-CORE-LLM と対になっています。通常の機器で動作し、量子・光のハードウェアを主張するものではありません。"},
+   paths:{en:["Enter the Binary Core for precision tools.","Enter the Quantum Core to hold multiple paths in parallel.","Enter the Photonic Core to view the work as light."], jp:["正確な道具のためにバイナリ・コアへ。","多くの道を持つために量子コアへ。","作品を光として見るためにフォトニック・コアへ。"]},
+   light:{en:"Three lights upon one face: cyan for precision, violet for multiple paths, and gold for light itself. That is the system in which you now stand.", jp:"一つの顔に三つの光：正確のためのシアン、多くの道のための紫、光そのもののための金。それが、あなたが今立っている OS です。"},
+   route:["BINARY","QUANTUM","PHOTONIC"], door:{label:"TRILUX-OS foundation — the University", url:"https://nickjaimes.github.io/SG-UNIVERSITY/"}},
+  {q:{en:"What is the Creation Chain?", jp:"創造の鎖とは何ですか？"},
+   exact:{en:"Intelligence → Algorithm → Applications → Operating System → Mind → Server. In the 339 University records the stages stand: 6 · 116 · 142 · 44 · 23 · 4 — and 4 whose stage is not shown.", jp:"知性 → アルゴリズム → アプリケーション → オペレーティングシステム → 心 → サーバー。大学の 339 の記録では、ステージはこう立っています：6 · 116 · 142 · 44 · 23 · 4 ― そしてステージが示されていない 4。"},
+   paths:{en:["Walk it stage by stage in the Creation Chain chamber.","View it as lamps in the Photonic Core's Light-Board.","Watch it — THE CREATION CHAIN film, 78 seconds, in the Photonic Core."], jp:["創造の鎖の部屋で、ステージごとに歩く。","フォトニック・コアのライトボードでランプとして見る。","観る ― フォトニック・コアの映画「THE CREATION CHAIN」、78 秒。"]},
+   light:{en:"The chain is a road of light, extending from the first intelligence to the final server: INTELLIGENCE → ALGORITHM → APPLICATIONS → OS → MIND → SERVER.", jp:"鎖は、最初の知性から最後のサーバーへの光の道です：知性 → アルゴリズム → アプリケーション → OS → 心 → サーバー。"},
+   route:["INTELLIGENCE","ALGORITHM","APPLICATIONS","OS","MIND","SERVER"], door:{label:"SG WEB APP UNIVERSITY", url:"https://nickjaimes.github.io/SG-UNIVERSITY/"}},
+  {q:{en:"Which intelligence should answer a question that must be exact?", jp:"正確でなければならない問いには、どの知性が答えるべきですか？"},
+   exact:{en:"Binary. Binary provides discipline: one question, one precise answer, and the reasoning always shown — as in the Binary Core's calculator, converter and Fleet Ledger.", jp:"バイナリです。バイナリは規律を与えます：一つの問い、一つの正確な答え、そして途中は常に見せます ― バイナリ・コアの計算機、変換機、艦隊台帳のように。"},
+   paths:{en:["If the question opens many possibilities, Quantum holds them in parallel.","If the answer must travel and be seen, Photonic carries it as light.","The three cores form a single system — each question finds its own core."], jp:["問いが多くの可能性を開くなら、量子がそれらを並べて持ちます。","答えが旅をして見られなければならないなら、フォトニックが光として運びます。","三つのコアは一つのシステム ― それぞれの問いが自分のコアを見つけます。"]},
+   light:{en:"The precise answer travels fastest as light — yet it is born in the Binary Core. Open it from the desktop.", jp:"正確な答えは光として最も速く旅します ― しかし生まれるのはバイナリ・コアです。デスクトップから開いてください。"},
+   route:["QUESTION","BINARY","EXACT ANSWER"], door:null, roomlink:"binary", doorlabel:{en:"🔢 OPEN THE BINARY CORE", jp:"🔢 バイナリ・コアを開く"}}
+];
+
+var CHAIN = [
+  {name:{en:"Intelligence", jp:"知性"}, count:{en:"6 source records", jp:"根の記録 6"},
+   body:{en:"Every work begins as an intelligence — discovered through close observation of nature, creatures, civilizations and life. The founder's method is to find an intelligence first; everything else follows from it.", jp:"すべての作品は知性として始まります ― 自然、生き物、文明、命を見つめて見つけたもの。創設者の方法：まず知性を見つける。すべてはそこから続きます。"}},
+  {name:{en:"Algorithm", jp:"アルゴリズム"}, count:{en:"116 records", jp:"記録 116"},
+   body:{en:"The intelligence becomes an algorithm — its way of working, expressed as a method that can be repeated, tested and taught. Crow, stallion, ant and turmite all became algorithms in this way.", jp:"知性はアルゴリズムになります ― その働き方を、繰り返し、試し、教えることのできる方法として書いたもの。カラス、種馬、アリ、ターミットは皆このようにしてアルゴリズムになりました。"}},
+  {name:{en:"Applications", jp:"アプリケーション"}, count:{en:"142 records", jp:"記録 142"},
+   body:{en:"The algorithm becomes applications — tools that people can hold in the hand and use in daily life and in times of disaster.", jp:"アルゴリズムはアプリケーションになります ― 人々が手に持ち、日々の暮らしと災害のときに使える道具です。"}},
+  {name:{en:"Operating System", jp:"オペレーティングシステム"}, count:{en:"44 records", jp:"記録 44"},
+   body:{en:"Applications gather into an operating system — the body that carries them all. TRI-CORE OS itself stands upon this stage: three cores beneath one roof.", jp:"アプリケーションが集まってオペレーティングシステム ― すべてを運ぶ体 ― になります。TRI-CORE OS 自身がこのステージに立っています：一つの屋根の下の三つのコア。"}},
+  {name:{en:"Mind", jp:"心"}, count:{en:"23 records", jp:"記録 23"},
+   body:{en:"The mind enters the body — \"without the mind the body becomes static\". TRI-CORE OS is paired with its mind from birth: TRI-CORE-LLM, the resident mind, twin-born with the body.", jp:"心が体に入ります ― \"without the mind the body becomes static\"（心がなければ体は静止する）。TRI-CORE OS は誕生のときから心と対になっています：常駐の心 TRI-CORE-LLM、体と双子として生まれました。"}},
+  {name:{en:"Server", jp:"サーバー"}, count:{en:"4 records", jp:"記録 4"},
+   body:{en:"The server is the final stage — \"that is the end point\". Exactly 4 stand here. The founder's words: \"only 4 server I created because I know by looking downline platform it's easy the create the final stage\" — Nick Santiago, December 17, 2026.", jp:"サーバーは最終ステージ ― \"that is the end point\"（それが終点だ）。ここに立つのはちょうど 4 つ。創設者の言葉：\"only 4 server I created because I know by looking downline platform it's easy the create the final stage\" — Nick Santiago、2026 年 12 月 17 日。"}},
+  {name:{en:"Stage Not Shown", jp:"ステージ非表示"}, count:{en:"4 records", jp:"記録 4"},
+   body:{en:"Four records stand among the 339 whose stage is not shown. The ledger counts them honestly, exactly as they stand.", jp:"339 の中に、ステージが示されていない記録が 4 つ立っています。台帳は、それらを立っている通りに、正直に数えます。"}}
+];
+
+var UI = {
+  deeper:{en:"WALK DEEPER ↓", jp:"深く進む ↓"},
+  close:{en:"CLOSE ↑", jp:"閉じる ↑"},
+  exactPanel:{en:"⬢ BINARY — THE EXACT FACTS", jp:"⬢ バイナリ ― 正確な事実"},
+  pathsPanel:{en:"🌀 QUANTUM — THE POSSIBLE PATHS", jp:"🌀 量子 ― 可能な道"},
+  lightPanel:{en:"💡 PHOTONIC — THE LIGHT PATH", jp:"💡 フォトニック ― 光の道"},
+  modeExact:{en:"⬢ EXACT — BINARY VOICE", jp:"⬢ 正確 ― バイナリの声"},
+  modePaths:{en:"🌀 MANY PATHS — QUANTUM VOICE", jp:"🌀 多くの道 ― 量子の声"},
+  modeLight:{en:"💡 LIGHT — PHOTONIC VOICE", jp:"💡 光 ― フォトニックの声"},
+  playFilm:{en:"▶ TAP TO PLAY THE FILM", jp:"▶ タップして映画を再生"},
+  openDoor:{en:"OPEN THE DOOR →", jp:"扉を開く →"},
+  pickRoot:{en:"Select a root above to awaken all three cores.", jp:"上の根をタップすると、三つのコアが目覚めます。"},
+  tapStage:{en:"Select a stage above to open it.", jp:"上のステージをタップして開いてください。"},
+  tapLamp:{en:"Select a lamp above.", jp:"上のランプをタップしてください。"}
+};
+</script>
+
+<script>
+function el(id){ return document.getElementById(id); }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+
+/* ---------- chrome spacer + clock ---------- */
+function syncSpacer(){ el("spacer").style.height = el("chrome").offsetHeight + "px"; }
+window.addEventListener("resize", syncSpacer);
+function tickClock(){
+  var d = new Date(), p = function(n){ return (n<10?"0":"")+n; };
+  el("clock").textContent = p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+}
+setInterval(tickClock, 1000); tickClock();
+
+/* ---------- boot ---------- */
+setTimeout(function(){ el("bl-b").className = "blight lit"; }, 500);
+setTimeout(function(){ el("bl-q").className = "blight lit"; }, 1200);
+setTimeout(function(){ el("bl-p").className = "blight lit"; }, 1900);
+setTimeout(function(){ el("enterBtn").style.display = "inline-block"; }, 2300);
+el("enterBtn").onclick = function(){ el("boot").style.display = "none"; showScreen("desktop"); syncSpacer(); };
+
+/* ---------- screens + core meter ---------- */
+var METER = { desktop:["b","q","p"], binary:["b"], quantum:["q"], photonic:["p"], fusion:["b","q","p"], mind:["b","q","p"], chain:["b","q","p"] };
+function showScreen(name){
+  var screens = document.querySelectorAll(".screen"), i;
+  for (i=0;i<screens.length;i++){ screens[i].className = "screen"; }
+  el("scr-"+name).className = "screen active";
+  var on = METER[name] || [];
+  var cores = ["b","q","p"];
+  for (i=0;i<cores.length;i++){
+    el("m-"+cores[i]).className = "mlight" + (on.indexOf(cores[i])>=0 ? " on" : "");
+  }
+  window.scrollTo(0,0);
+}
+var backs = document.querySelectorAll("[data-back]");
+for (var bi=0; bi<backs.length; bi++){ backs[bi].onclick = function(){ showScreen("desktop"); }; }
+el("toMind").onclick = function(){ showScreen("mind"); };
+
+/* ---------- language ---------- */
+function applyStatic(){
+  var nodes = document.querySelectorAll("[data-k]");
+  for (var i=0;i<nodes.length;i++){
+    var k = nodes[i].getAttribute("data-k");
+    if (I18N[k]){ nodes[i].textContent = T(I18N[k]); }
+  }
+  document.documentElement.lang = (LANG==="jp") ? "ja" : "en";
+  el("langEn").className = "langbtn" + (LANG==="en" ? " active" : "");
+  el("langJp").className = "langbtn" + (LANG==="jp" ? " active" : "");
+}
+function setLang(l){
+  LANG = l;
+  applyStatic();
+  renderTiles(); renderDock(); renderLedger(); renderConvs(true);
+  renderQuantum(); renderFilmsText(); renderLamps(true);
+  renderRoots(); renderMindQs(); renderChain();
+  syncSpacer();
+}
+el("langEn").onclick = function(){ setLang("en"); };
+el("langJp").onclick = function(){ setLang("jp"); };
+
+/* ---------- desktop tiles + dock ---------- */
+function renderTiles(){
+  var h = "";
+  for (var i=0;i<TILES.length;i++){
+    var t = TILES[i];
+    h += '<button class="tile '+t.cls+'" data-room="'+t.room+'"><span class="tic">'+t.icon+'</span><span class="tname">'+esc(T(t.name))+'</span><span class="tdesc">'+esc(T(t.desc))+'</span></button>';
+  }
+  el("tiles").innerHTML = h;
+  var tiles = el("tiles").querySelectorAll(".tile");
+  for (var j=0;j<tiles.length;j++){
+    tiles[j].onclick = function(){ showScreen(this.getAttribute("data-room")); };
+  }
+}
+function renderDock(){
+  var h = "";
+  for (var i=0;i<DOCK.length;i++){
+    var d = DOCK[i];
+    h += '<a class="dockitem" href="'+d.url+'" target="_blank" rel="noopener"><span class="dic">'+d.icon+'</span><span class="dname">'+esc(T(d.name))+'</span></a>';
+  }
+  el("dock").innerHTML = h;
+}
+
+/* ---------- binary room: ledger ---------- */
+function renderLedger(){
+  var h = "";
+  for (var i=0;i<LEDGER.length;i++){
+    h += '<div class="ledrow"><div class="ledlab">'+esc(T(LEDGER[i].lab))+'</div><div class="ledval">'+esc(T(LEDGER[i].val))+'</div></div>';
+  }
+  el("ledger").innerHTML = h;
+}
+
+/* ---------- binary room: converter ---------- */
+function fmt4(n){
+  if (isNaN(n) || !isFinite(n)) return "";
+  var r = Math.round(n*10000)/10000;
+  if (r === 0) r = 0;
+  return String(r);
+}
+function renderConvs(keep){
+  var saved = [];
+  if (keep){
+    for (var s=0;s<CONVS.length;s++){ var old = el("conv-in-"+s); saved.push(old ? old.value : ""); }
+  }
+  var h = "";
+  for (var i=0;i<CONVS.length;i++){
+    var c = CONVS[i];
+    h += '<div class="conv"><div class="cname">'+esc(T(c.name))+'</div>'
+      + '<div class="convrow"><input type="number" inputmode="decimal" id="conv-in-'+i+'" value="'+(saved[i]||"")+'">'
+      + '<button class="convbtn" data-cv="'+i+'" data-dir="f">'+esc(c.ua)+' → '+esc(T(c.ub))+'</button>'
+      + '<button class="convbtn" data-cv="'+i+'" data-dir="g">'+esc(T(c.ub))+' → '+esc(c.ua)+'</button></div>'
+      + '<div class="convres" id="conv-res-'+i+'"></div>'
+      + '<div class="factor">'+esc(T(c.factor))+'</div></div>';
+  }
+  el("convs").innerHTML = h;
+  var btns = el("convs").querySelectorAll(".convbtn");
+  for (var j=0;j<btns.length;j++){
+    btns[j].onclick = function(){
+      var idx = parseInt(this.getAttribute("data-cv"),10), dir = this.getAttribute("data-dir");
+      var v = parseFloat(el("conv-in-"+idx).value), c = CONVS[idx], out = el("conv-res-"+idx);
+      if (isNaN(v)){ out.textContent = "—"; return; }
+      if (dir === "f"){ out.textContent = fmt4(v)+" "+c.ua+" = "+fmt4(c.f(v))+" "+T(c.ub); }
+      else { out.textContent = fmt4(v)+" "+T(c.ub)+" = "+fmt4(c.g(v))+" "+c.ua; }
+    };
+  }
+}
+
+/* ---------- binary room: calculator ---------- */
+var calc = { cur:"0", acc:null, op:null, fresh:true };
+function calcShow(){ el("calcdisp").textContent = calc.cur; }
+function calcNum(n){
+  var x = parseFloat(n);
+  if (!isFinite(x)) return "Error";
+  return String(parseFloat(x.toPrecision(12)));
+}
+function calcApply(a,b,op){
+  if (op==="+") return a+b;
+  if (op==="−") return a-b;
+  if (op==="×") return a*b;
+  if (op==="÷") return b===0 ? NaN : a/b;
+  return b;
+}
+function calcKey(k){
+  if (k==="C"){ calc.cur="0"; calc.acc=null; calc.op=null; calc.fresh=true; }
+  else if (k==="⌫"){
+    if (!calc.fresh && calc.cur.length>1){ calc.cur = calc.cur.slice(0,-1); }
+    else { calc.cur = "0"; calc.fresh = true; }
+  }
+  else if (k==="="){
+    if (calc.op!==null && calc.acc!==null){
+      calc.cur = calcNum(calcApply(calc.acc, parseFloat(calc.cur), calc.op));
+      calc.acc = null; calc.op = null; calc.fresh = true;
+    }
+  }
+  else if (k==="+"||k==="−"||k==="×"||k==="÷"){
+    var v = parseFloat(calc.cur);
+    if (calc.acc!==null && calc.op!==null && !calc.fresh){
+      calc.cur = calcNum(calcApply(calc.acc, v, calc.op));
+      calc.acc = parseFloat(calc.cur);
+    } else { calc.acc = v; }
+    calc.op = k; calc.fresh = true;
+  }
+  else if (k==="."){
+    if (calc.fresh){ calc.cur = "0."; calc.fresh = false; }
+    else if (calc.cur.indexOf(".")<0){ calc.cur += "."; }
+  }
+  else {
+    if (calc.fresh || calc.cur==="0"){ calc.cur = k; calc.fresh = false; }
+    else if (calc.cur.replace("-","").replace(".","").length < 15){ calc.cur += k; }
+  }
+  calcShow();
+}
+(function buildCalc(){
+  var keys = ["7","8","9","÷","4","5","6","×","1","2","3","−","0",".","⌫","+","C","="];
+  var h = "";
+  for (var i=0;i<keys.length;i++){
+    var k = keys[i], cls = "ckey";
+    if (k==="=") cls += " eq"; else if (k==="C") cls += " cl";
+    else if (k==="÷"||k==="×"||k==="−"||k==="+"||k==="⌫") cls += " op";
+    var flex = (k==="=") ? ' style="flex:1 1 46%;"' : "";
+    h += '<button class="'+cls+'" data-k2="'+k+'"'+flex+'>'+k+'</button>';
+  }
+  el("calcgrid").innerHTML = h;
+  var btns = el("calcgrid").querySelectorAll(".ckey");
+  for (var j=0;j<btns.length;j++){ btns[j].onclick = function(){ calcKey(this.getAttribute("data-k2")); }; }
+})();
+
+/* ---------- binary room: translator ---------- */
+el("binEncode").onclick = function(){
+  var s = el("binIn").value, out = [];
+  for (var i=0;i<s.length;i++){
+    var code = s.charCodeAt(i).toString(2);
+    while (code.length < 8) code = "0" + code;
+    out.push(code);
+  }
+  el("binOut").textContent = out.join(" ");
+  el("binBackIn").value = out.join(" ");
+};
+el("binDecode").onclick = function(){
+  var parts = el("binBackIn").value.replace(/[^01\s]/g,"").split(/\s+/), out = "";
+  for (var i=0;i<parts.length;i++){
+    if (parts[i]) out += String.fromCharCode(parseInt(parts[i],2));
+  }
+  el("binBackOut").textContent = out;
+};
+
+/* ---------- quantum room ---------- */
+var qSel = -1;
+function renderQuantum(){
+  var h = "";
+  for (var i=0;i<QUANTUM.length;i++){
+    h += '<button class="qcard" data-q="'+i+'">'+esc(T(QUANTUM[i].q))+'</button>';
+  }
+  el("qlist").innerHTML = h;
+  var cards = el("qlist").querySelectorAll(".qcard");
+  for (var j=0;j<cards.length;j++){
+    cards[j].onclick = function(){ qSel = parseInt(this.getAttribute("data-q"),10); renderPaths(); };
+  }
+  if (qSel >= 0) renderPaths(); else { el("qpathTitle").textContent = ""; el("paths").innerHTML = ""; }
+}
+function renderPaths(){
+  var q = QUANTUM[qSel];
+  el("qpathTitle").textContent = T(q.q);
+  var h = "";
+  for (var i=0;i<q.paths.length;i++){
+    var p = q.paths[i];
+    h += '<div class="pathcard" id="pc-'+i+'"><h4>'+esc(T(p.t))+'</h4><p>'+esc(T(p.b))+'</p>'
+      + '<div class="deep">'+esc(T(p.d));
+    if (p.url){ h += '<br><a class="doorlink" href="'+p.url+'" target="_blank" rel="noopener">'+esc(T(p.dl))+'</a>'; }
+    if (p.roomlink){ h += '<br><button class="doorlink" style="border:none;cursor:pointer;" data-roomlink="'+p.roomlink+'">'+esc(T(p.dl))+'</button>'; }
+    h += '</div><button class="deeptoggle" data-pc="'+i+'">'+esc(T(UI.deeper))+'</button></div>';
+  }
+  el("paths").innerHTML = h;
+  var togs = el("paths").querySelectorAll(".deeptoggle");
+  for (var j=0;j<togs.length;j++){
+    togs[j].onclick = function(){
+      var card = el("pc-"+this.getAttribute("data-pc"));
+      var open = card.className.indexOf("open") >= 0;
+      card.className = open ? "pathcard" : "pathcard open";
+      this.textContent = open ? T(UI.deeper) : T(UI.close);
+    };
+  }
+  var rls = el("paths").querySelectorAll("[data-roomlink]");
+  for (var k=0;k<rls.length;k++){ rls[k].onclick = function(){ showScreen(this.getAttribute("data-roomlink")); }; }
+}
+
+/* ---------- photonic room: films ---------- */
+function renderFilms(){
+  var h = "";
+  for (var i=0;i<FILMS.length;i++){
+    var f = FILMS[i];
+    h += '<div class="filmcard"><h3 id="film-t-'+i+'">'+esc(T(f.title))+'</h3><p class="fdur" id="film-d-'+i+'">'+esc(T(f.dur))+'</p>'
+      + '<div class="poster" data-film="'+i+'"><span class="play">▶</span><span class="pt">'+esc(T(UI.playFilm))+'</span></div>'
+      + '<video id="film-v-'+i+'" preload="none" controls playsinline></video></div>';
+  }
+  el("films").innerHTML = h;
+  var posters = el("films").querySelectorAll(".poster");
+  for (var j=0;j<posters.length;j++){
+    posters[j].onclick = function(){
+      var idx = this.getAttribute("data-film"), v = el("film-v-"+idx);
+      this.style.display = "none"; v.style.display = "block";
+      if (!v.getAttribute("src")) v.setAttribute("src", FILMS[idx].src);
+      v.play();
+    };
+  }
+}
+function renderFilmsText(){
+  for (var i=0;i<FILMS.length;i++){
+    var t = el("film-t-"+i), d = el("film-d-"+i);
+    if (t) t.textContent = T(FILMS[i].title);
+    if (d) d.textContent = T(FILMS[i].dur);
+  }
+}
+
+/* ---------- photonic room: light-board ---------- */
+var lampLit = -1;
+function renderLamps(keep){
+  if (!keep) lampLit = -1;
+  var h = "";
+  for (var i=0;i<LAMPS.length;i++){
+    h += '<button class="lamp'+(i<=lampLit ? " lit" : "")+'" data-lamp="'+i+'"><div class="ldot"></div>'+esc(T(LAMPS[i].name))+'</button>';
+  }
+  el("lamps").innerHTML = h;
+  var lamps = el("lamps").querySelectorAll(".lamp");
+  for (var j=0;j<lamps.length;j++){
+    lamps[j].onclick = function(){
+      lampLit = parseInt(this.getAttribute("data-lamp"),10);
+      renderLamps(true);
+      el("lampline").textContent = T(LAMPS[lampLit].line);
+    };
+  }
+  el("lampline").textContent = lampLit >= 0 ? T(LAMPS[lampLit].line) : T(UI.tapLamp);
+}
+
+/* ---------- fusion chamber ---------- */
+var rootSel = -1;
+function routeSVG(rootName){
+  var nodes = [rootName, "ALGORITHM", "OS", "MIND", "SERVER"];
+  var s = '<svg viewBox="0 0 640 120" width="100%" role="img" aria-label="light path">';
+  var i, x;
+  for (i=0;i<nodes.length-1;i++){
+    x = 64 + i*128;
+    s += '<line x1="'+x+'" y1="46" x2="'+(x+128)+'" y2="46" stroke="#f2c14e" stroke-width="4" stroke-dasharray="8 5"/>';
+  }
+  for (i=0;i<nodes.length;i++){
+    x = 64 + i*128;
+    s += '<circle cx="'+x+'" cy="46" r="24" fill="#131c42" stroke="'+(i===0 ? "#38e1ff" : "#f2c14e")+'" stroke-width="3"/>';
+    s += '<circle cx="'+x+'" cy="46" r="9" fill="'+(i===0 ? "#38e1ff" : "#f2c14e")+'"/>';
+    s += '<text x="'+x+'" y="98" fill="#eef1ff" font-size="14" font-weight="700" text-anchor="middle">'+esc(nodes[i])+'</text>';
+  }
+  s += "</svg>";
+  return s;
+}
+function renderRoots(){
+  var h = "";
+  for (var i=0;i<ROOTS.length;i++){
+    var r = ROOTS[i];
+    h += '<button class="rootcard'+(i===rootSel ? " sel" : "")+'" data-root="'+i+'"><span class="ric">'+r.icon+'</span><span class="rname">'+esc(T(r.name))+'</span></button>';
+  }
+  el("roots").innerHTML = h;
+  var cards = el("roots").querySelectorAll(".rootcard");
+  for (var j=0;j<cards.length;j++){
+    cards[j].onclick = function(){ rootSel = parseInt(this.getAttribute("data-root"),10); renderRoots(); };
+  }
+  renderFusionPanels();
+}
+function renderFusionPanels(){
+  var box = el("fuspanels");
+  if (rootSel < 0){ box.innerHTML = '<div class="panel" style="flex:1 1 300px;margin:7px;"><p style="font-size:20px;margin:0;">'+esc(T(UI.pickRoot))+'</p></div>'; return; }
+  var r = ROOTS[rootSel], i, h = "";
+  h += '<div class="fuspanel pb"><h4 class="cyan">'+esc(T(UI.exactPanel))+'</h4><p>'+esc(T(r.facts))+'</p>';
+  if (r.quotes){ for (i=0;i<r.quotes.length;i++){ h += '<blockquote class="fq">&ldquo;'+esc(r.quotes[i])+'&rdquo;</blockquote>'; } }
+  h += '</div>';
+  h += '<div class="fuspanel pq"><h4 class="violet">'+esc(T(UI.pathsPanel))+'</h4><ul>';
+  for (i=0;i<r.paths[LANG].length;i++){ h += '<li>'+esc(r.paths[LANG][i])+'</li>'; }
+  h += '</ul></div>';
+  h += '<div class="fuspanel pp"><h4 class="gold">'+esc(T(UI.lightPanel))+'</h4>' + routeSVG(T(r.name)) + '<div>';
+  for (i=0;i<r.doors.length;i++){ h += '<a class="doorlink" href="'+r.doors[i].url+'" target="_blank" rel="noopener">'+esc(r.doors[i].label)+'</a> '; }
+  h += '</div></div>';
+  box.innerHTML = h;
+}
+
+/* ---------- resident mind ---------- */
+var mindSel = -1;
+function chipsHTML(route){
+  var h = '<div class="routechips">';
+  for (var i=0;i<route.length;i++){
+    if (i>0) h += '<span class="rarrow"> → </span>';
+    h += '<span class="rchip">'+esc(route[i])+'</span>';
+  }
+  return h + "</div>";
+}
+function renderMindQs(){
+  var h = "";
+  for (var i=0;i<MIND.length;i++){
+    h += '<button class="mindq" data-mq="'+i+'">'+esc(T(MIND[i].q))+'</button>';
+  }
+  el("mindqs").innerHTML = h;
+  var qs = el("mindqs").querySelectorAll(".mindq");
+  for (var j=0;j<qs.length;j++){
+    qs[j].onclick = function(){ mindSel = parseInt(this.getAttribute("data-mq"),10); renderMindAnswer(); };
+  }
+  if (mindSel >= 0) renderMindAnswer();
+}
+function renderMindAnswer(){
+  var m = MIND[mindSel], i, h = "";
+  h += '<div class="modepanel mb"><h4 class="cyan">'+esc(T(UI.modeExact))+'</h4><p>'+esc(T(m.exact))+'</p></div>';
+  h += '<div class="modepanel mq"><h4 class="violet">'+esc(T(UI.modePaths))+'</h4><ul>';
+  for (i=0;i<m.paths[LANG].length;i++){ h += '<li>'+esc(m.paths[LANG][i])+'</li>'; }
+  h += '</ul></div>';
+  h += '<div class="modepanel mp"><h4 class="gold">'+esc(T(UI.modeLight))+'</h4><p>'+esc(T(m.light))+'</p>' + chipsHTML(m.route);
+  if (m.door){ h += '<a class="doorlink" href="'+m.door.url+'" target="_blank" rel="noopener">'+esc(m.door.label)+'</a>'; }
+  if (m.roomlink){ h += '<button class="doorlink" style="border:none;cursor:pointer;" id="mindRoomBtn">'+esc(T(m.doorlabel))+'</button>'; }
+  h += '</div>';
+  el("mindanswer").innerHTML = h;
+  var b = el("mindRoomBtn");
+  if (b){ b.onclick = function(){ showScreen(m.roomlink); }; }
+}
+
+/* ---------- creation chain room ---------- */
+var chainSel = -1;
+function renderChain(){
+  var h = "";
+  for (var i=0;i<CHAIN.length;i++){
+    var c = CHAIN[i];
+    h += '<button class="stagecard'+(i===chainSel ? " sel" : "")+'" data-stage="'+i+'"><span class="snum">STAGE '+(i+1)+'</span><span class="sname">'+esc(T(c.name))+'</span><span class="scount">'+esc(T(c.count))+'</span></button>';
+  }
+  el("chainroad").innerHTML = h;
+  var cards = el("chainroad").querySelectorAll(".stagecard");
+  for (var j=0;j<cards.length;j++){
+    cards[j].onclick = function(){
+      chainSel = parseInt(this.getAttribute("data-stage"),10);
+      renderChain();
+    };
+  }
+  var c2 = chainSel >= 0 ? CHAIN[chainSel] : null;
+  el("chainpanel").innerHTML = c2
+    ? '<h3 style="margin:0 0 8px 0;color:#ffd97a;">'+esc(T(c2.name))+' — '+esc(T(c2.count))+'</h3><p style="margin:0;">'+esc(T(c2.body))+'</p>'
+    : '<p style="margin:0;">'+esc(T(UI.tapStage))+'</p>';
+}
+
+/* ---------- first render ---------- */
+applyStatic();
+renderTiles(); renderDock(); renderLedger(); renderConvs(false);
+renderQuantum(); renderFilms(); renderLamps(false);
+renderRoots(); renderMindQs(); renderChain();
+calcShow();
+syncSpacer();
+setTimeout(syncSpacer, 300);
+</script>
+</body>
+</html>
