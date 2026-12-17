@@ -367,9 +367,15 @@
        scrolls to the very top and the very bottom. hidden is the iOS 12
        fallback, clip the modern value (last valid one wins). */
     html, body { overflow-x: hidden; overflow-x: clip; }
-  </style>
+  
+      /* BOOT LOCK (Dec 18, 2026): while the opening screen stands, the rooms
+         behind it stay hidden and the page cannot scroll — nothing of the
+         desktop shows before TAP TO ENTER. The ENTER handler lifts the lock. */
+      body.booting { overflow: hidden; }
+      body.booting #chrome, body.booting main { visibility: hidden; }
+</style>
 </head>
-<body>
+<body class="booting">
 
 <!-- BOOT SCREEN -->
 <div id="boot">
@@ -936,7 +942,7 @@ if (document.documentElement.className.indexOf("weak") >= 0){
   setTimeout(function(){ el("bl-p").className = "blight lit"; }, 1900);
   setTimeout(function(){ el("enterBtn").style.display = "inline-block"; }, 2300);
 }
-el("enterBtn").onclick = function(){ el("boot").style.display = "none"; showScreen("desktop"); syncSpacer(); };
+el("enterBtn").onclick = function(){ document.body.className = document.body.className.replace(/\bbooting\b/, ""); el("boot").style.display = "none"; showScreen("desktop"); syncSpacer(); };
 
 /* ---------- screens + core meter ---------- */
 var METER = { desktop:["b","q","p"], binary:["b"], quantum:["q"], photonic:["p"], fusion:["b","q","p"], mind:["b","q","p"], chain:["b","q","p"], server:["b","q","p"] };
