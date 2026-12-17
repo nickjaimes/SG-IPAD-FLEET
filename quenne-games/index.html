@@ -189,7 +189,7 @@
       .cgrid{ display:grid; grid-template-columns:repeat(10,1fr); gap:0; width:min(92vw,470px); background:transparent; }
       .ccell{
         aspect-ratio:1/1; position:relative; display:flex; align-items:center; justify-content:center;
-        font-size:clamp(.95rem,4.4vw,1.35rem); font-weight:800; color:var(--ink); cursor:pointer;
+        font-size:1.1rem; font-size:clamp(.95rem,4.4vw,1.35rem); /* QG-IOS12 fallback twin */ font-weight:800; color:var(--ink); cursor:pointer;
         background:#18256e; border:1.5px solid #3c4da3; user-select:none; -webkit-user-select:none; text-transform:uppercase;
       }
       .ccell.empty{ background:transparent; border-color:transparent; cursor:default; }
@@ -244,7 +244,7 @@
       .memgrid{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; width:min(92vw,480px); margin:12px auto 0; }
       .memcard{
         aspect-ratio:1/1; min-height:62px; cursor:pointer; padding:4px;
-        font-size:clamp(.92rem,4.2vw,1.3rem); font-weight:800; color:var(--ink);
+        font-size:1.1rem; font-size:clamp(.92rem,4.2vw,1.3rem); /* QG-IOS12 fallback twin */ font-weight:800; color:var(--ink);
         border-radius:12px; border:3px solid #8d9bdb;
         background:
           radial-gradient(circle at 50% 50%, rgba(242,193,78,.30) 0 16%, transparent 17%),
@@ -349,6 +349,17 @@
       .gp-pickrow .jewelbtn[aria-pressed="true"] .gp-star{ color:#231a00; }
       .gp-board-shell{ max-width:470px; margin:6px auto 0; }
       .gp-board{ position:relative; width:100%; aspect-ratio:1/1; background:#060a24; border:4px solid var(--gold); border-radius:14px; overflow:hidden; touch-action:none; user-select:none; -webkit-user-select:none; }
+      /* QG-IOS12: squares without aspect-ratio (Safari 15+ only) — the padding
+         trick for the Golden Path board, definite square heights + 1fr rows for
+         the sudoku / crossword / memory grids. Browsers WITH aspect-ratio skip
+         this block entirely and render exactly as before. */
+      @supports not (aspect-ratio: 1/1){
+        .gp-board::before{ content:""; display:block; padding-top:100%; }
+        .sgrid{ height:min(88vw,380px); grid-auto-rows:1fr; }
+        .sgrid.g6{ height:min(88vw,430px); }
+        .cgrid{ height:min(92vw,470px); grid-auto-rows:1fr; }
+        .memgrid{ height:min(92vw,480px); grid-auto-rows:1fr; }
+      }
       .gp-board.shake{ animation:gpshake .4s ease-in-out; }
       @keyframes gpshake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-8px); } 40%{ transform:translateX(8px); } 60%{ transform:translateX(-6px); } 80%{ transform:translateX(6px); } }
       .gp-cells{ position:absolute; inset:0; top:0; right:0; bottom:0; left:0; display:grid; }
@@ -2449,6 +2460,36 @@ gpBoardEl.addEventListener("pointermove", function(e){
 function gpEndDrag(){ gpDragging = false; }
 gpBoardEl.addEventListener("pointerup", gpEndDrag);
 gpBoardEl.addEventListener("pointercancel", gpEndDrag);
+/* QG-IOS12: Pointer Events arrived in Safari 13 — on iOS 12 the board takes
+   touch and mouse instead (one path only, never both). */
+if (!window.PointerEvent){
+  gpBoardEl.addEventListener("touchstart", function(e){
+    if (!gpP) return;
+    e.preventDefault();
+    gpDragging = true;
+    var t = e.changedTouches[0];
+    gpHandlePoint(gpCellFromEvent({ clientX: t.clientX, clientY: t.clientY }), true);
+  }, false);
+  gpBoardEl.addEventListener("touchmove", function(e){
+    if (!gpDragging || !gpP) return;
+    e.preventDefault();
+    var t = e.changedTouches[0];
+    gpHandlePoint(gpCellFromEvent({ clientX: t.clientX, clientY: t.clientY }), false);
+  }, false);
+  gpBoardEl.addEventListener("touchend", gpEndDrag);
+  gpBoardEl.addEventListener("touchcancel", gpEndDrag);
+  gpBoardEl.addEventListener("mousedown", function(e){
+    if (!gpP) return;
+    e.preventDefault();
+    gpDragging = true;
+    gpHandlePoint(gpCellFromEvent(e), true);
+  });
+  gpBoardEl.addEventListener("mousemove", function(e){
+    if (!gpDragging || !gpP) return;
+    gpHandlePoint(gpCellFromEvent(e), false);
+  });
+  document.addEventListener("mouseup", gpEndDrag);
+}
 document.getElementById("gp-undo").addEventListener("click", function(){
   if (gpWon || gpPath.length === 0) return;
   gpPop();
@@ -3000,10 +3041,20 @@ function aeroBindHold(id, key){
   if (!el) return;
   function on(e){ e.preventDefault(); aeroInput[key] = true; el.classList.add("held"); if (aeroSoundOn) aeroBeep(1, 0.01, 0); }
   function off(e){ if(e) e.preventDefault(); aeroInput[key] = false; el.classList.remove("held"); }
-  el.addEventListener("pointerdown", on);
-  el.addEventListener("pointerup", off);
-  el.addEventListener("pointerleave", off);
-  el.addEventListener("pointercancel", off);
+  if (window.PointerEvent){
+    el.addEventListener("pointerdown", on);
+    el.addEventListener("pointerup", off);
+    el.addEventListener("pointerleave", off);
+    el.addEventListener("pointercancel", off);
+  } else {
+    /* QG-IOS12: no Pointer Events in Safari 12 — plain touch + mouse hold. */
+    el.addEventListener("touchstart", on);
+    el.addEventListener("touchend", off);
+    el.addEventListener("touchcancel", off);
+    el.addEventListener("mousedown", on);
+    el.addEventListener("mouseup", off);
+    el.addEventListener("mouseleave", off);
+  }
   el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 }
 var aeroInited = false;
@@ -3415,10 +3466,20 @@ function invBindHold(id, key){
   if (!el) return;
   function on(e){ e.preventDefault(); invInput[key] = true; el.classList.add("held"); }
   function off(e){ if (e) e.preventDefault(); invInput[key] = false; el.classList.remove("held"); }
-  el.addEventListener("pointerdown", on);
-  el.addEventListener("pointerup", off);
-  el.addEventListener("pointerleave", off);
-  el.addEventListener("pointercancel", off);
+  if (window.PointerEvent){
+    el.addEventListener("pointerdown", on);
+    el.addEventListener("pointerup", off);
+    el.addEventListener("pointerleave", off);
+    el.addEventListener("pointercancel", off);
+  } else {
+    /* QG-IOS12: no Pointer Events in Safari 12 — plain touch + mouse hold. */
+    el.addEventListener("touchstart", on);
+    el.addEventListener("touchend", off);
+    el.addEventListener("touchcancel", off);
+    el.addEventListener("mousedown", on);
+    el.addEventListener("mouseup", off);
+    el.addEventListener("mouseleave", off);
+  }
   el.addEventListener("contextmenu", function(e){ e.preventDefault(); });
 }
 function invInit(){
@@ -3438,6 +3499,13 @@ function invInit(){
   }
   invCv.addEventListener("pointerdown", function(e){ if (!invS) return; e.preventDefault(); invS.dragX = canvasPoint(e); });
   invCv.addEventListener("pointermove", function(e){ if (invS && e.buttons) invS.dragX = canvasPoint(e); });
+  if (!window.PointerEvent){
+    /* QG-IOS12: touch + mouse drag for Safari 12. */
+    invCv.addEventListener("touchstart", function(e){ if (!invS) return; e.preventDefault(); var t = e.changedTouches[0]; invS.dragX = canvasPoint({ clientX: t.clientX }); });
+    invCv.addEventListener("touchmove", function(e){ if (!invS) return; e.preventDefault(); var t = e.changedTouches[0]; invS.dragX = canvasPoint({ clientX: t.clientX }); });
+    invCv.addEventListener("mousedown", function(e){ if (!invS) return; e.preventDefault(); invS.dragX = canvasPoint(e); });
+    invCv.addEventListener("mousemove", function(e){ if (invS && e.buttons) invS.dragX = canvasPoint(e); });
+  }
   document.addEventListener("keydown", function(e){
     if (currentPanel !== "invaders" || !invS) return;
     if (e.key === "ArrowLeft"){ invInput.left = true; e.preventDefault(); }
