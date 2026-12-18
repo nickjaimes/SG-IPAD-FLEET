@@ -205,6 +205,23 @@
   .shield-open-btn:hover{ background:var(--gold2); }
   .shield-open-btn.careful{ background:transparent; border:3px solid #e8a33c; color:#ffc65c; }
   .shield-open-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  /* ---------- SG DIGITAL GUARD — CHECK BEFORE YOU OPEN gate ---------- */
+  .go-gate{ display:none; margin-top:18px; border-radius:12px; padding:20px; border:3px solid var(--line); text-align:left; }
+  .go-gate.show{ display:block; }
+  .go-gate.danger{ background:#331016; border-color:#e5484d; }
+  .go-gate.careful{ background:#2e230d; border-color:#e8a33c; }
+  .go-gate .v-title{ margin:0; font-size:clamp(25px,5.4vw,34px); font-weight:900; line-height:1.25; color:#fff; }
+  .go-gate.danger .v-title{ color:#ff8a8e; }
+  .go-gate.careful .v-title{ color:#ffc65c; }
+  .go-gate .v-dest{ margin:10px 0 0; font-size:17px; color:var(--ink2); overflow-wrap:anywhere; }
+  .go-gate .v-dest b{ color:#fff; overflow-wrap:anywhere; }
+  .go-gate-dont{
+    margin-top:16px; min-height:60px; padding:12px 24px; border-radius:10px; cursor:pointer;
+    font-size:20px; font-weight:900; background:transparent; border:3px solid var(--line); color:var(--ink);
+  }
+  .go-gate .shield-open-btn + .go-gate-dont{ margin-left:12px; }
+  .go-gate-dont:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
 
   .threat-grid{ display:grid; gap:14px; margin-top:16px; grid-template-columns:minmax(0,1fr); }
   @media (min-width:760px){ .threat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
@@ -333,6 +350,7 @@
         <button type="submit" class="go-btn" data-en="GO →" data-ja="GO →">GO →</button>
       </div>
     </form>
+    <div class="go-gate" id="goGate" role="alert"></div>
 
     <div class="engines" role="group" aria-label="Search engine / 検索エンジン">
       <span class="eng-label" data-en="Search with:" data-ja="検索エンジン：">Search with:</span>
@@ -685,12 +703,189 @@
     return ENGINES[currentEngine] + encodeURIComponent(q);
   }
 
+  /* ---------- SG DIGITAL GUARD — CHECK BEFORE YOU OPEN (the GO gate) ----------
+     An address typed or pasted into the bar is read by the Shield before
+     it opens. DANGER stops behind the STOP banner, with no open button;
+     BE CAREFUL asks first; plain search words are not addresses and pass
+     straight through to the search engine, exactly as before. */
+  var GO_GATE_STR = {
+    en: {
+      stop: "🛑 STOP — DO NOT OPEN",
+      careful: "🟡 BE CAREFUL — CHECK BEFORE YOU OPEN",
+      first: "SG Digital Guard checked this address before opening:",
+      dont: "✕ DON'T OPEN",
+      openCareful: "Open anyway — carefully →",
+      download: "The link ends in a download file (.apk / .exe / .dmg / .zip / .scr) — a common way malware travels."
+    },
+    ja: {
+      stop: "🛑 止まってください — 開かないでください",
+      careful: "🟡 注意 — 開く前にチェック",
+      first: "SGデジタルガードが、開く前にこの住所をチェックしました：",
+      dont: "✕ 開かない",
+      openCareful: "それでも開く — 注意して →",
+      download: "リンクの先がダウンロードファイル（.apk / .exe / .dmg / .zip / .scr）です — マルウェアのよくある運び方です。"
+    }
+  };
+  /* The gate reads with the Digital Guard's sharper eyes — the same signs
+     the SAFEWAY GUARDIAN room uses: misspelled famous names (edit
+     distance), pressure words on an unknown name, and download endings
+     are DANGER here, so a lookalike login page stops behind the banner
+     instead of merely asking. The Shield panel below keeps its own
+     gentler reading; the gate is the strict door. */
+  var GATE_BRANDS = [["paypal","PayPal"],["amazon","Amazon"],["apple","Apple"],["google","Google"],["microsoft","Microsoft"],["facebook","Facebook"],["instagram","Instagram"],["netflix","Netflix"],["rakuten","Rakuten"],["yahoo","Yahoo! JAPAN"],["mercari","Mercari"],["mizuho","Mizuho Bank"],["smbc","SMBC"],["line","LINE"]];
+  function gateLevenshtein(a, b){
+    var i, j, row = [], prev, tmp;
+    for(j = 0; j <= b.length; j++) row[j] = j;
+    for(i = 1; i <= a.length; i++){
+      prev = row[0]; row[0] = i;
+      for(j = 1; j <= b.length; j++){
+        tmp = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
+        prev = tmp;
+      }
+    }
+    return row[b.length];
+  }
+  function gateLeet(s){
+    return s.replace(/0/g, "o").replace(/1/g, "l").replace(/3/g, "e").replace(/5/g, "s").replace(/7/g, "t").replace(/@/g, "a");
+  }
+  function gateEscalate(chk, url){
+    if(!chk || chk.notLink) return chk;
+    var rest = url.replace(/^([a-z][a-z0-9+.-]*):\/\//i, "");
+    var hostPart = rest.split(/[/?#]/)[0];
+    var atIdx = hostPart.lastIndexOf("@");
+    var host = (atIdx >= 0 ? hostPart.slice(atIdx + 1) : hostPart).split(":")[0].toLowerCase();
+    var tail = rest.slice(hostPart.length).toLowerCase();
+    var pathOnly = tail.split(/[?#]/)[0];
+    var i, j;
+    var downloads = [".apk",".exe",".dmg",".zip",".scr"];
+    for(i = 0; i < downloads.length; i++){
+      if(pathOnly.slice(-downloads[i].length) === downloads[i]){ chk.dangers.push({ key:"download" }); break; }
+    }
+    if(!shieldIsReal(host)){
+      var labels = host.split(".");
+      var tokens = [];
+      for(i = 0; i < labels.length - 1; i++){
+        labels[i].split("-").forEach(function(t){ if(t) tokens.push(t); });
+      }
+      var hasLook = false;
+      chk.dangers.forEach(function(r){ if(r.key === "lookalike") hasLook = true; });
+      if(!hasLook){
+        for(i = 0; i < GATE_BRANDS.length && !hasLook; i++){
+          var bk = GATE_BRANDS[i][0];
+          for(j = 0; j < tokens.length; j++){
+            var tok = gateLeet(tokens[j]);
+            if(tok.length >= 4 && bk.length >= 5){
+              var d = gateLevenshtein(tok, bk);
+              if(d > 0 && d <= (bk.length >= 6 ? 2 : 1)){
+                chk.dangers.push({ key:"lookalike", brand: GATE_BRANDS[i][1] });
+                hasLook = true; break;
+              }
+            }
+          }
+        }
+      }
+      var pressure = ["verify","login","signin","secure","account","password","payment","billing","wallet"];
+      var pHit = false;
+      for(i = 0; i < pressure.length; i++){
+        if(tail.indexOf(pressure[i]) !== -1){ pHit = true; break; }
+      }
+      if(pHit){
+        chk.cautions = chk.cautions.filter(function(r){ return r.key !== "pressure"; });
+        chk.dangers.push({ key:"pressure" });
+      }
+    }
+    if(chk.dangers.length){ chk.status = "danger"; }
+    return chk;
+  }
+  function gateReasonItem(r, isDanger){
+    if(r.key !== "download"){ return shieldReasonItem(r, isDanger); }
+    var G = GO_GATE_STR[lang] || GO_GATE_STR.en;
+    var li = document.createElement("li");
+    var ico = document.createElement("span");
+    ico.className = "r-ico";
+    ico.setAttribute("aria-hidden", "true");
+    ico.textContent = "⛔";
+    li.appendChild(ico);
+    li.appendChild(document.createTextNode(G.download));
+    return li;
+  }
+  var goGateState = null;
+
+  function hideGoGate(){
+    goGateState = null;
+    var gate = document.getElementById("goGate");
+    if(gate){ gate.className = "go-gate"; gate.innerHTML = ""; }
+  }
+  function showGoGate(chk, url){
+    goGateState = { chk: chk, url: url };
+    renderGoGate();
+    var gate = document.getElementById("goGate");
+    if(gate){ gate.scrollIntoView({ block: "nearest" }); }
+  }
+  function renderGoGate(){
+    var gate = document.getElementById("goGate");
+    if(!gate) return;
+    gate.innerHTML = "";
+    if(!goGateState){ gate.className = "go-gate"; return; }
+    var chk = goGateState.chk;
+    var url = goGateState.url;
+    var G = GO_GATE_STR[lang] || GO_GATE_STR.en;
+    gate.className = "go-gate show " + chk.status;
+    var title = document.createElement("p");
+    title.className = "v-title";
+    title.textContent = chk.status === "danger" ? G.stop : G.careful;
+    gate.appendChild(title);
+    var first = document.createElement("p");
+    first.className = "v-dest";
+    first.appendChild(document.createTextNode(G.first + " "));
+    var b = document.createElement("b");
+    b.textContent = chk.host;
+    first.appendChild(b);
+    gate.appendChild(first);
+    if(chk.dangers.length || chk.cautions.length){
+      var ul = document.createElement("ul");
+      ul.className = "reasons";
+      chk.dangers.forEach(function(r){ ul.appendChild(gateReasonItem(r, true)); });
+      chk.cautions.forEach(function(r){ ul.appendChild(gateReasonItem(r, false)); });
+      gate.appendChild(ul);
+    }
+    if(chk.status === "careful"){
+      var openBtn = document.createElement("button");
+      openBtn.type = "button";
+      openBtn.className = "shield-open-btn careful";
+      openBtn.textContent = G.openCareful;
+      openBtn.addEventListener("click", function(){
+        hideGoGate();
+        window.open(url, "_blank", "noopener");
+      });
+      gate.appendChild(openBtn);
+    }
+    var dontBtn = document.createElement("button");
+    dontBtn.type = "button";
+    dontBtn.className = "go-gate-dont";
+    dontBtn.textContent = G.dont;
+    dontBtn.addEventListener("click", function(){ hideGoGate(); });
+    gate.appendChild(dontBtn);
+  }
+
   var goForm = document.getElementById("goForm");
   var goInput = document.getElementById("goInput");
   goForm.addEventListener("submit", function(e){
     e.preventDefault();
     var url = resolveTarget(goInput.value);
-    if(url){ window.open(url, "_blank", "noopener"); }
+    if(!url){ return; }
+    var rawQ = (goInput.value || "").trim();
+    var isAddress = /^https?:\/\//i.test(rawQ) || (rawQ.indexOf(".") !== -1 && !/\s/.test(rawQ));
+    if(isAddress){
+      var chk = gateEscalate(analyzeLink(url), url);
+      if(chk && !chk.notLink && (chk.status === "danger" || chk.status === "careful")){
+        showGoGate(chk, url);
+        return;
+      }
+    }
+    hideGoGate();
+    window.open(url, "_blank", "noopener");
   });
 
   /* Example chips fill the bar */
@@ -721,6 +916,7 @@
     });
     renderMyDoors();
     renderShieldResult();
+    renderGoGate();
   }
   langEn.addEventListener("click", function(){ applyLang("en"); });
   langJa.addEventListener("click", function(){ applyLang("ja"); });
