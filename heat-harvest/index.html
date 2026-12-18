@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>HEAT HARVEST</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --navy-0: #060f1f;
+        --navy-1: #0a1830;
+        --navy-2: #102344;
+        --navy-3: #17305c;
+        --gold: #e3aa2e;
+        --gold-bright: #f5c451;
+        --gold-soft: #c9973f;
+        --ink: #f4ecd9;
+        --ink-dim: #c9c2ae;
+        --ink-faint: #9aa3b5;
+        --line: #2a4470;
+        --green: #57b06a;
+        --water: #4f9fd8;
+        --waste: #b0563f;
+        --card: #0d1e3d;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--navy-0);
+        color: var(--ink);
+        font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+        font-size: 19px;
+        line-height: 1.55;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; }
+
+      /* ---------- language switch ---------- */
+      .topbar {
+        display: flex; justify-content: flex-end; align-items: center;
+        padding: 14px 0 0;
+      }
+      .lang-switch {
+        display: inline-flex; border: 2px solid var(--gold-soft); border-radius: 999px; overflow: hidden;
+      }
+      .lang-switch button {
+        background: transparent; color: var(--ink-dim); border: 0; cursor: pointer;
+        font: inherit; font-size: 1rem; font-weight: 700; letter-spacing: .04em;
+        padding: 10px 20px; min-height: 2.75rem;
+      }
+      .lang-switch button[aria-pressed="true"] { background: var(--gold); color: #131c05; }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 26px 0 8px; }
+      .hero h1 {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif;
+        font-size: clamp(2.6rem, 8vw, 4.4rem);
+        line-height: 1.05; margin: 0 0 6px; color: var(--gold-bright); letter-spacing: .01em;
+      }
+      .hero .tagline {
+        font-size: clamp(1.25rem, 3.4vw, 1.6rem); margin: 0 0 14px; color: var(--ink);
+        max-width: 44ch;
+      }
+      .hero .sub { color: var(--ink-dim); max-width: 62ch; margin: 0; font-size: 1.08rem; }
+
+      .standing {
+        margin-top: 22px; border: 2px solid var(--gold-soft); border-radius: 14px;
+        background: var(--navy-1); padding: 16px 20px;
+      }
+      .standing .standing-title {
+        color: var(--gold-bright); font-weight: 800; letter-spacing: .06em; font-size: 1.05rem; margin: 0 0 6px;
+      }
+      .standing p { margin: 0; color: var(--ink-dim); font-size: 1.02rem; }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 48px; }
+      h2 {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif;
+        font-size: clamp(1.7rem, 4.5vw, 2.3rem); color: var(--gold-bright); margin: 0 0 8px;
+      }
+      .section-lede { color: var(--ink-dim); margin: 0 0 20px; max-width: 66ch; }
+
+      /* ---------- simulator controls ---------- */
+      .sim {
+        background: var(--navy-1); border: 1px solid var(--line); border-radius: 18px; padding: 24px;
+      }
+      .ctl-label { font-weight: 800; color: var(--ink); margin: 0 0 10px; font-size: 1.1rem; }
+      .btn-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 26px; }
+      .btn-row:last-of-type { margin-bottom: 6px; }
+      .pick {
+        flex: 1 1 130px; cursor: pointer; border: 2px solid var(--line); border-radius: 12px;
+        background: var(--navy-2); color: var(--ink); font: inherit; font-size: 1.12rem; font-weight: 700;
+        padding: 14px 12px; min-height: 3.4rem;
+      }
+      .pick small { display: block; font-weight: 500; color: var(--ink-faint); font-size: .92rem; margin-top: 2px; }
+      .pick[aria-pressed="true"] { border-color: var(--gold); background: var(--navy-3); color: var(--gold-bright); box-shadow: inset 0 0 0 1px var(--gold); }
+      .pick[aria-pressed="true"] small { color: var(--ink-dim); }
+      .pick:focus-visible, .lang-switch button:focus-visible, .door:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+
+      /* ---------- results ---------- */
+      .headline-nums {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin: 22px 0 6px;
+      }
+      .num-box { background: var(--navy-2); border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+      .num-box .num { font-size: 2.1rem; font-weight: 800; color: var(--gold-bright); line-height: 1.1; }
+      .num-box.waste .num { color: #e08a6d; }
+      .num-box .cap { color: var(--ink-dim); font-size: 1rem; margin-top: 4px; }
+      .sim-tag { color: var(--ink-faint); font-size: .92rem; letter-spacing: .05em; font-weight: 700; }
+
+      .bar {
+        display: flex; width: 100%; height: 54px; border-radius: 10px; overflow: hidden;
+        border: 1px solid var(--line); margin: 18px 0 8px; background: var(--navy-2);
+      }
+      .bar div { height: 100%; transition: width .45s ease; min-width: 0; }
+      .seg-homes { background: var(--gold); }
+      .seg-green { background: var(--green); }
+      .seg-water { background: var(--water); }
+      .seg-waste { background: repeating-linear-gradient(45deg, #7c3a2a, #7c3a2a 10px, #8f4630 10px, #8f4630 20px); }
+      @media (prefers-reduced-motion: reduce) { .bar div { transition: none; } html { scroll-behavior: auto; } }
+
+      .rows { margin-top: 14px; }
+      .row {
+        display: flex; align-items: baseline; gap: 12px; padding: 13px 4px;
+        border-bottom: 1px solid var(--line);
+      }
+      .row:last-child { border-bottom: 0; }
+      .swatch { width: 18px; height: 18px; border-radius: 5px; flex: 0 0 auto; align-self: center; }
+      .row .name { font-weight: 700; font-size: 1.12rem; }
+      .row .detail { color: var(--ink-dim); font-size: 1rem; }
+      .row .val { margin-left: auto; text-align: right; font-weight: 800; font-size: 1.2rem; white-space: nowrap; }
+      .row .val small { display: block; font-weight: 600; color: var(--ink-faint); font-size: .92rem; }
+
+      .season-note {
+        margin-top: 18px; background: var(--navy-2); border-radius: 12px; padding: 16px 18px;
+        color: var(--ink); font-size: 1.08rem;
+      }
+      .season-note strong { color: var(--gold-bright); }
+      .waste-note { color: var(--ink-dim); font-size: 1rem; margin-top: 10px; }
+
+      /* ---------- three intelligences cards ---------- */
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+      .card {
+        background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 24px 22px;
+        display: flex; flex-direction: column;
+      }
+      .card.flash { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+      .tile {
+        width: 72px; height: 72px; border-radius: 16px; background: var(--navy-3);
+        border: 1px solid var(--gold-soft); display: flex; align-items: center; justify-content: center; margin-bottom: 16px;
+      }
+      .tile svg { width: 40px; height: 40px; }
+      .card h3 { margin: 0 0 4px; font-size: 1.45rem; color: var(--ink); }
+      .card .motto { color: var(--gold-bright); font-style: italic; margin: 0 0 10px; font-size: 1.08rem; }
+      .card .desc { color: var(--ink-dim); margin: 0 0 18px; font-size: 1.03rem; flex: 1; }
+      .card .live {
+        display: none; background: var(--navy-2); border-radius: 10px; padding: 12px 14px;
+        color: var(--ink); font-size: 1rem; margin-bottom: 16px;
+      }
+      .card .live.show { display: block; }
+      .card .live strong { color: var(--gold-bright); }
+      .door {
+        display: block; text-align: center; text-decoration: none; cursor: pointer;
+        background: var(--gold); color: #181203; font: inherit; font-weight: 800; font-size: 1.12rem;
+        border: 0; border-radius: 12px; padding: 15px 18px; min-height: 3.4rem; width: 100%;
+      }
+      .door:hover { background: var(--gold-bright); }
+
+      /* ---------- how it works ---------- */
+      .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+      .step { background: var(--navy-1); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+      .step .n { color: var(--gold); font-weight: 800; font-size: 1.3rem; }
+      .step h3 { margin: 4px 0 6px; font-size: 1.18rem; }
+      .step p { margin: 0; color: var(--ink-dim); font-size: 1rem; }
+
+      footer {
+        margin-top: 56px; border-top: 1px solid var(--line); padding-top: 20px;
+        color: var(--ink-faint); font-size: .98rem;
+      }
+      footer strong { color: var(--ink-dim); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="topbar">
+        <div class="lang-switch" role="group" aria-label="Language / 言語">
+          <button type="button" id="lang-en" aria-pressed="true">ENGLISH</button>
+          <button type="button" id="lang-ja" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <header class="hero">
+        <h1 data-i18n="title">HEAT HARVEST</h1>
+        <p class="tagline" data-i18n="tagline">The data center's thrown-away heat, captured and piped to the town.</p>
+        <p class="sub" data-i18n="heroSub">A data center turns almost all of its electricity into heat — and most centers simply blow that heat into the sky. Heat Harvest asks a simple question: what if the town used it instead? Warm homes, warm greenhouses, warm water — paid for by heat that was going to be wasted anyway.</p>
+
+        <div class="standing">
+          <p class="standing-title" data-i18n="standingTitle">CONCEPT / DESIGN STUDY — FIRST WEB EDITION</p>
+          <p data-i18n="standingBody">No real heat network is built or operated by this project. Every figure on this page is simulated, and is labelled simulated wherever it appears. This is a study of an idea — drawn honestly, so the idea can be judged fairly.</p>
+        </div>
+      </header>
+
+      <!-- ============ SIMULATOR ============ -->
+      <section aria-labelledby="sim-h">
+        <h2 id="sim-h" data-i18n="simTitle">The Seasonal Heat Balance — Simulator</h2>
+        <p class="section-lede" data-i18n="simLede">Pick a season and a data center size. The simulator divides the captured heat between homes, greenhouses, and water heating — and shows plainly how much heat is still wasted. Nothing is hidden: the waste is part of the picture.</p>
+
+        <div class="sim">
+          <p class="ctl-label" data-i18n="seasonLabel">1 · Choose the season</p>
+          <div class="btn-row" id="season-row" role="group" aria-label="Season">
+            <button type="button" class="pick" data-season="spring" aria-pressed="false"><span data-i18n="spring">Spring</span><small data-i18n="springSub">growth begins</small></button>
+            <button type="button" class="pick" data-season="summer" aria-pressed="false"><span data-i18n="summer">Summer</span><small data-i18n="summerSub">little heat needed</small></button>
+            <button type="button" class="pick" data-season="autumn" aria-pressed="false"><span data-i18n="autumn">Autumn</span><small data-i18n="autumnSub">nights cool down</small></button>
+            <button type="button" class="pick" data-season="winter" aria-pressed="true"><span data-i18n="winter">Winter</span><small data-i18n="winterSub">the town is cold</small></button>
+          </div>
+
+          <p class="ctl-label" data-i18n="sizeLabel">2 · Choose the data center size</p>
+          <div class="btn-row" id="size-row" role="group" aria-label="Data center size">
+            <button type="button" class="pick" data-size="small" aria-pressed="false"><span data-i18n="small">Small</span><small>10 MW</small></button>
+            <button type="button" class="pick" data-size="medium" aria-pressed="true"><span data-i18n="medium">Medium</span><small>40 MW</small></button>
+            <button type="button" class="pick" data-size="large" aria-pressed="false"><span data-i18n="large">Large</span><small>100 MW</small></button>
+          </div>
+
+          <div class="headline-nums">
+            <div class="num-box">
+              <div class="num" id="num-produced">—</div>
+              <div class="cap" data-i18n="capProduced">Heat produced by the data center</div>
+              <div class="sim-tag" data-i18n="simTag">SIMULATED</div>
+            </div>
+            <div class="num-box">
+              <div class="num" id="num-delivered">—</div>
+              <div class="cap" data-i18n="capDelivered">Heat delivered to the town</div>
+              <div class="sim-tag" data-i18n="simTag">SIMULATED</div>
+            </div>
+            <div class="num-box waste">
+              <div class="num" id="num-wasted">—</div>
+              <div class="cap" data-i18n="capWasted">Heat still wasted — shown honestly</div>
+              <div class="sim-tag" data-i18n="simTag">SIMULATED</div>
+            </div>
+          </div>
+
+          <div class="bar" id="bar" role="img" aria-label="Heat balance bar">
+            <div class="seg-homes" id="seg-homes"></div>
+            <div class="seg-green" id="seg-green"></div>
+            <div class="seg-water" id="seg-water"></div>
+            <div class="seg-waste" id="seg-waste"></div>
+          </div>
+          <p class="sim-tag" data-i18n="barCaption">THE WHOLE BAR = ALL THE HEAT THE DATA CENTER MAKES · SIMULATED</p>
+
+          <div class="rows">
+            <div class="row">
+              <span class="swatch seg-homes"></span>
+              <div><div class="name" data-i18n="rowHomes">Homes</div><div class="detail" id="detail-homes"></div></div>
+              <div class="val"><span id="val-homes">—</span><small id="pct-homes"></small></div>
+            </div>
+            <div class="row">
+              <span class="swatch seg-green"></span>
+              <div><div class="name" data-i18n="rowGreen">Greenhouses</div><div class="detail" id="detail-green"></div></div>
+              <div class="val"><span id="val-green">—</span><small id="pct-green"></small></div>
+            </div>
+            <div class="row">
+              <span class="swatch seg-water"></span>
+              <div><div class="name" data-i18n="rowWater">Water heating</div><div class="detail" id="detail-water"></div></div>
+              <div class="val"><span id="val-water">—</span><small id="pct-water"></small></div>
+            </div>
+            <div class="row">
+              <span class="swatch seg-waste"></span>
+              <div><div class="name" data-i18n="rowWaste">Still wasted</div><div class="detail" id="detail-waste"></div></div>
+              <div class="val"><span id="val-waste">—</span><small id="pct-waste"></small></div>
+            </div>
+          </div>
+
+          <div class="season-note" id="season-note"></div>
+          <p class="waste-note" id="waste-note"></p>
+          <p class="waste-note" id="coverage-note"></p>
+        </div>
+      </section>
+
+      <!-- ============ THREE INTELLIGENCES ============ -->
+      <section aria-labelledby="tri-h">
+        <h2 id="tri-h" data-i18n="triTitle">The Three Intelligences — Who Does What</h2>
+        <p class="section-lede" data-i18n="triLede">Three kinds of intelligence share the work, the way they do across the fleet. Open each door to see that intelligence at work in the simulator above, with your chosen season and size.</p>
+
+        <div class="cards">
+          <article class="card" id="card-binary">
+            <div class="tile" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="17" stroke="#f5c451" stroke-width="3"/><path d="M24 24 L24 12" stroke="#f5c451" stroke-width="3" stroke-linecap="round"/><path d="M24 24 L32 29" stroke="#f5c451" stroke-width="3" stroke-linecap="round"/><circle cx="24" cy="24" r="3" fill="#f5c451"/><path d="M14 9 L17 13 M24 6 L24 11 M34 9 L31 13" stroke="#f5c451" stroke-width="2.5" stroke-linecap="round"/></svg>
+            </div>
+            <h3 data-i18n="binName">BINARY — The Meter</h3>
+            <p class="motto" data-i18n="binMotto">"Every unit of heat, counted exactly."</p>
+            <p class="desc" data-i18n="binDesc">Binary measures. Sensors on every pipe count the heat leaving the data center and arriving at each home, greenhouse, and water tank — exactly, unit by unit. No guessing, no rounding away the truth: if heat is wasted, the meter says so.</p>
+            <div class="live" id="live-binary"></div>
+            <button type="button" class="door" data-door="binary" data-i18n="doorBtn">SEE IT AT WORK</button>
+          </article>
+
+          <article class="card" id="card-quantum">
+            <div class="tile" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><path d="M8 30 L40 30" stroke="#f5c451" stroke-width="3" stroke-linecap="round"/><path d="M24 30 L24 16" stroke="#f5c451" stroke-width="3" stroke-linecap="round"/><path d="M12 30 L16 18 M36 30 L32 18" stroke="#f5c451" stroke-width="2.5" stroke-linecap="round"/><path d="M9 18 a5 5 0 1 0 6 0 Z" fill="#f5c451"/><path d="M29 18 a5 5 0 1 0 6 0 Z" fill="#f5c451"/><path d="M19 10 L29 10" stroke="#f5c451" stroke-width="3" stroke-linecap="round"/></svg>
+            </div>
+            <h3 data-i18n="quaName">QUANTUM — The Balancer</h3>
+            <p class="motto" data-i18n="quaMotto">"Many needs at once, held in balance."</p>
+            <p class="desc" data-i18n="quaDesc">Quantum balances. A cold night, a greenhouse full of seedlings, a town waking up to showers — many needs, all at once, changing with the seasons. Quantum weighs many possible divisions of the heat at the same time and chooses the fair split, season by season.</p>
+            <div class="live" id="live-quantum"></div>
+            <button type="button" class="door" data-door="quantum" data-i18n="doorBtn">SEE IT AT WORK</button>
+          </article>
+
+          <article class="card" id="card-photonic">
+            <div class="tile" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><path d="M27 5 L13 27 L22 27 L19 43 L35 20 L26 20 Z" fill="#f5c451"/></svg>
+            </div>
+            <h3 data-i18n="phoName">PHOTONIC — The Hands</h3>
+            <p class="motto" data-i18n="phoMotto">"Valves and pumps, moved at the speed of light."</p>
+            <p class="desc" data-i18n="phoDesc">Photonic acts. Control signals ride on light through fibre to the valves, pumps, and pipes of the heat network, so the system answers the moment the balance changes — a valve opens here, a pump slows there, and the heat flows where Quantum decided and Binary can prove.</p>
+            <div class="live" id="live-photonic"></div>
+            <button type="button" class="door" data-door="photonic" data-i18n="doorBtn">SEE IT AT WORK</button>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============ HOW IT WOULD WORK ============ -->
+      <section aria-labelledby="how-h">
+        <h2 id="how-h" data-i18n="howTitle">How the Harvest Would Work</h2>
+        <p class="section-lede" data-i18n="howLede">Four plain steps, from the server room to the town's radiators. This is the design the simulator is based on.</p>
+        <div class="steps">
+          <div class="step"><div class="n">1</div><h3 data-i18n="step1T">Capture</h3><p data-i18n="step1B">Warm water that cooled the servers passes through heat exchangers instead of cooling towers. About 9 of every 10 units of heat can be caught this way in the simulation.</p></div>
+          <div class="step"><div class="n">2</div><h3 data-i18n="step2T">Lift</h3><p data-i18n="step2B">Heat pumps lift the captured warmth to the temperature homes and greenhouses need — the same principle as a refrigerator, run in reverse.</p></div>
+          <div class="step"><div class="n">3</div><h3 data-i18n="step3T">Pipe</h3><p data-i18n="step3B">Insulated pipes carry the hot water through the town in a loop, the way district heating already works in many northern cities today.</p></div>
+          <div class="step"><div class="n">4</div><h3 data-i18n="step4T">Use — and count</h3><p data-i18n="step4B">Homes, greenhouses, and water tanks draw what they need. Every unit is metered, and whatever nobody needs is reported as waste — openly, not swept away.</p></div>
+        </div>
+      </section>
+
+      <footer>
+        <p><strong data-i18n="footTitle">HEAT HARVEST — CONCEPT / DESIGN STUDY.</strong> <span data-i18n="footBody">First web edition. No real heat network is built or operated by this project. All figures are simulated: the model town has 10,000 homes; the data center turns 95% of its electricity into heat; heat exchangers capture 90% of that heat; each season's needs are fixed study values. Change the season or the size, and the balance changes — the waste is always shown.</span></p>
+      </footer>
+
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= MODEL (all figures simulated) =================
+         Town: 10,000 homes. Data center electricity -> heat: 95%.
+         Capture by heat exchangers: 90% of produced heat.
+         Seasonal needs (MW of heat) are fixed study values.          */
+      var SIZES = { small: 10, medium: 40, large: 100 }; /* MW of electricity */
+      var DEMAND = {
+        spring: { homes: 30, green: 20, water: 12 },
+        summer: { homes: 4,  green: 8,  water: 12 },
+        autumn: { homes: 35, green: 18, water: 12 },
+        winter: { homes: 60, green: 25, water: 14 }
+      };
+      var TOWN_HOMES = 10000;
+
+      var state = { season: "winter", size: "medium", lang: "en" };
+
+      /* Round parts (in tenths) so the displayed parts sum exactly to the
+         displayed total — Binary counts exactly, so the page must too. */
+      function adjustTenths(values, totalRaw) {
+        var target = Math.round(totalRaw * 10);
+        var base = values.map(function (v) { return Math.floor(v * 10 + 1e-9); });
+        var frac = values.map(function (v, i) { return v * 10 - base[i]; });
+        var order = values.map(function (_, i) { return i; }).sort(function (a, b) { return frac[b] - frac[a]; });
+        var sum = base.reduce(function (a, b) { return a + b; }, 0);
+        var out = base.slice(), diff = target - sum, k = 0;
+        while (diff > 0 && order.length) { out[order[k % order.length]] += 1; diff--; k++; }
+        k = 0;
+        while (diff < 0 && order.length) { out[order[order.length - 1 - (k % order.length)]] -= 1; diff++; k++; }
+        return out.map(function (v) { return v / 10; });
+      }
+      function adjustPcts(values, totalRaw) {
+        if (totalRaw <= 0) return values.map(function () { return 0; });
+        var raw = values.map(function (v) { return (v / totalRaw) * 100; });
+        var base = raw.map(function (v) { return Math.floor(v + 1e-9); });
+        var frac = raw.map(function (v, i) { return v - base[i]; });
+        var order = raw.map(function (_, i) { return i; }).sort(function (a, b) { return frac[b] - frac[a]; });
+        var sum = base.reduce(function (a, b) { return a + b; }, 0);
+        var out = base.slice(), diff = 100 - sum, k = 0;
+        while (diff > 0 && order.length) { out[order[k % order.length]] += 1; diff--; k++; }
+        return out;
+      }
+
+      function compute() {
+        var mw = SIZES[state.size];
+        var produced = mw * 0.95;
+        var captured = produced * 0.90;
+        var d = DEMAND[state.season];
+        var need = d.homes + d.green + d.water;
+        var alloc = { homes: 0, green: 0, water: 0 };
+        if (captured >= need) {
+          alloc.homes = d.homes; alloc.green = d.green; alloc.water = d.water;
+        } else {
+          var f = captured / need;
+          alloc.homes = d.homes * f; alloc.green = d.green * f; alloc.water = d.water * f;
+        }
+        var delivered = alloc.homes + alloc.green + alloc.water;
+        var wasted = produced - delivered;
+        var uncaptured = produced - captured;
+        var surplus = Math.max(0, captured - delivered);
+        var perHome = d.homes / TOWN_HOMES; /* MW per home this season */
+        var homesWarmed = perHome > 0 ? Math.round(alloc.homes / perHome) : 0;
+        var disp = adjustTenths([alloc.homes, alloc.green, alloc.water, wasted], produced);
+        var pcts = adjustPcts([alloc.homes, alloc.green, alloc.water, wasted], produced);
+        var uncapturedD = Math.round(uncaptured * 10) / 10;
+        return {
+          mw: mw, produced: produced, captured: captured, need: need, demand: d,
+          alloc: alloc, delivered: delivered, wasted: wasted,
+          uncaptured: uncaptured, surplus: surplus, homesWarmed: homesWarmed,
+          coverage: delivered / need,
+          dProduced: Math.round(produced * 10) / 10,
+          dDelivered: Math.round((disp[0] + disp[1] + disp[2]) * 10) / 10,
+          dWasted: disp[3],
+          dParts: { homes: disp[0], green: disp[1], water: disp[2], wasted: disp[3] },
+          dPcts: { homes: pcts[0], green: pcts[1], water: pcts[2], wasted: pcts[3] },
+          dUncaptured: uncapturedD,
+          dSurplus: Math.round((disp[3] - uncapturedD) * 10) / 10
+        };
+      }
+
+      /* ================= TEXT ================= */
+      var T = {
+        en: {
+          title: "HEAT HARVEST",
+          tagline: "The data center's thrown-away heat, captured and piped to the town.",
+          heroSub: "A data center turns almost all of its electricity into heat — and most centers simply blow that heat into the sky. Heat Harvest asks a simple question: what if the town used it instead? Warm homes, warm greenhouses, warm water — paid for by heat that was going to be wasted anyway.",
+          standingTitle: "CONCEPT / DESIGN STUDY — FIRST WEB EDITION",
+          standingBody: "No real heat network is built or operated by this project. Every figure on this page is simulated, and is labelled simulated wherever it appears. This is a study of an idea — drawn honestly, so the idea can be judged fairly.",
+          simTitle: "The Seasonal Heat Balance — Simulator",
+          simLede: "Pick a season and a data center size. The simulator divides the captured heat between homes, greenhouses, and water heating — and shows plainly how much heat is still wasted. Nothing is hidden: the waste is part of the picture.",
+          seasonLabel: "1 · Choose the season",
+          sizeLabel: "2 · Choose the data center size",
+          spring: "Spring", springSub: "growth begins",
+          summer: "Summer", summerSub: "little heat needed",
+          autumn: "Autumn", autumnSub: "nights cool down",
+          winter: "Winter", winterSub: "the town is cold",
+          small: "Small", medium: "Medium", large: "Large",
+          capProduced: "Heat produced by the data center",
+          capDelivered: "Heat delivered to the town",
+          capWasted: "Heat still wasted — shown honestly",
+          simTag: "SIMULATED",
+          barCaption: "THE WHOLE BAR = ALL THE HEAT THE DATA CENTER MAKES · SIMULATED",
+          rowHomes: "Homes", rowGreen: "Greenhouses", rowWater: "Water heating", rowWaste: "Still wasted",
+          triTitle: "The Three Intelligences — Who Does What",
+          triLede: "Three kinds of intelligence share the work, the way they do across the fleet. Open each door to see that intelligence at work in the simulator above, with your chosen season and size.",
+          binName: "BINARY — The Meter",
+          binMotto: "\u201CEvery unit of heat, counted exactly.\u201D",
+          binDesc: "Binary measures. Sensors on every pipe count the heat leaving the data center and arriving at each home, greenhouse, and water tank — exactly, unit by unit. No guessing, no rounding away the truth: if heat is wasted, the meter says so.",
+          quaName: "QUANTUM — The Balancer",
+          quaMotto: "\u201CMany needs at once, held in balance.\u201D",
+          quaDesc: "Quantum balances. A cold night, a greenhouse full of seedlings, a town waking up to showers — many needs, all at once, changing with the seasons. Quantum weighs many possible divisions of the heat at the same time and chooses the fair split, season by season.",
+          phoName: "PHOTONIC — The Hands",
+          phoMotto: "\u201CValves and pumps, moved at the speed of light.\u201D",
+          phoDesc: "Photonic acts. Control signals ride on light through fibre to the valves, pumps, and pipes of the heat network, so the system answers the moment the balance changes — a valve opens here, a pump slows there, and the heat flows where Quantum decided and Binary can prove.",
+          doorBtn: "SEE IT AT WORK",
+          howTitle: "How the Harvest Would Work",
+          howLede: "Four plain steps, from the server room to the town's radiators. This is the design the simulator is based on.",
+          step1T: "Capture", step1B: "Warm water that cooled the servers passes through heat exchangers instead of cooling towers. About 9 of every 10 units of heat can be caught this way in the simulation.",
+          step2T: "Lift", step2B: "Heat pumps lift the captured warmth to the temperature homes and greenhouses need — the same principle as a refrigerator, run in reverse.",
+          step3T: "Pipe", step3B: "Insulated pipes carry the hot water through the town in a loop, the way district heating already works in many northern cities today.",
+          step4T: "Use — and count", step4B: "Homes, greenhouses, and water tanks draw what they need. Every unit is metered, and whatever nobody needs is reported as waste — openly, not swept away.",
+          footTitle: "HEAT HARVEST — CONCEPT / DESIGN STUDY.",
+          footBody: "First web edition. No real heat network is built or operated by this project. All figures are simulated: the model town has 10,000 homes; the data center turns 95% of its electricity into heat; heat exchangers capture 90% of that heat; each season's needs are fixed study values. Change the season or the size, and the balance changes — the waste is always shown.",
+          mwUnit: " MW",
+          ofHeat: "of all heat made",
+          detailHomes: function (r) { return "≈ " + fmtInt(r.homesWarmed) + " of the town's 10,000 homes fully warmed"; },
+          detailGreen: function (r) { return "Tomatoes, greens, and seedlings kept growing through the season"; },
+          detailWater: function (r) { return "Showers, baths, and washing — needed in every season"; },
+          detailWaste: function (r) { return "Blown into the sky, as most data centers do with all of it today"; },
+          seasonNotes: {
+            spring: "<strong>Spring.</strong> Greenhouses are busy growing and homes still want warmth on cool mornings. The harvest finds steady, honest work.",
+            summer: "<strong>Summer — the honest hard season.</strong> Homes barely need heat at all, so most of the harvest has nowhere to go. Any real Heat Harvest must answer summer: store the heat underground, or turn it into cooling. This study does not hide that.",
+            autumn: "<strong>Autumn.</strong> Nights cool and demand climbs week by week. The harvest finds more work with every passing week.",
+            winter: "<strong>Winter — the harvest's best season.</strong> The town is cold and nearly every unit of captured heat finds a home. This is the season the whole idea was dreamed for."
+          },
+          wasteNote: function (r) {
+            var parts = [];
+            parts.push("Of the wasted heat: " + fmt(r.dUncaptured) + " MW is never captured at the heat exchangers");
+            if (r.surplus > 0.05) parts.push(fmt(r.dSurplus) + " MW is captured, but in this season the town cannot use it all");
+            else parts.push("and every captured unit is used — the town could take even more");
+            return parts.join("; ") + ". (Simulated.)";
+          },
+          coverageNote: function (r) {
+            return "This season the town needs " + fmt(r.need) + " MW of heat in total. The harvest covers " + Math.round(r.coverage * 100) + "% of that need. (Simulated.)";
+          },
+          liveBinary: function (r) {
+            return "Right now, Binary's meters read: <strong>" + fmt(r.dProduced) + " MW</strong> of heat made, <strong>" + fmt(r.dDelivered) + " MW</strong> delivered, <strong>" + fmt(r.dWasted) + " MW</strong> wasted — counted exactly, nothing rounded away. (Simulated.)";
+          },
+          liveQuantum: function (r) {
+            return "Right now, Quantum holds three needs in balance at once: homes ask " + fmt(r.demand.homes) + " MW, greenhouses " + fmt(r.demand.green) + " MW, water heating " + fmt(r.demand.water) + " MW — and the fair split above is the one it chose for this season. (Simulated.)";
+          },
+          livePhotonic: function (r) {
+            return "Right now, Photonic's light-speed controls hold the pipes at the split Quantum chose — valves set for <strong>" + fmt(r.dDelivered) + " MW</strong> flowing to the town, ready to move the instant the season or the load changes. (Simulated.)";
+          }
+        },
+        ja: {
+          title: "HEAT HARVEST（ヒート・ハーベスト）",
+          tagline: "データセンターが捨てていた熱を集めて、町へ届ける。",
+          heroSub: "データセンターは、使う電気のほぼすべてを熱に変えます。そして多くのセンターは、その熱をただ空へ吹き捨てています。ヒート・ハーベストは一つの素朴な問いを立てます――その熱を、町が使ったらどうなるか。暖かい家、暖かい温室、暖かいお湯。その熱は、もともと捨てられるはずだったものです。",
+          standingTitle: "コンセプト／デザインスタディ — ウェブ初版",
+          standingBody: "このプロジェクトが実際に熱供給網を建設・運営しているわけではありません。このページの数値はすべてシミュレーションであり、表示されるすべての場所に「シミュレーション」と明記しています。これは一つのアイデアの研究です。正しく判断してもらえるよう、正直に描いています。",
+          simTitle: "季節の熱バランス — シミュレーター",
+          simLede: "季節とデータセンターの大きさを選んでください。シミュレーターは、集めた熱を家庭・温室・給湯に分け、まだ捨てられてしまう熱もはっきりと示します。何も隠しません。無駄も絵の一部です。",
+          seasonLabel: "1 · 季節を選ぶ",
+          sizeLabel: "2 · データセンターの大きさを選ぶ",
+          spring: "春", springSub: "芽吹きの季節",
+          summer: "夏", summerSub: "熱はあまり要らない",
+          autumn: "秋", autumnSub: "夜が冷えてくる",
+          winter: "冬", winterSub: "町は寒い",
+          small: "小", medium: "中", large: "大",
+          capProduced: "データセンターが生む熱",
+          capDelivered: "町へ届く熱",
+          capWasted: "まだ捨てられる熱 — 正直に表示",
+          simTag: "シミュレーション",
+          barCaption: "バー全体 ＝ データセンターが生む熱のすべて · シミュレーション",
+          rowHomes: "家庭（暖房）", rowGreen: "温室", rowWater: "給湯", rowWaste: "まだ捨てられる熱",
+          triTitle: "三つの知性 — 役割分担",
+          triLede: "三種の知性が仕事を分け合います。フリート全体と同じやり方です。各カードの扉を開くと、あなたが選んだ季節と大きさで、その知性がシミュレーターの中でどう働くかが見えます。",
+          binName: "BINARY（バイナリ）— 計る者",
+          binMotto: "「熱の一単位まで、正確に数える。」",
+          binDesc: "バイナリは計ります。すべての配管のセンサーが、データセンターを出る熱と、各家庭・温室・給湯タンクに届く熱を、一単位ずつ正確に数えます。推測も、真実をごまかす丸めもありません。熱が捨てられれば、メーターはそう告げます。",
+          quaName: "QUANTUM（クオンタム）— 調える者",
+          quaMotto: "「多くの必要を、同時に、バランスよく。」",
+          quaDesc: "クオンタムは調えます。寒い夜、苗でいっぱいの温室、朝のシャワーに目覚める町――季節とともに変わる多くの必要を、同時に抱えます。クオンタムは熱の分け方の多くの可能性を同時に秤にかけ、季節ごとに公平な分け方を選びます。",
+          phoName: "PHOTONIC（フォトニック）— 動かす者",
+          phoMotto: "「バルブとポンプを、光の速さで。」",
+          phoDesc: "フォトニックは動かします。制御信号は光ファイバーを光で走り、熱供給網のバルブ・ポンプ・配管に届きます。だからバランスが変わった瞬間に応えられます。あちらのバルブが開き、こちらのポンプが緩み、熱はクオンタムが決め、バイナリが証明できる場所へ流れます。",
+          doorBtn: "働く様子を見る",
+          howTitle: "ハーベストの仕組み",
+          howLede: "サーバールームから町の暖房まで、素朴な四つのステップ。このシミュレーターの土台となる設計です。",
+          step1T: "集める", step1B: "サーバーを冷やした温水を、冷却塔ではなく熱交換器に通します。シミュレーションでは、熱10単位のうち約9単位を捕まえられます。",
+          step2T: "持ち上げる", step2B: "ヒートポンプが、集めた熱を家庭や温室が必要とする温度まで持ち上げます。冷蔵庫と同じ原理を、逆に回すのです。",
+          step3T: "運ぶ", step3B: "断熱された配管が、お湯を町の中に環状に運びます。北国の多くの都市で今日すでに行われている地域暖房と同じやり方です。",
+          step4T: "使う — そして数える", step4B: "家庭・温室・給湯タンクが必要な分を引きます。一単位ごとに計量され、誰も必要としなかった分は「無駄」として公に報告されます。隠しません。",
+          footTitle: "HEAT HARVEST — コンセプト／デザインスタディ。",
+          footBody: "ウェブ初版。このプロジェクトが実際に熱供給網を建設・運営しているわけではありません。数値はすべてシミュレーションです。モデルタウンは10,000世帯。データセンターは電気の95%を熱に変え、熱交換器がその90%を捕まえます。各季節の必要量は研究用の固定値です。季節や大きさを変えればバランスは変わりますが、無駄はいつも表示されます。",
+          mwUnit: " MW",
+          ofHeat: "生まれた熱全体に対して",
+          detailHomes: function (r) { return "町の10,000世帯のうち約 " + fmtInt(r.homesWarmed) + " 世帯を十分に暖められます"; },
+          detailGreen: function (r) { return "トマトや葉物、苗が季節を通して育ち続けます"; },
+          detailWater: function (r) { return "シャワー、お風呂、洗い物 — どの季節にも必要です"; },
+          detailWaste: function (r) { return "空へ吹き捨てられます。今の多くのデータセンターは全部をそうしています"; },
+          seasonNotes: {
+            spring: "<strong>春。</strong>温室は栽培で忙しく、家庭も涼しい朝には暖かさを求めます。ハーベストには堅実で正直な仕事があります。",
+            summer: "<strong>夏 — 正直に言って、いちばん難しい季節。</strong>家庭はほとんど熱を必要としないため、ハーベストの大半は行き場を失います。本物のヒート・ハーベストは夏に答えなければなりません。熱を地下に蓄えるか、冷房に変えるか。この研究はそれを隠しません。",
+            autumn: "<strong>秋。</strong>夜が冷え、需要は週ごとに増えていきます。週を追うごとに、ハーベストの仕事は増えていきます。",
+            winter: "<strong>冬 — ハーベストの最良の季節。</strong>町は寒く、捕まえた熱のほぼ一単位ごとに行き先が見つかります。このアイデアが夢見られたのは、この季節のためです。"
+          },
+          wasteNote: function (r) {
+            var parts = [];
+            parts.push("捨てられる熱の内訳：" + fmt(r.dUncaptured) + " MW は熱交換器で捕まえきれなかった分");
+            if (r.surplus > 0.05) parts.push(fmt(r.dSurplus) + " MW は捕まえたものの、この季節の町では使いきれなかった分です");
+            else parts.push("捕まえた熱はすべて使われます — 町はもっと受け入れられます");
+            return parts.join("。") + "。（シミュレーション）";
+          },
+          coverageNote: function (r) {
+            return "この季節、町が必要とする熱は合計 " + fmt(r.need) + " MW。ハーベストはその " + Math.round(r.coverage * 100) + "% をまかないます。（シミュレーション）";
+          },
+          liveBinary: function (r) {
+            return "今、バイナリのメーターはこう読んでいます。生まれた熱 <strong>" + fmt(r.dProduced) + " MW</strong>、届いた熱 <strong>" + fmt(r.dDelivered) + " MW</strong>、捨てられた熱 <strong>" + fmt(r.dWasted) + " MW</strong>。正確に数え、何も丸めていません。（シミュレーション）";
+          },
+          liveQuantum: function (r) {
+            return "今、クオンタムは三つの必要を同時に秤にかけています。家庭 " + fmt(r.demand.homes) + " MW、温室 " + fmt(r.demand.green) + " MW、給湯 " + fmt(r.demand.water) + " MW。上に示した公平な分け方が、この季節に選んだ分け方です。（シミュレーション）";
+          },
+          livePhotonic: function (r) {
+            return "今、フォトニックの光速制御は、クオンタムが選んだ分け方に配管を保っています。町へ流れる <strong>" + fmt(r.dDelivered) + " MW</strong> にバルブを設定し、季節や負荷が変わった瞬間に動けるよう待機しています。（シミュレーション）";
+          }
+        }
+      };
+
+      function fmt(n) { return (Math.round(n * 10) / 10).toFixed(1); }
+      function fmtInt(n) { return n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+      function t() { return T[state.lang]; }
+
+      function applyStaticText() {
+        var dict = t();
+        document.documentElement.lang = state.lang === "ja" ? "ja" : "en";
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key]) nodes[i].textContent = dict[key];
+        }
+        document.getElementById("lang-en").setAttribute("aria-pressed", state.lang === "en" ? "true" : "false");
+        document.getElementById("lang-ja").setAttribute("aria-pressed", state.lang === "ja" ? "true" : "false");
+      }
+
+      function render() {
+        var dict = t();
+        var r = compute();
+        var u = dict.mwUnit;
+
+        document.getElementById("num-produced").textContent = fmt(r.dProduced) + u;
+        document.getElementById("num-delivered").textContent = fmt(r.dDelivered) + u;
+        document.getElementById("num-wasted").textContent = fmt(r.dWasted) + u;
+
+        function pct(x) { return (r.produced > 0 ? (x / r.produced) * 100 : 0); }
+        document.getElementById("seg-homes").style.width = pct(r.alloc.homes) + "%";
+        document.getElementById("seg-green").style.width = pct(r.alloc.green) + "%";
+        document.getElementById("seg-water").style.width = pct(r.alloc.water) + "%";
+        document.getElementById("seg-waste").style.width = pct(r.wasted) + "%";
+
+        function row(id, val, pctVal, detail) {
+          document.getElementById("val-" + id).textContent = fmt(val) + u;
+          document.getElementById("pct-" + id).textContent = pctVal + "% · " + dict.ofHeat;
+          document.getElementById("detail-" + id).textContent = detail;
+        }
+        row("homes", r.dParts.homes, r.dPcts.homes, dict.detailHomes(r));
+        row("green", r.dParts.green, r.dPcts.green, dict.detailGreen(r));
+        row("water", r.dParts.water, r.dPcts.water, dict.detailWater(r));
+        row("waste", r.dParts.wasted, r.dPcts.wasted, dict.detailWaste(r));
+
+        document.getElementById("season-note").innerHTML = dict.seasonNotes[state.season];
+        document.getElementById("waste-note").textContent = dict.wasteNote(r);
+        document.getElementById("coverage-note").textContent = dict.coverageNote(r);
+
+        document.getElementById("live-binary").innerHTML = dict.liveBinary(r);
+        document.getElementById("live-quantum").innerHTML = dict.liveQuantum(r);
+        document.getElementById("live-photonic").innerHTML = dict.livePhotonic(r);
+      }
+
+      function setPressed(rowId, attr, value) {
+        var btns = document.querySelectorAll("#" + rowId + " .pick");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].setAttribute("aria-pressed", btns[i].getAttribute(attr) === value ? "true" : "false");
+        }
+      }
+
+      document.getElementById("season-row").addEventListener("click", function (e) {
+        var b = e.target.closest(".pick"); if (!b) return;
+        state.season = b.getAttribute("data-season");
+        setPressed("season-row", "data-season", state.season);
+        render();
+      });
+      document.getElementById("size-row").addEventListener("click", function (e) {
+        var b = e.target.closest(".pick"); if (!b) return;
+        state.size = b.getAttribute("data-size");
+        setPressed("size-row", "data-size", state.size);
+        render();
+      });
+
+      document.getElementById("lang-en").addEventListener("click", function () { state.lang = "en"; applyStaticText(); render(); });
+      document.getElementById("lang-ja").addEventListener("click", function () { state.lang = "ja"; applyStaticText(); render(); });
+
+      var doors = document.querySelectorAll("[data-door]");
+      for (var i = 0; i < doors.length; i++) {
+        doors[i].addEventListener("click", function () {
+          var key = this.getAttribute("data-door");
+          var live = document.getElementById("live-" + key);
+          var card = document.getElementById("card-" + key);
+          var opening = !live.classList.contains("show");
+          var all = document.querySelectorAll(".card .live");
+          for (var j = 0; j < all.length; j++) all[j].classList.remove("show");
+          var cards = document.querySelectorAll(".card");
+          for (var k = 0; k < cards.length; k++) cards[k].classList.remove("flash");
+          if (opening) {
+            live.classList.add("show");
+            card.classList.add("flash");
+          }
+        });
+      }
+
+      applyStaticText();
+      render();
+    </script>
+  </body>
+</html>
