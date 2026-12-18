@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>MANY SMALL CENTERS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800;900&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --navy: #071224;
+        --navy-2: #0a1a33;
+        --panel: #0d2142;
+        --panel-2: #10294f;
+        --card: #0e2247;
+        --line: rgba(227, 185, 89, 0.28);
+        --line-soft: rgba(140, 170, 220, 0.18);
+        --gold: #e3b959;
+        --gold-bright: #f4d07c;
+        --gold-deep: #b98c2e;
+        --ink: #f0f4fd;
+        --muted: #aebfde;
+        --faint: #8298bd;
+        --ok: #5fd68f;
+        --warm: #ffb84d;
+        --radius: 18px;
+      }
+
+      html { box-sizing: border-box; }
+      *, *::before, *::after { box-sizing: inherit; }
+      body {
+        margin: 0;
+        background:
+          radial-gradient(1100px 500px at 85% -10%, rgba(227,185,89,0.10), transparent 60%),
+          radial-gradient(900px 600px at -10% 30%, rgba(46, 96, 180, 0.16), transparent 55%),
+          var(--navy);
+        color: var(--ink);
+        font-family: "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", system-ui, sans-serif;
+        font-size: 18px;
+        line-height: 1.6;
+      }
+      h1, h2, h3, p, ul, ol, figure { margin: 0; }
+      ul { padding: 0; list-style: none; }
+
+      .wrap { max-width: 1220px; margin: 0 auto; padding: 26px 20px 56px; }
+
+      /* ---------- Header ---------- */
+      .topbar {
+        display: flex; flex-wrap: wrap; gap: 16px;
+        align-items: flex-start; justify-content: space-between;
+      }
+      .brand h1 {
+        font-family: "Archivo", "Noto Sans JP", sans-serif;
+        font-weight: 900;
+        font-size: clamp(2.1rem, 6vw, 3.5rem);
+        letter-spacing: 0.01em;
+        line-height: 1.05;
+        color: var(--ink);
+      }
+      .brand h1 .gold { color: var(--gold); }
+      .brand .motto {
+        margin-top: 10px;
+        font-size: clamp(1.05rem, 2.6vw, 1.3rem);
+        color: var(--muted);
+        max-width: 640px;
+      }
+      .lang-switch {
+        display: flex; gap: 0; border: 1.5px solid var(--gold-deep);
+        border-radius: 999px; overflow: hidden; flex: none; margin-top: 6px;
+      }
+      .lang-switch button {
+        border: 0; cursor: pointer; padding: 10px 22px;
+        font: inherit; font-weight: 700; font-size: 1rem;
+        background: transparent; color: var(--gold-bright);
+        min-width: 110px;
+      }
+      .lang-switch button[aria-pressed="true"] { background: var(--gold); color: #1a1206; }
+      .lang-switch button:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: -3px; }
+
+      /* ---------- Standing banner ---------- */
+      .standing {
+        margin-top: 24px;
+        border: 1.5px solid var(--gold);
+        background: linear-gradient(180deg, rgba(227,185,89,0.14), rgba(227,185,89,0.05));
+        border-radius: var(--radius);
+        padding: 16px 20px;
+        display: flex; gap: 14px; align-items: flex-start;
+      }
+      .standing .badge {
+        flex: none; font-family: "Archivo", sans-serif; font-weight: 800;
+        background: var(--gold); color: #1a1206;
+        padding: 4px 12px; border-radius: 8px; font-size: 0.95rem;
+        letter-spacing: 0.04em; margin-top: 2px;
+      }
+      .standing p { font-size: 1.02rem; color: var(--ink); }
+      .standing p strong { color: var(--gold-bright); }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 44px; }
+      .sec-head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+      .sec-head h2 {
+        font-family: "Archivo", "Noto Sans JP", sans-serif; font-weight: 800;
+        font-size: clamp(1.5rem, 4vw, 2.1rem); color: var(--ink);
+      }
+      .sec-head .sim-tag {
+        font-size: 0.85rem; font-weight: 700; letter-spacing: 0.08em;
+        color: var(--gold-bright); border: 1px solid var(--line);
+        padding: 3px 10px; border-radius: 999px;
+      }
+      .lead { color: var(--muted); font-size: 1.08rem; max-width: 860px; }
+      .lead strong { color: var(--ink); }
+
+      /* ---------- Idea strip ---------- */
+      .idea-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+      .idea-card {
+        border-radius: var(--radius); padding: 22px;
+        border: 1px solid var(--line-soft); background: var(--panel);
+      }
+      .idea-card.bad { border-color: rgba(255, 120, 100, 0.35); }
+      .idea-card.good { border-color: var(--line); background: linear-gradient(180deg, var(--panel-2), var(--panel)); }
+      .idea-card h3 { font-size: 1.2rem; margin-bottom: 8px; font-weight: 700; }
+      .idea-card.bad h3 { color: #ff9d8a; }
+      .idea-card.good h3 { color: var(--gold-bright); }
+      .idea-card p { color: var(--muted); font-size: 1.02rem; }
+      .idea-fig { font-family: "Archivo", sans-serif; font-weight: 900; font-size: 2rem; color: var(--ink); margin-bottom: 6px; }
+      .idea-card.bad .idea-fig { color: #ff9d8a; }
+      .idea-card.good .idea-fig { color: var(--gold); }
+
+      /* ---------- Family total ---------- */
+      .family {
+        border: 1.5px solid var(--gold-deep);
+        background: linear-gradient(180deg, var(--panel-2), var(--panel));
+        border-radius: var(--radius); padding: 22px;
+      }
+      .family-top { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-end; justify-content: space-between; }
+      .family-big { font-family: "Archivo", sans-serif; font-weight: 900; font-size: clamp(2rem, 5vw, 3rem); line-height: 1; }
+      .family-big .of { color: var(--faint); font-size: 0.55em; font-weight: 800; }
+      .family-label { color: var(--muted); font-size: 1rem; margin-top: 6px; }
+      .family-stats { display: flex; flex-wrap: wrap; gap: 12px; }
+      .fstat {
+        background: rgba(7, 18, 36, 0.55); border: 1px solid var(--line-soft);
+        border-radius: 12px; padding: 10px 16px; min-width: 128px; text-align: center;
+      }
+      .fstat .num { font-family: "Archivo", sans-serif; font-weight: 900; font-size: 1.6rem; color: var(--gold-bright); line-height: 1.1; }
+      .fstat .num.ok { color: var(--ok); }
+      .fstat .lab { font-size: 0.88rem; color: var(--muted); }
+      .family-bar {
+        margin-top: 18px; height: 20px; border-radius: 999px;
+        background: rgba(7, 18, 36, 0.7); border: 1px solid var(--line-soft); overflow: hidden;
+      }
+      .family-bar .fill {
+        height: 100%; width: 0%;
+        background: linear-gradient(90deg, var(--gold-deep), var(--gold), var(--gold-bright));
+        transition: width 0.7s ease;
+      }
+      .family-note { margin-top: 12px; color: var(--muted); font-size: 1rem; }
+      .family-note strong { color: var(--ok); }
+
+      /* ---------- Board layout ---------- */
+      .board { display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px; align-items: stretch; }
+      .map-panel, .stream-panel {
+        background: var(--panel); border: 1px solid var(--line-soft);
+        border-radius: var(--radius); padding: 18px;
+        display: flex; flex-direction: column;
+      }
+      .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+      .panel-head h3 { font-size: 1.15rem; font-weight: 700; }
+      .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+      .btn {
+        font: inherit; font-weight: 700; font-size: 1rem; cursor: pointer;
+        border-radius: 12px; padding: 10px 20px; border: 1.5px solid var(--gold-deep);
+        background: var(--gold); color: #1a1206;
+      }
+      .btn.ghost { background: transparent; color: var(--gold-bright); }
+      .btn:focus-visible { outline: 3px solid var(--gold-bright); outline-offset: 2px; }
+      .map-svg { width: 100%; height: auto; display: block; }
+      .map-note { color: var(--faint); font-size: 0.92rem; margin-top: 8px; }
+
+      .stream-list { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
+      .stream-item {
+        background: rgba(7, 18, 36, 0.55); border: 1px solid var(--line-soft);
+        border-radius: 12px; padding: 10px 14px; font-size: 0.98rem;
+      }
+      .stream-item .job { font-weight: 700; color: var(--ink); }
+      .stream-item .dest { color: var(--gold-bright); font-weight: 700; }
+      .stream-item .why { color: var(--muted); display: block; font-size: 0.9rem; margin-top: 2px; }
+      .stream-item.waiting { border-color: rgba(255, 184, 77, 0.45); }
+      .stream-item.waiting .dest { color: var(--warm); }
+      .stream-item.fresh { animation: slideIn 0.45s ease; }
+      @keyframes slideIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+      /* ---------- Site cards ---------- */
+      .sites { display: grid; grid-template-columns: repeat(auto-fill, minmax(258px, 1fr)); gap: 18px; }
+      .site-card {
+        background: linear-gradient(180deg, var(--panel-2), var(--card));
+        border: 1px solid var(--line-soft); border-radius: var(--radius);
+        padding: 18px; display: flex; flex-direction: column; gap: 10px;
+      }
+      .site-top { display: flex; gap: 12px; align-items: center; }
+      .tile {
+        flex: none; width: 52px; height: 52px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        font-family: "Archivo", sans-serif; font-weight: 900; font-size: 1.25rem;
+        color: #1a1206;
+      }
+      .site-name { font-weight: 700; font-size: 1.18rem; line-height: 1.25; }
+      .site-place { color: var(--faint); font-size: 0.92rem; }
+      .site-serves { color: var(--muted); font-size: 0.98rem; font-style: italic; }
+      .site-nums { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+      .site-load { font-family: "Archivo", sans-serif; font-weight: 900; font-size: 1.5rem; }
+      .site-load .unit { font-size: 0.6em; color: var(--faint); font-weight: 800; }
+      .site-cap { color: var(--muted); font-size: 0.95rem; text-align: right; }
+      .load-bar { height: 14px; border-radius: 999px; background: rgba(7,18,36,0.7); border: 1px solid var(--line-soft); overflow: hidden; position: relative; }
+      .load-bar .fill { height: 100%; width: 0%; transition: width 0.7s ease; background: var(--ok); }
+      .load-bar.hot .fill { background: var(--warm); }
+      .cap-line { position: relative; height: 0; }
+      .site-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .chip {
+        font-size: 0.88rem; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+        border: 1px solid var(--line-soft); color: var(--muted);
+      }
+      .chip.ok { color: var(--ok); border-color: rgba(95, 214, 143, 0.45); }
+      .chip.hot { color: var(--warm); border-color: rgba(255, 184, 77, 0.5); }
+      .site-free { color: var(--muted); font-size: 0.92rem; }
+
+      /* ---------- Three intelligences ---------- */
+      .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      .tri-card {
+        border-radius: var(--radius); padding: 22px;
+        background: var(--panel); border: 1px solid var(--line-soft);
+      }
+      .tri-card .icon {
+        width: 56px; height: 56px; border-radius: 14px; margin-bottom: 14px;
+        display: flex; align-items: center; justify-content: center;
+        background: rgba(227,185,89,0.12); border: 1px solid var(--line);
+      }
+      .tri-card h3 { font-size: 1.25rem; font-weight: 800; margin-bottom: 4px; }
+      .tri-card .role { color: var(--gold-bright); font-weight: 700; font-size: 0.98rem; margin-bottom: 10px; }
+      .tri-card p { color: var(--muted); font-size: 1rem; }
+      .tri-card p strong { color: var(--ink); }
+
+      /* ---------- Honest standing ---------- */
+      .honest {
+        border: 1.5px solid var(--gold-deep); border-radius: var(--radius);
+        padding: 22px; background: rgba(227,185,89,0.05);
+      }
+      .honest h2 { font-family: "Archivo", "Noto Sans JP", sans-serif; font-size: 1.4rem; font-weight: 800; margin-bottom: 10px; color: var(--gold-bright); }
+      .honest p { color: var(--muted); font-size: 1.02rem; max-width: 900px; }
+      .honest p + p { margin-top: 8px; }
+      .honest strong { color: var(--ink); }
+      footer { margin-top: 34px; color: var(--faint); font-size: 0.95rem; text-align: center; }
+
+      /* ---------- Map svg bits ---------- */
+      .link-line { stroke: rgba(227,185,89,0.4); stroke-width: 1.6; stroke-dasharray: 5 7; animation: flow 2.6s linear infinite; }
+      @keyframes flow { to { stroke-dashoffset: -24; } }
+      .node-ring { fill: none; stroke: var(--gold); stroke-width: 1.4; opacity: 0; }
+      .node-ring.pulse { animation: pulse 0.9s ease-out; }
+      @keyframes pulse { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+      .node-label { fill: var(--ink); font-size: 15px; font-weight: 700; font-family: "Noto Sans JP", sans-serif; }
+      .node-pct { fill: var(--gold-bright); font-size: 13px; font-weight: 700; font-family: "Archivo", sans-serif; }
+
+      @media (max-width: 900px) {
+        .board { grid-template-columns: 1fr; }
+        .trio { grid-template-columns: 1fr; }
+        .idea-grid { grid-template-columns: 1fr; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .link-line, .stream-item.fresh { animation: none; }
+        .family-bar .fill, .load-bar .fill { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- Header -->
+      <div class="topbar">
+        <div class="brand">
+          <h1>MANY <span class="gold">SMALL</span> CENTERS</h1>
+          <p class="motto" data-i18n="motto">“Many small cups, not one giant bucket.” Small data centers spread across many towns — each one under its own local power cap, all linked by light, with work sent to wherever power is free.</p>
+        </div>
+        <div class="lang-switch" role="group" aria-label="Language / 言語">
+          <button type="button" id="btn-en" aria-pressed="true">ENGLISH</button>
+          <button type="button" id="btn-jp" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <!-- Standing -->
+      <div class="standing">
+        <span class="badge" data-i18n="standingBadge">CONCEPT</span>
+        <p data-i18n="standingText"><strong>CONCEPT / DESIGN STUDY — first web edition.</strong> No real data centers are built, linked, or routed by this software. Every site, figure, and routing on this page is <strong>simulated</strong> and labelled simulated wherever it appears.</p>
+      </div>
+
+      <!-- The idea -->
+      <section aria-labelledby="idea-h">
+        <div class="sec-head">
+          <h2 id="idea-h" data-i18n="ideaH">The problem, and a gentler answer</h2>
+        </div>
+        <p class="lead" data-i18n="ideaLead">One giant data center can drink a whole town's river of power — and the town argues over who pays. The answer studied here: <strong>spread the work out</strong>. Many small centers, each one small enough for its own town, each one held under a strict local cap, linked together by light so a job can travel to wherever power is free right now.</p>
+        <div class="idea-grid" style="margin-top:18px;">
+          <div class="idea-card bad">
+            <div class="idea-fig">1 × 1,000 MW</div>
+            <h3 data-i18n="badH">One giant center</h3>
+            <p data-i18n="badP">All the power in one place. New power plants must be built for it, the local grid is strained, and neighbours fear the cost will land on their bills.</p>
+          </div>
+          <div class="idea-card good">
+            <div class="idea-fig">8 × 8–18 MW</div>
+            <h3 data-i18n="goodH">Many small centers (this study)</h3>
+            <p data-i18n="goodP">Each center stays under its own small local cap — the size a town can honestly carry. No single town is strained, and no single site may ever cross its cap.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Family total -->
+      <section aria-labelledby="family-h">
+        <div class="sec-head">
+          <h2 id="family-h" data-i18n="familyH">The family, right now</h2>
+          <span class="sim-tag" data-i18n="simTag">SIMULATED · LIVE-STYLE</span>
+        </div>
+        <div class="family">
+          <div class="family-top">
+            <div>
+              <div class="family-big"><span id="fam-load">0.0</span> <span class="of">/ <span id="fam-cap">100</span> MW</span></div>
+              <div class="family-label" data-i18n="familyLabel">Total load across all small centers, against the family's total cap (simulated)</div>
+            </div>
+            <div class="family-stats">
+              <div class="fstat"><div class="num ok" id="stat-over">0</div><div class="lab" data-i18n="statOver">Sites over cap</div></div>
+              <div class="fstat"><div class="num" id="stat-routed">0</div><div class="lab" data-i18n="statRouted">Jobs routed</div></div>
+              <div class="fstat"><div class="num" id="stat-waiting">0</div><div class="lab" data-i18n="statWaiting">Jobs waiting</div></div>
+              <div class="fstat"><div class="num" id="stat-peak">0%</div><div class="lab" data-i18n="statPeak">Busiest site so far</div></div>
+            </div>
+          </div>
+          <div class="family-bar"><div class="fill" id="fam-fill"></div></div>
+          <p class="family-note" data-i18n="familyNote">The promise of the design: <strong>no site ever crosses its cap</strong>, so no town is ever strained. Watch the “sites over cap” count — the Binary guard holds it at zero.</p>
+        </div>
+      </section>
+
+      <!-- Board: map + stream -->
+      <section aria-labelledby="board-h">
+        <div class="sec-head">
+          <h2 id="board-h" data-i18n="boardH">The board — sites linked by light</h2>
+          <span class="sim-tag" data-i18n="simTag2">SIMULATED · LIVE-STYLE</span>
+        </div>
+        <div class="board">
+          <div class="map-panel">
+            <div class="panel-head">
+              <h3 data-i18n="mapH">Spread map of the small centers</h3>
+              <div class="controls">
+                <button type="button" class="btn" id="btn-pause" data-i18n="pauseBtn">Pause</button>
+                <button type="button" class="btn ghost" id="btn-rush" data-i18n="rushBtn">Rush hour</button>
+              </div>
+            </div>
+            <svg class="map-svg" id="map" viewBox="0 0 800 470" role="img" aria-label="Simulated map of small centers linked by light"></svg>
+            <p class="map-note" data-i18n="mapNote">A schematic map, not a real geography. The dashed gold lines are the light links (Photonic). A ring flashes on a center the moment a job arrives there by light. All simulated.</p>
+          </div>
+          <div class="stream-panel">
+            <div class="panel-head">
+              <h3 data-i18n="streamH">Arriving jobs — routed live-style</h3>
+            </div>
+            <ul class="stream-list" id="stream"></ul>
+            <p class="map-note" data-i18n="streamNote">Each new job is weighed by Quantum, checked by Binary against the exact cap, then sent by light (Photonic) to the center with free power. Simulated.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Site cards -->
+      <section aria-labelledby="sites-h">
+        <div class="sec-head">
+          <h2 id="sites-h" data-i18n="sitesH">Each center, its place and its cap</h2>
+          <span class="sim-tag" data-i18n="simTag3">SIMULATED</span>
+        </div>
+        <div class="sites" id="sites"></div>
+      </section>
+
+      <!-- Three intelligences -->
+      <section aria-labelledby="trio-h">
+        <div class="sec-head">
+          <h2 id="trio-h" data-i18n="trioH">The Three Intelligences divide the work</h2>
+        </div>
+        <div class="trio">
+          <div class="tri-card">
+            <div class="icon" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b959" stroke-width="1.8" stroke-linecap="round"><path d="M4 21V8l8-5 8 5v13"/><path d="M9 21v-6h6v6"/><path d="M2 21h20"/></svg>
+            </div>
+            <h3 data-i18n="binH">BINARY — the exact guard</h3>
+            <div class="role" data-i18n="binRole">Enforces each site's exact cap</div>
+            <p data-i18n="binP">Every job is checked with exact numbers before it is placed: <strong>load + job must be at or under the cap — never over, not even by a little.</strong> If a center is full, Binary simply says no, and the job looks elsewhere. That is why the “over cap” count stays at zero.</p>
+          </div>
+          <div class="tri-card">
+            <div class="icon" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b959" stroke-width="1.8" stroke-linecap="round"><circle cx="5" cy="6" r="2.4"/><circle cx="19" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><circle cx="19" cy="17" r="1.6"/><circle cx="5" cy="17" r="1.6"/><path d="M7 7.5 10.5 16M17 7.5 13.5 16M7.4 6h9.2"/></svg>
+            </div>
+            <h3 data-i18n="quaH">QUANTUM — the many-possibilities weigher</h3>
+            <div class="role" data-i18n="quaRole">Weighs many possible homes for every job at once</div>
+            <p data-i18n="quaP">For each arriving job, Quantum holds <strong>all eight centers in mind at the same time</strong> and weighs which home keeps the whole family most balanced — sending work toward free power and away from busy towns, before any strain begins.</p>
+          </div>
+          <div class="tri-card">
+            <div class="icon" aria-hidden="true">
+              <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#e3b959" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4.5 13.5H11L9.5 22 19 10h-6.5L13 2z"/></svg>
+            </div>
+            <h3 data-i18n="phoH">PHOTONIC — the light road</h3>
+            <div class="role" data-i18n="phoRole">Links the sites by light, so work travels instantly</div>
+            <p data-i18n="phoP">The centers are tied together by <strong>light links</strong>. The moment Quantum chooses a home and Binary approves it, the job rides the light and arrives at once — distance between towns stops mattering, so free power anywhere can serve a need anywhere.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Honest standing -->
+      <section aria-labelledby="honest-h">
+        <div class="honest">
+          <h2 id="honest-h" data-i18n="honestH">Honest standing of this page</h2>
+          <p data-i18n="honestP1"><strong>CONCEPT / DESIGN STUDY — first web edition.</strong> MANY SMALL CENTERS is a design study for a kinder shape of computing power: many small centers instead of one giant one. It is a drawing with a working simulation inside — not a built system.</p>
+          <p data-i18n="honestP2">No real data centers are built, linked, or routed by this software. The eight centers, their towns, their caps, their loads, and every routing decision on this page are <strong>simulated</strong>, generated on this device for study, and labelled simulated wherever they appear. The Three Intelligences here are a design method — a way of dividing the work — not a claim about hardware.</p>
+        </div>
+      </section>
+
+      <footer data-i18n="footer">MANY SMALL CENTERS — a concept study in the Three Intelligences series. Planted as a seed: one day, a gentler shape of power for every town.</footer>
+    </div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------------- Data (all simulated) ---------------- */
+        var TILE_COLORS = ["#e3b959", "#7fc4e8", "#9ad67f", "#f0a35e", "#c9a2e8", "#6fd3c5", "#f28ba8", "#e8d47f"];
+        var SITES = [
+          { id: 0, name: { en: "Asaka North",  jp: "朝霞ノース" },       place: { en: "Saitama hills, Japan",   jp: "埼玉の丘陵、日本" },       serves: { en: "“Small power for the north valley homes.”", jp: "「北の谷の家庭のための小さな電力。」" }, cap: 12, x: 140, y: 82 },
+          { id: 1, name: { en: "Sagay Coast",  jp: "サガイ海岸" },       place: { en: "Camiguin shore, Philippines", jp: "カミギン島の海岸、フィリピン" }, serves: { en: "“Island work, island-sized power.”", jp: "「島の仕事には、島の大きさの電力を。」" }, cap: 10, x: 648, y: 74 },
+          { id: 2, name: { en: "Riverbend",    jp: "リバーベンド" },     place: { en: "By the slow river",      jp: "ゆったりした川のほとり" },   serves: { en: "“Work flows in like the river — gently.”", jp: "「仕事は川のように、静かに流れ込む。」" }, cap: 16, x: 396, y: 162 },
+          { id: 3, name: { en: "Hillcrest",    jp: "ヒルクレスト" },     place: { en: "High farmland",          jp: "高地の農地" },             serves: { en: "“The smallest center of the family.”", jp: "「家族の中でいちばん小さなセンター。」" }, cap: 8,  x: 108, y: 292 },
+          { id: 4, name: { en: "Lakeside",     jp: "レイクサイド" },     place: { en: "Beside the lake",        jp: "湖のほとり" },             serves: { en: "“Cool lake air, modest power.”", jp: "「湖の涼しい風と、控えめな電力。」" }, cap: 14, x: 402, y: 302 },
+          { id: 5, name: { en: "Port Meadow",  jp: "ポートメドウ" },     place: { en: "Near the harbour fields", jp: "港の野原の近く" },         serves: { en: "“Harbour work, kept harbour-small.”", jp: "「港の仕事を、港の大きさのままに。」" }, cap: 10, x: 678, y: 272 },
+          { id: 6, name: { en: "Stonefield",   jp: "ストーンフィールド" }, place: { en: "Stone country plain",  jp: "石の国の平原" },           serves: { en: "“Steady work on steady ground.”", jp: "「確かな大地の上で、着実な仕事を。」" }, cap: 12, x: 252, y: 388 },
+          { id: 7, name: { en: "Pinewood",     jp: "パインウッド" },     place: { en: "Pine forest edge",       jp: "松林のはずれ" },           serves: { en: "“The family's biggest — still small.”", jp: "「家族でいちばん大きくても、まだ小さい。」" }, cap: 18, x: 562, y: 392 }
+        ];
+        var LINKS = [[0,2],[1,2],[2,3],[2,4],[0,6],[3,6],[4,6],[4,7],[5,7],[1,5],[4,5],[2,7]];
+
+        var JOBS = [
+          { en: "School video lesson", jp: "学校の動画レッスン" },
+          { en: "Photo backup", jp: "写真のバックアップ" },
+          { en: "Weather model run", jp: "天気モデルの計算" },
+          { en: "Clinic records scan", jp: "クリニック記録のスキャン" },
+          { en: "Farm sensor digest", jp: "農場センサーの集計" },
+          { en: "Library archive", jp: "図書館のアーカイブ" },
+          { en: "Music render", jp: "音楽のレンダリング" },
+          { en: "Map tile build", jp: "地図タイルの作成" },
+          { en: "Night sky analysis", jp: "夜空の解析" },
+          { en: "Water sensor report", jp: "水センサーの報告" },
+          { en: "Harbour schedule plan", jp: "港の予定表づくり" },
+          { en: "Classroom quiz build", jp: "教室クイズの作成" }
+        ];
+
+        /* ---------------- i18n ---------------- */
+        var STR = {
+          en: {
+            motto: "“Many small cups, not one giant bucket.” Small data centers spread across many towns — each one under its own local power cap, all linked by light, with work sent to wherever power is free.",
+            standingBadge: "CONCEPT",
+            standingText: "<strong>CONCEPT / DESIGN STUDY — first web edition.</strong> No real data centers are built, linked, or routed by this software. Every site, figure, and routing on this page is <strong>simulated</strong> and labelled simulated wherever it appears.",
+            ideaH: "The problem, and a gentler answer",
+            ideaLead: "One giant data center can drink a whole town's river of power — and the town argues over who pays. The answer studied here: <strong>spread the work out</strong>. Many small centers, each one small enough for its own town, each one held under a strict local cap, linked together by light so a job can travel to wherever power is free right now.",
+            badH: "One giant center",
+            badP: "All the power in one place. New power plants must be built for it, the local grid is strained, and neighbours fear the cost will land on their bills.",
+            goodH: "Many small centers (this study)",
+            goodP: "Each center stays under its own small local cap — the size a town can honestly carry. No single town is strained, and no single site may ever cross its cap.",
+            familyH: "The family, right now",
+            simTag: "SIMULATED · LIVE-STYLE", simTag2: "SIMULATED · LIVE-STYLE", simTag3: "SIMULATED",
+            familyLabel: "Total load across all small centers, against the family's total cap (simulated)",
+            statOver: "Sites over cap", statRouted: "Jobs routed", statWaiting: "Jobs waiting", statPeak: "Busiest site so far",
+            familyNote: "The promise of the design: <strong>no site ever crosses its cap</strong>, so no town is ever strained. Watch the “sites over cap” count — the Binary guard holds it at zero.",
+            boardH: "The board — sites linked by light",
+            mapH: "Spread map of the small centers",
+            pauseBtn: "Pause", resumeBtn: "Resume", rushBtn: "Rush hour",
+            mapNote: "A schematic map, not a real geography. The dashed gold lines are the light links (Photonic). A ring flashes on a center the moment a job arrives there by light. All simulated.",
+            streamH: "Arriving jobs — routed live-style",
+            streamNote: "Each new job is weighed by Quantum, checked by Binary against the exact cap, then sent by light (Photonic) to the center with free power. Simulated.",
+            sitesH: "Each center, its place and its cap",
+            trioH: "The Three Intelligences divide the work",
+            binH: "BINARY — the exact guard", binRole: "Enforces each site's exact cap",
+            binP: "Every job is checked with exact numbers before it is placed: <strong>load + job must be at or under the cap — never over, not even by a little.</strong> If a center is full, Binary simply says no, and the job looks elsewhere. That is why the “over cap” count stays at zero.",
+            quaH: "QUANTUM — the many-possibilities weigher", quaRole: "Weighs many possible homes for every job at once",
+            quaP: "For each arriving job, Quantum holds <strong>all eight centers in mind at the same time</strong> and weighs which home keeps the whole family most balanced — sending work toward free power and away from busy towns, before any strain begins.",
+            phoH: "PHOTONIC — the light road", phoRole: "Links the sites by light, so work travels instantly",
+            phoP: "The centers are tied together by <strong>light links</strong>. The moment Quantum chooses a home and Binary approves it, the job rides the light and arrives at once — distance between towns stops mattering, so free power anywhere can serve a need anywhere.",
+            honestH: "Honest standing of this page",
+            honestP1: "<strong>CONCEPT / DESIGN STUDY — first web edition.</strong> MANY SMALL CENTERS is a design study for a kinder shape of computing power: many small centers instead of one giant one. It is a drawing with a working simulation inside — not a built system.",
+            honestP2: "No real data centers are built, linked, or routed by this software. The eight centers, their towns, their caps, their loads, and every routing decision on this page are <strong>simulated</strong>, generated on this device for study, and labelled simulated wherever they appear. The Three Intelligences here are a design method — a way of dividing the work — not a claim about hardware.",
+            footer: "MANY SMALL CENTERS — a concept study in the Three Intelligences series. Planted as a seed: one day, a gentler shape of power for every town.",
+            capWord: "local cap", freeWord: "free",
+            statusRoom: "Room to spare", statusFine: "Comfortable", statusHot: "Nearly full",
+            jobWord: "Job", routedWhy: function (free) { return "Quantum weighed all 8 homes · Binary checked the cap · sent by light. That center had " + free + " MW free."; },
+            waitWhy: "Every center is near its cap right now — the job waits. No cap will be broken to force it in.",
+            waitingDest: "Waiting for free power"
+          },
+          jp: {
+            motto: "「巨大なバケツひとつではなく、小さなカップをたくさん。」多くの町に広がる小さなデータセンター — それぞれが地元の電力上限の下にあり、すべて光で結ばれ、仕事は電力に余裕のある場所へ送られます。",
+            standingBadge: "コンセプト",
+            standingText: "<strong>コンセプト／デザインスタディ — ウェブ初版。</strong>このソフトウェアが実在のデータセンターを建てたり、結んだり、仕事を送ったりすることはありません。このページの施設・数値・ルーティングはすべて<strong>シミュレーション</strong>であり、現れる場所すべてにその旨を表示しています。",
+            ideaH: "問題と、もっとやさしい答え",
+            ideaLead: "巨大なデータセンターひとつは、町ひとつの電力の川を飲み干しかねません — そして費用を誰が払うかで町が揉めます。ここで研究する答えは、<strong>仕事を広く分散させる</strong>こと。多くの小さなセンターが、それぞれ自分の町に合った小ささで、厳しい地元上限の下に保たれ、光で結ばれることで、仕事はいま電力に余裕のある場所へ旅できます。",
+            badH: "巨大なセンターひとつ",
+            badP: "すべての電力が一か所に集中。新しい発電所を建てる必要が出て、地元の送電網に負担がかかり、費用が住民の請求に回るのではと心配されます。",
+            goodH: "多くの小さなセンター（本研究）",
+            goodP: "各センターは自分の小さな地元上限の下にとどまります — 町が正直に担える大きさです。ひとつの町も無理をせず、ひとつの施設も上限を超えることはありません。",
+            familyH: "家族全体の、いまの姿",
+            simTag: "シミュレーション · ライブ風", simTag2: "シミュレーション · ライブ風", simTag3: "シミュレーション",
+            familyLabel: "すべての小さなセンターの合計負荷と、家族全体の上限（シミュレーション）",
+            statOver: "上限超過の施設", statRouted: "送られた仕事", statWaiting: "待っている仕事", statPeak: "これまでで最も忙しい施設",
+            familyNote: "この設計の約束：<strong>どの施設も上限を決して超えません</strong>。だから、どの町にも無理がかかりません。「上限超過の施設」の数を見てください — バイナリの番人がゼロに保ち続けます。",
+            boardH: "ボード — 光で結ばれた施設たち",
+            mapH: "小さなセンターの広がりマップ",
+            pauseBtn: "一時停止", resumeBtn: "再開", rushBtn: "ラッシュアワー",
+            mapNote: "実際の地理ではなく、模式図のマップです。金の破線が光のリンク（フォトニック）。仕事が光で届いた瞬間、そのセンターに輪が光ります。すべてシミュレーションです。",
+            streamH: "届く仕事 — ライブ風ルーティング",
+            streamNote: "新しい仕事はまずクォンタムが秤にかけ、バイナリが正確な上限と照合し、光（フォトニック）で電力に余裕のあるセンターへ送られます。シミュレーションです。",
+            sitesH: "各センター、その場所と上限",
+            trioH: "三つの知性が仕事を分け合う",
+            binH: "バイナリ — 正確な番人", binRole: "各施設の正確な上限を守る",
+            binP: "すべての仕事は置かれる前に正確な数で照合されます：<strong>負荷＋仕事は上限以下でなければならず、少しでも超えてはいけません。</strong>センターがいっぱいなら、バイナリは単に「だめ」と言い、仕事は別の場所を探します。だから「上限超過」の数はゼロのままなのです。",
+            quaH: "クォンタム — 多くの可能性を秤にかける者", quaRole: "すべての仕事に、多くの行き先を同時に秤にかける",
+            quaP: "届く仕事のたびに、クォンタムは<strong>8つのセンターすべてを同時に心に描き</strong>、家族全体のバランスが最も良くなる行き先を秤にかけます — 無理が生まれる前に、仕事を余裕のある電力へ、忙しい町から遠ざけます。",
+            phoH: "フォトニック — 光の道", phoRole: "施設同士を光で結び、仕事を瞬時に運ぶ",
+            phoP: "センター同士は<strong>光のリンク</strong>で結ばれています。クォンタムが行き先を選び、バイナリが認めた瞬間、仕事は光に乗って即座に届きます — 町と町の距離は意味を失い、どこかの余裕ある電力が、どこかの必要に応えられます。",
+            honestH: "このページの正直な立場",
+            honestP1: "<strong>コンセプト／デザインスタディ — ウェブ初版。</strong>MANY SMALL CENTERS は、巨大なセンターひとつではなく多くの小さなセンターという、計算の力のやさしい形を研究するデザインスタディです。中で動くシミュレーションを備えた図面であり、構築されたシステムではありません。",
+            honestP2: "このソフトウェアが実在のデータセンターを建てたり、結んだり、仕事を送ったりすることはありません。8つのセンター、その町、上限、負荷、そしてこのページのすべてのルーティング判断は<strong>シミュレーション</strong>であり、研究のためにこの端末上で生成され、現れる場所すべてにその旨を表示しています。ここでの三つの知性は、仕事の分け方という設計の方法であり、ハードウェアについての主張ではありません。",
+            footer: "MANY SMALL CENTERS — 三つの知性シリーズのコンセプトスタディ。種として植えられました：いつの日か、すべての町にやさしい形の電力を。",
+            capWord: "地元上限", freeWord: "空き",
+            statusRoom: "余裕あり", statusFine: "快適", statusHot: "ほぼ満杯",
+            jobWord: "仕事", routedWhy: function (free) { return "クォンタムが8つの行き先を秤にかけ、バイナリが上限を確認、光で送信。そのセンターの空きは " + free + " MW でした。"; },
+            waitWhy: "いまは全センターが上限に近いため、仕事は待ちます。無理に入れるために上限を破ることはありません。",
+            waitingDest: "空き電力を待っています"
+          }
+        };
+
+        var lang = "en";
+        function t(key) { return STR[lang][key]; }
+
+        /* ---------------- Simulation state ---------------- */
+        var state = SITES.map(function (s) { return { site: s, jobs: [] }; });
+        var jobSeq = 0, routedCount = 0, peakPct = 0, running = true;
+        var queue = [];
+
+        function loadOf(st) {
+          var sum = 0;
+          for (var i = 0; i < st.jobs.length; i++) sum += st.jobs[i].size;
+          return sum;
+        }
+        function freeOf(st) { return st.site.cap - loadOf(st); }
+        function rnd(a, b) { return a + Math.random() * (b - a); }
+
+        // Seed each site with a few jobs so the board starts alive.
+        SITES.forEach(function (s, i) {
+          var target = s.cap * rnd(0.3, 0.55);
+          var acc = 0;
+          while (acc < target) {
+            var sz = Math.min(rnd(0.8, 2.6), s.cap - acc);
+            if (sz <= 0.2) break;
+            state[i].jobs.push({ size: sz, left: Math.floor(rnd(4, 12)) });
+            acc += sz;
+          }
+        });
+
+        /* ---------------- Map build ---------------- */
+        var SVGNS = "http://www.w3.org/2000/svg";
+        var map = document.getElementById("map");
+        var nodeEls = [];
+
+        (function buildMap() {
+          // soft backdrop blobs
+          var bg = document.createElementNS(SVGNS, "rect");
+          bg.setAttribute("x", 0); bg.setAttribute("y", 0);
+          bg.setAttribute("width", 800); bg.setAttribute("height", 470);
+          bg.setAttribute("fill", "rgba(7,18,36,0.45)");
+          bg.setAttribute("rx", 14);
+          map.appendChild(bg);
+          // dotted grid
+          for (var gx = 40; gx < 800; gx += 40) {
+            for (var gy = 40; gy < 470; gy += 40) {
+              var dot = document.createElementNS(SVGNS, "circle");
+              dot.setAttribute("cx", gx); dot.setAttribute("cy", gy); dot.setAttribute("r", 1.3);
+              dot.setAttribute("fill", "rgba(140,170,220,0.16)");
+              map.appendChild(dot);
+            }
+          }
+          LINKS.forEach(function (pair) {
+            var a = SITES[pair[0]], b = SITES[pair[1]];
+            var line = document.createElementNS(SVGNS, "line");
+            line.setAttribute("x1", a.x); line.setAttribute("y1", a.y);
+            line.setAttribute("x2", b.x); line.setAttribute("y2", b.y);
+            line.setAttribute("class", "link-line");
+            map.appendChild(line);
+          });
+          SITES.forEach(function (s, i) {
+            var g = document.createElementNS(SVGNS, "g");
+            var ring = document.createElementNS(SVGNS, "circle");
+            ring.setAttribute("cx", s.x); ring.setAttribute("cy", s.y); ring.setAttribute("r", 16);
+            ring.setAttribute("class", "node-ring");
+            var halo = document.createElementNS(SVGNS, "circle");
+            halo.setAttribute("cx", s.x); halo.setAttribute("cy", s.y); halo.setAttribute("r", 15);
+            halo.setAttribute("fill", TILE_COLORS[i]); halo.setAttribute("opacity", 0.22);
+            var core = document.createElementNS(SVGNS, "circle");
+            core.setAttribute("cx", s.x); core.setAttribute("cy", s.y); core.setAttribute("r", 9);
+            core.setAttribute("fill", TILE_COLORS[i]);
+            core.setAttribute("stroke", "#071224"); core.setAttribute("stroke-width", 2);
+            var label = document.createElementNS(SVGNS, "text");
+            label.setAttribute("x", s.x); label.setAttribute("y", s.y - 24);
+            label.setAttribute("text-anchor", "middle"); label.setAttribute("class", "node-label");
+            var pct = document.createElementNS(SVGNS, "text");
+            pct.setAttribute("x", s.x); pct.setAttribute("y", s.y + 34);
+            pct.setAttribute("text-anchor", "middle"); pct.setAttribute("class", "node-pct");
+            g.appendChild(ring); g.appendChild(halo); g.appendChild(core);
+            g.appendChild(label); g.appendChild(pct);
+            map.appendChild(g);
+            nodeEls.push({ ring: ring, label: label, pct: pct, core: core });
+          });
+        })();
+
+        /* ---------------- Site cards build ---------------- */
+        var sitesWrap = document.getElementById("sites");
+        var cardEls = [];
+        SITES.forEach(function (s, i) {
+          var card = document.createElement("article");
+          card.className = "site-card";
+          card.innerHTML =
+            '<div class="site-top">' +
+              '<div class="tile" style="background:' + TILE_COLORS[i] + '">' + (i + 1) + '</div>' +
+              '<div><div class="site-name"></div><div class="site-place"></div></div>' +
+            '</div>' +
+            '<p class="site-serves"></p>' +
+            '<div class="site-nums"><div class="site-load"><span class="lv">0.0</span> <span class="unit">MW</span></div>' +
+            '<div class="site-cap"></div></div>' +
+            '<div class="load-bar"><div class="fill"></div></div>' +
+            '<div class="site-foot"><span class="chip"></span><span class="site-free"></span></div>';
+          sitesWrap.appendChild(card);
+          cardEls.push({
+            name: card.querySelector(".site-name"),
+            place: card.querySelector(".site-place"),
+            serves: card.querySelector(".site-serves"),
+            lv: card.querySelector(".lv"),
+            cap: card.querySelector(".site-cap"),
+            bar: card.querySelector(".load-bar"),
+            fill: card.querySelector(".fill"),
+            chip: card.querySelector(".chip"),
+            free: card.querySelector(".site-free")
+          });
+        });
+
+        /* ---------------- Rendering ---------------- */
+        var streamEl = document.getElementById("stream");
+        var famLoadEl = document.getElementById("fam-load");
+        var famCapEl = document.getElementById("fam-cap");
+        var famFillEl = document.getElementById("fam-fill");
+        var statOver = document.getElementById("stat-over");
+        var statRouted = document.getElementById("stat-routed");
+        var statWaiting = document.getElementById("stat-waiting");
+        var statPeak = document.getElementById("stat-peak");
+        var totalCap = SITES.reduce(function (a, s) { return a + s.cap; }, 0);
+        famCapEl.textContent = totalCap;
+
+        function fmt(n) { return n.toFixed(1); }
+
+        function render() {
+          var totalLoad = 0, over = 0, busiest = 0;
+          state.forEach(function (st, i) {
+            var load = loadOf(st), cap = st.site.cap;
+            var pct = Math.round((load / cap) * 100);
+            totalLoad += load;
+            if (load > cap + 0.0001) over++;
+            if (pct > busiest) busiest = pct;
+            if (pct > peakPct) peakPct = pct;
+
+            var c = cardEls[i];
+            c.name.textContent = st.site.name[lang];
+            c.place.textContent = st.site.place[lang];
+            c.serves.textContent = st.site.serves[lang];
+            c.lv.textContent = fmt(load);
+            c.cap.textContent = t("capWord") + " " + cap + " MW · " + pct + "%";
+            c.fill.style.width = pct + "%";
+            c.bar.classList.toggle("hot", pct >= 85);
+            c.fill.style.background = pct >= 85 ? "var(--warm)" : "var(--ok)";
+            var status = pct >= 85 ? t("statusHot") : (pct >= 55 ? t("statusFine") : t("statusRoom"));
+            c.chip.textContent = status;
+            c.chip.className = "chip " + (pct >= 85 ? "hot" : "ok");
+            c.free.textContent = t("freeWord") + ": " + fmt(freeOf(st)) + " MW";
+
+            var n = nodeEls[i];
+            n.label.textContent = st.site.name[lang];
+            n.pct.textContent = pct + "%";
+          });
+          famLoadEl.textContent = fmt(totalLoad);
+          famFillEl.style.width = Math.round((totalLoad / totalCap) * 100) + "%";
+          statOver.textContent = over;
+          statRouted.textContent = routedCount;
+          statWaiting.textContent = queue.length;
+          statPeak.textContent = peakPct + "%";
+        }
+
+        function pulseNode(i) {
+          var ring = nodeEls[i].ring;
+          var r = 16;
+          ring.setAttribute("r", r);
+          ring.classList.remove("pulse");
+          void ring.getBoundingClientRect();
+          ring.classList.add("pulse");
+          var start = null;
+          function step(ts) {
+            if (!start) start = ts;
+            var p = (ts - start) / 900;
+            if (p < 1) { ring.setAttribute("r", 16 + p * 26); requestAnimationFrame(step); }
+          }
+          requestAnimationFrame(step);
+        }
+
+        function addStream(html, waiting) {
+          var li = document.createElement("li");
+          li.className = "stream-item fresh" + (waiting ? " waiting" : "");
+          li.innerHTML = html;
+          streamEl.insertBefore(li, streamEl.firstChild);
+          while (streamEl.children.length > 6) streamEl.removeChild(streamEl.lastChild);
+        }
+
+        function routeJob(job) {
+          // QUANTUM: weigh every home at once — pick the site with the most free power.
+          // BINARY: exact check — load + size must be <= cap.
+          var best = -1, bestFree = -1;
+          state.forEach(function (st, i) {
+            var free = freeOf(st);
+            if (loadOf(st) + job.size <= st.site.cap && free > bestFree) { best = i; bestFree = free; }
+          });
+          if (best === -1) {
+            queue.push(job);
+            addStream(
+              '<span class="job">' + t("jobWord") + " #" + job.seq + " · " + job.name[lang] + " (" + fmt(job.size) + ' MW)</span>' +
+              ' → <span class="dest">' + t("waitingDest") + '</span>' +
+              '<span class="why">' + t("waitWhy") + '</span>', true);
+            return false;
+          }
+          state[best].jobs.push({ size: job.size, left: job.dur });
+          routedCount++;
+          pulseNode(best);
+          addStream(
+            '<span class="job">' + t("jobWord") + " #" + job.seq + " · " + job.name[lang] + " (" + fmt(job.size) + ' MW)</span>' +
+            ' → <span class="dest">' + state[best].site.name[lang] + '</span>' +
+            '<span class="why">' + STR[lang].routedWhy(fmt(bestFree)) + '</span>', false);
+          return true;
+        }
+
+        function newJob() {
+          jobSeq++;
+          var name = JOBS[Math.floor(Math.random() * JOBS.length)];
+          return { seq: jobSeq, name: name, size: rnd(0.8, 3.4), dur: Math.floor(rnd(5, 13)) };
+        }
+
+        /* ---------------- Tick ---------------- */
+        function tick() {
+          // jobs finish, freeing power
+          state.forEach(function (st) {
+            st.jobs = st.jobs.filter(function (j) { j.left -= 1; return j.left > 0; });
+          });
+          // retry waiting jobs first
+          if (queue.length) {
+            var still = [];
+            queue.forEach(function (job) {
+              var placed = false;
+              var best = -1, bestFree = -1;
+              state.forEach(function (st, i) {
+                var free = freeOf(st);
+                if (loadOf(st) + job.size <= st.site.cap && free > bestFree) { best = i; bestFree = free; }
+              });
+              if (best !== -1) {
+                state[best].jobs.push({ size: job.size, left: job.dur });
+                routedCount++; pulseNode(best); placed = true;
+                addStream(
+                  '<span class="job">' + t("jobWord") + " #" + job.seq + " · " + job.name[lang] + " (" + fmt(job.size) + ' MW)</span>' +
+                  ' → <span class="dest">' + state[best].site.name[lang] + '</span>' +
+                  '<span class="why">' + STR[lang].routedWhy(fmt(bestFree)) + '</span>', false);
+              }
+              if (!placed) still.push(job);
+            });
+            queue = still;
+          }
+          // a new job arrives most ticks
+          if (Math.random() < 0.85) routeJob(newJob());
+          render();
+        }
+
+        /* ---------------- Controls ---------------- */
+        var pauseBtn = document.getElementById("btn-pause");
+        var timer = setInterval(tick, 1200);
+        pauseBtn.addEventListener("click", function () {
+          running = !running;
+          if (running) { timer = setInterval(tick, 1200); pauseBtn.textContent = t("pauseBtn"); }
+          else { clearInterval(timer); pauseBtn.textContent = t("resumeBtn"); }
+        });
+        document.getElementById("btn-rush").addEventListener("click", function () {
+          for (var i = 0; i < 5; i++) routeJob(newJob());
+          render();
+        });
+
+        /* ---------------- Language ---------------- */
+        function applyLang(next) {
+          lang = next;
+          document.documentElement.lang = lang === "jp" ? "ja" : "en";
+          document.getElementById("btn-en").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+          document.getElementById("btn-jp").setAttribute("aria-pressed", lang === "jp" ? "true" : "false");
+          var nodes = document.querySelectorAll("[data-i18n]");
+          for (var i = 0; i < nodes.length; i++) {
+            var key = nodes[i].getAttribute("data-i18n");
+            if (STR[lang][key]) nodes[i].innerHTML = STR[lang][key];
+          }
+          pauseBtn.textContent = running ? t("pauseBtn") : t("resumeBtn");
+          render();
+        }
+        document.getElementById("btn-en").addEventListener("click", function () { applyLang("en"); });
+        document.getElementById("btn-jp").addEventListener("click", function () { applyLang("jp"); });
+
+        /* ---------------- Start ---------------- */
+        // Opening moves: route a few jobs so the stream is alive on arrival.
+        for (var k = 0; k < 4; k++) routeJob(newJob());
+        render();
+      })();
+    </script>
+  </body>
+</html>
