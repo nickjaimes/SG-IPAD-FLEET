@@ -73,11 +73,18 @@
   main { max-width: 1180px; margin: 0 auto; padding: 10px 14px 30px 14px; }
 
   /* ---------- boot screen ---------- */
+  /* The opening screen is the ONLY thing on display until TAP TO ENTER:
+     it covers the whole screen (fixed, full height, scrolls inside itself
+     on short screens) and everything behind it stays hidden, so no desktop,
+     dock or footer content can show through or peek out below it. */
   #boot {
     position: absolute; top: 0; left: 0; right: 0; height: auto; min-height: 100%; min-height: 100vh; z-index: 100;
     background: #050b24; text-align: center;
     padding: 44px 20px 48px 20px;
+    overflow-y: auto; -webkit-overflow-scrolling: touch;
   }
+  body.booting { overflow: hidden; }
+  body.booting #chrome, body.booting #spacer, body.booting main { display: none !important; }
   #boot h1 { font-size: 54px; margin: 10px 0 6px 0; color: #ffd97a; letter-spacing: 2px; }
   #boot .sub { font-size: 22px; color: #eef1ff; max-width: 720px; margin: 0 auto; }
   #bootlights { display: flex; justify-content: center; margin: 30px 0 10px 0; }
@@ -162,6 +169,26 @@
   }
   .dockitem .dic { font-size: 34px; display: block; }
   .dockitem .dname { font-size: 16px; font-weight: 700; display: block; margin-top: 4px; line-height: 1.3; }
+  .fleetcard {
+    flex: 1 1 320px; margin: 6px; background: #0d173d; border: 2px solid #26336e;
+    border-top: 6px solid #f2c14e; border-radius: 16px; padding: 18px; text-align: left;
+  }
+  .fleetcard .fc-head { display: flex; align-items: center; }
+  .fleetcard .fc-icon {
+    font-size: 38px; background: #111d4d; border: 2px solid #f2c14e; border-radius: 12px;
+    width: 64px; height: 64px; line-height: 60px; text-align: center; flex: none; margin-right: 14px;
+  }
+  .fleetcard .fc-num { font-size: 15px; font-weight: 800; letter-spacing: 1px; color: #ffd97a; display: block; }
+  .fleetcard .fc-name { font-size: 23px; font-weight: 800; display: block; line-height: 1.25; }
+  .fleetcard .fc-motto { font-size: 19px; font-style: italic; color: #ffd97a; margin: 12px 0 8px 0; }
+  .fleetcard .fc-desc { font-size: 17px; color: #d9dcf5; margin: 0; }
+  .fleetcard .fc-open { margin-top: 14px; }
+  .fleetcard.red { border-top-color: #ff6b5e; }
+  .fleetcard.red .fc-icon { border-color: #ff6b5e; }
+  .fleetcard.red .fc-num { color: #ff9d94; }
+  .fleetcard.warm { border-top-color: #e8a33d; }
+  .fleetcard.warm .fc-icon { border-color: #e8a33d; }
+  .fleetcard.warm .fc-num { color: #f0bc6a; }
   footer { margin-top: 30px; border-top: 2px solid #26336e; padding-top: 16px; }
   footer p { font-size: 17px; color: #aab4e0; margin: 6px 0; }
   footer .found { color: #eef1ff; font-size: 18px; }
@@ -362,18 +389,12 @@
   .filmcard video { height: auto; }
 </style>
   <style>
-    /* HARBOR SCROLL PATCH — door-only, seated by apply-tri-core-os-scroll.py.
+    /* HARBOR SCROLL PATCH — seated by the TRI-CORE OS scroll repair, Dec 17, 2026.
        One free-flowing column: nothing pinned, nothing trapped; the page
        scrolls to the very top and the very bottom. hidden is the iOS 12
        fallback, clip the modern value (last valid one wins). */
     html, body { overflow-x: hidden; overflow-x: clip; }
-  
-      /* BOOT LOCK (Dec 18, 2026): while the opening screen stands, the rooms
-         behind it stay hidden and the page cannot scroll — nothing of the
-         desktop shows before TAP TO ENTER. The ENTER handler lifts the lock. */
-      body.booting { overflow: hidden; }
-      body.booting #chrome, body.booting main { visibility: hidden; }
-</style>
+  </style>
 </head>
 <body class="booting">
 
@@ -573,7 +594,7 @@
 </main>
 
 <script>
-var LANG = "en"; try { var __qlt = localStorage.getItem("quenne-lang"); if (__qlt === "jp" || __qlt === "en") { LANG = __qlt; } } catch (e) {} /* quenne-lang one-tap */
+var LANG = "en";
 function T(o){ return LANG === "jp" ? o.jp : o.en; }
 
 var I18N = {
@@ -648,6 +669,7 @@ var TILES = [
 
 var DOCK = [
   {icon:"🛡", name:{en:"SAFEWAY GUARDIAN", jp:"SAFEWAY GUARDIAN"}, url:"https://nickjaimes.github.io/SAFEWAY-GUARDIAN/"},
+  {icon:"🌐", name:{en:"SG WEB BROWSER", jp:"SG WEB BROWSER"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-web-browser/"},
   {icon:"✨", name:{en:"SnapMagic", jp:"SnapMagic"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/snapmagic-first-edition/"},
   {icon:"📺", name:{en:"SG CHANNEL", jp:"SG CHANNEL"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/"},
   {icon:"📰", name:{en:"SG DIGITAL FRONTLINE", jp:"SG DIGITAL FRONTLINE"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-digital-frontline/"},
@@ -657,13 +679,42 @@ var DOCK = [
   {icon:"🚪", name:{en:"MY DOORS", jp:"MY DOORS"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/my-doors/"},
   {icon:"⚓", name:{en:"THE HARBOR", jp:"THE HARBOR"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/"},
   {icon:"📚", name:{en:"SG eLIBRARY", jp:"SG eLIBRARY"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-elibrary/"},
-  {icon:"🎮", name:{en:"QUENNE GAMES", jp:"QUENNE GAMES"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/"},
-  {icon:"🌐", name:{en:"SG WEB BROWSER", jp:"SG WEB BROWSER"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-web-browser/"}
+  {icon:"🎮", name:{en:"QUENNE GAMES", jp:"QUENNE GAMES"}, url:"https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/"}
+];
+
+/* The five newest fleet works, № 116–120, released December 18, 2026 —
+   seated in the dock immediately after this system's own number, № 115. */
+var FLEETCARDS = [
+  {num:"№ 116", icon:"📱", cls:"fleetcard red",
+   name:{en:"ULTIMATE ADVENTURE PHONE", jp:"ULTIMATE ADVENTURE PHONE"},
+   motto:{en:"“A phone that still works when the network dies.”", jp:"「ネットワークが死んでも、まだ使える電話。」"},
+   desc:{en:"The founder's concept design for a phone that still works when the network dies: armored waterproof body, offline maps already inside, a solar back, satellite SOS and a red side button found by thumb alone. Born from his March 11, 2011 walk home with no signal, no map, no food or water. Honestly labelled a CONCEPT design study — no device has been manufactured.", jp:"ネットワークが使えなくなっても動き続ける電話のための、創設者のコンセプトデザインです。装甲のような防水ボディ、最初から入っているオフライン地図、ソーラーの背面、衛星 SOS、そして親指だけで見つけられる赤いサイドボタン。2011 年 3 月 11 日、電波も地図も食料も水もなく歩いて帰ったあの日から生まれました。正直に CONCEPT（設計の研究）と表示します ― 実物は製造されていません。"},
+   url:"https://nickjaimes.github.io/SG-IPAD-FLEET/ultimate-adventure-phone/"},
+  {num:"№ 117", icon:"🖥", cls:"fleetcard",
+   name:{en:"SG HYBRID TERMINAL", jp:"SG HYBRID TERMINAL"},
+   motto:{en:"“Speak plain. It understands.”", jp:"「わかりやすい言葉で話せば、理解します。」"},
+   desc:{en:"The web edition of the founder's Mac-born hybrid terminal: type plain words, even with wrong spelling, and it understands — big doors, calculator, converter, the Creation Chain and SOS, in Binary, Quantum or Photonic mode. The Mac original stays untouched.", jp:"創設者が Mac で生んだハイブリッド・ターミナルの Web 版です。わかりやすい言葉を打つだけ ― つづりが間違っていても理解します。大きな扉、計算機、変換機、創造の鎖、SOS を、バイナリ・量子・フォトニックの各モードで。Mac のオリジナルには触れていません。"},
+   url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-hybrid-terminal/"},
+  {num:"№ 118", icon:"👁", cls:"fleetcard",
+   name:{en:"QuantumGuardianPro", jp:"QuantumGuardianPro"},
+   motto:{en:"“The Guardian, in plain words.”", jp:"「ガーディアンを、わかりやすい言葉で。」"},
+   desc:{en:"The web edition of the founder's Mac-born guardian engine: three signals — Heuristic, Behavioural, EAGLE EYE — fused by TRINITY into one risk score, with a real in-browser file scan that uploads nothing. The Mac original stays untouched.", jp:"創設者が Mac で生んだガーディアン・エンジンの Web 版です。三つの信号 ― Heuristic、Behavioural、EAGLE EYE ― を TRINITY が一つのリスクスコアに融合します。何もアップロードしない、本物のブラウザ内ファイルスキャン付き。Mac のオリジナルには触れていません。"},
+   url:"https://nickjaimes.github.io/SG-IPAD-FLEET/quantumguardianpro/"},
+  {num:"№ 119", icon:"🧠", cls:"fleetcard warm",
+   name:{en:"SG-HIMS", jp:"SG-HIMS"},
+   motto:{en:"“A mind for the memory of a small machine.”", jp:"「小さなマシンの記憶のための、心。」"},
+   desc:{en:"SG HYBRID INTELLIGENT MEMORY SYSTEM, the web edition of the memory system built for the founder's struggling 8 GB MacBook Pro 2015: a faithful working simulation in the browser, with one real room that reads your own device's memory. The Mac original stays untouched.", jp:"SG HYBRID INTELLIGENT MEMORY SYSTEM ― 創設者の苦労していた 8 GB MacBook Pro 2015 のために作られたメモリシステムの Web 版です。ブラウザの中で忠実に動くシミュレーション、そして自分の端末のメモリを実際に読む本物の部屋が一つ。Mac のオリジナルには触れていません。"},
+   url:"https://nickjaimes.github.io/SG-IPAD-FLEET/sg-hims/"},
+  {num:"№ 120", icon:"✋", cls:"fleetcard",
+   name:{en:"HAND SIGN CONTROL", jp:"HAND SIGN CONTROL"},
+   motto:{en:"“Your hand is the remote.”", jp:"「あなたの手が、リモコンです。」"},
+   desc:{en:"Five camera-read hand signs — STOP, OPEN, NEXT, BACK, SOS — drive the Guardian deck; the picture never leaves the device; practice signs work with no camera at all. Founder-rated ⭐⭐⭐⭐⭐.", jp:"カメラが読む五つのハンドサイン ― STOP、OPEN、NEXT、BACK、SOS ― がガーディアンのデッキを動かします。映像が端末の外に出ることはありません。カメラがなくても練習サインで使えます。創設者の評価 ⭐⭐⭐⭐⭐。"},
+   url:"https://nickjaimes.github.io/SG-IPAD-FLEET/hand-sign-control/"}
 ];
 
 var LEDGER = [
-  {lab:{en:"Fleet applications", jp:"艦隊アプリ"}, val:{en:"№ 1–114 — the next in sequence is № 115", jp:"№ 1〜114 ― 次は № 115"}},
-  {lab:{en:"GitHub repositories", jp:"GitHub リポジトリ"}, val:{en:"412 = 393 public + 19 private", jp:"412 = 公開 393 ＋ 非公開 19"}},
+  {lab:{en:"Fleet applications", jp:"艦隊アプリ"}, val:{en:"№ 1–120", jp:"№ 1〜120"}},
+  {lab:{en:"GitHub repositories", jp:"GitHub リポジトリ"}, val:{en:"414 = 395 public + 19 private", jp:"414 = 公開 395 ＋ 非公開 19"}},
   {lab:{en:"SG WEB APP UNIVERSITY", jp:"SG WEB APP UNIVERSITY"}, val:{en:"115 lessons · 339 Algorithm Records", jp:"115 レッスン · 339 アルゴリズム記録"}},
   {lab:{en:"Algorithm Records — stories", jp:"アルゴリズム記録 ― 物語"}, val:{en:"301 stories completed · 38 awaiting completion", jp:"物語 301 済み · 38 待ち"}},
   {lab:{en:"SG eLIBRARY", jp:"SG eLIBRARY"}, val:{en:"115 volumes / 468 chapters", jp:"115 巻 / 468 章"}},
@@ -943,7 +994,7 @@ if (document.documentElement.className.indexOf("weak") >= 0){
   setTimeout(function(){ el("bl-p").className = "blight lit"; }, 1900);
   setTimeout(function(){ el("enterBtn").style.display = "inline-block"; }, 2300);
 }
-el("enterBtn").onclick = function(){ document.body.className = document.body.className.replace(/\bbooting\b/, ""); el("boot").style.display = "none"; showScreen("desktop"); syncSpacer(); };
+el("enterBtn").onclick = function(){ document.body.className = document.body.className.replace(/\bbooting\b/g, "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, ""); el("boot").style.display = "none"; showScreen("desktop"); syncSpacer(); window.scrollTo(0,0); };
 
 /* ---------- screens + core meter ---------- */
 var METER = { desktop:["b","q","p"], binary:["b"], quantum:["q"], photonic:["p"], fusion:["b","q","p"], mind:["b","q","p"], chain:["b","q","p"], server:["b","q","p"] };
@@ -984,8 +1035,8 @@ function setLang(l){
   if (benchDone) drawFusion();
   syncSpacer();
 }
-el("langEn").onclick = function(){ setLang("en"); try { localStorage.setItem("quenne-lang", "en"); } catch (e) {} };
-el("langJp").onclick = function(){ setLang("jp"); try { localStorage.setItem("quenne-lang", "jp"); } catch (e) {} };
+el("langEn").onclick = function(){ setLang("en"); };
+el("langJp").onclick = function(){ setLang("jp"); };
 
 /* ---------- desktop tiles + dock ---------- */
 function renderTiles(){
@@ -1005,6 +1056,12 @@ function renderDock(){
   for (var i=0;i<DOCK.length;i++){
     var d = DOCK[i];
     h += '<a class="dockitem" href="'+d.url+'" target="_blank" rel="noopener"><span class="dic">'+d.icon+'</span><span class="dname">'+esc(T(d.name))+'</span></a>';
+  }
+  for (var k=0;k<FLEETCARDS.length;k++){
+    var c = FLEETCARDS[k];
+    h += '<div class="'+c.cls+'"><div class="fc-head"><span class="fc-icon">'+c.icon+'</span><span><span class="fc-num">'+c.num+'</span><span class="fc-name">'+esc(T(c.name))+'</span></span></div>'
+      + '<p class="fc-motto">'+esc(T(c.motto))+'</p><p class="fc-desc">'+esc(T(c.desc))+'</p>'
+      + '<a class="doorlink fc-open" href="'+c.url+'" target="_blank" rel="noopener">'+esc(T(UI.openDoor))+'</a></div>';
   }
   el("dock").innerHTML = h;
 }
