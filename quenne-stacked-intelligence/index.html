@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>QUENNE Stacked Intelligence</title>
+    <style>
+      /* Phone tap targets: at least 32px tall. */
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      /* The phone host's bottom bar covers the end of the page; it reports its
+         height as --bottom-padding, and on iPhone as the bottom safe-area inset. */
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --navy: #081226;
+        --navy-2: #0d1c38;
+        --navy-3: #12264a;
+        --gold: #d9a92c;
+        --gold-hi: #f4cd5a;
+        --gold-deep: #a87c14;
+        --ink: #0a1730;
+        --paper: #f5edd8;
+        --paper-dim: #c8cfdd;
+        --line: #2a3f66;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--navy);
+        color: var(--paper);
+        font-family: "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", sans-serif;
+        font-size: 18px;
+        line-height: 1.55;
+        overflow-x: hidden;
+        overflow-x: clip;
+      }
+      /* Language: one at a time. English shows unless body carries .lang-jp */
+      .jp { display: none !important; }
+      body.lang-jp .en { display: none !important; }
+      body.lang-jp .jp { display: inline !important; }
+      body.lang-jp blockquote .q.jp { display: block !important; }
+
+      .wrap { max-width: 880px; margin: 0 auto; padding: 0 18px; }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; padding: 26px 0 8px; }
+      .langbar { display: flex; justify-content: center; margin-bottom: 22px; }
+      .langbar .lbtn {
+        font: inherit; font-size: 17px; font-weight: 700; letter-spacing: 1px;
+        min-height: 48px; padding: 10px 26px; cursor: pointer;
+        background: var(--navy-3); color: var(--paper-dim);
+        border: 2px solid var(--gold-deep);
+      }
+      .langbar .lbtn:first-child { border-radius: 10px 0 0 10px; border-right-width: 1px; }
+      .langbar .lbtn:last-child { border-radius: 0 10px 10px 0; border-left-width: 1px; }
+      .langbar .lbtn[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+      .seal {
+        font-size: 13px; letter-spacing: 3px; color: var(--gold);
+        text-transform: uppercase; margin: 0 0 14px;
+      }
+      h1 {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-size: 40px; line-height: 1.15; margin: 0 0 14px; color: var(--gold-hi);
+        letter-spacing: 1px; font-weight: 700;
+      }
+      .definition { font-size: 20px; font-style: italic; color: var(--paper); max-width: 640px; margin: 0 auto 16px; }
+      .rule { height: 2px; background: var(--gold-deep); max-width: 420px; margin: 18px auto 0; }
+      .rule.thin { height: 1px; background: var(--line); max-width: none; margin: 34px auto 0; }
+
+      /* ---------- Rooms ---------- */
+      section { padding: 30px 0 6px; }
+      .room-head { display: flex; align-items: baseline; margin-bottom: 6px; }
+      .room-no {
+        font-size: 14px; letter-spacing: 2px; color: var(--ink); background: var(--gold);
+        font-weight: 700; padding: 4px 10px; border-radius: 6px; margin-right: 12px; white-space: nowrap;
+      }
+      h2 {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-size: 29px; margin: 0; color: var(--gold-hi); letter-spacing: 1px;
+      }
+      .room-sub { color: var(--paper-dim); font-size: 17px; margin: 8px 0 20px; }
+
+      /* ---------- The Tower ---------- */
+      .tower { padding: 6px 0 2px; }
+      .slab-row { text-align: center; }
+      .slab {
+        display: block; margin: 0 auto 8px; width: 100%;
+        font: inherit; text-align: left; cursor: pointer;
+        background: #c99b22;
+        background: -webkit-linear-gradient(top, #f0cd60 0%, #d9a92c 55%, #b8891a 100%);
+        background: linear-gradient(to bottom, #f0cd60 0%, #d9a92c 55%, #b8891a 100%);
+        color: var(--ink); border: 1px solid #7d5c0c; border-radius: 8px;
+        padding: 12px 16px; min-height: 56px;
+        box-shadow: 0 3px 0 #6d500a;
+      }
+      .slab:active { box-shadow: 0 1px 0 #6d500a; }
+      .slab .s-in { display: flex; align-items: center; }
+      .s-num {
+        flex: 0 0 auto; width: 38px; height: 38px; line-height: 38px; text-align: center;
+        border-radius: 50%; background: var(--ink); color: var(--gold-hi);
+        font-weight: 700; font-size: 17px; margin-right: 14px;
+      }
+      .s-text { flex: 1 1 auto; min-width: 0; }
+      .s-name { display: block; font-weight: 800; font-size: 20px; letter-spacing: 0.5px; line-height: 1.25; }
+      .s-sub { display: block; font-size: 15.5px; font-weight: 600; color: #3d2f05; line-height: 1.35; margin-top: 2px; }
+      .s-chev { flex: 0 0 auto; font-size: 20px; font-weight: 700; margin-left: 10px; color: #4a3806; }
+      .badge-new {
+        display: inline-block; vertical-align: middle; margin-left: 10px;
+        background: #8f1d1d; color: #ffe9a8; font-size: 12.5px; font-weight: 800;
+        letter-spacing: 1.5px; padding: 3px 9px; border-radius: 20px; border: 1px solid #ffd75e;
+      }
+      .w1 { width: 62%; } .w2 { width: 66%; } .w3 { width: 70%; } .w4 { width: 74%; }
+      .w5 { width: 78%; } .w6 { width: 82%; } .w7 { width: 86%; } .w8 { width: 90%; }
+      .w9 { width: 95%; } .w10 { width: 100%; }
+
+      .panel {
+        margin: 0 auto 14px; background: var(--navy-2);
+        border: 2px solid var(--gold-deep); border-radius: 10px;
+        padding: 18px 20px 8px; text-align: left;
+      }
+      .panel h3 {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-size: 22px; color: var(--gold-hi); margin: 0 0 12px; letter-spacing: 0.5px;
+      }
+      .plabel { font-size: 13px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin: 14px 0 4px; font-weight: 700; }
+      .plabel:first-of-type { margin-top: 0; }
+      .pwords { font-size: 18.5px; margin: 0 0 6px; color: var(--paper); }
+      .pplain { font-size: 18.5px; margin: 0 0 6px; color: var(--paper); }
+      .pnote {
+        font-size: 16.5px; font-style: italic; color: var(--gold-hi);
+        border-top: 1px solid var(--line); padding-top: 10px; margin: 12px 0 12px;
+      }
+      .base-line { text-align: center; color: var(--paper-dim); font-size: 15px; letter-spacing: 2px; margin: 4px 0 0; text-transform: uppercase; }
+
+      /* ---------- The Crown ---------- */
+      .crown-card {
+        background: #c99b22;
+        background: -webkit-linear-gradient(top, #f4cd5a 0%, #d9a92c 60%, #bd8f1d 100%);
+        background: linear-gradient(to bottom, #f4cd5a 0%, #d9a92c 60%, #bd8f1d 100%);
+        color: var(--ink); border: 2px solid #7d5c0c; border-radius: 14px;
+        padding: 26px 26px 12px; text-align: center;
+        box-shadow: 0 4px 0 #6d500a;
+      }
+      .crown-card svg { display: block; margin: 0 auto 8px; }
+      .crown-card h3 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: 24px; margin: 0 0 12px; letter-spacing: 1px; color: #2e2103;
+      }
+      .crown-card p { font-size: 19.5px; line-height: 1.6; margin: 0 0 14px; text-align: left; }
+
+      /* ---------- Choose Your Layers ---------- */
+      blockquote.founder {
+        margin: 6px 0 10px; padding: 22px 24px;
+        background: var(--navy-2); border: 2px solid var(--gold-deep); border-radius: 12px;
+      }
+      blockquote.founder .q {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-size: 25px; line-height: 1.45; color: var(--gold-hi); display: block;
+      }
+      blockquote.founder .who { display: block; margin-top: 12px; font-size: 15px; letter-spacing: 2px; color: var(--paper-dim); text-transform: uppercase; }
+      .polished { font-size: 19px; color: var(--paper); margin: 14px 2px 22px; }
+      .proj-btns { margin-bottom: 18px; }
+      .pbtn {
+        display: block; width: 100%; font: inherit; cursor: pointer; text-align: left;
+        font-size: 18px; font-weight: 700; letter-spacing: 0.5px;
+        min-height: 54px; padding: 12px 18px; margin: 0 0 10px;
+        background: var(--navy-3); color: var(--paper);
+        border: 2px solid var(--gold-deep); border-radius: 10px;
+      }
+      .pbtn[aria-pressed="true"] { background: var(--gold); color: var(--ink); border-color: #7d5c0c; }
+      .mini-tower { margin: 4px 0 14px; }
+      .mbar {
+        margin: 0 auto 5px; padding: 7px 12px; border-radius: 6px;
+        background: #16294d; border: 1px solid #22365e; color: #5f6f8f;
+        font-size: 14.5px; font-weight: 700; letter-spacing: 0.5px; text-align: left;
+        white-space: nowrap; overflow: hidden;
+      }
+      .mbar .m-num { display: inline-block; width: 26px; color: inherit; }
+      .mbar.lit {
+        background: #c99b22;
+        background: -webkit-linear-gradient(top, #f0cd60, #d9a92c);
+        background: linear-gradient(to bottom, #f0cd60, #d9a92c);
+        color: var(--ink); border-color: #7d5c0c;
+        box-shadow: 0 0 14px rgba(217, 169, 44, 0.55);
+      }
+      .choice-line {
+        background: var(--navy-2); border: 2px solid var(--gold-deep); border-radius: 10px;
+        padding: 16px 20px; font-size: 18.5px; margin: 0 0 8px;
+      }
+      .choice-line .clabel { display: block; font-size: 13px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; font-weight: 700; margin-bottom: 6px; }
+
+      /* ---------- This Edition's Choice ---------- */
+      .honest-card {
+        background: var(--navy-2); border: 2px solid var(--gold-deep); border-radius: 12px;
+        padding: 22px 24px 10px;
+      }
+      .honest-card p { font-size: 19px; line-height: 1.6; margin: 0 0 14px; }
+      .honest-card strong { color: var(--gold-hi); }
+
+      /* ---------- Footer ---------- */
+      footer { padding: 34px 0 40px; }
+      .foot-card { border-top: 2px solid var(--gold-deep); padding-top: 20px; }
+      footer p { font-size: 16.5px; color: var(--paper-dim); line-height: 1.6; margin: 0 0 12px; }
+      footer .credit { color: var(--gold-hi); font-size: 17.5px; font-weight: 700; margin-top: 16px; }
+
+      @media (max-width: 560px) {
+        body { font-size: 17px; }
+        h1 { font-size: 29px; }
+        .definition { font-size: 18px; }
+        h2 { font-size: 24px; }
+        .s-name { font-size: 17.5px; }
+        .s-sub { font-size: 14px; }
+        .s-num { width: 32px; height: 32px; line-height: 32px; font-size: 15px; margin-right: 10px; }
+        .slab { padding: 10px 12px; }
+        .w1 { width: 78%; } .w2 { width: 81%; } .w3 { width: 84%; } .w4 { width: 86%; }
+        .w5 { width: 88%; } .w6 { width: 90%; } .w7 { width: 92%; } .w8 { width: 94%; }
+        .w9 { width: 97%; } .w10 { width: 100%; }
+        blockquote.founder .q { font-size: 21px; }
+        .crown-card p, .honest-card p { font-size: 18px; }
+        .mbar { font-size: 12.5px; padding: 6px 8px; }
+        .mbar .m-num { width: 20px; }
+      }
+      @media (min-width: 1400px) {
+        body { font-size: 21px; }
+        .wrap { max-width: 1080px; }
+        h1 { font-size: 52px; }
+        h2 { font-size: 36px; }
+        .s-name { font-size: 24px; }
+        .s-sub { font-size: 18px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header>
+        <div class="langbar" role="group" aria-label="Language">
+          <button type="button" class="lbtn" id="btn-en" aria-pressed="true">ENGLISH</button>
+          <button type="button" class="lbtn" id="btn-jp" aria-pressed="false">日本語</button>
+        </div>
+        <p class="seal">QUENNE RESEARCH INSTITUTE · LOCKED V1.1 · <span class="en">April 2026</span><span class="jp">2026年4月</span></p>
+        <h1>QUENNE<br />STACKED INTELLIGENCE</h1>
+        <p class="definition">
+          <span class="en">The ordered intelligence architecture where cognition emerges from aligned layers of physics, software, algorithms, and ethics.</span>
+          <span class="jp">物理学、ソフトウェア、アルゴリズム、そして倫理が整然と重なる層から認知が生まれる、秩序ある知性のアーキテクチャ。</span>
+        </p>
+        <div class="rule"></div>
+      </header>
+
+      <!-- ============ ROOM 1 — THE TOWER ============ -->
+      <section aria-labelledby="h-tower">
+        <div class="room-head">
+          <span class="room-no"><span class="en">ROOM 1</span><span class="jp">第1の部屋</span></span>
+          <h2 id="h-tower"><span class="en">THE TOWER</span><span class="jp">塔</span></h2>
+        </div>
+        <p class="room-sub">
+          <span class="en">Ten layers, in the poster's exact order — the crown at the top, the base at the bottom. Tap any layer to open its card.</span>
+          <span class="jp">ポスターの正確な順序で重なる十の層 ― 頂点に王冠、底に土台。層をタップすると、そのカードが開きます。</span>
+        </p>
+
+        <div class="tower" id="tower">
+          <!-- Layer slabs + panels are generated by the script below from one data table,
+               so the English and Japanese text can never drift apart. -->
+        </div>
+        <p class="base-line"><span class="en">— the base carries all —</span><span class="jp">― 土台がすべてを支える ―</span></p>
+      </section>
+
+      <div class="rule thin"></div>
+
+      <!-- ============ ROOM 2 — THE CROWN ============ -->
+      <section aria-labelledby="h-crown">
+        <div class="room-head">
+          <span class="room-no"><span class="en">ROOM 2</span><span class="jp">第2の部屋</span></span>
+          <h2 id="h-crown"><span class="en">THE CROWN</span><span class="jp">王冠</span></h2>
+        </div>
+        <p class="room-sub">
+          <span class="en">Why the human commands — the first layer, and the law of the house.</span>
+          <span class="jp">なぜ人間が指揮するのか ― 第一の層であり、この家の法。</span>
+        </p>
+        <div class="crown-card">
+          <svg width="72" height="46" viewBox="0 0 72 46" aria-hidden="true">
+            <path d="M6 38 L2 12 L20 24 L36 6 L52 24 L70 12 L66 38 Z" fill="#0a1730"/>
+            <rect x="6" y="38" width="60" height="5" fill="#0a1730"/>
+            <circle cx="36" cy="20" r="4" fill="#f4cd5a"/>
+            <circle cx="15" cy="27" r="3" fill="#f4cd5a"/>
+            <circle cx="57" cy="27" r="3" fill="#f4cd5a"/>
+          </svg>
+          <h3>HUMAN AUTHORITY</h3>
+          <p>
+            <span class="en">Nothing in this tower stands above the human. Every layer below serves; the human decides. In this house the law is lived daily: the Founder's eye is the final gate — his word opens a release, and nothing public moves without it. The crown is not a decoration. It is the oldest habit of the house.</span>
+            <span class="jp">この塔の中で、人間の上に立つものは何もない。下のすべての層は仕え、人間が決める。この家では、その法は日々生きられている。創設者の目が最後の門であり ― 彼の言葉が公開を開き、彼の言葉なくして、公のものは何も動かない。王冠は飾りではない。それはこの家の最も古い習慣である。</span>
+          </p>
+        </div>
+      </section>
+
+      <div class="rule thin"></div>
+
+      <!-- ============ ROOM 3 — CHOOSE YOUR LAYERS ============ -->
+      <section aria-labelledby="h-choose">
+        <div class="room-head">
+          <span class="room-no"><span class="en">ROOM 3</span><span class="jp">第3の部屋</span></span>
+          <h2 id="h-choose"><span class="en">CHOOSE YOUR LAYERS</span><span class="jp">層を選ぶ</span></h2>
+        </div>
+        <p class="room-sub">
+          <span class="en">The Founder's ruling, in his own words — then three projects that live by it.</span>
+          <span class="jp">創設者の裁定を、彼自身の言葉で ― そしてそれを生きる三つのプロジェクト。</span>
+        </p>
+
+        <blockquote class="founder">
+          <span class="q en">&ldquo;stacked Intelligence is only platform for project it doesn't mean you to include everything just choose&rdquo;</span>
+          <span class="q jp">「積み重ねた知性はプロジェクトのための土台にすぎない。すべてを含めなければならないという意味ではない。ただ選べばよい」</span>
+          <span class="who"><span class="en">— The Founder, in his own words</span><span class="jp">― 創設者、彼自身の言葉</span></span>
+        </blockquote>
+        <p class="polished">
+          <span class="en">The stack is a platform, not a checklist. Each project chooses only the layers it truly needs.</span>
+          <span class="jp">この積み重ねは土台であり、チェックリストではない。各プロジェクトは、本当に必要な層だけを選ぶ。</span>
+        </p>
+
+        <p class="room-sub">
+          <span class="en">Tap a project — only its chosen layers light up in the tower.</span>
+          <span class="jp">プロジェクトをタップすると、選ばれた層だけが塔の中で光ります。</span>
+        </p>
+        <div class="proj-btns">
+          <button type="button" class="pbtn" data-proj="neuro" aria-pressed="false">№ 130 NEUROMORPHIC SYSTEM FABRIC</button>
+          <button type="button" class="pbtn" data-proj="heat" aria-pressed="false"><span class="en">HEAT HARVEST № 127</span><span class="jp">HEAT HARVEST № 127</span></button>
+          <button type="button" class="pbtn" data-proj="web" aria-pressed="true"><span class="en">THIS WEB EDITION</span><span class="jp">このウェブ版</span></button>
+        </div>
+
+        <div class="mini-tower" id="mini-tower" aria-hidden="true"><!-- bars generated by script --></div>
+
+        <div class="choice-line" id="line-neuro" hidden>
+          <span class="clabel"><span class="en">Its choice</span><span class="jp">その選択</span></span>
+          <span class="en">Chose the Neuromorphic layer as its main layer, with Smart Connectivity as its door — a sleeping mesh that wakes only when an event touches it.</span>
+          <span class="jp">主たる層としてニューロモーフィック層を選び、その扉として Smart Connectivity を選んだ ― 出来事が触れたときにだけ目覚める、眠る網（メッシュ）。</span>
+        </div>
+        <div class="choice-line" id="line-heat" hidden>
+          <span class="clabel"><span class="en">Its choice</span><span class="jp">その選択</span></span>
+          <span class="en">Chose the Thermal layer — a data center's waste heat, held inside its limit and given to a town — carried to every screen by Smart Connectivity.</span>
+          <span class="jp">熱の層を選んだ ― データセンターの廃熱を、その上限の中に保ち、町へ届ける ― Smart Connectivity がすべての画面へ運ぶ。</span>
+        </div>
+        <div class="choice-line" id="line-web">
+          <span class="clabel"><span class="en">Its choice</span><span class="jp">その選択</span></span>
+          <span class="en">This page itself: it stands on Smart Connectivity, its door to every device, and Cross-Platform Abstraction, so one edition opens on phone, computer, big TV, and an old iPad.</span>
+          <span class="jp">このページ自体：Smart Connectivity の上に立ち ― それがあらゆる機器への扉 ― そして Cross-Platform Abstraction の上に立つ。ゆえに一つの版が、スマートフォン、コンピューター、大型テレビ、そして古い iPad でも開く。</span>
+        </div>
+      </section>
+
+      <div class="rule thin"></div>
+
+      <!-- ============ ROOM 4 — THIS EDITION'S CHOICE ============ -->
+      <section aria-labelledby="h-edition">
+        <div class="room-head">
+          <span class="room-no"><span class="en">ROOM 4</span><span class="jp">第4の部屋</span></span>
+          <h2 id="h-edition"><span class="en">THIS EDITION'S CHOICE</span><span class="jp">この版の選択</span></h2>
+        </div>
+        <p class="room-sub">
+          <span class="en">What this page itself stands on — stated plainly.</span>
+          <span class="jp">このページ自体が何の上に立つのか ― 率直に述べる。</span>
+        </p>
+        <div class="honest-card">
+          <p>
+            <span class="en">This web edition stands on two layers as its machinery: <strong>SMART CONNECTIVITY</strong> — its door to every device, on a strong line or a weak one; and <strong>CROSS-PLATFORM ABSTRACTION</strong> — one edition, every screen. The other eight layers are this edition's content, not its machinery: it presents them; it does not claim to run on them.</span>
+            <span class="jp">このウェブ版は、仕組みとして二つの層の上に立つ：<strong>SMART CONNECTIVITY</strong> ― 強い回線でも弱い回線でも、あらゆる機器への扉。そして <strong>CROSS-PLATFORM ABSTRACTION</strong> ― 一つの版、あらゆる画面。他の八つの層は、この版の仕組みではなく、その内容である。この版はそれらを紹介するが、その上で動いているとは主張しない。</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ FOOTER — HONEST STANDING ============ -->
+      <footer>
+        <div class="foot-card">
+          <p>
+            <span class="en">QUENNE STACKED INTELLIGENCE is an architecture design study — LOCKED V1.1, April 2026, QUENNE Research Institute. No layer's hardware has been built, run, or measured. Where the poster is silent, this edition says so: the inner working is the Founder's to teach.</span>
+            <span class="jp">QUENNE STACKED INTELLIGENCE はアーキテクチャの設計研究である ― 固定版 V1.1、2026年4月、QUENNE研究所。いずれの層のハードウェアも、作られても、動かされても、測られてもいない。ポスターが沈黙するところでは、この版はそう明言する。内側の仕組みは、創設者が教えるものである。</span>
+          </p>
+          <p class="credit">
+            <span class="en">Nick Santiago, Founder, QUENNE Initiative · Asaka City, Saitama, Japan</span>
+            <span class="jp">Nick Santiago、創設者、QUENNE Initiative ・ 日本・埼玉県朝霞市</span>
+          </p>
+        </div>
+      </footer>
+
+    </div>
+
+    <script>
+      /* ============ Layer data — the poster's words only, EN + JP ============ */
+      var TEACH_EN = "The poster names it; its inner working is the Founder's to teach.";
+      var TEACH_JP = "ポスターはその名を示すのみ。その内側の仕組みは、創設者が教えるものです。";
+
+      var LAYERS = [
+        { n: 1, name: "HUMAN AUTHORITY", isNew: false,
+          subEn: "", subJp: "",
+          noSubEn: "No words are printed beneath this name on the poster.",
+          noSubJp: "ポスターでは、この名の下に言葉は記されていません。",
+          plainEn: "The top of the tower. A human stands above every layer of machine intelligence — nothing in the stack stands higher.",
+          plainJp: "塔の頂点。人間は機械知性のすべての層の上に立つ ― この積み重ねの中で、人間より高いものは何もない。",
+          noteEn: TEACH_EN, noteJp: TEACH_JP },
+        { n: 2, name: "TRIAD AI", isNew: false,
+          subEn: "Michael · Gabriel · Rafael — Ethical · Strategic · Protective Intelligence",
+          subJp: "ミカエル・ガブリエル・ラファエル ― 倫理的・戦略的・防護的な知性",
+          plainEn: "Three intelligences standing as one: Michael, Gabriel, and Rafael — ethical, strategic, and protective in kind.",
+          plainJp: "ひとつとなって立つ三つの知性：ミカエル、ガブリエル、ラファエル ― 倫理的、戦略的、防護的な性質を持つ。",
+          noteEn: TEACH_EN + " How the three divide the work is not printed.",
+          noteJp: TEACH_JP + "三者がどのように仕事を分けるかは、記されていません。" },
+        { n: 3, name: "NUCLEAR INTELLIGENCE (QNI)", isNew: true,
+          subEn: "Governed Nuclear Domain Intelligence",
+          subJp: "統治された原子力領域の知性",
+          plainEn: "Intelligence for the nuclear domain — and the word Governed stands first: it is kept under rule and authority, not loose.",
+          plainJp: "原子力領域のための知性 ― そして「統治された（Governed）」という言葉が最初に立つ。それは放任ではなく、規則と権威のもとに置かれている。",
+          noteEn: TEACH_EN, noteJp: TEACH_JP },
+        { n: 4, name: "ATOMIC FUSION ALGORITHM", isNew: false,
+          subEn: "Multi-Model Cognitive Fusion Engine",
+          subJp: "複数モデル認知融合エンジン",
+          plainEn: "An engine that fuses — joins together — the thinking of many models into one mind's work.",
+          plainJp: "多くのモデルの思考を融合 ― ひとつに結び合わせ ― ひとつの心の働きにするエンジン。",
+          noteEn: "How the fusion is done inside is not printed.",
+          noteJp: "融合が内側でどのように行われるかは、記されていません。" },
+        { n: 5, name: "BOOSTER FUSION ALGORITHM", isNew: false,
+          subEn: "Adaptive Performance & Capability Scaling",
+          subJp: "適応型の性能・能力スケーリング",
+          plainEn: "This layer adapts — it scales performance and capability up or down to fit the need, like a booster that gives more push when the climb demands it.",
+          plainJp: "この層は適応する ― 必要に合わせて性能と能力を上下に調整する。登りが求めるときに、より強い推進力を与えるブースターのように。",
+          noteEn: "The measure it uses is not printed.",
+          noteJp: "その調整に使う物差しは、記されていません。" },
+        { n: 6, name: "QUANTUM ALGORITHM LAYER", isNew: false,
+          subEn: "Quantum-Inspired Optimization & Search",
+          subJp: "量子に着想を得た最適化と探索",
+          plainEn: "The layer that searches and finds the best answer, working in a quantum-inspired way. The poster says inspired — it does not claim quantum hardware.",
+          plainJp: "最良の答えを探し、見つける層。量子に着想を得た方法で働く。ポスターは「着想を得た」と言う ― 量子ハードウェアを主張してはいない。",
+          noteEn: "", noteJp: "" },
+        { n: 7, name: "NEUROMORPHIC SYSTEM FABRIC", isNew: false,
+          subEn: "Event-Driven Brain-Inspired Compute Mesh",
+          subJp: "イベント駆動・脳に着想を得た計算メッシュ",
+          plainEn: "A mesh of computing woven like a fabric, inspired by the brain, that works when an event happens — it answers happenings, the way a brain answers a touch or a sound.",
+          plainJp: "布のように織られた計算の網（メッシュ）。脳に着想を得て、出来事が起きたときに働く ― 脳が触覚や音に反応するように、出来事に応える。",
+          noteEn: "", noteJp: "" },
+        { n: 8, name: "THERMAL CONTROL ALGORITHM", isNew: false,
+          subEn: "Temperature-Constrained Accelerative Intelligence",
+          subJp: "温度制約のもとで加速する知性",
+          plainEn: "Intelligence that speeds work up — acceleration — while staying inside a temperature limit. Heat is its boundary; it goes fast without burning.",
+          plainJp: "温度の上限の中にとどまりながら、仕事を速める ― 加速する ― 知性。熱がその境界であり、燃えることなく速く進む。",
+          noteEn: "", noteJp: "" },
+        { n: 9, name: "SMART CONNECTIVITY", isNew: false,
+          subEn: "6G · Edge · Mesh Networks",
+          subJp: "6G・エッジ・メッシュネットワーク",
+          plainEn: "The layer that connects — by 6G, by edge computing close to the user, and by mesh networks where devices pass the signal hand to hand.",
+          plainJp: "つなぐ層 ― 6Gによって、利用者の近くで処理するエッジコンピューティングによって、そして機器同士が手から手へ信号を渡すメッシュネットワークによって。",
+          noteEn: "", noteJp: "" },
+        { n: 10, name: "CROSS-PLATFORM ABSTRACTION", isNew: false,
+          subEn: "ARM · x86 · RISC-V · Cloud",
+          subJp: "ARM・x86・RISC-V・クラウド",
+          plainEn: "The base of the tower: the layer that lets everything above it run anywhere — across the ARM, x86, and RISC-V chip families, and in the cloud — so the stack is not trapped on one kind of machine.",
+          plainJp: "塔の土台。その上にあるすべてを、どこでも動かせるようにする層 ― ARM、x86、RISC-Vのチップ群、そしてクラウドにわたって ― 積み重ねが一種類の機械に閉じ込められないように。",
+          noteEn: "", noteJp: "" }
+      ];
+
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+      function dual(en, jp) {
+        return '<span class="en">' + esc(en) + '</span><span class="jp">' + esc(jp) + '</span>';
+      }
+
+      /* ============ Build the tower ============ */
+      var tower = document.getElementById("tower");
+      var html = "";
+      for (var i = 0; i < LAYERS.length; i++) {
+        var L = LAYERS[i];
+        var badge = L.isNew ? '<span class="badge-new">' + dual("NEW LAYER", "新しい層") + '</span>' : "";
+        var subLine = L.subEn
+          ? '<span class="s-sub">' + dual(L.subEn, L.subJp) + '</span>'
+          : '';
+        html += '<div class="slab-row">'
+          + '<button type="button" class="slab w' + L.n + '" id="slab-' + L.n + '" aria-expanded="false" aria-controls="panel-' + L.n + '">'
+          + '<span class="s-in"><span class="s-num">' + L.n + '</span>'
+          + '<span class="s-text"><span class="s-name">' + esc(L.name) + badge + '</span>' + subLine + '</span>'
+          + '<span class="s-chev" id="chev-' + L.n + '">▸</span></span></button></div>';
+
+        var words = L.subEn
+          ? dual(L.subEn, L.subJp)
+          : dual(L.noSubEn, L.noSubJp);
+        var note = L.noteEn
+          ? '<p class="pnote">' + dual(L.noteEn, L.noteJp) + '</p>'
+          : "";
+        html += '<div class="panel" id="panel-' + L.n + '" hidden>'
+          + '<h3>' + L.n + '. ' + esc(L.name) + '</h3>'
+          + '<p class="plabel">' + dual("The poster's words", "ポスターの言葉") + '</p>'
+          + '<p class="pwords">' + words + '</p>'
+          + '<p class="plabel">' + dual("In plain words", "やさしい言葉で") + '</p>'
+          + '<p class="pplain">' + dual(L.plainEn, L.plainJp) + '</p>'
+          + note
+          + '</div>';
+      }
+      tower.innerHTML = html;
+
+      /* Accordion: one card open at a time; layer 1 starts open. */
+      var openN = 0;
+      function setOpen(n) {
+        for (var j = 1; j <= 10; j++) {
+          var p = document.getElementById("panel-" + j);
+          var s = document.getElementById("slab-" + j);
+          var c = document.getElementById("chev-" + j);
+          var isOpen = (j === n);
+          if (isOpen) { p.removeAttribute("hidden"); } else { p.setAttribute("hidden", ""); }
+          s.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          c.innerHTML = isOpen ? "▾" : "▸";
+        }
+        openN = n;
+      }
+      for (var k = 1; k <= 10; k++) {
+        (function (n) {
+          document.getElementById("slab-" + n).addEventListener("click", function () {
+            setOpen(openN === n ? 0 : n);
+          });
+        })(k);
+      }
+      setOpen(1);
+
+      /* ============ Mini tower (Room 3) ============ */
+      var mini = document.getElementById("mini-tower");
+      var mhtml = "";
+      for (var m = 0; m < LAYERS.length; m++) {
+        var ML = LAYERS[m];
+        mhtml += '<div class="mbar w' + ML.n + '" id="mbar-' + ML.n + '"><span class="m-num">' + ML.n + '</span>' + esc(ML.name) + '</div>';
+      }
+      mini.innerHTML = mhtml;
+
+      var PROJECTS = { neuro: [7, 9], heat: [8, 9], web: [9, 10] };
+      function choose(key) {
+        var lit = PROJECTS[key];
+        for (var b = 1; b <= 10; b++) {
+          var bar = document.getElementById("mbar-" + b);
+          var on = false;
+          for (var q = 0; q < lit.length; q++) { if (lit[q] === b) { on = true; } }
+          bar.className = "mbar w" + b + (on ? " lit" : "");
+        }
+        var keys = ["neuro", "heat", "web"];
+        for (var t = 0; t < keys.length; t++) {
+          var line = document.getElementById("line-" + keys[t]);
+          if (keys[t] === key) { line.removeAttribute("hidden"); } else { line.setAttribute("hidden", ""); }
+        }
+        var btns = document.querySelectorAll(".pbtn");
+        for (var u = 0; u < btns.length; u++) {
+          btns[u].setAttribute("aria-pressed", btns[u].getAttribute("data-proj") === key ? "true" : "false");
+        }
+      }
+      var pbtns = document.querySelectorAll(".pbtn");
+      for (var v = 0; v < pbtns.length; v++) {
+        pbtns[v].addEventListener("click", function () { choose(this.getAttribute("data-proj")); });
+      }
+      choose("web");
+
+      /* ============ Language switch ============ */
+      var btnEn = document.getElementById("btn-en");
+      var btnJp = document.getElementById("btn-jp");
+      function setLang(jp) {
+        if (jp) { document.body.className += " lang-jp"; document.documentElement.setAttribute("lang", "ja"); }
+        else { document.body.className = document.body.className.replace(/ ?lang-jp/g, ""); document.documentElement.setAttribute("lang", "en"); }
+        btnEn.setAttribute("aria-pressed", jp ? "false" : "true");
+        btnJp.setAttribute("aria-pressed", jp ? "true" : "false");
+      }
+      btnEn.addEventListener("click", function () { setLang(false); });
+      btnJp.addEventListener("click", function () { setLang(true); });
+    </script>
+  </body>
+</html>
