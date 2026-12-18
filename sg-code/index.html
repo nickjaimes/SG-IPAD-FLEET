@@ -90,6 +90,24 @@
     box-shadow:0 10px 34px rgba(0,0,0,.5);
   }
   .codetile canvas{display:block;width:100%;height:auto;}
+  .codetile.tappable{cursor:pointer;}
+  .codetile.tappable:active{outline:4px solid var(--gold);outline-offset:3px;}
+  .codetile.tappable:focus-visible{outline:4px solid var(--gold);outline-offset:3px;}
+  .taphint{text-align:center;font-size:19px;font-weight:700;color:var(--gold);margin:12px 0 0;}
+  .tapzone{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+    width:100%;min-height:190px;margin-top:16px;padding:26px 18px;cursor:pointer;text-align:center;
+    background:var(--navy3);color:var(--ink);border:3px dashed var(--gold);border-radius:20px;
+  }
+  .tapzone:active{background:#1a3568;}
+  .tapzone:focus-visible{outline:4px solid var(--gold);outline-offset:2px;}
+  .tapzone .tzbig{font-size:26px;font-weight:800;color:var(--gold);line-height:1.3;}
+  .tapzone .tzsub{font-size:18px;color:var(--ink-dim);line-height:1.45;}
+  .pickedwrap{display:none;margin-top:16px;}
+  .pickedwrap.on{display:block;}
+  .pickedwrap .pickedlabel{font-size:17px;color:var(--ink-dim);text-align:center;margin:0 0 8px;}
+  .pickedimg{display:block;width:100%;max-width:430px;height:auto;margin:0 auto;border-radius:14px;border:2px solid #33508f;cursor:pointer;background:#fff;}
+  .pickedimg:active{outline:4px solid var(--gold);outline-offset:2px;}
   .sealfp{font-size:16px;color:var(--ink-dim);text-align:center;word-break:break-all;margin:10px 0 2px;}
   .sealfp b{color:var(--gold);}
   .btnrow{display:grid;gap:12px;margin-top:14px;}
@@ -128,6 +146,19 @@
   .lockbadge.on{display:block;}
   .pwbox{display:none;margin-top:8px;}
   .pwbox.on{display:block;}
+  @media(min-width:620px){.doors .door.wide{grid-column:1/-1;min-height:130px;}}
+  .road{background:var(--card);border:1px solid #27407c;border-radius:18px;padding:20px;margin-top:22px;}
+  .road>h3{margin:0 0 8px;font-size:24px;color:var(--gold);}
+  .road p{font-size:18px;margin:8px 0;}
+  .road .honest{color:#ffe9a8;}
+  .fileinfo{font-size:18px;font-weight:600;margin-top:10px;word-break:break-word;}
+  .bar{height:16px;background:#0a1836;border:1px solid #33508f;border-radius:99px;overflow:hidden;margin-top:10px;display:none;}
+  .bar.on{display:block;}
+  .bar>i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s;}
+  .streamwrap{display:none;margin-top:16px;}
+  .streamwrap.on{display:block;}
+  .streamwrap .codetile{margin-top:0;}
+  .sizes{font-size:20px;font-weight:700;color:var(--gold);margin-top:10px;}
   .foot{margin-top:34px;font-size:15px;color:var(--ink-dim);text-align:center;}
   .hiddenfile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;}
 </style>
@@ -159,6 +190,11 @@
         <span class="dtitle" data-i18n="readTitle">READ A CODE</span>
         <span class="ddesc" data-i18n="readDesc">Point the camera at an SG CODE, or pick a photo of one, and learn if its seal is true.</span>
         <span class="go" data-i18n="openGo2">Open →</span>
+      </button>
+      <button class="door wide" id="doorSend" type="button">
+        <span class="dtitle" data-i18n="sendTitle">SEND A FILE</span>
+        <span class="ddesc" data-i18n="sendDesc">Send a small file by light, screen to camera — or lock a big file with a password and send it by any road, its seal travelling as an SG CODE.</span>
+        <span class="go" data-i18n="openGo3">Open →</span>
       </button>
     </div>
     <div class="facts">
@@ -198,7 +234,12 @@
     <div class="msg" id="mkMsg" role="status"></div>
 
     <div id="mkResult" style="display:none">
-      <div class="codetile"><canvas id="mkCanvas" width="854" height="854"></canvas></div>
+      <div class="codetile tappable" id="mkTile" role="button" tabindex="0" data-i18n-aria="tapCodeAria" aria-label="Tap this code to read it"><canvas id="mkCanvas" width="854" height="854"></canvas></div>
+      <p class="taphint" data-i18n="tapCodeHint">👆 Tap the code above to read it back — it checks its own seal at once.</p>
+      <div class="verdict" id="mkVerdict">
+        <div class="vbig" id="mkVerdictBig"></div>
+        <div class="vsub" id="mkVerdictSub"></div>
+      </div>
       <p class="sealfp"><span data-i18n="sealFp">Seal fingerprint</span>: <b id="mkSealFp"></b></p>
       <div class="btnrow">
         <button class="bigbtn" id="mkSave" type="button" data-i18n="saveImg">SAVE IMAGE (PNG)</button>
@@ -213,6 +254,16 @@
   <section class="view" id="viewRead">
     <button class="backbtn" data-back type="button" data-i18n="back2">← Back</button>
     <h2 class="vtitle" data-i18n="readTitle2">Read an SG CODE</h2>
+
+    <button class="tapzone" id="rdTapZone" type="button">
+      <span class="tzbig" data-i18n="tapZoneBig">👆 TAP HERE — READ A CODE ON THIS PHONE</span>
+      <span class="tzsub" data-i18n="tapZoneSub">Saw a code in a photo, a screenshot, or a chat? Tap here, tap that picture — it reads and checks the seal by itself. You can also paste a copied code picture here.</span>
+    </button>
+
+    <div class="pickedwrap" id="rdPickedWrap">
+      <p class="pickedlabel" data-i18n="pickedLabel">Your code picture — tap it to read it again:</p>
+      <img class="pickedimg" id="rdPickedImg" alt="The SG CODE picture you picked" />
+    </div>
 
     <button class="bigbtn" id="rdCamBtn" type="button" data-i18n="camStart">USE THE CAMERA</button>
     <div class="cambox" id="camBox">
@@ -243,7 +294,121 @@
         <button class="bigbtn" id="rdOpen" type="button" style="display:none" data-i18n="openLink">OPEN THE LINK</button>
         <button class="ghostbtn" id="rdCopy" type="button" data-i18n="copyText">COPY THE WORDS</button>
       </div>
-      <p class="sealfp"><span data-i18n="sealFp2">Seal fingerprint</span>: <b id="rdSealFp"></b></p>
+      <p class="sealfp" id="rdSealLine"><span data-i18n="sealFp2">Seal fingerprint</span>: <b id="rdSealFp"></b></p>
+    </div>
+  </section>
+
+  <!-- SEND A FILE -->
+  <section class="view" id="viewSend">
+    <button class="backbtn" data-back type="button" data-i18n="back3">← Back</button>
+    <h2 class="vtitle" data-i18n="sendTitle2">Send a File</h2>
+    <p style="font-size:19px" data-i18n="sfIntro">Two roads. The Light Road carries a small file from screen to camera, with no network at all. The Big File Road locks any bigger file with a password; you send the locked copy by any road you like, and its seal travels as a small SG CODE.</p>
+
+    <!-- PHOTONIC KITCHEN -->
+    <div class="road">
+      <h3 data-i18n="ktTitle">🍳 THE PHOTONIC KITCHEN — for video</h3>
+      <p data-i18n="ktP">Pick a video and the Kitchen cooks a lighter travelling copy: smaller picture, gentle compression, quality kept for viewing. Your original is never touched — the master stays home, the light copy travels.</p>
+      <p class="honest" data-i18n="ktHonest">Honest words: cooking plays the video through once on this device, so it takes about as long as the video itself — and a copy can only shrink so far. If this browser cannot cook, the Kitchen says so plainly, and your video can still travel the Big File Road as it is.</p>
+      <button class="ghostbtn" id="ktPickBtn" type="button" data-i18n="ktPick">PICK A VIDEO</button>
+      <input class="hiddenfile" type="file" id="ktFile" accept="video/*" />
+      <div class="fileinfo" id="ktInfo" data-i18n="fileNone">No file picked yet.</div>
+      <button class="bigbtn" id="ktCook" type="button" style="display:none" data-i18n="ktCook">COOK THE LIGHT COPY</button>
+      <div class="msg" id="ktMsg" role="status"></div>
+      <div id="ktResult" style="display:none">
+        <div class="sizes" id="ktSizes"></div>
+        <div class="btnrow">
+          <button class="bigbtn" id="ktSave" type="button" data-i18n="ktSave">SAVE THE LIGHT COPY</button>
+          <button class="ghostbtn" id="ktUseLight" type="button" data-i18n="ktUseLight">SEND IT BY THE LIGHT ROAD ↓</button>
+        </div>
+        <button class="ghostbtn" id="ktUseBig" type="button" data-i18n="ktUseBig">SEND IT BY THE BIG FILE ROAD ↓</button>
+        <div class="msg" id="ktUseMsg" role="status"></div>
+      </div>
+      <video id="ktVideo" playsinline muted style="display:none"></video>
+      <canvas id="ktCanvas" style="display:none"></canvas>
+    </div>
+
+    <!-- LIGHT ROAD -->
+    <div class="road">
+      <h3 data-i18n="lrTitle">☀️ THE LIGHT ROAD (Photonic)</h3>
+      <p data-i18n="lrP">For a small file — up to about 40 KB (a small photo or a short document). The sender's screen flashes the file as a stream of SG CODEs; the receiver's camera watches and gathers the pieces. Extra repair frames (a fountain) and the endless loop heal any piece the camera misses. At the end, the whole file's SHA-256 seal is checked before anything is saved.</p>
+      <p class="honest" data-i18n="lrHonest">Honest words: the light road is for small files and takes time — light carries it, patience moves it. Keep the sender's screen bright and awake while it streams.</p>
+
+      <label class="flabel" data-i18n="lrSendLabel">Send by light</label>
+      <button class="ghostbtn" id="lrsPickBtn" type="button" data-i18n="lrPick">PICK A SMALL FILE</button>
+      <input class="hiddenfile" type="file" id="lrsFile" />
+      <div class="fileinfo" id="lrsInfo" data-i18n="fileNone2">No file picked yet.</div>
+      <div class="msg" id="lrsMsg" role="status"></div>
+      <button class="bigbtn" id="lrsStart" type="button" style="display:none" data-i18n="lrStart">START THE LIGHT STREAM</button>
+      <div class="streamwrap" id="lrsWrap">
+        <div class="codetile"><canvas id="lrsCanvas" width="854" height="854"></canvas></div>
+        <div class="fileinfo" id="lrsFrameInfo" style="text-align:center"></div>
+      </div>
+
+      <label class="flabel" data-i18n="lrRecvTitle">Receive by light</label>
+      <button class="bigbtn" id="lrrCamBtn" type="button" data-i18n="lrCamStart">WATCH WITH THE CAMERA</button>
+      <div class="cambox" id="lrrCamBox">
+        <video id="lrrVideo" playsinline muted></video>
+        <div class="guide"></div>
+      </div>
+      <div class="msg" id="lrrMsg" role="status"></div>
+      <div class="bar" id="lrrBar"><i id="lrrBarFill"></i></div>
+      <div class="fileinfo" id="lrrProgress"></div>
+      <div class="verdict" id="lrrVerdict">
+        <div class="vbig" id="lrrVerdictBig"></div>
+        <div class="vsub" id="lrrVerdictSub"></div>
+      </div>
+      <button class="bigbtn" id="lrrSave" type="button" style="display:none" data-i18n="lrSave">SAVE THE FILE</button>
+    </div>
+
+    <!-- BIG FILE ROAD -->
+    <div class="road">
+      <h3 data-i18n="bgTitle">🛡 THE BIG FILE ROAD (Guardian)</h3>
+      <p data-i18n="bgP">For any bigger file. The file is scrambled on this device with your password (AES-256). Send the locked copy by any road — Drive, Messenger, email. Its SG CODE carries the file's seal and size: the receiver checks the seal BEFORE the password is asked, so a touched file is refused at the door.</p>
+
+      <label class="flabel" data-i18n="bgSendLabel">Lock a file to send</label>
+      <button class="ghostbtn" id="bgsPickBtn" type="button" data-i18n="bgPick">PICK A FILE TO LOCK</button>
+      <input class="hiddenfile" type="file" id="bgsFile" />
+      <div class="fileinfo" id="bgsInfo" data-i18n="fileNone3">No file picked yet.</div>
+      <label class="flabel" for="bgsPw" data-i18n="bgPwLabel">Password for this file</label>
+      <input type="password" id="bgsPw" autocomplete="new-password" data-i18n-ph="pwPh2" placeholder="Leave empty for an open code" />
+      <div class="warn" id="bgsPwWarn" data-i18n="pwWarn2">A locked file can only be opened with this password. If the password is lost, the file can never be opened again — there is no way to recover it. Keep it safe.</div>
+      <button class="bigbtn" id="bgsLock" type="button" style="display:none" data-i18n="bgLock">LOCK IT &amp; MAKE ITS CODE</button>
+      <div class="msg" id="bgsMsg" role="status"></div>
+      <div id="bgsResult" style="display:none">
+        <div class="codetile"><canvas id="bgsCanvas" width="854" height="854"></canvas></div>
+        <p class="sealfp"><span data-i18n="sealFp3">Seal fingerprint</span>: <b id="bgsSealFp"></b></p>
+        <div class="btnrow">
+          <button class="bigbtn" id="bgsSaveLocked" type="button" data-i18n="bgSaveLocked">SAVE THE LOCKED FILE</button>
+          <button class="ghostbtn" id="bgsShareLocked" type="button" data-i18n="bgShareLocked">SHARE THE LOCKED FILE</button>
+        </div>
+        <button class="ghostbtn" id="bgsSaveCode" type="button" data-i18n="bgSaveCode">SAVE THE CODE PICTURE</button>
+        <p class="msg" id="bgsShareMsg" role="status"></p>
+      </div>
+
+      <label class="flabel" data-i18n="bgrTitle">Receive a locked file</label>
+      <button class="ghostbtn" id="bgrPickBtn" type="button" data-i18n="bgrPick">PICK THE LOCKED FILE YOU RECEIVED</button>
+      <input class="hiddenfile" type="file" id="bgrFile" />
+      <div class="fileinfo" id="bgrInfo"></div>
+      <button class="ghostbtn" id="bgrPhotoBtn" type="button" data-i18n="bgrReadPhoto">READ ITS CODE FROM A PHOTO</button>
+      <input class="hiddenfile" type="file" id="bgrPhoto" accept="image/*" />
+      <button class="ghostbtn" id="bgrCamBtn" type="button" data-i18n="bgrCam">READ ITS CODE WITH THE CAMERA</button>
+      <div class="cambox" id="bgrCamBox">
+        <video id="bgrVideo" playsinline muted></video>
+        <div class="guide"></div>
+      </div>
+      <div class="msg" id="bgrMsg" role="status"></div>
+      <div class="fileinfo" id="bgrCodeInfo"></div>
+      <button class="bigbtn" id="bgrCheck" type="button" style="display:none" data-i18n="bgrCheck">CHECK THE SEAL</button>
+      <div class="verdict" id="bgrVerdict">
+        <div class="vbig" id="bgrVerdictBig"></div>
+        <div class="vsub" id="bgrVerdictSub"></div>
+      </div>
+      <div class="pwbox" id="bgrPwBox">
+        <label class="flabel" for="bgrPw" data-i18n="bgrPwLabel">Password for this file:</label>
+        <input type="password" id="bgrPw" autocomplete="off" />
+        <button class="bigbtn" id="bgrUnlock" type="button" data-i18n="bgrUnlock">UNLOCK &amp; SAVE THE TRUE FILE</button>
+        <div class="msg" id="bgrPwMsg" role="status"></div>
+      </div>
     </div>
   </section>
 
@@ -404,53 +569,87 @@ function rsCorrect(msgIn, nsym){
     ORDER.forEach(([r,c],i)=>{ m[r][c]= bits[i]||0; });
     return m;
   }
-  function checkFinders(m){
-    let ok=0;
-    for (const [fr,fc] of FINDERS){
+  function finderCounts(m){
+    return FINDERS.map(([fr,fc])=>{
       let match=0;
       for (let dr=0;dr<7;dr++) for (let dc=0;dc<7;dc++) if (m[fr+dr][fc+dc]===finderVal(dr,dc)) match++;
-      if (match>=44) ok++;
-    }
-    return ok;
+      return match;
+    });
+  }
+  function checkFinders(m){
+    return finderCounts(m).filter(x=>x>=44).length;
   }
   function rotate(m){
     const n=GRID, out=Array.from({length:n},()=>new Array(n).fill(0));
     for (let r=0;r<n;r++) for (let c=0;c<n;c++) out[c][n-1-r]=m[r][c];
     return out;
   }
+  // Which corner of the ORIGINAL picture a finder sits on, after the matrix
+  // was rotated `rot` times to line up: undo the rotations on its centre.
+  function cornerNameFor(finderIdx, rot){
+    const centres=[[3,3],[3,GRID-4],[GRID-4,3]];
+    let [r,c]=centres[finderIdx];
+    for (let k=0;k<rot;k++){ const nr=GRID-1-c, nc=r; r=nr; c=nc; }
+    if (r<GRID/2) return c<GRID/2 ? 'TL' : 'TR';
+    return c<GRID/2 ? 'BL' : 'BR';
+  }
+  async function decodeMatrix(m, sha256){
+    const bits=[];
+    for (const [r,c] of ORDER) bits.push(m[r][c]);
+    const bytes=[];
+    for (let i=0;i+8<=bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; bytes.push(b); }
+    const data = blocksToBytes(bytes);
+    if (!data) return {status:'damaged'};
+    if (data[0]!==0x53||data[1]!==0x47||data[2]!==1) return {status:'damaged'};
+    const locked = (data[3]&1)===1;
+    const len = (data[4]<<8)|data[5];
+    if (len>MAX_BLOB) return {status:'damaged'};
+    const seal = data.subarray(HEADER_LEN, HEADER_LEN+SEAL_LEN);
+    const blob = data.subarray(HEADER_LEN+SEAL_LEN, HEADER_LEN+SEAL_LEN+len);
+    const digest = new Uint8Array(await sha256(blob));
+    let same = digest.length===seal.length;
+    if (same) for (let i=0;i<seal.length;i++) if (digest[i]!==seal[i]) same=false;
+    if (!same) return {status:'seal-broken'};
+    return {status:'ok', locked, blob: new Uint8Array(blob), seal: new Uint8Array(seal)};
+  }
   // matrix -> {status:'ok', locked, blob, seal} | {status:'seal-broken'} | {status:'damaged'} | {status:'not-sg'}
+  // TWO-FINDER RESCUE: if exactly two corner marks pass strongly (>=44/49),
+  // the grid is still known — 53x53, and the third corner mark sits at the
+  // one remaining corner. Restore that mark's pattern and let Reed-Solomon
+  // and the SHA-256 seal judge the result: a wrong guess fails the seal and
+  // comes back 'seal-broken' or 'damaged' (with weakCorner naming the corner
+  // in the original picture) — words are never guessed.
   async function matrixToPacket(m0, sha256){
-    let m=m0;
+    let m=m0, rescueFail=null;
     for (let rot=0;rot<4;rot++){
-      if (checkFinders(m)===3){
-        const bits=[];
-        for (const [r,c] of ORDER) bits.push(m[r][c]);
-        const bytes=[];
-        for (let i=0;i+8<=bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; bytes.push(b); }
-        const data = blocksToBytes(bytes);
-        if (!data) return {status:'damaged'};
-        if (data[0]!==0x53||data[1]!==0x47||data[2]!==1) return {status:'damaged'};
-        const locked = (data[3]&1)===1;
-        const len = (data[4]<<8)|data[5];
-        if (len>MAX_BLOB) return {status:'damaged'};
-        const seal = data.subarray(HEADER_LEN, HEADER_LEN+SEAL_LEN);
-        const blob = data.subarray(HEADER_LEN+SEAL_LEN, HEADER_LEN+SEAL_LEN+len);
-        const digest = new Uint8Array(await sha256(blob));
-        let same = digest.length===seal.length;
-        if (same) for (let i=0;i<seal.length;i++) if (digest[i]!==seal[i]) same=false;
-        if (!same) return {status:'seal-broken'};
-        return {status:'ok', locked, blob: new Uint8Array(blob), seal: new Uint8Array(seal)};
+      const counts = finderCounts(m);
+      const nPass = counts.filter(x=>x>=44).length;
+      if (nPass===3){
+        return await decodeMatrix(m, sha256);
+      }
+      if (nPass===2){
+        const weakIdx = counts.findIndex(x=>x<44);
+        const corner = cornerNameFor(weakIdx, rot);
+        const rescued = m.map(row=>row.slice());
+        const [fr,fc] = FINDERS[weakIdx];
+        for (let dr=0;dr<7;dr++) for (let dc=0;dc<7;dc++) rescued[fr+dr][fc+dc]=finderVal(dr,dc);
+        const res = await decodeMatrix(rescued, sha256);
+        if (res.status==='ok'){ res.rescued=true; res.weakCorner=corner; return res; }
+        if (res.status==='seal-broken'){ res.weakCorner=corner; return res; }
+        if (!rescueFail) rescueFail={status:'damaged', weakCorner:corner, rescueFailed:true};
       }
       m = rotate(m);
     }
+    if (rescueFail) return rescueFail;
     return {status:'not-sg'};
   }
     return {GRID, QUIET, MAX_BLOB, MAX_TEXT_UNLOCKED, MAX_TEXT_LOCKED, ENC_OVERHEAD, PARITY_PER_BLOCK,
-    rsEncode, rsCorrect, buildPacket, packetToMatrix, matrixToPacket, isGold, ORDER_LEN: ORDER.length};
+    rsEncode, rsCorrect, buildPacket, packetToMatrix, matrixToPacket, finderCounts, isGold, ORDER_LEN: ORDER.length};
 })();
 if (typeof module!=='undefined') module.exports = SG;
 
 </script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
 <script>
 (function(){
 "use strict";
@@ -460,7 +659,7 @@ var STR = {
   en:{ brandsub:"Make it. Seal it. Read it true.",
     tagline:"A code like a QR code — but stronger. It carries a <strong>seal</strong> that exposes any change, armour that survives scratches, and a <strong>password lock</strong> only you can open.",
     makeTitle:"MAKE A CODE", makeDesc:"Turn words or a link into an SG CODE you can save, share, and put up as a poster.",
-    readTitle:"READ A CODE", readDesc:"Point the camera at an SG CODE, or pick a photo of one, and learn if its seal is true.",
+    readTitle:"READ A CODE", readDesc:"See a code on this phone? Tap it — or tap here and pick its photo — and it reads itself and tells you if its seal is true. The camera works too. A plain QR code can also be read — it will be labelled as carrying no seal.",
     openGo:"Open →", openGo2:"Open →",
     f1t:"Armour — Reed–Solomon", f1p:"Extra parity is woven through every code. About 1 square in 10 can be scratched, dirty or covered, and the code still reads true.",
     f2t:"The Seal — SHA-256", f2p:"Every code carries a SHA-256 seal of its contents. The reader checks the seal and says it plain: SEAL TRUE, or SEAL BROKEN. A changed or faked code is exposed at once.",
@@ -490,18 +689,84 @@ var STR = {
     camHunting:"Camera is looking… hold the whole code inside the gold square.",
     reading:"Reading the picture…",
     notSg:"NO SG CODE FOUND", notSgSub:"That picture does not hold a readable SG CODE. Try a clearer, straighter photo with the white border showing.",
+    weakCornerMsg:"The {c} corner mark is covered or damaged — move what covers it and try again, with the whole code and its white border in view.",
+    cornerTL:"top-left", cornerTR:"top-right", cornerBL:"bottom-left", cornerBR:"bottom-right",
+    qrBig:"QR CODE", qrSub:"QR CODE — opened, but a QR carries no SG seal, so its truth cannot be checked.",
+    rescuedNote:"One corner mark was covered or damaged, but the two strong corner marks, the armour, and the seal still read it true.",
     sealTrue:"SEAL TRUE", sealTrueSub:"This code is whole and unchanged. You can trust what it says.",
     sealBroken:"SEAL BROKEN", sealBrokenSub:"This code has been changed or damaged. Do NOT trust it — its words are not shown.",
     tooDamagedSub:"The code is too damaged or changed to read. Its words are not shown, and nothing is guessed.",
     lockedFound:"This code is locked with a password. Its seal is TRUE — type the password to see the words.",
     wrongPw:"That password did not open the code. Check it and try again.",
     copied:"Copied.",
+    tapCodeHint:"👆 Tap the code above to read it back — it checks its own seal at once.",
+    tapCodeAria:"Tap this code to read it",
+    tapZoneBig:"👆 TAP HERE — READ A CODE ON THIS PHONE",
+    tapZoneSub:"Saw a code in a photo, a screenshot, or a chat? Tap here, tap that picture — it reads and checks the seal by itself. You can also paste a copied code picture here.",
+    pickedLabel:"Your code picture — tap it to read it again:",
+    pastedReading:"Pasted picture — reading it…",
+    openGo3:"Open →", back3:"← Back",
+    sendTitle:"SEND A FILE",
+    sendDesc:"Send a small file by light, screen to camera — or lock a big file with a password and send it by any road, its seal travelling as an SG CODE.",
+    sendTitle2:"Send a File",
+    sfIntro:"Two roads. The Light Road carries a small file from screen to camera, with no network at all. The Big File Road locks any bigger file with a password; you send the locked copy by any road you like, and its seal travels as a small SG CODE.",
+    fileNone:"No file picked yet.", fileNone2:"No file picked yet.", fileNone3:"No file picked yet.",
+    pickedFile:"Picked: {n} — {s}",
+    ktTitle:"🍳 THE PHOTONIC KITCHEN — for video",
+    ktP:"Pick a video and the Kitchen cooks a lighter travelling copy: smaller picture, gentle compression, quality kept for viewing. Your original is never touched — the master stays home, the light copy travels.",
+    ktHonest:"Honest words: cooking plays the video through once on this device, so it takes about as long as the video itself — and a copy can only shrink so far. If this browser cannot cook, the Kitchen says so plainly, and your video can still travel the Big File Road as it is.",
+    ktPick:"PICK A VIDEO", ktCook:"COOK THE LIGHT COPY",
+    ktCooking:"Cooking… playing the video through once: {a} of {b}",
+    ktDone:"Cooked. Before: {a} → After: {b} — about {p}% lighter. Quality kept for viewing; your original is untouched.",
+    ktSave:"SAVE THE LIGHT COPY", ktUseLight:"SEND IT BY THE LIGHT ROAD ↓", ktUseBig:"SEND IT BY THE BIG FILE ROAD ↓",
+    ktNoRec:"This browser cannot cook video here (MediaRecorder is not available). Your original is safe — send it by the Big File Road below.",
+    ktReadyLight:"The light copy is set on the Light Road below — scroll down and start the stream.",
+    ktReadyBig:"The light copy is set on the Big File Road below — scroll down, give it a password, and lock it.",
+    ktTooBigLight:"That light copy is still too big for the Light Road — the Big File Road below will carry it.",
+    lrTitle:"☀️ THE LIGHT ROAD (Photonic)",
+    lrP:"For a small file — up to about 40 KB (a small photo or a short document). The sender's screen flashes the file as a stream of SG CODEs; the receiver's camera watches and gathers the pieces. Extra repair frames (a fountain) and the endless loop heal any piece the camera misses. At the end, the whole file's SHA-256 seal is checked before anything is saved.",
+    lrHonest:"Honest words: the light road is for small files and takes time — light carries it, patience moves it. Keep the sender's screen bright and awake while it streams.",
+    lrSendLabel:"Send by light", lrPick:"PICK A SMALL FILE",
+    lrTooBig:"That file is {s} — too big for the Light Road (about 40 KB at most). Cook it in the Kitchen above if it is a video, or use the Big File Road below.",
+    lrStart:"START THE LIGHT STREAM", lrStop:"STOP THE STREAM",
+    lrFrame:"Frame {a} of {b} — looping until the other phone has every piece.",
+    lrRecvTitle:"Receive by light", lrCamStart:"WATCH WITH THE CAMERA", lrCamStop:"STOP THE CAMERA",
+    lrHunting:"Camera is watching… point it at the sender's screen and hold steady.",
+    lrGot:"Gathered {a} of {b} pieces…", lrNeedMeta:"Gathering… waiting for the first frame, which names the file.",
+    lrSave:"SAVE THE FILE",
+    lrDoneTrue:"The file arrived whole — its seal is TRUE. You can save it now.",
+    lrBrokenSub:"The gathered pieces do not match the file's seal. Nothing is saved — let the stream loop and gather again.",
+    fileSealTrue:"SEAL TRUE", fileSealBroken:"SEAL BROKEN",
+    bgTitle:"🛡 THE BIG FILE ROAD (Guardian)",
+    bgP:"For any bigger file. The file is scrambled on this device with your password (AES-256). Send the locked copy by any road — Drive, Messenger, email. Its SG CODE carries the file's seal and size: the receiver checks the seal BEFORE the password is asked, so a touched file is refused at the door.",
+    bgSendLabel:"Lock a file to send", bgPick:"PICK A FILE TO LOCK",
+    bgPwLabel:"Password for this file", pwPh2:"Leave empty for an open code",
+    pwWarn2:"A locked file can only be opened with this password. If the password is lost, the file can never be opened again — there is no way to recover it. Keep it safe.",
+    bgLock:"LOCK IT & MAKE ITS CODE", bgLocking:"Locking…",
+    bgNeedPw:"Give the file a password first — the Big File Road always travels locked.",
+    bgLockedOk:"Locked. Send the locked copy by any road, and send its code picture with it.",
+    bgSaveLocked:"SAVE THE LOCKED FILE", bgShareLocked:"SHARE THE LOCKED FILE", bgSaveCode:"SAVE THE CODE PICTURE",
+    sealFp3:"Seal fingerprint",
+    bgrTitle:"Receive a locked file", bgrPick:"PICK THE LOCKED FILE YOU RECEIVED",
+    bgrReadPhoto:"READ ITS CODE FROM A PHOTO", bgrCam:"READ ITS CODE WITH THE CAMERA", bgrCamStop:"STOP THE CAMERA",
+    bgrNeedBoth:"Pick the locked file, and read its SG CODE — then the seal can be checked.",
+    bgrCheck:"CHECK THE SEAL",
+    bgrTrueSub:"The locked file is untouched — its seal matches its code. Type the password to open it.",
+    bgrBrokenSub:"This locked file does NOT match its code. It was changed on the road — refused. Ask the sender to send it again.",
+    bgrSizeSub:"The locked file's size does NOT match its code. It was changed on the road — refused. Ask the sender to send it again.",
+    bgrPwLabel:"Password for this file:", bgrUnlock:"UNLOCK & SAVE THE TRUE FILE",
+    bgrUnlocked:"Unlocked and saved — the true file, whole.",
+    bgrWrongPw:"That password did not open it. Check it and try again.",
+    bgrCodeOk:"Code read: {n} — {s}.",
+    bgrFileOk:"Locked file picked: {n} — {s}.",
+    bgrNoCode:"That picture does not hold this file's code. Try the code picture the sender made for this file.",
+    camHunting2:"Camera is looking… hold the whole code inside the gold square.",
     noCrypto:"This browser cannot do the strong protection work (WebCrypto is not available). Try a current browser."
   },
   jp:{ brandsub:"作る。封をする。真実だけを読む。",
     tagline:"QRコードのようなコード — でも、もっと強い。<strong>封（シール）</strong>が改ざんを見破り、傷に強い守りを持ち、あなただけが開ける<strong>パスワードロック</strong>もかけられます。",
     makeTitle:"コードを作る", makeDesc:"言葉やリンクをSGコードにして、保存・共有・印刷できます。",
-    readTitle:"コードを読む", readDesc:"カメラを向けるか、コードの写真を選ぶと、封が本物かどうかが分かります。",
+    readTitle:"コードを読む", readDesc:"このスマホでコードを見たら、タップしてください。ここをタップして写真を選ぶだけでも、自動で読み、封が本物か分かります。カメラでも読めます。ふつうのQRコードも読めます — その場合は、封がないことが表示されます。",
     openGo:"開く →", openGo2:"開く →",
     f1t:"守り — リード・ソロモン", f1p:"すべてのコードに余分な守りのデータが織り込まれています。約10マスに1マスが傷ついたり、汚れたり、隠れたりしても、コードは正しく読めます。",
     f2t:"封 — SHA-256", f2p:"すべてのコードには中身のSHA-256の封が入っています。リーダーが封を確かめ、はっきり伝えます。「封は本物」か「封は破れている」か。変えられたコード、偽のコードは、すぐに見破られます。",
@@ -531,12 +796,78 @@ var STR = {
     camHunting:"カメラが探しています… コード全体を金の四角の中に入れてください。",
     reading:"写真を読んでいます…",
     notSg:"SGコードが見つかりません", notSgSub:"その写真には、読めるSGコードが入っていません。白い縁が見える、もっと明るくまっすぐな写真でお試しください。",
+    weakCornerMsg:"{c}の角のマークが隠れているか、傷ついています — 隠しているものをどかして、コード全体と白い縁が見えるようにして、もう一度お試しください。",
+    cornerTL:"左上", cornerTR:"右上", cornerBL:"左下", cornerBR:"右下",
+    qrBig:"QRコード", qrSub:"QRコード — 開けました。でもQRコードにはSGの封がないので、本物かどうかは確かめられません。",
+    rescuedNote:"角のマーク1つが隠れているか傷ついていましたが、残り2つの強い角のマークと守りと封で、正しく読めました。",
     sealTrue:"封は本物です", sealTrueSub:"このコードは完全で、変えられていません。中身を信じて大丈夫です。",
     sealBroken:"封は破れています", sealBrokenSub:"このコードは変えられたか、傷ついています。信じてはいけません — 中身は表示しません。",
     tooDamagedSub:"コードの傷や変更が大きすぎて読めません。中身は表示せず、推測もしません。",
     lockedFound:"このコードはパスワードでロックされています。封は本物です — パスワードを入力すると中身が見られます。",
     wrongPw:"そのパスワードでは開けませんでした。確かめて、もう一度お試しください。",
     copied:"コピーしました。",
+    tapCodeHint:"👆 上のコードをタップすると、すぐに読み戻して封を確かめます。",
+    tapCodeAria:"このコードをタップして読む",
+    tapZoneBig:"👆 ここをタップ — このスマホのコードを読む",
+    tapZoneSub:"写真、スクリーンショット、チャットでコードを見たら、ここをタップしてその画像を選んでください — 自動で読み、封を確かめます。コピーしたコード画像を貼り付けることもできます。",
+    pickedLabel:"選んだコードの画像 — タップするともう一度読みます：",
+    pastedReading:"貼り付けた画像を読んでいます…",
+    openGo3:"開く →", back3:"← 戻る",
+    sendTitle:"ファイルを送る",
+    sendDesc:"小さいファイルは光で、画面からカメラへ送れます。大きいファイルはパスワードでロックして、どの道からでも送れます — 封はSGコードで一緒に旅をします。",
+    sendTitle2:"ファイルを送る",
+    sfIntro:"道は2つ。光の道は、小さいファイルをネットなしで画面からカメラへ運びます。大きなファイルの道は、大きなファイルをパスワードでロックします。ロックしたコピーは好きな道で送り、封は小さいSGコードで一緒に旅をします。",
+    fileNone:"まだファイルが選ばれていません。", fileNone2:"まだファイルが選ばれていません。", fileNone3:"まだファイルが選ばれていません。",
+    pickedFile:"選びました：{n} — {s}",
+    ktTitle:"🍳 フォトニック・キッチン — 動画のために",
+    ktP:"動画を選ぶと、キッチンが軽い旅用コピーを調理します：画面は小さく、やさしく圧縮し、見るための品質は保ちます。元の動画には一切触れません — マスターは家に残り、軽いコピーだけが旅をします。",
+    ktHonest:"正直な言葉：調理はこの端末で動画を1回再生しながら行うため、動画とほぼ同じ時間がかかります。そして、コピーが小さくなるのにも限りがあります。このブラウザで調理できない場合は、キッチンが正直に伝え、動画はそのまま下の「大きなファイルの道」で旅できます。",
+    ktPick:"動画を選ぶ", ktCook:"軽いコピーを調理する",
+    ktCooking:"調理中… 動画を1回再生しています：{a} / {b}",
+    ktDone:"調理できました。前：{a} → 後：{b} — 約{p}%軽くなりました。見るための品質は保たれ、元の動画はそのままです。",
+    ktSave:"軽いコピーを保存", ktUseLight:"光の道で送る ↓", ktUseBig:"大きなファイルの道で送る ↓",
+    ktNoRec:"このブラウザではここで動画を調理できません（MediaRecorderが使えません）。元の動画は安全です — 下の「大きなファイルの道」で送ってください。",
+    ktReadyLight:"軽いコピーを下の光の道にセットしました — 下へスクロールしてストリームを始めてください。",
+    ktReadyBig:"軽いコピーを下の「大きなファイルの道」にセットしました — 下へスクロールし、パスワードを決めてロックしてください。",
+    ktTooBigLight:"その軽いコピーでも光の道には大きすぎます — 下の「大きなファイルの道」が運びます。",
+    lrTitle:"☀️ 光の道（フォトニック）",
+    lrP:"小さいファイル用 — 最大約40KB（小さい写真や短い文書）。送る側の画面が、ファイルをSGコードの流れとして点滅させ、受ける側のカメラが見て、かけらを集めます。余分な修復フレーム（ファウンテン）と終わらないループが、カメラが見逃したかけらを治します。最後に、ファイル全体のSHA-256の封を確かめてから保存します。",
+    lrHonest:"正直な言葉：光の道は小さいファイル用で、時間がかかります — 光が運び、忍耐が進めます。流している間、送る側の画面は明るく、起きたままにしてください。",
+    lrSendLabel:"光で送る", lrPick:"小さいファイルを選ぶ",
+    lrTooBig:"そのファイルは{s} — 光の道には大きすぎます（最大約40KB）。動画なら上のキッチンで調理するか、下の「大きなファイルの道」を使ってください。",
+    lrStart:"光のストリームを始める", lrStop:"ストリームを止める",
+    lrFrame:"フレーム {a} / {b} — 相手のスマホが全部そろうまでループします。",
+    lrRecvTitle:"光で受ける", lrCamStart:"カメラで見る", lrCamStop:"カメラを止める",
+    lrHunting:"カメラが見ています… 送る側の画面に向けて、じっと持ってください。",
+    lrGot:"かけらを {a} / {b} 集めました…", lrNeedMeta:"集めています… ファイルの名前を伝える最初のフレームを待っています。",
+    lrSave:"ファイルを保存",
+    lrDoneTrue:"ファイルが完全に届きました — 封は本物です。保存できます。",
+    lrBrokenSub:"集めたかけらがファイルの封と合いません。何も保存しません — ストリームをループさせて、もう一度集めてください。",
+    fileSealTrue:"封は本物です", fileSealBroken:"封は破れています",
+    bgTitle:"🛡 大きなファイルの道（ガーディアン）",
+    bgP:"大きなファイル用。ファイルはこの端末の中で、あなたのパスワードで暗号化されます（AES-256）。ロックしたコピーは、Drive、Messenger、メールなど、好きな道で送ってください。そのSGコードにはファイルの封と大きさが入っています：受ける側は、パスワードを聞く前に封を確かめるので、途中で変えられたファイルは入口で断られます。",
+    bgSendLabel:"送るファイルをロックする", bgPick:"ロックするファイルを選ぶ",
+    bgPwLabel:"このファイルのパスワード", pwPh2:"開いたままのコードなら、空欄にしてください",
+    pwWarn2:"ロックしたファイルは、このパスワードでしか開けません。パスワードを失くすと、二度と開けなくなります — 取り戻す方法はありません。大切に保管してください。",
+    bgLock:"ロックして、コードを作る", bgLocking:"ロックしています…",
+    bgNeedPw:"まずファイルのパスワードを決めてください — 大きなファイルの道は、いつもロックして旅をします。",
+    bgLockedOk:"ロックできました。ロックしたコピーを好きな道で送り、コードの画像も一緒に送ってください。",
+    bgSaveLocked:"ロックしたファイルを保存", bgShareLocked:"ロックしたファイルを共有", bgSaveCode:"コードの画像を保存",
+    sealFp3:"封の指紋",
+    bgrTitle:"ロックしたファイルを受ける", bgrPick:"受け取ったロック済みファイルを選ぶ",
+    bgrReadPhoto:"写真からコードを読む", bgrCam:"カメラでコードを読む", bgrCamStop:"カメラを止める",
+    bgrNeedBoth:"ロックしたファイルを選んで、そのSGコードを読んでください — そうすれば封を確かめられます。",
+    bgrCheck:"封を確かめる",
+    bgrTrueSub:"ロックしたファイルは手つかずです — 封がコードと合っています。パスワードを入力して開いてください。",
+    bgrBrokenSub:"このロックしたファイルは、コードと合いません。途中で変えられました — 受け付けません。送った人に、もう一度送ってもらってください。",
+    bgrSizeSub:"ロックしたファイルの大きさが、コードと合いません。途中で変えられました — 受け付けません。送った人に、もう一度送ってもらってください。",
+    bgrPwLabel:"このファイルのパスワード：", bgrUnlock:"ロックを開けて、本物のファイルを保存",
+    bgrUnlocked:"ロックを開けて保存しました — 本物のファイルが、完全に届いています。",
+    bgrWrongPw:"そのパスワードでは開けませんでした。確かめて、もう一度お試しください。",
+    bgrCodeOk:"コードを読みました：{n} — {s}。",
+    bgrFileOk:"ロックしたファイルを選びました：{n} — {s}。",
+    bgrNoCode:"その写真には、このファイルのコードが入っていません。送った人がこのファイル用に作ったコードの画像でお試しください。",
+    camHunting2:"カメラが探しています… コード全体を金の四角の中に入れてください。",
     noCrypto:"このブラウザでは強い保護の処理ができません（WebCryptoが使えません）。新しいブラウザでお試しください。"
   }
 };
@@ -544,6 +875,7 @@ function t(k){ return (STR[LANG] && STR[LANG][k]) || STR.en[k] || k; }
 function applyLang(){
   document.querySelectorAll("[data-i18n]").forEach(function(el){ el.innerHTML = t(el.getAttribute("data-i18n")); });
   document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+  document.querySelectorAll("[data-i18n-aria]").forEach(function(el){ el.setAttribute("aria-label", t(el.getAttribute("data-i18n-aria"))); });
   document.getElementById("langBtn").textContent = LANG==="en" ? "日本語" : "ENGLISH";
   document.documentElement.lang = LANG==="en" ? "en" : "ja";
   updateCounter(); updateCamBtn();
@@ -554,12 +886,13 @@ document.getElementById("langBtn").addEventListener("click", function(){
 
 /* ================= views ================= */
 function show(id){
-  ["viewHome","viewMake","viewRead"].forEach(function(v){ document.getElementById(v).classList.toggle("on", v===id); });
+  ["viewHome","viewMake","viewRead","viewSend"].forEach(function(v){ document.getElementById(v).classList.toggle("on", v===id); });
   window.scrollTo(0,0);
 }
 document.getElementById("doorMake").addEventListener("click", function(){ show("viewMake"); });
 document.getElementById("doorRead").addEventListener("click", function(){ show("viewRead"); });
-document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener("click", function(){ stopCamera(); show("viewHome"); }); });
+document.getElementById("doorSend").addEventListener("click", function(){ stopCamera(); show("viewSend"); });
+document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener("click", function(){ stopCamera(); stopAllSend(); show("viewHome"); }); });
 
 /* ================= crypto helpers ================= */
 var subtle = (window.crypto && window.crypto.subtle) ? window.crypto.subtle : null;
@@ -613,6 +946,7 @@ function drawMatrix(canvas, matrix){
 var lastCanvasBlob = null;
 document.getElementById("mkGo").addEventListener("click", async function(){
   mkMsg.textContent=""; mkMsg.className="msg";
+  document.getElementById("mkVerdict").className="verdict";
   if (!subtle){ mkMsg.textContent=t("noCrypto"); mkMsg.className="msg err"; return; }
   var text = mkText.value;
   if (!text){ mkMsg.textContent=t("emptyText"); mkMsg.className="msg err"; return; }
@@ -661,6 +995,38 @@ document.getElementById("mkShare").addEventListener("click", async function(){
   }
 });
 
+/* tap the code you just made — it reads itself back at once */
+async function tapDecodeMade(){
+  var tile = document.getElementById("mkTile");
+  if (!tile || document.getElementById("mkResult").style.display === "none") return;
+  var v = document.getElementById("mkVerdict");
+  try{
+    var res = await tryDecodeCanvas(document.getElementById("mkCanvas"));
+    if (res && res.status === "ok"){
+      v.className = "verdict on good";
+      document.getElementById("mkVerdictBig").textContent = t("sealTrue");
+      document.getElementById("mkVerdictSub").textContent = (res.locked ? t("lockedFound") : t("sealTrueSub")) + (res.rescued ? " " + t("rescuedNote") : "");
+    } else if (res && (res.status === "seal-broken" || res.status === "damaged")){
+      v.className = "verdict on bad";
+      document.getElementById("mkVerdictBig").textContent = t("sealBroken");
+      document.getElementById("mkVerdictSub").textContent = t("sealBrokenSub");
+    } else {
+      v.className = "verdict on neutral";
+      document.getElementById("mkVerdictBig").textContent = t("notSg");
+      document.getElementById("mkVerdictSub").textContent = t("notSgSub");
+    }
+    v.scrollIntoView({behavior:"smooth", block:"center"});
+  }catch(e){
+    v.className = "verdict on neutral";
+    document.getElementById("mkVerdictBig").textContent = t("notSg");
+    document.getElementById("mkVerdictSub").textContent = t("notSgSub");
+  }
+}
+document.getElementById("mkTile").addEventListener("click", tapDecodeMade);
+document.getElementById("mkTile").addEventListener("keydown", function(e){
+  if (e.key === "Enter" || e.key === " "){ e.preventDefault(); tapDecodeMade(); }
+});
+
 /* ================= READER: image sampling ================= */
 function classify(ctx, x, y, s){
   // average a small patch around the sample point; returns 1 filled, 0 white
@@ -689,7 +1055,34 @@ function sampleExtent(ctx, x0, y0, ms){
   }
   return m;
 }
-async function tryDecodeCanvas(srcCanvas){
+function finderValUI(dr,dc){
+  if (dr===0||dr===6||dc===0||dc===6) return 1;
+  if (dr>=2&&dr<=4&&dc>=2&&dc<=4) return 1;
+  return 0;
+}
+function finderScore(m){
+  // how many of the 3 finder marks match well (0..3), any rotation
+  var corners = [[0,0],[0,SG.GRID-7],[SG.GRID-7,0],[SG.GRID-7,SG.GRID-7]];
+  var best = 0;
+  for (var rot=0; rot<4; rot++){
+    var mm = m, k;
+    for (k=0;k<rot;k++){
+      var out = [];
+      for (var r=0;r<SG.GRID;r++){ out.push([]); for (var c=0;c<SG.GRID;c++) out[r].push(mm[SG.GRID-1-c][r]); }
+      mm = out;
+    }
+    var ok = 0;
+    [[0,0],[0,SG.GRID-7],[SG.GRID-7,0]].forEach(function(f){
+      var match=0;
+      for (var dr=0;dr<7;dr++) for (var dc=0;dc<7;dc++) if (mm[f[0]+dr][f[1]+dc]===finderValUI(dr,dc)) match++;
+      if (match>=42) ok++;
+    });
+    if (ok>best) best = ok;
+    if (best===3) break;
+  }
+  return best;
+}
+async function tryDecodeCanvas(srcCanvas, skipHunt){
   var W = srcCanvas.width, H = srcCanvas.height;
   var ctx = srcCanvas.getContext("2d", {willReadFrequently:true});
   // Strategy A: the code (with quiet zone) fills the frame — our saved PNGs and tight crops.
@@ -698,9 +1091,21 @@ async function tryDecodeCanvas(srcCanvas){
   var offA = SG.QUIET * msA;
   var res = await SG.matrixToPacket(sampleExtent(ctx, (W-side)/2 + offA, (H-side)/2 + offA, msA), sha256);
   if (res.status !== "not-sg") return res;
-  // Strategy B: find the box of filled pixels (finder borders touch all four sides of the grid).
+  // Full pixel data, once — used by the box search and the in-picture hunt.
   var img;
   try{ img = ctx.getImageData(0,0,W,H).data; }catch(e){ return res; }
+  // QR road: if no SG CODE is found, a plain QR code may still be read with
+  // the free jsQR decoder. A QR carries no SG seal — the result is labelled
+  // plainly as 'qr' so the reader can say its truth cannot be checked.
+  function tryQR(){
+    try{
+      if (typeof jsQR === "undefined") return null;
+      var qr = jsQR(img, W, H, {inversionAttempts:"attemptBoth"});
+      if (qr && qr.data) return {status:"qr", text:qr.data};
+    }catch(e){}
+    return null;
+  }
+  // Strategy B: find the box of filled pixels (finder borders touch all four sides of the grid).
   var minX=W, minY=H, maxX=-1, maxY=-1, step = Math.max(1, Math.floor(Math.min(W,H)/400));
   for (var y=0;y<H;y+=step) for (var x=0;x<W;x+=step){
     var i=(y*W+x)*4, R=img[i], G=img[i+1], B=img[i+2];
@@ -708,19 +1113,97 @@ async function tryDecodeCanvas(srcCanvas){
     var gold = (R>140 && G>95 && B<120 && (R-B)>55);
     if (lum<150 || gold){ if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y; }
   }
-  if (maxX<0) return res;
-  var bw = maxX-minX+1, bh = maxY-minY+1;
-  var msB = ((bw/SG.GRID)+(bh/SG.GRID))/2;
-  // the true grid edge sits up to one module before the first filled pixel; search small offsets.
-  var offs = [0, -0.25, -0.5, -0.75, -1.0];
-  for (var oi=0; oi<offs.length; oi++) for (var oj=0; oj<offs.length; oj++){
-    var m2 = sampleExtent(ctx, minX + offs[oj]*msB, minY + offs[oi]*msB, msB);
-    var r2 = await SG.matrixToPacket(m2, sha256);
-    if (r2.status !== "not-sg") return r2;
+  if (maxX>=0){
+    var bw = maxX-minX+1, bh = maxY-minY+1;
+    var msB = ((bw/SG.GRID)+(bh/SG.GRID))/2;
+    // the true grid edge sits up to one module before the first filled pixel; search small offsets.
+    var offs = [0, -0.25, -0.5, -0.75, -1.0];
+    for (var oi=0; oi<offs.length; oi++) for (var oj=0; oj<offs.length; oj++){
+      var m2 = sampleExtent(ctx, minX + offs[oj]*msB, minY + offs[oi]*msB, msB);
+      var r2 = await SG.matrixToPacket(m2, sha256);
+      if (r2.status !== "not-sg") return r2;
+    }
+    // Strategy C: bbox box is exactly the grid (no quiet zone in frame)
+    var r3 = await SG.matrixToPacket(sampleExtent(ctx, minX, minY, msB), sha256);
+    if (r3.status !== "not-sg") return r3;
   }
-  // Strategy C: bbox box is exactly the grid (no quiet zone in frame)
-  var r3 = await SG.matrixToPacket(sampleExtent(ctx, minX, minY, msB), sha256);
-  return r3;
+  if (skipHunt) return tryQR() || res;
+  // Strategy D: hunt INSIDE the picture — a poster photo holds the code panel
+  // somewhere among other words and gold marks, so slide square windows of
+  // many sizes across the whole picture and test each for the finder marks.
+  // Summed-area tables make each window test fast.
+  var IW = W+1, lumInt = new Float64Array(IW*(H+1)), goldInt = new Float64Array(IW*(H+1));
+  for (var yy=0; yy<H; yy++){
+    var runL=0, runG=0, base=(yy*W), up=yy*IW, cur=(yy+1)*IW;
+    for (var xx=0; xx<W; xx++){
+      var ii=(base+xx)*4, RR=img[ii], GG=img[ii+1], BB=img[ii+2];
+      runL += 0.2126*RR+0.7152*GG+0.0722*BB;
+      if (RR>140 && GG>95 && BB<120 && (RR-BB)>55) runG += 1;
+      lumInt[cur+xx+1] = lumInt[up+xx+1] + runL;
+      goldInt[cur+xx+1] = goldInt[up+xx+1] + runG;
+    }
+  }
+  function boxSum(tab, x0, y0, x1, y1){
+    x0=Math.max(0,x0); y0=Math.max(0,y0); x1=Math.min(W,x1); y1=Math.min(H,y1);
+    if (x1<=x0 || y1<=y0) return 0;
+    return tab[y1*IW+x1] - tab[y0*IW+x1] - tab[y1*IW+x0] + tab[y0*IW+x0];
+  }
+  function classifyFast(cx, cy, s){
+    var x0=Math.round(cx-s/2), y0=Math.round(cy-s/2), x1=Math.round(cx+s/2), y1=Math.round(cy+s/2);
+    var n = Math.max(1,(Math.min(W,x1)-Math.max(0,x0))*(Math.min(H,y1)-Math.max(0,y0)));
+    var goldN = boxSum(goldInt, x0, y0, x1, y1);
+    if (goldN > n*0.35) return 1;
+    var lumAvg = boxSum(lumInt, x0, y0, x1, y1)/n;
+    return lumAvg < 150 ? 1 : 0;
+  }
+  function sampleFast(x0, y0, ms){
+    var m=[], patch=Math.max(2, ms*0.5);
+    for (var r=0;r<SG.GRID;r++){ var row=[];
+      for (var c=0;c<SG.GRID;c++) row.push(classifyFast(x0+(c+0.5)*ms, y0+(r+0.5)*ms, patch));
+      m.push(row);
+    }
+    return m;
+  }
+  // cheap pre-check: sample only the four 7x7 corners — a true code, in any
+  // rotation, shows the finder mark at 3 of the 4 corners.
+  function cornerScore(x0, y0, ms){
+    var patch=Math.max(2, ms*0.5), corners=[[0,0],[0,SG.GRID-7],[SG.GRID-7,0],[SG.GRID-7,SG.GRID-7]], ok=0;
+    for (var ci=0; ci<4; ci++){
+      var fr=corners[ci][0], fc=corners[ci][1], match=0;
+      for (var dr=0;dr<7;dr++) for (var dc=0;dc<7;dc++){
+        if (classifyFast(x0+(fc+dc+0.5)*ms, y0+(fr+dr+0.5)*ms, patch)===finderValUI(dr,dc)) match++;
+      }
+      if (match>=42) ok++;
+    }
+    return ok;
+  }
+  var fracs = [0.92, 0.78, 0.66, 0.55, 0.46, 0.38, 0.31, 0.25];
+  var fullTries = 0;
+  for (var fi=0; fi<fracs.length; fi++){
+    var win = Math.floor(side * fracs[fi]);
+    if (win < 53) continue;
+    var stp = Math.max(8, Math.floor(win/3));
+    for (var wy=0; wy+win<=H+stp; wy+=stp){
+      for (var wx=0; wx+win<=W+stp; wx+=stp){
+        var ox = Math.min(wx, W-win), oy = Math.min(wy, H-win);
+        // window read two ways: panel including its white border, and grid-exact
+        var modes = [win/(SG.GRID+SG.QUIET*2), win/SG.GRID];
+        for (var mi=0; mi<2; mi++){
+          var ms = modes[mi];
+          var gx = mi===0 ? ox + SG.QUIET*ms : ox;
+          var gy = mi===0 ? oy + SG.QUIET*ms : oy;
+          if (cornerScore(gx, gy, ms) < 2) continue;
+          var cand = sampleFast(gx, gy, ms);
+          if (finderScore(cand) < 2) continue;
+          fullTries++;
+          var rr = await SG.matrixToPacket(cand, sha256);
+          if (rr.status !== "not-sg") return rr;
+          if (fullTries >= 40) return tryQR() || res;
+        }
+      }
+    }
+  }
+  return tryQR() || res;
 }
 function imageToCanvas(img){
   var maxSide = 1200;
@@ -748,10 +1231,12 @@ function resetResult(){
   document.getElementById("rdPwMsg").textContent="";
   pendingLocked = null; lastPayload = "";
 }
-function showPayload(text, seal, wasLocked){
+function showPayload(text, seal, wasLocked, isQr){
   lastPayload = text;
   document.getElementById("rdPayload").textContent = text;
-  document.getElementById("rdSealFp").textContent = hexOf(seal, 10) + "…";
+  var sealLine = document.getElementById("rdSealLine");
+  if (isQr){ sealLine.style.display = "none"; }
+  else { sealLine.style.display = ""; document.getElementById("rdSealFp").textContent = hexOf(seal, 10) + "…"; }
   document.getElementById("rdLockBadge").classList.toggle("on", !!wasLocked);
   var openBtn = document.getElementById("rdOpen");
   var isLink = /^https?:\/\/\S+$/i.test(text.trim());
@@ -763,17 +1248,30 @@ async function handleResult(res){
   resetResult();
   var msg = document.getElementById("rdMsg"); msg.textContent=""; msg.className="msg";
   if (!res || res.status==="not-sg"){ setVerdict("neutral", t("notSg"), t("notSgSub")); return; }
-  if (res.status==="seal-broken"){ setVerdict("bad", t("sealBroken"), t("sealBrokenSub")); return; }
-  if (res.status==="damaged"){ setVerdict("bad", t("sealBroken"), t("tooDamagedSub")); return; }
+  if (res.status==="qr"){
+    setVerdict("neutral", t("qrBig"), t("qrSub"));
+    showPayload(res.text, null, false, true);
+    return;
+  }
+  if (res.status==="seal-broken"){
+    var sbSub = t("sealBrokenSub");
+    if (res.weakCorner) sbSub += " " + fill(t("weakCornerMsg"), {c: t("corner" + res.weakCorner)});
+    setVerdict("bad", t("sealBroken"), sbSub); return;
+  }
+  if (res.status==="damaged"){
+    var dmSub = res.weakCorner ? fill(t("weakCornerMsg"), {c: t("corner" + res.weakCorner)}) : t("tooDamagedSub");
+    setVerdict("bad", t("sealBroken"), dmSub); return;
+  }
   // ok
+  var okNote = res.rescued ? " " + t("rescuedNote") : "";
   if (res.locked){
     pendingLocked = {blob: res.blob, seal: res.seal};
-    setVerdict("good", t("sealTrue"), t("lockedFound"));
+    setVerdict("good", t("sealTrue"), t("lockedFound") + okNote);
     document.getElementById("rdPwBox").classList.add("on");
     document.getElementById("rdPw").value="";
     return;
   }
-  setVerdict("good", t("sealTrue"), t("sealTrueSub"));
+  setVerdict("good", t("sealTrue"), t("sealTrueSub") + okNote);
   showPayload(new TextDecoder().decode(res.blob), res.seal, false);
 }
 document.getElementById("rdPwGo").addEventListener("click", async function(){
@@ -796,23 +1294,60 @@ document.getElementById("rdCopy").addEventListener("click", async function(){
   var m=document.getElementById("rdMsg"); m.textContent=t("copied"); m.className="msg ok";
 });
 
-/* photo road */
+/* photo road — one tap picks the picture, and it reads itself */
 var rdFile = document.getElementById("rdFile");
+var lastPickedCanvas = null;
 document.getElementById("rdPhotoBtn").addEventListener("click", function(){ rdFile.click(); });
+document.getElementById("rdTapZone").addEventListener("click", function(){ rdFile.click(); });
+async function decodePickedImage(img, dataUrl){
+  var msg = document.getElementById("rdMsg"); msg.textContent=t("reading"); msg.className="msg";
+  try{
+    lastPickedCanvas = imageToCanvas(img);
+    var wrap = document.getElementById("rdPickedWrap"), pim = document.getElementById("rdPickedImg");
+    pim.src = dataUrl || lastPickedCanvas.toDataURL("image/png");
+    wrap.classList.add("on");
+    var res = await tryDecodeCanvas(lastPickedCanvas);
+    await handleResult(res);
+    wrap.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }catch(e){ setVerdict("neutral", t("notSg"), t("notSgSub")); }
+  msg.textContent="";
+}
 rdFile.addEventListener("change", function(){
   var f = rdFile.files && rdFile.files[0]; if (!f) return;
-  var msg = document.getElementById("rdMsg"); msg.textContent=t("reading"); msg.className="msg";
   resetResult();
   var url = URL.createObjectURL(f);
   var img = new Image();
-  img.onload = async function(){
-    try{ var res = await tryDecodeCanvas(imageToCanvas(img)); await handleResult(res); }
-    catch(e){ setVerdict("neutral", t("notSg"), t("notSgSub")); }
-    URL.revokeObjectURL(url); msg.textContent="";
-  };
-  img.onerror = function(){ URL.revokeObjectURL(url); msg.textContent=""; setVerdict("neutral", t("notSg"), t("notSgSub")); };
+  img.onload = async function(){ await decodePickedImage(img, url); };
+  img.onerror = function(){ URL.revokeObjectURL(url); setVerdict("neutral", t("notSg"), t("notSgSub")); };
   img.src = url;
   rdFile.value = "";
+});
+/* tap the shown picture again — it reads itself again */
+document.getElementById("rdPickedImg").addEventListener("click", async function(){
+  if (!lastPickedCanvas) return;
+  var msg = document.getElementById("rdMsg"); msg.textContent=t("reading"); msg.className="msg";
+  try{ var res = await tryDecodeCanvas(lastPickedCanvas); await handleResult(res); }
+  catch(e){ setVerdict("neutral", t("notSg"), t("notSgSub")); }
+  msg.textContent="";
+});
+/* paste a copied code picture while the Reader is open — it reads itself */
+document.addEventListener("paste", function(e){
+  if (!document.getElementById("viewRead").classList.contains("on")) return;
+  var items = (e.clipboardData && e.clipboardData.items) || [];
+  for (var i=0;i<items.length;i++){
+    if (items[i].type && items[i].type.indexOf("image/")===0){
+      var blob = items[i].getAsFile(); if (!blob) continue;
+      e.preventDefault();
+      resetResult();
+      var msg = document.getElementById("rdMsg"); msg.textContent=t("pastedReading"); msg.className="msg";
+      var url = URL.createObjectURL(blob);
+      var img = new Image();
+      img.onload = async function(){ await decodePickedImage(img, url); };
+      img.onerror = function(){ URL.revokeObjectURL(url); msg.textContent=""; setVerdict("neutral", t("notSg"), t("notSgSub")); };
+      img.src = url;
+      break;
+    }
+  }
 });
 
 /* camera road */
@@ -849,8 +1384,8 @@ document.getElementById("rdCamBtn").addEventListener("click", async function(){
       var side = Math.floor(Math.min(vw, vh) * 0.72);
       var cv = document.createElement("canvas"); cv.width = side; cv.height = side;
       cv.getContext("2d").drawImage(rdVideo, (vw-side)/2, (vh-side)/2, side, side, 0, 0, side, side);
-      var res = await tryDecodeCanvas(cv);
-      if (res.status === "ok" || res.status === "seal-broken"){
+      var res = await tryDecodeCanvas(cv, true);
+      if (res.status === "ok" || res.status === "seal-broken" || res.status === "qr"){
         stopCamera(); msg.textContent="";
         await handleResult(res);
       }
@@ -858,6 +1393,577 @@ document.getElementById("rdCamBtn").addEventListener("click", async function(){
     camBusy = false;
   }, 400);
 });
+
+/* ================= SEND A FILE ================= */
+function fmtSize(n){
+  if (n < 1024) return n + " B";
+  if (n < 1024*1024) return (n/1024).toFixed(n < 10240 ? 1 : 0) + " KB";
+  return (n/(1024*1024)).toFixed(1) + " MB";
+}
+function fill(s, map){ return s.replace(/\{(\w)\}/g, function(_, k){ return map[k] != null ? map[k] : _; }); }
+function fmtDur(s){ s = Math.max(0, Math.round(s||0)); return Math.floor(s/60) + ":" + ("0"+(s%60)).slice(-2); }
+function downloadBlob(blob, name){
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+async function shareOrDownload(blob, name, msgEl){
+  try{
+    var file = new File([blob], name, {type: blob.type || "application/octet-stream"});
+    if (navigator.canShare && navigator.canShare({files:[file]})){ await navigator.share({files:[file], title:"SG CODE"}); return; }
+    throw new Error("noshare");
+  }catch(e){
+    if (e && e.name === "AbortError") return;
+    downloadBlob(blob, name);
+    if (msgEl){ msgEl.textContent = t("shareFail"); msgEl.className = "msg"; }
+  }
+}
+function concatBytes(parts){
+  var n = 0; parts.forEach(function(p){ n += p.length; });
+  var out = new Uint8Array(n), o = 0;
+  parts.forEach(function(p){ out.set(p, o); o += p.length; });
+  return out;
+}
+function mulberry32(a){
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    var x = Math.imul(a ^ a >>> 15, 1 | a);
+    x = x + Math.imul(x ^ x >>> 7, 61 | x) ^ x;
+    return ((x ^ x >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+/* ---- shared camera scanner for the send room ---- */
+function createScanner(videoEl, boxEl, btnEl, onFrame){
+  var stream = null, timer = null, busy = false;
+  var api = { isOn: function(){ return !!stream; } };
+  api.stop = function(){
+    if (timer){ clearInterval(timer); timer = null; }
+    if (stream){ stream.getTracks().forEach(function(tr){ tr.stop(); }); stream = null; }
+    boxEl.classList.remove("on");
+  };
+  api.start = async function(failMsgEl){
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+      if (failMsgEl){ failMsgEl.textContent = t("camFail"); failMsgEl.className = "msg err"; }
+      return false;
+    }
+    try{ stream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false}); }
+    catch(e){ if (failMsgEl){ failMsgEl.textContent = t("camFail"); failMsgEl.className = "msg err"; } return false; }
+    videoEl.srcObject = stream;
+    boxEl.classList.add("on");
+    try{ await videoEl.play(); }catch(e){}
+    timer = setInterval(async function(){
+      if (busy || !videoEl.videoWidth) return;
+      busy = true;
+      try{
+        var vw = videoEl.videoWidth, vh = videoEl.videoHeight;
+        var side = Math.floor(Math.min(vw, vh) * 0.85);
+        var cv = document.createElement("canvas"); cv.width = side; cv.height = side;
+        cv.getContext("2d").drawImage(videoEl, (vw-side)/2, (vh-side)/2, side, side, 0, 0, side, side);
+        var res = await tryDecodeCanvas(cv, true);
+        if (res && res.status === "ok" && !res.locked) onFrame(res);
+      }catch(e){}
+      busy = false;
+    }, 450);
+    return true;
+  };
+  return api;
+}
+
+/* ================= PHOTONIC KITCHEN ================= */
+var ktSource = null, ktOut = null, ktCooking = false, ktRec = null;
+var ktVideo = document.getElementById("ktVideo"), ktCanvas = document.getElementById("ktCanvas");
+document.getElementById("ktPickBtn").addEventListener("click", function(){ document.getElementById("ktFile").click(); });
+document.getElementById("ktFile").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = "";
+  if (!f) return;
+  ktSource = f; ktOut = null;
+  document.getElementById("ktResult").style.display = "none";
+  document.getElementById("ktInfo").textContent = fill(t("pickedFile"), {n: f.name, s: fmtSize(f.size)});
+  document.getElementById("ktCook").style.display = "block";
+  document.getElementById("ktMsg").textContent = "";
+});
+document.getElementById("ktCook").addEventListener("click", async function(){
+  var msg = document.getElementById("ktMsg"); msg.textContent = ""; msg.className = "msg";
+  if (!ktSource) return;
+  if (typeof MediaRecorder === "undefined" || !ktCanvas.captureStream){
+    msg.textContent = t("ktNoRec"); msg.className = "msg err"; return;
+  }
+  var mime = "";
+  ["video/mp4", "video/webm;codecs=vp9,opus", "video/webm"].forEach(function(m){
+    if (!mime && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) mime = m;
+  });
+  if (!mime){ msg.textContent = t("ktNoRec"); msg.className = "msg err"; return; }
+  var url = URL.createObjectURL(ktSource);
+  ktVideo.src = url;
+  try{ await new Promise(function(res, rej){ ktVideo.onloadedmetadata = res; ktVideo.onerror = rej; }); }
+  catch(e){ URL.revokeObjectURL(url); msg.textContent = t("ktNoRec"); msg.className = "msg err"; return; }
+  var vw = ktVideo.videoWidth || 1280, vh = ktVideo.videoHeight || 720;
+  var sc = Math.min(1, 1280/vw, 720/vh);
+  var ow = Math.max(16, Math.round(vw*sc/2)*2), oh = Math.max(16, Math.round(vh*sc/2)*2);
+  ktCanvas.width = ow; ktCanvas.height = oh;
+  var ctx = ktCanvas.getContext("2d");
+  var stream = ktCanvas.captureStream(30);
+  try{
+    var vs = ktVideo.captureStream ? ktVideo.captureStream() : (ktVideo.mozCaptureStream ? ktVideo.mozCaptureStream() : null);
+    if (vs) vs.getAudioTracks().forEach(function(tr){ stream.addTrack(tr); });
+  }catch(e){}
+  var parts = [];
+  ktRec = new MediaRecorder(stream, {mimeType: mime, videoBitsPerSecond: 1400000, audioBitsPerSecond: 96000});
+  ktRec.ondataavailable = function(e){ if (e.data && e.data.size) parts.push(e.data); };
+  var stopped = new Promise(function(res){ ktRec.onstop = res; });
+  ktCooking = true;
+  document.getElementById("ktCook").disabled = true;
+  var draw = function(){
+    if (!ktCooking) return;
+    try{ ctx.drawImage(ktVideo, 0, 0, ow, oh); }catch(e){}
+    if (!ktVideo.ended) requestAnimationFrame(draw);
+  };
+  ktVideo.ontimeupdate = function(){
+    msg.textContent = fill(t("ktCooking"), {a: fmtDur(ktVideo.currentTime), b: fmtDur(ktVideo.duration)});
+    msg.className = "msg";
+  };
+  ktVideo.onended = function(){ if (ktRec && ktRec.state !== "inactive") ktRec.stop(); };
+  try{
+    ktVideo.currentTime = 0;
+    await ktVideo.play();
+    ktRec.start(400);
+    draw();
+    await stopped;
+  }catch(e){}
+  ktCooking = false; ktRec = null;
+  document.getElementById("ktCook").disabled = false;
+  ktVideo.ontimeupdate = null; ktVideo.onended = null;
+  URL.revokeObjectURL(url);
+  if (!parts.length){ msg.textContent = t("ktNoRec"); msg.className = "msg err"; return; }
+  var blob = new Blob(parts, {type: mime});
+  var base = ktSource.name.replace(/\.[^.]+$/, "");
+  ktOut = { blob: blob, name: base + "-light." + (mime.indexOf("mp4") >= 0 ? "mp4" : "webm"), size: blob.size };
+  var pct = Math.max(0, Math.round((1 - blob.size/ktSource.size) * 100));
+  document.getElementById("ktSizes").textContent = fill(t("ktDone"), {a: fmtSize(ktSource.size), b: fmtSize(blob.size), p: pct});
+  document.getElementById("ktResult").style.display = "block";
+  msg.textContent = "";
+  document.getElementById("ktResult").scrollIntoView({behavior:"smooth", block:"center"});
+});
+document.getElementById("ktSave").addEventListener("click", function(){ if (ktOut) downloadBlob(ktOut.blob, ktOut.name); });
+document.getElementById("ktUseLight").addEventListener("click", function(){
+  var m = document.getElementById("ktUseMsg");
+  if (!ktOut) return;
+  if (ktOut.size > LR_MAX){ m.textContent = t("ktTooBigLight"); m.className = "msg err"; return; }
+  setLightSource(ktOut.blob, ktOut.name);
+  m.textContent = t("ktReadyLight"); m.className = "msg ok";
+  document.getElementById("lrsInfo").scrollIntoView({behavior:"smooth", block:"center"});
+});
+document.getElementById("ktUseBig").addEventListener("click", function(){
+  var m = document.getElementById("ktUseMsg");
+  if (!ktOut) return;
+  setBigSource(ktOut.blob, ktOut.name, ktOut.blob.type || "video/mp4");
+  m.textContent = t("ktReadyBig"); m.className = "msg ok";
+  document.getElementById("bgsInfo").scrollIntoView({behavior:"smooth", block:"center"});
+});
+
+/* ================= LIGHT ROAD ================= */
+var LR_CHUNK = 192, LR_MAX = 40960;
+var lrSource = null; // {blob, name}
+function setLightSource(blob, name){
+  lrSource = { blob: blob, name: name };
+  document.getElementById("lrsInfo").textContent = fill(t("pickedFile"), {n: name, s: fmtSize(blob.size)});
+  document.getElementById("lrsStart").style.display = "block";
+  document.getElementById("lrsMsg").textContent = "";
+}
+document.getElementById("lrsPickBtn").addEventListener("click", function(){ document.getElementById("lrsFile").click(); });
+document.getElementById("lrsFile").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = "";
+  var m = document.getElementById("lrsMsg");
+  if (!f) return;
+  if (f.size > LR_MAX){
+    lrSource = null;
+    document.getElementById("lrsStart").style.display = "none";
+    document.getElementById("lrsInfo").textContent = fill(t("pickedFile"), {n: f.name, s: fmtSize(f.size)});
+    m.textContent = fill(t("lrTooBig"), {s: fmtSize(f.size)}); m.className = "msg err";
+    return;
+  }
+  setLightSource(f, f.name);
+});
+var lrStream = null; // {seq, pos, timer, busy, wake}
+async function lrFramePacket(desc, prep){
+  var blob;
+  if (desc.k === "m"){
+    blob = concatBytes([enc.encode("SGM1"), enc.encode(prep.metaJson)]);
+  } else if (desc.k === "d"){
+    var chunk = prep.chunks[desc.i];
+    var head = new Uint8Array(10);
+    head.set(enc.encode("SGD1"), 0);
+    head.set(prep.fid, 4);
+    head[8] = (desc.i >> 8) & 255; head[9] = desc.i & 255;
+    blob = concatBytes([head, chunk]);
+  } else {
+    var seed = 7000 + desc.i;
+    var idxs = lrRepairIndices(seed, prep.chunks.length);
+    var x = new Uint8Array(LR_CHUNK);
+    idxs.forEach(function(ci){
+      var ch = prep.chunks[ci];
+      for (var j = 0; j < LR_CHUNK; j++) x[j] ^= (j < ch.length ? ch[j] : 0);
+    });
+    var rh = new Uint8Array(15);
+    rh.set(enc.encode("SGX1"), 0);
+    rh.set(prep.fid, 4);
+    rh[8] = (seed >> 24) & 255; rh[9] = (seed >> 16) & 255; rh[10] = (seed >> 8) & 255; rh[11] = seed & 255;
+    rh[12] = idxs.length; rh[13] = (LR_CHUNK >> 8) & 255; rh[14] = LR_CHUNK & 255;
+    blob = concatBytes([rh, x]);
+  }
+  var seal = await sha256(blob);
+  return SG.packetToMatrix(SG.buildPacket(blob, false, seal));
+}
+function lrRepairIndices(seed, total){
+  var deg = Math.min(3, total), rnd = mulberry32(seed), set = {}, out = [];
+  var guard = 0;
+  while (out.length < deg && guard++ < 60){ var v = Math.floor(rnd() * total); if (!set[v]){ set[v] = 1; out.push(v); } }
+  return out;
+}
+function stopLightStream(){
+  if (!lrStream) return;
+  clearInterval(lrStream.timer);
+  if (lrStream.wake){ try{ lrStream.wake.release(); }catch(e){} }
+  lrStream = null;
+  document.getElementById("lrsWrap").classList.remove("on");
+  var b = document.getElementById("lrsStart");
+  b.textContent = t("lrStart"); b.style.display = lrSource ? "block" : "none";
+}
+document.getElementById("lrsStart").addEventListener("click", async function(){
+  if (lrStream){ stopLightStream(); return; }
+  if (!lrSource || !subtle) return;
+  var btn = this; btn.disabled = true;
+  try{
+    var bytes = new Uint8Array(await lrSource.blob.arrayBuffer());
+    var sealBytes = await sha256(bytes);
+    var fid = sealBytes.subarray(0, 4);
+    var chunks = [];
+    for (var o = 0; o < bytes.length; o += LR_CHUNK) chunks.push(bytes.subarray(o, Math.min(bytes.length, o + LR_CHUNK)));
+    if (!chunks.length) chunks.push(new Uint8Array(0));
+    var meta = { n: lrSource.name, s: bytes.length, m: lrSource.blob.type || "", h: hexOf(sealBytes, 32), c: chunks.length };
+    var metaJson = JSON.stringify(meta);
+    while (enc.encode("SGM1" + metaJson).length > 200 && meta.n.length > 4){
+      meta.n = meta.n.slice(0, -4); metaJson = JSON.stringify(meta);
+    }
+    var prep = { chunks: chunks, fid: fid, metaJson: metaJson };
+    var seq = [{k:"m"}], ri = 0, repCount = Math.ceil(chunks.length / 4);
+    for (var i = 0; i < chunks.length; i++){
+      seq.push({k:"d", i:i});
+      if (i % 4 === 3 && ri < repCount) seq.push({k:"r", i:ri++});
+      if (seq.length % 48 === 0) seq.push({k:"m"});
+    }
+    while (ri < repCount) seq.push({k:"r", i:ri++});
+    var wake = null;
+    if (navigator.wakeLock){ try{ wake = await navigator.wakeLock.request("screen"); }catch(e){} }
+    lrStream = { seq: seq, prep: prep, pos: 0, busy: false, wake: wake, timer: null };
+    document.getElementById("lrsWrap").classList.add("on");
+    btn.textContent = t("lrStop");
+    var canvas = document.getElementById("lrsCanvas");
+    var info = document.getElementById("lrsFrameInfo");
+    var tick = async function(){
+      if (!lrStream || lrStream.busy) return;
+      lrStream.busy = true;
+      try{
+        var desc = lrStream.seq[lrStream.pos % lrStream.seq.length];
+        var matrix = await lrFramePacket(desc, lrStream.prep);
+        drawMatrix(canvas, matrix);
+        info.textContent = fill(t("lrFrame"), {a: (lrStream.pos % lrStream.seq.length) + 1, b: lrStream.seq.length});
+        lrStream.pos++;
+      }catch(e){}
+      if (lrStream) lrStream.busy = false;
+    };
+    tick();
+    lrStream.timer = setInterval(tick, 300);
+  }catch(e){}
+  btn.disabled = false;
+});
+/* light receiver */
+var lrMeta = null, lrHave = {}, lrHaveCount = 0, lrRepairs = [], lrEarly = [], lrDoneBytes = null;
+function lrReset(){
+  lrMeta = null; lrHave = {}; lrHaveCount = 0; lrRepairs = []; lrEarly = []; lrDoneBytes = null;
+  document.getElementById("lrrSave").style.display = "none";
+  document.getElementById("lrrVerdict").className = "verdict";
+  document.getElementById("lrrBar").classList.remove("on");
+  document.getElementById("lrrProgress").textContent = "";
+}
+function lrProgress(){
+  var bar = document.getElementById("lrrBar"), fillEl = document.getElementById("lrrBarFill"), p = document.getElementById("lrrProgress");
+  if (!lrMeta){ p.textContent = t("lrNeedMeta"); return; }
+  bar.classList.add("on");
+  fillEl.style.width = Math.round(lrHaveCount / lrMeta.c * 100) + "%";
+  p.textContent = fill(t("lrGot"), {a: lrHaveCount, b: lrMeta.c}) + " — " + lrMeta.n + " (" + fmtSize(lrMeta.s) + ")";
+}
+function lrTryRepairs(){
+  if (!lrMeta) return;
+  var changed = true, guard = 0;
+  while (changed && guard++ < 30){
+    changed = false;
+    for (var ri = 0; ri < lrRepairs.length; ri++){
+      var rep = lrRepairs[ri];
+      var missing = rep.idxs.filter(function(ci){ return !lrHave[ci]; });
+      if (missing.length === 0){ lrRepairs.splice(ri, 1); ri--; continue; }
+      if (missing.length === 1){
+        var target = missing[0], x = new Uint8Array(rep.data);
+        rep.idxs.forEach(function(ci){
+          if (ci === target) return;
+          var ch = lrHave[ci];
+          for (var j = 0; j < LR_CHUNK; j++) x[j] ^= (j < ch.length ? ch[j] : 0);
+        });
+        var want = target === lrMeta.c - 1 ? lrMeta.s - LR_CHUNK * (lrMeta.c - 1) : LR_CHUNK;
+        lrHave[target] = x.subarray(0, Math.max(0, want));
+        lrHaveCount++; lrRepairs.splice(ri, 1); ri--; changed = true;
+      }
+    }
+  }
+}
+async function lrCheckDone(){
+  if (!lrMeta || lrDoneBytes || lrHaveCount < lrMeta.c) return;
+  var parts = [];
+  for (var i = 0; i < lrMeta.c; i++) parts.push(lrHave[i]);
+  var bytes = concatBytes(parts);
+  if (bytes.length !== lrMeta.s) return;
+  var seal = await sha256(bytes);
+  var v = document.getElementById("lrrVerdict");
+  if (hexOf(seal, 32) === lrMeta.h){
+    lrDoneBytes = bytes;
+    v.className = "verdict on good";
+    document.getElementById("lrrVerdictBig").textContent = t("fileSealTrue");
+    document.getElementById("lrrVerdictSub").textContent = t("lrDoneTrue");
+    document.getElementById("lrrSave").style.display = "block";
+    lrrScanner.stop();
+    document.getElementById("lrrCamBtn").textContent = t("lrCamStart");
+    document.getElementById("lrrMsg").textContent = "";
+  } else {
+    v.className = "verdict on bad";
+    document.getElementById("lrrVerdictBig").textContent = t("fileSealBroken");
+    document.getElementById("lrrVerdictSub").textContent = t("lrBrokenSub");
+  }
+}
+function lrAcceptRepair(fidOk, seed, data){
+  if (!lrMeta){ lrEarly.push({seed: seed, data: data}); return; }
+  var idxs = lrRepairIndices(seed, lrMeta.c);
+  lrRepairs.push({ idxs: idxs, data: data });
+}
+function lrOnFrame(res){
+  var blob = res.blob;
+  if (!blob || blob.length < 5) return;
+  var magic = String.fromCharCode(blob[0], blob[1], blob[2], blob[3]);
+  if (magic === "SGM1"){
+    try{
+      var meta = JSON.parse(new TextDecoder().decode(blob.subarray(4)));
+      if (!meta || typeof meta.c !== "number" || !meta.h) return;
+      if (lrMeta && lrMeta.h !== meta.h) lrReset();
+      var isNew = !lrMeta;
+      lrMeta = meta;
+      if (isNew){
+        lrEarly.forEach(function(e){ lrRepairs.push({ idxs: lrRepairIndices(e.seed, lrMeta.c), data: e.data }); });
+        lrEarly = [];
+        lrTryRepairs();
+      }
+      lrProgress(); lrCheckDone();
+    }catch(e){}
+    return;
+  }
+  if (magic === "SGD1" && blob.length >= 10){
+    var idx = (blob[8] << 8) | blob[9];
+    var chunk = blob.subarray(10);
+    if (lrMeta){
+      if (idx < lrMeta.c && !lrHave[idx]){ lrHave[idx] = new Uint8Array(chunk); lrHaveCount++; lrTryRepairs(); }
+      lrProgress(); lrCheckDone();
+    }
+    return;
+  }
+  if (magic === "SGX1" && blob.length >= 15){
+    var seed = ((blob[8] << 24) | (blob[9] << 16) | (blob[10] << 8) | blob[11]) >>> 0;
+    lrAcceptRepair(true, seed, new Uint8Array(blob.subarray(15, 15 + LR_CHUNK)));
+    if (lrMeta){ lrTryRepairs(); lrProgress(); lrCheckDone(); }
+  }
+}
+var lrrScanner = createScanner(document.getElementById("lrrVideo"), document.getElementById("lrrCamBox"), document.getElementById("lrrCamBtn"), lrOnFrame);
+document.getElementById("lrrCamBtn").addEventListener("click", async function(){
+  var msg = document.getElementById("lrrMsg");
+  if (lrrScanner.isOn()){ lrrScanner.stop(); this.textContent = t("lrCamStart"); msg.textContent = ""; return; }
+  lrReset();
+  var ok = await lrrScanner.start(msg);
+  if (ok){ this.textContent = t("lrCamStop"); msg.textContent = t("lrHunting"); msg.className = "msg"; }
+});
+document.getElementById("lrrSave").addEventListener("click", function(){
+  if (!lrDoneBytes || !lrMeta) return;
+  downloadBlob(new Blob([lrDoneBytes], {type: lrMeta.m || "application/octet-stream"}), lrMeta.n || "sg-file");
+});
+
+/* ================= BIG FILE ROAD ================= */
+var bgsSource = null, bgsLocked = null; // {blob, name}
+function setBigSource(blob, name, type){
+  bgsSource = { blob: blob, name: name, type: type || (blob && blob.type) || "" };
+  bgsLocked = null;
+  document.getElementById("bgsResult").style.display = "none";
+  document.getElementById("bgsInfo").textContent = fill(t("pickedFile"), {n: name, s: fmtSize(blob.size)});
+  document.getElementById("bgsLock").style.display = "block";
+}
+document.getElementById("bgsPickBtn").addEventListener("click", function(){ document.getElementById("bgsFile").click(); });
+document.getElementById("bgsFile").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = "";
+  if (f) setBigSource(f, f.name, f.type);
+});
+document.getElementById("bgsPw").addEventListener("input", function(){
+  document.getElementById("bgsPwWarn").classList.toggle("on", !!this.value);
+});
+document.getElementById("bgsLock").addEventListener("click", async function(){
+  var msg = document.getElementById("bgsMsg"); msg.textContent = ""; msg.className = "msg";
+  if (!bgsSource) return;
+  if (!subtle){ msg.textContent = t("noCrypto"); msg.className = "msg err"; return; }
+  var pw = document.getElementById("bgsPw").value;
+  if (!pw){ msg.textContent = t("bgNeedPw"); msg.className = "msg err"; return; }
+  msg.textContent = t("bgLocking");
+  try{
+    var raw = new Uint8Array(await bgsSource.blob.arrayBuffer());
+    var hj = enc.encode(JSON.stringify({ n: bgsSource.name, m: bgsSource.type || "application/octet-stream" }));
+    var head = new Uint8Array(4 + hj.length);
+    head[0] = (hj.length >>> 24) & 255; head[1] = (hj.length >>> 16) & 255; head[2] = (hj.length >>> 8) & 255; head[3] = hj.length & 255;
+    head.set(hj, 4);
+    var locked = await encryptBlob(concatBytes([head, raw]), pw);
+    var sealHex = hexOf(await sha256(locked), 32);
+    var code = { v: 1, n: bgsSource.name, s: locked.length, h: sealHex };
+    var codeJson = JSON.stringify(code);
+    while (enc.encode(codeJson).length > 200 && code.n.length > 4){
+      code.n = code.n.slice(0, -4); codeJson = JSON.stringify(code);
+    }
+    var codeBlob = enc.encode(codeJson);
+    var codeSeal = await sha256(codeBlob);
+    drawMatrix(document.getElementById("bgsCanvas"), SG.packetToMatrix(SG.buildPacket(codeBlob, false, codeSeal)));
+    document.getElementById("bgsSealFp").textContent = sealHex.slice(0, 20) + "…";
+    bgsLocked = { blob: new Blob([locked], {type: "application/octet-stream"}), name: bgsSource.name + ".sglock" };
+    document.getElementById("bgsResult").style.display = "block";
+    msg.textContent = t("bgLockedOk"); msg.className = "msg ok";
+    document.getElementById("bgsResult").scrollIntoView({behavior:"smooth", block:"center"});
+  }catch(e){ msg.textContent = String(e && e.message || e); msg.className = "msg err"; }
+});
+document.getElementById("bgsSaveLocked").addEventListener("click", function(){ if (bgsLocked) downloadBlob(bgsLocked.blob, bgsLocked.name); });
+document.getElementById("bgsShareLocked").addEventListener("click", function(){
+  if (bgsLocked) shareOrDownload(bgsLocked.blob, bgsLocked.name, document.getElementById("bgsShareMsg"));
+});
+document.getElementById("bgsSaveCode").addEventListener("click", function(){
+  var a = document.createElement("a");
+  a.href = document.getElementById("bgsCanvas").toDataURL("image/png"); a.download = "sg-file-code.png";
+  document.body.appendChild(a); a.click(); a.remove();
+});
+/* big receiver */
+var bgrLockedBytes = null, bgrLockedName = "", bgrCode = null, bgrSealOk = false;
+function bgrRefresh(){
+  var both = !!(bgrLockedBytes && bgrCode);
+  document.getElementById("bgrCheck").style.display = both ? "block" : "none";
+  document.getElementById("bgrVerdict").className = "verdict";
+  document.getElementById("bgrPwBox").classList.remove("on");
+  bgrSealOk = false;
+  if (!both && (bgrLockedBytes || bgrCode)) document.getElementById("bgrMsg").textContent = t("bgrNeedBoth");
+}
+document.getElementById("bgrPickBtn").addEventListener("click", function(){ document.getElementById("bgrFile").click(); });
+document.getElementById("bgrFile").addEventListener("change", async function(){
+  var f = this.files && this.files[0]; this.value = "";
+  if (!f) return;
+  bgrLockedBytes = new Uint8Array(await f.arrayBuffer());
+  bgrLockedName = f.name;
+  document.getElementById("bgrInfo").textContent = fill(t("bgrFileOk"), {n: f.name, s: fmtSize(f.size)});
+  bgrRefresh();
+});
+function bgrAcceptCode(text){
+  try{
+    var code = JSON.parse(text);
+    if (!code || code.v !== 1 || !code.h || typeof code.s !== "number") return false;
+    bgrCode = code;
+    document.getElementById("bgrCodeInfo").textContent = fill(t("bgrCodeOk"), {n: code.n || "file", s: fmtSize(code.s)});
+    document.getElementById("bgrMsg").textContent = "";
+    bgrRefresh();
+    return true;
+  }catch(e){ return false; }
+}
+async function bgrDecodePhoto(img){
+  var msg = document.getElementById("bgrMsg"); msg.textContent = t("reading"); msg.className = "msg";
+  try{
+    var res = await tryDecodeCanvas(imageToCanvas(img));
+    if (res && res.status === "ok" && !res.locked && bgrAcceptCode(new TextDecoder().decode(res.blob))){ msg.textContent = ""; return; }
+    msg.textContent = t("bgrNoCode"); msg.className = "msg err";
+  }catch(e){ msg.textContent = t("bgrNoCode"); msg.className = "msg err"; }
+}
+document.getElementById("bgrPhotoBtn").addEventListener("click", function(){ document.getElementById("bgrPhoto").click(); });
+document.getElementById("bgrPhoto").addEventListener("change", function(){
+  var f = this.files && this.files[0]; this.value = "";
+  if (!f) return;
+  var url = URL.createObjectURL(f), img = new Image();
+  img.onload = function(){ bgrDecodePhoto(img); };
+  img.onerror = function(){ URL.revokeObjectURL(url); };
+  img.src = url;
+});
+var bgrScanner = createScanner(document.getElementById("bgrVideo"), document.getElementById("bgrCamBox"), document.getElementById("bgrCamBtn"), function(res){
+  if (bgrAcceptCode(new TextDecoder().decode(res.blob))){
+    bgrScanner.stop();
+    document.getElementById("bgrCamBtn").textContent = t("bgrCam");
+    document.getElementById("bgrMsg").textContent = "";
+  }
+});
+document.getElementById("bgrCamBtn").addEventListener("click", async function(){
+  var msg = document.getElementById("bgrMsg");
+  if (bgrScanner.isOn()){ bgrScanner.stop(); this.textContent = t("bgrCam"); msg.textContent = ""; return; }
+  var ok = await bgrScanner.start(msg);
+  if (ok){ this.textContent = t("bgrCamStop"); msg.textContent = t("camHunting2"); msg.className = "msg"; }
+});
+document.getElementById("bgrCheck").addEventListener("click", async function(){
+  if (!bgrLockedBytes || !bgrCode || !subtle) return;
+  var v = document.getElementById("bgrVerdict");
+  document.getElementById("bgrPwBox").classList.remove("on");
+  bgrSealOk = false;
+  if (bgrLockedBytes.length !== bgrCode.s){
+    v.className = "verdict on bad";
+    document.getElementById("bgrVerdictBig").textContent = t("fileSealBroken");
+    document.getElementById("bgrVerdictSub").textContent = t("bgrSizeSub");
+    return;
+  }
+  var sealHex = hexOf(await sha256(bgrLockedBytes), 32);
+  if (sealHex !== bgrCode.h){
+    v.className = "verdict on bad";
+    document.getElementById("bgrVerdictBig").textContent = t("fileSealBroken");
+    document.getElementById("bgrVerdictSub").textContent = t("bgrBrokenSub");
+    return;
+  }
+  bgrSealOk = true;
+  v.className = "verdict on good";
+  document.getElementById("bgrVerdictBig").textContent = t("fileSealTrue");
+  document.getElementById("bgrVerdictSub").textContent = t("bgrTrueSub");
+  document.getElementById("bgrPwBox").classList.add("on");
+  document.getElementById("bgrPw").value = "";
+});
+document.getElementById("bgrUnlock").addEventListener("click", async function(){
+  var m = document.getElementById("bgrPwMsg"); m.textContent = ""; m.className = "msg";
+  if (!bgrSealOk || !bgrLockedBytes) return;
+  try{
+    var plain = await decryptBlob(bgrLockedBytes, document.getElementById("bgrPw").value);
+    var hlen = ((plain[0] << 24) | (plain[1] << 16) | (plain[2] << 8) | plain[3]) >>> 0;
+    var meta = JSON.parse(new TextDecoder().decode(plain.subarray(4, 4 + hlen)));
+    var fileBytes = plain.subarray(4 + hlen);
+    downloadBlob(new Blob([fileBytes], {type: meta.m || "application/octet-stream"}), meta.n || "sg-file");
+    m.textContent = t("bgrUnlocked"); m.className = "msg ok";
+  }catch(e){ m.textContent = t("bgrWrongPw"); m.className = "msg err"; }
+});
+
+/* stop everything in the send room (called by the Back buttons) */
+function stopAllSend(){
+  stopLightStream();
+  if (typeof lrrScanner !== "undefined") lrrScanner.stop();
+  if (typeof bgrScanner !== "undefined") bgrScanner.stop();
+  var lb = document.getElementById("lrrCamBtn"); if (lb) lb.textContent = t("lrCamStart");
+  var bb = document.getElementById("bgrCamBtn"); if (bb) bb.textContent = t("bgrCam");
+  if (ktCooking){ try{ ktVideo.pause(); }catch(e){} if (ktRec && ktRec.state !== "inactive"){ try{ ktRec.stop(); }catch(e){} } }
+}
+document.getElementById("langBtn").addEventListener("click", function(){
+  if (lrStream) document.getElementById("lrsStart").textContent = t("lrStop");
+  if (lrrScanner.isOn()) document.getElementById("lrrCamBtn").textContent = t("lrCamStop");
+  if (bgrScanner.isOn()) document.getElementById("bgrCamBtn").textContent = t("bgrCamStop");
+  lrProgressRefreshLang();
+});
+function lrProgressRefreshLang(){ if (lrMeta) lrProgress(); }
 
 applyLang(); updateCounter();
 })();
