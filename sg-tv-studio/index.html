@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>SG BROADCAST STUDIO — Radio and Television</title>
+<style>
+  :root{
+    --navy:#060d1f; --navy2:#0a1730; --navy3:#0e2044; --panel:rgba(16,32,64,.72);
+    --gold:#d4af37; --gold2:#f0d47a; --gold-dim:rgba(212,175,55,.45);
+    --ink:#f2ecd8; --ink-dim:#b9c2d8; --red:#e5322d; --green:#37d67a;
+    --line:rgba(212,175,55,.35); --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 50% -10%, #122a5e 0%, var(--navy) 55%) , var(--navy);
+    color:var(--ink); font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:19px; line-height:1.5;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]),textarea{ min-height:2.6rem; }
+  button{cursor:pointer}
+  .wrap{max-width:1180px;margin:0 auto;padding:14px 14px 60px}
+  /* ---------- masthead ---------- */
+  .mast{
+    border:1px solid var(--line); border-radius:var(--radius);
+    background:linear-gradient(160deg, rgba(24,44,90,.85), rgba(8,16,36,.92));
+    box-shadow:0 10px 40px rgba(0,0,0,.45), inset 0 1px 0 rgba(240,212,122,.25);
+    padding:18px 18px 14px; text-align:center; position:relative; overflow:hidden;
+  }
+  .mast::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(212,175,55,.08),transparent);pointer-events:none}
+  .mast h1{margin:0;font-size:clamp(30px,6vw,52px);letter-spacing:.06em;color:var(--gold2);font-weight:800;text-shadow:0 2px 18px rgba(212,175,55,.35)}
+  .mast .sub{margin:2px 0 0;font-size:clamp(17px,3.4vw,24px);color:var(--ink)}
+  .mast .subja{color:var(--gold);font-size:.85em;letter-spacing:.2em}
+  .mastrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:14px}
+  /* ---------- generic controls ---------- */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    background:linear-gradient(180deg,#16294f,#0b1834); color:var(--ink);
+    border:1px solid var(--gold-dim); border-radius:12px;
+    padding:12px 18px; font-size:19px; font-weight:700; text-decoration:none;
+    min-height:52px; text-align:center;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.gold{background:linear-gradient(180deg,#f0d47a,#c49a25);color:#231a02;border-color:#f0d47a}
+  .btn.red{background:linear-gradient(180deg,#f0564f,#b71d18);color:#fff;border-color:#ff8a84}
+  .btn.green{background:linear-gradient(180deg,#3ecf7f,#1d9e52);color:#04160a;border-color:#7deea9}
+  .btn.on{outline:3px solid var(--gold);outline-offset:1px;background:linear-gradient(180deg,#2a4480,#12234a);color:var(--gold2)}
+  .btn.small{font-size:16px;min-height:44px;padding:8px 12px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .onair{
+    display:inline-flex;align-items:center;gap:10px;font-weight:900;letter-spacing:.18em;
+    border:2px solid #5a1210;color:#7d8aa5;border-radius:12px;padding:10px 20px;font-size:22px;background:#0a0f1e;
+  }
+  .onair.live{border-color:var(--red);color:#fff;background:#8f1611;box-shadow:0 0 26px rgba(229,50,45,.85);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%,100%{box-shadow:0 0 14px rgba(229,50,45,.5)}50%{box-shadow:0 0 34px rgba(229,50,45,.95)}}
+  @media (prefers-reduced-motion: reduce){ .onair.live{animation:none} }
+  .card{
+    border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);
+    backdrop-filter:blur(8px); padding:18px; margin-top:16px;
+    box-shadow:0 8px 30px rgba(0,0,0,.35), inset 0 1px 0 rgba(240,212,122,.12);
+  }
+  .card h2{margin:0 0 6px;font-size:clamp(22px,4vw,30px);color:var(--gold2)}
+  .card h3{margin:16px 0 6px;font-size:21px;color:var(--gold)}
+  .hint{color:var(--ink-dim);font-size:17px;margin:4px 0 10px}
+  .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:10px}
+  .step{border:1px solid var(--line);border-radius:12px;padding:14px;background:rgba(10,23,48,.6)}
+  .step b{color:var(--gold2);font-size:21px;display:block;margin-bottom:4px}
+  /* ---------- mode switch ---------- */
+  .modeswitch{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .modebtn{font-size:clamp(22px,4.5vw,32px);padding:20px 10px;border-radius:var(--radius);flex-direction:column;gap:2px}
+  .modebtn small{font-size:16px;font-weight:600;color:var(--ink-dim)}
+  .modebtn.on small{color:var(--gold)}
+  /* ---------- stage ---------- */
+  .stagebox{position:relative;border:1px solid var(--gold-dim);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px rgba(0,0,0,.6),0 14px 40px rgba(0,0,0,.5)}
+  canvas#stage{width:100%;height:auto;display:block;aspect-ratio:16/9;background:#04070f}
+  .overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px}
+  .overlay.show{display:flex}
+  #openingOverlay{background:radial-gradient(ellipse at center, rgba(18,42,94,.96), rgba(4,8,20,.98));z-index:5}
+  #openingOverlay .showname{font-size:clamp(30px,7vw,64px);font-weight:900;color:var(--gold2);letter-spacing:.04em;text-shadow:0 4px 30px rgba(212,175,55,.5);animation:zoomin 2.4s ease both}
+  #openingOverlay .station{color:var(--ink);letter-spacing:.35em;font-size:clamp(14px,2.6vw,20px);margin-top:10px}
+  @keyframes zoomin{from{transform:scale(.82);opacity:0}to{transform:scale(1);opacity:1}}
+  #countOverlay{z-index:6;pointer-events:none}
+  #countOverlay span{font-size:clamp(90px,22vw,200px);font-weight:900;color:#fff;text-shadow:0 0 60px rgba(229,50,45,.9)}
+  #promptOverlay{z-index:4;pointer-events:none;overflow:hidden;justify-content:flex-start;background:linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.25) 40%,rgba(0,0,0,.25) 60%,rgba(0,0,0,.55))}
+  #promptText{font-size:clamp(24px,4.6vw,40px);font-weight:700;line-height:1.6;color:#fff;text-shadow:0 2px 10px #000;padding:24px 6%;width:100%;white-space:pre-wrap;will-change:transform}
+  .recbadge{position:absolute;top:12px;right:12px;z-index:7;display:none;background:var(--red);color:#fff;font-weight:900;letter-spacing:.12em;border-radius:10px;padding:8px 14px;font-size:18px;box-shadow:0 0 20px rgba(229,50,45,.8)}
+  .recbadge.show{display:block}
+  /* ---------- control grids ---------- */
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+  .panel{border:1px solid rgba(212,175,55,.22);border-radius:12px;padding:14px;background:rgba(8,17,38,.55)}
+  .panel h3{margin-top:0}
+  .btnrow{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
+  label.lab{display:block;font-weight:700;color:var(--gold2);margin:10px 0 4px;font-size:18px}
+  input[type="text"],textarea,select{
+    width:100%;background:#0a1730;color:var(--ink);border:1px solid var(--gold-dim);
+    border-radius:10px;padding:12px;font-size:19px;font-family:inherit;
+  }
+  textarea{min-height:110px;line-height:1.55}
+  input[type="range"]{width:100%;height:44px;accent-color:var(--gold)}
+  input[type="file"]{width:100%;color:var(--ink-dim);font-size:16px}
+  input[type="color"]{width:64px;height:44px;border:1px solid var(--gold-dim);border-radius:8px;background:#0a1730}
+  .check{display:flex;align-items:center;gap:12px;font-size:18px;padding:10px 4px;cursor:pointer}
+  .check input{width:26px;height:26px;accent-color:var(--gold)}
+  .val{color:var(--gold2);font-weight:800}
+  /* ---------- effects ---------- */
+  .fxrow{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border-top:1px solid rgba(212,175,55,.15);padding:10px 0}
+  .fxrow .fxname{font-weight:800;font-size:19px;min-width:118px}
+  .fxrow .fxname small{display:block;color:var(--ink-dim);font-weight:600;font-size:14px}
+  .fxtoggle{min-width:86px}
+  .fxval{min-width:52px;text-align:right}
+  .fxrow.off .fxamt,.fxrow.off .fxval{opacity:.38}
+  .fxrow.off .fxname{opacity:.75}
+  /* ---------- sliders ---------- */
+  .sliderrow{margin:12px 0}
+  .sliderrow .lab{margin-bottom:0}
+  /* ---------- clara ---------- */
+  .clarabox{position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--gold-dim)}
+  .clarabox img{width:100%;display:block}
+  .clarabox.speaking img{animation:bob 1.6s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:scale(1)}50%{transform:scale(1.015)}}
+  @media (prefers-reduced-motion: reduce){ .clarabox.speaking img{animation:none} }
+  .lower3{position:absolute;left:0;right:0;bottom:0;padding:26px 18px 14px;background:linear-gradient(0deg,rgba(4,8,20,.92) 55%,transparent)}
+  .lower3 .bar{border-left:8px solid var(--gold);background:rgba(8,17,38,.85);padding:10px 14px;border-radius:0 10px 10px 0}
+  .lower3 .nm{font-size:clamp(22px,4.4vw,34px);font-weight:900;color:#fff;line-height:1.2}
+  .lower3 .sb{font-size:clamp(16px,3vw,22px);color:var(--gold2)}
+  .compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.compare{grid-template-columns:1fr}}
+  .compare .col{border:1px solid rgba(212,175,55,.25);border-radius:10px;padding:12px;background:rgba(8,17,38,.55);white-space:pre-wrap;font-size:17px;min-height:90px}
+  /* ---------- radio ---------- */
+  .vu{display:flex;gap:5px;align-items:flex-end;height:52px;margin:10px 0}
+  .vu i{flex:1;background:#1d2c4d;border-radius:3px;height:20%;transition:height .09s}
+  .vu i.hot{background:linear-gradient(180deg,var(--red),var(--gold))}
+  .vu i.mid{background:linear-gradient(180deg,var(--gold),#7ab648)}
+  .bigtime{font-size:clamp(26px,5vw,38px);font-weight:900;color:var(--gold2);letter-spacing:.08em}
+  .talkbtn{font-size:clamp(22px,4.5vw,30px);width:100%;padding:20px}
+  .talkbtn.on{background:linear-gradient(180deg,#f0564f,#b71d18);color:#fff;outline:3px solid #ff8a84}
+  /* ---------- result ---------- */
+  #resultCard{display:none}
+  #resultCard video,#resultCard audio{width:100%;margin:10px 0;border-radius:12px;background:#000}
+  .msg{border:1px solid var(--line);background:rgba(212,175,55,.08);border-radius:10px;padding:12px 14px;margin-top:12px;font-size:17px;display:none}
+  .msg.show{display:block}
+  .presenter{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:640px){.presenter{grid-template-columns:1fr}}
+  .hidden{display:none !important}
+  footer{margin-top:26px;text-align:center;color:var(--ink-dim);font-size:15px}
+  a.sgchan{border-color:var(--gold);color:var(--gold2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= MASTHEAD ================= -->
+  <header class="mast">
+    <h1>SG BROADCAST STUDIO</h1>
+    <p class="sub"><span data-en="Radio and Television" data-ja="ラジオとテレビ">Radio and Television</span><br>
+    <span class="subja">ラジオとテレビ ・ RADIO &amp; TELEVISION</span></p>
+    <div class="mastrow">
+      <span class="onair" id="onairTop">● ON AIR</span>
+      <button class="btn" id="langBtn" type="button">日本語 / EN</button>
+      <a class="btn sgchan" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/" target="_blank" rel="noopener" data-en="📺 SG CHANNEL — News &amp; Warnings" data-ja="📺 SGチャンネル — ニュースと警報">📺 SG CHANNEL — News &amp; Warnings</a>
+    </div>
+  </header>
+
+  <!-- ================= WELCOME ================= -->
+  <section class="card">
+    <h2 data-en="Welcome to your own broadcast studio" data-ja="あなたの放送スタジオへようこそ">Welcome to your own broadcast studio</h2>
+    <p class="hint" data-en="Anyone can sit at this desk and become a newscaster or an FM radio announcer. No sign-up. No account. Nothing to install. Everything happens on your own device — nothing is uploaded." data-ja="誰でもこのデスクに座って、ニュースキャスターやFMラジオのアナウンサーになれます。登録もアカウントも不要。すべてあなたの端末の中で行われ、何もアップロードされません。">Anyone can sit at this desk and become a newscaster or an FM radio announcer. No sign-up. No account. Nothing to install. Everything happens on your own device — nothing is uploaded.</p>
+    <div class="steps">
+      <div class="step"><b data-en="1 — Choose TV or Radio" data-ja="1 — テレビかラジオを選ぶ">1 — Choose TV or Radio</b><span data-en="Tap one of the two big buttons below." data-ja="下の大きなボタンのどちらかを押してください。">Tap one of the two big buttons below.</span></div>
+      <div class="step"><b data-en="2 — Allow camera &amp; microphone" data-ja="2 — カメラとマイクを許可">2 — Allow camera &amp; microphone</b><span data-en="Tap START and press Allow when your device asks." data-ja="スタートを押して、端末が聞いてきたら「許可」を押してください。">Tap START and press Allow when your device asks.</span></div>
+      <div class="step"><b data-en="3 — You are on air" data-ja="3 — 放送開始です">3 — You are on air</b><span data-en="Speak, play music, add effects — then save and share your show." data-ja="話して、音楽を流して、エフェクトを加えて — 保存して共有しましょう。">Speak, play music, add effects — then save and share your show.</span></div>
+    </div>
+    <div class="btnrow">
+      <a class="btn gold sgchan" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/" target="_blank" rel="noopener" data-en="📺 Open SG CHANNEL — read the news &amp; warnings first" data-ja="📺 SGチャンネルを開く — まずニュースと警報を読む">📺 Open SG CHANNEL — read the news &amp; warnings first</a>
+    </div>
+    <p class="hint" data-en="Read the news on SG CHANNEL, then come back here and announce it yourself — on TV or on radio." data-ja="SGチャンネルでニュースを読んで、ここに戻って自分で放送しましょう — テレビでもラジオでも。">Read the news on SG CHANNEL, then come back here and announce it yourself — on TV or on radio.</p>
+  </section>
+
+  <!-- ================= MODE SWITCH ================= -->
+  <div class="modeswitch">
+    <button class="btn gold modebtn on" id="modeTvBtn" type="button">📺 <span data-en="TELEVISION" data-ja="テレビ">TELEVISION</span><small data-en="Newscaster studio" data-ja="ニューススタジオ">Newscaster studio</small></button>
+    <button class="btn modebtn" id="modeRadioBtn" type="button">📻 <span data-en="RADIO" data-ja="ラジオ">RADIO</span><small data-en="FM announcer desk" data-ja="FMアナウンサーデスク">FM announcer desk</small></button>
+  </div>
+
+  <!-- ================= TV VIEW ================= -->
+  <div id="tvView">
+    <section class="card">
+      <h2 data-en="Who is presenting?" data-ja="誰が放送しますか？">Who is presenting?</h2>
+      <div class="presenter">
+        <button class="btn gold" id="presYouBtn" type="button" style="flex-direction:column;padding:18px">🎥 <span data-en="YOU ON CAMERA" data-ja="あなたがカメラの前に">YOU ON CAMERA</span><small style="font-weight:600" data-en="The real human newscaster — you." data-ja="本物の人間キャスター — あなたです。">The real human newscaster — you.</small></button>
+        <button class="btn" id="presClaraBtn" type="button" style="flex-direction:column;padding:18px">🎙️ <span>CLARA SHIELDS</span><small style="font-weight:600" data-en="The studio's AI anchor — she reads your script aloud." data-ja="スタジオのAIアンカー — あなたの原稿を読み上げます。">The studio's AI anchor — she reads your script aloud.</small></button>
+      </div>
+    </section>
+
+    <!-- ===== HUMAN STUDIO ===== -->
+    <div id="humanStudio">
+      <section class="card">
+        <h2 data-en="Your TV picture" data-ja="あなたのテレビ画面">Your TV picture</h2>
+        <div class="stagebox">
+          <canvas id="stage" width="1280" height="720"></canvas>
+          <div class="overlay" id="openingOverlay"><div class="showname" id="openingName">SG NEWS TONIGHT</div><div class="station">SG BROADCAST STUDIO</div></div>
+          <div class="overlay" id="countOverlay"><span id="countNum">3</span></div>
+          <div class="overlay" id="promptOverlay"><div id="promptText"></div></div>
+          <div class="recbadge" id="recBadge">● REC</div>
+        </div>
+        <video id="camVideo" playsinline muted class="hidden"></video>
+        <div class="btnrow">
+          <button class="btn gold" id="camStartBtn" type="button" data-en="🎥 START CAMERA &amp; MIC" data-ja="🎥 カメラとマイクを開始">🎥 START CAMERA &amp; MIC</button>
+          <button class="btn" id="camStopBtn" type="button" data-en="Stop Camera" data-ja="カメラを止める">Stop Camera</button>
+          <span class="bigtime" id="tvClock">00:00</span>
+        </div>
+        <div class="msg" id="camMsg"></div>
+
+        <div class="grid">
+          <div class="panel">
+            <h3 data-en="🖼️ Background" data-ja="🖼️ 背景">🖼️ Background</h3>
+            <div class="btnrow">
+              <button class="btn small bgbtn on" data-bg="frame" type="button" data-en="Studio Frame" data-ja="スタジオ枠">Studio Frame</button>
+              <button class="btn small bgbtn" data-bg="full" type="button" data-en="Full Camera" data-ja="カメラ全画面">Full Camera</button>
+              <button class="btn small bgbtn" data-bg="studio" type="button" data-en="Virtual: News Set" data-ja="バーチャル：ニュースセット">Virtual: News Set</button>
+              <button class="btn small bgbtn" data-bg="city" type="button" data-en="Virtual: City Night" data-ja="バーチャル：夜の街">Virtual: City Night</button>
+              <button class="btn small bgbtn" data-bg="color" type="button" data-en="Virtual: Plain Colour" data-ja="バーチャル：無地の色">Virtual: Plain Colour</button>
+              <button class="btn small bgbtn" data-bg="photo" type="button" data-en="Virtual: My Photo" data-ja="バーチャル：自分の写真">Virtual: My Photo</button>
+            </div>
+            <label class="lab" data-en="Plain colour" data-ja="無地の色">Plain colour</label>
+            <input type="color" id="bgColor" value="#0a2a5e">
+            <label class="lab" data-en="My background photo" data-ja="自分の背景写真">My background photo</label>
+            <input type="file" id="bgPhotoInput" accept="image/*">
+            <p class="hint" data-en="Virtual backgrounds cut you out of your room picture on this device and place you in the set. The picture never leaves your device. If your device cannot do it, the studio will tell you plainly and the Studio Frame still works." data-ja="バーチャル背景は、この端末の中であなたを切り抜いてセットに置きます。画像が端末の外に出ることはありません。できない端末では正直にお知らせし、スタジオ枠はそのまま使えます。">Virtual backgrounds cut you out of your room picture on this device and place you in the set. The picture never leaves your device. If your device cannot do it, the studio will tell you plainly and the Studio Frame still works.</p>
+            <div class="msg" id="segMsg"></div>
+          </div>
+
+          <div class="panel">
+            <h3 data-en="✨ Camera Filter" data-ja="✨ カメラフィルター">✨ Camera Filter</h3>
+            <div class="btnrow">
+              <button class="btn small filtbtn on" data-f="natural" type="button" data-en="Natural" data-ja="ナチュラル">Natural</button>
+              <button class="btn small filtbtn" data-f="glow" type="button" data-en="Soft Glow" data-ja="ソフトグロー">Soft Glow</button>
+              <button class="btn small filtbtn" data-f="bright" type="button" data-en="Bright" data-ja="明るく">Bright</button>
+              <button class="btn small filtbtn" data-f="warm" type="button" data-en="Warm" data-ja="温かく">Warm</button>
+              <button class="btn small filtbtn" data-f="cool" type="button" data-en="Cool" data-ja="涼しく">Cool</button>
+              <button class="btn small filtbtn" data-f="sharp" type="button" data-en="Sharp" data-ja="シャープ">Sharp</button>
+            </div>
+            <label class="lab"><span data-en="Filter strength" data-ja="フィルターの強さ">Filter strength</span>: <span class="val" id="filtVal">60%</span></label>
+            <input type="range" id="filtStrength" min="0" max="100" value="60">
+            <p class="hint" data-en="What you see is exactly what is saved in your video." data-ja="見えている画面が、そのまま動画に保存されます。">What you see is exactly what is saved in your video.</p>
+          </div>
+
+          <div class="panel">
+            <h3 data-en="🏷️ Lower Third — your name card" data-ja="🏷️ ローワーサード — 名前カード">🏷️ Lower Third — your name card</h3>
+            <label class="lab" data-en="Your name" data-ja="あなたの名前">Your name</label>
+            <input type="text" id="ltName" value="" placeholder="Your name" data-enph="Your name" data-japh="あなたの名前">
+            <label class="lab" data-en="Place, role or topic — anything" data-ja="場所・役割・話題 — 何でも">Place, role or topic — anything</label>
+            <input type="text" id="ltSub" value="" placeholder="Your town, role or topic" data-enph="Your town, role or topic" data-japh="あなたの街・役割・話題">
+            <label class="lab" data-en="Style" data-ja="スタイル">Style</label>
+            <div class="btnrow">
+              <button class="btn small ltstyle on" data-s="gold" type="button" data-en="Navy &amp; Gold" data-ja="紺と金">Navy &amp; Gold</button>
+              <button class="btn small ltstyle" data-s="red" type="button" data-en="Red LIVE" data-ja="赤のLIVE">Red LIVE</button>
+              <button class="btn small ltstyle" data-s="blue" type="button" data-en="Blue Glass" data-ja="青いガラス">Blue Glass</button>
+            </div>
+            <button class="btn gold" id="ltToggle" type="button" data-en="Lower Third: SHOWING — tap to hide" data-ja="名前カード：表示中 — 押して隠す">Lower Third: SHOWING — tap to hide</button>
+          </div>
+
+          <div class="panel">
+            <h3 data-en="📰 News Ticker — moving headline" data-ja="📰 ニュースティッカー — 流れる見出し">📰 News Ticker — moving headline</h3>
+            <label class="lab" data-en="Headline words" data-ja="見出しの言葉">Headline words</label>
+            <input type="text" id="tickerText" value="BREAKING NEWS +++ SG BROADCAST STUDIO IS ON AIR +++ STAY SAFE, STAY READY +++ ">
+            <button class="btn" id="tickerToggle" type="button" data-en="Ticker: OFF — tap to run" data-ja="ティッカー：停止 — 押して流す">Ticker: OFF — tap to run</button>
+            <h3 data-en="🖼️ Guest Window — photo in the corner" data-ja="🖼️ ゲスト窓 — 隅の写真">🖼️ Guest Window — photo in the corner</h3>
+            <label class="lab" data-en="Guest photo (the person or place you talk about)" data-ja="ゲスト写真（話題の人や場所）">Guest photo (the person or place you talk about)</label>
+            <input type="file" id="guestInput" accept="image/*">
+            <button class="btn" id="guestToggle" type="button" data-en="Guest Window: OFF" data-ja="ゲスト窓：オフ">Guest Window: OFF</button>
+          </div>
+
+          <div class="panel">
+            <h3 data-en="🎬 Opening Title &amp; Show Name" data-ja="🎬 オープニングと番組名">🎬 Opening Title &amp; Show Name</h3>
+            <label class="lab" data-en="Your show name" data-ja="あなたの番組名">Your show name</label>
+            <input type="text" id="showName" value="SG NEWS TONIGHT">
+            <div class="btnrow">
+              <button class="btn gold" id="openingBtn" type="button" data-en="▶ PLAY OPENING" data-ja="▶ オープニング再生">▶ PLAY OPENING</button>
+            </div>
+            <label class="check"><input type="checkbox" id="openingFirstChk"> <span data-en="Start recording with the opening title" data-ja="録画をオープニングから始める">Start recording with the opening title</span></label>
+            <label class="check"><input type="checkbox" id="countChk" checked> <span data-en="3-2-1 countdown before recording" data-ja="録画前に3・2・1カウントダウン">3-2-1 countdown before recording</span></label>
+          </div>
+
+          <div class="panel">
+            <h3 data-en="📜 Teleprompter — read while looking at the camera" data-ja="📜 プロンプター — カメラを見ながら読む">📜 Teleprompter — read while looking at the camera</h3>
+            <label class="lab" data-en="Your script" data-ja="あなたの原稿">Your script</label>
+            <textarea id="promptScript">Good evening, and welcome to SG News Tonight. I am your newscaster, reporting live from our studio. Our top story today: people in our community are standing ready to help one another. Stay safe, stay ready — and thank you for watching SG Broadcast Studio.</textarea>
+            <label class="lab"><span data-en="Scroll speed" data-ja="スクロールの速さ">Scroll speed</span>: <span class="val" id="promptSpeedVal">40</span></label>
+            <input type="range" id="promptSpeed" min="5" max="120" value="40">
+            <div class="btnrow">
+              <button class="btn gold" id="promptStartBtn" type="button" data-en="▶ START PROMPTER" data-ja="▶ プロンプター開始">▶ START PROMPTER</button>
+              <button class="btn" id="promptStopBtn" type="button" data-en="Hide Prompter" data-ja="プロンプターを隠す">Hide Prompter</button>
+            </div>
+          </div>
+        </div>
+
+        <h3 data-en="🔴 Record your newscast" data-ja="🔴 ニュースを録画する">🔴 Record your newscast</h3>
+        <div class="btnrow">
+          <button class="btn red" id="tvRecBtn" type="button" data-en="● START RECORDING" data-ja="● 録画開始">● START RECORDING</button>
+          <button class="btn" id="tvStopBtn" type="button" disabled data-en="■ STOP" data-ja="■ 停止">■ STOP</button>
+        </div>
+        <p class="hint" data-en="The background, filter, name card, ticker, guest photo, your voice effects and the studio sounds are all baked into the saved video — exactly as you see and hear them." data-ja="背景、フィルター、名前カード、ティッカー、ゲスト写真、声のエフェクト、スタジオの音 — すべて見たまま聞いたまま動画に保存されます。">The background, filter, name card, ticker, guest photo, your voice effects and the studio sounds are all baked into the saved video — exactly as you see and hear them.</p>
+      </section>
+    </div>
+
+    <!-- ===== CLARA STUDIO ===== -->
+    <div id="claraStudio" class="hidden">
+      <section class="card">
+        <h2>CLARA SHIELDS — <span data-en="AI Newscaster" data-ja="AIニュースキャスター">AI Newscaster</span></h2>
+        <p class="hint" data-en="Clara is the studio's built-in example anchor — a drawn figure with a speech voice, not a filmed person. Give her any news or any topic: type it or paste it below, polish it, then press READ THE NEWS and she delivers it from the desk like a television newscast. English and Japanese scripts are both welcome." data-ja="クララはスタジオ内蔵の見本アンカーです — 描かれた姿と音声で、撮影された人物ではありません。どんなニュースや話題でも渡してください。下に書くか貼り付けて、整えて、「ニュースを読む」を押せば、デスクからテレビニュースのように読み上げます。英語と日本語の原稿どちらも歓迎です。">Clara is the studio's built-in example anchor — a drawn figure with a speech voice, not a filmed person. Give her any news or any topic: type it or paste it below, polish it, then press READ THE NEWS and she delivers it from the desk like a television newscast. English and Japanese scripts are both welcome.</p>
+        <div class="clarabox" id="claraBox">
+          <img src="assets/img-01.jpg" alt="Clara Shields, the studio's illustrated AI news anchor, seated at the news desk">
+          <div class="lower3"><div class="bar"><div class="nm">CLARA SHIELDS</div><div class="sb" id="claraTopicLine">SG Broadcast Studio — AI Newscaster</div></div></div>
+        </div>
+        <label class="lab" data-en="Topic (goes on her name card)" data-ja="話題（名前カードに表示）">Topic (goes on her name card)</label>
+        <input type="text" id="claraTopic" value="Evening News from Tokyo">
+        <label class="lab" data-en="News script — anything you want her to say" data-ja="ニュース原稿 — 読んでほしいこと何でも">News script — anything you want her to say</label>
+        <textarea id="claraScript" style="min-height:150px">Good evening, and welcome to SG Broadcast Studio. I am Clara Shields with tonight's news. Today in Tokyo, neighbours are looking out for one another, checking their emergency bags and sharing safety news with their families. The weather is calm, the city lights are bright, and our message tonight is simple: stay safe, stay ready, and take care of the people around you. Thank you for watching, and good night.</textarea>
+        <label class="lab"><span data-en="Reading speed" data-ja="読む速さ">Reading speed</span>: <span class="val" id="claraRateVal">1.0×</span></label>
+        <input type="range" id="claraRate" min="6" max="14" value="10">
+        <div class="btnrow">
+          <button class="btn gold" id="polishBtn" type="button" data-en="✨ POLISH MY SCRIPT" data-ja="✨ 原稿を整える">✨ POLISH MY SCRIPT</button>
+          <button class="btn red" id="claraReadBtn" type="button" data-en="🎙️ READ THE NEWS" data-ja="🎙️ ニュースを読む">🎙️ READ THE NEWS</button>
+          <button class="btn" id="claraStopBtn" type="button" data-en="■ STOP READING" data-ja="■ 読むのを止める">■ STOP READING</button>
+        </div>
+        <div id="polishArea" class="hidden">
+          <h3 data-en="The onboard editor's polish" data-ja="内蔵エディターの仕上げ">The onboard editor's polish</h3>
+          <p class="hint" data-en="This editor works on your device only — spacing, capital letters, punctuation, doubled words and small typos. Nothing is sent anywhere. The polished script is the one Clara reads." data-ja="このエディターは端末の中だけで働きます — 空白、大文字、句読点、重なった言葉、小さなタイプミスを直します。どこにも送信されません。クララが読むのは整えた原稿です。">This editor works on your device only — spacing, capital letters, punctuation, doubled words and small typos. Nothing is sent anywhere. The polished script is the one Clara reads.</p>
+          <div class="compare">
+            <div><label class="lab" data-en="Your original" data-ja="元の原稿">Your original</label><div class="col" id="origText"></div></div>
+            <div><label class="lab" data-en="Polished" data-ja="整えた原稿">Polished</label><div class="col" id="polishedText"></div></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn green" id="usePolishedBtn" type="button" data-en="✓ USE THE POLISHED SCRIPT" data-ja="✓ 整えた原稿を使う">✓ USE THE POLISHED SCRIPT</button>
+            <button class="btn" id="keepMineBtn" type="button" data-en="Keep mine" data-ja="元のままにする">Keep mine</button>
+          </div>
+        </div>
+        <div class="msg" id="claraMsg"></div>
+      </section>
+    </div>
+  </div>
+
+  <!-- ================= RADIO VIEW ================= -->
+  <div id="radioView" class="hidden">
+    <section class="card">
+      <h2 data-en="📻 FM Radio Desk" data-ja="📻 FMラジオデスク">📻 FM Radio Desk</h2>
+      <p class="hint" data-en="You are the FM announcer. Play music, talk over it like a real radio desk — the music dips under your voice — fire the jingles, shape your voice below, and record the whole show." data-ja="あなたがFMアナウンサーです。音楽を流し、本物のラジオデスクのように声を乗せましょう — 声の下で音楽が小さくなります。ジングルを鳴らし、下で声を整えて、番組全体を録音できます。">You are the FM announcer. Play music, talk over it like a real radio desk — the music dips under your voice — fire the jingles, shape your voice below, and record the whole show.</p>
+      <div class="btnrow" style="align-items:center">
+        <span class="onair" id="onairRadio">● ON AIR</span>
+        <span class="bigtime" id="radioClock">00:00</span>
+      </div>
+      <div class="vu" id="vuMeter" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+      <div class="grid">
+        <div class="panel">
+          <h3 data-en="🎵 Music Player" data-ja="🎵 音楽プレイヤー">🎵 Music Player</h3>
+          <label class="lab" data-en="Choose a track" data-ja="曲を選ぶ">Choose a track</label>
+          <select id="trackSelect">
+            <option value="newsbed">Calm News Bed — ゆったりニュース</option>
+            <option value="morning">Happy Morning — 明るい朝</option>
+            <option value="night">Night City Feel — 夜の街</option>
+            <option value="file">My Own Music File — 自分の音楽ファイル</option>
+          </select>
+          <label class="lab" data-en="My own music file" data-ja="自分の音楽ファイル">My own music file</label>
+          <input type="file" id="musicFileInput" accept="audio/*">
+          <audio id="fileAudio" loop class="hidden"></audio>
+          <div class="btnrow">
+            <button class="btn gold" id="musicPlayBtn" type="button" data-en="▶ PLAY MUSIC" data-ja="▶ 音楽を再生">▶ PLAY MUSIC</button>
+            <button class="btn" id="musicPauseBtn" type="button" data-en="⏸ Pause" data-ja="⏸ 一時停止">⏸ Pause</button>
+            <button class="btn" id="musicStopBtn" type="button" data-en="■ Stop" data-ja="■ 停止">■ Stop</button>
+          </div>
+          <p class="hint" id="musicNow" data-en="Music is stopped." data-ja="音楽は止まっています。">Music is stopped.</p>
+        </div>
+
+        <div class="panel">
+          <h3 data-en="🎤 Announce — talk over the music" data-ja="🎤 アナウンス — 音楽に声を乗せる">🎤 Announce — talk over the music</h3>
+          <button class="btn red talkbtn" id="talkBtn" type="button" data-en="🎤 TALK — music dips down" data-ja="🎤 トーク — 音楽が小さくなります">🎤 TALK — music dips down</button>
+          <p class="hint" data-en="Tap TALK and speak: the music goes quiet under your voice, like a real FM desk. Tap again when you finish — the music comes back up. Your microphone and voice effects live on the Sound Desk below." data-ja="「トーク」を押して話すと、本物のFMデスクのように音楽が声の下で小さくなります。終わったらもう一度押すと音楽が戻ります。マイクと声のエフェクトは下の音響デスクにあります。">Tap TALK and speak: the music goes quiet under your voice, like a real FM desk. Tap again when you finish — the music comes back up. Your microphone and voice effects live on the Sound Desk below.</p>
+          <h3 data-en="🔴 Record your radio show" data-ja="🔴 ラジオ番組を録音する">🔴 Record your radio show</h3>
+          <div class="btnrow">
+            <button class="btn red" id="radioRecBtn" type="button" data-en="● START RECORDING" data-ja="● 録音開始">● START RECORDING</button>
+            <button class="btn" id="radioStopBtn" type="button" disabled data-en="■ STOP" data-ja="■ 停止">■ STOP</button>
+          </div>
+          <p class="hint" data-en="Music, jingles, announcements and voice effects are all recorded together." data-ja="音楽、ジングル、アナウンス、声のエフェクトがすべて一緒に録音されます。">Music, jingles, announcements and voice effects are all recorded together.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= SOUND DESK (shared) ================= -->
+  <section class="card" id="soundDesk">
+    <h2 data-en="🎚️ Studio Sound Desk — for TV &amp; Radio" data-ja="🎚️ スタジオ音響デスク — テレビ＆ラジオ共通">🎚️ Studio Sound Desk — for TV &amp; Radio</h2>
+    <div class="btnrow">
+      <button class="btn gold" id="micStartBtn" type="button" data-en="🎤 START MICROPHONE" data-ja="🎤 マイクを開始">🎤 START MICROPHONE</button>
+      <span class="hint" id="micState" data-en="Microphone is off. Start it to use voice effects, talk and record sound." data-ja="マイクはオフです。声のエフェクト、トーク、録音にはマイクを開始してください。">Microphone is off. Start it to use voice effects, talk and record sound.</span>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <h3 data-en="🔊 Volumes" data-ja="🔊 音量">🔊 Volumes</h3>
+        <div class="sliderrow"><label class="lab"><span data-en="MASTER — everything" data-ja="マスター — 全部の音">MASTER — everything</span>: <span class="val" id="masterVal">85%</span></label><input type="range" id="masterVol" min="0" max="100" value="85"></div>
+        <div class="sliderrow"><label class="lab"><span data-en="MICROPHONE — your voice" data-ja="マイク — あなたの声">MICROPHONE — your voice</span>: <span class="val" id="micVal">90%</span></label><input type="range" id="micVol" min="0" max="100" value="90"></div>
+        <div class="sliderrow"><label class="lab"><span data-en="MUSIC — the songs" data-ja="音楽 — 曲の音">MUSIC — the songs</span>: <span class="val" id="musicVal">70%</span></label><input type="range" id="musicVol" min="0" max="100" value="70"></div>
+        <label class="check"><input type="checkbox" id="hearSelfChk"> <span data-en="Hear my own voice in my headphones (a little is normal — keep volume low to avoid squeal)" data-ja="自分の声をヘッドホンで聞く（少しで普通です — ハウリング防止に音量は小さく）">Hear my own voice in my headphones (a little is normal — keep volume low to avoid squeal)</span></label>
+      </div>
+
+      <div class="panel">
+        <h3 data-en="📣 Jingles &amp; Sound Effects" data-ja="📣 ジングルと効果音">📣 Jingles &amp; Sound Effects</h3>
+        <div class="btnrow">
+          <button class="btn small jingle" data-j="sting" type="button" data-en="🎺 News Sting" data-ja="🎺 ニュース音">🎺 News Sting</button>
+          <button class="btn small jingle" data-j="applause" type="button" data-en="👏 Applause" data-ja="👏 拍手">👏 Applause</button>
+          <button class="btn small jingle" data-j="drum" type="button" data-en="🥁 Drum Roll" data-ja="🥁 ドラムロール">🥁 Drum Roll</button>
+          <button class="btn small jingle" data-j="chime" type="button" data-en="🔔 Chime" data-ja="🔔 チャイム">🔔 Chime</button>
+          <button class="btn small jingle" data-j="whoosh" type="button" data-en="💨 Whoosh" data-ja="💨 ヒュッという音">💨 Whoosh</button>
+          <button class="btn small jingle" data-j="beep" type="button" data-en="🔊 Beep" data-ja="🔊 ビープ">🔊 Beep</button>
+        </div>
+        <p class="hint" data-en="Sounds play through the studio speakers and into your recording." data-ja="音はスタジオのスピーカーから流れ、録音にも入ります。">Sounds play through the studio speakers and into your recording.</p>
+      </div>
+    </div>
+
+    <h3 data-en="🎛️ Advanced Voice Effects — mix more than one at a time" data-ja="🎛️ 高度な声エフェクト — 複数を同時に混ぜられます">🎛️ Advanced Voice Effects — mix more than one at a time</h3>
+    <p class="hint" data-en="Tap a ready-made desk for one-tap sound, then fine-tune each effect with its own slider. A dim slider is OFF — its number is the amount saved for when you switch that effect ON. Effects are live in your headphones and baked into your recording. All made on your device — nothing is uploaded." data-ja="ワンタップのプリセットデスクを選んでから、各エフェクトを自分のスライダーで微調整しましょう。エフェクトはヘッドホンで生に聞こえ、録音にも入ります。すべて端末の中で作られ、何もアップロードされません。">Tap a ready-made desk for one-tap sound, then fine-tune each effect with its own slider. A dim slider is OFF — its number is the amount saved for when you switch that effect ON. Effects are live in your headphones and baked into your recording. All made on your device — nothing is uploaded.</p>
+    <div class="btnrow">
+      <button class="btn preset" data-p="news" type="button" data-en="📰 News Studio" data-ja="📰 ニューススタジオ">📰 News Studio</button>
+      <button class="btn preset" data-p="radio" type="button" data-en="📻 Radio Announcer" data-ja="📻 ラジオアナウンサー">📻 Radio Announcer</button>
+      <button class="btn preset" data-p="hall" type="button" data-en="🏛️ Concert Hall" data-ja="🏛️ コンサートホール">🏛️ Concert Hall</button>
+      <button class="btn preset" data-p="robot" type="button" data-en="🤖 Robot Play" data-ja="🤖 ロボット遊び">🤖 Robot Play</button>
+      <button class="btn preset" data-p="clear" type="button" data-en="🧹 Clear — all off" data-ja="🧹 クリア — 全部オフ">🧹 Clear — all off</button>
+    </div>
+    <div id="fxList">
+      <div class="fxrow off" data-fx="reverb"><span class="fxname"><span data-en="Reverb" data-ja="リバーブ">Reverb</span><small data-en="big room echo feel" data-ja="広い部屋の響き">big room echo feel</small></span><input type="range" class="fxamt" min="0" max="100" value="30"><span class="fxval val">30%</span><button class="btn small fxtoggle" type="button" data-en="OFF" data-ja="オフ">OFF</button></div>
+      <div class="fxrow off" data-fx="echo"><span class="fxname"><span data-en="Echo" data-ja="エコー">Echo</span><small data-en="your voice repeats" data-ja="声が繰り返す">your voice repeats</small></span><input type="range" class="fxamt" min="0" max="100" value="35"><span class="fxval val">35%</span><button class="btn small fxtoggle" type="button" data-en="OFF" data-ja="オフ">OFF</button></div>
+      <div class="fxrow off" data-fx="deep"><span class="fxname"><span data-en="Deep Voice" data-ja="低い声">Deep Voice</span><small data-en="strong and low" data-ja="力強く低く">strong and low</small></span><input type="range" class="fxamt" min="0" max="100" value="40"><span class="fxval val">40%</span><button class="btn small fxtoggle" type="button" data-en="OFF" data-ja="オフ">OFF</button></div>
+      <div class="fxrow off" data-fx="bright"><span class="fxname"><span data-en="Bright Voice" data-ja="明るい声">Bright Voice</span><small data-en="clear and shining" data-ja="澄んで輝く">clear and shining</small></span><input type="range" class="fxamt" min="0" max="100" value="40"><span class="fxval val">40%</span><button class="btn small fxtoggle" type="button" data-en="OFF" data-ja="オフ">OFF</button></div>
+      <div class="fxrow off" data-fx="robot"><span class="fxname"><span data-en="Robot" data-ja="ロボット">Robot</span><small data-en="metal machine voice" data-ja="金属の機械音声">metal machine voice</small></span><input type="range" class="fxamt" min="0" max="100" value="60"><span class="fxval val">60%</span><button class="btn small fxtoggle" type="button" data-en="OFF" data-ja="オフ">OFF</button></div>
+      <div class="fxrow off" data-fx="radio"><span class="fxname"><span data-en="Radio Voice" data-ja="ラジオボイス">Radio Voice</span><small data-en="old FM telephone warmth" data-ja="昔のFMのような温かさ">old FM telephone warmth</small></span><input type="range" class="fxamt" min="0" max="100" value="60"><span class="fxval val">60%</span><button class="btn small fxtoggle" type="button" data-en="OFF" data-ja="オフ">OFF</button></div>
+    </div>
+    <label class="lab"><span data-en="Reverb amount — a little, medium, a lot" data-ja="リバーブの量 — 少し、普通、たくさん">Reverb amount — a little, medium, a lot</span></label>
+    <div class="btnrow">
+      <button class="btn small revamt" data-r="20" type="button" data-en="A Little" data-ja="少し">A Little</button>
+      <button class="btn small revamt" data-r="50" type="button" data-en="Medium" data-ja="普通">Medium</button>
+      <button class="btn small revamt" data-r="90" type="button" data-en="A Lot" data-ja="たくさん">A Lot</button>
+    </div>
+  </section>
+
+  <!-- ================= RESULT ================= -->
+  <section class="card" id="resultCard">
+    <h2 data-en="🎉 Your broadcast is ready" data-ja="🎉 あなたの放送ができました">🎉 Your broadcast is ready</h2>
+    <p class="hint" id="resultKind"></p>
+    <div id="resultMedia"></div>
+    <div class="btnrow">
+      <button class="btn gold" id="saveBtn" type="button" style="font-size:22px;padding:16px 22px" data-en="⬇ SAVE — download my broadcast" data-ja="⬇ 保存 — 放送をダウンロード">⬇ SAVE — download my broadcast</button>
+      <button class="btn green" id="shareBtn" type="button" style="font-size:22px;padding:16px 22px" data-en="📤 SHARE — Facebook · Instagram · TikTok" data-ja="📤 共有 — Facebook・Instagram・TikTok">📤 SHARE — Facebook · Instagram · TikTok</button>
+    </div>
+    <p class="hint" data-en="SHARE opens your device's own share sheet — you choose where it goes and you make the final tap on Facebook, Instagram, TikTok or anywhere else. Nothing is posted by this app itself. Your saved file is also ready to offer to SG CHANNEL — carry it there with the SG CHANNEL button and share it the same way." data-ja="「共有」は端末の共有シートを開きます — 行き先はあなたが選び、Facebook、Instagram、TikTokなどへの最後のタップはあなた自身が行います。このアプリが勝手に投稿することはありません。保存したファイルはSGチャンネルにも届けられます — SGチャンネルのボタンから同じように共有してください。">SHARE opens your device's own share sheet — you choose where it goes and you make the final tap on Facebook, Instagram, TikTok or anywhere else. Nothing is posted by this app itself. Your saved file is also ready to offer to SG CHANNEL — carry it there with the SG CHANNEL button and share it the same way.</p>
+    <div class="btnrow">
+      <a class="btn sgchan" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/" target="_blank" rel="noopener" data-en="📺 Take it to SG CHANNEL" data-ja="📺 SGチャンネルへ届ける">📺 Take it to SG CHANNEL</a>
+    </div>
+    <div class="msg" id="shareMsg"></div>
+  </section>
+
+  <footer>SG BROADCAST STUDIO — Radio and Television ・ ラジオとテレビ<br>
+  <span data-en="Your camera, microphone and recordings stay on your device. The studio sends nothing anywhere." data-ja="カメラ、マイク、録音はすべてあなたの端末の中にあります。このスタジオは何も送信しません。">Your camera, microphone and recordings stay on your device. The studio sends nothing anywhere.</span></footer>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const on = (el, ev, fn) => el && el.addEventListener(ev, fn);
+let LANG = "en";
+const T = (en, ja) => LANG === "ja" ? ja : en;
+
+/* ================= LANGUAGE ================= */
+function setLang(l){
+  LANG = l;
+  document.querySelectorAll("[data-en]").forEach(el=>{ el.innerHTML = (l==="ja"? el.dataset.ja : el.dataset.en) || el.innerHTML; });
+  document.querySelectorAll("[data-enph]").forEach(el=>{ el.placeholder = (l==="ja"? el.dataset.japh : el.dataset.enph) || ""; });
+  refreshToggleLabels();
+}
+on($("langBtn"),"click",()=> setLang(LANG==="en"?"ja":"en"));
+
+/* ================= MODE & PRESENTER SWITCH ================= */
+let MODE = "tv";
+function setMode(m){
+  MODE = m;
+  $("tvView").classList.toggle("hidden", m!=="tv");
+  $("radioView").classList.toggle("hidden", m!=="radio");
+  $("modeTvBtn").classList.toggle("gold", m==="tv");
+  $("modeTvBtn").classList.toggle("on", m==="tv");
+  $("modeRadioBtn").classList.toggle("gold", m==="radio");
+  $("modeRadioBtn").classList.toggle("on", m==="radio");
+  window.scrollTo({top: $("modeTvBtn").offsetTop - 10, behavior:"smooth"});
+}
+on($("modeTvBtn"),"click",()=>setMode("tv"));
+on($("modeRadioBtn"),"click",()=>setMode("radio"));
+
+let PRESENTER = "you";
+function setPresenter(p){
+  PRESENTER = p;
+  $("humanStudio").classList.toggle("hidden", p!=="you");
+  $("claraStudio").classList.toggle("hidden", p!=="clara");
+  $("presYouBtn").classList.toggle("gold", p==="you");
+  $("presClaraBtn").classList.toggle("gold", p==="clara");
+}
+on($("presYouBtn"),"click",()=>setPresenter("you"));
+on($("presClaraBtn"),"click",()=>setPresenter("clara"));
+
+/* ================= AUDIO ENGINE ================= */
+let AC=null, master, micGain, musicBus, jingleBus, recDest, analyser;
+let micStream=null, micSrc=null, nodes={};
+let fileSrcConnected=false;
+
+function ensureAudio(){
+  if(AC) { if(AC.state==="suspended") AC.resume(); return true; }
+  const Ctx = window.AudioContext || window.webkitAudioContext;
+  if(!Ctx){ showMsg("camMsg", T("This browser has no sound tools. Try Chrome or Safari.","このブラウザには音の道具がありません。ChromeかSafariをお試しください。")); return false; }
+  AC = new Ctx();
+  master = AC.createGain(); master.gain.value = $("masterVol").value/100;
+  micGain = AC.createGain(); micGain.gain.value = $("micVol").value/100;
+  musicBus = AC.createGain(); musicBus.gain.value = musicBase();
+  jingleBus = AC.createGain(); jingleBus.gain.value = 0.9;
+  analyser = AC.createAnalyser(); analyser.fftSize = 256;
+  recDest = AC.createMediaStreamDestination();
+  master.connect(analyser);
+  micGain.connect(master); musicBus.connect(master); jingleBus.connect(master);
+  buildFxChain();
+  return true;
+}
+function makeImpulse(dur, decay){
+  const rate = AC.sampleRate, len = rate*dur, buf = AC.createBuffer(2, len, rate), d0=buf.getChannelData(0), d1=buf.getChannelData(1);
+  for(let i=0;i<len;i++){ const v=(Math.random()*2-1)*Math.pow(1-i/len, decay); d0[i]=v; d1[i]=v; }
+  return buf;
+}
+function buildFxChain(){
+  // mic source is connected later; chain: input -> deep -> bright -> split -> dry/echo/reverb/robot/radio -> micGain
+  nodes.input = AC.createGain();
+  nodes.deep = AC.createBiquadFilter(); nodes.deep.type="lowshelf"; nodes.deep.frequency.value=220;
+  nodes.bright = AC.createBiquadFilter(); nodes.bright.type="highshelf"; nodes.bright.frequency.value=3200;
+  nodes.split = AC.createGain();
+  nodes.dry = AC.createGain();
+  nodes.delay = AC.createDelay(1); nodes.delay.delayTime.value=0.27;
+  nodes.fb = AC.createGain(); nodes.fb.gain.value=0.34;
+  nodes.echoGain = AC.createGain(); nodes.echoGain.gain.value=0;
+  nodes.conv = AC.createConvolver(); nodes.conv.buffer = makeImpulse(2.2, 2.6);
+  nodes.revGain = AC.createGain(); nodes.revGain.gain.value=0;
+  nodes.shaper = AC.createWaveShaper(); nodes.shaper.curve = makeDistCurve(60);
+  nodes.robotGain = AC.createGain(); nodes.robotGain.gain.value=0;
+  nodes.hp = AC.createBiquadFilter(); nodes.hp.type="highpass"; nodes.hp.frequency.value=420;
+  nodes.lp = AC.createBiquadFilter(); nodes.lp.type="lowpass"; nodes.lp.frequency.value=2700;
+  nodes.radioGain = AC.createGain(); nodes.radioGain.gain.value=0;
+  nodes.monitor = AC.createGain(); nodes.monitor.gain.value=0; // hear-self tap
+
+  nodes.input.connect(nodes.deep); nodes.deep.connect(nodes.bright); nodes.bright.connect(nodes.split);
+  nodes.split.connect(nodes.dry); nodes.dry.connect(micGain);
+  nodes.split.connect(nodes.delay); nodes.delay.connect(nodes.fb); nodes.fb.connect(nodes.delay);
+  nodes.delay.connect(nodes.echoGain); nodes.echoGain.connect(micGain);
+  nodes.split.connect(nodes.conv); nodes.conv.connect(nodes.revGain); nodes.revGain.connect(micGain);
+  nodes.split.connect(nodes.shaper); nodes.shaper.connect(nodes.robotGain); nodes.robotGain.connect(micGain);
+  nodes.split.connect(nodes.hp); nodes.hp.connect(nodes.lp); nodes.lp.connect(nodes.radioGain); nodes.radioGain.connect(micGain);
+  micGain.connect(nodes.monitor); nodes.monitor.connect(AC.destination);
+  applyFx();
+}
+function makeDistCurve(k){
+  const n=256, curve=new Float32Array(n);
+  for(let i=0;i<n;i++){ const x=i*2/n-1; curve[i]=(3+k)*x*20*(Math.PI/180)/(Math.PI+k*Math.abs(x)); }
+  return curve;
+}
+/* ---- mic ---- */
+async function startMic(withVideo){
+  if(!ensureAudio()) return null;
+  if(micStream && (!withVideo || camStream)) return micStream;
+  try{
+    const stream = await navigator.mediaDevices.getUserMedia(withVideo ? {video:{width:{ideal:1280},height:{ideal:720},facingMode:"user"}, audio:{echoCancellation:false, noiseSuppression:false}} : {audio:{echoCancellation:false, noiseSuppression:false}});
+    if(withVideo){ camStream = stream; $("camVideo").srcObject = stream; await $("camVideo").play().catch(()=>{}); }
+    if(!micSrc){
+      micStream = stream;
+      micSrc = AC.createMediaStreamSource(stream);
+      micSrc.connect(nodes.input);
+      $("micState").textContent = T("Microphone is ON. Your voice effects are live.","マイクはオンです。声のエフェクトが効いています。");
+      $("micStartBtn").textContent = T("🎤 MICROPHONE IS ON","🎤 マイクはオンです");
+    } else if(withVideo){
+      // new stream also carries audio; keep original mic to avoid double wiring
+    }
+    setOnAir(true);
+    return stream;
+  }catch(e){
+    showMsg("camMsg", T("Camera/microphone was not allowed. Please tap Allow, or check your browser settings, then try again.","カメラ／マイクが許可されませんでした。「許可」を押すか、ブラウザの設定を確認して、もう一度お試しください。"));
+    return null;
+  }
+}
+on($("micStartBtn"),"click",()=>startMic(false));
+on($("hearSelfChk"),"change",e=>{ if(nodes.monitor) nodes.monitor.gain.value = e.target.checked ? 0.5 : 0; });
+
+/* ---- volumes ---- */
+function musicBase(){ return ($("musicVol").value/100); }
+function applyVolumes(){
+  if(!AC) return;
+  master.gain.setTargetAtTime($("masterVol").value/100, AC.currentTime, 0.05);
+  micGain.gain.setTargetAtTime($("micVol").value/100, AC.currentTime, 0.05);
+  if(!talkOn) musicBus.gain.setTargetAtTime(musicBase(), AC.currentTime, 0.05);
+  $("masterVal").textContent = $("masterVol").value+"%";
+  $("micVal").textContent = $("micVol").value+"%";
+  $("musicVal").textContent = $("musicVol").value+"%";
+}
+["masterVol","micVol","musicVol"].forEach(id=> on($(id),"input",applyVolumes));
+
+/* ---- voice effects ---- */
+const FX = {};
+document.querySelectorAll(".fxrow").forEach(row=>{
+  const name = row.dataset.fx;
+  FX[name] = { on:false, amt: row.querySelector(".fxamt"), val: row.querySelector(".fxval"), btn: row.querySelector(".fxtoggle"), row };
+  on(FX[name].amt,"input",()=>{ FX[name].val.textContent = FX[name].amt.value+"%"; clearPresetMark(); applyFx(); });
+  on(FX[name].btn,"click",()=>{ FX[name].on = !FX[name].on; syncFxBtn(name); clearPresetMark(); applyFx(); });
+});
+function syncFxBtn(name){
+  const f = FX[name];
+  f.btn.textContent = f.on ? T("ON ✓","オン ✓") : T("OFF","オフ");
+  f.btn.classList.toggle("gold", f.on);
+  f.row.classList.toggle("off", !f.on);
+}
+function setFx(name, isOn, amt){
+  FX[name].on = isOn;
+  if(amt!=null){ FX[name].amt.value = amt; FX[name].val.textContent = amt+"%"; }
+  syncFxBtn(name);
+}
+function applyFx(){
+  if(!AC || !nodes.dry) return;
+  const v = n => FX[n].on ? FX[n].amt.value/100 : 0;
+  const t = AC.currentTime;
+  nodes.revGain.gain.setTargetAtTime(v("reverb")*0.95, t, 0.05);
+  nodes.echoGain.gain.setTargetAtTime(v("echo")*0.85, t, 0.05);
+  nodes.deep.gain.setTargetAtTime(v("deep")*20, t, 0.05);
+  nodes.bright.gain.setTargetAtTime(v("bright")*16, t, 0.05);
+  nodes.robotGain.gain.setTargetAtTime(v("robot")*0.85, t, 0.05);
+  nodes.radioGain.gain.setTargetAtTime(v("radio")*0.95, t, 0.05);
+  const wet = Math.max(v("robot"), v("radio"));
+  nodes.dry.gain.setTargetAtTime(1 - wet*0.8, t, 0.05);
+}
+const PRESETS = {
+  news:  { reverb:[1,30], echo:[0,35], deep:[1,35], bright:[1,40], robot:[0,60], radio:[0,60] },
+  radio: { reverb:[1,35], echo:[0,35], deep:[1,55], bright:[1,35], robot:[0,60], radio:[1,65] },
+  hall:  { reverb:[1,85], echo:[1,40], deep:[1,20], bright:[1,25], robot:[0,60], radio:[0,60] },
+  robot: { reverb:[1,25], echo:[1,35], deep:[0,40], bright:[0,40], robot:[1,75], radio:[0,60] },
+  clear: { reverb:[0,30], echo:[0,35], deep:[0,40], bright:[0,40], robot:[0,60], radio:[0,60] }
+};
+function clearPresetMark(){ document.querySelectorAll(".preset").forEach(x=>x.classList.remove("gold")); }
+document.querySelectorAll(".preset").forEach(b=> on(b,"click",()=>{
+  const p = PRESETS[b.dataset.p]; if(!p) return;
+  Object.keys(p).forEach(k=> setFx(k, !!p[k][0], p[k][1]));
+  clearPresetMark();
+  if(b.dataset.p!=="clear") b.classList.add("gold");
+  applyFx();
+  if(!AC) showMsg("camMsg", T("Preset is set. Start the microphone to hear it.","プリセットを設定しました。マイクを開始すると聞こえます。"));
+}));
+document.querySelectorAll(".revamt").forEach(b=> on(b,"click",()=>{
+  setFx("reverb", true, +b.dataset.r); applyFx();
+  document.querySelectorAll(".revamt").forEach(x=>x.classList.toggle("gold", x===b));
+}));
+
+/* ---- jingles (synthesised, free, on-device) ---- */
+function tone(freq, t0, dur, type, vol, dest){
+  const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type||"sine"; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.0001, t0);
+  g.gain.exponentialRampToValueAtTime(vol||0.3, t0+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0+dur);
+  o.connect(g); g.connect(dest||jingleBus); o.start(t0); o.stop(t0+dur+0.05);
+}
+function noiseBurst(t0, dur, vol, freq){
+  const len = AC.sampleRate*dur, buf = AC.createBuffer(1, len, AC.sampleRate), d = buf.getChannelData(0);
+  for(let i=0;i<len;i++) d[i]=(Math.random()*2-1)*(1-i/len);
+  const src = AC.createBufferSource(); src.buffer=buf;
+  const f = AC.createBiquadFilter(); f.type="bandpass"; f.frequency.value=freq||1200; f.Q.value=0.8;
+  const g = AC.createGain(); g.gain.value = vol||0.4;
+  src.connect(f); f.connect(g); g.connect(jingleBus); src.start(t0);
+}
+function playJingle(kind){
+  if(!ensureAudio()) return;
+  const t = AC.currentTime + 0.03;
+  if(kind==="sting"){ [392,523,659,784].forEach((f,i)=> tone(f, t+i*0.13, 0.5, "sawtooth", 0.16)); tone(1046, t+0.55, 0.8, "sawtooth", 0.14); }
+  else if(kind==="applause"){ for(let i=0;i<14;i++) noiseBurst(t+Math.random()*1.3, 0.09, 0.25+Math.random()*0.2, 900+Math.random()*900); }
+  else if(kind==="drum"){ for(let i=0;i<12;i++){ noiseBurst(t+i*0.09, 0.06, 0.12+i*0.02, 2000); } tone(120, t+1.1, 0.4, "sine", 0.5); }
+  else if(kind==="chime"){ [880,1108,1318,1760].forEach((f,i)=> tone(f, t+i*0.16, 0.7, "sine", 0.22)); }
+  else if(kind==="whoosh"){ const len=AC.sampleRate*0.7, buf=AC.createBuffer(1,len,AC.sampleRate), d=buf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1; const s=AC.createBufferSource(); s.buffer=buf; const f=AC.createBiquadFilter(); f.type="bandpass"; f.Q.value=1.4; f.frequency.setValueAtTime(300,t); f.frequency.exponentialRampToValueAtTime(3200,t+0.6); const g=AC.createGain(); g.gain.value=0.4; s.connect(f); f.connect(g); g.connect(jingleBus); s.start(t); }
+  else if(kind==="beep"){ tone(880, t, 0.18, "square", 0.15); }
+}
+document.querySelectorAll(".jingle").forEach(b=> on(b,"click",()=>playJingle(b.dataset.j)));
+
+/* ---- music sequencer (built-in free tracks) ---- */
+const TRACKS = {
+  newsbed: { name:"Calm News Bed", wave:"triangle", step:420, notes:[220,0,261.6,0,329.6,0,261.6,0,196,0,246.9,0,293.7,0,246.9,0] },
+  morning: { name:"Happy Morning", wave:"triangle", step:300, notes:[261.6,329.6,392,523.2,392,329.6,293.7,392,329.6,293.7,261.6,0,293.7,329.6,392,0] },
+  night:   { name:"Night City Feel", wave:"sine", step:480, notes:[174.6,0,220,261.6,0,220,0,164.8,0,196,246.9,0,196,0,146.8,0] }
+};
+let musicTimer=null, musicStep=0, musicPlaying=false;
+function musicTick(){
+  const tr = TRACKS[$("trackSelect").value]; if(!tr) return;
+  const f = tr.notes[musicStep % tr.notes.length]; musicStep++;
+  if(f) tone(f, AC.currentTime, tr.step/1000*1.7, tr.wave, 0.20, musicBus);
+  if(musicStep % 4 === 0){ const bass = tr.notes[0]/2; if(bass) tone(bass, AC.currentTime, tr.step/1000*3, "sine", 0.15, musicBus); }
+}
+function startMusic(){
+  if(!ensureAudio()) return;
+  if($("trackSelect").value==="file"){
+    const fa = $("fileAudio");
+    if(!fa.src){ $("musicNow").textContent = T("Choose your music file first, then press PLAY.","先に自分の音楽ファイルを選んでから再生を押してください。"); return; }
+    if(!fileSrcConnected){ try{ const s = AC.createMediaElementSource(fa); s.connect(musicBus); fileSrcConnected=true; }catch(e){} }
+    fa.play().catch(()=>{});
+    musicPlaying = true;
+    $("musicNow").textContent = T("♪ Playing your music file","♪ 自分の音楽ファイルを再生中");
+    return;
+  }
+  stopMusic(true);
+  musicStep = 0; musicPlaying = true;
+  musicTick();
+  musicTimer = setInterval(musicTick, TRACKS[$("trackSelect").value].step);
+  $("musicNow").textContent = "♪ " + T("Playing: ","再生中：") + TRACKS[$("trackSelect").value].name;
+}
+function stopMusic(silent){
+  if(musicTimer){ clearInterval(musicTimer); musicTimer=null; }
+  const fa = $("fileAudio"); if(fa && !fa.paused){ fa.pause(); if(!silent) fa.currentTime=0; }
+  musicPlaying = false;
+  if(!silent) $("musicNow").textContent = T("Music is stopped.","音楽は止まっています。");
+}
+on($("musicPlayBtn"),"click",startMusic);
+on($("musicPauseBtn"),"click",()=>{ if(musicTimer){clearInterval(musicTimer); musicTimer=null;} const fa=$("fileAudio"); if(fa) fa.pause(); musicPlaying=false; $("musicNow").textContent = T("Music is paused.","音楽は一時停止中です。"); });
+on($("musicStopBtn"),"click",()=>stopMusic(false));
+on($("trackSelect"),"change",()=>{ if(musicPlaying) startMusic(); });
+on($("musicFileInput"),"change",e=>{
+  const f = e.target.files[0]; if(!f) return;
+  $("fileAudio").src = URL.createObjectURL(f);
+  $("trackSelect").value = "file";
+  $("musicNow").textContent = T("Your file is ready: ","ファイルの準備ができました：") + f.name;
+});
+
+/* ---- talk / ducking ---- */
+let talkOn = false;
+on($("talkBtn"),"click",()=>{
+  if(!ensureAudio()) return;
+  if(!micSrc){ startMic(false); }
+  talkOn = !talkOn;
+  $("talkBtn").classList.toggle("on", talkOn);
+  $("talkBtn").innerHTML = talkOn ? T("🎤 YOU ARE TALKING — tap to finish","🎤 トーク中 — 押して終了") : T("🎤 TALK — music dips down","🎤 トーク — 音楽が小さくなります");
+  if(AC) musicBus.gain.setTargetAtTime(talkOn ? musicBase()*0.22 : musicBase(), AC.currentTime, 0.15);
+  setOnAir(true);
+});
+
+/* ---- VU meter ---- */
+const vuBars = document.querySelectorAll("#vuMeter i");
+setInterval(()=>{
+  if(!analyser) return;
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+  let sum=0; for(let i=0;i<data.length;i++) sum+=data[i];
+  const lvl = sum/data.length/255;
+  vuBars.forEach((b,i)=>{
+    const onLvl = lvl*1.6 > (i+1)/vuBars.length;
+    b.style.height = (18 + Math.min(82, lvl*160*(1 - i*0.04))) + "%";
+    b.className = onLvl ? (i>8 ? "hot" : "mid") : "";
+  });
+},110);
+
+/* ---- ON AIR ---- */
+function setOnAir(live){
+  ["onairTop","onairRadio"].forEach(id=>{ const el=$(id); if(el) el.classList.toggle("live", !!live); });
+}
+function showMsg(id, text){ const el=$(id); if(!el) return; el.textContent=text; el.classList.add("show"); clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove("show"), 9000); }
+</script>
+
+<script>
+"use strict";
+/* ================= STAGE (TV PICTURE) ================= */
+const stage = $("stage"), sctx = stage.getContext("2d");
+const W = 1280, H = 720;
+let camStream = null;
+const imgStudio = new Image(); imgStudio.src = "assets/img-02.jpg";
+const imgCity = new Image(); imgCity.src = "assets/img-03.jpg";
+let bgMode = "frame", bgPhotoImg = null, guestImg = null;
+let ltOn = true, ltStyle = "gold", tickerOn = false, guestOn = false;
+let filtType = "natural";
+let openingUntil = 0, countDraw = null;
+
+function coverRect(sw, sh, x, y, w, h){
+  const s = Math.max(w/sw, h/sh), dw = sw*s, dh = sh*s;
+  return [x+(w-dw)/2, y+(h-dh)/2, dw, dh];
+}
+function drawCover(img, iw, ih, x, y, w, h){
+  if(!iw || !ih) return;
+  const [dx,dy,dw,dh] = coverRect(iw, ih, x, y, w, h);
+  sctx.save(); sctx.beginPath(); sctx.rect(x,y,w,h); sctx.clip();
+  sctx.drawImage(img, dx, dy, dw, dh); sctx.restore();
+}
+function filterString(){
+  const s = $("filtStrength").value/100;
+  switch(filtType){
+    case "glow": return `brightness(${1+0.16*s}) contrast(${1-0.06*s}) saturate(${1+0.12*s}) blur(${(1.4*s).toFixed(1)}px)`;
+    case "bright": return `brightness(${1+0.38*s}) contrast(${1+0.05*s})`;
+    case "warm": return `sepia(${(0.55*s).toFixed(2)}) saturate(${1+0.25*s}) brightness(${1+0.05*s})`;
+    case "cool": return `hue-rotate(${(-18*s).toFixed(0)}deg) saturate(${1-0.08*s}) brightness(${1+0.06*s})`;
+    case "sharp": return `contrast(${1+0.4*s}) saturate(${1+0.12*s})`;
+    default: return "none";
+  }
+}
+function drawVideo(x, y, w, h, useFilter){
+  const v = $("camVideo");
+  if(!camStream || !v.videoWidth) {
+    sctx.fillStyle = "#0a1730"; sctx.fillRect(x,y,w,h);
+    sctx.fillStyle = "#d4af37"; sctx.font = "700 34px sans-serif"; sctx.textAlign = "center";
+    sctx.fillText(T("Tap START CAMERA & MIC","カメラとマイクを開始してください"), x+w/2, y+h/2-10);
+    sctx.fillStyle = "#b9c2d8"; sctx.font = "24px sans-serif";
+    sctx.fillText(T("Your picture will appear here","ここにあなたの姿が映ります"), x+w/2, y+h/2+34);
+    sctx.textAlign = "left";
+    return;
+  }
+  sctx.save();
+  if(useFilter) { try{ sctx.filter = filterString(); }catch(e){} }
+  drawCover(v, v.videoWidth, v.videoHeight, x, y, w, h);
+  sctx.restore();
+}
+/* ---- virtual background (MediaPipe selfie segmentation, on-device) ---- */
+let segObj = null, segLoading = false, segWanted = false, segReady = false, segFailed = false;
+const personC = document.createElement("canvas"), pctx = personC.getContext("2d");
+function segFail(){
+  if(segFailed) return; segFailed = true; segWanted = false;
+  showMsg("segMsg", T("This device could not run the virtual background. No problem — the Studio Frame and Full Camera still work, and nothing was uploaded.","この端末ではバーチャル背景を動かせませんでした。大丈夫です — スタジオ枠とカメラ全画面はそのまま使えます。何もアップロードされていません。"));
+}
+function loadSeg(){
+  if(segObj || segLoading) return; segLoading = true;
+  const sc = document.createElement("script");
+  sc.src = "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1/selfie_segmentation.js";
+  sc.onload = ()=>{
+    try{
+      segObj = new SelfieSegmentation({ locateFile: f => "https://cdn.jsdelivr.net/npm/@mediapipe/selfie_segmentation@0.1/" + f });
+      segObj.setOptions({ modelSelection: 1 });
+      segObj.onResults(res=>{
+        if(!res || !res.image) return;
+        personC.width = res.image.width; personC.height = res.image.height;
+        pctx.save(); pctx.clearRect(0,0,personC.width,personC.height);
+        pctx.drawImage(res.segmentationMask, 0, 0, personC.width, personC.height);
+        pctx.globalCompositeOperation = "source-in";
+        pctx.drawImage(res.image, 0, 0, personC.width, personC.height);
+        pctx.restore(); segReady = true;
+      });
+      setTimeout(()=>{ if(segWanted && !segReady) segFail(); }, 12000);
+    }catch(e){ segFail(); }
+  };
+  sc.onerror = segFail;
+  document.head.appendChild(sc);
+}
+setInterval(()=>{
+  const v = $("camVideo");
+  if(segWanted && segObj && camStream && v.videoWidth){ segObj.send({image:v}).catch(()=>{}); }
+}, 120);
+function drawVirtualBG(){
+  if(bgMode==="studio") drawCover(imgStudio, imgStudio.naturalWidth, imgStudio.naturalHeight, 0,0,W,H);
+  else if(bgMode==="city") drawCover(imgCity, imgCity.naturalWidth, imgCity.naturalHeight, 0,0,W,H);
+  else if(bgMode==="color"){ sctx.fillStyle = $("bgColor").value; sctx.fillRect(0,0,W,H); }
+  else if(bgMode==="photo"){ if(bgPhotoImg) drawCover(bgPhotoImg, bgPhotoImg.naturalWidth, bgPhotoImg.naturalHeight, 0,0,W,H); else { sctx.fillStyle="#0a2a5e"; sctx.fillRect(0,0,W,H); } }
+  if(segReady){
+    sctx.save(); try{ sctx.filter = filterString(); }catch(e){}
+    drawCover(personC, personC.width, personC.height, 0, 0, W, H);
+    sctx.restore();
+  } else {
+    drawVideo(0,0,W,H,true);
+  }
+}
+function drawLowerThird(){
+  if(!ltOn) return;
+  const name = $("ltName").value.trim(), sub = $("ltSub").value.trim();
+  if(!name && !sub) return;
+  const y = tickerOn ? H-168 : H-118, styles = {
+    gold:{bar:"rgba(8,17,38,.92)", accent:"#d4af37", name:"#ffffff", sub:"#f0d47a"},
+    red:{bar:"rgba(120,10,8,.92)", accent:"#ffffff", name:"#ffffff", sub:"#ffd9d6"},
+    blue:{bar:"rgba(14,52,110,.88)", accent:"#7db4ff", name:"#ffffff", sub:"#cfe4ff"}
+  }, st = styles[ltStyle] || styles.gold;
+  sctx.fillStyle = st.bar; roundRect(36, y, 860, 96, 10); sctx.fill();
+  sctx.fillStyle = st.accent; sctx.fillRect(36, y, 12, 96);
+  sctx.fillStyle = st.name; sctx.font = "800 40px sans-serif"; sctx.textBaseline = "alphabetic";
+  sctx.fillText(name || " ", 70, y+46);
+  sctx.fillStyle = st.sub; sctx.font = "26px sans-serif";
+  sctx.fillText(sub || " ", 70, y+82);
+}
+function roundRect(x,y,w,h,r){ sctx.beginPath(); sctx.moveTo(x+r,y); sctx.arcTo(x+w,y,x+w,y+h,r); sctx.arcTo(x+w,y+h,x,y+h,r); sctx.arcTo(x,y+h,x,y,r); sctx.arcTo(x,y,x+w,y,r); sctx.closePath(); }
+let tickerX = W;
+function drawTicker(){
+  if(!tickerOn) return;
+  const txt = $("tickerText").value || "SG BROADCAST STUDIO";
+  sctx.fillStyle = "#8f1611"; sctx.fillRect(0, H-52, W, 52);
+  sctx.fillStyle = "#d4af37"; sctx.fillRect(0, H-52, W, 3);
+  sctx.font = "700 30px sans-serif"; sctx.fillStyle = "#fff";
+  const tw = Math.max(sctx.measureText(txt).width, 200);
+  tickerX -= 2.4; if(tickerX < -tw) tickerX = W;
+  sctx.save(); sctx.beginPath(); sctx.rect(0,H-52,W,52); sctx.clip();
+  sctx.fillText(txt, tickerX, H-14);
+  sctx.fillText(txt, tickerX+tw+120, H-14);
+  sctx.restore();
+}
+function drawGuest(){
+  if(!guestOn || !guestImg) return;
+  const gw=300, gh=190, gx=W-gw-28, gy=24;
+  sctx.save(); sctx.shadowColor="rgba(0,0,0,.6)"; sctx.shadowBlur=18;
+  drawCover(guestImg, guestImg.naturalWidth, guestImg.naturalHeight, gx, gy, gw, gh);
+  sctx.restore();
+  sctx.strokeStyle = "#d4af37"; sctx.lineWidth = 4; sctx.strokeRect(gx, gy, gw, gh);
+  sctx.fillStyle = "rgba(8,17,38,.9)"; sctx.fillRect(gx, gy+gh-34, gw, 34);
+  sctx.fillStyle = "#f0d47a"; sctx.font = "700 20px sans-serif"; sctx.fillText(T("GUEST","ゲスト"), gx+12, gy+gh-10);
+}
+function drawOpening(){
+  if(performance.now() > openingUntil) return;
+  const g = sctx.createRadialGradient(W/2,H/2,80, W/2,H/2,760);
+  g.addColorStop(0,"rgba(18,42,94,.97)"); g.addColorStop(1,"rgba(4,8,20,.99)");
+  sctx.fillStyle = g; sctx.fillRect(0,0,W,H);
+  sctx.strokeStyle = "rgba(212,175,55,.7)"; sctx.lineWidth=2; sctx.strokeRect(26,26,W-52,H-52);
+  sctx.textAlign="center";
+  sctx.fillStyle="#f0d47a"; sctx.font="900 74px sans-serif";
+  wrapText($("showName").value || "SG NEWS", W/2, H/2-16, W-160, 84);
+  sctx.fillStyle="#f2ecd8"; sctx.font="600 26px sans-serif";
+  sctx.fillText("S G   B R O A D C A S T   S T U D I O", W/2, H/2+78);
+  sctx.textAlign="left";
+}
+function wrapText(text, x, y, maxW, lh){
+  const words = text.split(/\s+/); let line="", lines=[];
+  words.forEach(w=>{ const test = line? line+" "+w : w; if(sctx.measureText(test).width>maxW && line){ lines.push(line); line=w; } else line=test; });
+  if(line) lines.push(line);
+  lines.forEach((l,i)=> sctx.fillText(l, x, y + (i-(lines.length-1)/2)*lh));
+}
+function drawCount(){
+  if(countDraw==null) return;
+  sctx.fillStyle="rgba(0,0,0,.45)"; sctx.fillRect(0,0,W,H);
+  sctx.textAlign="center"; sctx.fillStyle="#fff"; sctx.font="900 220px sans-serif";
+  sctx.shadowColor="rgba(229,50,45,.9)"; sctx.shadowBlur=70;
+  sctx.fillText(String(countDraw), W/2, H/2+80);
+  sctx.shadowBlur=0; sctx.textAlign="left";
+}
+function drawStage(){
+  sctx.clearRect(0,0,W,H);
+  if(bgMode==="frame"){
+    drawCover(imgStudio, imgStudio.naturalWidth, imgStudio.naturalHeight, 0,0,W,H);
+    sctx.fillStyle="rgba(0,0,0,.25)"; sctx.fillRect(0,0,W,H);
+    sctx.save(); sctx.shadowColor="rgba(0,0,0,.7)"; sctx.shadowBlur=30;
+    drawVideo(190, 78, 900, 506, true);
+    sctx.restore();
+    sctx.strokeStyle="#d4af37"; sctx.lineWidth=5; sctx.strokeRect(190,78,900,506);
+    sctx.fillStyle="#f0d47a"; sctx.font="800 30px sans-serif"; sctx.textAlign="center";
+    sctx.fillText(($("showName").value||"SG BROADCAST STUDIO").toUpperCase(), W/2, 650);
+    sctx.textAlign="left";
+  } else if(bgMode==="full"){
+    drawVideo(0,0,W,H,true);
+  } else {
+    drawVirtualBG();
+  }
+  drawGuest(); drawLowerThird(); drawTicker(); drawOpening(); drawCount();
+  updatePrompter();
+  requestAnimationFrame(drawStage);
+}
+requestAnimationFrame(drawStage);
+
+/* ---- stage controls ---- */
+document.querySelectorAll(".bgbtn").forEach(b=> on(b,"click",()=>{
+  document.querySelectorAll(".bgbtn").forEach(x=>x.classList.toggle("on", x===b));
+  bgMode = b.dataset.bg;
+  const virtual = ["studio","city","color","photo"].includes(bgMode);
+  segWanted = virtual;
+  if(virtual){ loadSeg(); if(bgMode==="photo" && !bgPhotoImg) showMsg("segMsg", T("Choose your background photo below — you will be placed in front of it.","下で背景写真を選んでください — あなたの姿がその前に置かれます。")); }
+}));
+on($("bgPhotoInput"),"change",e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ bgPhotoImg=im; }; im.src=URL.createObjectURL(f); });
+on($("guestInput"),"change",e=>{ const f=e.target.files[0]; if(!f) return; const im=new Image(); im.onload=()=>{ guestImg=im; guestOn=true; refreshToggleLabels(); }; im.src=URL.createObjectURL(f); });
+document.querySelectorAll(".filtbtn").forEach(b=> on(b,"click",()=>{
+  document.querySelectorAll(".filtbtn").forEach(x=>x.classList.toggle("on", x===b));
+  filtType = b.dataset.f;
+}));
+on($("filtStrength"),"input",e=>{ $("filtVal").textContent = e.target.value+"%"; });
+document.querySelectorAll(".ltstyle").forEach(b=> on(b,"click",()=>{
+  document.querySelectorAll(".ltstyle").forEach(x=>x.classList.toggle("on", x===b));
+  ltStyle = b.dataset.s;
+}));
+on($("ltToggle"),"click",()=>{ ltOn=!ltOn; refreshToggleLabels(); });
+on($("tickerToggle"),"click",()=>{ tickerOn=!tickerOn; tickerX=W; refreshToggleLabels(); });
+on($("guestToggle"),"click",()=>{ if(!guestImg){ showMsg("camMsg", T("Choose a guest photo first.","先にゲスト写真を選んでください。")); return; } guestOn=!guestOn; refreshToggleLabels(); });
+function refreshToggleLabels(){
+  $("ltToggle").textContent = ltOn ? T("Lower Third: SHOWING — tap to hide","名前カード：表示中 — 押して隠す") : T("Lower Third: HIDDEN — tap to show","名前カード：非表示 — 押して表示");
+  $("ltToggle").classList.toggle("gold", ltOn);
+  $("tickerToggle").textContent = tickerOn ? T("Ticker: RUNNING — tap to stop","ティッカー：流れています — 押して停止") : T("Ticker: OFF — tap to run","ティッカー：停止 — 押して流す");
+  $("tickerToggle").classList.toggle("gold", tickerOn);
+  $("guestToggle").textContent = guestOn ? T("Guest Window: SHOWING","ゲスト窓：表示中") : T("Guest Window: OFF","ゲスト窓：オフ");
+  $("guestToggle").classList.toggle("gold", guestOn);
+  Object.keys(FX).forEach(syncFxBtn);
+}
+on($("camStartBtn"),"click",async()=>{ const s = await startMic(true); if(s) showMsg("camMsg", T("Camera and microphone are ON. You are on air!","カメラとマイクがオンになりました。放送中です！")); });
+on($("camStopBtn"),"click",()=>{
+  if(camStream){ const stopped=camStream; stopped.getTracks().forEach(t=>t.stop()); camStream=null; $("camVideo").srcObject=null; if(micStream===stopped){ micSrc=null; micStream=null; } setOnAir(false); showMsg("camMsg", T("Camera is off.","カメラを止めました。")); }
+});
+on($("openingBtn"),"click",()=>{ openingUntil = performance.now()+2600; playJingle("sting"); });
+function playOpeningCanvas(){ openingUntil = performance.now()+2600; }
+
+/* ---- teleprompter ---- */
+let promptActive=false, promptPaused=false, promptY=0;
+on($("promptSpeed"),"input",e=>{ $("promptSpeedVal").textContent=e.target.value; });
+on($("promptStartBtn"),"click",()=>{
+  if(!promptActive){
+    promptActive=true; promptPaused=false; promptY = stage.clientHeight || 400;
+    $("promptText").textContent = $("promptScript").value;
+    $("promptOverlay").classList.add("show");
+    $("promptStartBtn").textContent = T("⏸ PAUSE PROMPTER","⏸ プロンプター一時停止");
+  } else {
+    promptPaused = !promptPaused;
+    $("promptStartBtn").textContent = promptPaused ? T("▶ RESUME PROMPTER","▶ プロンプター再開") : T("⏸ PAUSE PROMPTER","⏸ プロンプター一時停止");
+  }
+});
+on($("promptStopBtn"),"click",()=>{
+  promptActive=false; $("promptOverlay").classList.remove("show");
+  $("promptStartBtn").textContent = T("▶ START PROMPTER","▶ プロンプター開始");
+});
+let lastPromptT = performance.now();
+function updatePrompter(){
+  const now = performance.now(), dt = (now-lastPromptT)/1000; lastPromptT = now;
+  if(!promptActive || promptPaused) return;
+  promptY -= (+$("promptSpeed").value) * dt;
+  const el = $("promptText");
+  if(promptY < -el.offsetHeight) { promptY = (stage.clientHeight||400); }
+  el.style.transform = "translateY(" + promptY + "px)";
+}
+
+/* ================= RECORDING ================= */
+let recorder=null, recChunks=[], lastBlob=null, lastName="", lastKind="";
+let recTimerInt=null, recSecs=0;
+function pickMime(list){ if(!window.MediaRecorder) return ""; for(const m of list){ if(MediaRecorder.isTypeSupported(m)) return m; } return ""; }
+function fmtTime(s){ return String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0"); }
+function beginRecorder(stream, kind){
+  const mime = kind==="video" ? pickMime(["video/mp4","video/webm;codecs=vp9,opus","video/webm"]) : pickMime(["audio/mp4","audio/webm;codecs=opus","audio/webm"]);
+  try{ recorder = mime ? new MediaRecorder(stream, {mimeType:mime}) : new MediaRecorder(stream); }
+  catch(e){ showMsg("shareMsg", T("Recording is not supported in this browser. Try Chrome or Safari.","このブラウザでは録音・録画ができません。ChromeかSafariをお試しください。")); return false; }
+  recChunks=[]; lastKind=kind;
+  recorder.ondataavailable = e=>{ if(e.data.size) recChunks.push(e.data); };
+  recorder.onstop = finishRecording;
+  recorder.start(400);
+  recSecs=0;
+  clearInterval(recTimerInt);
+  recTimerInt = setInterval(()=>{ recSecs++; const t=fmtTime(recSecs); $("tvClock").textContent=t; $("radioClock").textContent=t; },1000);
+  setOnAir(true);
+  $("recBadge").classList.toggle("show", kind==="video");
+  $("tvRecBtn").disabled = kind==="video"; $("tvStopBtn").disabled = kind!=="video";
+  $("radioRecBtn").disabled = kind==="audio"; $("radioStopBtn").disabled = kind!=="audio";
+  return true;
+}
+function finishRecording(){
+  clearInterval(recTimerInt);
+  $("recBadge").classList.remove("show");
+  $("tvRecBtn").disabled=false; $("tvStopBtn").disabled=true;
+  $("radioRecBtn").disabled=false; $("radioStopBtn").disabled=true;
+  const type = recChunks[0] ? recChunks[0].type : (lastKind==="video"?"video/webm":"audio/webm");
+  lastBlob = new Blob(recChunks, {type});
+  const ext = type.includes("mp4") ? (lastKind==="video"?"mp4":"m4a") : "webm";
+  const d = new Date(), pad=n=>String(n).padStart(2,"0");
+  lastName = "sg-broadcast-" + d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()) + "-" + pad(d.getHours())+pad(d.getMinutes()) + "." + ext;
+  const url = URL.createObjectURL(lastBlob);
+  const box = $("resultMedia"); box.innerHTML="";
+  if(lastKind==="video"){ const v=document.createElement("video"); v.src=url; v.controls=true; v.playsInline=true; box.appendChild(v); }
+  else { const a=document.createElement("audio"); a.src=url; a.controls=true; box.appendChild(a); }
+  $("resultKind").textContent = lastKind==="video"
+    ? T("Your TV newscast video — with background, filter, name card, ticker and voice effects baked in.","あなたのテレビニュース動画 — 背景、フィルター、名前カード、ティッカー、声のエフェクト入りです。")
+    : T("Your radio show audio — music, jingles, your announcements and voice effects, all together.","あなたのラジオ番組の音声 — 音楽、ジングル、アナウンス、声のエフェクトが全部入っています。");
+  $("resultCard").style.display="block";
+  $("resultCard").scrollIntoView({behavior:"smooth"});
+}
+function countdown(){
+  return new Promise(res=>{
+    let n=3; countDraw=n; playJingle("beep");
+    const iv=setInterval(()=>{ n--; if(n<=0){ clearInterval(iv); countDraw=null; res(); } else { countDraw=n; playJingle("beep"); } },1000);
+  });
+}
+on($("tvRecBtn"),"click",async()=>{
+  if(!camStream){ const s=await startMic(true); if(!s) return; }
+  if(!ensureAudio()) return;
+  if($("countChk").checked) await countdown();
+  if($("openingFirstChk").checked) playOpeningCanvas();
+  const cs = stage.captureStream(30);
+  const tracks = [...cs.getVideoTracks()];
+  if(recDest) tracks.push(...recDest.stream.getAudioTracks());
+  beginRecorder(new MediaStream(tracks), "video");
+});
+on($("tvStopBtn"),"click",()=>{ if(recorder && recorder.state!=="inactive") recorder.stop(); });
+on($("radioRecBtn"),"click",async()=>{
+  if(!ensureAudio()) return;
+  if(!micSrc){ const s=await startMic(false); if(!s) return; }
+  beginRecorder(recDest.stream, "audio");
+});
+on($("radioStopBtn"),"click",()=>{ if(recorder && recorder.state!=="inactive") recorder.stop(); });
+
+/* ---- save & share ---- */
+on($("saveBtn"),"click",()=>{
+  if(!lastBlob) return;
+  const a=document.createElement("a"); a.href=URL.createObjectURL(lastBlob); a.download=lastName;
+  document.body.appendChild(a); a.click(); a.remove();
+  showMsg("shareMsg", T("Saved! Your file is in your downloads — ready to post to Facebook, Instagram, TikTok, or to carry to SG CHANNEL.","保存しました！ファイルはダウンロードの中にあります — Facebook、Instagram、TikTokへの投稿や、SGチャンネルへの持ち込みの準備ができました。"));
+});
+on($("shareBtn"),"click",async()=>{
+  if(!lastBlob) return;
+  const file = new File([lastBlob], lastName, {type:lastBlob.type});
+  if(navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:"SG Broadcast Studio"}); }catch(e){}
+  } else if(navigator.share){
+    try{ await navigator.share({title:"SG Broadcast Studio", text:T("My broadcast from SG Broadcast Studio","SGブロードキャストスタジオからの私の放送")}); }catch(e){}
+    showMsg("shareMsg", T("This device's share sheet cannot send files. Use SAVE above — the saved file is ready to post anywhere.","この端末の共有ではファイルを送れません。上の「保存」を使ってください — 保存したファイルはどこにでも投稿できます。"));
+  } else {
+    showMsg("shareMsg", T("No share sheet on this device. Use SAVE above — the saved file is ready to post to Facebook, Instagram, TikTok, or to carry to SG CHANNEL.","この端末には共有シートがありません。上の「保存」を使ってください — 保存したファイルはFacebook、Instagram、TikTokへの投稿や、SGチャンネルへの持ち込みの準備ができています。"));
+  }
+});
+
+/* ================= CLARA SHIELDS ================= */
+on($("claraTopic"),"input",e=>{ $("claraTopicLine").textContent = (e.target.value.trim()||"SG Broadcast Studio") + " — SG Broadcast Studio"; });
+on($("claraRate"),"input",e=>{ $("claraRateVal").textContent = (e.target.value/10).toFixed(1)+"×"; });
+on($("claraReadBtn"),"click",()=>{
+  const text = $("claraScript").value.trim();
+  if(!text){ showMsg("claraMsg", T("Write or paste your news first.","先にニュースを書くか貼り付けてください。")); return; }
+  if(!("speechSynthesis" in window)){ showMsg("claraMsg", T("This browser has no speech voice. Try Chrome or Safari.","このブラウザには読み上げの声がありません。ChromeかSafariをお試しください。")); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const isJa = /[\u3040-\u30ff\u4e00-\u9faf]/.test(text);
+  u.lang = isJa ? "ja-JP" : (LANG==="ja" ? "ja-JP" : "en-US");
+  const voices = speechSynthesis.getVoices();
+  const v = voices.find(x=> x.lang && x.lang.toLowerCase().startsWith(u.lang.slice(0,2)) && /female|woman|kyoko|haruka|google/i.test(x.name)) || voices.find(x=> x.lang && x.lang.toLowerCase().startsWith(u.lang.slice(0,2)));
+  if(v) u.voice = v;
+  u.rate = $("claraRate").value/10;
+  u.onstart = ()=> $("claraBox").classList.add("speaking");
+  u.onend = u.onerror = ()=> $("claraBox").classList.remove("speaking");
+  speechSynthesis.speak(u);
+  setOnAir(true);
+});
+on($("claraStopBtn"),"click",()=>{ if("speechSynthesis" in window) speechSynthesis.cancel(); $("claraBox").classList.remove("speaking"); });
+if("speechSynthesis" in window) speechSynthesis.getVoices();
+
+/* ---- onboard script polish ---- */
+const TYPOS = { teh:"the", recieve:"receive", adress:"address", goverment:"government", occured:"occurred", seperate:"separate", definately:"definitely", tommorow:"tomorrow", yestarday:"yesterday", freind:"friend", freinds:"friends", peple:"people", becuase:"because", wich:"which", thier:"their", happend:"happened", anounce:"announce", brodcast:"broadcast", televsion:"television", stuidos:"studios", saftey:"safety", emergancy:"emergency", comming:"coming", writting:"writing", langauge:"language", enviroment:"environment", succesful:"successful", untill:"until", withh:"with", tthe:"the", aand:"and", oof:"of", iin:"in", tto:"to" };
+function polishText(src){
+  let s = src.replace(/\r\n/g,"\n");
+  s = s.split("\n").map(line=>{
+    let t = line.replace(/\t/g," ").replace(/ {2,}/g," ");
+    t = t.replace(/\s+([,.!?;:%])/g,"$1");
+    t = t.replace(/([,.!?;:])(?=[A-Za-z])/g,"$1 ");
+    t = t.replace(/\b(\w+)(\s+\1\b)+/gi,"$1");
+    t = t.replace(/\b[a-z]+\b/gi, w=> TYPOS[w.toLowerCase()] ? (w[0]===w[0].toUpperCase() ? TYPOS[w.toLowerCase()][0].toUpperCase()+TYPOS[w.toLowerCase()].slice(1) : TYPOS[w.toLowerCase()]) : w);
+    t = t.replace(/(^\s*[a-z])|([.!?]\s+[a-z])/g, m=> m.toUpperCase());
+    t = t.replace(/\bi\b/g,"I");
+    return t.trim();
+  }).join("\n").trim();
+  if(s && /[A-Za-z0-9]$/.test(s)) s += ".";
+  return s;
+}
+let polishedPending = "";
+on($("polishBtn"),"click",()=>{
+  const orig = $("claraScript").value;
+  if(!orig.trim()){ showMsg("claraMsg", T("Write your script first, then polish it.","先に原稿を書いてから整えてください。")); return; }
+  polishedPending = polishText(orig);
+  $("origText").textContent = orig;
+  $("polishedText").textContent = polishedPending;
+  $("polishArea").classList.remove("hidden");
+  $("polishArea").scrollIntoView({behavior:"smooth", block:"center"});
+});
+on($("usePolishedBtn"),"click",()=>{ if(polishedPending) $("claraScript").value = polishedPending; $("polishArea").classList.add("hidden"); showMsg("claraMsg", T("Polished script is set. Clara will read this one.","整えた原稿をセットしました。クララはこれを読みます。")); });
+on($("keepMineBtn"),"click",()=>{ $("polishArea").classList.add("hidden"); });
+</script>
+</body>
+</html>
