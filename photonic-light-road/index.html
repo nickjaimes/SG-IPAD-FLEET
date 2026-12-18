@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>PHOTONIC LIGHT ROAD</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800;900&family=Noto+Sans+JP:wght@500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --navy:#060f24;
+        --navy-2:#0a1a3d;
+        --panel:#0d2149;
+        --panel-2:#10295a;
+        --line:#274a86;
+        --gold:#e9b949;
+        --gold-soft:#f6d47c;
+        --ink:#eef2ff;
+        --muted:#aebedd;
+        --copper:#f08a4b;
+        --copper-deep:#c65f26;
+        --beam:#aee6ff;
+        --beam-core:#ffffff;
+        --good:#7fe0a8;
+        --radius:18px;
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:
+          radial-gradient(1100px 500px at 85% -120px, rgba(233,185,73,.13), transparent 60%),
+          radial-gradient(900px 600px at -200px 40%, rgba(46,96,190,.18), transparent 60%),
+          var(--navy);
+        color:var(--ink);
+        font-family:"Archivo","Noto Sans JP",system-ui,sans-serif;
+        font-size:19px;
+        line-height:1.6;
+      }
+      .wrap{ max-width:1120px; margin:0 auto; padding:0 20px 64px; }
+
+      /* ---------- language switch ---------- */
+      .topbar{ display:flex; justify-content:flex-end; padding:18px 0 4px; }
+      .lang-switch{ display:inline-flex; border:2px solid var(--gold); border-radius:999px; overflow:hidden; }
+      .lang-switch button{
+        appearance:none; border:0; cursor:pointer;
+        background:transparent; color:var(--gold-soft);
+        font:inherit; font-weight:800; font-size:1rem; letter-spacing:.04em;
+        padding:10px 22px; min-height:48px;
+      }
+      .lang-switch button[aria-pressed="true"]{ background:var(--gold); color:#131c33; }
+      .lang-switch button:focus-visible{ outline:3px solid var(--beam); outline-offset:2px; }
+
+      /* ---------- hero ---------- */
+      .hero{ padding:26px 0 10px; }
+      .standing-badge{
+        display:inline-block; border:2px solid var(--gold); color:var(--gold-soft);
+        border-radius:999px; padding:8px 20px; font-weight:800; letter-spacing:.06em;
+        font-size:1rem; background:rgba(233,185,73,.08);
+      }
+      h1{
+        margin:20px 0 6px; font-weight:900; line-height:1.04;
+        font-size:clamp(2.6rem, 7.5vw, 4.6rem); letter-spacing:.01em;
+      }
+      h1 .light-word{ color:var(--gold); }
+      .motto{ font-size:clamp(1.3rem, 3.4vw, 1.8rem); color:var(--gold-soft); font-weight:700; margin:6px 0 14px; }
+      .hero-lede{ font-size:1.15rem; color:var(--ink); max-width:46em; margin:0; }
+      .hero-lede strong{ color:var(--gold-soft); }
+
+      /* ---------- sections ---------- */
+      section{ margin-top:56px; }
+      h2{ font-size:clamp(1.7rem, 4.4vw, 2.4rem); font-weight:900; line-height:1.15; margin:0 0 10px; }
+      h2 .accent{ color:var(--gold); }
+      .section-lede{ color:var(--muted); max-width:48em; margin:0 0 22px; font-size:1.08rem; }
+      .estimate-note{
+        display:inline-block; font-size:.92rem; font-weight:700; color:var(--gold-soft);
+        border:1px dashed var(--gold); border-radius:10px; padding:6px 14px; margin-top:14px;
+        background:rgba(233,185,73,.06);
+      }
+
+      /* ---------- problem strip ---------- */
+      .chain{ display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:14px; align-items:stretch; }
+      .chain-step{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:20px; font-size:1.02rem;
+      }
+      .chain-step b{ display:block; font-size:1.15rem; color:var(--gold-soft); margin-bottom:6px; }
+      .chain-arrow{ align-self:center; color:var(--gold); font-size:1.8rem; font-weight:900; }
+      @media (max-width:760px){
+        .chain{ grid-template-columns:1fr; }
+        .chain-arrow{ transform:rotate(90deg); justify-self:center; }
+      }
+
+      /* ---------- road diagram ---------- */
+      .road-stage{
+        background:linear-gradient(180deg, var(--navy-2), var(--panel));
+        border:1px solid var(--line); border-radius:24px; padding:26px 22px 22px;
+      }
+      .road-row{ display:grid; grid-template-columns:170px 1fr; gap:18px; align-items:center; padding:14px 0; }
+      .road-row + .road-row{ border-top:1px solid rgba(39,74,134,.55); }
+      .road-name{ font-weight:900; font-size:1.12rem; line-height:1.3; }
+      .road-name small{ display:block; font-weight:600; color:var(--muted); font-size:.92rem; margin-top:4px; }
+      .road-name.electric{ color:var(--copper); }
+      .road-name.light{ color:var(--beam); }
+      .lane{
+        position:relative; height:64px; border-radius:14px; overflow:hidden;
+        background:#081226; border:1px solid var(--line);
+        display:flex; align-items:center; justify-content:space-between; padding:0 12px;
+      }
+      .server{
+        width:44px; height:44px; border-radius:9px; background:var(--panel-2);
+        border:1px solid var(--line); position:relative; z-index:3; flex:0 0 auto;
+      }
+      .server::before,.server::after{
+        content:""; position:absolute; left:8px; right:8px; height:5px; border-radius:3px; background:var(--gold);
+        opacity:.85;
+      }
+      .server::before{ top:11px; } .server::after{ top:24px; background:var(--beam); }
+      .track{ position:absolute; left:64px; right:64px; top:50%; height:4px; transform:translateY(-50%); border-radius:2px; }
+      .lane-electric .track{ background:repeating-linear-gradient(90deg,#7a4a26 0 14px,#5d3719 14px 28px); }
+      .lane-light .track{ background:linear-gradient(90deg, rgba(174,230,255,.25), rgba(255,255,255,.9), rgba(174,230,255,.25)); height:6px; box-shadow:0 0 18px 4px rgba(174,230,255,.45); }
+      .pulse{ position:absolute; top:50%; width:16px; height:16px; border-radius:50%; transform:translateY(-50%); z-index:2; }
+      .lane-electric .pulse{ background:var(--copper); box-shadow:0 0 10px 2px rgba(240,138,75,.55); animation:travel 3.4s linear infinite; }
+      .lane-light .pulse{ background:var(--beam-core); box-shadow:0 0 14px 5px rgba(174,230,255,.8); animation:travel 1.15s linear infinite; width:22px; height:10px; border-radius:6px; }
+      .pulse.p2{ animation-delay:-1.1s; } .pulse.p3{ animation-delay:-2.2s; }
+      .lane-light .pulse.p2{ animation-delay:-.38s; } .lane-light .pulse.p3{ animation-delay:-.76s; }
+      @keyframes travel{ from{ left:60px; } to{ left:calc(100% - 76px); } }
+      .heat-marks{ position:absolute; right:12%; top:6px; color:var(--copper); font-weight:900; letter-spacing:.35em; font-size:.95rem; opacity:.9; z-index:2; }
+      @media (prefers-reduced-motion: reduce){
+        .pulse{ animation:none; }
+        html{ scroll-behavior:auto; }
+      }
+      @media (max-width:640px){
+        .road-row{ grid-template-columns:1fr; gap:8px; }
+      }
+
+      /* ---------- beautiful cards ---------- */
+      .cards{ display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+      .cards.two{ grid-template-columns:repeat(2, 1fr); }
+      .cards.four{ grid-template-columns:repeat(4, 1fr); }
+      @media (max-width:980px){ .cards.four{ grid-template-columns:repeat(2,1fr); } }
+      @media (max-width:760px){ .cards, .cards.two, .cards.four{ grid-template-columns:1fr; } }
+      .card{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:24px 22px; display:flex; flex-direction:column; gap:10px;
+      }
+      .card .tile{
+        width:64px; height:64px; border-radius:16px; display:grid; place-items:center;
+        background:var(--navy-2); border:1px solid var(--line);
+      }
+      .card .tile svg{ width:36px; height:36px; }
+      .card h3{ margin:2px 0 0; font-size:1.3rem; font-weight:900; line-height:1.25; }
+      .card .card-motto{ color:var(--gold-soft); font-weight:700; font-style:italic; margin:0; }
+      .card p{ margin:0; color:var(--ink); font-size:1.02rem; }
+      .card .tag{
+        margin-top:auto; align-self:flex-start; font-size:.88rem; font-weight:800; letter-spacing:.05em;
+        border-radius:999px; padding:5px 14px; border:1px solid var(--line); color:var(--muted);
+      }
+      .card.photonic{ box-shadow:inset 0 3px 0 var(--beam); }
+      .card.binary{ box-shadow:inset 0 3px 0 var(--gold); }
+      .card.quantum{ box-shadow:inset 0 3px 0 #b79cff; }
+      .card .bestfor{ color:var(--muted); font-size:.98rem; }
+      .card .bestfor b{ color:var(--gold-soft); }
+
+      /* ---------- explorer ---------- */
+      .explorer{
+        background:linear-gradient(180deg, var(--panel), var(--navy-2));
+        border:1px solid var(--line); border-radius:24px; padding:28px 24px;
+      }
+      .controls{ display:grid; grid-template-columns:1fr 1fr; gap:26px; }
+      @media (max-width:760px){ .controls{ grid-template-columns:1fr; } }
+      .control label{ display:flex; justify-content:space-between; align-items:baseline; font-weight:800; font-size:1.08rem; margin-bottom:8px; gap:12px; }
+      .control .value{ color:var(--gold-soft); font-size:1.3rem; font-weight:900; white-space:nowrap; }
+      input[type="range"]{
+        width:100%; accent-color:var(--gold); height:48px; cursor:pointer; background:transparent;
+      }
+      .presets{ display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
+      .presets button{
+        appearance:none; cursor:pointer; font:inherit; font-weight:700; font-size:.98rem;
+        background:var(--navy-2); color:var(--ink); border:1px solid var(--line);
+        border-radius:999px; padding:10px 18px; min-height:48px;
+      }
+      .presets button:hover{ border-color:var(--gold); color:var(--gold-soft); }
+      .presets button:focus-visible{ outline:3px solid var(--beam); outline-offset:2px; }
+
+      .results{ display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:28px; }
+      @media (max-width:760px){ .results{ grid-template-columns:1fr; } }
+      .result{
+        border-radius:var(--radius); padding:22px; border:1px solid var(--line); background:#081226;
+      }
+      .result.electric{ box-shadow:inset 0 3px 0 var(--copper); }
+      .result.light{ box-shadow:inset 0 3px 0 var(--beam); }
+      .result h3{ margin:0 0 12px; font-size:1.3rem; font-weight:900; }
+      .result.electric h3{ color:var(--copper); }
+      .result.light h3{ color:var(--beam); }
+      .metric{ display:flex; justify-content:space-between; gap:14px; padding:9px 0; border-top:1px solid rgba(39,74,134,.5); }
+      .metric:first-of-type{ border-top:0; }
+      .metric .k{ color:var(--muted); font-size:1rem; }
+      .metric .v{ font-weight:900; font-size:1.12rem; white-space:nowrap; }
+      .metric.total .k{ color:var(--ink); font-weight:800; }
+      .metric.total .v{ color:var(--gold-soft); font-size:1.3rem; }
+
+      .bars{ margin-top:28px; display:grid; gap:20px; }
+      .bar-pair .bar-title{ font-weight:800; margin-bottom:8px; font-size:1.05rem; }
+      .bar-line{ display:grid; grid-template-columns:118px 1fr 108px; gap:12px; align-items:center; margin:6px 0; }
+      .bar-line .who{ font-size:.95rem; font-weight:700; color:var(--muted); }
+      .bar-track{ height:26px; background:#081226; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+      .bar-fill{ height:100%; width:0%; transition:width .45s ease; }
+      .bar-fill.electric{ background:linear-gradient(90deg, var(--copper-deep), var(--copper)); }
+      .bar-fill.light{ background:linear-gradient(90deg, #4d9ec4, var(--beam)); }
+      .bar-line .amt{ font-weight:900; text-align:right; font-size:1.02rem; }
+      @media (max-width:560px){
+        .bar-line{ grid-template-columns:86px 1fr 84px; }
+        .bar-line .amt{ font-size:.92rem; }
+      }
+      .savings{
+        margin-top:26px; border:2px solid var(--gold); border-radius:var(--radius);
+        background:rgba(233,185,73,.08); padding:20px 22px; font-size:1.12rem;
+      }
+      .savings b{ color:var(--gold-soft); font-size:1.35rem; }
+      .ruler{
+        margin-top:22px; background:#081226; border:1px solid var(--line); border-radius:var(--radius); padding:20px 22px;
+      }
+      .ruler h3{ margin:0 0 8px; font-size:1.15rem; color:var(--gold-soft); }
+      .ruler ul{ margin:0; padding-left:22px; color:var(--muted); font-size:1rem; }
+      .ruler li{ margin:4px 0; }
+      .ruler code{ color:var(--ink); font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.95em; }
+
+      /* ---------- honest standing ---------- */
+      .standing{
+        border:2px solid var(--gold); border-radius:24px; padding:28px 26px;
+        background:rgba(233,185,73,.05);
+      }
+      .standing h2{ color:var(--gold-soft); }
+      .standing p{ max-width:52em; }
+      footer{ margin-top:56px; border-top:1px solid var(--line); padding-top:22px; color:var(--muted); font-size:.98rem; }
+      footer b{ color:var(--gold-soft); }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="topbar">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="btn-en" aria-pressed="true">ENGLISH</button>
+          <button type="button" id="btn-jp" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <header class="hero">
+        <span class="standing-badge" data-en="CONCEPT / DESIGN STUDY — FIRST WEB EDITION" data-jp="コンセプト / 設計研究 — ウェブ初版">CONCEPT / DESIGN STUDY — FIRST WEB EDITION</span>
+        <h1>PHOTONIC <span class="light-word">LIGHT</span> ROAD</h1>
+        <p class="motto" data-en="“Let light carry the data.”" data-jp="「光にデータを運ばせよう。」">“Let light carry the data.”</p>
+        <p class="hero-lede" data-en="Inside a data center, machines talk to each other all day and all night. Today that talk travels on electric wires — and moving it burns a large share of the building's power and turns into heat. This design study asks a simple question: what if the roads inside were made of light instead?" data-jp="データセンターの中では、機械どうしが昼も夜も話し続けています。その会話は今、電気の線を旅しています。そしてデータを動かすこと自体が、建物の電力の大きな部分を燃やし、熱に変わります。この設計研究はシンプルな問いを立てます。中の道路が、電気ではなく光でできていたらどうなるか、と。">Inside a data center, machines talk to each other all day and all night. Today that talk travels on electric wires — and moving it burns a large share of the building's power and turns into heat. This design study asks a simple question: what if the roads inside were made of light instead?</p>
+      </header>
+
+      <section aria-labelledby="h-problem">
+        <h2 id="h-problem" data-en="The problem, in plain words" data-jp="問題を、わかりやすい言葉で">The problem, in plain words</h2>
+        <p class="section-lede" data-en="A data center is not only computers thinking. It is also computers talking — and the talking itself costs power, three times over:" data-jp="データセンターは、コンピュータが考える場所であるだけではありません。コンピュータどうしが会話する場所でもあります。そしてその会話自体に、三重の電力がかかります。">A data center is not only computers thinking. It is also computers talking — and the talking itself costs power, three times over:</p>
+        <div class="chain">
+          <div class="chain-step">
+            <b data-en="1 · Power to move" data-jp="1 · 動かす電力">1 · Power to move</b>
+            <span data-en="Pushing data through copper wires takes electrical power, and long wires need booster stations (repeaters) along the way." data-jp="銅の線にデータを流すには電力が要ります。長い線には、途中で信号を強める中継器も必要です。">Pushing data through copper wires takes electrical power, and long wires need booster stations (repeaters) along the way.</span>
+          </div>
+          <div class="chain-arrow" aria-hidden="true">→</div>
+          <div class="chain-step">
+            <b data-en="2 · Power becomes heat" data-jp="2 · 電力は熱になる">2 · Power becomes heat</b>
+            <span data-en="Every watt spent moving data ends as a watt of heat inside the hall. Nothing is lost — it all warms the room." data-jp="データを動かすのに使った電力は、1ワット残らずホール内の熱になります。消えるものはなく、すべて部屋を温めます。">Every watt spent moving data ends as a watt of heat inside the hall. Nothing is lost — it all warms the room.</span>
+          </div>
+          <div class="chain-arrow" aria-hidden="true">→</div>
+          <div class="chain-step">
+            <b data-en="3 · Heat needs cooling" data-jp="3 · 熱には冷却が要る">3 · Heat needs cooling</b>
+            <span data-en="The heat must be carried away, and cooling machines burn still more power. Hotter roads mean harder-working cooling." data-jp="その熱は外へ運び出さなければならず、冷却装置がさらに電力を燃やします。道路が熱いほど、冷却は重労働になります。">The heat must be carried away, and cooling machines burn still more power. Hotter roads mean harder-working cooling.</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-roads">
+        <h2 id="h-roads" data-en="Two roads, side by side" data-jp="二つの道路を、並べて見る">Two roads, side by side</h2>
+        <p class="section-lede" data-en="The same data, travelling the same distance, on two different kinds of road. Watch the pace — and watch the heat marks over the electric road." data-jp="同じデータが、同じ距離を、二種類の道路で旅します。速さの違いを見てください。そして電気の道路の上に立つ熱の印も。">The same data, travelling the same distance, on two different kinds of road. Watch the pace — and watch the heat marks over the electric road.</p>
+
+        <div class="road-stage" role="img" aria-label="Diagram: data pulses travel slowly on a copper electric road with heat rising, and swiftly on a bright light road.">
+          <div class="road-row">
+            <div class="road-name electric"><span data-en="ELECTRIC ROAD" data-jp="電気の道路">ELECTRIC ROAD</span><small data-en="copper wires · signals fade · repeaters boost them" data-jp="銅の線 · 信号は弱まり · 中継器が強める">copper wires · signals fade · repeaters boost them</small></div>
+            <div class="lane lane-electric">
+              <div class="server" aria-hidden="true"></div>
+              <div class="track" aria-hidden="true"></div>
+              <span class="heat-marks" aria-hidden="true">≋ ≋ ≋</span>
+              <span class="pulse" aria-hidden="true"></span>
+              <span class="pulse p2" aria-hidden="true"></span>
+              <span class="pulse p3" aria-hidden="true"></span>
+              <div class="server" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="road-row">
+            <div class="road-name light"><span data-en="LIGHT ROAD" data-jp="光の道路">LIGHT ROAD</span><small data-en="glass fibre · light barely fades · almost no boosting" data-jp="ガラスファイバー · 光はほとんど弱まらず · 中継はほぼ不要">glass fibre · light barely fades · almost no boosting</small></div>
+            <div class="lane lane-light">
+              <div class="server" aria-hidden="true"></div>
+              <div class="track" aria-hidden="true"></div>
+              <span class="pulse" aria-hidden="true"></span>
+              <span class="pulse p2" aria-hidden="true"></span>
+              <span class="pulse p3" aria-hidden="true"></span>
+              <div class="server" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cards two" style="margin-top:18px;">
+          <article class="card">
+            <div class="tile" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><path d="M27 4 12 28h9l-3 16 17-26h-10l2-14z" fill="#f08a4b"/></svg>
+            </div>
+            <h3 data-en="The Electric Road" data-jp="電気の道路">The Electric Road</h3>
+            <p class="card-motto" data-en="“The road we have today.”" data-jp="「今日、私たちが持っている道路。」">“The road we have today.”</p>
+            <p data-en="Copper wires carry the data as electric signals. The longer the wire, the weaker the signal — so booster stations repeat it along the way, and every booster burns power and sheds heat. It works, and the whole world runs on it. It is simply hungry." data-jp="銅の線が、データを電気信号として運びます。線が長いほど信号は弱くなるため、途中で中継器が信号を繰り返し強めます。中継器はどれも電力を燃やし、熱を出します。仕組みは立派に働き、世界中がこれで動いています。ただ、食欲が大きいのです。">Copper wires carry the data as electric signals. The longer the wire, the weaker the signal — so booster stations repeat it along the way, and every booster burns power and sheds heat. It works, and the whole world runs on it. It is simply hungry.</p>
+            <span class="tag" data-en="TODAY'S ROAD" data-jp="今日の道路">TODAY'S ROAD</span>
+          </article>
+          <article class="card">
+            <div class="tile" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="7" fill="#aee6ff"/><g stroke="#f6d47c" stroke-width="3" stroke-linecap="round"><path d="M24 3v8M24 37v8M3 24h8M37 24h8M9 9l6 6M33 33l6 6M39 9l-6 6M15 33l-6 6"/></g></svg>
+            </div>
+            <h3 data-en="The Light Road" data-jp="光の道路">The Light Road</h3>
+            <p class="card-motto" data-en="“The road this study draws.”" data-jp="「この研究が描く道路。」">“The road this study draws.”</p>
+            <p data-en="Thin glass fibres carry the data as pulses of light. Light fades very slowly in glass, so a long road needs almost no boosting — far less power spent, far less heat made, and far less cooling called for. The idea is proven in the long cables under the oceans; this study brings it inside the hall." data-jp="細いガラスファイバーが、データを光のパルスとして運びます。光はガラスの中でとてもゆっくりとしか弱まらないため、長い道路でも中継はほぼ不要です。使う電力はずっと少なく、生まれる熱もずっと少なく、必要な冷却もずっと少なくて済みます。この考えは海底の長いケーブルで実証済みです。この研究はそれをホールの中へ持ち込みます。">Thin glass fibres carry the data as pulses of light. Light fades very slowly in glass, so a long road needs almost no boosting — far less power spent, far less heat made, and far less cooling called for. The idea is proven in the long cables under the oceans; this study brings it inside the hall.</p>
+            <span class="tag" data-en="THE DESIGN STUDY'S ROAD" data-jp="設計研究の道路">THE DESIGN STUDY'S ROAD</span>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-explorer">
+        <h2 id="h-explorer" data-en="The road-length explorer" data-jp="道路の長さエクスプローラー">The road-length explorer</h2>
+        <p class="section-lede" data-en="Change the distance and the load. Both roads are always measured with the same ruler — the same distance, the same load, the same cooling rate — so the comparison stays honest. The longer the road, the more the light road pulls ahead." data-jp="距離と負荷を変えてみてください。二つの道路は常に同じ物差しで測られます。同じ距離、同じ負荷、同じ冷却率です。だから比較は正直なままです。道路が長いほど、光の道路が差を広げます。">Change the distance and the load. Both roads are always measured with the same ruler — the same distance, the same load, the same cooling rate — so the comparison stays honest. The longer the road, the more the light road pulls ahead.</p>
+
+        <div class="explorer">
+          <div class="controls">
+            <div class="control">
+              <label for="dist"><span data-en="Road length" data-jp="道路の長さ">Road length</span><span class="value"><span id="dist-val">100</span> m</span></label>
+              <input type="range" id="dist" min="1" max="300" step="1" value="100" />
+            </div>
+            <div class="control">
+              <label for="load"><span data-en="Data load" data-jp="データの負荷">Data load</span><span class="value"><span id="load-val">400</span> Gb/s</span></label>
+              <input type="range" id="load" min="10" max="800" step="10" value="400" />
+            </div>
+          </div>
+          <div class="presets" role="group" aria-label="Presets">
+            <button type="button" data-dist="3" data-load="100" data-en="Rack to rack · 3 m" data-jp="ラック間 · 3 m">Rack to rack · 3 m</button>
+            <button type="button" data-dist="30" data-load="400" data-en="One row · 30 m" data-jp="1列分 · 30 m">One row · 30 m</button>
+            <button type="button" data-dist="120" data-load="400" data-en="Across the hall · 120 m" data-jp="ホール横断 · 120 m">Across the hall · 120 m</button>
+            <button type="button" data-dist="300" data-load="800" data-en="Hall to hall · 300 m" data-jp="ホール間 · 300 m">Hall to hall · 300 m</button>
+          </div>
+
+          <div class="results">
+            <div class="result electric">
+              <h3 data-en="ELECTRIC ROAD" data-jp="電気の道路">ELECTRIC ROAD</h3>
+              <div class="metric"><span class="k" data-en="Energy per bit" data-jp="1ビットあたりのエネルギー">Energy per bit</span><span class="v" id="e-energy">—</span></div>
+              <div class="metric"><span class="k" data-en="Power to move data (1 road)" data-jp="データを動かす電力（1本）">Power to move data (1 road)</span><span class="v" id="e-power">—</span></div>
+              <div class="metric"><span class="k" data-en="Heat to remove (1 road)" data-jp="取り除く熱（1本）">Heat to remove (1 road)</span><span class="v" id="e-heat">—</span></div>
+              <div class="metric"><span class="k" data-en="Cooling power (1 road)" data-jp="冷却の電力（1本）">Cooling power (1 road)</span><span class="v" id="e-cool">—</span></div>
+              <div class="metric total"><span class="k" data-en="Total · 1,000 roads" data-jp="合計 · 1,000本分">Total · 1,000 roads</span><span class="v" id="e-total">—</span></div>
+            </div>
+            <div class="result light">
+              <h3 data-en="LIGHT ROAD" data-jp="光の道路">LIGHT ROAD</h3>
+              <div class="metric"><span class="k" data-en="Energy per bit" data-jp="1ビットあたりのエネルギー">Energy per bit</span><span class="v" id="l-energy">—</span></div>
+              <div class="metric"><span class="k" data-en="Power to move data (1 road)" data-jp="データを動かす電力（1本）">Power to move data (1 road)</span><span class="v" id="l-power">—</span></div>
+              <div class="metric"><span class="k" data-en="Heat to remove (1 road)" data-jp="取り除く熱（1本）">Heat to remove (1 road)</span><span class="v" id="l-heat">—</span></div>
+              <div class="metric"><span class="k" data-en="Cooling power (1 road)" data-jp="冷却の電力（1本）">Cooling power (1 road)</span><span class="v" id="l-cool">—</span></div>
+              <div class="metric total"><span class="k" data-en="Total · 1,000 roads" data-jp="合計 · 1,000本分">Total · 1,000 roads</span><span class="v" id="l-total">—</span></div>
+            </div>
+          </div>
+
+          <div class="bars">
+            <div class="bar-pair">
+              <div class="bar-title" data-en="Power to move the data — 1,000 roads" data-jp="データを動かす電力 — 1,000本分">Power to move the data — 1,000 roads</div>
+              <div class="bar-line"><span class="who" data-en="Electric" data-jp="電気">Electric</span><div class="bar-track"><div class="bar-fill electric" id="bar-e-power"></div></div><span class="amt" id="amt-e-power">—</span></div>
+              <div class="bar-line"><span class="who" data-en="Light" data-jp="光">Light</span><div class="bar-track"><div class="bar-fill light" id="bar-l-power"></div></div><span class="amt" id="amt-l-power">—</span></div>
+            </div>
+            <div class="bar-pair">
+              <div class="bar-title" data-en="Cooling power — 1,000 roads" data-jp="冷却の電力 — 1,000本分">Cooling power — 1,000 roads</div>
+              <div class="bar-line"><span class="who" data-en="Electric" data-jp="電気">Electric</span><div class="bar-track"><div class="bar-fill electric" id="bar-e-cool"></div></div><span class="amt" id="amt-e-cool">—</span></div>
+              <div class="bar-line"><span class="who" data-en="Light" data-jp="光">Light</span><div class="bar-track"><div class="bar-fill light" id="bar-l-cool"></div></div><span class="amt" id="amt-l-cool">—</span></div>
+            </div>
+            <div class="bar-pair">
+              <div class="bar-title" data-en="Total power (moving + cooling) — 1,000 roads" data-jp="合計電力（移動＋冷却） — 1,000本分">Total power (moving + cooling) — 1,000 roads</div>
+              <div class="bar-line"><span class="who" data-en="Electric" data-jp="電気">Electric</span><div class="bar-track"><div class="bar-fill electric" id="bar-e-total"></div></div><span class="amt" id="amt-e-total">—</span></div>
+              <div class="bar-line"><span class="who" data-en="Light" data-jp="光">Light</span><div class="bar-track"><div class="bar-fill light" id="bar-l-total"></div></div><span class="amt" id="amt-l-total">—</span></div>
+            </div>
+          </div>
+
+          <div class="savings" id="savings" role="status"></div>
+
+          <div class="ruler">
+            <h3 data-en="The ruler — how these figures are worked out" data-jp="物差し — これらの数値の出し方">The ruler — how these figures are worked out</h3>
+            <ul>
+              <li data-en="Electric road energy per bit:" data-jp="電気の道路の1ビットあたりのエネルギー：">Electric road energy per bit:</li>
+              <li><code>2.0 + 0.30 × distance (m)</code> <span data-en="pJ/bit — the signal fades fast in copper, so boosters are added as the road grows." data-jp="pJ/ビット — 銅の中では信号が速く弱まるため、道路が伸びるほど中継が増えます。">pJ/bit — the signal fades fast in copper, so boosters are added as the road grows.</span></li>
+              <li data-en="Light road energy per bit:" data-jp="光の道路の1ビットあたりのエネルギー：">Light road energy per bit:</li>
+              <li><code>1.5 + 0.008 × distance (m)</code> <span data-en="pJ/bit — light fades very slowly in glass, so the cost barely grows with distance." data-jp="pJ/ビット — 光はガラスの中でとてもゆっくり弱まるため、距離が伸びてもコストはほとんど増えません。">pJ/bit — light fades very slowly in glass, so the cost barely grows with distance.</span></li>
+              <li data-en="Power = energy per bit × load. Every watt of power becomes one watt of heat. Cooling power = heat × 0.35 — the same cooling rate for both roads, always." data-jp="電力 ＝ 1ビットあたりのエネルギー × 負荷。電力1ワットは熱1ワットになります。冷却の電力 ＝ 熱 × 0.35 — 冷却率は両方の道路で常に同じです。">Power = energy per bit × load. Every watt of power becomes one watt of heat. Cooling power = heat × 0.35 — the same cooling rate for both roads, always.</li>
+            </ul>
+            <span class="estimate-note" data-en="All figures on this page are design-study estimates — concept-level numbers for comparing ideas, not measurements from real hardware." data-jp="このページの数値はすべて設計研究の推定値です。実物のハードウェアの測定値ではなく、アイデアを比べるための概念レベルの数値です。">All figures on this page are design-study estimates — concept-level numbers for comparing ideas, not measurements from real hardware.</span>
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-three">
+        <h2 id="h-three" data-en="The Three Intelligences at work" data-jp="働く三つの知性">The Three Intelligences at work</h2>
+        <p class="section-lede" data-en="This study was built the fleet's way — three intelligences, each with its own job, none doing the others' work." data-jp="この研究はフリートのやり方で作られました。三つの知性が、それぞれ自分の仕事を持ち、互いの仕事は奪いません。">This study was built the fleet's way — three intelligences, each with its own job, none doing the others' work.</p>
+        <div class="cards">
+          <article class="card photonic">
+            <div class="tile" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="7" fill="#aee6ff"/><g stroke="#f6d47c" stroke-width="3" stroke-linecap="round"><path d="M24 3v8M24 37v8M3 24h8M37 24h8M9 9l6 6M33 33l6 6M39 9l-6 6M15 33l-6 6"/></g></svg>
+            </div>
+            <h3>PHOTONIC</h3>
+            <p class="card-motto" data-en="“Light does the carrying.”" data-jp="「運ぶのは、光。」">“Light does the carrying.”</p>
+            <p data-en="Photonic leads this study. The data itself rides on light — pulses through glass — because light travels far while spending little and warming almost nothing. Where the carrying is light, the whole building breathes easier." data-jp="この研究を率いるのはフォトニックです。データそのものが光に乗り、ガラスの中をパルスで旅します。光は少しの電力で遠くまで進み、ほとんど熱を持ちません。運ぶものが光なら、建物全体が楽に呼吸できます。">Photonic leads this study. The data itself rides on light — pulses through glass — because light travels far while spending little and warming almost nothing. Where the carrying is light, the whole building breathes easier.</p>
+            <span class="tag" data-en="LEADS — CARRIES THE DATA" data-jp="主役 — データを運ぶ">LEADS — CARRIES THE DATA</span>
+          </article>
+          <article class="card binary">
+            <div class="tile" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><g stroke="#e9b949" stroke-width="3" stroke-linecap="round"><path d="M8 14h32M8 24h32M8 34h32"/></g><g fill="#eef2ff"><rect x="12" y="10" width="4" height="8" rx="1"/><rect x="24" y="20" width="4" height="8" rx="1"/><rect x="32" y="30" width="4" height="8" rx="1"/></g></svg>
+            </div>
+            <h3>BINARY</h3>
+            <p class="card-motto" data-en="“The same ruler for both roads.”" data-jp="「二つの道路に、同じ物差しを。」">“The same ruler for both roads.”</p>
+            <p data-en="Binary keeps the comparison exact and honest. Same load, same distance, same cooling rate, one formula each — no favours for the road we love. If the light road wins here, it wins on the numbers, not on the storytelling." data-jp="バイナリは比較を正確に、そして正直に保ちます。同じ負荷、同じ距離、同じ冷却率、式はそれぞれ一つだけ。愛する道路への贔屓はありません。光の道路がここで勝つなら、それは物語ではなく数値の上での勝利です。">Binary keeps the comparison exact and honest. Same load, same distance, same cooling rate, one formula each — no favours for the road we love. If the light road wins here, it wins on the numbers, not on the storytelling.</p>
+            <span class="tag" data-en="KEEPS IT EXACT — THE RULER" data-jp="正確を守る — 物差し">KEEPS IT EXACT — THE RULER</span>
+          </article>
+          <article class="card quantum">
+            <div class="tile" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><g stroke="#b79cff" stroke-width="3"><circle cx="24" cy="24" r="5" fill="#b79cff" stroke="none"/><ellipse cx="24" cy="24" rx="20" ry="8"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(60 24 24)"/><ellipse cx="24" cy="24" rx="20" ry="8" transform="rotate(120 24 24)"/></g></svg>
+            </div>
+            <h3>QUANTUM</h3>
+            <p class="card-motto" data-en="“Many designs, held side by side.”" data-jp="「たくさんの設計を、並べて持つ。」">“Many designs, held side by side.”</p>
+            <p data-en="Quantum refuses to marry the first idea. It holds many possible road designs at once — all-light, hybrid, a light spine, many small roads — and lets each one be compared before anyone chooses. The shelf below is Quantum's workbench." data-jp="クォンタムは最初のアイデアとすぐには結婚しません。オール光、ハイブリッド、光の背骨、小さな道路の集合など、可能な設計をたくさん同時に抱え、選ぶ前に一つひとつ比べさせます。下の棚がクォンタムの作業台です。">Quantum refuses to marry the first idea. It holds many possible road designs at once — all-light, hybrid, a light spine, many small roads — and lets each one be compared before anyone chooses. The shelf below is Quantum's workbench.</p>
+            <span class="tag" data-en="HOLDS THE POSSIBILITIES" data-jp="可能性を抱える">HOLDS THE POSSIBILITIES</span>
+          </article>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-shelf">
+        <h2 id="h-shelf" data-en="Quantum's shelf — four designs side by side" data-jp="クォンタムの棚 — 四つの設計を並べて">Quantum's shelf — four designs side by side</h2>
+        <p class="section-lede" data-en="No single winner is declared here. Each design is a honest trade-off, kept on the shelf until a real building, a real budget, and real measurements can judge them." data-jp="ここで勝者は決めません。どの設計も正直なトレードオフであり、実際の建物と予算と測定が判断できる日まで、棚に置かれます。">No single winner is declared here. Each design is a honest trade-off, kept on the shelf until a real building, a real budget, and real measurements can judge them.</p>
+        <div class="cards four">
+          <article class="card">
+            <div class="tile" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M6 30c8-12 12-12 18 0s10 12 18 0" stroke="#aee6ff" stroke-width="4" stroke-linecap="round"/><circle cx="24" cy="12" r="5" fill="#f6d47c"/></svg></div>
+            <h3 data-en="All-Light Hall" data-jp="オール光ホール">All-Light Hall</h3>
+            <p class="card-motto" data-en="“Every road is light.”" data-jp="「すべての道路が光。」">“Every road is light.”</p>
+            <p data-en="Every link in the hall is a light road. The biggest power and cooling savings on long roads — but light parts cost more today than copper parts." data-jp="ホール内のすべての接続が光の道路です。長い道路での電力と冷却の節約は最大ですが、光の部品は今のところ銅の部品より高価です。">Every link in the hall is a light road. The biggest power and cooling savings on long roads — but light parts cost more today than copper parts.</p>
+            <p class="bestfor"><b data-en="Best for:" data-jp="向いている場所：">Best for:</b> <span data-en="new halls built from empty ground." data-jp="更地から建てる新しいホール。">new halls built from empty ground.</span></p>
+          </article>
+          <article class="card">
+            <div class="tile" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M6 30c6-9 9-11 13-6" stroke="#f08a4b" stroke-width="4" stroke-linecap="round"/><path d="M25 18c5-4 10 1 17 8" stroke="#aee6ff" stroke-width="4" stroke-linecap="round"/><circle cx="22" cy="21" r="4" fill="#f6d47c"/></svg></div>
+            <h3 data-en="Hybrid Road" data-jp="ハイブリッド道路">Hybrid Road</h3>
+            <p class="card-motto" data-en="“Light for the long, copper for the short.”" data-jp="「長くは光、短くは銅。」">“Light for the long, copper for the short.”</p>
+            <p data-en="Copper keeps the shortest hops inside a rack, where it is cheap and fine. Light takes every road long enough for copper's hunger to matter." data-jp="銅はラック内の一番短い跳躍を受け持ちます。そこでは安くて十分です。銅の食欲が問題になる長さの道路は、すべて光が受け持ちます。">Copper keeps the shortest hops inside a rack, where it is cheap and fine. Light takes every road long enough for copper's hunger to matter.</p>
+            <p class="bestfor"><b data-en="Best for:" data-jp="向いている場所：">Best for:</b> <span data-en="existing halls upgraded step by step." data-jp="一歩ずつ改良していく既存のホール。">existing halls upgraded step by step.</span></p>
+          </article>
+          <article class="card">
+            <div class="tile" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 6v36" stroke="#aee6ff" stroke-width="5" stroke-linecap="round"/><g stroke="#e9b949" stroke-width="3" stroke-linecap="round"><path d="M24 14 10 20M24 14l14 6M24 26 10 32M24 26l14 6"/></g></svg></div>
+            <h3 data-en="Light Spine" data-jp="光の背骨">Light Spine</h3>
+            <p class="card-motto" data-en="“One strong backbone of light.”" data-jp="「一本の強い、光の背骨。」">“One strong backbone of light.”</p>
+            <p data-en="A few very strong light roads run the length of the hall like a spine, and short copper ribs branch off to each rack. Fewer light parts, most of the saving." data-jp="数本のとても強い光の道路が背骨のようにホールを貫き、各ラックへは短い銅の肋骨が伸びます。光の部品は少なく、節約の大部分が得られます。">A few very strong light roads run the length of the hall like a spine, and short copper ribs branch off to each rack. Fewer light parts, most of the saving.</p>
+            <p class="bestfor"><b data-en="Best for:" data-jp="向いている場所：">Best for:</b> <span data-en="long halls with rows of racks." data-jp="ラックが列をなす長いホール。">long halls with rows of racks.</span></p>
+          </article>
+          <article class="card">
+            <div class="tile" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><g fill="#aee6ff"><circle cx="12" cy="12" r="4"/><circle cx="36" cy="12" r="4"/><circle cx="12" cy="36" r="4"/><circle cx="36" cy="36" r="4"/><circle cx="24" cy="24" r="4" fill="#f6d47c"/></g><g stroke="#274a86" stroke-width="3"><path d="M15 15l6 6M33 15l-6 6M15 33l6-6M33 33l-6-6"/></g></svg></div>
+            <h3 data-en="Many Small Light Roads" data-jp="たくさんの小さな光の道路">Many Small Light Roads</h3>
+            <p class="card-motto" data-en="“Short hops, close neighbours.”" data-jp="「短い跳躍、近い隣人。」">“Short hops, close neighbours.”</p>
+            <p data-en="Machines are grouped close together so most roads stay short, and the short roads are light. Less distance to cross means less power spent crossing it." data-jp="機械を近くに集めてほとんどの道路を短く保ち、その短い道路を光にします。渡る距離が短ければ、渡るのに使う電力も少なくて済みます。">Machines are grouped close together so most roads stay short, and the short roads are light. Less distance to cross means less power spent crossing it.</p>
+            <p class="bestfor"><b data-en="Best for:" data-jp="向いている場所：">Best for:</b> <span data-en="small local centers near the people they serve." data-jp="人々の近くにある小さな地域センター。">small local centers near the people they serve.</span></p>
+          </article>
+        </div>
+        <span class="estimate-note" data-en="Design notes only — trade-offs described in words, as a study should. No design here has been built or measured by this project." data-jp="ここにあるのは設計メモだけです。研究らしく、トレードオフは言葉で記しました。どの設計も、このプロジェクトでは作られても測られてもいません。">Design notes only — trade-offs described in words, as a study should. No design here has been built or measured by this project.</span>
+      </section>
+
+      <section aria-labelledby="h-standing">
+        <div class="standing">
+          <h2 id="h-standing" data-en="Honest standing" data-jp="正直な立ち位置">Honest standing</h2>
+          <p data-en="PHOTONIC LIGHT ROAD is a CONCEPT / DESIGN STUDY — this is its first web edition. No real hardware is built, installed, or measured by this project. Every figure on this page is a design-study estimate, worked out from the simple ruler shown in the explorer, and labelled as an estimate wherever figures appear." data-jp="PHOTONIC LIGHT ROAD はコンセプト / 設計研究であり、これはそのウェブ初版です。このプロジェクトでは、実物のハードウェアを作ったり、設置したり、測ったりはしていません。このページの数値はすべて設計研究の推定値であり、エクスプローラーに示したシンプルな物差しから算出したもので、数値の現れる場所では必ず推定値と明記しています。">PHOTONIC LIGHT ROAD is a CONCEPT / DESIGN STUDY — this is its first web edition. No real hardware is built, installed, or measured by this project. Every figure on this page is a design-study estimate, worked out from the simple ruler shown in the explorer, and labelled as an estimate wherever figures appear.</p>
+          <p data-en="What is real is the direction: light already carries the world's data under the oceans while spending little power per bit, and engineers everywhere are working to bring that same light inside the hall. This study simply draws the road clearly, in plain words, so anyone can walk it and judge it." data-jp="確かなのは方向です。光はすでに、1ビットあたりの電力が少ないまま世界のデータを海底で運んでいます。そして世界中の技術者が、その同じ光をホールの中へ持ち込もうと働いています。この研究は、その道路をわかりやすい言葉で明確に描き、誰もが歩いて判断できるようにしただけです。">What is real is the direction: light already carries the world's data under the oceans while spending little power per bit, and engineers everywhere are working to bring that same light inside the hall. This study simply draws the road clearly, in plain words, so anyone can walk it and judge it.</p>
+        </div>
+      </section>
+
+      <footer>
+        <p><b>PHOTONIC LIGHT ROAD</b> · <span data-en="A design study in the Three Intelligences series on the data center problem — second of five seeds, after GRID GUARDIAN." data-jp="データセンター問題に取り組む三つの知性シリーズの設計研究 — GRID GUARDIAN に続く、五つの種の二つ目。">A design study in the Three Intelligences series on the data center problem — second of five seeds, after GRID GUARDIAN.</span></p>
+      </footer>
+    </div>
+
+    <script>
+      (function(){
+        var COOL = 0.35;          // same cooling rate for both roads — Binary's rule
+        var LINKS = 1000;         // the hall of 1,000 roads
+        var distEl = document.getElementById('dist');
+        var loadEl = document.getElementById('load');
+        var lang = 'en';
+
+        var T = {
+          en: {
+            savings: function(pct, kw){
+              return 'At this setting, the <b>light road uses about ' + pct + '% less total power</b> than the electric road across 1,000 roads — a saving of roughly <b>' + kw + '</b> (design-study estimate).';
+            }
+          },
+          jp: {
+            savings: function(pct, kw){
+              return 'この設定では、1,000本分で見ると<b>光の道路は電気の道路より合計電力が約 ' + pct + '% 少なく</b>なります。節約はおよそ <b>' + kw + '</b> です（設計研究の推定値）。';
+            }
+          }
+        };
+
+        function trimNum(s){
+          if (s.indexOf('.') < 0) return s;
+          return s.replace(/0+$/, '').replace(/\.$/, '');
+        }
+        function fmtW(w){
+          if (w >= 1000) return trimNum((w/1000).toFixed(w >= 10000 ? 1 : 2)) + ' kW';
+          if (w >= 100) return w.toFixed(0) + ' W';
+          if (w >= 10) return trimNum(w.toFixed(1)) + ' W';
+          return trimNum(w.toFixed(2)) + ' W';
+        }
+        function fmtEB(v){ return v.toFixed(v >= 10 ? 1 : 2).replace(/\.?0+$/,'') + ' pJ/bit'; }
+
+        function road(energyPerBit, loadGbps){
+          var power = energyPerBit * loadGbps / 1000; // pJ/bit × Gb/s → W
+          var heat = power;                          // every watt becomes a watt of heat
+          var cool = heat * COOL;
+          return { e: energyPerBit, power: power, heat: heat, cool: cool, total: power + cool };
+        }
+
+        function setBar(fillId, amtId, value, max){
+          var f = document.getElementById(fillId);
+          var pct = max > 0 ? (value / max) * 100 : 0;
+          f.style.width = Math.max(pct, value > 0 ? 1.5 : 0) + '%';
+          document.getElementById(amtId).textContent = fmtW(value * LINKS);
+        }
+
+        function update(){
+          var d = parseFloat(distEl.value);
+          var load = parseFloat(loadEl.value);
+          document.getElementById('dist-val').textContent = d;
+          document.getElementById('load-val').textContent = load;
+
+          var elec = road(2.0 + 0.30 * d, load);
+          var lite = road(1.5 + 0.008 * d, load);
+
+          document.getElementById('e-energy').textContent = fmtEB(elec.e);
+          document.getElementById('e-power').textContent = fmtW(elec.power);
+          document.getElementById('e-heat').textContent = fmtW(elec.heat);
+          document.getElementById('e-cool').textContent = fmtW(elec.cool);
+          document.getElementById('e-total').textContent = fmtW(elec.total * LINKS);
+
+          document.getElementById('l-energy').textContent = fmtEB(lite.e);
+          document.getElementById('l-power').textContent = fmtW(lite.power);
+          document.getElementById('l-heat').textContent = fmtW(lite.heat);
+          document.getElementById('l-cool').textContent = fmtW(lite.cool);
+          document.getElementById('l-total').textContent = fmtW(lite.total * LINKS);
+
+          setBar('bar-e-power','amt-e-power', elec.power, elec.power);
+          setBar('bar-l-power','amt-l-power', lite.power, elec.power);
+          setBar('bar-e-cool','amt-e-cool', elec.cool, elec.cool);
+          setBar('bar-l-cool','amt-l-cool', lite.cool, elec.cool);
+          setBar('bar-e-total','amt-e-total', elec.total, elec.total);
+          setBar('bar-l-total','amt-l-total', lite.total, elec.total);
+
+          var pct = Math.round((1 - lite.total / elec.total) * 100);
+          var saved = (elec.total - lite.total) * LINKS;
+          document.getElementById('savings').innerHTML = T[lang].savings(pct, fmtW(saved));
+        }
+
+        distEl.addEventListener('input', update);
+        loadEl.addEventListener('input', update);
+        document.querySelectorAll('.presets button').forEach(function(b){
+          b.addEventListener('click', function(){
+            distEl.value = b.getAttribute('data-dist');
+            loadEl.value = b.getAttribute('data-load');
+            update();
+          });
+        });
+
+        function setLang(next){
+          lang = next;
+          document.documentElement.lang = (next === 'jp') ? 'ja' : 'en';
+          document.querySelectorAll('[data-en]').forEach(function(el){
+            el.textContent = el.getAttribute(next === 'jp' ? 'data-jp' : 'data-en');
+          });
+          document.getElementById('btn-en').setAttribute('aria-pressed', next === 'en' ? 'true' : 'false');
+          document.getElementById('btn-jp').setAttribute('aria-pressed', next === 'jp' ? 'true' : 'false');
+          update();
+        }
+        document.getElementById('btn-en').addEventListener('click', function(){ setLang('en'); });
+        document.getElementById('btn-jp').addEventListener('click', function(){ setLang('jp'); });
+
+        update();
+      })();
+    </script>
+  </body>
+</html>
