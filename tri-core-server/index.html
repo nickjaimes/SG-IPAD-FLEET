@@ -1,0 +1,929 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>TRI-CORE SERVER</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #0d1930;
+        --bg-deep: #0a1428;
+        --panel: #14264a;
+        --panel-2: #182d57;
+        --line: #2b4476;
+        --gold: #d9a92c;
+        --gold-bright: #f2c94c;
+        --gold-soft: #ffe9a8;
+        --ink: #f2f5fd;
+        --muted: #b3c1de;
+        --ok: #43d17c;
+        --violet: #b18cff;
+        --cyan: #5cc8ec;
+        --danger: #ff7a6b;
+        --shadow: 0 10px 30px rgba(2, 6, 18, .45);
+        --radius: 18px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #060d1f;
+          --bg-deep: #04091a;
+          --panel: #0d1a36;
+          --panel-2: #11234a;
+          --line: #223863;
+          --ink: #eef2fd;
+          --muted: #a3b4d6;
+          --shadow: 0 10px 30px rgba(0, 0, 0, .55);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; background: var(--bg-deep); }
+      body {
+        margin: 0;
+        background-color: var(--bg-deep);
+        background-image:
+          radial-gradient(1100px 500px at 85% -120px, rgba(217, 169, 44, .14), transparent 60%),
+          radial-gradient(900px 480px at -10% 30%, rgba(92, 200, 236, .07), transparent 55%),
+          linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+        background-repeat: no-repeat;
+        color: var(--ink);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", Meiryo, sans-serif;
+        font-size: 19px;
+        line-height: 1.55;
+      }
+      .mono { font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 0 20px 56px; }
+
+      /* ---------- top strip ---------- */
+      .topstrip {
+        display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+        padding: 16px 0 4px;
+      }
+      .hall-clock { color: var(--muted); font-size: 1rem; }
+      .hall-clock b { color: var(--gold-soft); font-weight: 700; }
+      .lang-switch { display: flex; gap: 8px; }
+      .lang-switch button {
+        appearance: none; cursor: pointer;
+        border: 2px solid var(--line); background: var(--panel); color: var(--muted);
+        font: inherit; font-size: 1.05rem; font-weight: 700;
+        padding: 10px 22px; border-radius: 999px; min-width: 92px;
+      }
+      .lang-switch button[aria-pressed="true"] {
+        background: var(--gold); border-color: var(--gold); color: #131a05;
+      }
+      .lang-switch button:focus-visible, a:focus-visible, .req-btn:focus-visible, .send-btn:focus-visible, .door-btn:focus-visible, .feed-btn:focus-visible {
+        outline: 3px solid var(--gold-bright); outline-offset: 2px;
+      }
+
+      /* ---------- hero ---------- */
+      .hero { padding: 26px 0 8px; }
+      .hero-rule { width: 72px; height: 5px; border-radius: 3px; background: linear-gradient(90deg, var(--gold), var(--gold-bright)); margin-bottom: 18px; }
+      h1 {
+        margin: 0; font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: 1.02; font-weight: 900;
+        letter-spacing: .01em;
+      }
+      h1 .srv { color: var(--gold-bright); }
+      .hero-jp { margin: 8px 0 0; font-size: clamp(1.15rem, 3.4vw, 1.5rem); color: var(--muted); font-weight: 600; }
+      .hero-sub { margin: 16px 0 0; font-size: clamp(1.15rem, 3.2vw, 1.4rem); max-width: 46ch; }
+      .hero-sub b { color: var(--gold-soft); }
+
+      .honest {
+        margin-top: 24px; border: 2px solid var(--gold); border-radius: var(--radius);
+        background: linear-gradient(180deg, rgba(217,169,44,.13), rgba(217,169,44,.05));
+        padding: 18px 20px; box-shadow: var(--shadow);
+      }
+      .honest .tag {
+        display: inline-block; background: var(--gold); color: #131a05; font-weight: 900;
+        padding: 4px 14px; border-radius: 999px; font-size: 1rem; letter-spacing: .04em; margin-bottom: 10px;
+      }
+      .honest p { margin: 0; font-size: 1.08rem; }
+      .honest p + p { margin-top: 8px; color: var(--muted); font-size: 1rem; }
+
+      /* ---------- sections ---------- */
+      section { margin-top: 52px; }
+      h2 { font-size: clamp(1.7rem, 5vw, 2.3rem); margin: 0 0 6px; font-weight: 900; line-height: 1.15; }
+      h2 .gold { color: var(--gold-bright); }
+      .sec-lead { color: var(--muted); margin: 0 0 22px; font-size: 1.1rem; max-width: 62ch; }
+
+      /* ---------- creation chain ---------- */
+      .chain { display: flex; flex-wrap: wrap; gap: 10px; align-items: stretch; }
+      .chain-node {
+        flex: 1 1 140px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px;
+        padding: 14px 14px 12px; position: relative;
+      }
+      .chain-node .n { font-size: .82rem; color: var(--muted); font-weight: 700; letter-spacing: .08em; }
+      .chain-node .t { font-size: 1.22rem; font-weight: 800; margin-top: 2px; line-height: 1.25; }
+      .chain-node .d { font-size: .95rem; color: var(--muted); margin-top: 4px; }
+      .chain-node.end {
+        border-color: var(--gold); background: linear-gradient(180deg, rgba(217,169,44,.20), rgba(217,169,44,.06));
+      }
+      .chain-node.end .t { color: var(--gold-bright); }
+      .chain-node .here {
+        display: inline-block; margin-top: 8px; background: var(--gold); color: #131a05;
+        font-weight: 900; font-size: .85rem; padding: 3px 10px; border-radius: 999px; letter-spacing: .05em;
+      }
+      .chain-arrow { align-self: center; color: var(--gold); font-size: 1.4rem; font-weight: 900; flex: 0 0 auto; }
+      @media (max-width: 640px) { .chain-arrow { display: none; } .chain-node { flex: 1 1 42%; } }
+
+      /* ---------- hall stats ---------- */
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      @media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+      .stat {
+        background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 16px;
+      }
+      .stat .k { font-size: .92rem; color: var(--muted); font-weight: 700; }
+      .stat .v { font-size: 1.9rem; font-weight: 900; margin-top: 2px; line-height: 1.1; }
+      .stat .v .unit { font-size: 1rem; color: var(--muted); font-weight: 700; }
+      .lamp { display: inline-block; width: 13px; height: 13px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px var(--ok); vertical-align: baseline; margin-right: 7px; }
+      @media (prefers-reduced-motion: no-preference) {
+        .lamp { animation: pulse 2.2s ease-in-out infinite; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+      }
+
+      /* ---------- cores ---------- */
+      .cores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (max-width: 860px) { .cores { grid-template-columns: 1fr; } }
+      .core {
+        background: var(--panel); border: 1.5px solid var(--line); border-top: 6px solid var(--gold);
+        border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow);
+      }
+      .core.quantum { border-top-color: var(--violet); }
+      .core.photonic { border-top-color: var(--cyan); }
+      .core-head { display: flex; align-items: center; gap: 14px; }
+      .core-glyph {
+        flex: 0 0 auto; width: 58px; height: 58px; border-radius: 14px; display: grid; place-items: center;
+        background: var(--panel-2); border: 1.5px solid var(--line);
+      }
+      .core h3 { margin: 0; font-size: 1.45rem; font-weight: 900; line-height: 1.15; }
+      .core .jp { color: var(--muted); font-size: 1rem; font-weight: 600; }
+      .core .idea { font-size: 1.12rem; margin: 14px 0 4px; font-weight: 700; }
+      .core .role { color: var(--muted); margin: 0; font-size: 1rem; }
+      .core-status { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-weight: 800; font-size: 1.05rem; }
+      .core-status .lamp.violet { background: var(--violet); box-shadow: 0 0 10px var(--violet); }
+      .core-status .lamp.cyan { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+      .meter { height: 12px; border-radius: 999px; background: rgba(255,255,255,.09); margin-top: 12px; overflow: hidden; }
+      .meter > i { display: block; height: 100%; border-radius: 999px; background: var(--gold); width: 40%; transition: width .8s ease; }
+      .core.quantum .meter > i { background: var(--violet); }
+      .core.photonic .meter > i { background: var(--cyan); }
+      .core-read { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; color: var(--muted); font-size: .98rem; }
+      .core-read b { color: var(--ink); }
+
+      /* ---------- family ---------- */
+      .family { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      @media (max-width: 760px) { .family { grid-template-columns: 1fr; } }
+      .member { background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius); padding: 20px; }
+      .member.you { border-color: var(--gold); background: linear-gradient(180deg, rgba(217,169,44,.14), rgba(217,169,44,.03)); }
+      .member .role-tag { font-size: .9rem; font-weight: 800; letter-spacing: .07em; color: var(--gold-soft); }
+      .member h3 { margin: 4px 0 2px; font-size: 1.5rem; font-weight: 900; line-height: 1.2; }
+      .member .jp { color: var(--muted); font-weight: 600; }
+      .member p { margin: 10px 0 0; color: var(--muted); font-size: 1.02rem; }
+      .member p b { color: var(--ink); }
+      .pill {
+        display: inline-block; margin-top: 12px; padding: 5px 13px; border-radius: 999px; font-size: .95rem; font-weight: 800;
+        border: 1.5px solid var(--line); color: var(--ink); background: var(--panel-2);
+      }
+      .pill.ok { border-color: var(--ok); color: var(--ok); }
+      .pill.gold { border-color: var(--gold); color: var(--gold-bright); }
+
+      /* ---------- routing console ---------- */
+      .console-box {
+        background: var(--bg-deep); border: 1.5px solid var(--line); border-radius: var(--radius);
+        padding: 22px; box-shadow: var(--shadow);
+      }
+      .route-path { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
+      .rnode {
+        flex: 1 1 120px; text-align: center; padding: 12px 8px; border-radius: 12px;
+        border: 1.5px solid var(--line); background: var(--panel); color: var(--muted);
+        font-weight: 800; font-size: 1rem; line-height: 1.3; transition: all .3s ease;
+      }
+      .rnode small { display: block; font-weight: 600; font-size: .85rem; margin-top: 2px; }
+      .rnode.lit { border-color: var(--gold); color: var(--gold-bright); background: rgba(217,169,44,.14); box-shadow: 0 0 0 3px rgba(217,169,44,.18); }
+      .rnode.done { border-color: var(--ok); color: var(--ink); }
+      .rnode.done small { color: var(--ok); }
+      .rarrow { color: var(--gold); font-weight: 900; font-size: 1.2rem; flex: 0 0 auto; }
+      @media (max-width: 640px) { .rarrow { display: none; } .rnode { flex: 1 1 44%; } }
+
+      .req-label { font-weight: 800; font-size: 1.08rem; margin: 4px 0 10px; }
+      .req-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      @media (max-width: 640px) { .req-grid { grid-template-columns: 1fr; } }
+      .req-btn {
+        appearance: none; cursor: pointer; text-align: left; font: inherit;
+        border: 2px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 14px; padding: 14px 16px; min-height: 64px;
+      }
+      .req-btn .rt { font-weight: 900; font-size: 1.12rem; display: block; }
+      .req-btn .rd { color: var(--muted); font-size: .95rem; display: block; margin-top: 2px; }
+      .req-btn[aria-pressed="true"] { border-color: var(--gold); background: rgba(217,169,44,.13); }
+      .req-btn[aria-pressed="true"] .rt { color: var(--gold-bright); }
+
+      .send-btn {
+        appearance: none; cursor: pointer; width: 100%; margin-top: 16px;
+        background: linear-gradient(180deg, var(--gold-bright), var(--gold)); color: #161c04;
+        border: none; border-radius: 14px; font: inherit; font-size: 1.3rem; font-weight: 900;
+        padding: 16px; letter-spacing: .02em; min-height: 60px;
+      }
+      .send-btn:disabled { opacity: .55; cursor: wait; }
+
+      .log {
+        margin-top: 18px; background: #03081a; border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 14px 16px; min-height: 132px; font-size: .98rem; line-height: 1.65; overflow-wrap: anywhere;
+      }
+      .log .lt { color: #6f81a8; }
+      .log .ok { color: var(--ok); font-weight: 700; }
+      .log .gold { color: var(--gold-bright); }
+      .log .dim { color: var(--muted); }
+      .log p { margin: 0; }
+
+      .result {
+        display: none; margin-top: 16px; border: 2px solid var(--ok); border-radius: 14px;
+        background: rgba(67, 209, 124, .08); padding: 16px 18px;
+      }
+      .result.show { display: block; }
+      .result .rh { font-weight: 900; font-size: 1.2rem; color: var(--ok); }
+      .result p { margin: 6px 0 0; }
+      .door-btn {
+        display: inline-flex; align-items: center; gap: 8px; margin-top: 12px;
+        background: var(--gold); color: #131a05; font-weight: 900; text-decoration: none;
+        padding: 12px 22px; border-radius: 999px; font-size: 1.08rem; min-height: 48px;
+      }
+
+      /* ---------- doors ---------- */
+      .doors { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      @media (max-width: 860px) { .doors { grid-template-columns: 1fr; } }
+      .door {
+        background: var(--panel); border: 1.5px solid var(--line); border-radius: var(--radius);
+        padding: 20px; display: flex; flex-direction: column; box-shadow: var(--shadow);
+      }
+      .door .tile {
+        width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center;
+        background: linear-gradient(160deg, var(--panel-2), var(--bg-deep)); border: 1.5px solid var(--gold);
+        font-size: 1.6rem; font-weight: 900; color: var(--gold-bright);
+      }
+      .door h3 { margin: 14px 0 2px; font-size: 1.35rem; font-weight: 900; line-height: 1.25; }
+      .door .motto { color: var(--gold-soft); font-style: italic; margin: 0; font-size: 1rem; }
+      .door p { color: var(--muted); margin: 10px 0 0; font-size: 1rem; flex: 1; }
+      .door .door-btn { align-self: flex-start; }
+
+      /* ---------- traffic feed ---------- */
+      .feed-head { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+      .feed-btn {
+        appearance: none; cursor: pointer; font: inherit; font-weight: 800; font-size: 1rem;
+        border: 2px solid var(--line); background: var(--panel); color: var(--ink);
+        border-radius: 999px; padding: 10px 22px; min-height: 48px;
+      }
+      .feed {
+        margin-top: 14px; background: #03081a; border: 1.5px solid var(--line); border-radius: 12px;
+        padding: 14px 16px; font-size: .98rem; line-height: 1.7; min-height: 120px;
+      }
+      .feed p { margin: 0; overflow-wrap: anywhere; }
+      .feed .ft { color: #6f81a8; }
+      .feed .via-b { color: var(--gold-bright); } .feed .via-q { color: var(--violet); } .feed .via-p { color: var(--cyan); }
+
+      /* ---------- footer ---------- */
+      footer { margin-top: 60px; border-top: 1.5px solid var(--line); padding-top: 26px; }
+      footer .fname { font-size: 1.25rem; font-weight: 900; }
+      footer p { color: var(--muted); margin: 6px 0 0; font-size: 1rem; }
+      footer a { color: var(--gold-bright); font-weight: 700; }
+      .foot-links { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 14px; }
+      .foot-links a { display: inline-flex; align-items: center; min-height: 40px; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="topstrip">
+        <div class="hall-clock mono"><span data-i18n="clockLabel">Hall time · Tokyo</span> <b id="clock">--:--:--</b></div>
+        <div class="lang-switch" role="group" aria-label="Language / 言語">
+          <button type="button" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" id="langJp" aria-pressed="false">日本語</button>
+        </div>
+      </div>
+
+      <header class="hero">
+        <div class="hero-rule"></div>
+        <h1>TRI-CORE <span class="srv">SERVER</span></h1>
+        <p class="hero-jp">トライコア・サーバー ― サーバーホール／コントロールルーム</p>
+        <p class="hero-sub" data-i18n="heroSub">The server hall of the TRI-CORE family. This is where the body and the mind learn to <b>serve others</b> — the end point of the Creation Chain.</p>
+
+        <div class="honest" role="note">
+          <span class="tag" data-i18n="honestTag">FOUNDATION · FIRST EDITION</span>
+          <p data-i18n="honestMain">This page is a working front-end demonstration. The routing, readings and traffic below run inside your browser only.</p>
+          <p data-i18n="honestSub">No server hardware is running behind this page, and no trained model is claimed. The three cores are design intelligences — not quantum or photonic hardware.</p>
+        </div>
+      </header>
+
+      <section aria-labelledby="chainH">
+        <h2 id="chainH"><span data-i18n="chainTitleA">The Creation Chain — </span><span class="gold" data-i18n="chainTitleB">and its end point</span></h2>
+        <p class="sec-lead" data-i18n="chainLead">Every creation walks the same road. The server is the last step: the point where a finished body and mind turn outward and serve people.</p>
+        <div class="chain" id="chain"></div>
+      </section>
+
+      <section aria-labelledby="hallH">
+        <h2 id="hallH"><span data-i18n="hallTitleA">Hall </span><span class="gold" data-i18n="hallTitleB">Status</span></h2>
+        <p class="sec-lead" data-i18n="hallLead">Live readings of this demonstration, counted from the moment you opened the page.</p>
+        <div class="stats">
+          <div class="stat"><div class="k" data-i18n="statHall">HALL</div><div class="v"><span class="lamp"></span><span data-i18n="statHallV">Open</span></div></div>
+          <div class="stat"><div class="k" data-i18n="statUptime">SESSION UPTIME</div><div class="v mono" id="uptime">00:00</div></div>
+          <div class="stat"><div class="k" data-i18n="statRouted">REQUESTS ROUTED</div><div class="v"><span id="routedCount">0</span> <span class="unit" data-i18n="statRoutedU">this session</span></div></div>
+          <div class="stat"><div class="k" data-i18n="statDoors">DOORS SERVED</div><div class="v">3</div></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="coresH">
+        <h2 id="coresH"><span data-i18n="coresTitleA">The Three </span><span class="gold" data-i18n="coresTitleB">Cores</span></h2>
+        <p class="sec-lead" data-i18n="coresLead">Three design intelligences share every request that enters the hall. Their load readings below are simulated in your browser, as a demonstration.</p>
+        <div class="cores" id="cores"></div>
+      </section>
+
+      <section aria-labelledby="famH">
+        <h2 id="famH"><span data-i18n="famTitleA">The TRI-CORE </span><span class="gold" data-i18n="famTitleB">Family</span></h2>
+        <p class="sec-lead" data-i18n="famLead">Body, mind, server, and the server's own mind — four seats at one table. Nothing here is renamed: a name changes only when a mind takes up residence, by the founder's law.</p>
+        <div class="family" id="family"></div>
+      </section>
+
+      <section aria-labelledby="gateH">
+        <h2 id="gateH"><span data-i18n="gateTitleA">The Server </span><span class="gold" data-i18n="gateTitleB">Gate</span></h2>
+        <p class="sec-lead" data-i18n="gateLead">Choose a request and send it through the hall. Watch it pass the gate, get weighed by the three cores, and arrive at its door — a true picture of how the server will work, running as a demonstration in your browser.</p>
+        <div class="console-box">
+          <div class="route-path" id="routePath"></div>
+          <p class="req-label" data-i18n="reqLabel">1 · Choose a request</p>
+          <div class="req-grid" id="reqGrid"></div>
+          <button type="button" class="send-btn" id="sendBtn"><span data-i18n="sendBtn">2 · SEND REQUEST ▸</span></button>
+          <div class="log mono" id="routeLog" aria-live="polite"></div>
+          <div class="result" id="routeResult" role="status"></div>
+        </div>
+      </section>
+
+      <section aria-labelledby="doorsH">
+        <h2 id="doorsH"><span data-i18n="doorsTitleA">Doors This Hall </span><span class="gold" data-i18n="doorsTitleB">Serves</span></h2>
+        <p class="sec-lead" data-i18n="doorsLead">Real doors, open today. The server hall points every visitor to the right one.</p>
+        <div class="doors" id="doors"></div>
+      </section>
+
+      <section aria-labelledby="feedH">
+        <div class="feed-head">
+          <div>
+            <h2 id="feedH"><span data-i18n="feedTitleA">Hall </span><span class="gold" data-i18n="feedTitleB">Traffic</span></h2>
+            <p class="sec-lead" style="margin-bottom:0" data-i18n="feedLead">Demonstration traffic — sample requests flowing through the hall, generated on this page.</p>
+          </div>
+          <button type="button" class="feed-btn" id="feedBtn" aria-pressed="false"><span data-i18n="feedPause">❚❚ Pause</span></button>
+        </div>
+        <div class="feed mono" id="feed"></div>
+      </section>
+
+      <footer>
+        <div class="fname" data-i18n="footName">TRI-CORE SERVER — the end point of the chain</div>
+        <p data-i18n="footFounder">Founded by Nicolas E. Santiago (Nick Santiago) · QUENNE Initiative · December 18, 2026</p>
+        <p data-i18n="footNote">Foundation / first edition. The founding papers tell the truth plainly: no running server hardware and no trained model is claimed by this edition.</p>
+        <div class="foot-links">
+          <a href="https://github.com/nickjaimes/TRI-CORE-SERVER" target="_blank" rel="noopener"><span data-i18n="footRepo">Foundation papers — GitHub: TRI-CORE-SERVER ↗</span></a>
+          <a href="https://nickjaimes.github.io/SG-IPAD-FLEET/tri-core-os/" target="_blank" rel="noopener"><span data-i18n="footOs">TRI-CORE OS № 115 — the body ↗</span></a>
+        </div>
+      </footer>
+
+    </div>
+
+    <script>
+      "use strict";
+      /* =============== DATA =============== */
+      var DOORS = {
+        os: "https://nickjaimes.github.io/SG-IPAD-FLEET/tri-core-os/",
+        guardian: "https://nickjaimes.github.io/SAFEWAY-GUARDIAN/",
+        repo: "https://github.com/nickjaimes/TRI-CORE-SERVER"
+      };
+
+      var I18N = {
+        en: {
+          clockLabel: "Hall time · Tokyo",
+          heroSub: "The server hall of the TRI-CORE family. This is where the body and the mind learn to <b>serve others</b> — the end point of the Creation Chain.",
+          honestTag: "FOUNDATION · FIRST EDITION",
+          honestMain: "This page is a working front-end demonstration. The routing, readings and traffic below run inside your browser only.",
+          honestSub: "No server hardware is running behind this page, and no trained model is claimed. The three cores are design intelligences — not quantum or photonic hardware.",
+          chainTitleA: "The Creation Chain — ", chainTitleB: "and its end point",
+          chainLead: "Every creation walks the same road. The server is the last step: the point where a finished body and mind turn outward and serve people.",
+          hallTitleA: "Hall ", hallTitleB: "Status",
+          hallLead: "Live readings of this demonstration, counted from the moment you opened the page.",
+          statHall: "HALL", statHallV: "Open", statUptime: "SESSION UPTIME",
+          statRouted: "REQUESTS ROUTED", statRoutedU: "this session", statDoors: "DOORS SERVED",
+          coresTitleA: "The Three ", coresTitleB: "Cores",
+          coresLead: "Three design intelligences share every request that enters the hall. Their load readings below are simulated in your browser, as a demonstration.",
+          coreStanding: "Standing by", coreLoad: "DEMO LOAD", coreHandled: "handled",
+          famTitleA: "The TRI-CORE ", famTitleB: "Family",
+          famLead: "Body, mind, server, and the server's own mind — four seats at one table. Nothing here is renamed: a name changes only when a mind takes up residence, by the founder's law.",
+          gateTitleA: "The Server ", gateTitleB: "Gate",
+          gateLead: "Choose a request and send it through the hall. Watch it pass the gate, get weighed by the three cores, and arrive at its door — a true picture of how the server will work, running as a demonstration in your browser.",
+          reqLabel: "1 · Choose a request", sendBtn: "2 · SEND REQUEST ▸", sending: "ROUTING…",
+          doorsTitleA: "Doors This Hall ", doorsTitleB: "Serves",
+          doorsLead: "Real doors, open today. The server hall points every visitor to the right one.",
+          openDoor: "OPEN ▸",
+          feedTitleA: "Hall ", feedTitleB: "Traffic",
+          feedLead: "Demonstration traffic — sample requests flowing through the hall, generated on this page.",
+          feedPause: "❚❚ Pause", feedResume: "▸ Resume",
+          footName: "TRI-CORE SERVER — the end point of the chain",
+          footFounder: "Founded by Nicolas E. Santiago (Nick Santiago) · QUENNE Initiative · December 18, 2026",
+          footNote: "Foundation / first edition. The founding papers tell the truth plainly: no running server hardware and no trained model is claimed by this edition.",
+          footRepo: "Foundation papers — GitHub: TRI-CORE-SERVER ↗",
+          footOs: "TRI-CORE OS № 115 — the body ↗",
+          youAreHere: "YOU ARE HERE",
+          logReady: "Gate open. Choose a request and press SEND REQUEST.",
+          servedIn: "served in", demoWord: "demonstration",
+          viaBinary: "via Binary", viaQuantum: "via Quantum", viaPhotonic: "via Photonic",
+          pathVisitor: "Visitor", pathVisitorSub: "the request",
+          pathGate: "Server Gate", pathGateSub: "received & checked",
+          pathCores: "Three Cores", pathCoresSub: "weighed & routed",
+          pathDoor: "The Door", pathDoorSub: "the right room",
+          pathServed: "Served", pathServedSub: "answer delivered"
+        },
+        jp: {
+          clockLabel: "ホール時刻 · 東京",
+          heroSub: "TRI-COREファミリーのサーバーホール。ここは、体と心が<b>人々に仕える</b>ことを学ぶ場所 ― 創造の連鎖の終点です。",
+          honestTag: "基盤 · 初版",
+          honestMain: "このページは、実際に動くフロントエンドのデモンストレーションです。下のルーティング・数値・トラフィックは、すべてあなたのブラウザの中で動いています。",
+          honestSub: "このページの背後で動いているサーバーハードウェアはありません。訓練済みモデルも名乗りません。三つのコアは設計上の知性であり、量子・フォトニックの実機ではありません。",
+          chainTitleA: "創造の連鎖 ― ", chainTitleB: "その終点",
+          chainLead: "すべての創造は同じ道を歩みます。サーバーは最後の一歩。完成した体と心が外へ向かい、人々に仕える地点です。",
+          hallTitleA: "ホール", hallTitleB: "ステータス",
+          hallLead: "このデモンストレーションのライブ数値です。ページを開いた瞬間から数えています。",
+          statHall: "ホール", statHallV: "開館中", statUptime: "セッション稼働時間",
+          statRouted: "ルーティング済みリクエスト", statRoutedU: "このセッション", statDoors: "提供中のドア",
+          coresTitleA: "三つの", coresTitleB: "コア",
+          coresLead: "ホールに入るすべてのリクエストを、三つの設計上の知性が分かち合います。下の負荷数値はブラウザ内でシミュレーションしたデモンストレーションです。",
+          coreStanding: "待機中", coreLoad: "デモ負荷", coreHandled: "件処理",
+          famTitleA: "TRI-CORE", famTitleB: "ファミリー",
+          famLead: "体、心、サーバー、そしてサーバー自身の心 ― 一つのテーブルに四つの席。ここでは何も改名されません。名前が変わるのは、心が住まいを得たときだけ。それが創設者の法です。",
+          gateTitleA: "サーバー", gateTitleB: "ゲート",
+          gateLead: "リクエストを選んでホールへ送ってください。ゲートを通り、三つのコアに量られ、ドアへ届く様子をご覧ください ― サーバーの働きを正直に描いた、ブラウザ内のデモンストレーションです。",
+          reqLabel: "1 · リクエストを選ぶ", sendBtn: "2 · リクエストを送信 ▸", sending: "ルーティング中…",
+          doorsTitleA: "このホールが", doorsTitleB: "提供するドア",
+          doorsLead: "今日、実際に開いている本物のドアです。サーバーホールは訪問者を正しいドアへ案内します。",
+          openDoor: "開く ▸",
+          feedTitleA: "ホール", feedTitleB: "トラフィック",
+          feedLead: "デモンストレーションのトラフィック ― このページ上で生成される、ホールを流れるサンプルリクエストです。",
+          feedPause: "❚❚ 一時停止", feedResume: "▸ 再開",
+          footName: "TRI-CORE SERVER ― 連鎖の終点",
+          footFounder: "創設者 Nicolas E. Santiago（Nick Santiago）· QUENNE Initiative · 2026年12月18日",
+          footNote: "基盤／初版。設立文書は真実を率直に述べます。この版では、稼働中のサーバーハードウェアも訓練済みモデルも名乗りません。",
+          footRepo: "設立文書 — GitHub: TRI-CORE-SERVER ↗",
+          footOs: "TRI-CORE OS № 115 — 体 ↗",
+          youAreHere: "現在地",
+          logReady: "ゲートは開いています。リクエストを選んで「送信」を押してください。",
+          servedIn: "提供時間", demoWord: "デモンストレーション",
+          viaBinary: "バイナリ経由", viaQuantum: "量子経由", viaPhotonic: "フォトニック経由",
+          pathVisitor: "訪問者", pathVisitorSub: "リクエスト",
+          pathGate: "サーバーゲート", pathGateSub: "受付・確認",
+          pathCores: "三つのコア", pathCoresSub: "計量・ルーティング",
+          pathDoor: "ドア", pathDoorSub: "正しい部屋",
+          pathServed: "提供完了", pathServedSub: "答えを届けた"
+        }
+      };
+
+      var CHAIN = [
+        { n: "STEP 1", en: "Intelligence", jp: "知性", den: "found in nature & life", djp: "自然と生命の中に" },
+        { n: "STEP 2", en: "Algorithm", jp: "アルゴリズム", den: "the pattern, written down", djp: "書き留めた法則" },
+        { n: "STEP 3", en: "Applications", jp: "アプリケーション", den: "tools people can use", djp: "人々が使える道具" },
+        { n: "STEP 4", en: "Operating System", jp: "OS（体）", den: "the body — TRI-CORE OS", djp: "体 ― TRI-CORE OS" },
+        { n: "STEP 5", en: "Mind · LLM / AI", jp: "心 · LLM / AI", den: "TRI-CORE-LLM, in training", djp: "TRI-CORE-LLM、訓練中" },
+        { n: "END POINT", en: "SERVER", jp: "サーバー", den: "TRI-CORE SERVER — this hall", djp: "TRI-CORE SERVER ― このホール", end: true }
+      ];
+
+      var CORES = [
+        {
+          id: "binary", cls: "", lampCls: "", glyph: "01",
+          en: "Binary Core", jp: "バイナリ・コア",
+          ideaEn: "Exact — one true answer.", ideaJp: "正確 ― 真の答えは一つ。",
+          roleEn: "Checks every address letter by letter. A door is either the right door or it is not.",
+          roleJp: "すべてのアドレスを一字ずつ確認します。ドアは正しいドアか、そうでないかのどちらかです。",
+          base: 34
+        },
+        {
+          id: "quantum", cls: "quantum", lampCls: "violet", glyph: "⑂",
+          en: "Quantum Core", jp: "量子コア",
+          ideaEn: "Many paths, held at once.", ideaJp: "多くの道を、同時に抱える。",
+          roleEn: "Weighs every road a request could take, then chooses the surest one.",
+          roleJp: "リクエストが通れるすべての道を量り、最も確かな一本を選びます。",
+          base: 52
+        },
+        {
+          id: "photonic", cls: "photonic", lampCls: "cyan", glyph: "✦",
+          en: "Photonic Core", jp: "フォトニック・コア",
+          ideaEn: "Light — the signal carrier.", ideaJp: "光 ― 信号を運ぶ者。",
+          roleEn: "Carries the chosen answer to its door at the speed of a light stream.",
+          roleJp: "選ばれた答えを、光の流れの速さでドアへ届けます。",
+          base: 26
+        }
+      ];
+
+      var FAMILY = [
+        {
+          tagEn: "THE BODY", tagJp: "体",
+          name: "TRI-CORE OS", num: "№ 115", jp: "トライコア OS",
+          bodyEn: "The operating system the family lives in — three intelligences fused in one chamber. <b>Released December 17, 2026.</b>",
+          bodyJp: "ファミリーが住むオペレーティングシステム ― 三つの知性が一つの室に融合。<b>2026年12月17日リリース。</b>",
+          pillEn: "RELEASED · DOOR OPEN", pillJp: "リリース済み · ドア開放中", pillCls: "ok", door: "os", doorLabelEn: "OPEN THE OS DOOR ▸", doorLabelJp: "OSのドアを開く ▸"
+        },
+        {
+          tagEn: "THE MIND", tagJp: "心",
+          name: "TRI-CORE-LLM", num: "", jp: "トライコア LLM",
+          bodyEn: "The paired mind of TRI-CORE OS. Enrolled in the Training Facility as <b>Student № 18</b> — Honesty passed, Cycle 1 at 1 of 6. Still in training; no trained model is claimed.",
+          bodyJp: "TRI-CORE OSと対になる心。訓練施設に<b>生徒 № 18</b>として在籍 ― 正直の関門を通過、サイクル1は6段階中1。訓練中であり、訓練済みモデルは名乗りません。",
+          pillEn: "IN TRAINING · CYCLE 1 — 1 OF 6", pillJp: "訓練中 · サイクル1 ― 6段階中1", pillCls: ""
+        },
+        {
+          tagEn: "THE END POINT", tagJp: "終点",
+          name: "TRI-CORE SERVER", num: "", jp: "トライコア・サーバー", you: true,
+          bodyEn: "This hall. The server that lets the body and the mind <b>serve others</b> — the last step of the Creation Chain for the TRI-CORE family.",
+          bodyJp: "このホール。体と心が<b>人々に仕える</b>ためのサーバー ― TRI-COREファミリーにおける創造の連鎖の最後の一歩です。",
+          pillEn: "FOUNDATION · FIRST EDITION", pillJp: "基盤 · 初版", pillCls: "gold"
+        },
+        {
+          tagEn: "THE SERVER'S OWN MIND", tagJp: "サーバー自身の心",
+          name: "TRI-CORE SERVER LLM", num: "", jp: "トライコア・サーバー LLM",
+          bodyEn: "The paired mind of this server, named in the founding papers. At foundation stage — it will take up residence in the server when its training is complete, and not before.",
+          bodyJp: "このサーバーと対になる心。設立文書に名を記された存在です。現在は基盤の段階 ― 訓練が完了したときに初めてサーバーに住まいを得ます。それまでは、ありません。",
+          pillEn: "FOUNDATION STAGE", pillJp: "基盤の段階", pillCls: ""
+        }
+      ];
+
+      var REQUESTS = [
+        {
+          id: "os",
+          titleEn: "Open the TRI-CORE OS door", titleJp: "TRI-CORE OSのドアを開く",
+          descEn: "A visitor asks for the body — the operating system itself.", descJp: "訪問者が体 ― OSそのものを求めます。",
+          door: "os",
+          resultEn: "Served — the TRI-CORE OS door is open. The body receives its visitor.",
+          resultJp: "提供完了 ― TRI-CORE OSのドアが開きました。体が訪問者を迎えます。",
+          doorLabelEn: "OPEN TRI-CORE OS ▸", doorLabelJp: "TRI-CORE OSを開く ▸",
+          steps: {
+            en: [
+              "Request received at the Server Gate: “Open the TRI-CORE OS door.”",
+              "BINARY core — address checked letter by letter. Exact match.",
+              "QUANTUM core — 3 roads weighed: direct door · harbor door · fleet index. Surest road chosen.",
+              "PHOTONIC core — signal carried down the light stream.",
+              "Door reached: TRI-CORE OS № 115 (GitHub plain door)."
+            ],
+            jp: [
+              "サーバーゲートでリクエストを受信：「TRI-CORE OSのドアを開く」。",
+              "バイナリ・コア ― アドレスを一字ずつ確認。完全一致。",
+              "量子コア ― 3つの道を計量：直接ドア · ハーバードア · フリート索引。最も確かな道を選択。",
+              "フォトニック・コア ― 信号を光の流れに乗せて運搬。",
+              "ドアに到達：TRI-CORE OS № 115（GitHubプレーンドア）。"
+            ]
+          }
+        },
+        {
+          id: "mind",
+          titleEn: "Ask the Mind a question", titleJp: "心に質問する",
+          descEn: "A visitor asks TRI-CORE-LLM — the mind still in training.", descJp: "訪問者がTRI-CORE-LLM ― 訓練中の心 ― に尋ねます。",
+          door: null,
+          resultEn: "Held honestly at the gate. TRI-CORE-LLM is still in training (Student № 18, Cycle 1), so the server does not invent an answer in its name. The question is logged for the mind's training, and the visitor is pointed to the founding papers.",
+          resultJp: "ゲートで正直に保留しました。TRI-CORE-LLMは訓練中（生徒 № 18、サイクル1）のため、サーバーはその名で答えを作りません。質問は心の訓練のために記録され、訪問者は設立文書へ案内されます。",
+          steps: {
+            en: [
+              "Request received at the Server Gate: “Ask the Mind a question.”",
+              "BINARY core — exact check: is the mind in residence? Answer: not yet.",
+              "QUANTUM core — roads weighed: invent an answer ✗ · stay silent ✗ · answer honestly ✓.",
+              "PHOTONIC core — the honest answer carried to the visitor.",
+              "Gate ruling: a mind in training is never impersonated. The question is kept for its training."
+            ],
+            jp: [
+              "サーバーゲートでリクエストを受信：「心に質問する」。",
+              "バイナリ・コア ― 正確な確認：心は住まいを得たか？ 答え：まだです。",
+              "量子コア ― 道を計量：答えを作る ✗ · 沈黙する ✗ · 正直に答える ✓。",
+              "フォトニック・コア ― 正直な答えを訪問者へ運搬。",
+              "ゲートの裁定：訓練中の心のふりは決してしません。質問は訓練のために保管されます。"
+            ]
+          }
+        },
+        {
+          id: "guardian",
+          titleEn: "Guardian SOS route", titleJp: "ガーディアンSOSルート",
+          descEn: "An urgent request — safety first, shortest road, no delay.", descJp: "緊急リクエスト ― 安全第一、最短の道、遅れなし。",
+          door: "guardian",
+          resultEn: "Served — priority route. SAFEWAY GUARDIAN is open: SOS 110 / 119, evacuation and “I'm Safe” ride this road.",
+          resultJp: "提供完了 ― 優先ルート。SAFEWAY GUARDIANが開きました：SOS 110／119、避難案内、「I'm Safe」がこの道を通ります。",
+          doorLabelEn: "OPEN SAFEWAY GUARDIAN ▸", doorLabelJp: "SAFEWAY GUARDIANを開く ▸",
+          steps: {
+            en: [
+              "URGENT request received at the Server Gate: “Guardian SOS route.”",
+              "BINARY core — priority flag set. Exact destination confirmed.",
+              "QUANTUM core — all roads weighed in one breath; shortest safe road chosen.",
+              "PHOTONIC core — signal carried at full light-stream speed. No queue, no waiting.",
+              "Door reached: SAFEWAY GUARDIAN — the flagship rides in the TRI-CORE dock."
+            ],
+            jp: [
+              "緊急リクエストをサーバーゲートで受信：「ガーディアンSOSルート」。",
+              "バイナリ・コア ― 優先フラグを設定。正確な宛先を確認。",
+              "量子コア ― すべての道を一息に計量し、最も短い安全な道を選択。",
+              "フォトニック・コア ― 信号を光の流れの全速力で運搬。列なし、待ちなし。",
+              "ドアに到達：SAFEWAY GUARDIAN ― 旗艦はTRI-COREドックに乗っています。"
+            ]
+          }
+        },
+        {
+          id: "papers",
+          titleEn: "Read the founding papers", titleJp: "設立文書を読む",
+          descEn: "A visitor asks what TRI-CORE SERVER truly is — and is not.", descJp: "訪問者がTRI-CORE SERVERの真実 ― あるものと、ないもの ― を尋ねます。",
+          door: "repo",
+          resultEn: "Served — the founding papers are open on GitHub. They state plainly: foundation / first edition; no running server hardware, no trained model claimed.",
+          resultJp: "提供完了 ― 設立文書がGitHubで開かれています。そこには率直に記されています：基盤／初版。稼働中のサーバーハードウェアも、訓練済みモデルも名乗りません。",
+          doorLabelEn: "OPEN THE FOUNDATION PAPERS ▸", doorLabelJp: "設立文書を開く ▸",
+          steps: {
+            en: [
+              "Request received at the Server Gate: “Read the founding papers.”",
+              "BINARY core — exact record located: TRI-CORE-SERVER, founded December 18, 2026.",
+              "QUANTUM core — roads weighed; the public record is the surest road.",
+              "PHOTONIC core — signal carried to the record house.",
+              "Door reached: GitHub — TRI-CORE-SERVER foundation repository."
+            ],
+            jp: [
+              "サーバーゲートでリクエストを受信：「設立文書を読む」。",
+              "バイナリ・コア ― 正確な記録を特定：TRI-CORE-SERVER、2026年12月18日設立。",
+              "量子コア ― 道を計量。公開記録こそ最も確かな道。",
+              "フォトニック・コア ― 信号を記録の家へ運搬。",
+              "ドアに到達：GitHub ― TRI-CORE-SERVER基盤リポジトリ。"
+            ]
+          }
+        }
+      ];
+
+      var FEED_POOL = [
+        { reqEn: "Door check — TRI-CORE OS", reqJp: "ドア確認 — TRI-CORE OS", core: 0 },
+        { reqEn: "Question held for the Mind's training", reqJp: "心の訓練のために質問を保管", core: 1 },
+        { reqEn: "Light stream — film frame delivered", reqJp: "光の流れ ― 映画フレームを配信", core: 2 },
+        { reqEn: "Address verified — founding papers", reqJp: "アドレス確認済み ― 設立文書", core: 0 },
+        { reqEn: "Roads weighed — 3 paths, 1 chosen", reqJp: "道を計量 ― 3本の道、1本を選択", core: 1 },
+        { reqEn: "Guardian priority route — standing by", reqJp: "ガーディアン優先ルート ― 待機中", core: 2 },
+        { reqEn: "Exact match — fleet index lookup", reqJp: "完全一致 ― フリート索引を検索", core: 0 },
+        { reqEn: "Signal carried — harbor door", reqJp: "信号を運搬 ― ハーバードア", core: 2 }
+      ];
+
+      var DOOR_CARDS = [
+        {
+          tile: "115", door: "os",
+          nameEn: "TRI-CORE OS", nameJp: "TRI-CORE OS",
+          mottoEn: "“Binary · Quantum · Photonic — Three Intelligences, One System”",
+          mottoJp: "「バイナリ・量子・フォトニック ― 三つの知性、ひとつのシステム」",
+          descEn: "The body of the family, № 115 — released December 17, 2026. The plain GitHub door, light enough for an old iPad.",
+          descJp: "ファミリーの体、№ 115 ― 2026年12月17日リリース。古いiPadでも軽く開く、GitHubプレーンドアです。"
+        },
+        {
+          tile: "SG", door: "guardian",
+          nameEn: "SAFEWAY GUARDIAN", nameJp: "SAFEWAY GUARDIAN",
+          mottoEn: "“A guardian of all the people around — in disaster time and in daily life.”",
+          mottoJp: "「周りのすべての人々の守護者 ― 災害のときも、日常の暮らしの中でも」",
+          descEn: "The flagship that rides in the TRI-CORE dock: weather, SOS 110 / 119, GPS evacuation, go-bag and “I'm Safe” — on-device, no sign-up.",
+          descJp: "TRI-COREドックに乗る旗艦：天気、SOS 110／119、GPS避難、非常持出袋、「I'm Safe」― 端末内処理、登録不要。"
+        },
+        {
+          tile: "TC", door: "repo",
+          nameEn: "TRI-CORE-SERVER — Foundation", nameJp: "TRI-CORE-SERVER ― 基盤",
+          mottoEn: "“The server is the end point of the chain.”",
+          mottoJp: "「サーバーは連鎖の終点である」",
+          descEn: "The founding papers of this hall on GitHub — what TRI-CORE SERVER is, what it serves, and what it honestly does not claim.",
+          descJp: "このホールの設立文書（GitHub）― TRI-CORE SERVERとは何か、何に仕えるのか、そして正直に名乗らないものは何か。"
+        }
+      ];
+
+      /* =============== STATE =============== */
+      var lang = "en";
+      var startedAt = Date.now();
+      var routed = 0;
+      var selectedReq = 0;
+      var routing = false;
+      var feedPaused = false;
+      var feedIdx = 0;
+      var coreHandled = [128, 96, 141];
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function t(key) { return I18N[lang][key]; }
+      function el(id) { return document.getElementById(id); }
+      function now() {
+        return new Date().toLocaleTimeString(lang === "jp" ? "ja-JP" : "en-GB", { timeZone: "Asia/Tokyo", hour12: false });
+      }
+
+      /* =============== RENDER: STATIC BLOCKS =============== */
+      function renderChain() {
+        var html = "";
+        CHAIN.forEach(function (node, i) {
+          if (i > 0) html += '<div class="chain-arrow" aria-hidden="true">▸</div>';
+          html += '<div class="chain-node' + (node.end ? " end" : "") + '">' +
+            '<div class="n">' + node.n + '</div>' +
+            '<div class="t">' + (lang === "jp" ? node.jp : node.en) + '</div>' +
+            '<div class="d">' + (lang === "jp" ? node.djp : node.den) + '</div>' +
+            (node.end ? '<span class="here">' + t("youAreHere") + '</span>' : "") +
+            '</div>';
+        });
+        el("chain").innerHTML = html;
+      }
+
+      function renderCores() {
+        var html = "";
+        CORES.forEach(function (c, i) {
+          html += '<article class="core ' + c.cls + '">' +
+            '<div class="core-head"><div class="core-glyph mono" aria-hidden="true">' + c.glyph + '</div>' +
+            '<div><h3>' + (lang === "jp" ? c.jp : c.en) + '</h3><div class="jp">' + (lang === "jp" ? c.en : c.jp) + '</div></div></div>' +
+            '<p class="idea">' + (lang === "jp" ? c.ideaJp : c.ideaEn) + '</p>' +
+            '<p class="role">' + (lang === "jp" ? c.roleJp : c.roleEn) + '</p>' +
+            '<div class="core-status"><span class="lamp ' + c.lampCls + '"></span>' + t("coreStanding") + '</div>' +
+            '<div class="meter" aria-hidden="true"><i id="meter' + i + '"></i></div>' +
+            '<div class="core-read mono"><span>' + t("coreLoad") + ' <b id="load' + i + '">' + c.base + '%</b></span>' +
+            '<span><b id="handled' + i + '">' + coreHandled[i] + '</b> ' + t("coreHandled") + '</span></div>' +
+            '</article>';
+        });
+        el("cores").innerHTML = html;
+      }
+
+      function renderFamily() {
+        var html = "";
+        FAMILY.forEach(function (m) {
+          html += '<article class="member' + (m.you ? " you" : "") + '">' +
+            '<div class="role-tag">' + (lang === "jp" ? m.tagJp : m.tagEn) + '</div>' +
+            '<h3>' + m.name + (m.num ? ' <span style="color:var(--gold-bright)">' + m.num + '</span>' : "") + '</h3>' +
+            '<div class="jp">' + m.jp + '</div>' +
+            '<p>' + (lang === "jp" ? m.bodyJp : m.bodyEn) + '</p>' +
+            '<span class="pill ' + m.pillCls + '">' + (lang === "jp" ? m.pillJp : m.pillEn) + '</span>' +
+            (m.door ? '<div><a class="door-btn" href="' + DOORS[m.door] + '" target="_blank" rel="noopener">' + (lang === "jp" ? m.doorLabelJp : m.doorLabelEn) + '</a></div>' : "") +
+            '</article>';
+        });
+        el("family").innerHTML = html;
+      }
+
+      function renderPath() {
+        var nodes = [
+          { k: "pathVisitor" }, { k: "pathGate" }, { k: "pathCores" }, { k: "pathDoor" }, { k: "pathServed" }
+        ];
+        var html = "";
+        nodes.forEach(function (n, i) {
+          if (i > 0) html += '<div class="rarrow" aria-hidden="true">▸</div>';
+          html += '<div class="rnode" id="rnode' + i + '">' + t(n.k) + '<small>' + t(n.k + "Sub") + '</small></div>';
+        });
+        el("routePath").innerHTML = html;
+      }
+
+      function renderRequests() {
+        var html = "";
+        REQUESTS.forEach(function (r, i) {
+          html += '<button type="button" class="req-btn" data-req="' + i + '" aria-pressed="' + (i === selectedReq) + '">' +
+            '<span class="rt">' + (lang === "jp" ? r.titleJp : r.titleEn) + '</span>' +
+            '<span class="rd">' + (lang === "jp" ? r.descJp : r.descEn) + '</span></button>';
+        });
+        el("reqGrid").innerHTML = html;
+        var btns = el("reqGrid").querySelectorAll(".req-btn");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener("click", function () {
+            selectedReq = parseInt(this.getAttribute("data-req"), 10);
+            var all = el("reqGrid").querySelectorAll(".req-btn");
+            for (var j = 0; j < all.length; j++) all[j].setAttribute("aria-pressed", j === selectedReq ? "true" : "false");
+          });
+        }
+      }
+
+      function renderDoors() {
+        var html = "";
+        DOOR_CARDS.forEach(function (d) {
+          html += '<article class="door"><div class="tile mono" aria-hidden="true">' + d.tile + '</div>' +
+            '<h3>' + (lang === "jp" ? d.nameJp : d.nameEn) + '</h3>' +
+            '<p class="motto">' + (lang === "jp" ? d.mottoJp : d.mottoEn) + '</p>' +
+            '<p>' + (lang === "jp" ? d.descJp : d.descEn) + '</p>' +
+            '<a class="door-btn" href="' + DOORS[d.door] + '" target="_blank" rel="noopener">' + t("openDoor") + '</a></article>';
+        });
+        el("doors").innerHTML = html;
+      }
+
+      function applyLang() {
+        document.documentElement.lang = lang === "jp" ? "ja" : "en";
+        var dict = I18N[lang];
+        var nodes = document.querySelectorAll("[data-i18n]");
+        for (var i = 0; i < nodes.length; i++) {
+          var key = nodes[i].getAttribute("data-i18n");
+          if (dict[key] !== undefined) nodes[i].innerHTML = dict[key];
+        }
+        el("langEn").setAttribute("aria-pressed", lang === "en" ? "true" : "false");
+        el("langJp").setAttribute("aria-pressed", lang === "jp" ? "true" : "false");
+        renderChain(); renderCores(); renderFamily(); renderPath(); renderRequests(); renderDoors();
+        if (!routing) {
+          el("routeLog").innerHTML = '<p><span class="lt">' + now() + '</span> <span class="dim">' + t("logReady") + '</span></p>';
+        }
+        el("feedBtn").querySelector("span").textContent = feedPaused ? t("feedResume") : t("feedPause");
+      }
+
+      /* =============== CLOCK & UPTIME =============== */
+      setInterval(function () { el("clock").textContent = now(); }, 1000);
+      el("clock").textContent = now();
+      setInterval(function () {
+        var s = Math.floor((Date.now() - startedAt) / 1000);
+        var hh = Math.floor(s / 3600), mm = Math.floor((s % 3600) / 60), ss = s % 60;
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        el("uptime").textContent = (hh > 0 ? pad(hh) + ":" : "") + pad(mm) + ":" + pad(ss);
+      }, 1000);
+
+      /* =============== CORE LOAD SIMULATION =============== */
+      setInterval(function () {
+        CORES.forEach(function (c, i) {
+          var jitter = Math.round((Math.random() - 0.5) * 22);
+          var val = Math.max(8, Math.min(92, c.base + jitter));
+          var m = el("meter" + i), l = el("load" + i);
+          if (m) m.style.width = val + "%";
+          if (l) l.textContent = val + "%";
+        });
+      }, 1800);
+
+      /* =============== ROUTING DEMONSTRATION =============== */
+      function setNode(i, cls) {
+        var n = el("rnode" + i);
+        if (n) n.className = "rnode" + (cls ? " " + cls : "");
+      }
+      function logLine(html) {
+        var log = el("routeLog");
+        var p = document.createElement("p");
+        p.innerHTML = '<span class="lt">' + now() + '</span> ' + html;
+        log.appendChild(p);
+      }
+
+      el("sendBtn").addEventListener("click", function () {
+        if (routing) return;
+        routing = true;
+        var btn = el("sendBtn");
+        btn.disabled = true;
+        btn.querySelector("span").textContent = t("sending");
+        el("routeResult").className = "result";
+        el("routeResult").innerHTML = "";
+        el("routeLog").innerHTML = "";
+        for (var i = 0; i < 5; i++) setNode(i, "");
+
+        var req = REQUESTS[selectedReq];
+        var steps = req.steps[lang];
+        var delay = reduced ? 60 : 620;
+        var order = [0, 1, 2, 3, 4];
+        var start = Date.now();
+
+        order.forEach(function (nodeIdx, k) {
+          setTimeout(function () {
+            setNode(nodeIdx, "lit");
+            if (nodeIdx > 0) setNode(nodeIdx - 1, "done");
+            if (steps[k]) {
+              var cls = k === steps.length - 1 ? "gold" : "";
+              logLine(cls ? '<span class="gold">' + steps[k] + '</span>' : steps[k]);
+            }
+            coreHandled[nodeIdx === 2 ? 1 : (k % 3)]++;
+          }, delay * (k + 1));
+        });
+
+        setTimeout(function () {
+          setNode(4, "done");
+          routed++;
+          el("routedCount").textContent = routed;
+          CORES.forEach(function (c, i) { var h = el("handled" + i); if (h) h.textContent = coreHandled[i]; });
+          var ms = Math.round((Date.now() - start) / 10) * 10;
+          logLine('<span class="ok">✓ ' + (lang === "jp" ? "提供完了" : "SERVED") + '</span> <span class="dim">— ' + t("servedIn") + ' ' + ms + ' ms (' + t("demoWord") + ')</span>');
+          var res = el("routeResult");
+          var html = '<div class="rh">✓ ' + (lang === "jp" ? "提供完了" : "Served") + '</div><p>' + (lang === "jp" ? req.resultJp : req.resultEn) + '</p>';
+          if (req.door) {
+            html += '<a class="door-btn" href="' + DOORS[req.door] + '" target="_blank" rel="noopener">' + (lang === "jp" ? req.doorLabelJp : req.doorLabelEn) + '</a>';
+          }
+          res.innerHTML = html;
+          res.className = "result show";
+          btn.disabled = false;
+          btn.querySelector("span").textContent = t("sendBtn");
+          routing = false;
+        }, delay * 6 + 150);
+      });
+
+      /* =============== DEMONSTRATION TRAFFIC FEED =============== */
+      function feedLine() {
+        if (feedPaused) return;
+        var item = FEED_POOL[feedIdx % FEED_POOL.length];
+        feedIdx++;
+        var via = [t("viaBinary"), t("viaQuantum"), t("viaPhotonic")][item.core];
+        var viaCls = ["via-b", "via-q", "via-p"][item.core];
+        var feed = el("feed");
+        var p = document.createElement("p");
+        p.innerHTML = '<span class="ft">' + now() + '</span> ' + (lang === "jp" ? item.reqJp : item.reqEn) +
+          ' — <span class="' + viaCls + '">' + via + '</span> <span style="color:var(--ok)">✓</span>';
+        feed.insertBefore(p, feed.firstChild);
+        while (feed.children.length > 6) feed.removeChild(feed.lastChild);
+      }
+      el("feedBtn").addEventListener("click", function () {
+        feedPaused = !feedPaused;
+        this.setAttribute("aria-pressed", feedPaused ? "true" : "false");
+        this.querySelector("span").textContent = feedPaused ? t("feedResume") : t("feedPause");
+      });
+
+      /* =============== LANGUAGE =============== */
+      el("langEn").addEventListener("click", function () { if (lang !== "en") { lang = "en"; applyLang(); } });
+      el("langJp").addEventListener("click", function () { if (lang !== "jp") { lang = "jp"; applyLang(); } });
+
+      /* =============== INIT =============== */
+      applyLang();
+      feedLine(); feedLine(); feedLine();
+      setInterval(feedLine, 4200);
+    </script>
+  </body>
+</html>
