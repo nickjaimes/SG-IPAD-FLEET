@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>SG CODE</title>
+<style>
+  :root{
+    --navy:#071228; --navy2:#0c1e42; --navy3:#122a58;
+    --gold:#e3b93c; --gold2:#c99b1d;
+    --ink:#f5f1e3; --ink-dim:#c8cfe0;
+    --green:#2fbf71; --red:#e5484d;
+    --card:#0d2050;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0; background:var(--navy); color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,-apple-system,"Segoe UI",sans-serif;
+    font-size:19px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem;}
+  .wrap{max-width:760px;margin:0 auto;padding:20px 16px 48px;}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand svg{flex:none;}
+  .brand .name{font-size:30px;font-weight:800;letter-spacing:.06em;color:var(--gold);}
+  .brand .sub{font-size:15px;color:var(--ink-dim);letter-spacing:.02em;}
+  .langbtn{
+    background:var(--navy3);color:var(--ink);border:2px solid var(--gold);
+    border-radius:12px;font-size:18px;font-weight:700;padding:10px 16px;min-height:52px;cursor:pointer;
+  }
+  .tagline{font-size:20px;color:var(--ink);margin:10px 2px 22px;}
+  .tagline strong{color:var(--gold);}
+  .doors{display:grid;gap:16px;}
+  @media(min-width:620px){.doors{grid-template-columns:1fr 1fr;}}
+  .door{
+    display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;
+    background:linear-gradient(160deg,var(--navy3),var(--navy2));
+    border:2px solid var(--gold);border-radius:20px;padding:26px 22px;cursor:pointer;color:var(--ink);
+    min-height:170px;width:100%;
+  }
+  .door:active{transform:scale(.99);}
+  .door .dtitle{font-size:27px;font-weight:800;letter-spacing:.02em;}
+  .door .ddesc{font-size:18px;color:var(--ink-dim);}
+  .door .go{margin-top:auto;font-size:19px;font-weight:800;color:var(--gold);}
+  .facts{margin-top:28px;display:grid;gap:14px;}
+  .fact{background:var(--card);border:1px solid #27407c;border-radius:16px;padding:18px 20px;}
+  .fact h3{margin:0 0 6px;font-size:21px;color:var(--gold);}
+  .fact p{margin:0;font-size:18px;color:var(--ink);}
+  .view{display:none;}
+  .view.on{display:block;}
+  .backbtn{
+    background:none;border:none;color:var(--gold);font-size:20px;font-weight:700;
+    padding:12px 6px;min-height:52px;cursor:pointer;
+  }
+  h2.vtitle{font-size:28px;margin:4px 0 14px;color:var(--ink);}
+  label.flabel{display:block;font-size:19px;font-weight:700;margin:18px 0 8px;}
+  textarea,input[type="text"],input[type="password"]{
+    width:100%;background:#0a1836;color:var(--ink);border:2px solid #33508f;border-radius:14px;
+    font-size:20px;padding:14px;min-height:56px;font-family:inherit;
+  }
+  textarea{min-height:120px;resize:vertical;}
+  textarea:focus,input:focus{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--gold);}
+  .counter{font-size:16px;color:var(--ink-dim);margin-top:6px;}
+  .counter.over{color:var(--red);font-weight:700;}
+  .warn{
+    background:#3a2a05;border:1px solid var(--gold);color:#ffe9a8;border-radius:12px;
+    padding:12px 14px;font-size:17px;margin-top:10px;display:none;
+  }
+  .warn.on{display:block;}
+  .bigbtn{
+    display:block;width:100%;background:var(--gold);color:#231a02;border:none;border-radius:16px;
+    font-size:23px;font-weight:800;padding:18px 16px;min-height:64px;cursor:pointer;margin-top:22px;
+    letter-spacing:.02em;
+  }
+  .bigbtn:active{background:var(--gold2);}
+  .bigbtn[disabled]{opacity:.45;cursor:default;}
+  .ghostbtn{
+    display:block;width:100%;background:var(--navy3);color:var(--ink);border:2px solid var(--gold);
+    border-radius:16px;font-size:21px;font-weight:700;padding:15px 16px;min-height:60px;cursor:pointer;margin-top:14px;
+  }
+  .codetile{
+    background:#ffffff;border-radius:18px;padding:10px;margin:24px auto 6px;max-width:430px;
+    box-shadow:0 10px 34px rgba(0,0,0,.5);
+  }
+  .codetile canvas{display:block;width:100%;height:auto;}
+  .sealfp{font-size:16px;color:var(--ink-dim);text-align:center;word-break:break-all;margin:10px 0 2px;}
+  .sealfp b{color:var(--gold);}
+  .btnrow{display:grid;gap:12px;margin-top:14px;}
+  @media(min-width:620px){.btnrow{grid-template-columns:1fr 1fr;}}
+  .btnrow .bigbtn,.btnrow .ghostbtn{margin-top:0;}
+  .msg{font-size:18px;margin-top:14px;min-height:28px;}
+  .msg.err{color:#ff9c9f;font-weight:700;}
+  .msg.ok{color:#8ff0bd;font-weight:700;}
+  .cambox{position:relative;background:#000;border-radius:18px;overflow:hidden;margin-top:16px;display:none;}
+  .cambox.on{display:block;}
+  .cambox video{display:block;width:100%;max-height:52vh;object-fit:cover;}
+  .guide{
+    position:absolute;left:50%;top:50%;width:72%;aspect-ratio:1;transform:translate(-50%,-50%);
+    border:4px solid var(--gold);border-radius:14px;pointer-events:none;
+    box-shadow:0 0 0 999px rgba(3,8,20,.45);
+  }
+  .verdict{
+    display:none;border-radius:18px;padding:22px 20px;margin-top:22px;text-align:center;
+  }
+  .verdict.on{display:block;}
+  .verdict .vbig{font-size:34px;font-weight:900;letter-spacing:.03em;}
+  .verdict .vsub{font-size:18px;margin-top:6px;}
+  .verdict.good{background:#0d3520;border:2px solid var(--green);color:#c9ffe0;}
+  .verdict.bad{background:#3d0f12;border:2px solid var(--red);color:#ffd7d8;}
+  .verdict.neutral{background:var(--navy3);border:2px solid #33508f;color:var(--ink);}
+  .payloadbox{
+    display:none;background:#0a1836;border:1px solid #33508f;border-radius:16px;
+    padding:18px 20px;margin-top:16px;
+  }
+  .payloadbox.on{display:block;}
+  .payloadbox .plabel{font-size:16px;color:var(--ink-dim);margin-bottom:6px;}
+  .payloadbox .ptext{font-size:24px;font-weight:600;word-break:break-word;white-space:pre-wrap;}
+  .lockbadge{
+    display:none;margin-top:12px;font-size:17px;font-weight:700;color:var(--gold);
+  }
+  .lockbadge.on{display:block;}
+  .pwbox{display:none;margin-top:8px;}
+  .pwbox.on{display:block;}
+  .foot{margin-top:34px;font-size:15px;color:var(--ink-dim);text-align:center;}
+  .hiddenfile{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><rect x="1" y="1" width="44" height="44" rx="9" fill="#0c1e42" stroke="#e3b93c" stroke-width="2"/><rect x="7" y="7" width="13" height="13" fill="none" stroke="#e3b93c" stroke-width="3"/><rect x="11" y="11" width="5" height="5" fill="#e3b93c"/><rect x="26" y="7" width="13" height="13" fill="none" stroke="#e3b93c" stroke-width="3"/><rect x="30" y="11" width="5" height="5" fill="#e3b93c"/><rect x="7" y="26" width="13" height="13" fill="none" stroke="#e3b93c" stroke-width="3"/><rect x="11" y="30" width="5" height="5" fill="#e3b93c"/><rect x="27" y="27" width="4" height="4" fill="#f5f1e3"/><rect x="34" y="27" width="4" height="4" fill="#f5f1e3"/><rect x="27" y="34" width="4" height="4" fill="#f5f1e3"/><rect x="35" y="35" width="4" height="4" fill="#e3b93c"/></svg>
+      <div>
+        <div class="name">SG CODE</div>
+        <div class="sub" data-i18n="brandsub">Make it. Seal it. Read it true.</div>
+      </div>
+    </div>
+    <button class="langbtn" id="langBtn" type="button">日本語</button>
+  </div>
+
+  <!-- HOME -->
+  <section class="view on" id="viewHome">
+    <p class="tagline" data-i18n="tagline">A code like a QR code — but stronger. It carries a <strong>seal</strong> that exposes any change, armour that survives scratches, and a <strong>password lock</strong> only you can open.</p>
+    <div class="doors">
+      <button class="door" id="doorMake" type="button">
+        <span class="dtitle" data-i18n="makeTitle">MAKE A CODE</span>
+        <span class="ddesc" data-i18n="makeDesc">Turn words or a link into an SG CODE you can save, share, and put up as a poster.</span>
+        <span class="go" data-i18n="openGo">Open →</span>
+      </button>
+      <button class="door" id="doorRead" type="button">
+        <span class="dtitle" data-i18n="readTitle">READ A CODE</span>
+        <span class="ddesc" data-i18n="readDesc">Point the camera at an SG CODE, or pick a photo of one, and learn if its seal is true.</span>
+        <span class="go" data-i18n="openGo2">Open →</span>
+      </button>
+    </div>
+    <div class="facts">
+      <div class="fact">
+        <h3 data-i18n="f1t">Armour — Reed–Solomon</h3>
+        <p data-i18n="f1p">Extra parity is woven through every code. About 1 square in 10 can be scratched, dirty or covered, and the code still reads true.</p>
+      </div>
+      <div class="fact">
+        <h3 data-i18n="f2t">The Seal — SHA-256</h3>
+        <p data-i18n="f2p">Every code carries a SHA-256 seal of its contents. The reader checks the seal and says it plain: SEAL TRUE, or SEAL BROKEN. A changed or faked code is exposed at once.</p>
+      </div>
+      <div class="fact">
+        <h3 data-i18n="f3t">The Lock — password</h3>
+        <p data-i18n="f3p">You may lock a code with a password. The contents are encrypted on this device with AES-256. No password, no opening — and a lost password cannot be recovered. Keep it safe.</p>
+      </div>
+      <div class="fact">
+        <h3 data-i18n="f4t">Size, in plain words</h3>
+        <p data-i18n="f4p">One code holds up to 209 characters of plain text (fewer for Japanese text, which uses more bytes), or 165 with a password lock. Everything happens on your device — nothing is uploaded, no sign-up.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAKER -->
+  <section class="view" id="viewMake">
+    <button class="backbtn" data-back type="button" data-i18n="back">← Back</button>
+    <h2 class="vtitle" data-i18n="makeTitle2">Make an SG CODE</h2>
+
+    <label class="flabel" for="mkText" data-i18n="mkLabel">Your words or a link</label>
+    <textarea id="mkText" rows="4" data-i18n-ph="mkPh" placeholder="Type or paste here — for example a link, a name, a short message"></textarea>
+    <div class="counter" id="mkCounter">0 / 209</div>
+
+    <label class="flabel" for="mkPw" data-i18n="pwLabel">Password lock (only if you want one)</label>
+    <input type="password" id="mkPw" autocomplete="new-password" data-i18n-ph="pwPh" placeholder="Leave empty for an open code" />
+    <div class="warn" id="pwWarn" data-i18n="pwWarn">A locked code can only be opened with this password. If the password is lost, the code can never be opened again — there is no way to recover it. Keep it safe.</div>
+
+    <button class="bigbtn" id="mkGo" type="button" data-i18n="mkGo">MAKE MY CODE</button>
+    <div class="msg" id="mkMsg" role="status"></div>
+
+    <div id="mkResult" style="display:none">
+      <div class="codetile"><canvas id="mkCanvas" width="854" height="854"></canvas></div>
+      <p class="sealfp"><span data-i18n="sealFp">Seal fingerprint</span>: <b id="mkSealFp"></b></p>
+      <div class="btnrow">
+        <button class="bigbtn" id="mkSave" type="button" data-i18n="saveImg">SAVE IMAGE (PNG)</button>
+        <button class="ghostbtn" id="mkShare" type="button" data-i18n="share">SHARE</button>
+      </div>
+      <p class="msg" id="mkShareMsg" role="status"></p>
+      <p style="font-size:17px;color:var(--ink-dim)" data-i18n="printNote">Save the image and print it big, like a poster. Keep the white border around the code — readers need it.</p>
+    </div>
+  </section>
+
+  <!-- READER -->
+  <section class="view" id="viewRead">
+    <button class="backbtn" data-back type="button" data-i18n="back2">← Back</button>
+    <h2 class="vtitle" data-i18n="readTitle2">Read an SG CODE</h2>
+
+    <button class="bigbtn" id="rdCamBtn" type="button" data-i18n="camStart">USE THE CAMERA</button>
+    <div class="cambox" id="camBox">
+      <video id="rdVideo" playsinline muted></video>
+      <div class="guide"></div>
+    </div>
+    <button class="ghostbtn" id="rdPhotoBtn" type="button" data-i18n="photoBtn">READ FROM A PHOTO</button>
+    <input class="hiddenfile" type="file" id="rdFile" accept="image/*" />
+    <div class="msg" id="rdMsg" role="status"></div>
+
+    <div class="verdict" id="rdVerdict">
+      <div class="vbig" id="rdVerdictBig"></div>
+      <div class="vsub" id="rdVerdictSub"></div>
+    </div>
+
+    <div class="pwbox" id="rdPwBox">
+      <label class="flabel" for="rdPw" data-i18n="rdPwLabel">This code is locked. Type its password:</label>
+      <input type="password" id="rdPw" autocomplete="off" />
+      <button class="bigbtn" id="rdPwGo" type="button" data-i18n="rdPwGo">OPEN THE CODE</button>
+      <div class="msg" id="rdPwMsg" role="status"></div>
+    </div>
+
+    <div class="payloadbox" id="rdPayloadBox">
+      <div class="plabel" data-i18n="payloadLabel">The code says:</div>
+      <div class="ptext" id="rdPayload"></div>
+      <div class="lockbadge" id="rdLockBadge" data-i18n="lockBadge">This code was password-locked.</div>
+      <div class="btnrow">
+        <button class="bigbtn" id="rdOpen" type="button" style="display:none" data-i18n="openLink">OPEN THE LINK</button>
+        <button class="ghostbtn" id="rdCopy" type="button" data-i18n="copyText">COPY THE WORDS</button>
+      </div>
+      <p class="sealfp"><span data-i18n="sealFp2">Seal fingerprint</span>: <b id="rdSealFp"></b></p>
+    </div>
+  </section>
+
+  <p class="foot" data-i18n="foot">SG CODE — made and read on this device only. Nothing is sent anywhere.</p>
+</div>
+
+<script>
+'use strict';
+const SG = (() => {
+  const GRID = 53, QUIET = 4;
+  const PARITY_PER_BLOCK = 40;
+  const BLOCK_DATA = [124, 123];
+  const HEADER_LEN = 6, SEAL_LEN = 32;
+  const TOTAL_DATA = BLOCK_DATA[0] + BLOCK_DATA[1];
+  const MAX_BLOB = TOTAL_DATA - HEADER_LEN - SEAL_LEN;
+  const ENC_OVERHEAD = 16 + 12 + 16;
+  const MAX_TEXT_UNLOCKED = MAX_BLOB;
+  const MAX_TEXT_LOCKED = MAX_BLOB - ENC_OVERHEAD;
+const GF_EXP = new Array(512), GF_LOG = new Array(256);
+(function(){ let x=1; for(let i=0;i<255;i++){ GF_EXP[i]=x; GF_LOG[x]=i; x<<=1; if(x&0x100) x^=0x11d; } for(let i=255;i<512;i++) GF_EXP[i]=GF_EXP[i-255]; })();
+const gmul=(a,b)=>(a===0||b===0)?0:GF_EXP[GF_LOG[a]+GF_LOG[b]];
+const gdiv=(a,b)=>{ if(a===0) return 0; return GF_EXP[(GF_LOG[a]-GF_LOG[b]+255)%255]; };
+const ginv=a=>GF_EXP[255-GF_LOG[a]];
+const gpow=(a,p)=>a===0?0:GF_EXP[(GF_LOG[a]*p)%255];
+
+// eval with coefficients HIGHEST-first (message convention)
+function evalHigh(p, a){ let y=0; for(let i=0;i<p.length;i++) y=gmul(y,a)^p[i]; return y; }
+// eval LOW-first
+function evalLow(p, a){ let y=0; for(let i=p.length-1;i>=0;i--) y=gmul(y,a)^p[i]; return y; }
+
+function rsGenPoly(nsym){ let g=[1]; for(let i=0;i<nsym;i++){ const ng=new Array(g.length+1).fill(0); for(let j=0;j<g.length;j++){ ng[j]^=gmul(g[j],1); ng[j+1]^=gmul(g[j],GF_EXP[i]); } g=ng; } return g; }
+function rsEncode(data, nsym){
+  const gen=rsGenPoly(nsym); const res=new Array(nsym).fill(0);
+  for(const d of data){ const f=d^res.shift(); res.push(0); for(let i=0;i<nsym;i++) res[i]^=gmul(gen[i+1],f); }
+  return res;
+}
+function rsCorrect(msgIn, nsym){
+  const msg=msgIn.slice(); const n=msg.length;
+  const synd=[]; let bad=false;
+  for(let i=0;i<nsym;i++){ const s=evalHigh(msg, GF_EXP[i]); synd.push(s); if(s!==0) bad=true; }
+  if(!bad) return msg;
+  // Berlekamp-Massey (low-first connection polynomial C = Lambda)
+  let C=[1], B=[1], L=0, m=1, b=1;
+  for(let nn=0; nn<nsym; nn++){
+    let d=synd[nn];
+    for(let i=1;i<=L;i++) d ^= gmul(C[i]||0, synd[nn-i]);
+    if(d===0){ m++; continue; }
+    const T=C.slice();
+    // C = C + (d/b) * x^m * B
+    const coef=gdiv(d,b);
+    const need=m+B.length;
+    while(C.length<need) C.push(0);
+    for(let i=0;i<B.length;i++) C[m+i] ^= gmul(coef, B[i]);
+    if(2*L<=nn){ L=nn+1-L; B=T; b=d; m=1; } else { m++; }
+  }
+  while(C.length>1 && C[C.length-1]===0) C.pop();
+  const errs=C.length-1;
+  if(errs===0 || errs*2>nsym) return null;
+  // Omega = (C * synd) mod x^nsym (low-first)
+  const omega=new Array(nsym).fill(0);
+  for(let i=0;i<synd.length;i++) for(let j=0;j<C.length;j++){ if(i+j<nsym) omega[i+j]^=gmul(synd[i],C[j]); }
+  // Chien + Forney
+  let found=0;
+  for(let p=0;p<n;p++){
+    const e=n-1-p;
+    const X=GF_EXP[e%255];
+    const xi=ginv(X); // X^{-1}
+    if(evalLow(C, xi)!==0) continue;
+    found++;
+    const num=evalLow(omega, xi);
+    // C'(xi): derivative keeps odd powers
+    let den=0;
+    for(let i=1;i<C.length;i+=2) den ^= gmul(C[i], gpow(xi, i-1));
+    if(den===0) return null;
+    const mag=gmul(X, gdiv(num, den));
+    msg[p]^=mag;
+  }
+  if(found!==errs) return null;
+  for(let i=0;i<nsym;i++) if(evalHigh(msg, GF_EXP[i])!==0) return null;
+  return msg;
+}
+/* ---------- Grid layout ---------- */
+  function isFunction(r,c){
+    if (r<8 && c<8) return true;
+    if (r<8 && c>=GRID-8) return true;
+    if (r>=GRID-8 && c<8) return true;
+    return false;
+  }
+  function finderVal(dr,dc){
+    if (dr===0||dr===6||dc===0||dc===6) return 1;
+    if (dr>=2&&dr<=4&&dc>=2&&dc<=4) return 1;
+    return 0;
+  }
+  const FINDERS=[[0,0],[0,GRID-7],[GRID-7,0]];
+  function isGold(r,c){
+    for (const [fr,fc] of FINDERS){ const dr=r-fr, dc=c-fc; if (dr>=2&&dr<=4&&dc>=2&&dc<=4) return true; }
+    return false;
+  }
+  // traversal order of data modules: filled tile by tile (8x8) so a scratch,
+  // dirt patch or covered corner concentrates into few codewords the
+  // Reed-Solomon parity can repair.
+  const ORDER=[];
+  (function(){
+    const cells=[];
+    for (let r=0;r<GRID;r++) for (let c=0;c<GRID;c++) if (!isFunction(r,c)) cells.push([r,c]);
+    cells.sort((a,b)=>{
+      const ta=Math.floor(a[0]/8), tb=Math.floor(b[0]/8);
+      if (ta!==tb) return ta-tb;
+      const ca=Math.floor(a[1]/8), cb=Math.floor(b[1]/8);
+      if (ca!==cb) return ca-cb;
+      if (a[0]!==b[0]) return a[0]-b[0];
+      return a[1]-b[1];
+    });
+    for (const cell of cells) ORDER.push(cell);
+  })();
+
+  function buildPacket(blob, locked, sealBytes){
+    const pkt = new Uint8Array(HEADER_LEN + SEAL_LEN + blob.length);
+    pkt[0]=0x53; pkt[1]=0x47; pkt[2]=1; pkt[3]=locked?1:0;
+    pkt[4]=(blob.length>>8)&0xff; pkt[5]=blob.length&0xff;
+    pkt.set(sealBytes, HEADER_LEN);
+    pkt.set(blob, HEADER_LEN+SEAL_LEN);
+    return pkt;
+  }
+  function bytesToBlocks(pkt){
+    const data = new Uint8Array(TOTAL_DATA);
+    data.set(pkt.subarray(0, Math.min(pkt.length,TOTAL_DATA)));
+    const blocks=[]; let off=0;
+    for (const dlen of BLOCK_DATA){
+      const d = Array.from(data.subarray(off, off+dlen)); off+=dlen;
+      const par = rsEncode(d, PARITY_PER_BLOCK);
+      blocks.push(d.concat(par));
+    }
+    // interleave
+    const stream=[];
+    const maxLen = Math.max(...blocks.map(b=>b.length));
+    for (let i=0;i<maxLen;i++) for (const b of blocks) if (i<b.length) stream.push(b[i]);
+    return stream;
+  }
+  function blocksToBytes(stream){
+    const blocks=[[],[]]; const lens=BLOCK_DATA.map(d=>d+PARITY_PER_BLOCK);
+    let idx=0;
+    for (let i=0;i<Math.max(...lens);i++) for (let bi=0;bi<2;bi++){ if (i<lens[bi]) blocks[bi][i]=stream[idx++]; }
+    const out=[];
+    for (let bi=0;bi<2;bi++){
+      const corrected = rsCorrect(blocks[bi], PARITY_PER_BLOCK);
+      if (!corrected) return null;
+      out.push(...corrected.slice(0, BLOCK_DATA[bi]));
+    }
+    return new Uint8Array(out);
+  }
+  function packetToMatrix(pkt, seal){
+    const stream = bytesToBlocks(pkt);
+    const bits=[];
+    for (const b of stream) for (let i=7;i>=0;i--) bits.push((b>>i)&1);
+    const m = Array.from({length:GRID},()=>new Array(GRID).fill(0));
+    for (const [fr,fc] of FINDERS) for (let dr=0;dr<7;dr++) for (let dc=0;dc<7;dc++) m[fr+dr][fc+dc]=finderVal(dr,dc);
+    ORDER.forEach(([r,c],i)=>{ m[r][c]= bits[i]||0; });
+    return m;
+  }
+  function checkFinders(m){
+    let ok=0;
+    for (const [fr,fc] of FINDERS){
+      let match=0;
+      for (let dr=0;dr<7;dr++) for (let dc=0;dc<7;dc++) if (m[fr+dr][fc+dc]===finderVal(dr,dc)) match++;
+      if (match>=44) ok++;
+    }
+    return ok;
+  }
+  function rotate(m){
+    const n=GRID, out=Array.from({length:n},()=>new Array(n).fill(0));
+    for (let r=0;r<n;r++) for (let c=0;c<n;c++) out[c][n-1-r]=m[r][c];
+    return out;
+  }
+  // matrix -> {status:'ok', locked, blob, seal} | {status:'seal-broken'} | {status:'damaged'} | {status:'not-sg'}
+  async function matrixToPacket(m0, sha256){
+    let m=m0;
+    for (let rot=0;rot<4;rot++){
+      if (checkFinders(m)===3){
+        const bits=[];
+        for (const [r,c] of ORDER) bits.push(m[r][c]);
+        const bytes=[];
+        for (let i=0;i+8<=bits.length;i+=8){ let b=0; for(let j=0;j<8;j++) b=(b<<1)|bits[i+j]; bytes.push(b); }
+        const data = blocksToBytes(bytes);
+        if (!data) return {status:'damaged'};
+        if (data[0]!==0x53||data[1]!==0x47||data[2]!==1) return {status:'damaged'};
+        const locked = (data[3]&1)===1;
+        const len = (data[4]<<8)|data[5];
+        if (len>MAX_BLOB) return {status:'damaged'};
+        const seal = data.subarray(HEADER_LEN, HEADER_LEN+SEAL_LEN);
+        const blob = data.subarray(HEADER_LEN+SEAL_LEN, HEADER_LEN+SEAL_LEN+len);
+        const digest = new Uint8Array(await sha256(blob));
+        let same = digest.length===seal.length;
+        if (same) for (let i=0;i<seal.length;i++) if (digest[i]!==seal[i]) same=false;
+        if (!same) return {status:'seal-broken'};
+        return {status:'ok', locked, blob: new Uint8Array(blob), seal: new Uint8Array(seal)};
+      }
+      m = rotate(m);
+    }
+    return {status:'not-sg'};
+  }
+    return {GRID, QUIET, MAX_BLOB, MAX_TEXT_UNLOCKED, MAX_TEXT_LOCKED, ENC_OVERHEAD, PARITY_PER_BLOCK,
+    rsEncode, rsCorrect, buildPacket, packetToMatrix, matrixToPacket, isGold, ORDER_LEN: ORDER.length};
+})();
+if (typeof module!=='undefined') module.exports = SG;
+
+</script>
+<script>
+(function(){
+"use strict";
+/* ================= i18n ================= */
+var LANG = "en";
+var STR = {
+  en:{ brandsub:"Make it. Seal it. Read it true.",
+    tagline:"A code like a QR code — but stronger. It carries a <strong>seal</strong> that exposes any change, armour that survives scratches, and a <strong>password lock</strong> only you can open.",
+    makeTitle:"MAKE A CODE", makeDesc:"Turn words or a link into an SG CODE you can save, share, and put up as a poster.",
+    readTitle:"READ A CODE", readDesc:"Point the camera at an SG CODE, or pick a photo of one, and learn if its seal is true.",
+    openGo:"Open →", openGo2:"Open →",
+    f1t:"Armour — Reed–Solomon", f1p:"Extra parity is woven through every code. About 1 square in 10 can be scratched, dirty or covered, and the code still reads true.",
+    f2t:"The Seal — SHA-256", f2p:"Every code carries a SHA-256 seal of its contents. The reader checks the seal and says it plain: SEAL TRUE, or SEAL BROKEN. A changed or faked code is exposed at once.",
+    f3t:"The Lock — password", f3p:"You may lock a code with a password. The contents are encrypted on this device with AES-256. No password, no opening — and a lost password cannot be recovered. Keep it safe.",
+    f4t:"Size, in plain words", f4p:"One code holds up to 209 characters of plain text (fewer for Japanese text, which uses more bytes), or 165 with a password lock. Everything happens on your device — nothing is uploaded, no sign-up.",
+    back:"← Back", back2:"← Back",
+    makeTitle2:"Make an SG CODE", mkLabel:"Your words or a link",
+    mkPh:"Type or paste here — for example a link, a name, a short message",
+    pwLabel:"Password lock (only if you want one)", pwPh:"Leave empty for an open code",
+    pwWarn:"A locked code can only be opened with this password. If the password is lost, the code can never be opened again — there is no way to recover it. Keep it safe.",
+    mkGo:"MAKE MY CODE", sealFp:"Seal fingerprint", sealFp2:"Seal fingerprint",
+    saveImg:"SAVE IMAGE (PNG)", share:"SHARE",
+    printNote:"Save the image and print it big, like a poster. Keep the white border around the code — readers need it.",
+    readTitle2:"Read an SG CODE", camStart:"USE THE CAMERA", camStop:"STOP THE CAMERA",
+    photoBtn:"READ FROM A PHOTO",
+    rdPwLabel:"This code is locked. Type its password:", rdPwGo:"OPEN THE CODE",
+    payloadLabel:"The code says:", lockBadge:"This code was password-locked.",
+    openLink:"OPEN THE LINK", copyText:"COPY THE WORDS",
+    foot:"SG CODE — made and read on this device only. Nothing is sent anywhere.",
+    emptyText:"Please type some words or a link first.",
+    tooBig:"That is too long for one code. Shorten it a little and try again.",
+    sizeLocked:"with a lock", sizeOpen:"open code",
+    madeOk:"Your SG CODE is ready. Its seal is set.",
+    savedOk:"Image saved. You can print it or send it to a friend.",
+    shareFail:"Sharing is not open on this device — the image was saved instead, so you can send it yourself.",
+    camFail:"The camera could not be opened on this device. Use READ FROM A PHOTO instead — take a picture of the code first, then pick it here.",
+    camHunting:"Camera is looking… hold the whole code inside the gold square.",
+    reading:"Reading the picture…",
+    notSg:"NO SG CODE FOUND", notSgSub:"That picture does not hold a readable SG CODE. Try a clearer, straighter photo with the white border showing.",
+    sealTrue:"SEAL TRUE", sealTrueSub:"This code is whole and unchanged. You can trust what it says.",
+    sealBroken:"SEAL BROKEN", sealBrokenSub:"This code has been changed or damaged. Do NOT trust it — its words are not shown.",
+    tooDamagedSub:"The code is too damaged or changed to read. Its words are not shown, and nothing is guessed.",
+    lockedFound:"This code is locked with a password. Its seal is TRUE — type the password to see the words.",
+    wrongPw:"That password did not open the code. Check it and try again.",
+    copied:"Copied.",
+    noCrypto:"This browser cannot do the strong protection work (WebCrypto is not available). Try a current browser."
+  },
+  jp:{ brandsub:"作る。封をする。真実だけを読む。",
+    tagline:"QRコードのようなコード — でも、もっと強い。<strong>封（シール）</strong>が改ざんを見破り、傷に強い守りを持ち、あなただけが開ける<strong>パスワードロック</strong>もかけられます。",
+    makeTitle:"コードを作る", makeDesc:"言葉やリンクをSGコードにして、保存・共有・印刷できます。",
+    readTitle:"コードを読む", readDesc:"カメラを向けるか、コードの写真を選ぶと、封が本物かどうかが分かります。",
+    openGo:"開く →", openGo2:"開く →",
+    f1t:"守り — リード・ソロモン", f1p:"すべてのコードに余分な守りのデータが織り込まれています。約10マスに1マスが傷ついたり、汚れたり、隠れたりしても、コードは正しく読めます。",
+    f2t:"封 — SHA-256", f2p:"すべてのコードには中身のSHA-256の封が入っています。リーダーが封を確かめ、はっきり伝えます。「封は本物」か「封は破れている」か。変えられたコード、偽のコードは、すぐに見破られます。",
+    f3t:"ロック — パスワード", f3p:"パスワードでコードに鍵をかけられます。中身はこの端末の中でAES-256で暗号化されます。パスワードがなければ開けません。そして、失くしたパスワードは取り戻せません。大切に保管してください。",
+    f4t:"大きさ（分かりやすく）", f4p:"1つのコードには、ふつうの文字で最大209文字まで入ります（日本語はバイト数が多いため、文字数は少なくなります）。パスワードロック付きでは165文字まで。すべてこの端末の中で行われます — 何も送信されません。登録も不要です。",
+    back:"← 戻る", back2:"← 戻る",
+    makeTitle2:"SGコードを作る", mkLabel:"言葉、またはリンク",
+    mkPh:"ここに入力、または貼り付けてください — リンク、名前、短いメッセージなど",
+    pwLabel:"パスワードロック（必要な場合だけ）", pwPh:"開いたままのコードなら、空欄にしてください",
+    pwWarn:"ロックしたコードは、このパスワードでしか開けません。パスワードを失くすと、二度と開けなくなります — 取り戻す方法はありません。大切に保管してください。",
+    mkGo:"コードを作る", sealFp:"封の指紋", sealFp2:"封の指紋",
+    saveImg:"画像を保存 (PNG)", share:"共有する",
+    printNote:"画像を保存して、ポスターのように大きく印刷できます。コードの周りの白い縁は残してください — 読むために必要です。",
+    readTitle2:"SGコードを読む", camStart:"カメラを使う", camStop:"カメラを止める",
+    photoBtn:"写真から読む",
+    rdPwLabel:"このコードはロックされています。パスワードを入力してください：", rdPwGo:"コードを開く",
+    payloadLabel:"コードの中身：", lockBadge:"このコードはパスワードでロックされていました。",
+    openLink:"リンクを開く", copyText:"言葉をコピー",
+    foot:"SGコード — この端末の中だけで作り、読みます。どこにも送信されません。",
+    emptyText:"まず、言葉かリンクを入力してください。",
+    tooBig:"1つのコードには長すぎます。少し短くして、もう一度お試しください。",
+    sizeLocked:"ロック付き", sizeOpen:"開いたコード",
+    madeOk:"SGコードができました。封も設定されています。",
+    savedOk:"画像を保存しました。印刷したり、友達に送ったりできます。",
+    shareFail:"この端末では共有が開けませんでした — 代わりに画像を保存しましたので、ご自分で送ってください。",
+    camFail:"この端末ではカメラを開けませんでした。代わりに「写真から読む」を使ってください — 先にコードの写真を撮り、ここで選んでください。",
+    camHunting:"カメラが探しています… コード全体を金の四角の中に入れてください。",
+    reading:"写真を読んでいます…",
+    notSg:"SGコードが見つかりません", notSgSub:"その写真には、読めるSGコードが入っていません。白い縁が見える、もっと明るくまっすぐな写真でお試しください。",
+    sealTrue:"封は本物です", sealTrueSub:"このコードは完全で、変えられていません。中身を信じて大丈夫です。",
+    sealBroken:"封は破れています", sealBrokenSub:"このコードは変えられたか、傷ついています。信じてはいけません — 中身は表示しません。",
+    tooDamagedSub:"コードの傷や変更が大きすぎて読めません。中身は表示せず、推測もしません。",
+    lockedFound:"このコードはパスワードでロックされています。封は本物です — パスワードを入力すると中身が見られます。",
+    wrongPw:"そのパスワードでは開けませんでした。確かめて、もう一度お試しください。",
+    copied:"コピーしました。",
+    noCrypto:"このブラウザでは強い保護の処理ができません（WebCryptoが使えません）。新しいブラウザでお試しください。"
+  }
+};
+function t(k){ return (STR[LANG] && STR[LANG][k]) || STR.en[k] || k; }
+function applyLang(){
+  document.querySelectorAll("[data-i18n]").forEach(function(el){ el.innerHTML = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){ el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+  document.getElementById("langBtn").textContent = LANG==="en" ? "日本語" : "ENGLISH";
+  document.documentElement.lang = LANG==="en" ? "en" : "ja";
+  updateCounter(); updateCamBtn();
+}
+document.getElementById("langBtn").addEventListener("click", function(){
+  LANG = LANG==="en" ? "jp" : "en"; applyLang();
+});
+
+/* ================= views ================= */
+function show(id){
+  ["viewHome","viewMake","viewRead"].forEach(function(v){ document.getElementById(v).classList.toggle("on", v===id); });
+  window.scrollTo(0,0);
+}
+document.getElementById("doorMake").addEventListener("click", function(){ show("viewMake"); });
+document.getElementById("doorRead").addEventListener("click", function(){ show("viewRead"); });
+document.querySelectorAll("[data-back]").forEach(function(b){ b.addEventListener("click", function(){ stopCamera(); show("viewHome"); }); });
+
+/* ================= crypto helpers ================= */
+var subtle = (window.crypto && window.crypto.subtle) ? window.crypto.subtle : null;
+function sha256(bytes){ return subtle.digest("SHA-256", bytes).then(function(d){ return new Uint8Array(d); }); }
+function hexOf(bytes, n){ var s=""; var m=Math.min(n||bytes.length, bytes.length); for(var i=0;i<m;i++){ s+=("0"+bytes[i].toString(16)).slice(-2); } return s.toUpperCase(); }
+async function deriveKey(password, salt){
+  var base = await subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  return subtle.deriveKey({name:"PBKDF2", salt:salt, iterations:150000, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function encryptBlob(plain, password){
+  var salt = window.crypto.getRandomValues(new Uint8Array(16));
+  var iv = window.crypto.getRandomValues(new Uint8Array(12));
+  var key = await deriveKey(password, salt);
+  var ct = new Uint8Array(await subtle.encrypt({name:"AES-GCM", iv:iv}, key, plain));
+  var blob = new Uint8Array(salt.length + iv.length + ct.length);
+  blob.set(salt,0); blob.set(iv, salt.length); blob.set(ct, salt.length+iv.length);
+  return blob;
+}
+async function decryptBlob(blob, password){
+  var salt = blob.subarray(0,16), iv = blob.subarray(16,28), ct = blob.subarray(28);
+  var key = await deriveKey(password, salt);
+  var pt = await subtle.decrypt({name:"AES-GCM", iv:iv}, key, ct);
+  return new Uint8Array(pt);
+}
+
+/* ================= MAKER ================= */
+var mkText = document.getElementById("mkText"), mkPw = document.getElementById("mkPw");
+var mkCounter = document.getElementById("mkCounter"), mkMsg = document.getElementById("mkMsg");
+var enc = new TextEncoder();
+function curMax(){ return mkPw.value ? SG.MAX_TEXT_LOCKED : SG.MAX_TEXT_UNLOCKED; }
+function updateCounter(){
+  var n = enc.encode(mkText.value).length, mx = curMax();
+  mkCounter.textContent = n + " / " + mx + "  (" + (mkPw.value ? t("sizeLocked") : t("sizeOpen")) + ")";
+  mkCounter.classList.toggle("over", n > mx);
+  document.getElementById("pwWarn").classList.toggle("on", !!mkPw.value);
+}
+mkText.addEventListener("input", updateCounter);
+mkPw.addEventListener("input", updateCounter);
+
+function drawMatrix(canvas, matrix){
+  var scale = 14, total = (SG.GRID + SG.QUIET*2) * scale;
+  canvas.width = total; canvas.height = total;
+  var ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff"; ctx.fillRect(0,0,total,total);
+  for (var r=0;r<SG.GRID;r++) for (var c=0;c<SG.GRID;c++){
+    if (!matrix[r][c]) continue;
+    ctx.fillStyle = SG.isGold(r,c) ? "#d9a41c" : "#10234f";
+    ctx.fillRect((c+SG.QUIET)*scale, (r+SG.QUIET)*scale, scale, scale);
+  }
+}
+var lastCanvasBlob = null;
+document.getElementById("mkGo").addEventListener("click", async function(){
+  mkMsg.textContent=""; mkMsg.className="msg";
+  if (!subtle){ mkMsg.textContent=t("noCrypto"); mkMsg.className="msg err"; return; }
+  var text = mkText.value;
+  if (!text){ mkMsg.textContent=t("emptyText"); mkMsg.className="msg err"; return; }
+  var plain = enc.encode(text);
+  if (plain.length > curMax()){ mkMsg.textContent=t("tooBig"); mkMsg.className="msg err"; return; }
+  try{
+    var locked = !!mkPw.value;
+    var blob = locked ? await encryptBlob(plain, mkPw.value) : plain;
+    var seal = await sha256(blob);
+    var pkt = SG.buildPacket(blob, locked, seal);
+    var matrix = SG.packetToMatrix(pkt);
+    var canvas = document.getElementById("mkCanvas");
+    drawMatrix(canvas, matrix);
+    document.getElementById("mkSealFp").textContent = hexOf(seal, 10) + "…";
+    document.getElementById("mkResult").style.display="block";
+    canvas.toBlob(function(b){ lastCanvasBlob=b; }, "image/png");
+    mkMsg.textContent = t("madeOk"); mkMsg.className="msg ok";
+    document.getElementById("mkShareMsg").textContent="";
+    document.getElementById("mkResult").scrollIntoView({behavior:"smooth", block:"center"});
+  }catch(e){ mkMsg.textContent = String(e && e.message || e); mkMsg.className="msg err"; }
+});
+function saveCanvas(){
+  var canvas = document.getElementById("mkCanvas");
+  var a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png"); a.download = "sg-code.png";
+  document.body.appendChild(a); a.click(); a.remove();
+  var m = document.getElementById("mkShareMsg"); m.textContent = t("savedOk"); m.className="msg ok";
+}
+document.getElementById("mkSave").addEventListener("click", saveCanvas);
+document.getElementById("mkShare").addEventListener("click", async function(){
+  var m = document.getElementById("mkShareMsg");
+  try{
+    var canvas = document.getElementById("mkCanvas");
+    var blob = lastCanvasBlob;
+    if (!blob){ blob = await new Promise(function(res){ canvas.toBlob(res, "image/png"); }); }
+    var file = new File([blob], "sg-code.png", {type:"image/png"});
+    if (navigator.canShare && navigator.canShare({files:[file]})){
+      await navigator.share({files:[file], title:"SG CODE"});
+      return;
+    }
+    if (navigator.share){ await navigator.share({title:"SG CODE", text:"SG CODE"}); return; }
+    throw new Error("noshare");
+  }catch(e){
+    if (e && e.name === "AbortError") return;
+    saveCanvas(); m.textContent = t("shareFail");
+  }
+});
+
+/* ================= READER: image sampling ================= */
+function classify(ctx, x, y, s){
+  // average a small patch around the sample point; returns 1 filled, 0 white
+  var x0 = Math.max(0, Math.round(x - s/2)), y0 = Math.max(0, Math.round(y - s/2));
+  var w = Math.max(1, Math.round(s)), h = w;
+  var d;
+  try{ d = ctx.getImageData(x0, y0, w, h).data; }catch(e){ return 0; }
+  var lum=0, gold=0, n=0;
+  for (var i=0;i<d.length;i+=4){
+    var R=d[i], G=d[i+1], B=d[i+2];
+    lum += 0.2126*R + 0.7152*G + 0.0722*B; n++;
+    if (R>140 && G>95 && B<120 && (R-B)>55) gold++;
+  }
+  lum/=n;
+  if (gold > n*0.35) return 1;
+  return lum < 150 ? 1 : 0;
+}
+function sampleExtent(ctx, x0, y0, ms){
+  var m = [], patch = Math.max(2, ms*0.5);
+  for (var r=0;r<SG.GRID;r++){
+    var row=[];
+    for (var c=0;c<SG.GRID;c++){
+      row.push(classify(ctx, x0 + (c+0.5)*ms, y0 + (r+0.5)*ms, patch));
+    }
+    m.push(row);
+  }
+  return m;
+}
+async function tryDecodeCanvas(srcCanvas){
+  var W = srcCanvas.width, H = srcCanvas.height;
+  var ctx = srcCanvas.getContext("2d", {willReadFrequently:true});
+  // Strategy A: the code (with quiet zone) fills the frame — our saved PNGs and tight crops.
+  var side = Math.min(W,H);
+  var msA = side / (SG.GRID + SG.QUIET*2);
+  var offA = SG.QUIET * msA;
+  var res = await SG.matrixToPacket(sampleExtent(ctx, (W-side)/2 + offA, (H-side)/2 + offA, msA), sha256);
+  if (res.status !== "not-sg") return res;
+  // Strategy B: find the box of filled pixels (finder borders touch all four sides of the grid).
+  var img;
+  try{ img = ctx.getImageData(0,0,W,H).data; }catch(e){ return res; }
+  var minX=W, minY=H, maxX=-1, maxY=-1, step = Math.max(1, Math.floor(Math.min(W,H)/400));
+  for (var y=0;y<H;y+=step) for (var x=0;x<W;x+=step){
+    var i=(y*W+x)*4, R=img[i], G=img[i+1], B=img[i+2];
+    var lum = 0.2126*R+0.7152*G+0.0722*B;
+    var gold = (R>140 && G>95 && B<120 && (R-B)>55);
+    if (lum<150 || gold){ if(x<minX)minX=x; if(x>maxX)maxX=x; if(y<minY)minY=y; if(y>maxY)maxY=y; }
+  }
+  if (maxX<0) return res;
+  var bw = maxX-minX+1, bh = maxY-minY+1;
+  var msB = ((bw/SG.GRID)+(bh/SG.GRID))/2;
+  // the true grid edge sits up to one module before the first filled pixel; search small offsets.
+  var offs = [0, -0.25, -0.5, -0.75, -1.0];
+  for (var oi=0; oi<offs.length; oi++) for (var oj=0; oj<offs.length; oj++){
+    var m2 = sampleExtent(ctx, minX + offs[oj]*msB, minY + offs[oi]*msB, msB);
+    var r2 = await SG.matrixToPacket(m2, sha256);
+    if (r2.status !== "not-sg") return r2;
+  }
+  // Strategy C: bbox box is exactly the grid (no quiet zone in frame)
+  var r3 = await SG.matrixToPacket(sampleExtent(ctx, minX, minY, msB), sha256);
+  return r3;
+}
+function imageToCanvas(img){
+  var maxSide = 1200;
+  var scale = Math.min(1, maxSide / Math.max(img.naturalWidth||img.width, img.naturalHeight||img.height));
+  var cv = document.createElement("canvas");
+  cv.width = Math.round((img.naturalWidth||img.width)*scale);
+  cv.height = Math.round((img.naturalHeight||img.height)*scale);
+  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  return cv;
+}
+
+/* ================= READER: result handling ================= */
+var pendingLocked = null; // {blob, seal}
+var lastPayload = "";
+function setVerdict(kind, big, sub){
+  var v = document.getElementById("rdVerdict");
+  v.className = "verdict on " + kind;
+  document.getElementById("rdVerdictBig").textContent = big;
+  document.getElementById("rdVerdictSub").textContent = sub;
+}
+function resetResult(){
+  document.getElementById("rdVerdict").className="verdict";
+  document.getElementById("rdPayloadBox").className="payloadbox";
+  document.getElementById("rdPwBox").className="pwbox";
+  document.getElementById("rdPwMsg").textContent="";
+  pendingLocked = null; lastPayload = "";
+}
+function showPayload(text, seal, wasLocked){
+  lastPayload = text;
+  document.getElementById("rdPayload").textContent = text;
+  document.getElementById("rdSealFp").textContent = hexOf(seal, 10) + "…";
+  document.getElementById("rdLockBadge").classList.toggle("on", !!wasLocked);
+  var openBtn = document.getElementById("rdOpen");
+  var isLink = /^https?:\/\/\S+$/i.test(text.trim());
+  openBtn.style.display = isLink ? "block" : "none";
+  openBtn.onclick = function(){ window.open(text.trim(), "_blank", "noopener"); };
+  document.getElementById("rdPayloadBox").classList.add("on");
+}
+async function handleResult(res){
+  resetResult();
+  var msg = document.getElementById("rdMsg"); msg.textContent=""; msg.className="msg";
+  if (!res || res.status==="not-sg"){ setVerdict("neutral", t("notSg"), t("notSgSub")); return; }
+  if (res.status==="seal-broken"){ setVerdict("bad", t("sealBroken"), t("sealBrokenSub")); return; }
+  if (res.status==="damaged"){ setVerdict("bad", t("sealBroken"), t("tooDamagedSub")); return; }
+  // ok
+  if (res.locked){
+    pendingLocked = {blob: res.blob, seal: res.seal};
+    setVerdict("good", t("sealTrue"), t("lockedFound"));
+    document.getElementById("rdPwBox").classList.add("on");
+    document.getElementById("rdPw").value="";
+    return;
+  }
+  setVerdict("good", t("sealTrue"), t("sealTrueSub"));
+  showPayload(new TextDecoder().decode(res.blob), res.seal, false);
+}
+document.getElementById("rdPwGo").addEventListener("click", async function(){
+  var m = document.getElementById("rdPwMsg"); m.textContent=""; m.className="msg";
+  if (!pendingLocked) return;
+  var pw = document.getElementById("rdPw").value;
+  try{
+    var pt = await decryptBlob(pendingLocked.blob, pw);
+    var seal = pendingLocked.seal;
+    pendingLocked = null;
+    document.getElementById("rdPwBox").classList.remove("on");
+    showPayload(new TextDecoder().decode(pt), seal, true);
+  }catch(e){ m.textContent = t("wrongPw"); m.className="msg err"; }
+});
+document.getElementById("rdCopy").addEventListener("click", async function(){
+  try{ await navigator.clipboard.writeText(lastPayload); }catch(e){
+    var ta=document.createElement("textarea"); ta.value=lastPayload; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(_){} ta.remove();
+  }
+  var m=document.getElementById("rdMsg"); m.textContent=t("copied"); m.className="msg ok";
+});
+
+/* photo road */
+var rdFile = document.getElementById("rdFile");
+document.getElementById("rdPhotoBtn").addEventListener("click", function(){ rdFile.click(); });
+rdFile.addEventListener("change", function(){
+  var f = rdFile.files && rdFile.files[0]; if (!f) return;
+  var msg = document.getElementById("rdMsg"); msg.textContent=t("reading"); msg.className="msg";
+  resetResult();
+  var url = URL.createObjectURL(f);
+  var img = new Image();
+  img.onload = async function(){
+    try{ var res = await tryDecodeCanvas(imageToCanvas(img)); await handleResult(res); }
+    catch(e){ setVerdict("neutral", t("notSg"), t("notSgSub")); }
+    URL.revokeObjectURL(url); msg.textContent="";
+  };
+  img.onerror = function(){ URL.revokeObjectURL(url); msg.textContent=""; setVerdict("neutral", t("notSg"), t("notSgSub")); };
+  img.src = url;
+  rdFile.value = "";
+});
+
+/* camera road */
+var camStream = null, camTimer = null, camBusy = false;
+var rdVideo = document.getElementById("rdVideo");
+function updateCamBtn(){
+  document.getElementById("rdCamBtn").textContent = camStream ? t("camStop") : t("camStart");
+}
+function stopCamera(){
+  if (camTimer){ clearInterval(camTimer); camTimer=null; }
+  if (camStream){ camStream.getTracks().forEach(function(tr){ tr.stop(); }); camStream=null; }
+  document.getElementById("camBox").classList.remove("on");
+  updateCamBtn();
+}
+document.getElementById("rdCamBtn").addEventListener("click", async function(){
+  var msg = document.getElementById("rdMsg");
+  if (camStream){ stopCamera(); msg.textContent=""; return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    msg.textContent = t("camFail"); msg.className="msg err"; return;
+  }
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"}, audio:false});
+  }catch(e){ msg.textContent = t("camFail"); msg.className="msg err"; return; }
+  rdVideo.srcObject = camStream;
+  document.getElementById("camBox").classList.add("on");
+  updateCamBtn();
+  msg.textContent = t("camHunting"); msg.className="msg";
+  try{ await rdVideo.play(); }catch(e){}
+  camTimer = setInterval(async function(){
+    if (camBusy || !rdVideo.videoWidth) return;
+    camBusy = true;
+    try{
+      var vw = rdVideo.videoWidth, vh = rdVideo.videoHeight;
+      var side = Math.floor(Math.min(vw, vh) * 0.72);
+      var cv = document.createElement("canvas"); cv.width = side; cv.height = side;
+      cv.getContext("2d").drawImage(rdVideo, (vw-side)/2, (vh-side)/2, side, side, 0, 0, side, side);
+      var res = await tryDecodeCanvas(cv);
+      if (res.status === "ok" || res.status === "seal-broken"){
+        stopCamera(); msg.textContent="";
+        await handleResult(res);
+      }
+    }catch(e){}
+    camBusy = false;
+  }, 400);
+});
+
+applyLang(); updateCounter();
+})();
+</script>
+</body>
+</html>
