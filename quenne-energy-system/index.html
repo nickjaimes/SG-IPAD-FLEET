@@ -1,0 +1,586 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>QUENNE Energy System</title>
+    <style>
+      :root {
+        --bg: #050c22;
+        --bg-deep: #03081a;
+        --panel: #0b1738;
+        --panel-2: #0e1e47;
+        --line: #2a3d75;
+        --gold: #d9a92c;
+        --gold-bright: #f2c94c;
+        --gold-soft: #b98f1e;
+        --ink: #eef1ff;
+        --ink-dim: #c3cbe8;
+        --yellow: #ffd21f;
+        --yellow-ink: #1a1400;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg-deep);
+        background-image: linear-gradient(180deg, #081233 0%, var(--bg) 340px, var(--bg) 100%);
+        color: var(--ink);
+        font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", Meiryo, system-ui, sans-serif;
+        font-size: 18px;
+        line-height: 1.65;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 0 18px 48px; }
+
+      /* ---------- Header ---------- */
+      header.site {
+        padding: 30px 0 6px;
+        text-align: center;
+      }
+      .bolt { font-size: 40px; line-height: 1; color: var(--gold-bright); }
+      h1.title {
+        margin: 8px 0 2px;
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-size: clamp(30px, 6.4vw, 52px);
+        letter-spacing: 0.04em;
+        color: var(--gold-bright);
+        font-weight: 700;
+      }
+      .subtitle {
+        margin: 2px 0 4px;
+        font-size: clamp(18px, 3.4vw, 24px);
+        color: var(--ink);
+        letter-spacing: 0.06em;
+      }
+      .founder-line { margin: 0 0 16px; color: var(--ink-dim); font-size: 17px; }
+      .head-row {
+        display: flex; flex-wrap: wrap; gap: 12px;
+        align-items: center; justify-content: center;
+        margin: 6px 0 4px;
+      }
+      .lang-switch {
+        display: inline-flex; border: 2px solid var(--gold-soft);
+        border-radius: 999px; overflow: hidden; background: var(--panel);
+      }
+      .lang-switch button {
+        appearance: none; border: 0; background: transparent; color: var(--ink-dim);
+        font: inherit; font-size: 17px; font-weight: 700;
+        padding: 10px 22px; min-height: 48px; cursor: pointer;
+      }
+      .lang-switch button[aria-pressed="true"] { background: var(--gold); color: #14100a; }
+      .guardian-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--yellow); color: var(--yellow-ink);
+        font-weight: 800; font-size: 16px; letter-spacing: 0.02em;
+        text-decoration: none; border-radius: 999px;
+        padding: 10px 20px; min-height: 48px;
+        border: 2px solid #a88700;
+      }
+      .guardian-pill:active { transform: translateY(1px); }
+
+      /* ---------- Honest banner ---------- */
+      .honest-banner {
+        margin: 20px 0 8px;
+        border: 2px solid var(--gold);
+        background: #131003;
+        background: linear-gradient(180deg, #1a1503, #100d02);
+        border-radius: 14px;
+        padding: 18px 20px;
+      }
+      .honest-banner .flag {
+        display: inline-block; font-weight: 800; color: var(--gold-bright);
+        letter-spacing: 0.08em; font-size: 15px; margin-bottom: 6px;
+      }
+      .honest-banner p { margin: 0; font-size: 18px; }
+
+      /* ---------- Accordion rooms ---------- */
+      details.room {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        margin: 18px 0;
+        overflow: hidden;
+      }
+      details.room > summary {
+        list-style: none; cursor: pointer;
+        display: flex; align-items: center; gap: 14px;
+        padding: 18px 20px; min-height: 56px;
+        background: var(--panel-2);
+      }
+      details.room > summary::-webkit-details-marker { display: none; }
+      .room-num {
+        flex: 0 0 auto;
+        width: 40px; height: 40px; border-radius: 50%;
+        border: 2px solid var(--gold); color: var(--gold-bright);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 18px;
+      }
+      .room-name {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-size: clamp(20px, 4.4vw, 27px); font-weight: 700;
+        letter-spacing: 0.05em; color: var(--ink); flex: 1 1 auto;
+      }
+      .chev { color: var(--gold-bright); font-size: 22px; transition: transform .2s ease; }
+      details.room[open ] > summary .chev { transform: rotate(180deg); }
+      .room-body { padding: 20px 22px 26px; }
+      .room-body p { margin: 0 0 14px; }
+      .room-body p:last-child { margin-bottom: 0; }
+      .motto {
+        font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-size: clamp(21px, 4.6vw, 29px); font-style: italic;
+        color: var(--gold-bright); text-align: center;
+        margin: 18px 0 4px; line-height: 1.45;
+      }
+
+      /* ---------- Poster gallery ---------- */
+      details.poster {
+        border: 1px solid var(--line); border-radius: 14px;
+        margin: 16px 0; overflow: hidden; background: #081230;
+      }
+      details.poster > summary {
+        list-style: none; cursor: pointer;
+        display: flex; align-items: center; gap: 12px;
+        padding: 14px 18px; min-height: 52px; background: #0d1c44;
+      }
+      details.poster > summary::-webkit-details-marker { display: none; }
+      .poster-name { font-weight: 700; font-size: 19px; flex: 1 1 auto; }
+      .poster-body { padding: 16px; }
+      .poster-body figure { margin: 0; }
+      .poster-body img {
+        display: block; width: 100%; height: auto;
+        border-radius: 10px; border: 1px solid var(--line);
+        background: #000;
+      }
+      .poster-body img.portrait { max-width: 680px; margin: 0 auto; }
+      .poster-body figcaption {
+        margin-top: 14px; font-size: 18px; color: var(--ink);
+      }
+
+      /* ---------- Stack ---------- */
+      .stack-list { list-style: none; margin: 6px 0 16px; padding: 0; }
+      .stack-list li {
+        display: flex; gap: 14px; align-items: flex-start;
+        padding: 13px 14px; margin: 8px 0;
+        background: #0d1c44; border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      .stack-list li.crown { border-color: var(--gold); background: #171204; }
+      .layer-num {
+        flex: 0 0 auto; width: 38px; height: 38px; border-radius: 8px;
+        background: var(--gold); color: #14100a; font-weight: 800;
+        display: flex; align-items: center; justify-content: center; font-size: 19px;
+      }
+      .layer-text b { display: block; font-size: 19px; color: var(--gold-bright); letter-spacing: 0.02em; }
+      .layer-text span { color: var(--ink); }
+      .note-line { color: var(--ink-dim); font-size: 17px; }
+
+      /* ---------- Flow ---------- */
+      .flow-strip {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+        margin: 4px 0 20px;
+      }
+      .flow-chip {
+        background: #0d1c44; border: 1px solid var(--gold-soft);
+        color: var(--gold-bright); font-weight: 700;
+        border-radius: 999px; padding: 8px 16px; font-size: 17px;
+      }
+      .flow-arrow { color: var(--gold-bright); font-weight: 800; }
+      ol.steps { margin: 0; padding-left: 26px; }
+      ol.steps li { margin: 0 0 12px; }
+      ol.steps li b { color: var(--gold-bright); }
+      .doors-line {
+        margin-top: 18px; padding: 14px 16px;
+        border: 1px dashed var(--gold-soft); border-radius: 10px;
+        background: #0a1430; font-size: 17px;
+      }
+
+      /* ---------- Roadmap ---------- */
+      .road { display: flex; flex-wrap: wrap; gap: 12px; margin: 6px 0 16px; }
+      .road-step {
+        flex: 1 1 200px; background: #0d1c44; border: 1px solid var(--line);
+        border-radius: 12px; padding: 16px;
+      }
+      .road-step .when { color: var(--gold-bright); font-weight: 800; letter-spacing: 0.05em; font-size: 15px; }
+      .road-step h3 { margin: 4px 0 6px; font-size: 21px; }
+      .road-step p { margin: 0; color: var(--ink-dim); font-size: 17px; }
+
+      /* ---------- Ledger ---------- */
+      .ledger-cols { display: block; }
+      @media (min-width: 760px) {
+        .ledger-cols { display: flex; gap: 18px; }
+        .ledger-cols > div { flex: 1 1 0; }
+      }
+      .ledger-box {
+        background: #0d1c44; border: 1px solid var(--line);
+        border-radius: 12px; padding: 16px 18px; margin-bottom: 16px;
+      }
+      .ledger-box h3 { margin: 0 0 10px; font-size: 20px; color: var(--gold-bright); }
+      .ledger-box ul { margin: 0; padding-left: 22px; }
+      .ledger-box li { margin: 0 0 8px; }
+      .closing-line {
+        text-align: center; font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+        font-style: italic; font-size: clamp(19px, 4vw, 24px);
+        color: var(--gold-bright); margin: 10px 0 0; line-height: 1.5;
+      }
+
+      /* ---------- Footer ---------- */
+      footer.site {
+        margin-top: 30px; border-top: 2px solid var(--gold-soft);
+        padding: 22px 4px 10px; text-align: center;
+      }
+      footer.site .honest-again { font-size: 16.5px; color: var(--ink-dim); max-width: 820px; margin: 0 auto 14px; }
+      footer.site .founder { font-size: 18px; margin: 0 0 16px; color: var(--ink); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .chev { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="site">
+        <div class="bolt" aria-hidden="true">⚡</div>
+        <h1 class="title">QUENNE Energy System</h1>
+        <p class="subtitle" data-en="QES — Concept Design Study Edition" data-ja="QES ― コンセプト・デザインスタディ版">QES — Concept Design Study Edition</p>
+        <p class="founder-line" data-en="Founder: Nicolas E. Santiago — QUENNE Initiative" data-ja="創設者：ニコラス E. サンティアゴ ― QUENNEイニシアティブ">Founder: Nicolas E. Santiago — QUENNE Initiative</p>
+        <div class="head-row">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" id="btn-en" aria-pressed="true">EN</button>
+            <button type="button" id="btn-ja" aria-pressed="false">日本語</button>
+          </div>
+          <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+        </div>
+      </header>
+
+      <div class="honest-banner" role="note">
+        <span class="flag" data-en="HONEST STANDING" data-ja="正直な現状">HONEST STANDING</span>
+        <p data-en="A concept / design study drawn from the Founder's posters. No hardware has been built, no prototype exists, no trial has been run. Every number on this page is the concept's own design target or claim, shown as such — never as fact." data-ja="創設者のポスターから生まれたコンセプト／デザインスタディです。ハードウェアはまだ何も作られておらず、試作品も存在せず、実験も行われていません。このページのすべての数字は、コンセプト自体の設計目標または主張であり、そのように示されています。事実として示すものではありません。">A concept / design study drawn from the Founder's posters. No hardware has been built, no prototype exists, no trial has been run. Every number on this page is the concept's own design target or claim, shown as such — never as fact.</p>
+      </div>
+
+      <main>
+
+        <!-- 1. THE HONEST START -->
+        <details class="room" open>
+          <summary>
+            <span class="room-num">1</span>
+            <span class="room-name" data-en="THE HONEST START" data-ja="正直な出発点">THE HONEST START</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="room-body">
+            <p data-en="A concept / design study drawn from the Founder's posters. No hardware has been built, no prototype exists, no trial has been run. Every number on this page is the concept's own design target or claim, shown as such — never as fact." data-ja="創設者のポスターから生まれたコンセプト／デザインスタディです。ハードウェアはまだ何も作られておらず、試作品も存在せず、実験も行われていません。このページのすべての数字は、コンセプト自体の設計目標または主張であり、そのように示されています。事実として示すものではありません。">A concept / design study drawn from the Founder's posters. No hardware has been built, no prototype exists, no trial has been run. Every number on this page is the concept's own design target or claim, shown as such — never as fact.</p>
+            <p data-en="This is the Founder's concept for harvesting the motion of roads and vehicles into electric power, conducted by AI." data-ja="これは、道路と車両の動きを電力へと収穫し、AIがその指揮をとるという、創設者のコンセプトです。">This is the Founder's concept for harvesting the motion of roads and vehicles into electric power, conducted by AI.</p>
+          </div>
+        </details>
+
+        <!-- 2. THE BIG IDEA -->
+        <details class="room">
+          <summary>
+            <span class="room-num">2</span>
+            <span class="room-name" data-en="THE BIG IDEA" data-ja="大きな発想">THE BIG IDEA</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="room-body">
+            <p data-en="Cities waste enormous motion every day — vehicles pressing and shaking the roads, mile after mile, hour after hour. All of that movement is energy, and today it is simply lost." data-ja="都市は毎日、膨大な動きを無駄にしています。車両が何キロも、何時間も、道路を押し、揺らし続けています。その動きはすべてエネルギーですが、今日ではただ失われているだけです。">Cities waste enormous motion every day — vehicles pressing and shaking the roads, mile after mile, hour after hour. All of that movement is energy, and today it is simply lost.</p>
+            <p data-en="QES proposes to harvest that kinetic energy with magnetic generators in the roadway and in the vehicle itself, then let an AI orchestrator send the power where it is needed: the grid, storage, and EVs." data-ja="QESは、道路の中と車両自体の中に置いた磁気発電機でその運動エネルギーを収穫し、AIオーケストレーターが必要な場所――電力網、蓄電設備、EV――へ電力を送ることを提案します。">QES proposes to harvest that kinetic energy with magnetic generators in the roadway and in the vehicle itself, then let an AI orchestrator send the power where it is needed: the grid, storage, and EVs.</p>
+            <p class="motto" data-en="“Harvest the Motion. Power the Intelligent Future.”" data-ja="「動きを収穫せよ。知的な未来に力を。」">“Harvest the Motion. Power the Intelligent Future.”</p>
+          </div>
+        </details>
+
+        <!-- 3. THE POSTER GALLERY -->
+        <details class="room">
+          <summary>
+            <span class="room-num">3</span>
+            <span class="room-name" data-en="THE POSTER GALLERY" data-ja="ポスターギャラリー">THE POSTER GALLERY</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="room-body">
+            <p data-en="The Founder's four concept posters, shown as artwork, one room each. The small print inside the posters is part of the artwork; the plain words beside each poster are this page's own." data-ja="創設者のコンセプトポスター4点を、作品として、1点ずつ部屋に展示します。ポスターの中の細かな文字は作品の一部です。各ポスターの横にある平易な言葉は、このページ自身の言葉です。">The Founder's four concept posters, shown as artwork, one room each. The small print inside the posters is part of the artwork; the plain words beside each poster are this page's own.</p>
+
+            <details class="poster" open>
+              <summary>
+                <span class="poster-name" data-en="Poster 1 — “The Night Tower”" data-ja="ポスター1 ― 「夜の塔」">Poster 1 — “The Night Tower”</span>
+                <span class="chev" aria-hidden="true">▾</span>
+              </summary>
+              <div class="poster-body">
+                <figure>
+                  <img class="portrait" src="assets/img-01.jpg" width="1024" height="1536"
+                       alt="QUENNE Energy System concept poster: the eight-layer stack rising over a future city at night, with harvesters under the road, a vehicle suspension at work, and flying vehicles above."
+                       data-en-alt="QUENNE Energy System concept poster: the eight-layer stack rising over a future city at night, with harvesters under the road, a vehicle suspension at work, and flying vehicles above."
+                       data-ja-alt="QUENNEエネルギーシステムのコンセプトポスター：未来都市の夜にそびえる8層のスタック。道路の下のハーベスター、働く車両のサスペンション、上空を飛ぶ車両。" />
+                  <figcaption data-en="The eight-layer stack rising over a future city at night — harvesters under the road, a vehicle's suspension at work, flying vehicles above." data-ja="未来都市の夜にそびえる8層のスタック――道路の下のハーベスター、働く車両のサスペンション、そして上空を飛ぶ車両たち。">The eight-layer stack rising over a future city at night — harvesters under the road, a vehicle's suspension at work, flying vehicles above.</figcaption>
+                </figure>
+              </div>
+            </details>
+
+            <details class="poster">
+              <summary>
+                <span class="poster-name" data-en="Poster 2 — “The Solution in Daylight”" data-ja="ポスター2 ― 「昼の光の中の解決策」">Poster 2 — “The Solution in Daylight”</span>
+                <span class="chev" aria-hidden="true">▾</span>
+              </summary>
+              <div class="poster-body">
+                <figure>
+                  <img class="portrait" src="assets/img-02.jpg" width="1024" height="1536" loading="lazy"
+                       alt="QUENNE Energy System concept poster in daylight: Motion to Power to AI Orchestration to Grid and EV, with the concept's advantages, revenue models, and 2030 impact forecast."
+                       data-en-alt="QUENNE Energy System concept poster in daylight: Motion to Power to AI Orchestration to Grid and EV, with the concept's advantages, revenue models, and 2030 impact forecast."
+                       data-ja-alt="昼の光の中のQUENNEエネルギーシステムのコンセプトポスター：動きから電力へ、AIオーケストレーションから電力網とEVへ。コンセプトの利点、収益モデル、2030年の影響予測。" />
+                  <figcaption data-en="The QES solution in one line — Motion → Power → AI Orchestration → Grid &amp; EV — with its advantages, revenue models, and 2030 impact forecast, all as the concept states them." data-ja="QESの解決策を一行で――動き → 電力 → AIオーケストレーション → 電力網とEV。その利点、収益モデル、2030年の影響予測まで、すべてコンセプトが述べる通りに。">The QES solution in one line — Motion → Power → AI Orchestration → Grid &amp; EV — with its advantages, revenue models, and 2030 impact forecast, all as the concept states them.</figcaption>
+                </figure>
+              </div>
+            </details>
+
+            <details class="poster">
+              <summary>
+                <span class="poster-name" data-en="Poster 3 — “Problem, Solution, Roadmap”" data-ja="ポスター3 ― 「問題・解決策・ロードマップ」">Poster 3 — “Problem, Solution, Roadmap”</span>
+                <span class="chev" aria-hidden="true">▾</span>
+              </summary>
+              <div class="poster-body">
+                <figure>
+                  <img src="assets/img-03.jpg" width="1100" height="733" loading="lazy"
+                       alt="QUENNE Energy System dark concept poster: the problem of wasted kinetic energy, the QES solution, the stacked intelligence, and the 2025–2030 deployment roadmap."
+                       data-en-alt="QUENNE Energy System dark concept poster: the problem of wasted kinetic energy, the QES solution, the stacked intelligence, and the 2025–2030 deployment roadmap."
+                       data-ja-alt="QUENNEエネルギーシステムのダーク版コンセプトポスター：無駄になる運動エネルギーの問題、QESの解決策、積み重なる知能、2025年から2030年の展開ロードマップ。" />
+                  <figcaption data-en="The dark edition — the problem of wasted kinetic energy, the QES answer, and the deployment roadmap the concept draws for 2025–2030." data-ja="ダーク版――無駄になる運動エネルギーの問題、QESの答え、そしてコンセプトが描く2025年から2030年の展開ロードマップ。">The dark edition — the problem of wasted kinetic energy, the QES answer, and the deployment roadmap the concept draws for 2025–2030.</figcaption>
+                </figure>
+              </div>
+            </details>
+
+            <details class="poster">
+              <summary>
+                <span class="poster-name" data-en="Poster 4 — “Smart City Integration”" data-ja="ポスター4 ― 「スマートシティ統合」">Poster 4 — “Smart City Integration”</span>
+                <span class="chev" aria-hidden="true">▾</span>
+              </summary>
+              <div class="poster-body">
+                <figure>
+                  <img class="portrait" src="assets/img-04.jpg" width="1024" height="1536" loading="lazy"
+                       alt="QUENNE Energy System concept poster: smart city integration, with roadway harvesters and vehicle-integrated harvesters feeding one stacked architecture."
+                       data-en-alt="QUENNE Energy System concept poster: smart city integration, with roadway harvesters and vehicle-integrated harvesters feeding one stacked architecture."
+                       data-ja-alt="QUENNEエネルギーシステムのコンセプトポスター：スマートシティ統合。道路ハーベスターと車両組み込みハーベスターが一つの積み重なるアーキテクチャに電力を送る。" />
+                  <figcaption data-en="Roadway harvesters and vehicle-integrated harvesters feeding one stacked architecture — IEEE 2030.5 / MQTT named in the poster as its connection standards." data-ja="道路ハーベスターと車両組み込みハーベスターが、一つの積み重なるアーキテクチャに電力を送ります。接続規格としてポスターに名が挙がるのはIEEE 2030.5とMQTTです。">Roadway harvesters and vehicle-integrated harvesters feeding one stacked architecture — IEEE 2030.5 / MQTT named in the poster as its connection standards.</figcaption>
+                </figure>
+              </div>
+            </details>
+
+          </div>
+        </details>
+
+        <!-- 4. THE EIGHT-LAYER STACK -->
+        <details class="room">
+          <summary>
+            <span class="room-num">4</span>
+            <span class="room-name" data-en="THE EIGHT-LAYER STACK" data-ja="8層のスタック">THE EIGHT-LAYER STACK</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="room-body">
+            <p data-en="The stack exactly as the posters name it, from the ground up:" data-ja="ポスターが名づける通りのスタックを、土台から頂点へ：">The stack exactly as the posters name it, from the ground up:</p>
+            <ul class="stack-list">
+              <li>
+                <span class="layer-num">1</span>
+                <div class="layer-text">
+                  <b data-en="Cross-Platform Abstraction" data-ja="クロスプラットフォーム抽象化">Cross-Platform Abstraction</b>
+                  <span data-en="The ground floor: one design that can run on any platform, so no city and no vehicle is locked out." data-ja="土台の層。どのプラットフォームでも動く一つの設計で、どの都市もどの車両も締め出されません。">The ground floor: one design that can run on any platform, so no city and no vehicle is locked out.</span>
+                </div>
+              </li>
+              <li>
+                <span class="layer-num">2</span>
+                <div class="layer-text">
+                  <b data-en="Linux Core" data-ja="Linuxコア">Linux Core</b>
+                  <span data-en="The open, real-time operating core that the whole system stands on." data-ja="システム全体を支える、オープンでリアルタイムなオペレーティング・コア。">The open, real-time operating core that the whole system stands on.</span>
+                </div>
+              </li>
+              <li>
+                <span class="layer-num">3</span>
+                <div class="layer-text">
+                  <b data-en="Engineering Algorithm" data-ja="エンジニアリング・アルゴリズム">Engineering Algorithm</b>
+                  <span data-en="The harvester technology itself — the engineering that turns motion into power." data-ja="ハーベスター技術そのもの。動きを電力に変える工学。">The harvester technology itself — the engineering that turns motion into power.</span>
+                </div>
+              </li>
+              <li>
+                <span class="layer-num">4</span>
+                <div class="layer-text">
+                  <b data-en="Hybrid Photonic + Quantum" data-ja="ハイブリッド フォトニック＋量子">Hybrid Photonic + Quantum</b>
+                  <span data-en="The optimisation core — photonic, light-speed thinking joined with quantum possibilities, as the concept draws it." data-ja="最適化のコア。コンセプトが描く通り、光の速さのフォトニックな思考と量子の可能性を結びます。">The optimisation core — photonic, light-speed thinking joined with quantum possibilities, as the concept draws it.</span>
+                </div>
+              </li>
+              <li>
+                <span class="layer-num">5</span>
+                <div class="layer-text">
+                  <b data-en="Booster Fusion" data-ja="ブースター融合">Booster Fusion</b>
+                  <span data-en="Power boosting and scaling — MPPT and growth, in the poster's framing." data-ja="電力の増強と拡張。ポスターの枠組みではMPPTとスケーリング。">Power boosting and scaling — MPPT and growth, in the poster's framing.</span>
+                </div>
+              </li>
+              <li>
+                <span class="layer-num">6</span>
+                <div class="layer-text">
+                  <b data-en="Atomic Fusion" data-ja="原子融合">Atomic Fusion</b>
+                  <span data-en="Local control — the AI and machine learning that orchestrate each harvester where it stands." data-ja="ローカル制御。各ハーベスターが立つその場で指揮をとるAIと機械学習。">Local control — the AI and machine learning that orchestrate each harvester where it stands.</span>
+                </div>
+              </li>
+              <li>
+                <span class="layer-num">7</span>
+                <div class="layer-text">
+                  <b data-en="Nuclear Intelligence" data-ja="核知能">Nuclear Intelligence</b>
+                  <span data-en="The grid orchestrator AI — the wide view that sends power across the whole network." data-ja="電力網オーケストレーターAI。ネットワーク全体へ電力を送る広い視野。">The grid orchestrator AI — the wide view that sends power across the whole network.</span>
+                </div>
+              </li>
+              <li class="crown">
+                <span class="layer-num">8</span>
+                <div class="layer-text">
+                  <b data-en="Human Authority &amp; TRIAD" data-ja="人間の権威とTRIAD">Human Authority &amp; TRIAD</b>
+                  <span data-en="The crown: human authority and ethical governance. People stay in command of the machine." data-ja="頂点。人間の権威と倫理的なガバナンス。機械の指揮権は人が持ち続けます。">The crown: human authority and ethical governance. People stay in command of the machine.</span>
+                </div>
+              </li>
+            </ul>
+            <p class="note-line" data-en="Honest note: this stack is the concept's own design, presented as drawn — a plan on paper, not a built system." data-ja="正直な注記：このスタックはコンセプト自体の設計であり、描かれた通りに示しています。紙の上の計画であって、作られたシステムではありません。">Honest note: this stack is the concept's own design, presented as drawn — a plan on paper, not a built system.</p>
+          </div>
+        </details>
+
+        <!-- 5. HOW IT WORKS -->
+        <details class="room">
+          <summary>
+            <span class="room-num">5</span>
+            <span class="room-name" data-en="HOW IT WORKS" data-ja="仕組み">HOW IT WORKS</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="room-body">
+            <div class="flow-strip" aria-hidden="true">
+              <span class="flow-chip" data-en="Motion" data-ja="動き">Motion</span><span class="flow-arrow">→</span>
+              <span class="flow-chip" data-en="Power" data-ja="電力">Power</span><span class="flow-arrow">→</span>
+              <span class="flow-chip" data-en="Controller" data-ja="コントローラー">Controller</span><span class="flow-arrow">→</span>
+              <span class="flow-chip">MPPT</span><span class="flow-arrow">→</span>
+              <span class="flow-chip" data-en="Orchestrator" data-ja="オーケストレーター">Orchestrator</span><span class="flow-arrow">→</span>
+              <span class="flow-chip" data-en="Grid · EV · Storage" data-ja="電力網・EV・蓄電">Grid · EV · Storage</span>
+            </div>
+            <p data-en="The flow, in plain steps:" data-ja="流れを、平易な手順で：">The flow, in plain steps:</p>
+            <ol class="steps">
+              <li><b data-en="Roadway harvesters." data-ja="道路ハーベスター。">Roadway harvesters.</b> <span data-en="Crank / linear magnetic generators embedded into roadways catch the press and shake of passing traffic and make power." data-ja="道路に埋め込まれたクランク式／リニア磁気発電機が、行き交う車両の圧力と振動を受け止め、電力を生みます。">Crank / linear magnetic generators embedded into roadways catch the press and shake of passing traffic and make power.</span></li>
+              <li><b data-en="Vehicle-integrated harvesters." data-ja="車両組み込みハーベスター。">Vehicle-integrated harvesters.</b> <span data-en="Regenerative suspension modules catch the vertical shock oscillation of every bump and turn it into power too." data-ja="回生サスペンションモジュールが、あらゆる段差の上下の衝撃振動を受け止め、それも電力に変えます。">Regenerative suspension modules catch the vertical shock oscillation of every bump and turn it into power too.</span></li>
+              <li><b data-en="Controller." data-ja="コントローラー。">Controller.</b> <span data-en="The first brain on the spot steadies the raw power." data-ja="その場の最初の頭脳が、生の電力を整えます。">The first brain on the spot steadies the raw power.</span></li>
+              <li><b>MPPT.</b> <span data-en="Maximum power point tracking — squeezing the most power out of every harvest, moment by moment." data-ja="最大電力点追従――一瞬ごとに、それぞれの収穫から最大の電力を引き出します。">Maximum power point tracking — squeezing the most power out of every harvest, moment by moment.</span></li>
+              <li><b data-en="Orchestrator." data-ja="オーケストレーター。">Orchestrator.</b> <span data-en="The AI conductor decides where the power goes next." data-ja="AIの指揮者が、電力の行き先を決めます。">The AI conductor decides where the power goes next.</span></li>
+              <li><b data-en="Grid, EV charging, and storage." data-ja="電力網、EV充電、蓄電。">Grid, EV charging, and storage.</b> <span data-en="The power lands where it is needed: the city grid, a charging vehicle, or storage that keeps it for later." data-ja="電力は必要な場所に届きます。都市の電力網、充電中の車両、あるいは後で使うために蓄える蓄電設備へ。">The power lands where it is needed: the city grid, a charging vehicle, or storage that keeps it for later.</span></li>
+            </ol>
+            <p class="doors-line" data-en="In the poster's words, the working doors are “Clone Repo · Simulate City · Deploy Node · Register Grid” — the concept's own roadmap doors, not live services." data-ja="ポスターの言葉では、作業の扉は「Clone Repo（リポジトリ複製）・Simulate City（都市シミュレーション）・Deploy Node（ノード展開）・Register Grid（グリッド登録）」――コンセプト自身のロードマップの扉であり、稼働中のサービスではありません。">In the poster's words, the working doors are “Clone Repo · Simulate City · Deploy Node · Register Grid” — the concept's own roadmap doors, not live services.</p>
+          </div>
+        </details>
+
+        <!-- 6. THE ROADMAP -->
+        <details class="room">
+          <summary>
+            <span class="room-num">6</span>
+            <span class="room-name" data-en="THE ROADMAP" data-ja="ロードマップ">THE ROADMAP</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="room-body">
+            <p data-en="As the posters draw it, for 2025–2030:" data-ja="ポスターが描く通り、2025年から2030年へ：">As the posters draw it, for 2025–2030:</p>
+            <div class="road">
+              <div class="road-step">
+                <div class="when" data-en="STEP 1" data-ja="ステップ1">STEP 1</div>
+                <h3 data-en="Pilot Cities" data-ja="パイロット都市">Pilot Cities</h3>
+                <p data-en="First test cities where the concept would be tried." data-ja="コンセプトを最初に試す実験都市。">First test cities where the concept would be tried.</p>
+              </div>
+              <div class="road-step">
+                <div class="when" data-en="STEP 2" data-ja="ステップ2">STEP 2</div>
+                <h3 data-en="Scale Deployment" data-ja="規模展開">Scale Deployment</h3>
+                <p data-en="A wider rollout across more roads and more vehicles." data-ja="より多くの道路と、より多くの車両への広い展開。">A wider rollout across more roads and more vehicles.</p>
+              </div>
+              <div class="road-step">
+                <div class="when" data-en="STEP 3" data-ja="ステップ3">STEP 3</div>
+                <h3 data-en="Global Network" data-ja="グローバルネットワーク">Global Network</h3>
+                <p data-en="Cities linked into one worldwide harvesting network." data-ja="都市同士が結ばれた、世界規模の収穫ネットワーク。">Cities linked into one worldwide harvesting network.</p>
+              </div>
+            </div>
+            <p class="note-line" data-en="This roadmap is the concept's plan, not a schedule of real events. None of it has happened yet." data-ja="このロードマップはコンセプトの計画であり、実際の出来事の予定表ではありません。まだ何も起きていません。">This roadmap is the concept's plan, not a schedule of real events. None of it has happened yet.</p>
+          </div>
+        </details>
+
+        <!-- 7. THE HONEST LEDGER -->
+        <details class="room">
+          <summary>
+            <span class="room-num">7</span>
+            <span class="room-name" data-en="THE HONEST LEDGER" data-ja="正直な台帳">THE HONEST LEDGER</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </summary>
+          <div class="room-body">
+            <div class="ledger-cols">
+              <div class="ledger-box">
+                <h3 data-en="What the concept claims (its own figures, unproven)" data-ja="コンセプトの主張（その数字は未証明です）">What the concept claims (its own figures, unproven)</h3>
+                <ul>
+                  <li data-en="$1.8 trillion of wasted kinetic energy per year" data-ja="年間1.8兆ドルの運動エネルギーが無駄になっている">$1.8 trillion of wasted kinetic energy per year</li>
+                  <li data-en="A market of $780B+ by 2030" data-ja="2030年までに7800億ドル以上の市場">A market of $780B+ by 2030</li>
+                  <li data-en="EV range extension of 30–70%" data-ja="EVの航続距離が30〜70%伸びる">EV range extension of 30–70%</li>
+                  <li data-en="Grid cost cut of 40%" data-ja="電力網のコストを40%削減">Grid cost cut of 40%</li>
+                  <li data-en="A $5.6B market by 2030" data-ja="2030年までに56億ドルの市場">A $5.6B market by 2030</li>
+                  <li data-en="150+ cities, 10M+ vehicles, 5 TWh/year CO2 reduction — its 2030 forecast" data-ja="150以上の都市、1000万台以上の車両、年間5 TWhのCO2削減――その2030年予測">150+ cities, 10M+ vehicles, 5 TWh/year CO2 reduction — its 2030 forecast</li>
+                </ul>
+              </div>
+              <div class="ledger-box">
+                <h3 data-en="What stands today" data-ja="今日、実際に存在するもの">What stands today</h3>
+                <ul>
+                  <li data-en="Posters and design only" data-ja="ポスターと設計のみ">Posters and design only</li>
+                  <li data-en="No harvester built" data-ja="ハーベスターは作られていません">No harvester built</li>
+                  <li data-en="No prototype" data-ja="試作品はありません">No prototype</li>
+                  <li data-en="No pilot" data-ja="パイロット事業はありません">No pilot</li>
+                  <li data-en="No trial" data-ja="実験は行われていません">No trial</li>
+                  <li data-en="No deployment" data-ja="展開は行われていません">No deployment</li>
+                </ul>
+              </div>
+            </div>
+            <p class="closing-line" data-en="Decentralized · Intelligent · Renewable — the concept's promise, awaiting its first proof." data-ja="分散型・知的・再生可能――コンセプトの約束は、最初の証明を待っています。">Decentralized · Intelligent · Renewable — the concept's promise, awaiting its first proof.</p>
+          </div>
+        </details>
+
+      </main>
+
+      <footer class="site">
+        <p class="honest-again" data-en="A concept / design study drawn from the Founder's posters. No hardware has been built, no prototype exists, no trial has been run. Every number on this page is the concept's own design target or claim, shown as such — never as fact." data-ja="創設者のポスターから生まれたコンセプト／デザインスタディです。ハードウェアはまだ何も作られておらず、試作品も存在せず、実験も行われていません。このページのすべての数字は、コンセプト自体の設計目標または主張であり、そのように示されています。事実として示すものではありません。">A concept / design study drawn from the Founder's posters. No hardware has been built, no prototype exists, no trial has been run. Every number on this page is the concept's own design target or claim, shown as such — never as fact.</p>
+        <p class="founder" data-en="QUENNE Initiative — Founder: Nicolas E. Santiago" data-ja="QUENNEイニシアティブ ― 創設者：ニコラス E. サンティアゴ">QUENNE Initiative — Founder: Nicolas E. Santiago</p>
+        <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        var KEY = 'quenne-lang';
+        var btnEn = document.getElementById('btn-en');
+        var btnJa = document.getElementById('btn-ja');
+
+        function readSaved() {
+          try {
+            var v = window.localStorage.getItem(KEY);
+            return (v === 'ja' || v === 'en') ? v : null;
+          } catch (e) { return null; }
+        }
+        function save(lang) {
+          try { window.localStorage.setItem(KEY, lang); } catch (e) {}
+        }
+        function apply(lang) {
+          var nodes = document.querySelectorAll('[data-en]');
+          for (var i = 0; i < nodes.length; i++) {
+            var t = nodes[i].getAttribute('data-' + lang);
+            if (t !== null) { nodes[i].textContent = t; }
+          }
+          var imgs = document.querySelectorAll('[data-en-alt]');
+          for (var j = 0; j < imgs.length; j++) {
+            var a = imgs[j].getAttribute('data-' + lang + '-alt');
+            if (a !== null) { imgs[j].setAttribute('alt', a); }
+          }
+          document.documentElement.setAttribute('lang', lang === 'ja' ? 'ja' : 'en');
+          btnEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+          btnJa.setAttribute('aria-pressed', lang === 'ja' ? 'true' : 'false');
+        }
+        function choose(lang) { save(lang); apply(lang); }
+
+        btnEn.addEventListener('click', function () { choose('en'); });
+        btnJa.addEventListener('click', function () { choose('ja'); });
+
+        apply(readSaved() || 'en');
+      })();
+    </script>
+  </body>
+</html>
