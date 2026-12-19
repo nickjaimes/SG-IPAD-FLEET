@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>QUENNE Hydrogen Drive Unit</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --navy: #060f22;
+        --navy-2: #0b1832;
+        --navy-3: #0e2044;
+        --navy-4: #081228;
+        --gold: #e6b93d;
+        --gold-soft: #f2d27c;
+        --gold-dim: rgba(230, 185, 61, 0.38);
+        --ink: #eef2fb;
+        --muted: #b7c4e2;
+        --pill-yellow: #ffd21f;
+        --pill-ink: #16233f;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--navy);
+        color: var(--ink);
+        font-family: "Segoe UI", "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+        font-size: 17.5px;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 1060px; margin: 0 auto; padding: 22px 16px 56px; }
+
+      /* ---------- Header ---------- */
+      .topbar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+        justify-content: space-between; margin-bottom: 18px;
+      }
+      .lang-switch {
+        display: inline-flex; border: 1.5px solid var(--gold-dim);
+        border-radius: 999px; overflow: hidden; background: var(--navy-2);
+      }
+      .lang-switch button {
+        appearance: none; border: 0; background: transparent; color: var(--muted);
+        font: inherit; font-size: 16px; font-weight: 700; cursor: pointer;
+        padding: 10px 20px; min-height: 44px; line-height: 1.2;
+      }
+      .lang-switch button.active { background: var(--gold); color: #131f3a; }
+      .guardian-pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: var(--pill-yellow); color: var(--pill-ink);
+        font-weight: 800; font-size: 15.5px; text-decoration: none;
+        border-radius: 999px; padding: 10px 18px; min-height: 44px; line-height: 1.2;
+      }
+      .guardian-pill:active { opacity: 0.85; }
+
+      h1.title {
+        margin: 6px 0 4px; font-size: 44px; line-height: 1.15;
+        letter-spacing: 0.5px; color: var(--gold-soft); font-weight: 800;
+      }
+      h1.title .accent { color: var(--ink); }
+      .subtitle { margin: 0 0 6px; font-size: 20px; color: var(--ink); font-weight: 600; }
+      .founder-line { margin: 0 0 20px; color: var(--muted); font-size: 17px; }
+
+      .banner {
+        border: 1.5px solid var(--gold); border-radius: 14px;
+        background: var(--navy-2); padding: 16px 18px; margin: 0 0 22px;
+      }
+      .banner p { margin: 0; font-size: 17.5px; }
+      .banner .banner-label {
+        display: block; color: var(--gold); font-weight: 800;
+        letter-spacing: 1.5px; font-size: 14px; margin-bottom: 6px;
+      }
+
+      /* ---------- Rooms (accordion) ---------- */
+      details.room {
+        background: var(--navy-2); border: 1px solid var(--gold-dim);
+        border-radius: 16px; margin: 14px 0; overflow: hidden;
+      }
+      details.room > summary {
+        list-style: none; cursor: pointer; display: flex; align-items: center;
+        gap: 12px; padding: 16px 18px; min-height: 58px;
+        font-size: 21px; font-weight: 800; color: var(--gold-soft);
+        letter-spacing: 0.4px; -webkit-tap-highlight-color: transparent;
+      }
+      details.room > summary::-webkit-details-marker { display: none; }
+      .room-no {
+        flex: 0 0 auto; width: 34px; height: 34px; border-radius: 50%;
+        border: 1.5px solid var(--gold); color: var(--gold);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 16px; font-weight: 800;
+      }
+      .room-title { flex: 1 1 auto; }
+      .chev { flex: 0 0 auto; color: var(--gold); font-size: 18px; transition: transform 0.2s ease; }
+      details.room[open ] > summary .chev { transform: rotate(180deg); }
+      .room-body { padding: 4px 18px 22px; border-top: 1px solid rgba(230, 185, 61, 0.18); }
+      .room-body p { margin: 12px 0; }
+      .room-body ul, .room-body ol { margin: 12px 0; }
+
+      details.poster {
+        background: var(--navy-4); border: 1px solid rgba(230, 185, 61, 0.25);
+        border-radius: 14px; margin: 14px 0; overflow: hidden;
+      }
+      details.poster > summary {
+        list-style: none; cursor: pointer; display: flex; align-items: center;
+        gap: 10px; padding: 14px 16px; min-height: 52px;
+        font-size: 19px; font-weight: 700; color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      details.poster > summary::-webkit-details-marker { display: none; }
+      details.poster[open ] > summary .chev { transform: rotate(180deg); }
+      .poster-body { padding: 4px 16px 18px; }
+      img.poster-img {
+        display: block; width: 100%; height: auto; border-radius: 10px;
+        border: 1px solid rgba(230, 185, 61, 0.3); background: var(--navy-3);
+      }
+      .caption { color: var(--muted); margin: 12px 0 2px; font-size: 17px; }
+
+      /* ---------- Hydrogen path ---------- */
+      ol.path { list-style: none; margin: 14px 0; padding: 0; }
+      ol.path li { display: flex; align-items: flex-start; gap: 12px; padding: 9px 0; }
+      .step-no {
+        flex: 0 0 auto; width: 32px; height: 32px; margin-top: 2px; border-radius: 50%;
+        background: var(--gold); color: #131f3a; font-weight: 800; font-size: 16px;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .step-text { flex: 1 1 auto; }
+      .side-note {
+        background: var(--navy-4); border: 1px solid rgba(230, 185, 61, 0.25);
+        border-radius: 12px; padding: 14px 16px; margin: 16px 0 4px;
+      }
+      .side-note p { margin: 0; }
+
+      /* ---------- Lists ---------- */
+      ul.plain { margin: 12px 0; padding-left: 24px; }
+      ul.plain li { margin: 8px 0; }
+      .role-name { color: var(--gold-soft); font-weight: 800; }
+      .honest-note {
+        background: var(--navy-4); border: 1px solid rgba(230, 185, 61, 0.25);
+        border-radius: 12px; padding: 14px 16px; margin: 16px 0 4px;
+      }
+      .honest-note p { margin: 0; }
+      h3.sub {
+        margin: 20px 0 6px; font-size: 19px; color: var(--gold-soft);
+        letter-spacing: 0.3px;
+      }
+
+      /* ---------- Modes table ---------- */
+      table.modes { width: 100%; border-collapse: collapse; margin: 14px 0 6px; font-size: 16.5px; }
+      table.modes th, table.modes td { padding: 10px 8px; text-align: left; vertical-align: top; }
+      table.modes thead th {
+        color: var(--gold); background: var(--navy-4);
+        border-bottom: 1.5px solid var(--gold-dim); font-size: 15.5px; letter-spacing: 0.4px;
+      }
+      table.modes tbody td { border-bottom: 1px solid rgba(183, 196, 226, 0.16); }
+      table.modes tbody tr:last-child td { border-bottom: 0; }
+      table.modes td.mode-name { font-weight: 800; color: var(--gold-soft); white-space: nowrap; }
+
+      /* ---------- Specifications ---------- */
+      .spec-grid {
+        display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0 8px;
+      }
+      .spec {
+        background: var(--navy-4); border: 1px solid rgba(230, 185, 61, 0.3);
+        border-radius: 14px; padding: 18px 10px 14px; text-align: center;
+      }
+      .spec .big { display: block; font-size: 32px; font-weight: 800; color: var(--gold); line-height: 1.15; }
+      .spec .lbl { display: block; color: var(--ink); font-weight: 700; margin-top: 4px; font-size: 16.5px; }
+      .spec .tag {
+        display: inline-block; margin-top: 8px; padding: 3px 10px;
+        border: 1px solid var(--gold-dim); border-radius: 999px;
+        color: var(--gold-soft); font-size: 13.5px; font-weight: 700; letter-spacing: 0.6px;
+      }
+
+      /* ---------- Footer ---------- */
+      footer {
+        margin-top: 30px; border-top: 1.5px solid var(--gold-dim); padding-top: 20px;
+      }
+      footer p { color: var(--muted); font-size: 16.5px; margin: 10px 0; }
+      footer .founder { color: var(--ink); font-weight: 700; }
+      footer .guardian-pill { margin-top: 8px; }
+
+      @media (max-width: 640px) {
+        body { font-size: 17px; }
+        h1.title { font-size: 32px; }
+        .subtitle { font-size: 18px; }
+        details.room > summary { font-size: 19px; padding: 14px 14px; }
+        .room-body { padding: 4px 14px 20px; }
+        .spec-grid { grid-template-columns: repeat(2, 1fr); }
+        table.modes { font-size: 15px; }
+        table.modes th, table.modes td { padding: 8px 5px; }
+        .topbar { gap: 10px; }
+      }
+      @media (min-width: 1400px) {
+        body { font-size: 19px; }
+        .wrap { max-width: 1180px; }
+        h1.title { font-size: 54px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .chev { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header>
+        <div class="topbar">
+          <div class="lang-switch" role="group" aria-label="Language">
+            <button type="button" id="btn-en" class="active">EN</button>
+            <button type="button" id="btn-ja">日本語</button>
+          </div>
+          <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+        </div>
+        <h1 class="title">QUENNE <span class="accent" data-en="Hydrogen Drive Unit" data-ja="水素ドライブユニット">Hydrogen Drive Unit</span> (Q-HDU)</h1>
+        <p class="subtitle" data-en="Stacked Intelligence Fuel Cell Architecture — a concept design study" data-ja="スタックド・インテリジェンス燃料電池アーキテクチャ — コンセプト・デザインスタディ">Stacked Intelligence Fuel Cell Architecture — a concept design study</p>
+        <p class="founder-line" data-en="QUENNE Initiative — Founder: Nicolas E. Santiago" data-ja="QUENNE イニシアティブ — 創設者：ニコラス E. サンティアゴ">QUENNE Initiative — Founder: Nicolas E. Santiago</p>
+      </header>
+
+      <div class="banner" role="note">
+        <span class="banner-label" data-en="HONEST STANDING" data-ja="正直な位置づけ">HONEST STANDING</span>
+        <p data-en="A concept / design study drawn from the Founder's posters. No drive unit has been built, no prototype exists, no test or trial has been run. Every specification on this page is a design target the concept aims at — not a measured result." data-ja="これは創設者のポスターから描かれたコンセプト／デザインスタディです。ドライブユニットはまだ作られておらず、試作品も存在せず、テストや試験も行われていません。このページのすべての仕様は、コンセプトが目指す設計目標であり、測定された結果ではありません。">A concept / design study drawn from the Founder's posters. No drive unit has been built, no prototype exists, no test or trial has been run. Every specification on this page is a design target the concept aims at — not a measured result.</p>
+      </div>
+
+      <main>
+
+      <!-- ROOM 1 -->
+      <details class="room" open>
+        <summary><span class="room-no">1</span><span class="room-title" data-en="THE HONEST START" data-ja="正直なスタート">THE HONEST START</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <p data-en="A concept / design study drawn from the Founder's posters. No drive unit has been built, no prototype exists, no test or trial has been run. Every specification on this page is a design target the concept aims at — not a measured result." data-ja="これは創設者のポスターから描かれたコンセプト／デザインスタディです。ドライブユニットはまだ作られておらず、試作品も存在せず、テストや試験も行われていません。このページのすべての仕様は、コンセプトが目指す設計目標であり、測定された結果ではありません。">A concept / design study drawn from the Founder's posters. No drive unit has been built, no prototype exists, no test or trial has been run. Every specification on this page is a design target the concept aims at — not a measured result.</p>
+          <p data-en="Hydrogen in, electricity and water out — a fuel-cell drive unit conducted by a stacked-intelligence controller." data-ja="水素が入り、電気と水が出る — スタックド・インテリジェンス・コントローラーに指揮される燃料電池ドライブユニットです。">Hydrogen in, electricity and water out — a fuel-cell drive unit conducted by a stacked-intelligence controller.</p>
+        </div>
+      </details>
+
+      <!-- ROOM 2 -->
+      <details class="room">
+        <summary><span class="room-no">2</span><span class="room-title" data-en="THE BIG IDEA" data-ja="大きな考え">THE BIG IDEA</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <p data-en="The Q-HDU stores hydrogen in strong tanks and feeds it to a PEM fuel cell stack, which turns it into electricity. An AI orchestrator — the QCO — decides moment by moment how the fuel cell and the battery buffer share the work, so the motor gets smooth power, the stack is never strained, and braking energy is recovered instead of wasted. Its only exhaust is water." data-ja="Q-HDU は水素を丈夫なタンクに貯め、PEM 燃料電池スタックへ送り、電気に変えます。AI オーケストレーターである QCO が、燃料電池とバッテリーバッファーの仕事の分け方を刻一刻と決めます。そのためモーターは滑らかな力を受け、スタックに無理はかからず、ブレーキのエネルギーは捨てられずに回収されます。排出されるのは水だけです。">The Q-HDU stores hydrogen in strong tanks and feeds it to a PEM fuel cell stack, which turns it into electricity. An AI orchestrator — the QCO — decides moment by moment how the fuel cell and the battery buffer share the work, so the motor gets smooth power, the stack is never strained, and braking energy is recovered instead of wasted. Its only exhaust is water.</p>
+        </div>
+      </details>
+
+      <!-- ROOM 3 -->
+      <details class="room">
+        <summary><span class="room-no">3</span><span class="room-title" data-en="THE POSTER GALLERY" data-ja="ポスターギャラリー">THE POSTER GALLERY</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <p data-en="The Founder's four concept posters, shown large as artwork. Open each one to view it." data-ja="創設者の4枚のコンセプトポスターを、作品として大きく展示します。一枚ずつ開いてご覧ください。">The Founder's four concept posters, shown large as artwork. Open each one to view it.</p>
+
+          <details class="poster" open>
+            <summary><span class="room-title" data-en="Poster 1 — The Full Diagram (v1.0)" data-ja="ポスター1 — 全体図（v1.0）">Poster 1 — The Full Diagram (v1.0)</span><span class="chev">▾</span></summary>
+            <div class="poster-body">
+              <img class="poster-img" src="assets/img-01.jpg" width="1024" height="1536" alt="Q-HDU concept poster 1: the full diagram of the hydrogen drive unit" data-alt-en="Q-HDU concept poster 1: the full diagram of the hydrogen drive unit" data-alt-ja="Q-HDU コンセプトポスター1：水素ドライブユニットの全体図" />
+              <p class="caption" data-en="Every part of the drive unit on one board — hydrogen storage, PEM fuel cell stack, power electronics, the QCO conductor, safety interlocks, and the energy flow modes." data-ja="ドライブユニットのすべての部品を一枚のボードに — 水素貯蔵、PEM 燃料電池スタック、パワーエレクトロニクス、指揮者 QCO、安全インターロック、そしてエネルギーフローのモード。">Every part of the drive unit on one board — hydrogen storage, PEM fuel cell stack, power electronics, the QCO conductor, safety interlocks, and the energy flow modes.</p>
+            </div>
+          </details>
+
+          <details class="poster">
+            <summary><span class="room-title" data-en="Poster 2 — The Specifications Edition" data-ja="ポスター2 — 仕様エディション">Poster 2 — The Specifications Edition</span><span class="chev">▾</span></summary>
+            <div class="poster-body">
+              <img class="poster-img" src="assets/img-02.jpg" width="1100" height="733" loading="lazy" alt="Q-HDU concept poster 2: the drive unit side-on with its specification panel" data-alt-en="Q-HDU concept poster 2: the drive unit side-on with its specification panel" data-alt-ja="Q-HDU コンセプトポスター2：仕様パネルを添えたドライブユニットの側面図" />
+              <p class="caption" data-en="The drive unit drawn side-on with its specification panel — the design targets this concept aims at — and the three guardian intelligences of the QCO." data-ja="ドライブユニットを横から描き、仕様パネルを添えた一枚 — このコンセプトが目指す設計目標と、QCO の三つの守護知能。">The drive unit drawn side-on with its specification panel — the design targets this concept aims at — and the three guardian intelligences of the QCO.</p>
+            </div>
+          </details>
+
+          <details class="poster">
+            <summary><span class="room-title" data-en="Poster 3 — The 3D View" data-ja="ポスター3 — 3Dビュー">Poster 3 — The 3D View</span><span class="chev">▾</span></summary>
+            <div class="poster-body">
+              <img class="poster-img" src="assets/img-03.jpg" width="1100" height="733" loading="lazy" alt="Q-HDU concept poster 3: the drive unit in three dimensions" data-alt-en="Q-HDU concept poster 3: the drive unit in three dimensions" data-alt-ja="Q-HDU コンセプトポスター3：立体で描かれたドライブユニット" />
+              <p class="caption" data-en="The drive unit in three dimensions — tanks, stack, motor and buffer laid out as one machine." data-ja="ドライブユニットを立体で — タンク、スタック、モーター、バッファーが一つの機械として配置されています。">The drive unit in three dimensions — tanks, stack, motor and buffer laid out as one machine.</p>
+            </div>
+          </details>
+
+          <details class="poster">
+            <summary><span class="room-title" data-en="Poster 4 — The Glowing Variant" data-ja="ポスター4 — 光るバリアント">Poster 4 — The Glowing Variant</span><span class="chev">▾</span></summary>
+            <div class="poster-body">
+              <img class="poster-img" src="assets/img-04.jpg" width="1100" height="733" loading="lazy" alt="Q-HDU concept poster 4: the drive unit with its energy flows lit" data-alt-en="Q-HDU concept poster 4: the drive unit with its energy flows lit" data-alt-ja="Q-HDU コンセプトポスター4：エネルギーフローを光で示したドライブユニット" />
+              <p class="caption" data-en="The same architecture with its energy flows lit — hydrogen, electricity, and heat moving through the unit." data-ja="同じ構造のエネルギーフローを光で示した一枚 — 水素、電気、熱がユニットの中を流れます。">The same architecture with its energy flows lit — hydrogen, electricity, and heat moving through the unit.</p>
+            </div>
+          </details>
+        </div>
+      </details>
+
+      <!-- ROOM 4 -->
+      <details class="room">
+        <summary><span class="room-no">4</span><span class="room-title" data-en="THE HYDROGEN PATH" data-ja="水素の道">THE HYDROGEN PATH</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <ol class="path">
+            <li><span class="step-no">1</span><span class="step-text" data-en="Tanks — 700-bar Type IV composite hydrogen tanks" data-ja="タンク — 700バール Type IV 複合材水素タンク">Tanks — 700-bar Type IV composite hydrogen tanks</span></li>
+            <li><span class="step-no">2</span><span class="step-text" data-en="Regulator &amp; safety valves" data-ja="レギュレーターと安全弁">Regulator &amp; safety valves</span></li>
+            <li><span class="step-no">3</span><span class="step-text" data-en="Manifold and leak sensor grid" data-ja="マニホールドと漏れセンサーグリッド">Manifold and leak sensor grid</span></li>
+            <li><span class="step-no">4</span><span class="step-text" data-en="PEM fuel cell stack — hydrogen + air → electricity + heat + water" data-ja="PEM 燃料電池スタック — 水素＋空気 → 電気＋熱＋水">PEM fuel cell stack — hydrogen + air → electricity + heat + water</span></li>
+            <li><span class="step-no">5</span><span class="step-text" data-en="DC/DC converter" data-ja="DC/DC コンバーター">DC/DC converter</span></li>
+            <li><span class="step-no">6</span><span class="step-text" data-en="Inverter (SiC) on the 650V HV bus" data-ja="650V HV バス上のインバーター（SiC）">Inverter (SiC) on the 650V HV bus</span></li>
+            <li><span class="step-no">7</span><span class="step-text" data-en="PMSM electric motor" data-ja="PMSM 電動モーター">PMSM electric motor</span></li>
+            <li><span class="step-no">8</span><span class="step-text" data-en="Drive shaft → wheels" data-ja="ドライブシャフト → 車輪">Drive shaft → wheels</span></li>
+          </ol>
+          <div class="side-note">
+            <p data-en="Beside the path stand a 60 kWh battery buffer and supercapacitors, catching regenerative braking energy and helping in hard moments." data-ja="道のそばには 60 kWh のバッテリーバッファーとスーパーキャパシタが立ち、回生ブレーキのエネルギーを受け止め、厳しい場面で力を貸します。">Beside the path stand a 60 kWh battery buffer and supercapacitors, catching regenerative braking energy and helping in hard moments.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ROOM 5 -->
+      <details class="room">
+        <summary><span class="room-no">5</span><span class="room-title" data-en="THE CONDUCTOR" data-ja="指揮者">THE CONDUCTOR</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <p data-en="The QCO — QUENNE Control Orchestrator — conducts the whole unit. Its three working parts, as the posters name them:" data-ja="QCO（QUENNE コントロール・オーケストレーター）がユニット全体を指揮します。ポスターに名付けられた三つの働く部分：">The QCO — QUENNE Control Orchestrator — conducts the whole unit. Its three working parts, as the posters name them:</p>
+          <ul class="plain">
+            <li data-en="Stack MPC Controller" data-ja="スタック MPC コントローラー">Stack MPC Controller</li>
+            <li data-en="Energy Split Optimizer" data-ja="エネルギー分割オプティマイザー">Energy Split Optimizer</li>
+            <li data-en="Thermal AI Predictor" data-ja="熱 AI プレディクター">Thermal AI Predictor</li>
+          </ul>
+          <h3 class="sub" data-en="The three guardian intelligences" data-ja="三つの守護知能">The three guardian intelligences</h3>
+          <ul class="plain">
+            <li><span class="role-name">Michael</span> — <span data-en="Safety AI (protection &amp; isolation)" data-ja="安全 AI（保護と遮断）">Safety AI (protection &amp; isolation)</span></li>
+            <li><span class="role-name">Gabriel</span> — <span data-en="Optimization AI (efficiency &amp; economy)" data-ja="最適化 AI（効率と経済性）">Optimization AI (efficiency &amp; economy)</span></li>
+            <li><span class="role-name">Rafael</span> — <span data-en="Resilience AI (fault handling)" data-ja="回復 AI（障害対応）">Resilience AI (fault handling)</span></li>
+          </ul>
+          <div class="honest-note">
+            <p data-en="These are the concept's named design roles; no trained AI model exists yet." data-ja="これらはコンセプトに名付けられた設計上の役割です。訓練された AI モデルはまだ存在しません。">These are the concept's named design roles; no trained AI model exists yet.</p>
+          </div>
+        </div>
+      </details>
+
+      <!-- ROOM 6 -->
+      <details class="room">
+        <summary><span class="room-no">6</span><span class="room-title" data-en="SAFETY FIRST" data-ja="安全第一">SAFETY FIRST</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <p data-en="The interlocks, as designed:" data-ja="設計されたインターロック：">The interlocks, as designed:</p>
+          <ul class="plain">
+            <li data-en="Leak detection on a ppm sensor grid" data-ja="ppm センサーグリッドによる漏れ検知">Leak detection on a ppm sensor grid</li>
+            <li data-en="Triple H₂ sensors" data-ja="三重の H₂ センサー">Triple H₂ sensors</li>
+            <li data-en="Shutoff in under 50 ms (design figure)" data-ja="50 ミリ秒未満の遮断（設計値）">Shutoff in under 50 ms (design figure)</li>
+            <li data-en="HV cutoff and isolation" data-ja="高電圧の遮断と絶縁">HV cutoff and isolation</li>
+            <li data-en="Pressure monitoring" data-ja="圧力監視">Pressure monitoring</li>
+            <li data-en="Vent system" data-ja="ベントシステム（排出系）">Vent system</li>
+            <li data-en="Fire suppression" data-ja="消火システム">Fire suppression</li>
+          </ul>
+          <p data-en="Safety drawn first in the design — and untested, like the rest, until a real unit exists." data-ja="安全は設計の中で最初に描かれています — そして実物ができるまでは、他のすべてと同じく未試験です。">Safety drawn first in the design — and untested, like the rest, until a real unit exists.</p>
+        </div>
+      </details>
+
+      <!-- ROOM 7 -->
+      <details class="room">
+        <summary><span class="room-no">7</span><span class="room-title" data-en="ENERGY MODES" data-ja="エネルギーモード">ENERGY MODES</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <table class="modes">
+            <thead>
+              <tr>
+                <th data-en="Mode" data-ja="モード">Mode</th>
+                <th data-en="Fuel Cell" data-ja="燃料電池">Fuel Cell</th>
+                <th data-en="Battery" data-ja="バッテリー">Battery</th>
+                <th data-en="Aim" data-ja="目的">Aim</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mode-name" data-en="Idle" data-ja="アイドル">Idle</td>
+                <td data-en="Low" data-ja="低">Low</td>
+                <td data-en="Buffer" data-ja="バッファー">Buffer</td>
+                <td data-en="Preserve" data-ja="保持">Preserve</td>
+              </tr>
+              <tr>
+                <td class="mode-name" data-en="Acceleration" data-ja="加速">Acceleration</td>
+                <td data-en="Moderate" data-ja="中程度">Moderate</td>
+                <td data-en="Assist" data-ja="アシスト">Assist</td>
+                <td data-en="Power" data-ja="パワー">Power</td>
+              </tr>
+              <tr>
+                <td class="mode-name" data-en="Cruise" data-ja="巡航">Cruise</td>
+                <td data-en="Optimal" data-ja="最適">Optimal</td>
+                <td data-en="Neutral" data-ja="中立">Neutral</td>
+                <td data-en="Efficiency" data-ja="効率">Efficiency</td>
+              </tr>
+              <tr>
+                <td class="mode-name" data-en="Regen" data-ja="回生">Regen</td>
+                <td data-en="Idle" data-ja="アイドル">Idle</td>
+                <td data-en="Charge" data-ja="充電">Charge</td>
+                <td data-en="Recovery" data-ja="回収">Recovery</td>
+              </tr>
+              <tr>
+                <td class="mode-name" data-en="Climb" data-ja="登坂">Climb</td>
+                <td data-en="Balanced" data-ja="バランス">Balanced</td>
+                <td data-en="Assist" data-ja="アシスト">Assist</td>
+                <td data-en="Stability" data-ja="安定">Stability</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <!-- ROOM 8 -->
+      <details class="room">
+        <summary><span class="room-no">8</span><span class="room-title" data-en="THE SPECIFICATIONS — DESIGN TARGETS" data-ja="仕様 — 設計目標">THE SPECIFICATIONS — DESIGN TARGETS</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <div class="spec-grid">
+            <div class="spec">
+              <span class="big">800 km</span>
+              <span class="lbl" data-en="Range" data-ja="航続距離">Range</span>
+              <span class="tag" data-en="DESIGN TARGET" data-ja="設計目標">DESIGN TARGET</span>
+            </div>
+            <div class="spec">
+              <span class="big">5 min</span>
+              <span class="lbl" data-en="Refuel" data-ja="水素補給">Refuel</span>
+              <span class="tag" data-en="DESIGN TARGET" data-ja="設計目標">DESIGN TARGET</span>
+            </div>
+            <div class="spec">
+              <span class="big">200 kW</span>
+              <span class="lbl" data-en="Power" data-ja="出力">Power</span>
+              <span class="tag" data-en="DESIGN TARGET" data-ja="設計目標">DESIGN TARGET</span>
+            </div>
+            <div class="spec">
+              <span class="big">500 Nm</span>
+              <span class="lbl" data-en="Torque" data-ja="トルク">Torque</span>
+              <span class="tag" data-en="DESIGN TARGET" data-ja="設計目標">DESIGN TARGET</span>
+            </div>
+          </div>
+          <p data-en="Zero emissions (H₂O) — the concept's aim." data-ja="排出ゼロ（H₂O）— コンセプトの目指すところです。">Zero emissions (H₂O) — the concept's aim.</p>
+        </div>
+      </details>
+
+      <!-- ROOM 9 -->
+      <details class="room">
+        <summary><span class="room-no">9</span><span class="room-title" data-en="THE HONEST LEDGER" data-ja="正直な台帳">THE HONEST LEDGER</span><span class="chev">▾</span></summary>
+        <div class="room-body">
+          <h3 class="sub" data-en="What the concept aims at" data-ja="コンセプトが目指すもの">What the concept aims at</h3>
+          <ul class="plain">
+            <li data-en="The specifications and safety figures above, drawn from its posters." data-ja="上の仕様と安全の数値 — ポスターから描かれたものです。">The specifications and safety figures above, drawn from its posters.</li>
+          </ul>
+          <h3 class="sub" data-en="What stands today" data-ja="今日あるもの">What stands today</h3>
+          <ul class="plain">
+            <li data-en="Posters and design only — no unit built, no prototype, no bench test, no road test, no certification." data-ja="ポスターと設計のみ — 実物なし、試作品なし、ベンチテストなし、走行テストなし、認証なし。">Posters and design only — no unit built, no prototype, no bench test, no road test, no certification.</li>
+          </ul>
+          <p data-en="Powering the Future with Intelligent Hydrogen Mobility — the concept's promise, awaiting its first proof." data-ja="「インテリジェントな水素モビリティで未来を動かす」— コンセプトの約束は、最初の証明を待っています。">Powering the Future with Intelligent Hydrogen Mobility — the concept's promise, awaiting its first proof.</p>
+        </div>
+      </details>
+
+      </main>
+
+      <footer>
+        <p data-en="A concept / design study drawn from the Founder's posters. No drive unit has been built, no prototype exists, no test or trial has been run. Every specification on this page is a design target the concept aims at — not a measured result." data-ja="これは創設者のポスターから描かれたコンセプト／デザインスタディです。ドライブユニットはまだ作られておらず、試作品も存在せず、テストや試験も行われていません。このページのすべての仕様は、コンセプトが目指す設計目標であり、測定された結果ではありません。">A concept / design study drawn from the Founder's posters. No drive unit has been built, no prototype exists, no test or trial has been run. Every specification on this page is a design target the concept aims at — not a measured result.</p>
+        <p class="founder" data-en="QUENNE Initiative — Founder: Nicolas E. Santiago" data-ja="QUENNE イニシアティブ — 創設者：ニコラス E. サンティアゴ">QUENNE Initiative — Founder: Nicolas E. Santiago</p>
+        <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        var KEY = 'quenne-lang';
+        var btnEn = document.getElementById('btn-en');
+        var btnJa = document.getElementById('btn-ja');
+
+        function readSaved() {
+          try {
+            var v = window.localStorage.getItem(KEY);
+            if (v === 'ja' || v === 'en') { return v; }
+          } catch (e) {}
+          return 'en';
+        }
+
+        function save(lang) {
+          try { window.localStorage.setItem(KEY, lang); } catch (e) {}
+        }
+
+        function apply(lang) {
+          var nodes = document.querySelectorAll('[data-en]');
+          var i, el, val;
+          for (i = 0; i < nodes.length; i++) {
+            el = nodes[i];
+            val = el.getAttribute(lang === 'ja' ? 'data-ja' : 'data-en');
+            if (val !== null) { el.textContent = val; }
+          }
+          var imgs = document.querySelectorAll('[data-alt-en]');
+          for (i = 0; i < imgs.length; i++) {
+            el = imgs[i];
+            val = el.getAttribute(lang === 'ja' ? 'data-alt-ja' : 'data-alt-en');
+            if (val !== null) { el.setAttribute('alt', val); }
+          }
+          document.documentElement.setAttribute('lang', lang === 'ja' ? 'ja' : 'en');
+          if (lang === 'ja') {
+            btnJa.className = 'active';
+            btnEn.className = '';
+          } else {
+            btnEn.className = 'active';
+            btnJa.className = '';
+          }
+          btnEn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+          btnJa.setAttribute('aria-pressed', lang === 'ja' ? 'true' : 'false');
+        }
+
+        function choose(lang) {
+          save(lang);
+          apply(lang);
+        }
+
+        btnEn.addEventListener('click', function () { choose('en'); });
+        btnJa.addEventListener('click', function () { choose('ja'); });
+
+        apply(readSaved());
+      })();
+    </script>
+  </body>
+</html>
