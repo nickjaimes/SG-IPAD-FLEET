@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>QUENNE Hydrogen Fleet Command Center</title>
+<style>
+  :root{
+    --navy:#050b18;
+    --navy2:#0a1730;
+    --navy3:#0e2044;
+    --gold:#d9a92c;
+    --gold-bright:#f2c94c;
+    --ink:#eef1f8;
+    --muted:#aebbd2;
+    --line:rgba(217,169,44,.45);
+    --line-soft:rgba(217,169,44,.22);
+    --red:#e2574c;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--navy);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,Roboto,Helvetica,Arial,sans-serif;
+    font-size:18px;
+    line-height:1.65;
+    min-height:100vh;
+    padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px 40px}
+
+  /* ---------- Header ---------- */
+  header{
+    border-bottom:2px solid var(--line);
+    background:#081226;
+    padding:26px 18px 20px;
+  }
+  .head-inner{max-width:1080px;margin:0 auto}
+  .head-top{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;justify-content:space-between}
+  h1{
+    font-size:32px;line-height:1.25;font-weight:800;letter-spacing:.5px;
+    color:var(--gold-bright);max-width:640px;
+  }
+  .subtitle{color:var(--muted);font-size:18px;margin-top:6px;max-width:640px}
+  .head-controls{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:4px}
+  .lang-switch{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+  .lang-switch button{
+    appearance:none;border:0;cursor:pointer;min-height:44px;min-width:64px;
+    padding:10px 18px;font-size:17px;font-weight:700;
+    background:var(--navy2);color:var(--muted);font-family:inherit;
+  }
+  .lang-switch button.active{background:var(--gold);color:#14100a}
+  .guardian-pill{
+    display:inline-flex;align-items:center;min-height:44px;
+    background:#ffd21f;color:#191204;font-weight:800;font-size:16px;
+    padding:10px 18px;border-radius:999px;text-decoration:none;
+    border:1px solid #a8870d;letter-spacing:.3px;white-space:nowrap;
+  }
+  .guardian-pill:active{opacity:.85}
+
+  /* ---------- Honest banner ---------- */
+  .honest-banner{
+    margin:22px 0 6px;border:2px solid var(--gold);border-radius:12px;
+    background:var(--navy2);padding:18px 20px;
+  }
+  .honest-banner .banner-label{
+    color:var(--gold-bright);font-weight:800;font-size:16px;letter-spacing:2px;margin-bottom:6px;
+  }
+  .honest-banner p{font-size:19px;font-weight:600}
+
+  /* ---------- Accordion rooms ---------- */
+  .room{
+    border:1px solid var(--line-soft);border-radius:12px;
+    background:var(--navy2);margin-top:18px;overflow:hidden;
+  }
+  .room-head{
+    width:100%;appearance:none;border:0;cursor:pointer;text-align:left;
+    background:var(--navy3);color:var(--ink);font-family:inherit;
+    display:flex;align-items:center;gap:14px;
+    padding:18px 20px;min-height:60px;
+  }
+  .room-head .room-num{
+    flex:0 0 auto;width:40px;height:40px;border-radius:50%;
+    border:2px solid var(--gold);color:var(--gold-bright);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:18px;
+  }
+  .room-head .room-title{font-size:22px;font-weight:800;letter-spacing:.6px;flex:1 1 auto}
+  .room-head .chev{
+    flex:0 0 auto;color:var(--gold-bright);font-size:22px;line-height:1;
+    transition:transform .25s ease;
+  }
+  .room.open > .room-head .chev{transform:rotate(180deg)}
+  .room-body{display:none;padding:22px 20px 26px}
+  .room.open > .room-body{display:block}
+  .sub-room.open > .room-head .chev{transform:rotate(180deg)}
+  .sub-room.open > .room-body{display:block}
+  .room-body p{margin-bottom:14px}
+  .room-body p:last-child{margin-bottom:0}
+  .motto{
+    border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft);
+    padding:14px 6px;text-align:center;color:var(--gold-bright);
+    font-size:21px;font-weight:800;letter-spacing:.4px;margin-top:18px;
+  }
+
+  /* ---------- Nested gallery rooms ---------- */
+  .sub-room{border:1px solid var(--line-soft);border-radius:10px;background:#081226;margin-top:16px;overflow:hidden}
+  .sub-room .room-head{background:#0a1a38;padding:14px 18px;min-height:52px}
+  .sub-room .room-head .room-title{font-size:20px}
+  .sub-room .room-body{padding:18px}
+  figure.poster{margin:0}
+  figure.poster img{
+    display:block;width:100%;height:auto;border-radius:8px;
+    border:1px solid var(--line-soft);background:#02060f;
+  }
+  figcaption{margin-top:14px;font-size:18px;color:var(--ink)}
+
+  /* ---------- Panel grids ---------- */
+  .grid{display:grid;grid-template-columns:1fr;gap:14px;margin-top:6px}
+  @media (min-width:680px){.grid{grid-template-columns:1fr 1fr}}
+  .panel{
+    background:#081226;border:1px solid var(--line-soft);border-radius:10px;
+    padding:16px 18px;
+  }
+  .panel h3{color:var(--gold-bright);font-size:20px;font-weight:800;margin-bottom:4px}
+  .panel p{color:var(--ink);margin:0}
+  .panel .role{color:var(--muted);font-size:17px;font-weight:600;margin-bottom:6px}
+
+  .note{
+    margin-top:18px;border:1px dashed var(--line);border-radius:10px;
+    padding:14px 18px;color:var(--muted);font-size:17px;background:#081226;
+  }
+  .note strong{color:var(--gold-bright)}
+
+  h3.section-line{
+    color:var(--gold-bright);font-size:21px;font-weight:800;
+    margin:24px 0 12px;letter-spacing:.4px;
+  }
+  h3.section-line:first-child{margin-top:0}
+
+  /* ---------- Ledger lists ---------- */
+  .ledger-list{list-style:none;margin:6px 0 4px}
+  .ledger-list li{
+    padding:10px 0 10px 30px;position:relative;border-bottom:1px solid rgba(217,169,44,.12);
+  }
+  .ledger-list li:last-child{border-bottom:0}
+  .ledger-list li:before{
+    content:"";position:absolute;left:4px;top:20px;width:10px;height:10px;
+    border-radius:50%;background:var(--gold);
+  }
+  .ledger-list.today li:before{background:var(--red)}
+
+  /* ---------- Footer ---------- */
+  footer{
+    margin-top:34px;border-top:2px solid var(--line);
+    padding:24px 4px 10px;text-align:center;
+  }
+  footer .foot-honest{font-size:17px;color:var(--muted);max-width:760px;margin:0 auto 16px}
+  footer .foot-name{font-size:19px;font-weight:700;color:var(--ink);margin-bottom:18px}
+  footer .guardian-pill{margin-bottom:8px}
+
+  @media (min-width:900px){
+    body{font-size:19px}
+    h1{font-size:40px}
+    .room-head .room-title{font-size:24px}
+  }
+  @media (max-width:480px){
+    h1{font-size:27px}
+    .head-top{flex-direction:column}
+    .room-body{padding:18px 16px 22px}
+    .room-head{padding:16px}
+    .room-head .room-title{font-size:20px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .room-head .chev{transition:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-inner">
+    <div class="head-top">
+      <div>
+        <h1 data-t="title">QUENNE Hydrogen Fleet Command Center</h1>
+        <p class="subtitle" data-t="subtitle">A concept design study drawn from the Founder's own posters.</p>
+      </div>
+      <div class="head-controls">
+        <div class="lang-switch" role="group" aria-label="Language">
+          <button type="button" id="btn-en" class="active">EN</button>
+          <button type="button" id="btn-ja">日本語</button>
+        </div>
+        <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="honest-banner">
+    <div class="banner-label" data-t="bannerLabel">HONEST STANDING</div>
+    <p data-t="honest">A concept / design study drawn from the Founder's posters. No command center operates, no fleet is connected, and every screen shown is concept art. Nothing on this page is a live system.</p>
+  </div>
+
+  <!-- ROOM 1 : THE HONEST START -->
+  <section class="room open">
+    <button type="button" class="room-head" aria-expanded="true">
+      <span class="room-num">1</span>
+      <span class="room-title" data-t="r1title">THE HONEST START</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="room-body">
+      <p data-t="honest">A concept / design study drawn from the Founder's posters. No command center operates, no fleet is connected, and every screen shown is concept art. Nothing on this page is a live system.</p>
+      <p data-t="r1line">One room that watches a whole hydrogen fleet — every vehicle's health, every station's hydrogen, every alert — and plans ahead instead of reacting late.</p>
+    </div>
+  </section>
+
+  <!-- ROOM 2 : THE BIG IDEA -->
+  <section class="room">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">2</span>
+      <span class="room-title" data-t="r2title">THE BIG IDEA</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="room-body">
+      <p data-t="r2p1">A fleet of hydrogen vehicles only works if someone sees the whole picture at once: which vehicles need hydrogen, which need maintenance before they break, and which station queue is growing.</p>
+      <p data-t="r2p2">The Command Center is the concept's answer — a watch wall of live panels and an AI stack that optimizes the fleet's day.</p>
+      <div class="motto" data-t="motto">Centralized Intelligence &amp; Clean Mobility Management.</div>
+    </div>
+  </section>
+
+  <!-- ROOM 3 : THE POSTER GALLERY -->
+  <section class="room">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">3</span>
+      <span class="room-title" data-t="r3title">THE POSTER GALLERY</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="room-body">
+      <p data-t="r3intro">The Founder's concept posters, shown as artwork. Open each room to see one poster, large.</p>
+
+      <div class="sub-room open">
+        <button type="button" class="room-head" aria-expanded="true">
+          <span class="room-title" data-t="p1title">Poster 1 — “The Command Center”</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="room-body">
+          <figure class="poster">
+            <img src="assets/img-01.jpg" data-talt="p1alt" alt="Concept poster: the QUENNE Hydrogen Fleet Command Center watch wall over a night city, with operators at their desks below">
+            <figcaption data-t="p1cap">The watch wall over a night city — fleet overview, vehicle status, hydrogen grid, queue optimizer, safety alerts, and response teams, with the operators at their desks below.</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="sub-room">
+        <button type="button" class="room-head" aria-expanded="false">
+          <span class="room-title" data-t="p2title">Poster 2 — “Fleet AI Optimization Architecture”</span>
+          <span class="chev">▾</span>
+        </button>
+        <div class="room-body">
+          <figure class="poster">
+            <img src="assets/img-02.jpg" data-talt="p2alt" alt="Concept poster: the Fleet AI Optimization Architecture — the guardian intelligences, mission intelligence modules, and command rooms">
+            <figcaption data-t="p2cap">The brain of the room — the three guardian intelligences, the mission intelligence modules, and the command rooms they serve.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM 4 : THE WATCH WALL -->
+  <section class="room">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">4</span>
+      <span class="room-title" data-t="r4title">THE WATCH WALL</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="room-body">
+      <p data-t="r4intro">The panels as the posters draw them — each one with a single job.</p>
+      <div class="grid">
+        <div class="panel"><h3 data-t="w1n">Fleet Overview</h3><p data-t="w1d">The whole fleet at a glance.</p></div>
+        <div class="panel"><h3 data-t="w2n">Vehicle Status</h3><p data-t="w2d">Each vehicle's hydrogen level and state.</p></div>
+        <div class="panel"><h3 data-t="w3n">Hydrogen Grid</h3><p data-t="w3d">Station levels across the city.</p></div>
+        <div class="panel"><h3 data-t="w4n">Queue Optimizer</h3><p data-t="w4d">Sending vehicles to the shortest filling queue.</p></div>
+        <div class="panel"><h3 data-t="w5n">Safety Alerts</h3><p data-t="w5d">Leaks, isolation triggers, high temperature — raised the moment they appear.</p></div>
+        <div class="panel"><h3 data-t="w6n">Maintenance Predictive</h3><p data-t="w6d">Warning before a part fails.</p></div>
+        <div class="panel"><h3 data-t="w7n">Response Teams</h3><p data-t="w7d">People dispatched from the room.</p></div>
+        <div class="panel"><h3 data-t="w8n">Fleet Analytics</h3><p data-t="w8d">The fleet's patterns over time.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM 5 : THE THREE GUARDIANS -->
+  <section class="room">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">5</span>
+      <span class="room-title" data-t="r5title">THE THREE GUARDIANS</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="room-body">
+      <p data-t="r5intro">TRIAD AI, as the posters name them — three guardian intelligences, each with its own watch.</p>
+      <div class="grid">
+        <div class="panel">
+          <h3 data-t="g1n">Michael</h3>
+          <p class="role" data-t="g1r">Safety AI — resilience &amp; protection</p>
+          <p data-t="g1d">Michael's work is protection: watching for leaks and dangers, and moving first to keep people and vehicles safe.</p>
+        </div>
+        <div class="panel">
+          <h3 data-t="g2n">Gabriel</h3>
+          <p class="role" data-t="g2r">Efficiency AI — optimization</p>
+          <p data-t="g2d">Gabriel's work is efficiency: planning routes, queues, and hydrogen use so no vehicle waits and no hydrogen is wasted.</p>
+        </div>
+        <div class="panel">
+          <h3 data-t="g3n">Rafael</h3>
+          <p class="role" data-t="g3r">Resilience AI — maintenance &amp; scheduling</p>
+          <p data-t="g3d">Rafael's work is resilience: watching each vehicle's health, warning before a part fails, and scheduling repairs so the fleet keeps moving.</p>
+        </div>
+      </div>
+      <div class="note"><strong data-t="notelabel">Honest note:</strong> <span data-t="gnote">these are the concept's named design roles; no trained TRIAD model exists yet.</span></div>
+    </div>
+  </section>
+
+  <!-- ROOM 6 : MISSION INTELLIGENCE -->
+  <section class="room">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">6</span>
+      <span class="room-title" data-t="r6title">MISSION INTELLIGENCE</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="room-body">
+      <p data-t="r6intro">The planning modules as the posters name them — the layer that plans the fleet's day before the day begins.</p>
+      <div class="grid">
+        <div class="panel"><h3 data-t="m1n">Route Prediction</h3><p data-t="m1d">Reading the roads ahead so each vehicle takes the right way.</p></div>
+        <div class="panel"><h3 data-t="m2n">Load Forecast</h3><p data-t="m2d">Estimating how much hydrogen the fleet will need, and when.</p></div>
+        <div class="panel"><h3 data-t="m3n">Optimization Maintenance</h3><p data-t="m3d">Timing repairs so vehicles are serviced at the best moment, not the worst.</p></div>
+        <div class="panel"><h3 data-t="m4n">Queue Scheduling</h3><p data-t="m4d">Booking each vehicle's place at the filling station before it arrives.</p></div>
+      </div>
+
+      <h3 class="section-line" data-t="hubtitle">The H2 Filling Schedule Hub</h3>
+      <p data-t="hubline">Where vehicles, hydrogen supply, and traffic meet — so filling is planned, not improvised.</p>
+
+      <h3 class="section-line" data-t="cmdtitle">The command rooms around them</h3>
+      <div class="grid">
+        <div class="panel"><h3 data-t="c1n">Live Vehicle Monitoring</h3><p data-t="c1d">Every vehicle watched as it moves.</p></div>
+        <div class="panel"><h3 data-t="c2n">H2 Grid Optimization</h3><p data-t="c2d">Balancing hydrogen across the city's stations.</p></div>
+        <div class="panel"><h3 data-t="c3n">Incident Management</h3><p data-t="c3d">When something goes wrong, the response is organized here.</p></div>
+        <div class="panel"><h3 data-t="c4n">Environmental Reporting (CO2 saved)</h3><p data-t="c4d">Counting the CO2 the fleet saves, in the open.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM 7 : THE HONEST LEDGER -->
+  <section class="room">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">7</span>
+      <span class="room-title" data-t="r7title">THE HONEST LEDGER</span>
+      <span class="chev">▾</span>
+    </button>
+    <div class="room-body">
+      <h3 class="section-line" data-t="lA">What the concept draws</h3>
+      <ul class="ledger-list">
+        <li data-t="lA1">A working command center over a connected hydrogen fleet.</li>
+        <li data-t="lA2">The watch wall panels — overview, status, grid, queues, alerts, maintenance, response, and analytics.</li>
+        <li data-t="lA3">The three guardians of TRIAD AI, and the mission intelligence modules planning each day.</li>
+      </ul>
+      <h3 class="section-line" data-t="lB">What stands today</h3>
+      <ul class="ledger-list today">
+        <li data-t="lB1">Posters and design only.</li>
+        <li data-t="lB2">No command center operates.</li>
+        <li data-t="lB3">No vehicle or station is connected.</li>
+        <li data-t="lB4">No alert has ever been raised by it, because it does not exist yet as a system.</li>
+      </ul>
+      <div class="motto" data-t="closing">Centralized Intelligence &amp; Clean Mobility Management — the concept's promise, awaiting its first proof.</div>
+    </div>
+  </section>
+
+  <footer>
+    <p class="foot-honest" data-t="honest">A concept / design study drawn from the Founder's posters. No command center operates, no fleet is connected, and every screen shown is concept art. Nothing on this page is a live system.</p>
+    <p class="foot-name" data-t="footname">QUENNE Initiative — Founder: Nicolas E. Santiago</p>
+    <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- Accordion ---------- */
+  var heads = document.querySelectorAll(".room-head");
+  var i;
+  function toggle(headEl){
+    var room = headEl.parentNode;
+    var open = room.className.indexOf("open") !== -1;
+    if(open){
+      room.className = room.className.replace(/\s*open/g, "");
+      headEl.setAttribute("aria-expanded", "false");
+    }else{
+      room.className = room.className + " open";
+      headEl.setAttribute("aria-expanded", "true");
+    }
+  }
+  for(i = 0; i < heads.length; i++){
+    (function(h){
+      h.addEventListener("click", function(){ toggle(h); });
+    })(heads[i]);
+  }
+
+  /* ---------- Language ---------- */
+  var STRINGS = {
+    en: {
+      title: "QUENNE Hydrogen Fleet Command Center",
+      subtitle: "A concept design study drawn from the Founder's own posters.",
+      bannerLabel: "HONEST STANDING",
+      honest: "A concept / design study drawn from the Founder's posters. No command center operates, no fleet is connected, and every screen shown is concept art. Nothing on this page is a live system.",
+      r1title: "THE HONEST START",
+      r1line: "One room that watches a whole hydrogen fleet — every vehicle's health, every station's hydrogen, every alert — and plans ahead instead of reacting late.",
+      r2title: "THE BIG IDEA",
+      r2p1: "A fleet of hydrogen vehicles only works if someone sees the whole picture at once: which vehicles need hydrogen, which need maintenance before they break, and which station queue is growing.",
+      r2p2: "The Command Center is the concept's answer — a watch wall of live panels and an AI stack that optimizes the fleet's day.",
+      motto: "Centralized Intelligence & Clean Mobility Management.",
+      r3title: "THE POSTER GALLERY",
+      r3intro: "The Founder's concept posters, shown as artwork. Open each room to see one poster, large.",
+      p1title: "Poster 1 — “The Command Center”",
+      p1alt: "Concept poster: the QUENNE Hydrogen Fleet Command Center watch wall over a night city, with operators at their desks below",
+      p1cap: "The watch wall over a night city — fleet overview, vehicle status, hydrogen grid, queue optimizer, safety alerts, and response teams, with the operators at their desks below.",
+      p2title: "Poster 2 — “Fleet AI Optimization Architecture”",
+      p2alt: "Concept poster: the Fleet AI Optimization Architecture — the guardian intelligences, mission intelligence modules, and command rooms",
+      p2cap: "The brain of the room — the three guardian intelligences, the mission intelligence modules, and the command rooms they serve.",
+      r4title: "THE WATCH WALL",
+      r4intro: "The panels as the posters draw them — each one with a single job.",
+      w1n: "Fleet Overview", w1d: "The whole fleet at a glance.",
+      w2n: "Vehicle Status", w2d: "Each vehicle's hydrogen level and state.",
+      w3n: "Hydrogen Grid", w3d: "Station levels across the city.",
+      w4n: "Queue Optimizer", w4d: "Sending vehicles to the shortest filling queue.",
+      w5n: "Safety Alerts", w5d: "Leaks, isolation triggers, high temperature — raised the moment they appear.",
+      w6n: "Maintenance Predictive", w6d: "Warning before a part fails.",
+      w7n: "Response Teams", w7d: "People dispatched from the room.",
+      w8n: "Fleet Analytics", w8d: "The fleet's patterns over time.",
+      r5title: "THE THREE GUARDIANS",
+      r5intro: "TRIAD AI, as the posters name them — three guardian intelligences, each with its own watch.",
+      g1n: "Michael", g1r: "Safety AI — resilience & protection",
+      g1d: "Michael's work is protection: watching for leaks and dangers, and moving first to keep people and vehicles safe.",
+      g2n: "Gabriel", g2r: "Efficiency AI — optimization",
+      g2d: "Gabriel's work is efficiency: planning routes, queues, and hydrogen use so no vehicle waits and no hydrogen is wasted.",
+      g3n: "Rafael", g3r: "Resilience AI — maintenance & scheduling",
+      g3d: "Rafael's work is resilience: watching each vehicle's health, warning before a part fails, and scheduling repairs so the fleet keeps moving.",
+      notelabel: "Honest note:",
+      gnote: "these are the concept's named design roles; no trained TRIAD model exists yet.",
+      r6title: "MISSION INTELLIGENCE",
+      r6intro: "The planning modules as the posters name them — the layer that plans the fleet's day before the day begins.",
+      m1n: "Route Prediction", m1d: "Reading the roads ahead so each vehicle takes the right way.",
+      m2n: "Load Forecast", m2d: "Estimating how much hydrogen the fleet will need, and when.",
+      m3n: "Optimization Maintenance", m3d: "Timing repairs so vehicles are serviced at the best moment, not the worst.",
+      m4n: "Queue Scheduling", m4d: "Booking each vehicle's place at the filling station before it arrives.",
+      hubtitle: "The H2 Filling Schedule Hub",
+      hubline: "Where vehicles, hydrogen supply, and traffic meet — so filling is planned, not improvised.",
+      cmdtitle: "The command rooms around them",
+      c1n: "Live Vehicle Monitoring", c1d: "Every vehicle watched as it moves.",
+      c2n: "H2 Grid Optimization", c2d: "Balancing hydrogen across the city's stations.",
+      c3n: "Incident Management", c3d: "When something goes wrong, the response is organized here.",
+      c4n: "Environmental Reporting (CO2 saved)", c4d: "Counting the CO2 the fleet saves, in the open.",
+      r7title: "THE HONEST LEDGER",
+      lA: "What the concept draws",
+      lA1: "A working command center over a connected hydrogen fleet.",
+      lA2: "The watch wall panels — overview, status, grid, queues, alerts, maintenance, response, and analytics.",
+      lA3: "The three guardians of TRIAD AI, and the mission intelligence modules planning each day.",
+      lB: "What stands today",
+      lB1: "Posters and design only.",
+      lB2: "No command center operates.",
+      lB3: "No vehicle or station is connected.",
+      lB4: "No alert has ever been raised by it, because it does not exist yet as a system.",
+      closing: "Centralized Intelligence & Clean Mobility Management — the concept's promise, awaiting its first proof.",
+      footname: "QUENNE Initiative — Founder: Nicolas E. Santiago"
+    },
+    ja: {
+      title: "QUENNE 水素フリート・コマンドセンター",
+      subtitle: "創設者自身のポスターから生まれた、コンセプト・デザインスタディです。",
+      bannerLabel: "正直な現状",
+      honest: "創設者のポスターから生まれたコンセプト／デザインスタディです。コマンドセンターは稼働しておらず、接続されたフリートは存在せず、表示される画面はすべてコンセプトアートです。このページにあるものは、いずれも実働システムではありません。",
+      r1title: "正直なスタート",
+      r1line: "水素フリート全体を見守る一つの部屋 ― すべての車両の状態、すべてのステーションの水素、すべてのアラートを見守り ― 後手に回るのではなく、先を見て計画します。",
+      r2title: "大きな考え",
+      r2p1: "水素車両のフリートは、全体像を一度に見渡す者がいてこそ成り立ちます。どの車両が水素を必要とし、どの車両が故障の前に整備を必要とし、どのステーションの待ち列が伸びているか。",
+      r2p2: "コマンドセンターは、その問いに対するコンセプトの答えです。ライブパネルのウォッチウォールと、フリートの一日を最適化するAIスタックです。",
+      motto: "集中知能とクリーン・モビリティ管理。",
+      r3title: "ポスターギャラリー",
+      r3intro: "創設者のコンセプトポスターを、作品として展示します。各部屋を開くと、ポスターが1枚ずつ大きく表示されます。",
+      p1title: "ポスター1 ―「ザ・コマンドセンター」",
+      p1alt: "コンセプトポスター：夜の街を見下ろすQUENNE水素フリート・コマンドセンターのウォッチウォールと、下のデスクに向かうオペレーターたち",
+      p1cap: "夜の街を見下ろすウォッチウォール ― フリート概要、車両ステータス、水素グリッド、キュー・オプティマイザー、安全アラート、対応チーム。そして下には、デスクに向かうオペレーターたち。",
+      p2title: "ポスター2 ―「フリートAI最適化アーキテクチャ」",
+      p2alt: "コンセプトポスター：フリートAI最適化アーキテクチャ ― 守護インテリジェンス、ミッション・インテリジェンスのモジュール群、コマンドルーム",
+      p2cap: "部屋の頭脳 ― 3つの守護インテリジェンス、ミッション・インテリジェンスのモジュール群、そしてそれらが支えるコマンドルーム。",
+      r4title: "ウォッチウォール",
+      r4intro: "ポスターに描かれたパネル ― それぞれに一つの役割があります。",
+      w1n: "フリート概要", w1d: "フリート全体を一目で。",
+      w2n: "車両ステータス", w2d: "各車両の水素残量と状態。",
+      w3n: "水素グリッド", w3d: "街全体のステーションの残量。",
+      w4n: "キュー・オプティマイザー", w4d: "車両を最も短い充填待ち列へ送る。",
+      w5n: "安全アラート", w5d: "漏れ、遮断トリガー、高温 ― 発生した瞬間に知らせる。",
+      w6n: "予知保全", w6d: "部品が故障する前に警告する。",
+      w7n: "対応チーム", w7d: "この部屋から派遣される人々。",
+      w8n: "フリート分析", w8d: "時間とともに見えるフリートの傾向。",
+      r5title: "3人の守護者",
+      r5intro: "ポスターが名づけたTRIAD AI ― それぞれの見張り役を持つ、3つの守護インテリジェンスです。",
+      g1n: "ミカエル", g1r: "安全AI ― 回復力と保護",
+      g1d: "ミカエルの仕事は守ることです。漏れや危険を見張り、人と車両の安全のために真っ先に動きます。",
+      g2n: "ガブリエル", g2r: "効率AI ― 最適化",
+      g2d: "ガブリエルの仕事は効率化です。ルート、待ち列、水素の使い方を計画し、車両を待たせず、水素を無駄にしません。",
+      g3n: "ラファエル", g3r: "回復力AI ― 保全とスケジューリング",
+      g3d: "ラファエルの仕事は回復力です。各車両の健康を見守り、部品が故障する前に警告し、修理の予定を組んでフリートを走らせ続けます。",
+      notelabel: "正直な注記：",
+      gnote: "これらはコンセプトに名づけられた設計上の役割です。訓練済みのTRIADモデルは、まだ存在しません。",
+      r6title: "ミッション・インテリジェンス",
+      r6intro: "ポスターが名づけた計画モジュール ― 一日が始まる前に、フリートの一日を計画する層です。",
+      m1n: "ルート予測", m1d: "前方の道路を読み、各車両が正しい道を選べるようにする。",
+      m2n: "需要予測", m2d: "フリートがいつ、どれだけの水素を必要とするかを見積もる。",
+      m3n: "最適化保全", m3d: "最悪のタイミングではなく、最良のタイミングで修理を行う。",
+      m4n: "キュー・スケジューリング", m4d: "車両が到着する前に、充填ステーションでの順番を予約する。",
+      hubtitle: "H2充填スケジュール・ハブ",
+      hubline: "車両、水素の供給、交通が出会う場所 ― 充填は行き当たりばったりではなく、計画的に行われます。",
+      cmdtitle: "それらを取り囲むコマンドルーム",
+      c1n: "ライブ車両モニタリング", c1d: "走行中のすべての車両を見守る。",
+      c2n: "H2グリッド最適化", c2d: "街のステーション全体で水素のバランスを取る。",
+      c3n: "インシデント管理", c3d: "何か起きたとき、対応はここで組織される。",
+      c4n: "環境レポート（CO2削減量）", c4d: "フリートが削減したCO2を、公開の形で数える。",
+      r7title: "正直な台帳",
+      lA: "コンセプトが描くもの",
+      lA1: "接続された水素フリートの上に立つ、稼働するコマンドセンター。",
+      lA2: "ウォッチウォールのパネル ― 概要、ステータス、グリッド、待ち列、アラート、保全、対応、分析。",
+      lA3: "TRIAD AIの3人の守護者と、毎日を計画するミッション・インテリジェンスのモジュール。",
+      lB: "今日、実際に存在するもの",
+      lB1: "ポスターとデザインのみ。",
+      lB2: "コマンドセンターは稼働していません。",
+      lB3: "接続された車両もステーションもありません。",
+      lB4: "アラートが発せられたことは一度もありません。システムとして、まだ存在しないからです。",
+      closing: "集中知能とクリーン・モビリティ管理 ― それはコンセプトの約束であり、最初の証明を待っています。",
+      footname: "QUENNEイニシアチブ ― 創設者：ニコラス・E・サンティアゴ"
+    }
+  };
+
+  var btnEn = document.getElementById("btn-en");
+  var btnJa = document.getElementById("btn-ja");
+
+  function applyLang(lang){
+    if(lang !== "ja"){ lang = "en"; }
+    var dict = STRINGS[lang];
+    var els = document.querySelectorAll("[data-t]");
+    var k, key, el;
+    for(k = 0; k < els.length; k++){
+      el = els[k];
+      key = el.getAttribute("data-t");
+      if(dict[key] !== undefined){ el.textContent = dict[key]; }
+    }
+    var alts = document.querySelectorAll("[data-talt]");
+    for(k = 0; k < alts.length; k++){
+      el = alts[k];
+      key = el.getAttribute("data-talt");
+      if(dict[key] !== undefined){ el.setAttribute("alt", dict[key]); }
+    }
+    document.documentElement.setAttribute("lang", lang === "ja" ? "ja" : "en");
+    btnEn.className = (lang === "en") ? "active" : "";
+    btnJa.className = (lang === "ja") ? "active" : "";
+    try{ window.localStorage.setItem("quenne-lang", lang); }catch(e){}
+  }
+
+  btnEn.addEventListener("click", function(){ applyLang("en"); });
+  btnJa.addEventListener("click", function(){ applyLang("ja"); });
+
+  var saved = "en";
+  try{
+    var v = window.localStorage.getItem("quenne-lang");
+    if(v === "ja" || v === "en"){ saved = v; }
+  }catch(e){}
+  if(saved !== "en"){ applyLang(saved); }
+})();
+</script>
+</body>
+</html>
