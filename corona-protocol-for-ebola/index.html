@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>CORONA PROTOCOL FOR EBOLA</title>
+<style>
+  * { box-sizing: border-box; }
+  :root{
+    --navy:#081226;
+    --navy2:#0c1c3d;
+    --panel:#10234a;
+    --panel2:#0e2044;
+    --gold:#d9a92c;
+    --gold-soft:#e8c766;
+    --ink:#f4ecd9;
+    --muted:#c7cfe0;
+    --banner-bg:#33121c;
+    --yellow:#ffd21f;
+  }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:var(--navy);
+    color:var(--ink);
+    font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size:19px;
+    line-height:1.65;
+    overflow-wrap:break-word;
+    word-wrap:break-word;
+    -webkit-text-size-adjust:100%;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap{ max-width:980px; margin:0 auto; padding:18px 16px 40px; }
+
+  /* ---------- language visibility ---------- */
+  .ja{ display:none; }
+  body.lang-ja .en{ display:none; }
+  body.lang-ja .ja{ display:block; }
+  body.lang-ja span.ja, body.lang-ja a.ja{ display:inline; }
+  body.lang-ja li.ja{ display:list-item; }
+
+  /* ---------- header ---------- */
+  .guardian-row{ margin:4px 0 18px; }
+  .guardian-btn{
+    display:inline-block;
+    background:var(--yellow);
+    color:#0a1428;
+    font-family:Verdana, Geneva, sans-serif;
+    font-weight:bold;
+    font-size:17px;
+    text-decoration:none;
+    padding:13px 22px;
+    border-radius:999px;
+    border:2px solid #b8930f;
+    min-height:48px;
+    line-height:1.3;
+  }
+  .guardian-btn:active{ background:#e6bc1a; }
+  h1{
+    font-size:40px;
+    line-height:1.2;
+    margin:6px 0 8px;
+    color:var(--gold-soft);
+    letter-spacing:.5px;
+  }
+  .subtitle{
+    font-size:21px;
+    color:var(--muted);
+    margin:0 0 20px;
+  }
+  .banner{
+    background:var(--banner-bg);
+    border:2px solid var(--gold);
+    border-radius:12px;
+    padding:16px 18px;
+    margin:0 0 20px;
+  }
+  .banner p{ margin:0; font-size:19px; }
+  .banner strong{ color:var(--gold-soft); }
+  .banner-short{
+    background:var(--banner-bg);
+    border:2px solid var(--gold);
+    border-radius:10px;
+    padding:12px 16px;
+    margin:0 0 18px;
+  }
+  .banner-short p{ margin:0; font-size:18px; }
+  .banner-short strong{ color:var(--gold-soft); }
+
+  .lang-toggle{ display:block; margin:0 0 26px; }
+  .lang-toggle .lbl{
+    display:block; font-size:16px; color:var(--muted); margin-bottom:8px;
+    font-family:Verdana, Geneva, sans-serif;
+  }
+  .lang-btns{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:10px; max-width:460px; }
+  .lang-btn{
+    font-family:Verdana, Geneva, sans-serif;
+    font-size:20px; font-weight:bold;
+    padding:14px 10px; min-height:56px;
+    border-radius:10px;
+    border:2px solid var(--gold);
+    background:var(--navy2);
+    color:var(--ink);
+    cursor:pointer;
+  }
+  .lang-btn[aria-pressed="true"]{ background:var(--gold); color:#0a1428; }
+
+  /* ---------- rooms ---------- */
+  .room{
+    background:var(--panel2);
+    border:1px solid var(--gold);
+    border-radius:14px;
+    margin:0 0 18px;
+    overflow:hidden;
+    min-width:0;
+  }
+  .room-head{
+    display:block; width:100%;
+    background:var(--panel);
+    color:var(--ink);
+    border:0; border-bottom:1px solid var(--gold);
+    text-align:left;
+    font-family:inherit;
+    font-size:23px; font-weight:bold;
+    padding:18px 20px;
+    min-height:60px;
+    cursor:pointer;
+    line-height:1.35;
+  }
+  .room-head .arrow{ color:var(--gold-soft); float:right; font-size:22px; margin-left:10px; }
+  .room-num{ color:var(--gold-soft); margin-right:10px; }
+  .room-body{ padding:18px 20px 8px; display:none; }
+  .room.open .room-body{ display:block; }
+  .room-body p{ margin:0 0 16px; }
+  .room-body ul{ margin:0 0 16px; padding-left:26px; }
+  .room-body li{ margin-bottom:10px; }
+  .room-body h3{
+    font-size:21px; color:var(--gold-soft);
+    margin:22px 0 8px;
+  }
+  .room-body h3:first-child{ margin-top:2px; }
+  .goals-head{
+    color:#ffb3ab; font-weight:bold; font-size:20px;
+    border:1px solid var(--gold); border-radius:10px;
+    background:var(--banner-bg);
+    padding:12px 16px; margin:0 0 18px;
+  }
+  .cards{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:14px; margin:0 0 18px; }
+  .card{
+    background:var(--navy2);
+    border:1px solid var(--gold);
+    border-radius:12px;
+    padding:16px;
+    min-width:0;
+  }
+  .card .n{
+    display:inline-block;
+    background:var(--gold); color:#0a1428;
+    font-family:Verdana, Geneva, sans-serif; font-weight:bold;
+    border-radius:999px; padding:2px 13px; font-size:17px; margin-bottom:8px;
+  }
+  .card p{ margin:0; }
+  .spec{
+    background:var(--navy);
+    border:1px solid #33507f;
+    border-radius:10px;
+    padding:12px 16px;
+    margin:0 0 16px;
+    font-size:18px;
+  }
+  .spec p{ margin:0 0 8px; }
+  .spec p:last-child{ margin-bottom:0; }
+  .closing-line{
+    font-size:22px; color:var(--gold-soft); font-style:italic;
+    text-align:center; margin:24px 0 14px;
+  }
+
+  /* ---------- footer ---------- */
+  footer{
+    border-top:2px solid var(--gold);
+    margin-top:30px; padding-top:20px;
+    font-size:18px; color:var(--muted);
+  }
+  footer p{ margin:0 0 14px; }
+  footer a{ color:var(--gold-soft); }
+  a{ color:var(--gold-soft); }
+
+  @media (max-width:560px){
+    h1{ font-size:31px; }
+    .subtitle{ font-size:19px; }
+    .cards{ grid-template-columns:minmax(0,1fr); }
+    .room-head{ font-size:21px; padding:16px; }
+    .room-body{ padding:16px 16px 4px; }
+    .lang-btns{ max-width:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= HEADER ================= -->
+  <div class="guardian-row">
+    <a class="guardian-btn" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+  </div>
+
+  <h1>CORONA PROTOCOL FOR EBOLA</h1>
+  <p class="subtitle">
+    <span class="en">The Ebola Endgame — A Research Proposal · QUENNE Initiative</span>
+    <span class="ja">エボラの終局 ― 研究提案 · QUENNE イニシアチブ</span>
+  </p>
+
+  <div class="banner" role="note">
+    <p class="en"><strong>A THEORETICAL RESEARCH PROPOSAL</strong> — This page presents a framework proposed on paper. It is not a medical service; nothing here diagnoses, treats, or advises any person. No vaccine, treatment, or cure in this paper exists or has been tested — the paper's goals are goals, not results. For Ebola information, follow the World Health Organization and official public-health guidance.</p>
+    <p class="ja"><strong>理論上の研究提案</strong> — このページは論文上で提案された枠組みを紹介するものです。医療サービスではありません。診断・治療・助言は行いません。この論文のワクチン・治療法・治癒法は存在せず、試験もされていません。論文の目標は目標であり、成果ではありません。エボラに関する情報は、世界保健機関（WHO）と公的機関の指針に従ってください。</p>
+  </div>
+
+  <div class="lang-toggle">
+    <span class="lbl">Language / 言語</span>
+    <div class="lang-btns">
+      <button type="button" class="lang-btn" id="btn-en" aria-pressed="true">ENGLISH</button>
+      <button type="button" class="lang-btn" id="btn-ja" aria-pressed="false">日本語</button>
+    </div>
+  </div>
+
+  <!-- ================= ROOM 1 ================= -->
+  <section class="room open" id="room1">
+    <button type="button" class="room-head" aria-expanded="true">
+      <span class="room-num">1</span><span class="en">THE HONEST START</span><span class="ja">正直な出発点</span><span class="arrow">▾</span>
+    </button>
+    <div class="room-body">
+      <p class="en">This page is the web edition of one paper: the founder's own research proposal, whose full title — quoted here as its title only — is “CORONA Protocol for Ebola Virus Termination, Cure, and Universal Vaccine.” The words “termination,” “cure,” and “universal vaccine” are the paper's own title words. They name what the paper hopes for, not anything that has been achieved.</p>
+      <p class="ja">このページは、一本の論文のウェブ版です。創設者自身の研究提案であり、その正式な題名は ― ここでは題名としてのみ引用します ―「CORONA Protocol for Ebola Virus Termination, Cure, and Universal Vaccine」です。「終結（termination）」「治癒（cure）」「万能ワクチン（universal vaccine）」という言葉は、論文自身の題名の言葉です。それらは論文が願うことを名づけたものであり、達成されたことを表すものではありません。</p>
+      <p class="en">In plain words: the paper is a design — a framework written on paper for how Ebola might one day be detected, treated, prevented, and contained, using quantum-enhanced technologies as the paper imagines them. It is a proposal to be read and studied, not a working system, and this page presents it exactly that way.</p>
+      <p class="ja">平たく言えば、この論文は一つの設計です。量子技術を応用したと論文が想像する方法で、エボラをいつか検知し、治療し、予防し、封じ込めるための枠組みを、紙の上に描いたものです。これは読み、学ぶための提案であり、動いている仕組みではありません。このページも、まさにその通りに紹介します。</p>
+      <h3 class="en">The disease, as the paper states it — for education</h3>
+      <h3 class="ja">病気について ― 論文の記述による教育的な説明</h3>
+      <p class="en">The paper opens with this statement of the disease: Ebola virus disease (EVD) represents one of humanity's most lethal biological threats, with case fatality rates of 25–90%. That is why the paper exists at all: a disease this deadly, breaking out again and again, is the problem the proposal sets out — on paper — to answer.</p>
+      <p class="ja">論文は、病気について次の記述から始まります。エボラウイルス病（EVD）は人類にとって最も致死的な生物学的脅威の一つであり、致死率は25〜90%に及びます。だからこそこの論文が存在します。これほど致死率が高く、繰り返し流行する病気こそ、この提案が ― 紙の上で ― 答えようとする課題なのです。</p>
+    </div>
+  </section>
+
+  <!-- ================= ROOM 2 ================= -->
+  <section class="room" id="room2">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">2</span><span class="en">THE FIVE OBJECTIVES</span><span class="ja">五つの目標</span><span class="arrow">▸</span>
+    </button>
+    <div class="room-body">
+      <p class="goals-head en">THE PAPER'S GOALS — NONE ACHIEVED, NONE TESTED.</p>
+      <p class="goals-head ja">論文の目標 ― 達成されたものはなく、試験されたものもありません。</p>
+      <p class="en">The paper lists five core objectives. Each one below is a goal the paper sets for itself — a target written on paper, not a result, not a product, and not a promise.</p>
+      <p class="ja">論文は五つの中核目標を掲げています。以下の一つひとつは、論文が自らに課した目標です。紙の上に書かれた到達点であり、成果でも、製品でも、約束でもありません。</p>
+      <div class="cards">
+        <div class="card">
+          <span class="n">1</span>
+          <p class="en"><strong>Goal:</strong> a universal vaccine with 99% efficacy and 10-year duration.</p>
+          <p class="ja"><strong>目標：</strong>有効性99%、持続期間10年の万能ワクチン。</p>
+        </div>
+        <div class="card">
+          <span class="n">2</span>
+          <p class="en"><strong>Goal:</strong> a broad-spectrum therapeutic effective within 48 hours of symptom onset.</p>
+          <p class="ja"><strong>目標：</strong>症状が出てから48時間以内に効く、広範囲に作用する治療薬。</p>
+        </div>
+        <div class="card">
+          <span class="n">3</span>
+          <p class="en"><strong>Goal:</strong> real-time outbreak prediction and containment within 21 days.</p>
+          <p class="ja"><strong>目標：</strong>流行のリアルタイム予測と、21日以内の封じ込め。</p>
+        </div>
+        <div class="card">
+          <span class="n">4</span>
+          <p class="en"><strong>Goal:</strong> animal reservoir control to eliminate zoonotic transmission.</p>
+          <p class="ja"><strong>目標：</strong>動物の保有宿主を管理し、動物から人への感染をなくすこと。</p>
+        </div>
+        <div class="card">
+          <span class="n">5</span>
+          <p class="en"><strong>Goal:</strong> a global manufacturing network producing 100 million vaccine doses annually.</p>
+          <p class="ja"><strong>目標：</strong>年間1億回分のワクチンを生産する、世界的な製造ネットワーク。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= ROOM 3 ================= -->
+  <section class="room" id="room3">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">3</span><span class="en">DETECTION &amp; SURVEILLANCE</span><span class="ja">検知と監視</span><span class="arrow">▸</span>
+    </button>
+    <div class="room-body">
+      <p class="en">Section I of the paper designs a detection and surveillance system built on quantum-enhanced technology. Everything in this room is a design concept on paper — no such system has been built or tested.</p>
+      <p class="ja">論文の第I部は、量子技術を応用した検知・監視システムを設計しています。この部屋の内容はすべて紙の上の設計概念であり、そのようなシステムは作られても試験されてもいません。</p>
+
+      <h3 class="en">The Quantum Field Detection System</h3>
+      <h3 class="ja">量子場検知システム</h3>
+      <p class="en">At the centre of the design stands the Quantum Field Detection System. Its first instrument, as the paper describes it, is airborne viral particle detection — named qAir-Ebola — meant to sense Ebola virus particles in the air itself, before anyone falls ill.</p>
+      <p class="ja">設計の中心にあるのが量子場検知システムです。その第一の装置は、論文の記述によれば、空気中のウイルス粒子の検知 ― qAir-Ebola と名づけられたもの ― であり、誰かが発症する前に、空気そのものの中のエボラウイルス粒子を感知することを目指しています。</p>
+      <div class="spec">
+        <p class="en"><strong>qAir-Ebola, as the paper specifies it:</strong> quantum cascade laser spectroscopy combined with AI pattern recognition; a design sensitivity of 1 viral particle per cubic metre of air; a 5 km radius from the deployment point; 30 seconds to species and strain identification; deployment by drone, and at border checkpoints and airports.</p>
+        <p class="ja"><strong>qAir-Ebola ― 論文の仕様：</strong>量子カスケードレーザー分光法とAIパターン認識の組み合わせ。設計上の感度は空気1立方メートルあたりウイルス粒子1個。展開地点から半径5 km。種と株の同定まで30秒。ドローン搭載のほか、国境の検問所や空港への配備を想定。</p>
+      </div>
+
+      <h3 class="en">Point-of-care diagnosis</h3>
+      <h3 class="ja">現場での診断</h3>
+      <p class="en">The paper also designs a pocket diagnosis: a quantum dot lateral flow assay with smartphone integration, working from a fingerstick of blood (10 µL), giving a result in 2 minutes, and sending GPS-tagged results to a central outbreak database.</p>
+      <p class="ja">論文は、携帯できる診断法も設計しています。スマートフォンと連携する量子ドット・ラテラルフロー検査で、指先からの血液10 µLを用い、2分で結果を出し、GPS情報付きの結果を中央の流行データベースへ送るというものです。</p>
+
+      <h3 class="en">Predictive outbreak modelling</h3>
+      <h3 class="ja">流行の予測モデル</h3>
+      <p class="en">Around the detectors, the paper designs a quantum machine learning framework that would draw on more than 1,000 input variables — animal reservoir monitoring (bat migration and viral shedding), climate data, human mobility patterns, healthcare capacity, and historical outbreak patterns — and output an outbreak probability with a 90-day forecast.</p>
+      <p class="ja">検知装置の周りには、量子機械学習の枠組みが設計されています。動物の保有宿主の監視（コウモリの移動とウイルスの排出）、気候データ、人の移動パターン、医療体制の能力、過去の流行パターンなど、1,000を超える入力変数を取り込み、90日先までの流行確率を出すという設計です。</p>
+
+      <h3 class="en">Reservoir monitoring</h3>
+      <h3 class="ja">保有宿主の監視</h3>
+      <p class="en">The design extends to the bats themselves: 100,000 bats tagged with quantum biosensors, streaming body temperature, viral load, and GPS location in real time, with an alert when more than 10% of a colony shows viral shedding — triggering, in the design, pre-emptive vaccination of at-risk human populations.</p>
+      <p class="ja">設計はコウモリそのものにも及びます。量子バイオセンサーを付けたコウモリ10万匹が、体温、ウイルス量、GPS位置をリアルタイムで送信し、コロニーの10%を超えてウイルスの排出が見られたときに警報を出す ― そして設計上は、危険にさらされる人々への予防的なワクチン接種につなげる、というものです。</p>
+    </div>
+  </section>
+
+  <!-- ================= ROOM 4 ================= -->
+  <section class="room" id="room4">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">4</span><span class="en">THE TREATMENT DESIGN</span><span class="ja">治療法の設計</span><span class="arrow">▸</span>
+    </button>
+    <div class="room-body">
+      <div class="banner-short">
+        <p class="en"><strong>A theoretical research proposal.</strong> No treatment in this room exists or has been tested. This is not medical advice.</p>
+        <p class="ja"><strong>理論上の研究提案です。</strong>この部屋の治療法は存在せず、試験もされていません。これは医療上の助言ではありません。</p>
+      </div>
+      <p class="en">Section II of the paper designs quantum-enhanced therapeutics. Throughout this room, read every sentence in the paper's own conditional voice: <em>the paper proposes</em>.</p>
+      <p class="ja">論文の第II部は、量子技術を応用した治療薬を設計しています。この部屋の文章はすべて、論文自身の条件法の声 ―「論文が提案するのは」― でお読みください。</p>
+
+      <h3 class="en">A broad-spectrum antiviral platform</h3>
+      <h3 class="ja">広範囲抗ウイルス薬の基盤</h3>
+      <p class="en">The paper proposes a viral polymerase inhibitor, designed by quantum molecular dynamics: a compound named CP-EBOV1, aimed at the L protein — the virus's RNA-dependent RNA polymerase — chosen, in the design, from a million candidate molecules, with the stated design aims of working against all Ebola species and requiring four simultaneous mutations for the virus to resist it.</p>
+      <p class="ja">論文が提案するのは、量子分子動力学によって設計されたウイルス・ポリメラーゼ阻害薬です。CP-EBOV1 と名づけられた化合物で、ウイルスのRNA依存性RNAポリメラーゼであるLタンパク質を狙い、設計上は100万の候補分子の中から選ばれ、すべてのエボラ種に作用すること、ウイルスが耐性を持つには4つの変異が同時に必要であることを設計目標としています。</p>
+      <p class="en">Alongside it, the paper proposes a host-targeted therapeutic, CP-EBOV2: an allosteric modulator of the NPC1 receptor, intended in the design to prevent the viral glycoprotein from engaging NPC1 — blocking viral entry into the cell.</p>
+      <p class="ja">それと並んで論文が提案するのは、宿主側を狙う治療薬 CP-EBOV2 です。NPC1受容体のアロステリック調節薬であり、設計上はウイルスの糖タンパク質がNPC1と結びつくのを防ぎ、ウイルスの細胞への侵入を阻むことを意図しています。</p>
+
+      <h3 class="en">A monoclonal antibody cocktail</h3>
+      <h3 class="ja">モノクローナル抗体カクテル</h3>
+      <p class="en">The paper proposes a cocktail of six monoclonal antibodies targeting distinct epitopes of the viral glycoprotein, matured — in the design — by quantum affinity methods, produced in a plant-based expression system, and designed for stability of two years at 40°C.</p>
+      <p class="ja">論文が提案するのは、ウイルスの糖タンパク質の異なるエピトープを狙う6種のモノクローナル抗体のカクテルです。設計上は量子親和性成熟の手法で磨き上げ、植物由来の発現システムで生産し、40°Cで2年間の安定性を目指す設計です。</p>
+
+      <h3 class="en">Post-exposure prophylaxis</h3>
+      <h3 class="ja">曝露後の予防</h3>
+      <p class="en">For the hours after a possible exposure, the paper proposes a self-administered emergency kit: a 14-day course of the antiviral, a single-dose nanoparticle vaccine, an immunomodulator against cytokine storm, a rapid diagnostic to confirm exposure, and a telemedicine link to a physician. It also proposes passive immunity transfer — mRNA-encoded monoclonal antibodies, designed to take effect within hours and protect for 90 days.</p>
+      <p class="ja">曝露した可能性のある直後の時間のために、論文が提案するのは自己投与できる緊急キットです。抗ウイルス薬の14日分、単回投与のナノ粒子ワクチン、サイトカインストームに対する免疫調節薬、曝露を確認する迅速診断、そして医師への遠隔医療リンクです。さらに、mRNAにコードされたモノクローナル抗体による受動免疫の移行も提案されています。数時間で効き始め、90日間守るという設計です。</p>
+
+      <h3 class="en">The care setting the paper designs</h3>
+      <h3 class="ja">論文が設計する治療の場</h3>
+      <p class="en">Section IV of the paper designs the care around the patient: a Portable Treatment Unit — an autonomous 20-patient centre that sets up in 2 hours, with negative-pressure quantum air filtration, robotic patient care, telemedicine, and on-site diagnostics; protective equipment re-imagined in quantum-enhanced graphene aerogel; an artificial liver support system; and cytokine storm management guided by a quantum biosensor array and a real-time control algorithm.</p>
+      <p class="ja">論文の第IV部は、患者を取り巻く治療の場を設計しています。ポータブル治療ユニット ― 2時間で設置できる自律型の20人用センターで、量子空気ろ過による陰圧、ロボットによる患者ケア、遠隔医療、現場診断を備える ―、量子技術で強化したグラフェンエアロゲルで再構想された防護装備、人工肝臓支援システム、そして量子バイオセンサーアレイとリアルタイム制御アルゴリズムによるサイトカインストームの管理です。</p>
+    </div>
+  </section>
+
+  <!-- ================= ROOM 5 ================= -->
+  <section class="room" id="room5">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">5</span><span class="en">THE VACCINE DESIGN</span><span class="ja">ワクチンの設計</span><span class="arrow">▸</span>
+    </button>
+    <div class="room-body">
+      <div class="banner-short">
+        <p class="en"><strong>A theoretical research proposal.</strong> No vaccine in this room exists or has been tested. This is not medical advice.</p>
+        <p class="ja"><strong>理論上の研究提案です。</strong>この部屋のワクチンは存在せず、試験もされていません。これは医療上の助言ではありません。</p>
+      </div>
+      <p class="en">Section III of the paper designs a universal vaccine platform. As with the treatments, everything here is proposed on paper, in the conditional voice.</p>
+      <p class="ja">論文の第III部は、万能ワクチンの基盤を設計しています。治療法と同様、ここにあるものはすべて紙の上で提案されたものであり、条件法の声で書かれています。</p>
+
+      <h3 class="en">The pan-Ebolavirus vaccine</h3>
+      <h3 class="ja">汎エボラウイルスワクチン</h3>
+      <p class="en">The paper proposes a mosaic nanoparticle displaying conserved epitopes: a 60-mer icosahedron carrying 20 distinct glycoprotein trimers, designed from a quantum analysis of 100,000 Ebola sequences, with the design aim of covering the known Ebola species — Zaire, Sudan, Bundibugyo, and the rest. The immunogen in the design is GPΔTM, the glycoprotein with its transmembrane domain removed, paired with a quantum-designed adjuvant the paper names CP-Adj1.</p>
+      <p class="ja">論文が提案するのは、保存されたエピトープを提示するモザイクナノ粒子です。20種の異なる糖タンパク質三量体を載せた60量体の正二十面体であり、10万件のエボラ配列の量子解析から設計され、知られているエボラ種 ― ザイール、スーダン、ブンディブギョなど ― をカバーすることを設計目標としています。設計上の免疫原は、膜貫通ドメインを取り除いた糖タンパク質 GPΔTM で、論文が CP-Adj1 と名づける量子設計のアジュバントと組み合わされます。</p>
+
+      <h3 class="en">A mucosal vaccine</h3>
+      <h3 class="ja">粘膜ワクチン</h3>
+      <p class="en">The paper also proposes an intranasal spray vaccine — chitosan nanoparticles carrying the GP antigen and a mucosal adjuvant — designed to induce IgA at the respiratory and gastrointestinal mucosa, aiming in the design at sterilizing immunity: prevention of infection itself, not only of disease.</p>
+      <p class="ja">論文は、鼻腔スプレー型のワクチンも提案しています。GP抗原と粘膜アジュバントを運ぶキトサンナノ粒子であり、呼吸器と消化管の粘膜にIgAを誘導するよう設計され、病気の予防だけでなく感染そのものの予防 ― 殺菌的免疫 ― を設計上の狙いとしています。</p>
+
+      <h3 class="en">A rapid response pipeline</h3>
+      <h3 class="ja">迅速対応のパイプライン</h3>
+      <p class="en">Finally, the paper designs a rapid response vaccine pipeline: from sequencing a new strain, through quantum structural prediction and epitope conservation analysis, to an optimised mRNA sequence and the start of manufacturing — a design target of under 2 hours from sequence to production, and 24 hours from new strain to vaccine candidate.</p>
+      <p class="ja">最後に、論文は迅速対応のワクチン・パイプラインを設計しています。新しい株の配列決定から、量子構造予測とエピトープ保存解析を経て、最適化されたmRNA配列と製造開始まで ― 配列から生産まで2時間未満、新しい株からワクチン候補まで24時間という設計目標です。</p>
+    </div>
+  </section>
+
+  <!-- ================= ROOM 6 ================= -->
+  <section class="room" id="room6">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">6</span><span class="en">CONTAINMENT &amp; RESERVOIRS</span><span class="ja">封じ込めと保有宿主</span><span class="arrow">▸</span>
+    </button>
+    <div class="room-body">
+      <p class="en">Section V of the paper designs a global containment strategy, and its vaccine section reaches into the animal reservoir itself. All of it is design on paper.</p>
+      <p class="ja">論文の第V部は世界的な封じ込め戦略を設計し、ワクチンの部は動物の保有宿主そのものにまで踏み込んでいます。すべて紙の上の設計です。</p>
+
+      <h3 class="en">The rapid response force</h3>
+      <h3 class="ja">迅速対応部隊</h3>
+      <p class="en">The paper proposes a CORONA-Ebola Rapid Response Force: 1,000 teams worldwide, trained on quantum simulations of a thousand outbreak scenarios, with equipment pre-positioned in 50 locations and a design deployment time of 6 hours from alert.</p>
+      <p class="ja">論文が提案するのは、CORONAエボラ迅速対応部隊です。世界に1,000チーム、千通りの流行シナリオの量子シミュレーションで訓練し、装備を50か所に事前配置して、警報から6時間以内の展開を設計目標としています。</p>
+
+      <h3 class="en">Ring Vaccination 2.0</h3>
+      <h3 class="ja">リングワクチン接種 2.0</h3>
+      <p class="en">Around each case, the paper designs “Ring Vaccination 2.0”: a quantum algorithm weighing contact tracing, mobility patterns, population density, and healthcare access to produce a priority list for vaccination — with the design goal of containing an outbreak within two transmission generations, using half the vaccinations.</p>
+      <p class="ja">各症例の周囲には、「リングワクチン接種 2.0」が設計されています。接触者追跡、移動パターン、人口密度、医療へのアクセスを量子アルゴリズムで重みづけし、接種の優先リストを作るというもので、半分の接種回数で、2世代の感染連鎖のうちに流行を封じ込めることを設計目標としています。</p>
+
+      <h3 class="en">A global surveillance network and stockpile</h3>
+      <h3 class="ja">世界監視ネットワークと備蓄</h3>
+      <p class="en">The paper designs a Global Ebola Surveillance Network (GESN) — 500 facilities across 100 countries sharing data in real time over a quantum-encrypted blockchain, with automated alerts to the WHO and national health ministries — and a pharmaceutical stockpile system: 100 million vaccine doses, 10 million treatment courses, and 1 billion rapid tests, with guaranteed 48-hour delivery anywhere, as designed.</p>
+      <p class="ja">論文は、世界エボラ監視ネットワーク（GESN）を設計しています。100か国500施設が量子暗号化されたブロックチェーンでリアルタイムにデータを共有し、WHOと各国の保健省へ自動で警報を送るというものです。あわせて医薬品の備蓄システム ― ワクチン1億回分、治療薬1,000万コース分、迅速検査10億回分を備え、設計上は世界のどこへでも48時間以内の配送を保証する ― も設計されています。</p>
+
+      <h3 class="en">Vaccinating the reservoir</h3>
+      <h3 class="ja">保有宿主へのワクチン接種</h3>
+      <p class="en">To stop the virus at its source, the paper proposes an oral vaccine for bats: the GP antigen expressed in an edible plant virus, delivered at baited feeding stations in bat habitats and by drone to inaccessible roosts, with a coverage goal of 80% of the reservoir population and the design aim of reducing viral shedding by 99%. Alongside it, a wildlife surveillance system of AI camera traps with quantum image recognition would flag sick or dead animals for immediate team deployment.</p>
+      <p class="ja">ウイルスの源で断つために、論文が提案するのはコウモリ用の経口ワクチンです。食べられる植物ウイルスにGP抗原を発現させ、コウモリの生息地に置いた餌場で与え、近づけないねぐらにはドローンで届けるというもので、保有宿主の80%への接種を目標とし、ウイルスの排出を99%減らすことを設計上の狙いとしています。あわせて、量子画像認識を備えたAIカメラトラップによる野生動物監視システムが、病気の動物や死んだ動物を見つけて即座にチームを派遣するという設計です。</p>
+    </div>
+  </section>
+
+  <!-- ================= ROOM 7 ================= -->
+  <section class="room" id="room7">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">7</span><span class="en">MANUFACTURING &amp; THE 10-YEAR ROAD</span><span class="ja">製造と10年の道のり</span><span class="arrow">▸</span>
+    </button>
+    <div class="room-body">
+      <p class="en">The paper's stated aim — its aim, not a promise — is to transform Ebola from a periodic outbreak crisis to a permanently contained disease within 10 years. Sections VI and IX lay out the manufacturing network and the road the paper imagines toward that aim.</p>
+      <p class="ja">論文の掲げる狙いは ― 約束ではなく、狙いです ― エボラを、周期的に起こる流行の危機から、10年以内に恒常的に封じ込められた病気へ変えることです。第VI部と第IX部は、その狙いに向けた製造ネットワークと、論文が描く道のりを述べています。</p>
+
+      <h3 class="en">The manufacturing network</h3>
+      <h3 class="ja">製造ネットワーク</h3>
+      <p class="en">The paper designs a distributed network: 50 regional facilities using continuous-flow mRNA production; mobile vaccine production units the size of a shipping container, each designed for a million doses a month and 24-hour setup; continuous-flow synthesis of the therapeutics in microfluidic reactors under quantum process control; and a quantum logistics network tying sourcing, scheduling, routing, and inventory together, with the design goal of 72-hour delivery to any outbreak location.</p>
+      <p class="ja">論文が設計するのは分散型のネットワークです。連続フロー式mRNA生産を用いる地域施設50か所。輸送コンテナの大きさの移動式ワクチン生産ユニットは、月産100万回分、24時間での設置を設計しています。治療薬は、量子プロセス制御のもとでマイクロ流体リアクターによる連続フロー合成。そして調達、スケジュール、配送、在庫を結ぶ量子物流ネットワークにより、どの流行地へも72時間以内の配送を設計目標としています。</p>
+      <p class="en">To survive the road, the paper designs thermostable formulations — spray-dried vaccine in a sugar-glass matrix, stable in the design for 5 years at 40°C — and needle-free delivery: microneedle patches, jet injectors, and inhalable powder.</p>
+      <p class="ja">輸送に耐えるため、論文は熱に強い製剤を設計しています。糖ガラスマトリックスに噴霧乾燥したワクチンは、設計上40°Cで5年間安定です。そして針のない投与法 ― マイクロニードルパッチ、ジェットインジェクター、吸入粉末 ― も設計されています。</p>
+
+      <h3 class="en">The road, in the paper's four phases</h3>
+      <h3 class="ja">論文の四つの段階による道のり</h3>
+      <ul>
+        <li class="en"><strong>Phase 1 — Foundation (2024–2026):</strong> detection prototypes, early trials of the lead therapeutic and the universal vaccine, the manufacturing network designed, and the global coordination framework established — all as planned milestones on paper.</li>
+        <li class="ja"><strong>第1段階 ― 基盤（2024〜2026年）：</strong>検知装置の試作、主力治療薬と万能ワクチンの初期試験、製造ネットワークの設計、世界的な調整の枠組みの確立 ― すべて紙の上に計画された里程標です。</li>
+        <li class="en"><strong>Phase 2 — Scale-up (2027–2029):</strong> vaccine efficacy proven in Phase III, therapeutic approval, ten manufacturing facilities operational, half the at-risk animal reservoirs covered, and the real-time prediction system live — as the paper's plan states.</li>
+        <li class="ja"><strong>第2段階 ― 拡大（2027〜2029年）：</strong>第III相試験でワクチンの有効性を証明、治療薬の承認、製造施設10か所の稼働、危険な動物保有宿主の半分のカバー、リアルタイム予測システムの運用開始 ― 論文の計画の記述通りです。</li>
+        <li class="en"><strong>Phase 3 — Elimination (2030–2032):</strong> 80% human vaccination coverage in endemic regions, a 90% reduction in animal-to-human transmission, the last outbreak contained within 21 days, and case fatality below 10% — the paper's stated milestones.</li>
+        <li class="ja"><strong>第3段階 ― 制圧（2030〜2032年）：</strong>流行地域での人のワクチン接種率80%、動物から人への感染の90%削減、最後の流行を21日以内に封じ込め、致死率10%未満 ― 論文の掲げる里程標です。</li>
+        <li class="en"><strong>Phase 4 — Eradication (2033–2035):</strong> three consecutive years with zero human cases, reservoir vaccination above 90%, a global stockpile for a billion people, and Ebola declared eliminated as a public health threat — the end of the road as the paper draws it.</li>
+        <li class="ja"><strong>第4段階 ― 根絶（2033〜2035年）：</strong>人の症例ゼロが3年連続、保有宿主への接種率90%超、10億人分の世界備蓄、そしてエボラが公衆衛生上の脅威として制圧されたとの宣言 ― 論文が描く道のりの終点です。</li>
+      </ul>
+      <p class="en">The paper closes its arithmetic with a simple hope: drive the effective reproduction number far below 1, and the disease dies out. That is the paper's aim, written as an equation — an aim this page reports, and does not promise.</p>
+      <p class="ja">論文は最後に、単純な希望を計算で締めくくります。実効再生産数を1よりはるかに小さくできれば、病気は消えていく、と。それは数式として書かれた論文の狙いであり、このページはそれを報告しますが、約束はしません。</p>
+    </div>
+  </section>
+
+  <!-- ================= ROOM 8 ================= -->
+  <section class="room" id="room8">
+    <button type="button" class="room-head" aria-expanded="false">
+      <span class="room-num">8</span><span class="en">THE HONEST LEDGER</span><span class="ja">正直な台帳</span><span class="arrow">▸</span>
+    </button>
+    <div class="room-body">
+      <p class="en">What stands proven, stated plainly:</p>
+      <p class="ja">証明されていることを、平たく述べます。</p>
+      <ul>
+        <li class="en">There is one paper — a theoretical research proposal, written and published by its founder in his own repository.</li>
+        <li class="ja">あるのは一本の論文だけです。理論上の研究提案であり、創設者が自身のリポジトリに書き、公開したものです。</li>
+        <li class="en">No vaccine from this paper exists. None has been made, and none has been tested.</li>
+        <li class="ja">この論文のワクチンは存在しません。作られたことも、試験されたこともありません。</li>
+        <li class="en">No therapeutic from this paper exists. None has been made, and none has been tested.</li>
+        <li class="ja">この論文の治療薬は存在しません。作られたことも、試験されたこともありません。</li>
+        <li class="en">No detection or surveillance system from this paper exists. None has been built, and none has been tested.</li>
+        <li class="ja">この論文の検知・監視システムは存在しません。作られたことも、試験されたこともありません。</li>
+        <li class="en">Every number in the rooms above — every efficacy, sensitivity, timeline, and cost — is a figure the paper states as a design or a goal, not a measured result.</li>
+        <li class="ja">上の部屋々にあるすべての数字 ― 有効性、感度、期間、費用 ― は、論文が設計や目標として述べた数値であり、測定された結果ではありません。</li>
+      </ul>
+      <p class="en">For real Ebola information — what the disease is, where it is active, and what to do — follow the World Health Organization (WHO) and official public-health guidance. They are the authority; this page is a paper.</p>
+      <p class="ja">エボラに関する本当の情報 ― 病気とは何か、どこで発生しているか、どう行動すべきか ― は、世界保健機関（WHO）と公的機関の指針に従ってください。権威ある情報源はそちらであり、このページは一本の論文にすぎません。</p>
+      <p class="closing-line en">“Every invention tells a story. Every story protects a life.”</p>
+      <p class="closing-line ja">「すべての発明には物語がある。すべての物語が、命を守る。」</p>
+    </div>
+  </section>
+
+  <!-- ================= FOOTER ================= -->
+  <footer>
+    <p>
+      <span class="en">Source: the founder's own repository — </span><span class="ja">出典：創設者自身のリポジトリ ― </span><a href="https://github.com/nickjaimes/CORONA-PROTOCOL-FOR-EBOLA-VIRUS-TERMINATION-CURE-AND-UNIVERSAL-VACCINE">CORONA-PROTOCOL-FOR-EBOLA-VIRUS-TERMINATION-CURE-AND-UNIVERSAL-VACCINE</a>
+    </p>
+    <div class="banner-short">
+      <p class="en"><strong>A theoretical research proposal.</strong> No vaccine, treatment, or cure in this paper exists or has been tested. Not a medical service; not medical advice. For Ebola information, follow the World Health Organization and official public-health guidance.</p>
+      <p class="ja"><strong>理論上の研究提案です。</strong>この論文のワクチン・治療法・治癒法は存在せず、試験もされていません。医療サービスではなく、医療上の助言でもありません。エボラに関する情報は、世界保健機関（WHO）と公的機関の指針に従ってください。</p>
+    </div>
+    <p>
+      <span class="en">QUENNE Initiative · Built from the founder's own papers</span>
+      <span class="ja">QUENNE イニシアチブ · 創設者自身の論文から構築</span>
+    </p>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---- language toggle, shared key "quenne-lang" ---- */
+  var KEY = "quenne-lang";
+  var btnEn = document.getElementById("btn-en");
+  var btnJa = document.getElementById("btn-ja");
+
+  function applyLang(lang){
+    if(lang === "ja"){
+      document.body.className = "lang-ja";
+      document.documentElement.lang = "ja";
+      btnEn.setAttribute("aria-pressed","false");
+      btnJa.setAttribute("aria-pressed","true");
+    } else {
+      document.body.className = "";
+      document.documentElement.lang = "en";
+      btnEn.setAttribute("aria-pressed","true");
+      btnJa.setAttribute("aria-pressed","false");
+    }
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e){ saved = null; }
+  applyLang(saved === "ja" ? "ja" : "en");
+
+  btnEn.onclick = function(){
+    try { localStorage.setItem(KEY, "en"); } catch(e){}
+    applyLang("en");
+  };
+  btnJa.onclick = function(){
+    try { localStorage.setItem(KEY, "ja"); } catch(e){}
+    applyLang("ja");
+  };
+
+  /* ---- folding rooms ---- */
+  var heads = document.querySelectorAll(".room-head");
+  for(var i = 0; i < heads.length; i++){
+    heads[i].onclick = function(){
+      var room = this.parentNode;
+      var open = room.className.indexOf("open") !== -1;
+      var arrow = this.querySelector(".arrow");
+      if(open){
+        room.className = room.className.replace(" open", "");
+        this.setAttribute("aria-expanded","false");
+        if(arrow) arrow.innerHTML = "▸";
+      } else {
+        room.className = room.className + " open";
+        this.setAttribute("aria-expanded","true");
+        if(arrow) arrow.innerHTML = "▾";
+      }
+    };
+  }
+})();
+</script>
+</body>
+</html>
