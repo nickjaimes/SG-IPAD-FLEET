@@ -1,0 +1,1207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <script id="hatch-space-target">
+    (() => {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const root = document.documentElement;
+      const target = params.get("hatch_target");
+      if (target === "tv" || target === "charm" || target === "display_glasses") root.dataset.hatchTarget = target;
+      const widget = params.get("hatch_view") === "widget";
+      root.dataset.hatchView = widget ? "widget" : "app";
+      if (widget) {
+        root.dataset.hatchWidget = params.get("hatch_widget") || "default";
+        root.dataset.hatchInstance = params.get("hatch_instance") || "";
+        const sizes = ["small", "medium", "large", "watch", "watch_round"];
+        root.dataset.hatchSize = sizes.includes(params.get("hatch_size")) ? params.get("hatch_size") : "small";
+        const style = document.createElement("style");
+        style.textContent = 'html[data-hatch-view="widget"], html[data-hatch-view="widget"] body { background: transparent; }';
+        document.head.prepend(style);
+      }
+    })();
+  </script>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>SG TRANSLATION</title>
+    <style>
+      :root{
+        --bg:#0a1230;
+        --bg-deep:#070d24;
+        --panel:#101c4a;
+        --panel-2:#16245e;
+        --field:#0a1436;
+        --gold:#f0bd45;
+        --gold-bright:#ffd970;
+        --gold-deep:#c9962e;
+        --ink:#f7f1de;
+        --soft:#d5ddff;
+        --muted:#a7b6ec;
+        --line:#31448c;
+        --red:#e5484d;
+        --red-band:#b3232a;
+        --yellow:#ffd21f;
+        --dark-text:#231a05;
+        color-scheme: dark;
+      }
+      *{ box-sizing:border-box; }
+      html{ font-size:20px; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Segoe UI",Roboto,Arial,sans-serif;
+        font-size:1rem;
+        line-height:1.55;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      /* UI language switch: hide the inactive language's spans */
+      body[data-lang="en"] .ja{ display:none !important; }
+      body[data-lang="ja"] .en{ display:none !important; }
+
+      .wrap{ max-width:1180px; margin:0 auto; padding:20px 18px 34px; }
+
+      /* ---------- Header ---------- */
+      header{ text-align:center; }
+      .crest{
+        border:3px solid var(--gold);
+        outline:2px solid var(--gold-deep);
+        outline-offset:5px;
+        border-radius:14px;
+        background:var(--bg-deep);
+        padding:22px 14px 18px;
+        margin:8px auto 14px;
+        max-width:820px;
+      }
+      .crest .ornament{ color:var(--gold); font-size:1.1rem; letter-spacing:.6em; margin-bottom:2px; }
+      h1{
+        margin:0;
+        color:var(--gold-bright);
+        font-size:clamp(2.3rem, 8vw, 3.6rem);
+        letter-spacing:.06em;
+        line-height:1.1;
+        font-weight:800;
+      }
+      .subtitle{ color:var(--gold); font-size:clamp(1.05rem, 3.6vw, 1.35rem); font-weight:700; letter-spacing:.14em; margin-top:8px; }
+      .motto{ color:var(--soft); font-style:italic; font-size:clamp(1.05rem, 3.8vw, 1.3rem); margin-top:6px; }
+      .header-row{
+        display:flex; flex-wrap:wrap; gap:12px; justify-content:center; align-items:center; margin:16px 0 4px;
+      }
+      .guardian-pill{
+        display:inline-block;
+        background:var(--yellow);
+        color:var(--dark-text);
+        font-weight:800;
+        font-size:1rem;
+        text-decoration:none;
+        border-radius:999px;
+        padding:12px 22px;
+        min-height:52px;
+        border:2px solid #b7950b;
+      }
+      .guardian-pill:focus-visible{ outline:4px solid var(--gold-bright); outline-offset:3px; }
+      .lang-btn{
+        background:var(--panel-2);
+        color:var(--soft);
+        border:2px solid var(--line);
+        border-radius:999px;
+        font-size:1.05rem;
+        font-weight:800;
+        letter-spacing:.08em;
+        padding:12px 26px;
+        min-height:52px;
+        cursor:pointer;
+      }
+      .lang-btn.active{ background:var(--gold); color:var(--dark-text); border-color:var(--gold-deep); }
+      button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, textarea:focus-visible{
+        outline:4px solid var(--gold-bright); outline-offset:2px;
+      }
+
+      /* ---------- Room doors / tabs ---------- */
+      .tabs{
+        display:grid; grid-template-columns:repeat(4, 1fr); gap:12px;
+        margin:20px 0 22px;
+      }
+      .tab-btn{
+        background:var(--panel);
+        color:var(--soft);
+        border:3px solid var(--line);
+        border-radius:16px;
+        font-size:clamp(1.05rem, 3.4vw, 1.45rem);
+        font-weight:800;
+        letter-spacing:.03em;
+        padding:16px 6px;
+        min-height:76px;
+        cursor:pointer;
+      }
+      .tab-btn.active{ background:var(--gold); color:var(--dark-text); border-color:var(--gold-bright); }
+      @media (max-width:640px){ .tabs{ grid-template-columns:1fr 1fr; } }
+
+      /* ---------- Rooms ---------- */
+      .room{ display:none; }
+      .room.active{ display:block; }
+      .room h2{
+        color:var(--gold-bright);
+        font-size:clamp(1.5rem, 5vw, 2rem);
+        margin:4px 0 14px;
+        letter-spacing:.03em;
+      }
+      .panel{
+        background:var(--panel);
+        border:2px solid var(--line);
+        border-radius:18px;
+        padding:20px;
+        margin-bottom:20px;
+      }
+      .panel h3{ color:var(--gold); font-size:1.3rem; margin:0 0 12px; }
+      label.field-label{ display:block; font-weight:700; color:var(--soft); font-size:1.1rem; margin:14px 0 8px; }
+      textarea, input[type="text"], select{
+        width:100%;
+        background:var(--field);
+        color:var(--ink);
+        border:2px solid var(--gold-deep);
+        border-radius:12px;
+        font-size:1.2rem;
+        font-family:inherit;
+        padding:14px 16px;
+        min-height:60px;
+      }
+      textarea{ min-height:130px; resize:vertical; line-height:1.5; }
+      select{ cursor:pointer; }
+      .lang-pair{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+      @media (max-width:640px){ .lang-pair{ grid-template-columns:1fr; } }
+      .gold-btn{
+        display:inline-block;
+        background:var(--gold);
+        color:var(--dark-text);
+        border:2px solid var(--gold-deep);
+        border-radius:14px;
+        font-size:1.35rem;
+        font-weight:800;
+        letter-spacing:.05em;
+        padding:16px 34px;
+        min-height:68px;
+        cursor:pointer;
+        margin-top:18px;
+      }
+      .gold-btn:active{ background:var(--gold-bright); }
+      .navy-btn{
+        display:inline-block;
+        background:var(--panel-2);
+        color:var(--gold-bright);
+        border:2px solid var(--gold-deep);
+        border-radius:14px;
+        font-size:1.15rem;
+        font-weight:800;
+        padding:12px 26px;
+        min-height:60px;
+        cursor:pointer;
+        margin-top:14px;
+      }
+      .result-box{
+        background:var(--panel-2);
+        border:2px solid var(--gold);
+        border-radius:14px;
+        padding:18px;
+        margin-top:20px;
+      }
+      .result-label{ color:var(--gold); font-weight:700; font-size:1.02rem; }
+      .result-text{ font-size:clamp(1.4rem, 4.6vw, 1.9rem); font-weight:700; line-height:1.4; margin-top:8px; word-wrap:break-word; }
+      .note-box{
+        background:var(--bg-deep);
+        border:2px solid var(--gold-deep);
+        border-radius:14px;
+        padding:16px 18px;
+        color:var(--soft);
+        font-size:1.05rem;
+        margin-bottom:20px;
+      }
+      .note-box strong{ color:var(--gold-bright); }
+
+      /* ---------- Phrase book rows ---------- */
+      .phrase-list{ display:flex; flex-direction:column; gap:12px; }
+      .phrase-row{
+        background:var(--panel);
+        border:2px solid var(--line);
+        border-radius:14px;
+        padding:14px 16px;
+        display:flex; gap:14px; align-items:center; flex-wrap:wrap;
+      }
+      .phrase-texts{ flex:1 1 260px; }
+      .phrase-texts .p-en{ font-size:1.25rem; font-weight:800; color:var(--ink); }
+      .phrase-texts .p-ja{ font-size:1.15rem; color:var(--gold-bright); }
+      .phrase-texts .p-tl{ font-size:1.15rem; color:var(--soft); }
+      .speak-btns{ display:flex; gap:8px; flex-wrap:wrap; }
+      .speak-btn{
+        background:var(--panel-2);
+        color:var(--gold-bright);
+        border:2px solid var(--gold-deep);
+        border-radius:999px;
+        font-size:1rem;
+        font-weight:800;
+        padding:10px 16px;
+        min-height:52px;
+        cursor:pointer;
+      }
+
+      /* ---------- Name room ---------- */
+      .katakana-big{
+        font-size:clamp(2.6rem, 11vw, 4.6rem);
+        font-weight:800;
+        color:var(--gold-bright);
+        line-height:1.25;
+        word-wrap:break-word;
+      }
+      .reading-line{ font-size:1.35rem; color:var(--soft); margin-top:4px; }
+      .name-section{ margin-top:20px; }
+      .name-section h4{ color:var(--gold); font-size:1.2rem; margin:0 0 6px; }
+      .name-section p{ margin:0; font-size:1.12rem; }
+      .name-list{ display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 1fr)); gap:12px; }
+      .name-card{
+        background:var(--panel);
+        border:2px solid var(--line);
+        border-radius:14px;
+        padding:14px 16px;
+      }
+      .name-card .n-name{ font-size:1.3rem; font-weight:800; color:var(--ink); }
+      .name-card .n-kata{ font-size:1.3rem; font-weight:800; color:var(--gold-bright); margin-left:10px; }
+      .name-card .n-mean{ color:var(--soft); font-size:1.05rem; margin-top:4px; }
+
+      /* ---------- Poster room ---------- */
+      .poster-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(320px, 1fr)); gap:16px; }
+      .poster-card{
+        background:var(--panel);
+        border:2px solid var(--line);
+        border-radius:16px;
+        overflow:hidden;
+        display:flex; flex-direction:column;
+      }
+      .poster-band{ height:16px; background:var(--gold); }
+      .poster-card.danger .poster-band{ background:var(--red-band); }
+      .poster-body{ padding:18px 20px 20px; flex:1; display:flex; flex-direction:column; }
+      .poster-en{ font-size:clamp(1.6rem, 4.6vw, 2.1rem); font-weight:800; line-height:1.25; color:var(--ink); }
+      .poster-ja{ font-size:clamp(1.3rem, 3.8vw, 1.6rem); font-weight:700; color:var(--gold-bright); margin-top:8px; line-height:1.35; }
+      .poster-tl{ font-size:clamp(1.2rem, 3.4vw, 1.45rem); color:var(--soft); margin-top:6px; line-height:1.35; }
+      .poster-listen{ margin-top:auto; padding-top:16px; }
+      .poster-listen .speak-btn{ width:100%; font-size:1.1rem; }
+
+      /* ---------- Audio room ---------- */
+      .voice-check{
+        background:var(--bg-deep);
+        border:2px solid var(--line);
+        border-radius:14px;
+        padding:14px 18px;
+        font-size:1.08rem;
+        color:var(--soft);
+        margin-bottom:20px;
+      }
+      .voice-check strong{ color:var(--gold-bright); }
+      .mic-btn{
+        background:var(--red-band);
+        color:#fff;
+        border:2px solid var(--red);
+        border-radius:999px;
+        font-size:1.3rem;
+        font-weight:800;
+        padding:16px 34px;
+        min-height:68px;
+        cursor:pointer;
+        margin-top:14px;
+      }
+      .heard-box{
+        background:var(--panel-2);
+        border:2px solid var(--gold);
+        border-radius:14px;
+        padding:16px 18px;
+        font-size:1.35rem;
+        font-weight:700;
+        margin-top:16px;
+        min-height:70px;
+      }
+      .status-line{ color:var(--gold-bright); font-weight:700; margin-top:12px; min-height:1.6em; }
+
+      footer{
+        margin-top:30px;
+        border-top:2px solid var(--line);
+        padding-top:20px;
+        text-align:center;
+        color:var(--muted);
+        font-size:1rem;
+      }
+      footer .foot-main{ color:var(--soft); max-width:900px; margin:0 auto 16px; }
+
+      /* ---------- TV target: 960x540, fits, no scroll ---------- */
+      html[data-hatch-target="tv"] body{ font-size:15px; }
+      html[data-hatch-target="tv"] .wrap{
+        max-width:960px; height:100vh; overflow:hidden;
+        padding:27px 48px;
+      }
+      html[data-hatch-target="tv"] .crest{ padding:4px 10px 3px; margin:0 auto 4px; }
+      html[data-hatch-target="tv"] h1{ font-size:1.3rem; }
+      html[data-hatch-target="tv"] .subtitle{ font-size:.78rem; margin-top:1px; }
+      html[data-hatch-target="tv"] .motto{ font-size:.78rem; margin-top:0; }
+      html[data-hatch-target="tv"] .crest .ornament{ display:none; }
+      html[data-hatch-target="tv"] .header-row{ margin:5px 0 0; }
+      html[data-hatch-target="tv"] .lang-btn, html[data-hatch-target="tv"] .guardian-pill{ min-height:36px; padding:4px 14px; font-size:.85rem; }
+      html[data-hatch-target="tv"] .tabs{ margin:6px 0; gap:8px; }
+      html[data-hatch-target="tv"] .tab-btn{ min-height:40px; padding:6px 4px; font-size:.95rem; border-width:2px; }
+      html[data-hatch-target="tv"] .room h2{ font-size:1.1rem; margin:0 0 6px; }
+      html[data-hatch-target="tv"] .room{ max-height:calc(100vh - 216px); overflow:hidden; }
+      html[data-hatch-target="tv"] .panel{ padding:8px 14px; margin-bottom:8px; }
+      html[data-hatch-target="tv"] label.field-label{ font-size:.9rem; margin:6px 0 4px; }
+      html[data-hatch-target="tv"] textarea{ height:56px; min-height:56px; font-size:1rem; padding:6px 10px; }
+      html[data-hatch-target="tv"] input[type="text"], html[data-hatch-target="tv"] select{ min-height:38px; font-size:.95rem; padding:4px 10px; }
+      html[data-hatch-target="tv"] .gold-btn{ min-height:44px; font-size:1.05rem; padding:6px 22px; margin-top:8px; }
+      html[data-hatch-target="tv"] .navy-btn{ min-height:40px; font-size:.95rem; padding:5px 18px; margin-top:6px; }
+      html[data-hatch-target="tv"] .note-box{ display:none; }
+      html[data-hatch-target="tv"] #room-text h3, html[data-hatch-target="tv"] #phrase-list{ display:none; }
+      html[data-hatch-target="tv"] #room-name h3, html[data-hatch-target="tv"] #name-list{ display:none; }
+      html[data-hatch-target="tv"] .poster-grid{ grid-template-columns:repeat(4, 1fr); gap:8px; }
+      html[data-hatch-target="tv"] .poster-body{ padding:8px 10px 10px; }
+      html[data-hatch-target="tv"] .poster-en{ font-size:1rem; }
+      html[data-hatch-target="tv"] .poster-ja{ font-size:.85rem; margin-top:3px; }
+      html[data-hatch-target="tv"] .poster-tl{ font-size:.8rem; margin-top:2px; }
+      html[data-hatch-target="tv"] .poster-listen{ padding-top:6px; }
+      html[data-hatch-target="tv"] .poster-band{ height:8px; }
+      html[data-hatch-target="tv"] .name-list{ grid-template-columns:repeat(3, 1fr); gap:6px; }
+      html[data-hatch-target="tv"] .name-card{ padding:6px 10px; }
+      html[data-hatch-target="tv"] .name-card .n-name, html[data-hatch-target="tv"] .name-card .n-kata{ font-size:.95rem; }
+      html[data-hatch-target="tv"] .name-card .n-mean{ font-size:.8rem; }
+      html[data-hatch-target="tv"] .katakana-big{ font-size:2.4rem; }
+      html[data-hatch-target="tv"] footer{ display:none; }
+      html[data-hatch-target="tv"] :focus{ outline:5px solid var(--gold-bright); outline-offset:2px; }
+    </style>
+  </head>
+  <body data-lang="en">
+    <div class="wrap">
+
+      <header>
+        <div class="crest">
+          <div class="ornament">✦ ✦ ✦</div>
+          <h1>SG TRANSLATION</h1>
+          <div class="subtitle">№ 142 · QUENNE Initiative</div>
+          <div class="motto">&ldquo;Every word carried safely across.&rdquo;</div>
+        </div>
+        <div class="header-row">
+          <button type="button" class="lang-btn active" id="btn-en">ENGLISH</button>
+          <button type="button" class="lang-btn" id="btn-ja">日本語</button>
+          <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+        </div>
+      </header>
+
+      <nav class="tabs" aria-label="Rooms">
+        <button type="button" class="tab-btn active" id="tab-text" data-room="text"><span class="en">TEXT</span><span class="ja">文字</span> · Teksto</button>
+        <button type="button" class="tab-btn" id="tab-name" data-room="name"><span class="en">NAME</span><span class="ja">名前</span> · Pangalan</button>
+        <button type="button" class="tab-btn" id="tab-poster" data-room="poster"><span class="en">POSTER</span><span class="ja">ポスター</span> · Paskil</button>
+        <button type="button" class="tab-btn" id="tab-audio" data-room="audio"><span class="en">AUDIO</span><span class="ja">音声</span> · Tunog</button>
+      </nav>
+
+      <!-- ================= ROOM 1 : TEXT ================= -->
+      <section class="room active" id="room-text">
+        <h2><span class="en">TEXT</span><span class="ja">文字</span> · Teksto</h2>
+
+        <div class="note-box">
+          <span class="en"><strong>Honest note:</strong> live translation uses a free shared service with a daily free limit. When the limit is used up, this page says so — it never makes up an answer. The built-in phrase book always works, even with no connection.</span>
+          <span class="ja"><strong>正直な注記：</strong>ライブ翻訳は、1日の無料枠がある無料の共有サービスを使います。枠が終わると、このページはそう伝えます — 答えを作り出すことは決してしません。内蔵フレーズ集はいつでも、接続がなくても使えます。</span>
+        </div>
+
+        <div class="panel">
+          <label class="field-label" for="text-input">
+            <span class="en">Type or paste your text</span><span class="ja">テキストを入力または貼り付けてください</span>
+          </label>
+          <textarea id="text-input" rows="4"></textarea>
+          <div class="lang-pair">
+            <div>
+              <label class="field-label" for="from-lang"><span class="en">FROM</span><span class="ja">翻訳元</span></label>
+              <select id="from-lang">
+                <option value="en">English</option>
+                <option value="ja">日本語 (Japanese)</option>
+                <option value="tl">Filipino (Tagalog)</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="to-lang"><span class="en">TO</span><span class="ja">翻訳先</span></label>
+              <select id="to-lang">
+                <option value="ja">日本語 (Japanese)</option>
+                <option value="en">English</option>
+                <option value="tl">Filipino (Tagalog)</option>
+              </select>
+            </div>
+          </div>
+          <button type="button" class="gold-btn" id="translate-btn">
+            <span class="en">TRANSLATE</span><span class="ja">翻訳する</span>
+          </button>
+          <div class="result-box" id="text-result-box" style="display:none;">
+            <div class="result-label" id="text-result-label"></div>
+            <div class="result-text" id="text-result"></div>
+            <button type="button" class="navy-btn" id="text-listen-btn">🔊 <span class="en">LISTEN</span><span class="ja">聞く</span></button>
+          </div>
+          <div class="status-line" id="text-status"></div>
+        </div>
+
+        <h3 style="color:var(--gold); font-size:1.3rem; margin:6px 0 12px;">
+          <span class="en">Built-in phrase book — tap a speaker button to hear a line</span><span class="ja">内蔵フレーズ集 — スピーカーボタンをタップすると聞けます</span>
+        </h3>
+        <div class="phrase-list" id="phrase-list"></div>
+      </section>
+
+      <!-- ================= ROOM 2 : NAME ================= -->
+      <section class="room" id="room-name">
+        <h2><span class="en">NAME</span><span class="ja">名前</span> · Pangalan</h2>
+
+        <div class="panel">
+          <label class="field-label" for="name-input">
+            <span class="en">Write a name in English letters</span><span class="ja">英語の文字で名前を書いてください</span>
+          </label>
+          <input type="text" id="name-input" autocomplete="off" />
+          <button type="button" class="gold-btn" id="name-show-btn">
+            <span class="en">SHOW</span><span class="ja">表示する</span>
+          </button>
+
+          <div id="name-result" style="display:none;">
+            <div class="name-section">
+              <h4><span class="en">Your name in katakana</span><span class="ja">カタカナでの名前</span></h4>
+              <div class="katakana-big" id="name-katakana"></div>
+            </div>
+            <div class="name-section">
+              <h4><span class="en">How it is read in Japanese</span><span class="ja">日本語での読み方</span></h4>
+              <p><span id="name-katakana-2"></span></p>
+              <div class="reading-line" id="name-romaji"></div>
+            </div>
+            <div class="name-section">
+              <h4><span class="en">How it is read in Filipino</span><span class="ja">フィリピン語での読み方</span></h4>
+              <p><span id="name-filipino"></span></p>
+              <p>
+                <span class="en">Filipino reads a name as it is spelled, letter by letter — the spelling above is the reading.</span>
+                <span class="ja">フィリピン語では、名前は書かれたとおりに一文字ずつ読みます — 上のつづりがそのまま読み方です。</span>
+              </p>
+            </div>
+            <div class="name-section">
+              <h4><span class="en">Polite forms</span><span class="ja">丁寧な形</span></h4>
+              <p><span class="en">Japanese:</span><span class="ja">日本語：</span> <span id="name-polite-ja"></span></p>
+              <p>
+                <span class="en">In Filipino, respect is shown with &lsquo;po&rsquo; in the sentence, and &lsquo;Kuya&rsquo; (older brother) / &lsquo;Ate&rsquo; (older sister) before a name.</span>
+                <span class="ja">フィリピン語では、文の中で「po」を使い、名前の前に「Kuya」（兄）／「Ate」（姉）を付けて敬意を表します。</span>
+              </p>
+            </div>
+            <div class="name-section">
+              <h4><span class="en">Meaning</span><span class="ja">意味</span></h4>
+              <p id="name-meaning"></p>
+            </div>
+          </div>
+        </div>
+
+        <h3 style="color:var(--gold); font-size:1.3rem; margin:6px 0 12px;">
+          <span class="en">Built-in name list</span><span class="ja">内蔵の名前リスト</span>
+        </h3>
+        <div class="name-list" id="name-list"></div>
+      </section>
+
+      <!-- ================= ROOM 3 : POSTER ================= -->
+      <section class="room" id="room-poster">
+        <h2><span class="en">POSTER</span><span class="ja">ポスター</span> · Paskil</h2>
+        <p style="color:var(--soft); font-size:1.1rem; margin-top:0;">
+          <span class="en">Big signs in three languages. Tap LISTEN on a card to hear all three lines, one after another.</span>
+          <span class="ja">3つの言語の大きな標識です。カードの「聞く」をタップすると、3つの行が順番に聞けます。</span>
+        </p>
+        <div class="poster-grid" id="poster-grid"></div>
+      </section>
+
+      <!-- ================= ROOM 4 : AUDIO ================= -->
+      <section class="room" id="room-audio">
+        <h2><span class="en">AUDIO</span><span class="ja">音声</span> · Tunog</h2>
+
+        <p style="color:var(--soft); font-size:1.12rem; margin-top:0;">
+          <span class="en">This room uses your device&rsquo;s own voice. Listening aloud works on most devices. The microphone works only where the browser offers it.</span>
+          <span class="ja">この部屋はあなたの機器自身の声を使います。読み上げはほとんどの機器で使えます。マイクはブラウザが対応している場合のみ使えます。</span>
+        </p>
+
+        <div class="voice-check" id="voice-check">
+          <span class="en"><strong>Voice check:</strong> <span id="voice-check-en">checking this device&rsquo;s voices…</span></span>
+          <span class="ja"><strong>声の確認：</strong><span id="voice-check-ja">この機器の声を確認中…</span></span>
+        </div>
+
+        <div class="panel">
+          <h3><span class="en">TYPE AND LISTEN</span><span class="ja">入力して聞く</span></h3>
+          <label class="field-label" for="audio-text">
+            <span class="en">Type the words to hear</span><span class="ja">聞きたい言葉を入力してください</span>
+          </label>
+          <textarea id="audio-text" rows="3"></textarea>
+          <label class="field-label" for="audio-lang"><span class="en">Voice language</span><span class="ja">声の言語</span></label>
+          <select id="audio-lang">
+            <option value="en">English</option>
+            <option value="ja">日本語 (Japanese)</option>
+            <option value="tl">Filipino (Tagalog)</option>
+          </select>
+          <button type="button" class="gold-btn" id="audio-listen-btn">🔊 <span class="en">LISTEN</span><span class="ja">聞く</span></button>
+          <div class="status-line" id="audio-status"></div>
+        </div>
+
+        <div class="panel">
+          <h3><span class="en">SPEAK AND SEE YOUR WORDS</span><span class="ja">話して、言葉を見る</span></h3>
+          <div id="mic-block" style="display:none;">
+            <label class="field-label" for="mic-lang"><span class="en">Language you will speak</span><span class="ja">話す言語</span></label>
+            <select id="mic-lang">
+              <option value="en">English</option>
+              <option value="ja">日本語 (Japanese)</option>
+              <option value="tl">Filipino (Tagalog)</option>
+            </select>
+            <br />
+            <button type="button" class="mic-btn" id="mic-btn">🎤 <span class="en">TAP AND SPEAK</span><span class="ja">タップして話す</span></button>
+            <div class="status-line" id="mic-status"></div>
+            <div class="heard-box" id="heard-box" style="display:none;"></div>
+            <button type="button" class="navy-btn" id="send-to-text-btn" style="display:none;">
+              <span class="en">Send to TEXT room</span><span class="ja">TEXTの部屋へ送る</span>
+            </button>
+          </div>
+          <div class="note-box" id="no-mic-note" style="display:none; margin-bottom:0;">
+            <span class="en">This device or browser cannot listen with a microphone here — iPhone Safari is one that cannot. The typing and listening-aloud parts of this app still work in full.</span>
+            <span class="ja">この機器・ブラウザではマイクで聞き取ることができません（iPhone の Safari はその一つです）。入力と読み上げの機能はすべて使えます。</span>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <p class="foot-main">
+          <span class="en">SG TRANSLATION · № 142 · First Edition — an honest first edition: the built-in phrase book, name room, posters and voices are its sure core; live translation is a free service and can reach its daily limit. · QUENNE Initiative · Founder: Nick Santiago</span>
+          <span class="ja">SG TRANSLATION · № 142 · 初版 — 正直な初版です：内蔵フレーズ集、名前の部屋、ポスター、声が確かな中心です。ライブ翻訳は無料サービスで、1日の枠に達することがあります。· QUENNE Initiative · 創設者：Nick Santiago</span>
+        </p>
+        <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+      </footer>
+
+    </div>
+
+    <script>
+    /* ================= DATA ================= */
+    var PHRASES = [
+      {en:"Hello", ja:"こんにちは", tl:"Kumusta"},
+      {en:"Good morning", ja:"おはようございます", tl:"Magandang umaga"},
+      {en:"Good evening", ja:"こんばんは", tl:"Magandang gabi"},
+      {en:"Thank you very much", ja:"ありがとうございます", tl:"Maraming salamat po"},
+      {en:"Please", ja:"お願いします", tl:"Pakiusap po"},
+      {en:"Excuse me", ja:"すみません", tl:"Paumanhin po"},
+      {en:"Yes", ja:"はい", tl:"Opo"},
+      {en:"No", ja:"いいえ", tl:"Hindi po"},
+      {en:"Where is the hospital?", ja:"病院はどこですか？", tl:"Saan po ang ospital?"},
+      {en:"I need help", ja:"助けが必要です", tl:"Kailangan ko po ng tulong"},
+      {en:"Call the police", ja:"警察を呼んでください", tl:"Pakitawag po ng pulis"},
+      {en:"I am lost", ja:"迷子になりました", tl:"Nawawala po ako"},
+      {en:"Where is the station?", ja:"駅はどこですか？", tl:"Saan po ang istasyon?"},
+      {en:"How much is this?", ja:"これはいくらですか？", tl:"Magkano po ito?"},
+      {en:"Water, please", ja:"水をください", tl:"Tubig po, pakiusap"},
+      {en:"I don't understand", ja:"わかりません", tl:"Hindi ko po naiintindihan"},
+      {en:"Do you speak English?", ja:"英語を話せますか？", tl:"Marunong po ba kayong mag-Ingles?"},
+      {en:"My name is Nick", ja:"私の名前はニックです", tl:"Ang pangalan ko po ay si Nick"},
+      {en:"Japan", ja:"日本", tl:"Hapon"},
+      {en:"Philippines", ja:"フィリピン", tl:"Pilipinas"},
+      {en:"Earthquake — stay calm", ja:"地震です — 落ち着いてください", tl:"Lindol — manatiling kalmado po"},
+      {en:"Go to high ground", ja:"高い所へ逃げてください", tl:"Pumunta po sa mataas na lugar"},
+      {en:"I am safe", ja:"私は無事です", tl:"Ligtas po ako"},
+      {en:"See you again", ja:"また会いましょう", tl:"Hanggang sa muli"}
+    ];
+
+    var POSTERS = [
+      {en:"Welcome", ja:"ようこそ", tl:"Maligayang pagdating", danger:false},
+      {en:"Thank you", ja:"ありがとうございます", tl:"Salamat po", danger:false},
+      {en:"Help!", ja:"助けてください！", tl:"Tulong!", danger:true},
+      {en:"Danger", ja:"危険", tl:"Panganib", danger:true},
+      {en:"Meeting Point", ja:"集合場所", tl:"Tagpuan", danger:false},
+      {en:"Hospital", ja:"病院", tl:"Ospital", danger:false},
+      {en:"Police", ja:"警察", tl:"Pulis", danger:false},
+      {en:"Ambulance", ja:"救急車", tl:"Ambulansya", danger:false},
+      {en:"Fire", ja:"火事", tl:"Sunog", danger:true},
+      {en:"Earthquake", ja:"地震", tl:"Lindol", danger:true},
+      {en:"Tsunami — Go to High Ground", ja:"津波 — 高い所へ逃げてください", tl:"Tsunami — Pumunta sa mataas na lugar", danger:true},
+      {en:"Evacuation Area", ja:"避難場所", tl:"Lugar ng paglikas", danger:false},
+      {en:"Water", ja:"水", tl:"Tubig", danger:false},
+      {en:"Food", ja:"食べ物", tl:"Pagkain", danger:false},
+      {en:"Toilet", ja:"トイレ", tl:"Palikuran", danger:false},
+      {en:"Entrance", ja:"入口", tl:"Pasukan", danger:false},
+      {en:"Exit", ja:"出口", tl:"Labasan", danger:false},
+      {en:"I am lost", ja:"迷子になりました", tl:"Nawawala po ako", danger:false},
+      {en:"Please call an ambulance", ja:"救急車を呼んでください", tl:"Pakitawag po ng ambulansya", danger:false},
+      {en:"No Smoking", ja:"禁煙", tl:"Bawal manigarilyo", danger:false},
+      {en:"Please wait here", ja:"ここでお待ちください", tl:"Dito po muna kayo maghintay", danger:false}
+    ];
+
+    var NAMES = [
+      {keys:["nicolas","nicholas"], name:"Nicolas", en:"Victory of the people (Greek origin)", ja:"「人々の勝利」（ギリシャ語由来）"},
+      {keys:["santiago"], name:"Santiago", en:"Saint James (Spanish)", ja:"「聖ヤコブ」（スペイン語）"},
+      {keys:["jose"], name:"Jose", en:"Joseph — 'God will add' (Hebrew, by way of Spanish)", ja:"ヨセフ —「神は加えたもう」（ヘブライ語、スペイン語経由）"},
+      {keys:["maria"], name:"Maria", en:"Mary — a name of deep honour in the Philippines", ja:"マリア — フィリピンで深く敬われる名前"},
+      {keys:["rosa"], name:"Rosa", en:"Rose (Spanish)", ja:"「バラ」（スペイン語）"},
+      {keys:["luz"], name:"Luz", en:"Light (Spanish)", ja:"「光」（スペイン語）"},
+      {keys:["juan"], name:"Juan", en:"John — 'God is gracious'", ja:"ヨハネ —「神は恵み深い」"},
+      {keys:["ana","anna"], name:"Ana", en:"Grace", ja:"「恵み」"},
+      {keys:["hana"], name:"Hana", kata:"ハナ", en:"Flower (Japanese)", ja:"「花」（日本語）"},
+      {keys:["yuki"], name:"Yuki", kata:"ユキ", en:"Snow (Japanese)", ja:"「雪」（日本語）"},
+      {keys:["ken"], name:"Ken", kata:"ケン", en:"Healthy and strong (Japanese)", ja:"「健康で強い」（日本語）"},
+      {keys:["sora"], name:"Sora", kata:"ソラ", en:"Sky (Japanese)", ja:"「空」（日本語）"},
+      {keys:["ren"], name:"Ren", kata:"レン", en:"Lotus / love (Japanese)", ja:"「蓮／愛」（日本語）"},
+      {keys:["carlos"], name:"Carlos", en:"Free man (Spanish)", ja:"「自由な人」（スペイン語）"},
+      {keys:["miguel"], name:"Miguel", en:"Michael — 'Who is like God?'", ja:"ミカエル —「神のような者は誰か」"},
+      {keys:["rafael"], name:"Rafael", en:"Raphael — 'God has healed'", ja:"ラファエル —「神は癒された」"},
+      {keys:["gabriel"], name:"Gabriel", en:"Gabriel — 'God is my strength'", ja:"ガブリエル —「神は私の力」"},
+      {keys:["antonio"], name:"Antonio", en:"Anthony — a name of honour from old Rome", ja:"アントニオ — 古代ローマに由来する誉れある名前"},
+      {keys:["reyes"], name:"Reyes", en:"Kings (Spanish)", ja:"「王たち」（スペイン語）"}
+    ];
+
+    /* ================= HELPERS ================= */
+    function $(id){ return document.getElementById(id); }
+    function makeSpan(cls, text){
+      var s = document.createElement("span");
+      s.className = cls;
+      s.textContent = text;
+      return s;
+    }
+    function langCode(code){
+      if(code === "en") return "en-US";
+      if(code === "ja") return "ja-JP";
+      return "fil-PH";
+    }
+
+    /* ================= UI LANGUAGE ================= */
+    var btnEn = $("btn-en"), btnJa = $("btn-ja");
+    function setLang(l){
+      document.body.setAttribute("data-lang", l);
+      document.documentElement.lang = (l === "ja" ? "ja" : "en");
+      btnEn.className = "lang-btn" + (l === "en" ? " active" : "");
+      btnJa.className = "lang-btn" + (l === "ja" ? " active" : "");
+      try { localStorage.setItem("quenne-lang", l); } catch(e){}
+    }
+    btnEn.onclick = function(){ setLang("en"); };
+    btnJa.onclick = function(){ setLang("ja"); };
+    var savedLang = "en";
+    try { savedLang = localStorage.getItem("quenne-lang") || "en"; } catch(e){}
+    setLang(savedLang === "ja" ? "ja" : "en");
+
+    /* ================= ROOMS / TABS ================= */
+    var ROOMS = ["text", "name", "poster", "audio"];
+    function showRoom(r){
+      for(var i = 0; i < ROOMS.length; i++){
+        $("room-" + ROOMS[i]).className = "room" + (ROOMS[i] === r ? " active" : "");
+        $("tab-" + ROOMS[i]).className = "tab-btn" + (ROOMS[i] === r ? " active" : "");
+      }
+    }
+    for(var ti = 0; ti < ROOMS.length; ti++){
+      (function(r){
+        $("tab-" + r).onclick = function(){ showRoom(r); };
+      })(ROOMS[ti]);
+    }
+
+    /* ================= SPEECH (device voice) ================= */
+    function pickVoice(code){
+      if(!("speechSynthesis" in window)) return null;
+      var voices = speechSynthesis.getVoices();
+      var wants = code === "en" ? ["en-us", "en"] : code === "ja" ? ["ja-jp", "ja"] : ["fil-ph", "tl-ph", "fil", "tl"];
+      for(var i = 0; i < wants.length; i++){
+        for(var j = 0; j < voices.length; j++){
+          var vl = (voices[j].lang || "").toLowerCase().replace(/_/g, "-");
+          if(vl.indexOf(wants[i]) === 0) return voices[j];
+        }
+      }
+      return null;
+    }
+    function speak(text, code, done){
+      if(!("speechSynthesis" in window) || !text){ if(done) done(false); return; }
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = langCode(code);
+      var v = pickVoice(code);
+      if(v){ u.voice = v; u.lang = v.lang; }
+      if(done){
+        u.onend = function(){ done(true); };
+        u.onerror = function(){ done(false); };
+      }
+      speechSynthesis.speak(u);
+    }
+    function speakOnce(text, code){
+      if(!("speechSynthesis" in window)) return;
+      speechSynthesis.cancel();
+      speak(text, code, null);
+    }
+
+    /* ================= TEXT ROOM ================= */
+    var textInput = $("text-input"), fromLang = $("from-lang"), toLang = $("to-lang");
+    var resultBox = $("text-result-box"), resultLabel = $("text-result-label"),
+        resultText = $("text-result"), textStatus = $("text-status");
+    var lastResult = { text: "", lang: "ja" };
+
+    function normalize(s){
+      return s.replace(/^\s+|\s+$/g, "").toLowerCase()
+              .replace(/[\.\!\?。！？…]+$/, "")
+              .replace(/\s+/g, " ");
+    }
+    function setLabel(enText, jaText){
+      resultLabel.innerHTML = "";
+      resultLabel.appendChild(makeSpan("en", enText));
+      resultLabel.appendChild(makeSpan("ja", jaText));
+    }
+    function showResult(text, kind, to){
+      resultBox.style.display = "block";
+      resultText.textContent = text;
+      lastResult = { text: text, lang: to };
+      if(kind === "book"){
+        setLabel("From the built-in phrase book — works with no connection.",
+                 "内蔵フレーズ集から — 接続なしで使えます。");
+      } else if(kind === "same"){
+        setLabel("Same language — the words are already in that language.",
+                 "同じ言語です — 言葉はすでにその言語です。");
+      } else {
+        setLabel("Live machine translation (free MyMemory service)",
+                 "ライブ機械翻訳（無料のMyMemoryサービス）");
+      }
+    }
+    function showFail(){
+      resultBox.style.display = "block";
+      setLabel("A plain note", "お知らせ");
+      resultText.innerHTML = "";
+      resultText.appendChild(makeSpan("en", "Live translation could not answer now — the free service may have reached its daily free limit, or there is no connection. The built-in phrase book below still works."));
+      resultText.appendChild(makeSpan("ja", "ライブ翻訳は今答えられませんでした — 無料サービスの1日の無料枠を使い切ったか、接続がありません。下の内蔵フレーズ集は使えます。"));
+      lastResult = { text: "", lang: toLang.value };
+    }
+    $("translate-btn").onclick = function(){
+      var raw = textInput.value.replace(/^\s+|\s+$/g, "");
+      var from = fromLang.value, to = toLang.value;
+      textStatus.innerHTML = "";
+      if(!raw){
+        textStatus.appendChild(makeSpan("en", "Type something first."));
+        textStatus.appendChild(makeSpan("ja", "まず何か入力してください。"));
+        return;
+      }
+      if(from === to){ showResult(raw, "same", to); return; }
+      /* (a) built-in phrase book first */
+      var norm = normalize(raw), i, p;
+      for(i = 0; i < PHRASES.length; i++){
+        p = PHRASES[i];
+        if(normalize(p[from]) === norm){ showResult(p[to], "book", to); return; }
+      }
+      /* (b) free MyMemory service */
+      textStatus.appendChild(makeSpan("en", "Translating…"));
+      textStatus.appendChild(makeSpan("ja", "翻訳中…"));
+      var url = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(raw) +
+                "&langpair=" + from + "|" + to;
+      fetch(url).then(function(r){ return r.json(); }).then(function(data){
+        textStatus.innerHTML = "";
+        var t = (data && data.responseData) ? data.responseData.translatedText : "";
+        var st = data ? data.responseStatus : "";
+        if((st === 200 || st === "200") && t && t.indexOf("MYMEMORY WARNING") === -1){
+          showResult(t, "live", to);
+        } else {
+          showFail();
+        }
+      }).catch(function(){
+        textStatus.innerHTML = "";
+        showFail();
+      });
+    };
+    $("text-listen-btn").onclick = function(){
+      if(lastResult.text) speakOnce(lastResult.text, lastResult.lang);
+    };
+
+    /* Phrase book rows */
+    var phraseList = $("phrase-list");
+    for(var pi = 0; pi < PHRASES.length; pi++){
+      (function(p){
+        var row = document.createElement("div");
+        row.className = "phrase-row";
+        var texts = document.createElement("div");
+        texts.className = "phrase-texts";
+        var dEn = document.createElement("div"); dEn.className = "p-en"; dEn.textContent = p.en;
+        var dJa = document.createElement("div"); dJa.className = "p-ja"; dJa.textContent = p.ja;
+        var dTl = document.createElement("div"); dTl.className = "p-tl"; dTl.textContent = p.tl;
+        texts.appendChild(dEn); texts.appendChild(dJa); texts.appendChild(dTl);
+        var btns = document.createElement("div");
+        btns.className = "speak-btns";
+        var defs = [["en", "🔊 EN"], ["ja", "🔊 日本語"], ["tl", "🔊 Filipino"]];
+        for(var bi = 0; bi < defs.length; bi++){
+          (function(code, label){
+            var b = document.createElement("button");
+            b.type = "button";
+            b.className = "speak-btn";
+            b.textContent = label;
+            b.onclick = function(){ speakOnce(p[code], code); };
+            btns.appendChild(b);
+          })(defs[bi][0], defs[bi][1]);
+        }
+        row.appendChild(texts);
+        row.appendChild(btns);
+        phraseList.appendChild(row);
+      })(PHRASES[pi]);
+    }
+
+    /* ================= NAME ROOM : romaji -> katakana ================= */
+    var VOWEL_KANA = {a:"ア", i:"イ", u:"ウ", e:"エ", o:"オ"};
+    var KANA2 = {};
+    (function(){
+      var vowels = ["a", "i", "u", "e", "o"];
+      var rows = [
+        ["k", ["カ","キ","ク","ケ","コ"], null],
+        ["s", ["サ","シ","ス","セ","ソ"], ["sa","shi","su","se","so"]],
+        ["t", ["タ","チ","ツ","テ","ト"], ["ta","chi","tsu","te","to"]],
+        ["n", ["ナ","ニ","ヌ","ネ","ノ"], null],
+        ["h", ["ハ","ヒ","フ","ヘ","ホ"], ["ha","hi","fu","he","ho"]],
+        ["m", ["マ","ミ","ム","メ","モ"], null],
+        ["y", ["ヤ","","ユ","","ヨ"], null],
+        ["r", ["ラ","リ","ル","レ","ロ"], null],
+        ["l", ["ラ","リ","ル","レ","ロ"], ["ra","ri","ru","re","ro"]],
+        ["g", ["ガ","ギ","グ","ゲ","ゴ"], null],
+        ["z", ["ザ","ジ","ズ","ゼ","ゾ"], ["za","ji","zu","ze","zo"]],
+        ["d", ["ダ","ヂ","ヅ","デ","ド"], ["da","ji","zu","de","do"]],
+        ["b", ["バ","ビ","ブ","ベ","ボ"], null],
+        ["p", ["パ","ピ","プ","ペ","ポ"], null],
+        ["f", ["ファ","フィ","フ","フェ","フォ"], ["fa","fi","fu","fe","fo"]],
+        ["v", ["バ","ビ","ブ","ベ","ボ"], ["va","vi","vu","ve","vo"]]
+      ];
+      for(var i = 0; i < rows.length; i++){
+        for(var j = 0; j < 5; j++){
+          if(!rows[i][1][j]) continue;
+          var key = rows[i][0] + vowels[j];
+          var roma = rows[i][2] ? rows[i][2][j] : key;
+          KANA2[key] = [rows[i][1][j], roma];
+        }
+      }
+      KANA2["wa"] = ["ワ", "wa"];
+      KANA2["wo"] = ["ヲ", "wo"];
+      KANA2["ja"] = ["ジャ", "ja"];
+      KANA2["ju"] = ["ジュ", "ju"];
+      KANA2["jo"] = ["ジョ", "jo"];
+      KANA2["ti"] = ["ティ", "ti"];
+      KANA2["di"] = ["ディ", "di"];
+      KANA2["tu"] = ["トゥ", "tu"];
+      KANA2["du"] = ["ドゥ", "du"];
+      KANA2["ye"] = ["イェ", "ye"];
+      KANA2["wi"] = ["ウィ", "wi"];
+      KANA2["we"] = ["ウェ", "we"];
+    })();
+    var KANA3 = {
+      "shi":["シ","shi"], "chi":["チ","chi"], "tsu":["ツ","tsu"],
+      "sha":["シャ","sha"], "shu":["シュ","shu"], "sho":["ショ","sho"],
+      "cha":["チャ","cha"], "chu":["チュ","chu"], "cho":["チョ","cho"],
+      "kya":["キャ","kya"], "kyu":["キュ","kyu"], "kyo":["キョ","kyo"],
+      "gya":["ギャ","gya"], "gyu":["ギュ","gyu"], "gyo":["ギョ","gyo"],
+      "nya":["ニャ","nya"], "nyu":["ニュ","nyu"], "nyo":["ニョ","nyo"],
+      "hya":["ヒャ","hya"], "hyu":["ヒュ","hyu"], "hyo":["ヒョ","hyo"],
+      "bya":["ビャ","bya"], "byu":["ビュ","byu"], "byo":["ビョ","byo"],
+      "pya":["ピャ","pya"], "pyu":["ピュ","pyu"], "pyo":["ピョ","pyo"],
+      "mya":["ミャ","mya"], "myu":["ミュ","myu"], "myo":["ミョ","myo"],
+      "rya":["リャ","rya"], "ryu":["リュ","ryu"], "ryo":["リョ","ryo"],
+      "she":["シェ","she"], "che":["チェ","che"], "je":["ジェ","je"]
+    };
+    var CONS = {
+      k:["ク","ku"], s:["ス","su"], t:["ト","to"], c:["ク","ku"], m:["ム","mu"],
+      r:["ル","ru"], l:["ル","ru"], n:["ン","n"], b:["ブ","bu"], d:["ド","do"],
+      g:["グ","gu"], z:["ズ","zu"], j:["ジ","ji"], f:["フ","fu"], v:["ブ","bu"],
+      p:["プ","pu"], h:["ハ","ha"], w:["ワ","wa"], y:["イ","i"], q:["ク","ku"]
+    };
+    function isCons(ch){ return "bcdfghjklmnpqrstvwxyz".indexOf(ch) !== -1; }
+
+    function convertWord(w){
+      w = w.replace(/ph/g, "f");
+      w = w.replace(/qu/g, "ku");
+      w = w.replace(/x/g, "kusu");
+      w = w.replace(/c(?=[ei])/g, "s");
+      w = w.replace(/c(?=[aou])/g, "k");
+      w = w.replace(/c/g, "k");
+      var out = "", roma = "", i = 0, lastVowel = "";
+      function longCheck(){
+        var nx = w.charAt(i);
+        if(lastVowel && (nx === lastVowel || (lastVowel === "o" && nx === "u"))){
+          out += "ー"; roma += lastVowel; i++;
+        }
+      }
+      while(i < w.length){
+        var c = w.charAt(i);
+        var three = w.substr(i, 3), two = w.substr(i, 2);
+        if(KANA3[three]){
+          out += KANA3[three][0]; roma += KANA3[three][1];
+          lastVowel = three.charAt(2); i += 3; longCheck(); continue;
+        }
+        if(two === "ck"){
+          out += "ッ"; roma += "k"; lastVowel = ""; i += 1; continue;
+        }
+        if(isCons(c) && c !== "n" && w.charAt(i + 1) === c){
+          out += "ッ"; roma += c; lastVowel = ""; i += 1; continue;
+        }
+        if(c === "n"){
+          var nxt = w.charAt(i + 1);
+          if(nxt === "" || "aiueo".indexOf(nxt) === -1){
+            out += "ン"; roma += "n"; lastVowel = ""; i += 1; continue;
+          }
+        }
+        if(KANA2[two]){
+          out += KANA2[two][0]; roma += KANA2[two][1];
+          lastVowel = two.charAt(1); i += 2; longCheck(); continue;
+        }
+        if(VOWEL_KANA[c]){
+          out += VOWEL_KANA[c]; roma += c;
+          lastVowel = c; i += 1; longCheck(); continue;
+        }
+        if(CONS[c]){
+          out += CONS[c][0]; roma += CONS[c][1];
+          lastVowel = ""; i += 1; continue;
+        }
+        i += 1;
+      }
+      return { kana: out, roma: roma };
+    }
+    function toKatakana(name){
+      var words = name.toLowerCase().replace(/[^a-z\s\-]/g, "").split(/[\s\-]+/);
+      var kanas = [], romas = [];
+      for(var i = 0; i < words.length; i++){
+        if(!words[i]) continue;
+        var r = convertWord(words[i]);
+        kanas.push(r.kana); romas.push(r.roma);
+      }
+      return { kana: kanas.join(" "), roma: romas.join(" ") };
+    }
+    function findName(first){
+      for(var i = 0; i < NAMES.length; i++){
+        for(var j = 0; j < NAMES[i].keys.length; j++){
+          if(NAMES[i].keys[j] === first) return NAMES[i];
+        }
+      }
+      return null;
+    }
+    $("name-show-btn").onclick = function(){
+      var raw = $("name-input").value.replace(/^\s+|\s+$/g, "");
+      if(!raw) return;
+      var conv = toKatakana(raw);
+      $("name-katakana").textContent = conv.kana;
+      $("name-katakana-2").textContent = conv.kana;
+      var romaWords = conv.roma.split(" ");
+      for(var rw = 0; rw < romaWords.length; rw++){
+        if(romaWords[rw]) romaWords[rw] = romaWords[rw].charAt(0).toUpperCase() + romaWords[rw].slice(1);
+      }
+      $("name-romaji").textContent = romaWords.join(" ");
+      $("name-filipino").textContent = raw;
+      $("name-polite-ja").textContent = conv.kana + "さん";
+      var first = raw.toLowerCase().split(/[\s\-]+/)[0];
+      var entry = findName(first);
+      var meanEl = $("name-meaning");
+      meanEl.innerHTML = "";
+      if(entry){
+        meanEl.appendChild(makeSpan("en", "Meaning: " + entry.en));
+        meanEl.appendChild(makeSpan("ja", "意味：" + entry.ja));
+      } else {
+        meanEl.appendChild(makeSpan("en", "Meaning: not in the built-in list yet. The katakana form and the readings above are the sure part — this page does not invent meanings."));
+        meanEl.appendChild(makeSpan("ja", "意味：まだ内蔵リストにありません。上のカタカナと読み方が確かな部分です — このページは意味を作り出しません。"));
+      }
+      $("name-result").style.display = "block";
+    };
+
+    /* Built-in name list */
+    var nameList = $("name-list");
+    for(var ni = 0; ni < NAMES.length; ni++){
+      (function(n){
+        var card = document.createElement("div");
+        card.className = "name-card";
+        var head = document.createElement("div");
+        var nm = document.createElement("span");
+        nm.className = "n-name"; nm.textContent = n.name;
+        head.appendChild(nm);
+        if(n.kata){
+          var kt = document.createElement("span");
+          kt.className = "n-kata"; kt.textContent = n.kata;
+          head.appendChild(kt);
+        }
+        var mean = document.createElement("div");
+        mean.className = "n-mean";
+        mean.appendChild(makeSpan("en", n.en));
+        mean.appendChild(makeSpan("ja", n.ja));
+        card.appendChild(head);
+        card.appendChild(mean);
+        nameList.appendChild(card);
+      })(NAMES[ni]);
+    }
+
+    /* ================= POSTER ROOM ================= */
+    var posterGrid = $("poster-grid");
+    for(var poi = 0; poi < POSTERS.length; poi++){
+      (function(p){
+        var card = document.createElement("div");
+        card.className = "poster-card" + (p.danger ? " danger" : "");
+        var band = document.createElement("div");
+        band.className = "poster-band";
+        var bodyEl = document.createElement("div");
+        bodyEl.className = "poster-body";
+        var eEn = document.createElement("div"); eEn.className = "poster-en"; eEn.textContent = p.en;
+        var eJa = document.createElement("div"); eJa.className = "poster-ja"; eJa.textContent = p.ja;
+        var eTl = document.createElement("div"); eTl.className = "poster-tl"; eTl.textContent = p.tl;
+        var listenWrap = document.createElement("div");
+        listenWrap.className = "poster-listen";
+        var lb = document.createElement("button");
+        lb.type = "button";
+        lb.className = "speak-btn";
+        lb.innerHTML = "🔊 ";
+        lb.appendChild(makeSpan("en", "LISTEN"));
+        lb.appendChild(makeSpan("ja", "聞く"));
+        lb.onclick = function(){
+          if(!("speechSynthesis" in window)) return;
+          speechSynthesis.cancel();
+          speak(p.en, "en", function(){
+            speak(p.ja, "ja", function(){
+              speak(p.tl, "tl", null);
+            });
+          });
+        };
+        listenWrap.appendChild(lb);
+        bodyEl.appendChild(eEn); bodyEl.appendChild(eJa); bodyEl.appendChild(eTl);
+        bodyEl.appendChild(listenWrap);
+        card.appendChild(band);
+        card.appendChild(bodyEl);
+        posterGrid.appendChild(card);
+      })(POSTERS[poi]);
+    }
+
+    /* ================= AUDIO ROOM ================= */
+    var audioStatus = $("audio-status");
+    $("audio-listen-btn").onclick = function(){
+      var t = $("audio-text").value.replace(/^\s+|\s+$/g, "");
+      audioStatus.innerHTML = "";
+      if(!("speechSynthesis" in window)){
+        audioStatus.appendChild(makeSpan("en", "This device cannot speak aloud here."));
+        audioStatus.appendChild(makeSpan("ja", "この機器ではここで声を出せません。"));
+        return;
+      }
+      if(!t){
+        audioStatus.appendChild(makeSpan("en", "Type something first."));
+        audioStatus.appendChild(makeSpan("ja", "まず何か入力してください。"));
+        return;
+      }
+      speakOnce(t, $("audio-lang").value);
+    };
+
+    /* Voice check */
+    function updateVoiceCheck(){
+      var enEl = $("voice-check-en"), jaEl = $("voice-check-ja");
+      if(!enEl || !jaEl) return;
+      if(!("speechSynthesis" in window)){
+        enEl.textContent = "This device cannot speak aloud here — no speech voice was found.";
+        jaEl.textContent = "この機器ではここで声を出せません — 音声が見つかりませんでした。";
+        return;
+      }
+      var voices = speechSynthesis.getVoices();
+      if(!voices.length) return;
+      function has(prefixes){
+        for(var i = 0; i < voices.length; i++){
+          var vl = (voices[i].lang || "").toLowerCase().replace(/_/g, "-");
+          for(var j = 0; j < prefixes.length; j++){
+            if(vl.indexOf(prefixes[j]) === 0) return true;
+          }
+        }
+        return false;
+      }
+      var e = has(["en"]), j = has(["ja"]), f = has(["fil", "tl"]);
+      enEl.textContent = "Voices found on this device: English — " + (e ? "yes" : "no") +
+        " · Japanese — " + (j ? "yes" : "no") +
+        " · Filipino — " + (f ? "yes" : "no (the nearest voice will be used, or the line stays silent)");
+      jaEl.textContent = "この機器で見つかった声：英語 — " + (e ? "はい" : "いいえ") +
+        " · 日本語 — " + (j ? "はい" : "いいえ") +
+        " · フィリピン語 — " + (f ? "はい" : "いいえ（近い声が使われます。なければ無音です）");
+    }
+    if("speechSynthesis" in window){
+      updateVoiceCheck();
+      speechSynthesis.onvoiceschanged = updateVoiceCheck;
+      setTimeout(updateVoiceCheck, 600);
+    } else {
+      updateVoiceCheck();
+    }
+
+    /* Microphone: speak and see your words */
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var heardText = "";
+    if(SR){
+      $("mic-block").style.display = "block";
+      $("mic-btn").onclick = function(){
+        var rec = new SR();
+        rec.lang = langCode($("mic-lang").value);
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        var st = $("mic-status");
+        st.innerHTML = "";
+        st.appendChild(makeSpan("en", "Listening… speak now."));
+        st.appendChild(makeSpan("ja", "聞き取り中…話してください。"));
+        rec.onresult = function(ev){
+          heardText = ev.results[0][0].transcript;
+          var hb = $("heard-box");
+          hb.textContent = heardText;
+          hb.style.display = "block";
+          $("send-to-text-btn").style.display = "inline-block";
+          st.innerHTML = "";
+          st.appendChild(makeSpan("en", "Heard you — your words are below."));
+          st.appendChild(makeSpan("ja", "聞き取れました — 言葉は下にあります。"));
+        };
+        rec.onerror = function(){
+          st.innerHTML = "";
+          st.appendChild(makeSpan("en", "The microphone could not listen this time. You can still type in the box above."));
+          st.appendChild(makeSpan("ja", "今回はマイクで聞き取れませんでした。上の箱に入力することはできます。"));
+        };
+        try { rec.start(); } catch(e){}
+      };
+      $("send-to-text-btn").onclick = function(){
+        if(!heardText) return;
+        textInput.value = heardText;
+        fromLang.value = $("mic-lang").value;
+        showRoom("text");
+      };
+    } else {
+      $("no-mic-note").style.display = "block";
+    }
+
+    /* ================= TV: D-pad focus ================= */
+    if(document.documentElement.getAttribute("data-hatch-target") === "tv"){
+      function focusables(){
+        var all = document.querySelectorAll("button, a[href], select, input, textarea");
+        var out = [];
+        for(var i = 0; i < all.length; i++){
+          var el = all[i];
+          if(el.disabled) continue;
+          if(el.offsetParent === null && el !== document.body) continue;
+          out.push(el);
+        }
+        return out;
+      }
+      function center(el){
+        var r = el.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, el: el };
+      }
+      document.addEventListener("keydown", function(e){
+        var key = e.key;
+        if(key === "Escape"){
+          var t = document.querySelector(".tab-btn.active");
+          if(t) t.focus();
+          return;
+        }
+        if(["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].indexOf(key) === -1) return;
+        var cur = document.activeElement;
+        var list = focusables();
+        if(!cur || list.indexOf(cur) === -1){
+          if(list.length) list[0].focus();
+          e.preventDefault();
+          return;
+        }
+        var c = center(cur), best = null, bestScore = null;
+        for(var i = 0; i < list.length; i++){
+          if(list[i] === cur) continue;
+          var o = center(list[i]);
+          var dx = o.x - c.x, dy = o.y - c.y;
+          var primary, secondary;
+          if(key === "ArrowRight"){ if(dx <= 4) continue; primary = dx; secondary = Math.abs(dy); }
+          else if(key === "ArrowLeft"){ if(dx >= -4) continue; primary = -dx; secondary = Math.abs(dy); }
+          else if(key === "ArrowDown"){ if(dy <= 4) continue; primary = dy; secondary = Math.abs(dx); }
+          else { if(dy >= -4) continue; primary = -dy; secondary = Math.abs(dx); }
+          var score = primary + secondary * 2.5;
+          if(bestScore === null || score < bestScore){ bestScore = score; best = list[i]; }
+        }
+        if(best){ best.focus(); e.preventDefault(); }
+      });
+      window.addEventListener("load", function(){
+        var t = $("tab-text");
+        if(t) t.focus();
+      });
+    }
+    </script>
+  </body>
+</html>
