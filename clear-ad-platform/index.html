@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>CLEAR-AD PLATFORM</title>
+<style>
+  * { box-sizing: border-box; }
+  html { font-size: 19px; }
+  body {
+    margin: 0;
+    background: #081226;
+    color: #eef2f8;
+    font-family: -apple-system, "Helvetica Neue", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, Arial, sans-serif;
+    line-height: 1.65;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 48px; }
+  a { color: #e8c766; }
+
+  /* Language visibility: one language at a time */
+  .ja { display: none; }
+  body.lang-ja .ja { display: block; }
+  body.lang-ja .en { display: none; }
+  body.lang-ja span.ja, body.lang-ja a.ja { display: inline; }
+  span.ja { display: none; }
+  body.lang-ja span.en, body.lang-ja a.en { display: none; }
+
+  /* Language switch */
+  .langbar { padding: 18px 0 6px; text-align: right; }
+  .langbar button {
+    min-height: 44px; min-width: 110px;
+    padding: 10px 18px; margin-left: 8px;
+    font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em;
+    color: #e8c766; background: #122340;
+    border: 2px solid #d4af37; border-radius: 10px;
+    cursor: pointer;
+  }
+  .langbar button.active { background: #d4af37; color: #081226; }
+
+  /* Standing line */
+  .standing {
+    margin: 14px 0 0; padding: 14px 18px;
+    border: 2px solid #d4af37; border-radius: 12px;
+    background: #0d1c38;
+    color: #f3d67c; font-weight: 700; font-size: 1rem; line-height: 1.55;
+    text-align: center;
+  }
+
+  /* Header */
+  header.top { text-align: center; padding: 34px 6px 10px; }
+  .kicker { color: #9db4d8; font-size: 0.95rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 0 0 10px; }
+  h1 {
+    margin: 0; color: #f3d67c;
+    font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    font-size: 2.6rem; line-height: 1.15; letter-spacing: 0.02em;
+  }
+  .expansion { margin: 12px 0 0; font-size: 1.15rem; color: #eef2f8; font-style: italic; }
+  .credit { margin: 18px auto 0; max-width: 760px; color: #c9d6ec; font-size: 1rem; }
+  .credit strong { color: #f3d67c; font-weight: 700; }
+  .note { margin: 10px auto 0; max-width: 760px; color: #9db4d8; font-size: 0.95rem; }
+  .goldrule { height: 3px; background: #d4af37; border-radius: 2px; margin: 28px auto 6px; max-width: 220px; }
+
+  /* Rooms */
+  section.room { margin-top: 40px; }
+  .roomhead { display: block; margin-bottom: 16px; }
+  .roomnum {
+    display: inline-block; min-width: 44px; text-align: center;
+    padding: 6px 12px; border-radius: 999px;
+    background: #d4af37; color: #081226; font-weight: 800; font-size: 1rem;
+    vertical-align: middle;
+  }
+  h2 {
+    display: inline; margin: 0 0 0 12px; vertical-align: middle;
+    font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    color: #f3d67c; font-size: 1.65rem; line-height: 1.3; letter-spacing: 0.03em;
+  }
+  .lead { font-size: 1.08rem; color: #eef2f8; margin: 0 0 14px; }
+  p { margin: 0 0 14px; }
+  .muted { color: #c9d6ec; }
+
+  /* Cards */
+  .cards { display: -webkit-box; display: -webkit-flex; display: flex; -webkit-flex-wrap: wrap; flex-wrap: wrap; margin: 0 -8px; }
+  .card {
+    -webkit-box-flex: 1; -webkit-flex: 1 1 300px; flex: 1 1 300px;
+    margin: 8px; padding: 22px 22px 10px;
+    background: #122340; border: 1px solid #2c4a7c; border-top: 4px solid #d4af37;
+    border-radius: 14px;
+  }
+  .card.wide { -webkit-flex-basis: 100%; flex-basis: 100%; }
+  .card h3 {
+    margin: 0 0 10px; color: #f3d67c; font-size: 1.25rem; line-height: 1.35;
+    font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  }
+  .card p { color: #dde6f3; }
+  .tag {
+    display: inline-block; padding: 3px 12px; margin-bottom: 12px;
+    border: 1px solid #d4af37; border-radius: 999px;
+    color: #f3d67c; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.05em;
+  }
+  .bigline { font-size: 1.2rem; color: #ffffff; font-weight: 700; line-height: 1.5; }
+
+  /* Spec rows (platform design) */
+  .spec { background: #122340; border: 1px solid #2c4a7c; border-radius: 14px; overflow: hidden; }
+  .specrow { padding: 18px 22px; border-bottom: 1px solid #2c4a7c; }
+  .specrow:last-child { border-bottom: none; }
+  .specrow .k { color: #f3d67c; font-weight: 800; font-size: 1.05rem; margin: 0 0 6px; letter-spacing: 0.02em; }
+  .specrow .v { color: #dde6f3; margin: 0; }
+  .specrow ul { margin: 6px 0 4px; padding-left: 22px; }
+  .specrow li { margin-bottom: 8px; color: #dde6f3; }
+  .armnum { color: #f3d67c; font-weight: 800; }
+
+  ul.plain { margin: 4px 0 14px; padding-left: 24px; }
+  ul.plain li { margin-bottom: 10px; }
+
+  /* Warning strip inside gene-editing room */
+  .notstrip {
+    margin: 0 0 16px; padding: 16px 20px; border-radius: 12px;
+    background: #2a1414; border: 2px solid #c0564f; color: #ffd9d4;
+    font-weight: 700; font-size: 1.05rem; line-height: 1.55;
+  }
+  body.lang-ja .notstrip { background: #2a1414; }
+
+  /* Door buttons */
+  .door {
+    display: block; text-align: center; text-decoration: none;
+    min-height: 56px; padding: 18px 22px; margin: 14px 0;
+    background: #d4af37; color: #081226 !important;
+    font-weight: 800; font-size: 1.15rem; line-height: 1.4;
+    border-radius: 14px; border: 2px solid #f3d67c;
+  }
+  .door.secondary { background: #122340; color: #f3d67c !important; border-color: #d4af37; }
+  .door small { display: block; font-weight: 600; font-size: 0.9rem; margin-top: 4px; word-break: break-all; }
+
+  footer { margin-top: 48px; }
+  .footline { text-align: center; color: #c9d6ec; font-size: 1.05rem; margin: 18px 0 4px; }
+  .footcredit { text-align: center; color: #9db4d8; font-size: 0.92rem; margin: 8px 0 0; }
+
+  @media (max-width: 560px) {
+    html { font-size: 18px; }
+    h1 { font-size: 2.1rem; }
+    h2 { font-size: 1.4rem; }
+    .langbar { text-align: center; }
+    .langbar button { margin: 4px; }
+  }
+  @media (min-width: 1400px) {
+    html { font-size: 21px; }
+    .wrap { max-width: 1240px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Language switch -->
+  <div class="langbar" role="group" aria-label="Language">
+    <button type="button" id="btn-en" class="active" onclick="setLang('en')">ENGLISH</button>
+    <button type="button" id="btn-ja" onclick="setLang('ja')">日本語</button>
+  </div>
+
+  <!-- Standing line -->
+  <p class="standing en">RESEARCH PROPOSAL — A DESIGN STUDY. Not a medical service; nothing here diagnoses, treats, or advises any person.</p>
+  <p class="standing ja">研究提案 — デザイン・スタディです。これは医療サービスではありません。ここでは、いかなる人の診断・治療・助言も行いません。</p>
+
+  <!-- Header -->
+  <header class="top">
+    <p class="kicker en">QUENNE Initiative · Research Proposal</p>
+    <p class="kicker ja">QUENNE イニシアティブ · 研究提案</p>
+    <h1>CLEAR-AD PLATFORM</h1>
+    <p class="expansion en">Combination Led Early And Rationally — Alzheimer&rsquo;s Disease</p>
+    <p class="expansion ja">Combination Led Early And Rationally — アルツハイマー病</p>
+    <p class="credit en">Commissioned by <strong>Nick Santiago</strong>, Founder, QUENNE Initiative &middot; Asaka City, Saitama, Japan</p>
+    <p class="credit ja">依頼者：<strong>Nick Santiago</strong>、QUENNE イニシアティブ創設者 · 日本・埼玉県朝霞市</p>
+    <p class="note en">This proposal was drafted in collaboration with one of the founder&rsquo;s AI collaborators, and is presented here as a design study for readers to examine.</p>
+    <p class="note ja">本提案は、創設者のAI協力者の一人と協力して起草されたものであり、読者が検討するためのデザイン・スタディとしてここに提示します。</p>
+    <div class="goldrule"></div>
+  </header>
+
+  <!-- ROOM 1 -->
+  <section class="room">
+    <div class="roomhead">
+      <span class="roomnum">1</span>
+      <h2><span class="en">THE HONEST START</span><span class="ja">正直な出発点</span></h2>
+    </div>
+    <div class="en">
+      <p class="lead">A proposal that speaks of a &ldquo;cure&rdquo; must first be honest about the science of today: <strong>no single intervention is likely to reverse established Alzheimer&rsquo;s disease.</strong></p>
+      <p>The field is moving away from &ldquo;magic bullet&rdquo; thinking, toward multimodal, biomarker-guided strategies that intervene earlier and address several disease mechanisms at the same time. CLEAR-AD is designed around that logic.</p>
+      <p>Its true aim is <strong>durable remission, or profound delay</strong> — the most realistic path toward a functional cure. The proposal deliberately reframes &ldquo;cure&rdquo; in these terms, together with a genotype-specific curative pathway, because that is where the science can realistically go next.</p>
+      <p class="muted">Alzheimer&rsquo;s disease, in this proposal, is treated as a network disease — not a single-target disorder — and it is attacked accordingly: as a network.</p>
+    </div>
+    <div class="ja">
+      <p class="lead">「治癒」を語る提案は、まず今日の科学について正直でなければなりません。<strong>確立したアルツハイマー病を、単一の介入で元に戻せる可能性は低い</strong>のです。</p>
+      <p>この分野は「魔法の弾丸」という考え方から離れ、より早期に介入し、複数の疾患メカニズムに同時に対処する、バイオマーカーに基づく多面的な戦略へと移行しています。CLEAR-AD は、その論理に基づいて設計されています。</p>
+      <p>その真の目的は、<strong>持続的な寛解、あるいは大幅な進行遅延</strong>であり、機能的な治癒への最も現実的な道です。本提案は、遺伝子型に特化した治癒への道筋とあわせて、「治癒」をあえてこの言葉で捉え直しています。科学が現実的に次に進めるのは、そこだからです。</p>
+      <p class="muted">本提案においてアルツハイマー病は、単一標的の疾患ではなく、ネットワークの疾患として扱われ、それに応じてネットワークとして立ち向かいます。</p>
+    </div>
+  </section>
+
+  <!-- ROOM 2 -->
+  <section class="room">
+    <div class="roomhead">
+      <span class="roomnum">2</span>
+      <h2><span class="en">THE FOUR FRONTS</span><span class="ja">四つの前線</span></h2>
+    </div>
+    <p class="lead en">The combination regimen stands on four fronts, tested together in one platform.</p>
+    <p class="lead ja">併用療法は四つの前線の上に成り立ち、一つのプラットフォームで共に検証されます。</p>
+    <div class="cards">
+      <div class="card">
+        <span class="tag en">FRONT ONE</span><span class="tag ja">第一の前線</span>
+        <h3><span class="en">Amyloid — the Backbone</span><span class="ja">アミロイド — 土台</span></h3>
+        <div class="en">
+          <p>An approved anti-amyloid antibody forms the backbone of the regimen, optimized for ARIA risk.</p>
+          <p>Approved anti-amyloid antibodies today produce statistically significant but clinically modest slowing of decline — effects that, in the words of the field, mostly fall short of what patients would notice as meaningful. The backbone is therefore a beginning, not the whole answer.</p>
+        </div>
+        <div class="ja">
+          <p>承認済みの抗アミロイド抗体が、ARIA（アミロイド関連画像異常）のリスクを最適化した上で、治療の土台を形作ります。</p>
+          <p>現在承認されている抗アミロイド抗体は、統計的には有意でも臨床的には緩やかな進行抑制にとどまり、その効果は、この分野の言葉を借りれば、患者が意味ある変化として実感できる水準に多くは届いていません。ゆえに土台は始まりであって、答えの全体ではありません。</p>
+        </div>
+      </div>
+      <div class="card">
+        <span class="tag en">FRONT TWO</span><span class="tag ja">第二の前線</span>
+        <h3><span class="en">Tau — the Antisense Agent</span><span class="ja">タウ — アンチセンス医薬</span></h3>
+        <div class="en">
+          <p>A tau-targeting antisense oligonucleotide — a diranersen-class agent — stands beside the backbone.</p>
+          <p>The tau field has been revitalized by antisense oligonucleotides such as diranersen, which showed robust tau reduction and signals of clinical benefit. Its Phase 2 data provide a credible tau-directed partner for combination testing.</p>
+        </div>
+        <div class="ja">
+          <p>タウを標的とするアンチセンスオリゴヌクレオチド — ディラネルセン系の薬剤 — が、土台の傍らに立ちます。</p>
+          <p>タウの分野は、ディラネルセンのようなアンチセンスオリゴヌクレオチドによって活気を取り戻しました。顕著なタウ減少と臨床的利益の兆しが示されています。その第2相データは、併用検証における信頼できるタウ標的の相方となります。</p>
+        </div>
+      </div>
+      <div class="card">
+        <span class="tag en">FRONT THREE</span><span class="tag ja">第三の前線</span>
+        <h3><span class="en">Neuroinflammation — Timed to the Stage</span><span class="ja">神経炎症 — 病期に合わせた調整</span></h3>
+        <div class="en">
+          <p>Neuroimmune modulation — low-dose IL-2, or a microglial-modulating agent — addresses inflammation as a stage-specific driver of disease.</p>
+          <p>Early inflammation may be protective; late inflammation is neurotoxic. That is why timing, and combination, are critical: the same force must be guided differently as the disease changes.</p>
+        </div>
+        <div class="ja">
+          <p>神経免疫の調整 — 低用量IL-2、またはミクログリアを調整する薬剤 — は、病期特異的な疾患の推進力としての炎症に対処します。</p>
+          <p>早期の炎症は保護的に働く可能性があり、後期の炎症は神経毒性を持ちます。だからこそ、タイミングと組み合わせが決定的に重要なのです。同じ力でも、病気の変化に応じて異なる導き方が求められます。</p>
+        </div>
+      </div>
+      <div class="card">
+        <span class="tag en">FRONT FOUR</span><span class="tag ja">第四の前線</span>
+        <h3><span class="en">Cellular Repair &amp; Metabolic Support</span><span class="ja">細胞修復と代謝の支援</span></h3>
+        <div class="en">
+          <p>Stem cell therapies — neural stem cells, MSCs, and iPSC-derived cells — can secrete neurotrophic factors, modulate microglia, and promote synaptic repair. Engineered CD4+ CAR-T cells targeting amyloid have shown proof-of-concept, in mouse models, in reshaping the central nervous system&rsquo;s immune environment and reducing pathology.</p>
+          <p>Alongside repair, a metabolic and anti-inflammatory adjunct — metformin, or a GLP-1 receptor agonist — builds on multidomain prevention evidence.</p>
+        </div>
+        <div class="ja">
+          <p>幹細胞療法 — 神経幹細胞、MSC、iPSC由来細胞 — は、神経栄養因子を分泌し、ミクログリアを調整し、シナプスの修復を促すことができます。アミロイドを標的とする遺伝子改変CD4+ CAR-T細胞は、マウスモデルにおいて、中枢神経系の免疫環境を再構成し病理を軽減する概念実証を示しています。</p>
+          <p>修復と並んで、代謝・抗炎症の補助療法 — メトホルミン、またはGLP-1受容体作動薬 — が、多領域予防のエビデンスの上に築かれます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM 3 -->
+  <section class="room">
+    <div class="roomhead">
+      <span class="roomnum">3</span>
+      <h2><span class="en">THE PLATFORM</span><span class="ja">プラットフォーム</span></h2>
+    </div>
+    <p class="lead en">One adaptive platform trial, guided by blood biomarkers — plasma p-tau217 and GFAP — so the trial can learn and adapt faster than a fixed-protocol design, dropping failing arms and adding promising combinations without restarting.</p>
+    <p class="lead ja">血液バイオマーカー — 血漿p-tau217とGFAP — に導かれる、一つの適応型プラットフォーム試験。固定プロトコルの設計よりも速く学び適応できるよう、不調な群を落とし、有望な組み合わせを、試験を再開することなく追加できます。</p>
+    <div class="spec">
+      <div class="specrow">
+        <p class="k en">Design</p><p class="k ja">設計</p>
+        <p class="v en">Adaptive, multi-arm, multi-stage platform trial, with a shared placebo / standard-of-care arm.</p>
+        <p class="v ja">適応型、多群、多段階のプラットフォーム試験。プラセボ／標準治療の共通群を備えます。</p>
+      </div>
+      <div class="specrow">
+        <p class="k en">Population</p><p class="k ja">対象集団</p>
+        <p class="v en">Adults aged 50–85 with biomarker-confirmed early Alzheimer&rsquo;s disease (MCI due to AD, or mild AD dementia); plasma p-tau217–positive, confirmed by amyloid PET or CSF in a subset. Approximately 600 participants across arms.</p>
+        <p class="v ja">バイオマーカーで確認された早期アルツハイマー病（ADによるMCI、または軽度AD認知症）を持つ50〜85歳の成人。血漿p-tau217陽性で、一部ではアミロイドPETまたは髄液検査による確認を行います。全群で約600名の参加者。</p>
+      </div>
+      <div class="specrow">
+        <p class="k en">The Four Randomization Arms (1:1:1:1)</p><p class="k ja">四つの無作為化群（1:1:1:1）</p>
+        <ul class="en">
+          <li><span class="armnum">Arm A —</span> Anti-amyloid backbone + tau agent</li>
+          <li><span class="armnum">Arm B —</span> Anti-amyloid backbone + neuroimmune modulator</li>
+          <li><span class="armnum">Arm C —</span> Triple combination (backbone + tau agent + neuroimmune modulator)</li>
+          <li><span class="armnum">Arm D —</span> Optimized standard of care</li>
+        </ul>
+        <ul class="ja">
+          <li><span class="armnum">A群 —</span> 抗アミロイドの土台 ＋ タウ薬剤</li>
+          <li><span class="armnum">B群 —</span> 抗アミロイドの土台 ＋ 神経免疫調整薬</li>
+          <li><span class="armnum">C群 —</span> 三剤併用（土台 ＋ タウ薬剤 ＋ 神経免疫調整薬）</li>
+          <li><span class="armnum">D群 —</span> 最適化された標準治療</li>
+        </ul>
+        <p class="v en">Adaptive randomization follows the interim analyses, so allocation can shift toward what the evidence supports.</p>
+        <p class="v ja">中間解析の後に適応的無作為化を行い、エビデンスが支持する方向へ割り付けを移すことができます。</p>
+      </div>
+      <div class="specrow">
+        <p class="k en">Primary Endpoint</p><p class="k ja">主要評価項目</p>
+        <p class="v en">Time to confirmed clinically meaningful progression: a worsening of ≥0.5 points on the CDR-SB sustained over 6 months, or conversion to dementia.</p>
+        <p class="v ja">臨床的に意味のある進行が確認されるまでの期間：CDR-SBで0.5ポイント以上の悪化が6か月間持続すること、または認知症への移行。</p>
+      </div>
+      <div class="specrow">
+        <p class="k en">Key Secondary Endpoints</p><p class="k ja">主な副次評価項目</p>
+        <ul class="en">
+          <li>Change in plasma p-tau217</li>
+          <li>Change in GFAP (astroglial response)</li>
+          <li>Change on tau PET, in a substudy</li>
+          <li>Cognitive composite</li>
+          <li>Daily-function scale</li>
+        </ul>
+        <ul class="ja">
+          <li>血漿p-tau217の変化</li>
+          <li>GFAPの変化（アストログリア反応）</li>
+          <li>サブスタディにおけるタウPETの変化</li>
+          <li>認知複合指標</li>
+          <li>日常生活機能の尺度</li>
+        </ul>
+      </div>
+      <div class="specrow">
+        <p class="k en">Duration &amp; Interim Analyses</p><p class="k ja">期間と中間解析</p>
+        <p class="v en">24 months of treatment, followed by 12 months of follow-up. Pre-planned interim analyses at 12 and 18 months, with mechanistic biomarkers (p-tau217, GFAP) serving as interim decision points.</p>
+        <p class="v ja">治療24か月、その後12か月の追跡調査。12か月と18か月に事前に計画された中間解析を行い、メカニズム・バイオマーカー（p-tau217、GFAP）を中間判断の拠り所とします。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM 4 -->
+  <section class="room">
+    <div class="roomhead">
+      <span class="roomnum">4</span>
+      <h2><span class="en">THE GENE-EDITING SUBSTUDY</span><span class="ja">遺伝子編集サブスタディ</span></h2>
+    </div>
+    <p class="notstrip en">This substudy is a safety, delivery-feasibility, and target-engagement study. It is NOT an efficacy trial.</p>
+    <p class="notstrip ja">このサブスタディは、安全性、送達の実現可能性、標的への作用を調べる研究です。有効性を検証する試験ではありません。</p>
+    <div class="en">
+      <p>A parallel, first-in-human substudy, embedded within the platform, for <strong>genetically defined subgroups only</strong>: early-onset Alzheimer&rsquo;s mutation carriers, or APOE4 homozygotes — a small, intensively monitored cohort.</p>
+      <p>The intervention is CRISPR-based: <strong>APP mutation silencing, or APOE4 allele-specific editing</strong>, delivered via an engineered AAV or lipid nanoparticle system. CRISPR and next-generation editing can target APOE4, APP, and MAPT with allele-specific precision.</p>
+      <p class="bigline">The central bottleneck is delivery — carrying the editing machinery across the blood-brain barrier.</p>
+      <p class="muted">Embedding the substudy within the platform creates a pathway from population-level disease modification to genotype-specific curative intervention, without requiring a separate trial infrastructure.</p>
+    </div>
+    <div class="ja">
+      <p>プラットフォームに組み込まれた、並行するファースト・イン・ヒューマンのサブスタディです。対象は<strong>遺伝的に定義されたサブグループのみ</strong>：早期発症型アルツハイマー病の変異保有者、またはAPOE4ホモ接合体の方々 — 小規模で集中的にモニタリングされるコホートです。</p>
+      <p>介入はCRISPRに基づきます：<strong>APP変異のサイレンシング、またはAPOE4のアレル特異的編集</strong>を、遺伝子改変AAVまたは脂質ナノ粒子システムで送達します。CRISPRと次世代編集は、APOE4、APP、MAPTをアレル特異的な精度で標的にできます。</p>
+      <p class="bigline">中心的なボトルネックは送達です — 編集の仕組みを血液脳関門の向こうへ運ぶことです。</p>
+      <p class="muted">サブスタディをプラットフォームに組み込むことで、別個の試験基盤を必要とせず、集団レベルの疾患修飾から遺伝子型特異的な治癒的介入への道筋が生まれます。</p>
+    </div>
+  </section>
+
+  <!-- ROOM 5 -->
+  <section class="room">
+    <div class="roomhead">
+      <span class="roomnum">5</span>
+      <h2><span class="en">RISKS, TOLD PLAINLY</span><span class="ja">リスクを、率直に</span></h2>
+    </div>
+    <div class="cards">
+      <div class="card">
+        <h3><span class="en">ARIA &amp; Combination Toxicity</span><span class="ja">ARIAと併用毒性</span></h3>
+        <div class="en">
+          <p><strong>The risk:</strong> amyloid-related imaging abnormalities (ARIA), and the added toxicity that combinations can bring.</p>
+          <p><strong>The mitigations:</strong> an ARIA-optimized anti-amyloid backbone, staggered dosing, and independent safety monitoring.</p>
+        </div>
+        <div class="ja">
+          <p><strong>リスク：</strong>アミロイド関連画像異常（ARIA）、そして併用がもたらし得る追加の毒性。</p>
+          <p><strong>軽減策：</strong>ARIAに最適化した抗アミロイドの土台、段階的な投与、そして独立した安全性モニタリング。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="en">Gene-Editing Delivery Failure</span><span class="ja">遺伝子編集の送達失敗</span></h3>
+        <div class="en">
+          <p><strong>The risk:</strong> the editing intervention may fail to reach its target across the blood-brain barrier.</p>
+          <p><strong>The honest design:</strong> the substudy is powered for target engagement, not efficacy — so a delivery failure is an interpretable negative result, not a trial failure.</p>
+        </div>
+        <div class="ja">
+          <p><strong>リスク：</strong>編集介入が、血液脳関門を越えて標的に到達しない可能性があります。</p>
+          <p><strong>正直な設計：</strong>サブスタディは有効性ではなく標的への作用を検出できるよう設計されています。ゆえに送達の失敗は、解釈可能な陰性結果であり、試験の失敗ではありません。</p>
+        </div>
+      </div>
+      <div class="card">
+        <h3><span class="en">Heterogeneity of Response</span><span class="ja">反応の不均一性</span></h3>
+        <div class="en">
+          <p><strong>The risk:</strong> patients will not all respond alike, and a true signal in one subgroup could be lost in the whole.</p>
+          <p><strong>The answer built in:</strong> biomarker stratification and adaptive randomization, designed to detect subgroup-specific signals — which can then inform a follow-on confirmatory trial.</p>
+        </div>
+        <div class="ja">
+          <p><strong>リスク：</strong>患者全員が同じように反応するわけではなく、あるサブグループの真のシグナルが全体の中で埋もれる可能性があります。</p>
+          <p><strong>組み込まれた答え：</strong>バイオマーカーによる層別化と適応的無作為化により、サブグループ特異的なシグナルを検出できるよう設計されています。その結果は、後続の確認試験に活かすことができます。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ROOM 6 -->
+  <section class="room">
+    <div class="roomhead">
+      <span class="roomnum">6</span>
+      <h2><span class="en">EXPECTED IMPACT</span><span class="ja">期待されるインパクト</span></h2>
+    </div>
+    <div class="en">
+      <p class="lead">If successful, CLEAR-AD would move the field from &ldquo;slowing decline&rdquo; toward interrupting the disease course.</p>
+      <ul class="plain">
+        <li><strong>The first rigorous test</strong> of whether a mechanism-diverse combination can produce durable cognitive remission in early Alzheimer&rsquo;s disease.</li>
+        <li><strong>A clinical pathway for gene-editing</strong> in genetically defined Alzheimer&rsquo;s disease.</li>
+        <li><strong>Decisive knowledge either way:</strong> even a negative result in any arm gives decisive information about which mechanisms are necessary, sufficient, or redundant in human disease.</li>
+      </ul>
+    </div>
+    <div class="ja">
+      <p class="lead">成功すれば、CLEAR-AD はこの分野を「進行を遅らせる」段階から、病気の経過そのものを断ち切る段階へと進めます。</p>
+      <ul class="plain">
+        <li><strong>初の厳密な検証</strong> — 多様なメカニズムの組み合わせが、早期アルツハイマー病において持続的な認知機能の寛解をもたらし得るかどうか。</li>
+        <li><strong>遺伝子編集への臨床的道筋</strong> — 遺伝的に定義されたアルツハイマー病において。</li>
+        <li><strong>いずれの結果でも決定的な知見：</strong>いずれかの群で陰性の結果が出ても、ヒトの疾患においてどのメカニズムが必要か、十分か、冗長かについて、決定的な情報が得られます。</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ROOM 7 -->
+  <section class="room">
+    <div class="roomhead">
+      <span class="roomnum">7</span>
+      <h2><span class="en">THE FULL PAPER</span><span class="ja">論文全文</span></h2>
+    </div>
+    <p class="lead en">Every room above is drawn from the commissioned proposal. Read the complete paper, word for word, at its home.</p>
+    <p class="lead ja">上のすべての部屋は、依頼された提案から引かれています。全文を、その住まいで一語一句お読みください。</p>
+    <a class="door" href="https://github.com/nickjaimes/CLEAR-AD-PLATFORM/blob/main/1-THE-PROPOSAL.md" target="_blank" rel="noopener">
+      <span class="en">READ THE FULL PROPOSAL &rarr;</span><span class="ja">提案の全文を読む &rarr;</span>
+      <small>github.com/nickjaimes/CLEAR-AD-PLATFORM · 1-THE-PROPOSAL.md</small>
+    </a>
+    <a class="door secondary" href="https://github.com/nickjaimes/CLEAR-AD-PLATFORM" target="_blank" rel="noopener">
+      <span class="en">VISIT THE REPOSITORY &rarr;</span><span class="ja">リポジトリを訪れる &rarr;</span>
+      <small>github.com/nickjaimes/CLEAR-AD-PLATFORM</small>
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="goldrule"></div>
+    <p class="standing en">RESEARCH PROPOSAL — A DESIGN STUDY. Not a medical service; nothing here diagnoses, treats, or advises any person.</p>
+    <p class="standing ja">研究提案 — デザイン・スタディです。これは医療サービスではありません。ここでは、いかなる人の診断・治療・助言も行いません。</p>
+    <p class="footline en">A design study. No trial exists; no treatment is offered.</p>
+    <p class="footline ja">デザイン・スタディです。治験は存在せず、治療は提供されません。</p>
+    <p class="footcredit en">Commissioned by Nick Santiago, Founder, QUENNE Initiative · Asaka City, Saitama, Japan</p>
+    <p class="footcredit ja">依頼者：Nick Santiago、QUENNE イニシアティブ創設者 · 日本・埼玉県朝霞市</p>
+  </footer>
+
+</div>
+<script>
+  function setLang(lang) {
+    if (lang === 'ja') {
+      document.body.className = 'lang-ja';
+      document.documentElement.lang = 'ja';
+    } else {
+      document.body.className = '';
+      document.documentElement.lang = 'en';
+    }
+    document.getElementById('btn-en').className = (lang === 'en') ? 'active' : '';
+    document.getElementById('btn-ja').className = (lang === 'ja') ? 'active' : '';
+  }
+</script>
+</body>
+</html>
