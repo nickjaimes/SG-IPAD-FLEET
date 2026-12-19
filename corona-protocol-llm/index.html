@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>CORONA PROTOCOL LLM</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: #081226;
+        color: #eef2f8;
+        font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", sans-serif;
+        font-size: 19px;
+        line-height: 1.65;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-wrap: break-word;
+      }
+      .wrap { max-width: 960px; margin: 0 auto; padding: 20px 16px 40px; }
+
+      /* Header */
+      .topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 18px; }
+      .guardian {
+        display: inline-block; background: #ffd21f; color: #0a1830;
+        font-weight: 800; font-size: 17px; text-decoration: none;
+        padding: 10px 18px; border-radius: 999px; min-height: 44px; line-height: 1.3;
+        border: 2px solid #b8860b;
+      }
+      .guardian:active { background: #f0bd00; }
+      .langtoggle { margin-left: auto; display: flex; border: 2px solid #d4af37; border-radius: 12px; overflow: hidden; }
+      .langtoggle button {
+        background: #0d1b33; color: #f5d97e; border: 0; font-size: 18px; font-weight: 700;
+        padding: 10px 20px; min-height: 48px; cursor: pointer; font-family: inherit;
+      }
+      .langtoggle button.on { background: #d4af37; color: #0a1830; }
+      h1 {
+        font-size: 40px; line-height: 1.15; margin: 6px 0 8px; color: #ffffff;
+        letter-spacing: 0.5px; overflow-wrap: anywhere;
+      }
+      h1 .gold { color: #f2c94c; }
+      .tagline { font-size: 21px; font-style: italic; color: #f5d97e; margin: 0 0 4px; }
+      .subline { font-size: 18px; color: #b9c6da; margin: 0 0 18px; }
+      .banner {
+        background: #14264a; border: 3px solid #d4af37; border-radius: 14px;
+        padding: 16px 18px; font-size: 18px; line-height: 1.6; color: #ffe9a8; margin: 0 0 26px;
+      }
+      .banner strong { color: #ffd21f; }
+
+      /* Rooms */
+      .room {
+        background: #0d1b33; border: 2px solid #2a4470; border-radius: 16px;
+        margin: 0 0 18px; overflow: hidden; min-width: 0;
+      }
+      .room-head {
+        display: block; width: 100%; text-align: left; cursor: pointer;
+        background: #12264a; color: #f2c94c; border: 0; font-family: inherit;
+        font-size: 23px; font-weight: 800; line-height: 1.3;
+        padding: 18px 52px 18px 20px; min-height: 56px; position: relative;
+      }
+      .room-head .chev {
+        position: absolute; right: 18px; top: 50%; margin-top: -14px;
+        font-size: 22px; color: #f5d97e;
+      }
+      .room.closed .room-head .chev { transform: rotate(-90deg); }
+      .room-body { padding: 6px 20px 22px; min-width: 0; }
+      .room.closed .room-body { display: none; }
+      .room-body p { margin: 12px 0; font-size: 19px; }
+      .room-body ul { margin: 10px 0; padding-left: 24px; }
+      .room-body li { margin: 8px 0; font-size: 19px; }
+      .room-body h3 { font-size: 21px; color: #f5d97e; margin: 22px 0 6px; }
+      .room-body strong { color: #ffffff; }
+
+      /* Figure cards */
+      .figs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin: 16px 0; }
+      .fig {
+        background: #14264a; border: 2px solid #d4af37; border-radius: 14px;
+        padding: 14px; min-width: 0; text-align: center;
+      }
+      .fig .num { display: block; font-size: 30px; font-weight: 800; color: #ffd21f; line-height: 1.2; overflow-wrap: anywhere; }
+      .fig .lbl { display: block; font-size: 17px; color: #eef2f8; margin-top: 4px; }
+      .fig .note { display: block; font-size: 15px; color: #f5d97e; margin-top: 8px; font-style: italic; }
+
+      .statusline {
+        background: #14264a; border-left: 6px solid #d4af37; border-radius: 8px;
+        padding: 12px 16px; margin: 14px 0; font-size: 19px;
+      }
+      .missing li { color: #ffd9d9; }
+      blockquote.docquote {
+        margin: 16px 0; padding: 14px 18px; background: #14264a; border-radius: 10px;
+        border: 2px dashed #d4af37; font-size: 20px; font-style: italic; color: #ffe9a8;
+      }
+      .closing { font-size: 22px; font-style: italic; color: #f2c94c; text-align: center; margin: 22px 0 6px; }
+
+      footer {
+        border-top: 2px solid #d4af37; margin-top: 30px; padding-top: 18px;
+        font-size: 17px; color: #b9c6da;
+      }
+      footer a { color: #f2c94c; overflow-wrap: anywhere; }
+      footer p { margin: 8px 0; }
+      .footbanner { color: #ffe9a8; }
+
+      @media (max-width: 480px) {
+        body { font-size: 18px; }
+        h1 { font-size: 31px; }
+        .tagline { font-size: 19px; }
+        .room-head { font-size: 20px; }
+        .langtoggle { margin-left: 0; }
+        .fig .num { font-size: 26px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header>
+        <div class="topbar">
+          <a class="guardian" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+          <div class="langtoggle" role="group" aria-label="Language">
+            <button type="button" id="btnEn" class="on">EN</button>
+            <button type="button" id="btnJa">日本語</button>
+          </div>
+        </div>
+        <h1>CORONA PROTOCOL <span class="gold">LLM</span></h1>
+        <p class="tagline">&ldquo;The Medical Mind for Humanity in the Quantum Age&rdquo;</p>
+        <p class="subline" data-key="subline">A Design Study · QUENNE Initiative</p>
+        <div class="banner" data-key="banner"><strong>A THEORETICAL DESIGN STUDY</strong> — This page presents a language-model design on paper. It is not a medical service and not a trained, running model; nothing here diagnoses, treats, or advises any person. Figures in the source papers (parameters, languages, accuracy) are the papers' own design goals — not measured results.</div>
+      </header>
+
+      <!-- ROOM 1 -->
+      <section class="room" id="room1">
+        <button type="button" class="room-head" aria-expanded="true"><span data-key="r1t">1 · THE HONEST START</span><span class="chev">▾</span></button>
+        <div class="room-body">
+          <p data-key="r1p1">CORONA PROTOCOL LLM — CP-LLM for short — is a design written on paper. It describes a large language model that would be enhanced with quantum computing and devoted to one subject: the health of the whole world.</p>
+          <p data-key="r1p2">In the papers, this model is built upon the CORONA Protocol OS architecture. Its stated purposes are global health intelligence, pandemic prevention, and medical decision support — helping doctors and health officials decide, not replacing them.</p>
+          <p data-key="r1p3">Say it plainly: the model has not been trained. It is not running anywhere. What exists is a set of papers — a whitepaper, an implementation structure, and the project's own completeness assessment — gathered in the founder's repository. This page is a faithful reading of those papers, nothing more.</p>
+        </div>
+      </section>
+
+      <!-- ROOM 2 -->
+      <section class="room closed" id="room2">
+        <button type="button" class="room-head" aria-expanded="false"><span data-key="r2t">2 · THE DESIGN</span><span class="chev">▾</span></button>
+        <div class="room-body">
+          <p data-key="r2p1">The main paper — “The Quantum-Enhanced Large Language Model for Global Health Intelligence and Decision Support” (Version 1.0, December 2025) — lays out the design layer by layer. Here it is in plain words.</p>
+
+          <div class="figs">
+            <div class="fig"><span class="num">10 trillion</span><span class="lbl" data-key="f1l">parameters in the full design</span><span class="note" data-key="goalnote">The paper's design goal — not a measured result.</span></div>
+            <div class="fig"><span class="num">500+</span><span class="lbl" data-key="f2l">languages the design aims to cover</span><span class="note" data-key="goalnote">The paper's design goal — not a measured result.</span></div>
+            <div class="fig"><span class="num">10 exabytes</span><span class="lbl" data-key="f3l">of global health data in the training plan</span><span class="note" data-key="goalnote">The paper's design goal — not a measured result.</span></div>
+            <div class="fig"><span class="num">30 days · 95%</span><span class="lbl" data-key="f4l">outbreak prediction lead time and accuracy the paper aims for</span><span class="note" data-key="goalnote">The paper's design goal — not a measured result.</span></div>
+          </div>
+
+          <h3 data-key="r2h1">The architecture, as the paper lays it out</h3>
+          <ul>
+            <li data-key="r2a1"><strong>Input processing.</strong> Text (a 10-million-token vocabulary), genomic sequences, medical images, time-series data, environmental data, and social determinants enter at the base.</li>
+            <li data-key="r2a2"><strong>Embedding layers.</strong> Quantum token embeddings of 65,536 dimensions, with position encodings and a separate encoder for each kind of input.</li>
+            <li data-key="r2a3"><strong>Neuromorphic processing.</strong> A brain-inspired layer of spiking neural networks — event-driven, built for real-time pattern recognition and energy-efficient inference, and designed to keep learning during use.</li>
+            <li data-key="r2a4"><strong>128 quantum transformer blocks.</strong> The heart of the design. Its “quantum attention” is claimed to work at O(√N) complexity instead of the classical O(N²), with quantum feed-forward networks and quantum layer normalization.</li>
+            <li data-key="r2a5"><strong>Multimodal fusion.</strong> Five named encoders — a quantum text encoder for 500+ languages, DNABERT-Q for genomes, MedViT-Q for medical images, HealthLSTM-Q for time-series, and EcoBERT-Q for environmental data — joined by cross-modal attention so all kinds of evidence are read together.</li>
+            <li data-key="r2a6"><strong>Specialized heads and applications.</strong> On top sit heads for clinical reasoning, genomic analysis, medical imaging, epidemiological modeling, pharmaceutical research, and public health policy — feeding a diagnostic assistant, a treatment optimizer, an outbreak predictor, a drug discovery engine, and a public health advisor.</li>
+            <li data-key="r2a7"><strong>Swarm intelligence.</strong> One master model would coordinate over a million specialized instances — epidemiology experts, clinical specialists, genomic analysts, public health strategists — reaching decisions by consensus, as the paper describes.</li>
+          </ul>
+
+          <h3 data-key="r2h2">Where the 10 trillion parameters sit, on paper</h3>
+          <p data-key="r2p2">The paper divides its 10 trillion parameters into a 1-trillion-parameter base transformer, 2 trillion in quantum-enhanced layers, 3 trillion in neuromorphic modules, and 4 trillion in specialized health heads. It also specifies a context length of 1 million tokens, so a full medical history could be held in view at once — again, as a design specification.</p>
+
+          <h3 data-key="r2h3">The training data plan</h3>
+          <p data-key="r2p3">The paper plans a training corpus of 10 exabytes: 3 exabytes of medical literature, 2 of genomic data, 2 of clinical data, and 1 each of epidemiological, pharmaceutical, and public health data. Training would be federated across 10,000+ hospitals, with differential privacy (ε = 0.1), so patient data never leaves its own institution — the design's answer to privacy and data sovereignty.</p>
+        </div>
+      </section>
+
+      <!-- ROOM 3 -->
+      <section class="room closed" id="room3">
+        <button type="button" class="room-head" aria-expanded="false"><span data-key="r3t">3 · THE IMPLEMENTATION STRUCTURE</span><span class="chev">▾</span></button>
+        <div class="room-body">
+          <p data-key="r3p1">The second document, “CORONA PROTOCOL LLM IMPLEMENTATION STRUCTURE” (December 2025), describes how the papers say CP-LLM would be organized and built. In plain words, layer by layer:</p>
+          <ul>
+            <li data-key="r3a1"><strong>Governance.</strong> A Global Governance Council, chaired by Nicolas E. Santiago, with an executive steering committee, a technical advisory board, a country implementation committee for 194 countries, and an independent oversight committee including external auditors and patient advocates.</li>
+            <li data-key="r3a2"><strong>The team on paper.</strong> 5,000+ people in six divisions: research &amp; development (1,500), technology infrastructure (1,200), clinical validation (800), deployment &amp; integration (800), governance &amp; compliance (400), and administration &amp; support (300).</li>
+            <li data-key="r3a3"><strong>Infrastructure layer.</strong> Four global supercomputing centers (Geneva, Singapore, Nairobi, Atlanta), 50 regional data centers, 194 national health clouds, and 10,000+ edge nodes in hospitals, clinics, and mobile health units — with quantum processors and neuromorphic chips (Intel Loihi 2, IBM TrueNorth) as the planned hardware.</li>
+            <li data-key="r3a4"><strong>Data layer.</strong> More than 10,000 data streams flow through ingestion, processing, storage, and access layers. Storage is tiered — hot, warm, cold, and archive — and access runs through a federated learning framework with privacy-preserving queries and a full audit trail.</li>
+            <li data-key="r3a5"><strong>Training plan.</strong> Pre-training for 6 months on the 10-exabyte corpus; supervised fine-tuning for 3 months on 100 million expert-labeled examples; 3 months of specialized training for genomics, clinical work, epidemiology, pharmaceuticals, and public health; then continuous learning, ongoing.</li>
+            <li data-key="r3a6"><strong>Deployment in phases.</strong> Phase 1, Foundation &amp; Research (2025–2026). Phase 2, Pilot &amp; Validation (2027–2028) — clinical trials in 50 hospitals and regulatory approvals (FDA, CE, PMDA) as planned steps. Phase 3, Global Scale (2029–2030) — 194 countries, with 1 billion people served as the stated target. Phase 4, Continuous Evolution (2031 onward).</li>
+            <li data-key="r3a7"><strong>The money on paper.</strong> The document plans a total budget of $15 billion across 2025–2030 — $5 billion per phase. That is a figure inside the plan, not money raised or spent.</li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- ROOM 4 -->
+      <section class="room closed" id="room4">
+        <button type="button" class="room-head" aria-expanded="false"><span data-key="r4t">4 · WHAT IT WOULD DO</span><span class="chev">▾</span></button>
+        <div class="room-body">
+          <p data-key="r4p1">The README lists what CP-LLM is designed to do. Every item below is written in the design's own conditional voice — “designed to”, “the paper proposes”. None of it is running today.</p>
+          <ul>
+            <li data-key="r4a1"><strong>Outbreak prediction.</strong> The design is built to predict outbreaks 30 days ahead at 95% accuracy, and its epidemiological forecasting is designed to give 90-day advance outbreak warnings — the papers' stated aims, not demonstrated results.</li>
+            <li data-key="r4a2"><strong>Medical intelligence.</strong> The paper proposes a quantum-neuromorphic architecture of 10 trillion parameters for medical reasoning, with quantum attention doing in O(√N) what classical attention does in O(N²).</li>
+            <li data-key="r4a3"><strong>Clinical decision support.</strong> CP-LLM is designed to give real-time diagnostic assistance to clinicians. The paper states a diagnostic accuracy of 98.5% concordance with specialist consensus — its own design figure.</li>
+            <li data-key="r4a4"><strong>Licensing-exam performance.</strong> As the paper states it: 99.7% accuracy on USMLE-equivalent medical licensing exams, with 99.5% for India's Medical Council exam and 99.6% for the UK PLAB in its benchmark tables — paper figures, not scores from a real sitting.</li>
+            <li data-key="r4a5"><strong>Drug discovery.</strong> The design proposes molecular optimization 1000× faster than classical methods.</li>
+            <li data-key="r4a6"><strong>Personalized medicine.</strong> Treatment optimization based on individual patient profiles is part of the design.</li>
+            <li data-key="r4a7"><strong>Public health policy.</strong> The paper proposes evidence-based recommendations for health systems, and resource-allocation support for public health agencies.</li>
+            <li data-key="r4a8"><strong>Security and privacy, by design.</strong> Quantum-safe (post-quantum) encryption throughout; federated learning so training happens without sharing sensitive health data; differential privacy with mathematical guarantees (ε = 0.1); and country-controlled health data pods, so each nation keeps sovereignty over its data.</li>
+          </ul>
+          <p data-key="r4p2">Read every figure in this room the same way: a stated aim inside a design paper — not a measured result from a working system.</p>
+        </div>
+      </section>
+
+      <!-- ROOM 5 -->
+      <section class="room closed" id="room5">
+        <button type="button" class="room-head" aria-expanded="false"><span data-key="r5t">5 · THE COMPLETENESS ASSESSMENT</span><span class="chev">▾</span></button>
+        <div class="room-body">
+          <p data-key="r5p1">The third document, “CP-LLM PROJECT COMPLETENESS ASSESSMENT &amp; NEXT STEPS”, is the project's own self-assessment. It is the honesty anchor of this edition, and it is digested here faithfully — not softened.</p>
+          <div class="statusline" data-key="r5status"><strong>The document's own verdict:</strong> “COMPLETENESS: 85% (Documentation complete, implementation pending)” — and “STATUS: READY FOR DEVELOPMENT”.</div>
+
+          <h3 data-key="r5h1">What the project itself says is complete</h3>
+          <ul>
+            <li data-key="r5a1">A documentation suite: README, whitepaper, and structured implementation document, with technical specifications and architecture documentation.</li>
+            <li data-key="r5a2">Technical foundations on paper: the model architecture (10T parameters, quantum-neuromorphic), a training methodology (federated learning, privacy-preserving), performance benchmarks as written, deployment strategies, and integration frameworks for hospital record systems and public health systems.</li>
+            <li data-key="r5a3">An implementation plan: a 5-year roadmap (2025–2030), an organizational structure (5,000+ team), a funding model ($15B budget, 1,400:1 ROI as the document's own projection), a global deployment strategy (194 countries), and a compliance framework (FDA, CE, GDPR, HIPAA).</li>
+            <li data-key="r5a4">An ethical and safety framework: bias detection and mitigation, privacy-preserving techniques, human-in-the-loop safeguards, regulatory compliance pathways, and continuous monitoring and governance.</li>
+          </ul>
+
+          <h3 data-key="r5h2">What the project itself says is missing</h3>
+          <ul class="missing">
+            <li data-key="r5b1"><strong>Code:</strong> no actual source code repository; no quantum circuit implementations; no neuromorphic network definitions; no training pipeline code; no API server implementation.</li>
+            <li data-key="r5b2"><strong>Data:</strong> no data acquisition agreements; no data preprocessing pipelines; no synthetic data generation tools; no quality validation scripts; no privacy transformation code.</li>
+            <li data-key="r5b3"><strong>Training infrastructure:</strong> no distributed training framework; no quantum simulation environments; no federated learning coordination; no hyperparameter optimization systems; no model checkpoint management.</li>
+            <li data-key="r5b4"><strong>Deployment automation:</strong> no Kubernetes or Docker configurations; no CI/CD pipelines; no infrastructure-as-code; no monitoring and alerting systems; no disaster recovery procedures.</li>
+            <li data-key="r5b5"><strong>Legal and partnerships:</strong> no data sharing agreement templates; no regulatory submission packages; no patient consent forms; no HIPAA business-associate agreements; no MOU templates, hospital integration contracts, or contributor agreements.</li>
+            <li data-key="r5b6"><strong>Quality assurance:</strong> no clinical validation protocols; no security audit procedures; no performance testing frameworks; no usability testing guidelines; no adverse event reporting systems.</li>
+            <li data-key="r5b7"><strong>Developer and community ecosystem:</strong> no SDK implementations or API client libraries; no example applications or tutorials; no research data sharing platform, model cards, or benchmark leaderboards; no forum, documentation portal, bug tracking system, or community governance.</li>
+          </ul>
+
+          <h3 data-key="r5h3">The document's own next steps</h3>
+          <p data-key="r5p2">Weeks 1–4, “Phase 0: Foundation Establishment”: create the GitHub organization and its repositories; set up CI/CD and security scanning; implement a basic model architecture in PyTorch; set up quantum simulation (Qiskit/Cirq) and neuromorphic simulation (Nengo/Brian2); build the data pipeline and federated learning framework; create Docker development containers and a testing framework; then prepare a v0.1.0-alpha release.</p>
+          <p data-key="r5p3">The alpha the document describes is honest about scale: a <strong>1-billion-parameter</strong>, text-only model trained on 1TB of open medical texts — in its own words, “1B (not 10T — scaled for testing)”. Its milestones: Alpha in Q1 2026, Beta in Q2 2026, Version 1.0 in Q4 2026. It also names a seed funding requirement of $500M and a first team of 50 hires.</p>
+          <p data-key="r5p4">The document names three critical success factors: <strong>an execution team</strong> — people to write the actual code; <strong>funding</strong> — resources to build the infrastructure; and <strong>a community</strong> — developers, researchers, and healthcare professionals to contribute. Its next immediate step: hire a Chief Technology Officer who can turn these documents into code.</p>
+          <blockquote class="docquote" data-key="r5quote">“The blueprint is complete. The vision is clear. The need is urgent. Now we need builders.” — the assessment document's own conclusion</blockquote>
+        </div>
+      </section>
+
+      <!-- ROOM 6 -->
+      <section class="room closed" id="room6">
+        <button type="button" class="room-head" aria-expanded="false"><span data-key="r6t">6 · THE HONEST LEDGER</span><span class="chev">▾</span></button>
+        <div class="room-body">
+          <ul>
+            <li data-key="r6a1"><strong>What exists:</strong> three papers and a README in the founder's repository — a whitepaper, an implementation structure, and the project's own completeness assessment.</li>
+            <li data-key="r6a2"><strong>What they contain:</strong> a complete written design — architecture, implementation plan, roadmap, economic model, and ethics framework — together with the project's own list of everything still missing.</li>
+            <li data-key="r6a3"><strong>What does not exist:</strong> a trained model. No code, no weights, no running system, no measured results. Every number on this page is a figure from the papers — a design goal or a projection — not a measurement.</li>
+          </ul>
+          <p class="closing" data-key="closing">“Every invention tells a story. Every story protects a life.”</p>
+        </div>
+      </section>
+
+      <footer>
+        <p><span data-key="srcLabel">Source: the founder's own repository —</span> <a href="https://github.com/nickjaimes/CORONA-PROTOCOL-LLM">https://github.com/nickjaimes/CORONA-PROTOCOL-LLM</a></p>
+        <p class="footbanner" data-key="footbanner">A theoretical design study — not a medical service, and not a trained, running model.</p>
+        <p data-key="footline">QUENNE Initiative · Built from the founder's own papers</p>
+      </footer>
+
+    </div>
+
+    <script>
+      var STRINGS = {
+        ja: {
+          subline: "デザイン研究 · QUENNE Initiative",
+          banner: "<strong>理論上の設計研究</strong> — このページは論文上の言語モデル設計を紹介するものです。医療サービスではなく、訓練済みの稼働モデルでもありません。診断・治療・助言は行いません。原典の数値（パラメータ数、言語数、精度）は論文自身の設計目標であり、測定された結果ではありません。",
+          r1t: "1 · 正直な出発点",
+          r1p1: "CORONA PROTOCOL LLM（略称 CP-LLM）は、紙の上に書かれた設計です。量子コンピューティングで強化された大規模言語モデルを描き、その主題はただ一つ、世界全体の健康です。",
+          r1p2: "論文の中で、このモデルは CORONA Protocol OS のアーキテクチャの上に築かれています。その目的として掲げられているのは、世界の健康情報の把握、パンデミックの予防、そして医療判断の支援です。医師や保健当局の判断を助けるものであり、置き換えるものではありません。",
+          r1p3: "はっきり言います。このモデルは訓練されていません。どこでも稼働していません。存在するのは論文の集まりです。ホワイトペーパー、実装構造書、そしてプロジェクト自身による完成度評価が、創設者のリポジトリに収められています。このページは、それらの論文を忠実に読み解いたものであり、それ以上のものではありません。",
+          r2t: "2 · 設計",
+          r2p1: "主論文『世界の健康情報と意思決定支援のための量子強化大規模言語モデル』（バージョン1.0、2025年12月）は、設計を層ごとに示しています。ここでは平易な言葉で紹介します。",
+          f1l: "完全設計におけるパラメータ数",
+          f2l: "設計が対象とする言語数",
+          f3l: "訓練計画に含まれる世界の健康データ量",
+          f4l: "論文が目指すアウトブレイク予測のリードタイムと精度",
+          goalnote: "論文の設計目標であり、測定された結果ではありません。",
+          r2h1: "論文が示すアーキテクチャ",
+          r2a1: "<strong>入力処理。</strong> テキスト（1,000万トークンの語彙）、ゲノム配列、医療画像、時系列データ、環境データ、健康の社会的決定要因が、最下層から入ります。",
+          r2a2: "<strong>埋め込み層。</strong> 65,536次元の量子トークン埋め込みに、位置エンコーディングと、入力の種類ごとの専用エンコーダを備えます。",
+          r2a3: "<strong>ニューロモルフィック処理。</strong> 脳に着想を得たスパイキングニューラルネットワークの層です。イベント駆動型で、リアルタイムのパターン認識と省エネルギーな推論のために設計され、使用しながら学び続けることも想定されています。",
+          r2a4: "<strong>128個の量子トランスフォーマーブロック。</strong> 設計の心臓部です。その「量子アテンション」は、古典的な O(N²) ではなく O(√N) の計算量で動作すると主張され、量子フィードフォワードネットワークと量子レイヤー正規化を備えます。",
+          r2a5: "<strong>マルチモーダル融合。</strong> 5つの名前付きエンコーダ、すなわち500以上の言語に対応する量子テキストエンコーダ、ゲノム用の DNABERT-Q、医療画像用の MedViT-Q、時系列用の HealthLSTM-Q、環境データ用の EcoBERT-Q が、クロスモーダルアテンションによって結ばれ、あらゆる種類の証拠を一緒に読み解きます。",
+          r2a6: "<strong>専門ヘッドと応用層。</strong> 最上部には、臨床推論、ゲノム解析、医療画像、疫学モデリング、医薬品研究、公衆衛生政策のためのヘッドが置かれ、診断アシスタント、治療最適化、アウトブレイク予測、創薬エンジン、公衆衛生アドバイザーに接続されます。",
+          r2a7: "<strong>群知能。</strong> 1つのマスターモデルが、疫学の専門家、臨床の専門医、ゲノム解析者、公衆衛生の戦略家など、100万を超える専門インスタンスを統括し、合意によって判断に至ると論文は述べています。",
+          r2h2: "10兆パラメータの内訳（論文上）",
+          r2p2: "論文は10兆パラメータを、基盤トランスフォーマーに1兆、量子強化層に2兆、ニューロモルフィックモジュールに3兆、専門健康ヘッドに4兆と配分しています。また、コンテキスト長は100万トークンとされ、患者の全病歴を一度に見渡せる設計です。これも設計仕様です。",
+          r2h3: "訓練データの計画",
+          r2p3: "論文が計画する訓練コーパスは10エクサバイトです。内訳は、医療文献3エクサバイト、ゲノムデータ2、臨床データ2、疫学・医薬品・公衆衛生データが各1です。訓練は1万を超える病院にまたがる連合学習で行われ、差分プライバシー（ε = 0.1）により患者データが所属機関の外に出ることはありません。これがプライバシーとデータ主権に対する設計上の答えです。",
+          r3t: "3 · 実装の構造",
+          r3p1: "第二の文書『CORONA PROTOCOL LLM IMPLEMENTATION STRUCTURE』（2025年12月）は、論文が CP-LLM をどのように組織し、構築すると述べているかを示しています。平易な言葉で、層ごとに紹介します。",
+          r3a1: "<strong>ガバナンス。</strong> Nicolas E. Santiago を議長とする Global Governance Council（世界統治評議会）の下に、執行運営委員会、技術諮問委員会、194か国のための国別実装委員会、そして外部監査人と患者の代弁者を含む独立監視委員会が置かれます。",
+          r3a2: "<strong>論文上のチーム。</strong> 5,000人を超える人員が6部門に分かれます。研究開発（1,500人）、技術インフラ（1,200人）、臨床検証（800人）、展開と統合（800人）、ガバナンスとコンプライアンス（400人）、管理と支援（300人）です。",
+          r3a3: "<strong>インフラ層。</strong> 世界スーパーコンピューティングセンター4拠点（ジュネーブ、シンガポール、ナイロビ、アトランタ）、地域データセンター50拠点、194か国の国家健康クラウド、そして病院・診療所・移動診療ユニットに置かれる1万を超えるエッジノード。ハードウェアとして量子プロセッサとニューロモルフィックチップ（Intel Loihi 2、IBM TrueNorth）が計画されています。",
+          r3a4: "<strong>データ層。</strong> 1万を超えるデータストリームが、取り込み、処理、保存、アクセスの各層を流れます。保存はホット、ウォーム、コールド、アーカイブの階層構造で、アクセスは連合学習フレームワークを通じ、プライバシーを保つクエリと完全な監査証跡を備えます。",
+          r3a5: "<strong>訓練計画。</strong> 10エクサバイトのコーパスによる6か月の事前訓練、1億件の専門家ラベル付き事例による3か月の教師あり微調整、ゲノム・臨床・疫学・医薬品・公衆衛生のための3か月の専門訓練、そしてその後の継続学習です。",
+          r3a6: "<strong>段階的な展開。</strong> フェーズ1「基盤と研究」（2025〜2026年）。フェーズ2「パイロットと検証」（2027〜2028年）では、50病院での臨床試験と規制承認（FDA、CE、PMDA）が計画上のステップとして置かれます。フェーズ3「世界規模」（2029〜2030年）は194か国を対象とし、10億人への提供が目標として掲げられます。フェーズ4「継続的進化」は2031年以降です。",
+          r3a7: "<strong>論文上の資金。</strong> 文書は2025〜2030年の総予算として150億ドル、各フェーズ50億ドルを計画しています。これは計画の中の数字であり、調達済みまたは支出済みの資金ではありません。",
+          r4t: "4 · もし実現したら何をするか",
+          r4p1: "README は、CP-LLM が何をするために設計されたかを列挙しています。以下の各項目は設計自身の条件法、すなわち「〜するために設計された」「論文が提案する」という言い方で書かれています。どれも今日、稼働しているものではありません。",
+          r4a1: "<strong>アウトブレイク予測。</strong> 設計は、95%の精度で30日先のアウトブレイクを予測するために作られ、その疫学予測は90日先の警告を出すように設計されています。これらは論文が掲げる目標であり、実証された結果ではありません。",
+          r4a2: "<strong>医療インテリジェンス。</strong> 論文は、医療推論のために10兆パラメータの量子ニューロモルフィック・アーキテクチャを提案し、量子アテンションが古典的アテンションの O(N²) の処理を O(√N) で行うとしています。",
+          r4a3: "<strong>臨床判断支援。</strong> CP-LLM は臨床医にリアルタイムの診断支援を提供するために設計されています。論文は、専門医の合意との一致率98.5%という診断精度を述べていますが、これは論文自身の設計数値です。",
+          r4a4: "<strong>医師国家試験相当の成績。</strong> 論文の記述によれば、USMLE 相当の医師免許試験で99.7%の精度、ベンチマーク表ではインド医師会試験99.5%、英国 PLAB 99.6%とされています。論文の数値であり、実際の受験によるスコアではありません。",
+          r4a5: "<strong>創薬。</strong> 設計は、古典的手法の1000倍の速さでの分子最適化を提案しています。",
+          r4a6: "<strong>個別化医療。</strong> 患者一人ひとりのプロファイルに基づく治療最適化が設計に含まれています。",
+          r4a7: "<strong>公衆衛生政策。</strong> 論文は、保健システムへの根拠に基づく提言と、公衆衛生機関への資源配分の支援を提案しています。",
+          r4a8: "<strong>設計によるセキュリティとプライバシー。</strong> 全体を通じた量子安全（耐量子）暗号、機微な健康データを共有せずに訓練する連合学習、数学的保証を伴う差分プライバシー（ε = 0.1）、そして各国が自国のデータを管理する国別健康データポッドです。",
+          r4p2: "この部屋の数値はすべて同じように読んでください。設計論文の中に掲げられた目標であり、稼働するシステムで測定された結果ではありません。",
+          r5t: "5 · 完成度評価",
+          r5p1: "第三の文書『CP-LLM PROJECT COMPLETENESS ASSESSMENT & NEXT STEPS』は、プロジェクト自身による自己評価です。この版の正直さの錨であり、ここでは和らげることなく、忠実に要約します。",
+          r5status: "<strong>文書自身の判定：</strong>「完成度：85%（ドキュメントは完成、実装は未着手）」、そして「ステータス：開発準備完了」。",
+          r5h1: "プロジェクト自身が「完成している」と述べるもの",
+          r5a1: "ドキュメント一式。README、ホワイトペーパー、構造化された実装文書に、技術仕様とアーキテクチャ文書が揃っています。",
+          r5a2: "論文上の技術的基盤。モデルアーキテクチャ（10兆パラメータ、量子ニューロモルフィック）、訓練手法（連合学習、プライバシー保護）、記述された性能ベンチマーク、展開戦略、病院記録システムや公衆衛生システムとの統合フレームワークです。",
+          r5a3: "実装計画。5か年ロードマップ（2025〜2030年）、組織構造（5,000人超のチーム）、資金モデル（150億ドルの予算、文書自身の予測として1,400対1の ROI）、世界展開戦略（194か国）、コンプライアンスの枠組み（FDA、CE、GDPR、HIPAA）です。",
+          r5a4: "倫理と安全の枠組み。バイアスの検出と緩和、プライバシー保護技術、人間が介在する安全装置、規制遵守への道筋、継続的な監視とガバナンスです。",
+          r5h2: "プロジェクト自身が「欠けている」と述べるもの",
+          r5b1: "<strong>コード：</strong>実際のソースコードのリポジトリがありません。量子回路の実装、ニューロモルフィックネットワークの定義、訓練パイプラインのコード、API サーバーの実装もありません。",
+          r5b2: "<strong>データ：</strong>データ取得の合意書、データ前処理パイプライン、合成データ生成ツール、品質検証スクリプト、プライバシー変換コードがありません。",
+          r5b3: "<strong>訓練インフラ：</strong>分散訓練フレームワーク、量子シミュレーション環境、連合学習の調整機構、ハイパーパラメータ最適化システム、モデルのチェックポイント管理がありません。",
+          r5b4: "<strong>展開の自動化：</strong>Kubernetes や Docker の設定、CI/CD パイプライン、コードとしてのインフラ、監視とアラートのシステム、災害復旧手順がありません。",
+          r5b5: "<strong>法務と提携：</strong>データ共有合意書の雛形、規制提出パッケージ、患者同意書、HIPAA の業務委託契約、覚書の雛形、病院統合契約、貢献者契約がありません。",
+          r5b6: "<strong>品質保証：</strong>臨床検証プロトコル、セキュリティ監査手順、性能テストの枠組み、ユーザビリティテストの指針、有害事象報告システムがありません。",
+          r5b7: "<strong>開発者とコミュニティの基盤：</strong>SDK の実装や API クライアントライブラリ、サンプルアプリケーションやチュートリアル、研究データ共有プラットフォーム、モデルカード、ベンチマークリーダーボード、フォーラム、ドキュメントポータル、バグ追跡システム、コミュニティガバナンスがありません。",
+          r5h3: "文書自身が示す次のステップ",
+          r5p2: "第1〜4週「フェーズ0：基盤の確立」。GitHub 組織とリポジトリの作成、CI/CD とセキュリティスキャンの設定、PyTorch による基本モデルアーキテクチャの実装、量子シミュレーション（Qiskit/Cirq）とニューロモルフィックシミュレーション（Nengo/Brian2）の環境構築、データパイプラインと連合学習フレームワークの構築、Docker 開発コンテナとテストフレームワークの作成、そして v0.1.0-alpha リリースの準備です。",
+          r5p3: "文書が描くアルファ版は規模について正直です。10億パラメータ、テキストのみ、1TB のオープンな医療テキストで訓練されるモデルであり、文書自身の言葉では「1B（10T ではない。テスト用に縮小）」です。マイルストーンは、2026年第1四半期にアルファ版、同年第2四半期にベータ版、同年第4四半期にバージョン1.0。また、シード資金として5億ドルの調達要件と、最初の50人の採用も掲げられています。",
+          r5p4: "文書は3つの重要な成功要因を挙げています。<strong>実行チーム</strong>、すなわち実際にコードを書く人々。<strong>資金</strong>、インフラを構築するための資源。そして<strong>コミュニティ</strong>、貢献する開発者、研究者、医療専門家です。直近の次の一手は、これらの文書をコードに変えられる最高技術責任者（CTO）の採用です。",
+          r5quote: "「設計図は完成した。ビジョンは明確だ。必要性は切実である。今、必要なのは作り手だ。」——評価文書自身の結論",
+          r6t: "6 · 正直な台帳",
+          r6a1: "<strong>存在するもの：</strong>創設者のリポジトリにある3つの論文と README です。ホワイトペーパー、実装構造書、そしてプロジェクト自身の完成度評価です。",
+          r6a2: "<strong>そこに含まれるもの：</strong>完全な書面上の設計です。アーキテクチャ、実装計画、ロードマップ、経済モデル、倫理の枠組みに加えて、まだ欠けているものすべての、プロジェクト自身による一覧が含まれます。",
+          r6a3: "<strong>存在しないもの：</strong>訓練済みのモデルです。コードも、重みも、稼働するシステムも、測定された結果もありません。このページのすべての数値は論文の数値、すなわち設計目標か予測であり、測定値ではありません。",
+          closing: "「すべての発明は物語を語る。すべての物語は命を守る。」",
+          srcLabel: "出典：創設者自身のリポジトリ —",
+          footbanner: "理論上の設計研究 — 医療サービスではなく、訓練済みの稼働モデルでもありません。",
+          footline: "QUENNE Initiative · 創設者自身の論文から構築"
+        }
+      };
+
+      var EN = {};
+      function captureEn() {
+        var els = document.querySelectorAll("[data-key]");
+        for (var i = 0; i < els.length; i++) {
+          EN[els[i].getAttribute("data-key")] = els[i].innerHTML;
+        }
+      }
+      function applyLang(lang) {
+        var dict = (lang === "ja") ? STRINGS.ja : EN;
+        var els = document.querySelectorAll("[data-key]");
+        for (var i = 0; i < els.length; i++) {
+          var k = els[i].getAttribute("data-key");
+          if (dict[k] != null) { els[i].innerHTML = dict[k]; }
+        }
+        document.documentElement.lang = (lang === "ja") ? "ja" : "en";
+        document.getElementById("btnEn").className = (lang === "ja") ? "" : "on";
+        document.getElementById("btnJa").className = (lang === "ja") ? "on" : "";
+        try { localStorage.setItem("quenne-lang", lang); } catch (e) {}
+      }
+
+      captureEn();
+
+      var saved = "en";
+      try {
+        var v = localStorage.getItem("quenne-lang");
+        if (v === "ja" || v === "en") { saved = v; }
+      } catch (e) {}
+      if (saved === "ja") { applyLang("ja"); }
+
+      document.getElementById("btnEn").onclick = function () { applyLang("en"); };
+      document.getElementById("btnJa").onclick = function () { applyLang("ja"); };
+
+      var heads = document.querySelectorAll(".room-head");
+      for (var j = 0; j < heads.length; j++) {
+        heads[j].onclick = function () {
+          var room = this.parentNode;
+          var open = room.className.indexOf("closed") === -1;
+          if (open) {
+            room.className = "room closed";
+            this.setAttribute("aria-expanded", "false");
+          } else {
+            room.className = "room";
+            this.setAttribute("aria-expanded", "true");
+          }
+        };
+      }
+    </script>
+  </body>
+</html>
