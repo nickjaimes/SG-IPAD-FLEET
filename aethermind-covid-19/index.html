@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<title>AETHERMIND COVID-19</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: #081226;
+    color: #eef1fa;
+    font-family: -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+    font-size: 18px;
+    line-height: 1.65;
+    padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+    overflow-wrap: break-word;
+  }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 18px 16px 40px; }
+
+  /* ---------- Header ---------- */
+  .guardian-btn {
+    display: inline-block;
+    background: #ffd21f;
+    color: #0a1830;
+    font-weight: 800;
+    font-size: 17px;
+    text-decoration: none;
+    padding: 12px 20px;
+    min-height: 48px;
+    border-radius: 999px;
+    border: 2px solid #b8860b;
+    margin-bottom: 18px;
+  }
+  .guardian-btn:active { background: #f0bd00; }
+  h1.title {
+    margin: 0 0 6px;
+    font-size: 40px;
+    line-height: 1.15;
+    color: #f5c542;
+    letter-spacing: 0.5px;
+  }
+  .subtitle {
+    margin: 0 0 20px;
+    font-size: 20px;
+    color: #c9d4ee;
+  }
+  .banner {
+    background: #2a1503;
+    border: 3px solid #f5c542;
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-size: 19px;
+    font-weight: 600;
+    color: #ffe9a8;
+    margin: 0 0 20px;
+  }
+  .lang-toggle { display: flex; gap: 10px; margin: 0 0 26px; }
+  .lang-toggle button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 56px;
+    font-size: 21px;
+    font-weight: 800;
+    border-radius: 12px;
+    border: 2px solid #f5c542;
+    background: #0e1e3d;
+    color: #c9d4ee;
+    cursor: pointer;
+    padding: 10px 8px;
+  }
+  .lang-toggle button.active {
+    background: #f5c542;
+    color: #0a1830;
+  }
+
+  /* ---------- Rooms ---------- */
+  .room {
+    background: #0e1e3d;
+    border: 2px solid #3a4f7d;
+    border-radius: 16px;
+    margin: 0 0 18px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .room h2 { margin: 0; }
+  .room-toggle {
+    display: block;
+    width: 100%;
+    min-height: 64px;
+    background: #12264c;
+    color: #f5c542;
+    border: 0;
+    border-bottom: 2px solid #3a4f7d;
+    font-size: 23px;
+    font-weight: 800;
+    text-align: left;
+    padding: 16px 18px;
+    cursor: pointer;
+  }
+  .room-toggle .arrow { float: right; color: #ffd968; }
+  .room-body { padding: 18px; min-width: 0; }
+  .room-body.closed { display: none; }
+  .room-body p { margin: 0 0 14px; }
+  .room-body h3 {
+    color: #ffd968;
+    font-size: 21px;
+    margin: 20px 0 8px;
+  }
+  .room-body h3:first-child { margin-top: 0; }
+  .room-body ul { margin: 0 0 14px; padding-left: 24px; }
+  .room-body li { margin-bottom: 8px; }
+  .plain-note {
+    background: #0a1830;
+    border: 2px solid #3a4f7d;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 0 0 14px;
+  }
+  .term { color: #ffd968; font-weight: 700; }
+
+  /* ---------- Claims frame ---------- */
+  .claims-frame {
+    border: 3px dashed #ff7b6b;
+    background: #2b0f14;
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin: 0 0 16px;
+  }
+  .claims-frame .claims-title {
+    color: #ffb3a7;
+    font-weight: 800;
+    font-size: 20px;
+    margin: 0 0 12px;
+    letter-spacing: 0.4px;
+  }
+  .claim {
+    background: #1c0a10;
+    border: 2px solid #7d3a34;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin: 0 0 12px;
+  }
+  .claim .claim-name { font-size: 19px; color: #eef1fa; }
+  .claim .claim-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: #ffb3a7;
+    line-height: 1.2;
+  }
+  .claim .claim-mark {
+    font-size: 16px;
+    color: #ffb3a7;
+    font-style: italic;
+  }
+
+  /* ---------- Footer ---------- */
+  footer {
+    margin-top: 30px;
+    border-top: 2px solid #3a4f7d;
+    padding-top: 18px;
+    font-size: 17px;
+    color: #c9d4ee;
+  }
+  footer a { color: #ffd968; }
+  footer p { margin: 0 0 10px; }
+  .footer-banner { color: #ffe9a8; font-weight: 600; }
+
+  /* ---------- Language switching ---------- */
+  body[data-lang="en"] .ja { display: none !important; }
+  body[data-lang="ja"] .en { display: none !important; }
+
+  @media (max-width: 480px) {
+    h1.title { font-size: 32px; }
+    .subtitle { font-size: 18px; }
+    .room-toggle { font-size: 20px; }
+    .claim .claim-value { font-size: 26px; }
+  }
+</style>
+</head>
+<body data-lang="en">
+<div class="wrap">
+
+  <header>
+    <a class="guardian-btn" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+    <h1 class="title">AETHERMIND COVID-19</h1>
+    <p class="subtitle">
+      <span class="en">Quantum-Biological Treatment System — A Design Study · QUENNE Initiative</span>
+      <span class="ja">量子生物学的治療システム — 設計研究 · QUENNE イニシアチブ</span>
+    </p>
+    <div class="banner">
+      <span class="en">A THEORETICAL DESIGN STUDY — This page presents a system design on paper. It is not a medical service; nothing here diagnoses, treats, or advises any person. Numbers printed in the source papers (such as accuracy or efficacy percentages) are the papers' own unproven claims, shown as claims — not facts.</span>
+      <span class="ja">理論上の設計研究 — このページは論文上のシステム設計を紹介するものです。医療サービスではありません。診断・治療・助言は行いません。原典の論文に記された数値（精度や有効性の割合など）は、論文自身の未検証の主張であり、事実としてではなく主張として示しています。</span>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button type="button" id="btn-en" class="active">EN</button>
+      <button type="button" id="btn-ja">日本語</button>
+    </div>
+  </header>
+
+  <!-- ============ ROOM 1 : THE HONEST START ============ -->
+  <section class="room">
+    <h2><button type="button" class="room-toggle" aria-expanded="true">
+      <span class="en">1 · THE HONEST START</span><span class="ja">1 · 正直な出発点</span>
+      <span class="arrow">▾</span>
+    </button></h2>
+    <div class="room-body">
+      <div class="en">
+        <p>This page presents a complete project package written on paper: a design for a COVID-19 and pandemic response system called <strong>AETHERMIND</strong>. It imagines a worldwide system that would watch for outbreaks, detect a virus, design treatments and vaccines, and coordinate a global response — all drawn as plans, documents, and sample code.</p>
+        <p>Its own first document says, in its opening lines, that the work is <em>“based on the groundbreaking foundations of our Cancer Treatment System”</em> — the founder's earlier treatment-system design, adapted here for the different challenge of a pandemic.</p>
+        <p>Please hold the standing of this work clearly: it is a <strong>design</strong>, not a deployed system. The papers describe what their author imagines could be built. No working system stands behind them, and nothing in them has been tested — not in a laboratory, and not on any person.</p>
+        <div class="plain-note">
+          <p style="margin:0"><strong>As printed in the papers:</strong> Author — Dr. Nicolas E. Santiago, AETHERMIND Global Health Technologies, Saitama, Japan · Date — December 2025 · Package version — 2.0.0.</p>
+        </div>
+        <p>Read this page the way you would read an inventor's blueprint: a story of what one mind dreamed up to protect people — drawn with care, and still only on paper.</p>
+      </div>
+      <div class="ja">
+        <p>このページは、紙の上に書かれた完全なプロジェクトパッケージを紹介します。<strong>AETHERMIND</strong> と名づけられた、COVID-19 とパンデミックに対応するシステムの設計です。世界中で発生を監視し、ウイルスを検出し、治療薬とワクチンを設計し、世界全体の対応を調整する仕組みを、計画書・文書・サンプルコードとして描いたものです。</p>
+        <p>その最初の文書は冒頭で、この研究が「私たちの癌治療システムの画期的な基盤の上に成り立っている」と自ら述べています。創設者が先に設計した癌治療システムを、パンデミックという異なる課題に合わせて応用したものです。</p>
+        <p>この研究の立場をはっきりと心に留めてください。これは<strong>設計</strong>であり、実際に運用されているシステムではありません。論文は、著者が「作れるかもしれない」と思い描いたものを記したものです。その背後に動いているシステムはなく、実験室でも、人に対しても、何ひとつ検証されていません。</p>
+        <div class="plain-note">
+          <p style="margin:0"><strong>論文に記された通り：</strong>著者 — Dr. Nicolas E. Santiago、AETHERMIND Global Health Technologies、日本・埼玉 · 日付 — 2025年12月 · パッケージ版 — 2.0.0。</p>
+        </div>
+        <p>このページは、発明家の設計図を読むように読んでください。人々を守るためにひとりの心が思い描いた物語 — 丁寧に描かれていますが、あくまで紙の上のものです。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM 2 : THE PACKAGE ============ -->
+  <section class="room">
+    <h2><button type="button" class="room-toggle" aria-expanded="false">
+      <span class="en">2 · THE PACKAGE</span><span class="ja">2 · パッケージ</span>
+      <span class="arrow">▸</span>
+    </button></h2>
+    <div class="room-body closed">
+      <div class="en">
+        <p>The first document is the <strong>Complete Project Package — Version 2.0.0</strong>. It lays out the whole repository as its author planned it: the front-door files in full, a documentation folder, and the system's own software modules, folder by folder.</p>
+        <h3>The front-door files, as printed</h3>
+        <ul>
+          <li><span class="term">LICENSE.md</span> — the SAFEWAY GUARDIAN LICENSE, Pandemic Response Edition, written in 13 articles. In plain words: free access during declared emergencies; the most vulnerable served first; half of all resources to the hardest-hit regions; strict biosecurity and dual-use controls; data shared openly; a global preparedness fund.</li>
+          <li><span class="term">README.md</span> — the big overview of the whole system (digested in Room 3).</li>
+          <li><span class="term">CONTRIBUTING.md</span> — global collaboration guidelines: eight working groups (detection &amp; surveillance, treatment development, vaccine platform, global response, biosecurity, ethics &amp; governance, economic preservation, community engagement) and the steps a contributor follows.</li>
+          <li><span class="term">CODE_OF_CONDUCT.md</span> — a pandemic-response ethics framework: standards for professionals, technical contributors, and everyone, with enforcement rules.</li>
+          <li><span class="term">SECURITY.md</span> — the global biosecurity protocol.</li>
+          <li><span class="term">CHANGELOG.md</span> and <span class="term">CITATION.cff</span> — the record of changes, and how to cite the work.</li>
+        </ul>
+        <h3>The documentation folder, as printed</h3>
+        <p>Architecture, an API reference, a deployment guide, the whitepaper and biosecurity protocols as PDFs, and user guides for five audiences: public health, patients, healthcare workers, researchers, and field deployment teams.</p>
+        <h3>The system's own modules, as printed</h3>
+        <ul>
+          <li><span class="term">core/</span> — the Quantum Pandemic Operating System, virus models, immune-system optimisation, epidemiology, and the biological AI core.</li>
+          <li><span class="term">detection/</span> — pathogen detector, breath analyser, airborne particle detector, wastewater surveillance, and serology (immunity mapping).</li>
+          <li><span class="term">treatment/</span> — antiviral design, immune modulation, cytokine-storm control, organ support, and long-COVID reversal.</li>
+          <li><span class="term">prevention/</span> — vaccine design, mucosal immunity, environmental neutralisation, population immunity, and preparedness.</li>
+          <li><span class="term">eradication/</span> — reservoir elimination, blocking animal-to-human transmission, evolutionary dead-ends, global synchronisation, and post-eradication monitoring.</li>
+          <li><span class="term">multi_omics/</span> — virology, host genomics, proteomics, immunomics, and microbiomics.</li>
+          <li><span class="term">surveillance/</span> — satellite monitoring, wearable biosensors, outbreak prediction, variant tracking, and biothreat detection.</li>
+          <li><span class="term">global_response/</span> — resource allocation, safe travel corridors, economic preservation, crisis management, and education systems.</li>
+          <li><span class="term">biosecurity/</span> and <span class="term">ethics/</span> — genetic firewalls, containment, dual-use prevention; and an ethics engine covering triage, equity, privacy, and consent.</li>
+          <li><span class="term">deployment/</span> and <span class="term">integration/</span> — mobile clinics, drone delivery, 3D printing, telemedicine; and links to WHO and national health systems.</li>
+        </ul>
+        <h3>Its closing plan</h3>
+        <p>The document ends with “Next Steps for Implementation” — a twelve-month roll-out drawn on paper: months 1–3 the surveillance network, months 4–6 the treatment platform, months 7–9 the vaccine platform, months 10–12 global coordination. A plan inside a design — not a schedule that was carried out.</p>
+      </div>
+      <div class="ja">
+        <p>最初の文書は<strong>「Complete Project Package — Version 2.0.0（完全プロジェクトパッケージ）」</strong>です。リポジトリ全体を著者の計画通りに示しています。入口のファイル全文、ドキュメントフォルダ、そしてシステム自体のソフトウェアモジュールを、フォルダごとに並べたものです。</p>
+        <h3>入口のファイル（記された通り）</h3>
+        <ul>
+          <li><span class="term">LICENSE.md</span> — SAFEWAY GUARDIAN ライセンス「パンデミック対応版」。全13条で書かれています。平たく言えば：宣言された緊急事態では無償提供、最も弱い立場の人を最優先、資源の半分を最も被害の大きい地域へ、厳格なバイオセキュリティと二重用途の管理、データの公開共有、そして世界的な備えの基金です。</li>
+          <li><span class="term">README.md</span> — システム全体の大きな概要（第3室で要約）。</li>
+          <li><span class="term">CONTRIBUTING.md</span> — 世界的な協力のための指針。8つの作業部会（検出と監視、治療開発、ワクチン基盤、世界的対応、バイオセキュリティ、倫理と統治、経済の保全、地域との関わり）と、協力者がたどる手順です。</li>
+          <li><span class="term">CODE_OF_CONDUCT.md</span> — パンデミック対応の倫理の枠組み。専門家、技術協力者、そして全員に向けた基準と、実施のルールです。</li>
+          <li><span class="term">SECURITY.md</span> — 世界的なバイオセキュリティ手順書。</li>
+          <li><span class="term">CHANGELOG.md</span> と <span class="term">CITATION.cff</span> — 変更の記録と、この研究の引用の仕方です。</li>
+        </ul>
+        <h3>ドキュメントフォルダ（記された通り）</h3>
+        <p>アーキテクチャ、API リファレンス、展開ガイド、白書とバイオセキュリティ手順書の PDF、そして5つの読者に向けた利用ガイド — 公衆衛生、患者、医療従事者、研究者、現場展開チームです。</p>
+        <h3>システム自体のモジュール（記された通り）</h3>
+        <ul>
+          <li><span class="term">core/</span> — 量子パンデミック OS、ウイルスモデル、免疫システム最適化、疫学、そして生物学的 AI の中核。</li>
+          <li><span class="term">detection/</span> — 病原体検出器、呼気分析器、空気中粒子検出器、下水監視、血清学（免疫マッピング）。</li>
+          <li><span class="term">treatment/</span> — 抗ウイルス薬設計、免疫調整、サイトカインストーム制御、臓器支援、ロング COVID の回復。</li>
+          <li><span class="term">prevention/</span> — ワクチン設計、粘膜免疫、環境の無力化、集団免疫、備え。</li>
+          <li><span class="term">eradication/</span> — 宿主集団の排除、動物から人への感染の遮断、進化の行き止まり、世界的同期、根絶後の監視。</li>
+          <li><span class="term">multi_omics/</span> — ウイルス学、宿主ゲノミクス、プロテオミクス、免疫オミクス、微生物オミクス。</li>
+          <li><span class="term">surveillance/</span> — 衛星監視、ウェアラブル生体センサー、発生予測、変異株追跡、生物脅威の検出。</li>
+          <li><span class="term">global_response/</span> — 資源配分、安全な移動回廊、経済の保全、危機管理、教育システム。</li>
+          <li><span class="term">biosecurity/</span> と <span class="term">ethics/</span> — 遺伝子ファイアウォール、封じ込め、二重用途の防止。そして優先順位、公平、プライバシー、同意を扱う倫理エンジン。</li>
+          <li><span class="term">deployment/</span> と <span class="term">integration/</span> — 移動診療所、ドローン配送、3D プリンティング、遠隔医療。そして WHO や各国の保健システムとの連携。</li>
+        </ul>
+        <h3>締めくくりの計画</h3>
+        <p>文書は「実施に向けた次のステップ」で終わります。紙の上に描かれた12か月の展開計画です。1〜3か月目に監視ネットワーク、4〜6か月目に治療基盤、7〜9か月目にワクチン基盤、10〜12か月目に世界的調整。設計の中の計画であり、実行された予定ではありません。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM 3 : THE RESPONSE SYSTEM ============ -->
+  <section class="room">
+    <h2><button type="button" class="room-toggle" aria-expanded="false">
+      <span class="en">3 · THE RESPONSE SYSTEM</span><span class="ja">3 · 対応システム</span>
+      <span class="arrow">▸</span>
+    </button></h2>
+    <div class="room-body closed">
+      <div class="en">
+        <p>The README draws the system as one great loop of four layers, each feeding the next. This is the papers' own picture, digested in plain words.</p>
+        <h3>Layer 1 — Global Surveillance Network</h3>
+        <p>The watching layer, as drawn: satellite monitoring, wastewater analysis, wearable biosensors, healthcare systems, and travel patterns — five streams of signals gathered from the whole world.</p>
+        <h3>Layer 2 — Quantum Detection Layer</h3>
+        <p>The finding layer: breath analysis, environmental sensors, single-particle detection, and variant identification. The papers describe detection of a single viral particle, and breath analysis as its fastest test.</p>
+        <h3>Layer 3 — Response Systems</h3>
+        <p>The acting layer: personalised antivirals designed for one patient, universal vaccines, mobile clinics, and global coordination.</p>
+        <h3>Layer 4 — AI Prediction Engine</h3>
+        <p>The foresight layer: a 30-day outbreak forecast, healthcare-stress prediction, economic-impact modelling, and resource optimisation — feeding its warnings back to the surveillance layer, so the loop never stops.</p>
+        <h3>The dashboard concept</h3>
+        <p>The README sketches a “live global dashboard” and sample code that checks the world's pandemic status. Its first printed value is the <span class="term">Global R₀</span> card — R₀ being the average number of people one case would go on to infect — shown beside the count of active outbreaks. Other cards in the sketch track detection accuracy, vaccine coverage, and economic impact, each with a small status light. This page presents that dashboard exactly as what it is: <strong>a design concept on paper</strong>. No live dashboard exists; nothing here is measured or monitored.</p>
+        <h3>The worked example</h3>
+        <p>The README's sample run walks through one imagined case: a patient in Tokyo with fever, cough, and fatigue gives a breath sample; the system detects a pathogen and names its variant and viral load; a personalised treatment is designed; and outbreak control lists the contacts identified and the share of transmission blocked. Every line of it is demonstration code printed in the paper — an illustration of the idea, not a record of anything that happened.</p>
+        <h3>Emergency response, as designed</h3>
+        <p>The papers also draw a rapid-deployment timeline: detection at hour 0, WHO notification and team mobilisation at hour 1, mobile clinics dispatched by hour 4, on-site detection by hour 8, local treatment production by hour 24, containment aimed at day 3, and transmission eliminated by day 7. A plan on paper — drawn, not done.</p>
+      </div>
+      <div class="ja">
+        <p>README はこのシステムを、4つの層が次々につながる大きな輪として描いています。これは論文自身の絵姿であり、平たい言葉で要約します。</p>
+        <h3>第1層 — 世界監視ネットワーク</h3>
+        <p>見守る層です。描かれた通り：衛星監視、下水分析、ウェアラブル生体センサー、医療システム、移動パターン — 世界中から集める5つの信号の流れです。</p>
+        <h3>第2層 — 量子検出層</h3>
+        <p>見つける層です。呼気分析、環境センサー、単一粒子の検出、変異株の特定。論文は、ウイルス粒子ひとつを検出すること、そして呼気分析を最も速い検査として記しています。</p>
+        <h3>第3層 — 対応システム</h3>
+        <p>動く層です。一人の患者のために設計される個別化抗ウイルス薬、万能ワクチン、移動診療所、そして世界的調整です。</p>
+        <h3>第4層 — AI 予測エンジン</h3>
+        <p>先を読む層です。30日先までの発生予測、医療逼迫の予測、経済影響のモデル化、資源の最適化 — その警告を監視層へ戻し、輪が止まらないように描かれています。</p>
+        <h3>ダッシュボードの構想</h3>
+        <p>README は「ライブ世界ダッシュボード」と、世界の感染状況を確認するサンプルコードを描いています。最初に表示される値が <span class="term">Global R₀（世界的 R₀）</span> カードです。R₀ とは、1人の感染者が平均して何人にうつすかを示す数です。活動中の発生件数の横に並びます。スケッチの他のカードは、検出精度、ワクチン接種率、経済影響を追い、それぞれに小さな状態ランプが付きます。このページはそのダッシュボードを、あるがままの姿で紹介します。<strong>紙の上の設計構想</strong>です。ライブのダッシュボードは存在せず、ここでは何も測定も監視もされていません。</p>
+        <h3>実演の例</h3>
+        <p>README のサンプル実行は、ひとつの想像上の症例をたどります。東京の患者が発熱・咳・疲労を訴え、呼気サンプルを出す。システムが病原体を検出し、変異株とウイルス量を示す。個別化された治療が設計される。そして発生制御が、特定された接触者と遮断された感染の割合を並べる。その一行一行が論文に印刷されたデモ用コードであり、考え方を示す例であって、実際に起きたことの記録ではありません。</p>
+        <h3>緊急対応（設計された通り）</h3>
+        <p>論文は迅速展開の時系列も描いています。0時間目に検出、1時間目に WHO への通知とチーム動員、4時間目までに移動診療所の派遣、8時間目に現場での検出開始、24時間目に現地での治療薬生産、3日目に封じ込めを目指し、7日目に感染の排除。紙の上の計画です — 描かれたものであって、行われたものではありません。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM 4 : THE TECHNICAL IMPLEMENTATION ============ -->
+  <section class="room">
+    <h2><button type="button" class="room-toggle" aria-expanded="false">
+      <span class="en">4 · THE TECHNICAL IMPLEMENTATION</span><span class="ja">4 · 技術的実装</span>
+      <span class="arrow">▸</span>
+    </button></h2>
+    <div class="room-body closed">
+      <div class="en">
+        <p>The second document, <strong>Comprehensive Technical Implementation</strong>, is the engineering paper: how its author says the system would be built, in eight parts. Beside each part, its plain meaning.</p>
+        <h3>Part 1 — Quantum Pandemic Operating System Core</h3>
+        <p><span class="term">quantum_pandemic_os.py</span> — the conductor. Plain words: one central program meant to coordinate everything. It is written in Python, drawing on quantum-computing libraries (Qiskit), AI frameworks (PyTorch, TensorFlow), and biology toolkits (Biopython, RDKit). Its printed data shapes tell the story: an <em>OutbreakAlert</em> carrying place, pathogen, variant, case count, and reproduction number; a <em>PatientProfile</em> holding genomic, immune, microbiome, metabolic, and protein data; and a <em>TreatmentDesign</em> holding a molecule, its predicted effect, its risks, and its production time.</p>
+        <h3>Part 2 — Quantum Pathogen Detector</h3>
+        <p>The testing instrument, as code: the piece that would take a sample and answer what pathogen, which variant, and how much of it.</p>
+        <h3>Part 3 — Deployment Configuration &amp; Kubernetes Setup</h3>
+        <p>Plain words: the plans for running the software on many computers across many regions and cloud providers at once — node pools, a service mesh joining them, automatic scaling up and down, monitoring and alerting, data storage, secret-keeping, and network rules for biosecurity.</p>
+        <h3>Part 4 — Docker Configuration for Rapid Deployment</h3>
+        <p>The packing plan: a multi-stage container recipe that builds the system in layers — a quantum-computing base, then the AI/ML frameworks, then the application code, then a lean production image with a health-check door.</p>
+        <h3>Part 5 — Clinical Validation Test Suite</h3>
+        <p>Automated software tests written with pytest, with a command-line runner — tests of the <em>code</em>, on paper. Testing software is not testing medicine: no patient, sample, or trial stands behind this part.</p>
+        <h3>Part 6 — Global Surveillance Dashboard</h3>
+        <p>The screen layer of the design: the code behind the dashboard concept of Room 3.</p>
+        <h3>Part 7 — Biological Data Processing Pipeline</h3>
+        <p>The number-crunching layer: pipelines that would chew through genomic and biological data with machine learning and quantum routines.</p>
+        <h3>Part 8 — Rapid Deployment Automation</h3>
+        <p>The launch machinery: cloud deployment, container orchestration, and infrastructure-as-code scripts meant to stand the whole system up quickly in a new place.</p>
+        <div class="plain-note">
+          <p style="margin:0"><strong>Plain standing of this document:</strong> it is a large body of blueprint code — thousands of lines showing how the author imagines the software would be written and run. A blueprint is not a building. None of it is presented here as a running system, because it is not one.</p>
+        </div>
+      </div>
+      <div class="ja">
+        <p>2番目の文書<strong>「Comprehensive Technical Implementation（包括的技術実装）」</strong>は工学の論文です。著者が「システムをどう作るか」を述べたもので、全8部から成ります。各部に、その平たい意味を添えます。</p>
+        <h3>第1部 — 量子パンデミック OS コア</h3>
+        <p><span class="term">quantum_pandemic_os.py</span> — 指揮者です。平たく言えば、すべてを調整するための中核プログラム。Python で書かれ、量子コンピューティングのライブラリ（Qiskit）、AI フレームワーク（PyTorch、TensorFlow）、生物学ツールキット（Biopython、RDKit）を用います。印刷されたデータの形が物語を語ります。<em>OutbreakAlert</em> は場所・病原体・変異株・症例数・再生産数を運び、<em>PatientProfile</em> はゲノム、免疫、微生物叢、代謝、タンパク質のデータを保持し、<em>TreatmentDesign</em> は分子、その予測効果、リスク、生産時間を保持します。</p>
+        <h3>第2部 — 量子病原体検出器</h3>
+        <p>検査の装置をコードで表したもの。サンプルを受け取り、どの病原体か、どの変異株か、どれだけの量かを答える部分です。</p>
+        <h3>第3部 — 展開設定と Kubernetes セットアップ</h3>
+        <p>平たく言えば、ソフトウェアを多くの地域と複数のクラウド事業者にまたがり、多数のコンピュータで同時に動かすための計画です。ノードプール、それらをつなぐサービスメッシュ、自動の拡大・縮小、監視と警告、データ保存、秘密情報の管理、そしてバイオセキュリティのためのネットワーク規則です。</p>
+        <h3>第4部 — 迅速展開のための Docker 設定</h3>
+        <p>梱包の計画です。多段階のコンテナレシピが、システムを層ごとに組み立てます。量子コンピューティングの土台、その上に AI/ML フレームワーク、次にアプリケーションコード、最後にヘルスチェックの入口を持つ軽量な本番イメージです。</p>
+        <h3>第5部 — 臨床検証テストスイート</h3>
+        <p>pytest で書かれた自動ソフトウェアテストと、コマンドラインの実行ツールです。紙の上での<em>コード</em>のテストです。ソフトウェアのテストは医療のテストではありません。この部の背後に、患者も、検体も、治験も存在しません。</p>
+        <h3>第6部 — 世界監視ダッシュボード</h3>
+        <p>設計の画面層です。第3室のダッシュボード構想の背後にあるコードです。</p>
+        <h3>第7部 — 生物データ処理パイプライン</h3>
+        <p>計算の層です。ゲノムや生物学のデータを、機械学習と量子処理で処理するためのパイプラインです。</p>
+        <h3>第8部 — 迅速展開の自動化</h3>
+        <p>立ち上げの仕組みです。クラウド展開、コンテナ統括、インフラのコード化スクリプトにより、新しい場所にシステム全体を素早く立ち上げることを目指しています。</p>
+        <div class="plain-note">
+          <p style="margin:0"><strong>この文書の平たい立場：</strong>これは大量の設計図コードです。著者が「ソフトウェアをどう書き、どう動かすか」を思い描いた数千行です。設計図は建物ではありません。ここでは動いているシステムとして紹介しません。そうではないからです。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM 5 : THE WHITEPAPER ============ -->
+  <section class="room">
+    <h2><button type="button" class="room-toggle" aria-expanded="false">
+      <span class="en">5 · THE WHITEPAPER</span><span class="ja">5 · 白書</span>
+      <span class="arrow">▸</span>
+    </button></h2>
+    <div class="room-body closed">
+      <div class="en">
+        <p>The third document is the <strong>Comprehensive Whitepaper</strong>, version 2.0.0, dated December 2025 — the argument paper. Where the other documents show structure and code, this one tries to persuade.</p>
+        <h3>Its argument, faithfully</h3>
+        <p>The whitepaper opens with a problem: the COVID-19 pandemic showed that the world's defences are reactive rather than predictive, one-size-fits-all rather than personal, slow (it notes 300+ days for vaccine development), poorly coordinated between nations, economically devastating, and unfair — poorer countries receiving vaccines one to two years after rich ones. A history table runs from the 1918 flu through HIV/AIDS, SARS, and H1N1 to COVID-19.</p>
+        <p>Its answer is a claimed convergence of three revolutions — quantum computing, biological intelligence (multi-omics, single-cell analysis, real-time immune monitoring), and global intelligence (satellite tracking, billions of biosensors, real-time data). From these it states its core idea, the <strong>Quantum-Biological Threshold Hypothesis</strong>: that there is a point where detection becomes near-instant, treatment near-perfect, and prevention near-universal — and past that point pandemics stop being existential threats and become eradicable. It even writes the idea as a formula, multiplying together its own assumed probabilities for detection, treatment, prevention, and coordination. Those probabilities are assumptions inside the argument — chosen by the author, not measured from the world.</p>
+        <h3>Its structure — ten chapters, as printed</h3>
+        <ul>
+          <li><strong>1.</strong> Introduction &amp; Background</li>
+          <li><strong>2.</strong> Quantum-Biological Technology Overview — including four named sensing methods for detection (quantum NMR spectroscopy, quantum plasmonic resonance, quantum spin sensing, quantum nanopore sequencing), the steps of personalised antiviral design, and the steps of the universal vaccine platform</li>
+          <li><strong>3.</strong> System Architecture &amp; Components</li>
+          <li><strong>4.</strong> Performance Metrics &amp; Validation</li>
+          <li><strong>5.</strong> Global Deployment &amp; Integration</li>
+          <li><strong>6.</strong> Ethical, Legal &amp; Social Implications</li>
+          <li><strong>7.</strong> Economic Impact &amp; Cost-Benefit Analysis</li>
+          <li><strong>8.</strong> Future Directions &amp; Pandemic Preparedness</li>
+          <li><strong>9.</strong> Conclusion</li>
+          <li><strong>10.</strong> References &amp; Appendices</li>
+        </ul>
+        <p>That is the whitepaper whole: a problem honestly felt, an answer boldly imagined, and numbers that belong to the argument — which is why the next room exists.</p>
+      </div>
+      <div class="ja">
+        <p>3番目の文書は<strong>「Comprehensive Whitepaper（包括的白書）」</strong>、版 2.0.0、2025年12月 — 論証の論文です。他の文書が構造とコードを示すのに対し、これは説得を試みる文書です。</p>
+        <h3>その論証（忠実に）</h3>
+        <p>白書は問題提起から始まります。COVID-19 のパンデミックは、世界の備えが予測的ではなく事後的であること、一人ひとりに合わせるのではなく画一的であること、遅いこと（ワクチン開発に300日以上と記します）、国家間の調整が弱いこと、経済を壊すこと、そして不公平であること — 貧しい国々が豊かな国々より1〜2年遅れてワクチンを受け取ること — を示しました。歴史の表は、1918年のインフルエンザから HIV/AIDS、SARS、H1N1 を経て COVID-19 までをたどります。</p>
+        <p>その答えとして、3つの革命の合流を主張します — 量子コンピューティング、生物学的知能（マルチオミクス、単一細胞解析、リアルタイムの免疫監視）、そして世界的知能（衛星追跡、数十億の生体センサー、リアルタイムデータ）。ここから中核の考えである<strong>量子生物学的閾値仮説</strong>を述べます。検出がほぼ瞬時になり、治療がほぼ完璧になり、予防がほぼ万能になる地点があり、その地点を超えれば、パンデミックは存亡の脅威ではなくなり、根絶可能なものになる — という考えです。この考えを数式としても書き、検出・治療・予防・調整について自ら仮定した確率を掛け合わせています。それらの確率は論証の中の仮定であり、著者が選んだものであって、世界から測定されたものではありません。</p>
+        <h3>その構成 — 全10章（記された通り）</h3>
+        <ul>
+          <li><strong>1.</strong> 序論と背景</li>
+          <li><strong>2.</strong> 量子生物学的技術の概要 — 検出のための4つの名づけられた感知手法（量子 NMR 分光、量子プラズモン共鳴、量子スピン感知、量子ナノポア配列解析）、個別化抗ウイルス薬設計の手順、万能ワクチン基盤の手順を含む</li>
+          <li><strong>3.</strong> システムアーキテクチャと構成要素</li>
+          <li><strong>4.</strong> 性能指標と検証</li>
+          <li><strong>5.</strong> 世界的展開と統合</li>
+          <li><strong>6.</strong> 倫理的・法的・社会的影響</li>
+          <li><strong>7.</strong> 経済的影響と費用便益分析</li>
+          <li><strong>8.</strong> 将来の方向性とパンデミックへの備え</li>
+          <li><strong>9.</strong> 結論</li>
+          <li><strong>10.</strong> 参考文献と付録</li>
+        </ul>
+        <p>白書の全体像は以上です。心から感じられた問題、大胆に思い描かれた答え、そして論証に属する数値 — だからこそ、次の室が存在します。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM 6 : THE PAPERS' OWN CLAIMS — UNPROVEN ============ -->
+  <section class="room">
+    <h2><button type="button" class="room-toggle" aria-expanded="false">
+      <span class="en">6 · THE PAPERS' OWN CLAIMS — UNPROVEN</span><span class="ja">6 · 論文自身の主張 — 未検証</span>
+      <span class="arrow">▸</span>
+    </button></h2>
+    <div class="room-body closed">
+      <div class="en">
+        <p>The README wears badges across its top — bright shields carrying headline numbers. They are gathered here, in one place, inside the only frame they are allowed to stand in on this page:</p>
+        <div class="claims-frame">
+          <p class="claims-title">⚠ THE PAPERS' OWN CLAIMS — UNPROVEN</p>
+          <div class="claim">
+            <div class="claim-name">Detection Accuracy <span style="color:#c9d4ee">(badge)</span></div>
+            <div class="claim-value">99.999%</div>
+            <div class="claim-mark">— the paper's claim — not tested, not endorsed by this page</div>
+          </div>
+          <div class="claim">
+            <div class="claim-name">Treatment Efficacy <span style="color:#c9d4ee">(badge)</span></div>
+            <div class="claim-value">99%</div>
+            <div class="claim-mark">— the paper's claim — not tested, not endorsed by this page</div>
+          </div>
+          <div class="claim">
+            <div class="claim-name">Vaccine Efficacy <span style="color:#c9d4ee">(badge)</span></div>
+            <div class="claim-value">99.9%</div>
+            <div class="claim-mark">— the paper's claim — not tested, not endorsed by this page</div>
+          </div>
+          <div class="claim">
+            <div class="claim-name">WHO Compliant <span style="color:#c9d4ee">(badge)</span></div>
+            <div class="claim-value">Yes</div>
+            <div class="claim-mark">— the paper's claim — not tested, not endorsed by this page</div>
+          </div>
+        </div>
+        <p>The papers print further tables in the same spirit — “clinical validation” results, journal badges, approval badges. Every one of them belongs to the same family: statements the papers make about themselves.</p>
+        <p><strong>Why such numbers cannot be believed yet, in plain words:</strong> a number like “99% effective” only earns trust one way — real trials, with real patients, run and checked by independent hands, with the results published for the world to examine. A badge a paper prints about itself is not a trial. Until work like that stands behind a number, the number is a hope written as a figure — and this page shows it as exactly that.</p>
+      </div>
+      <div class="ja">
+        <p>README はその上部にバッジを並べています — 大きな数字を掲げた明るい盾です。それらをここ一か所に集め、このページで立つことを許された唯一の枠の中に置きます。</p>
+        <div class="claims-frame">
+          <p class="claims-title">⚠ 論文自身の主張 — 未検証</p>
+          <div class="claim">
+            <div class="claim-name">検出精度 <span style="color:#c9d4ee">（バッジ）</span></div>
+            <div class="claim-value">99.999%</div>
+            <div class="claim-mark">— 論文の主張 — 検証されておらず、このページが支持するものではありません</div>
+          </div>
+          <div class="claim">
+            <div class="claim-name">治療有効性 <span style="color:#c9d4ee">（バッジ）</span></div>
+            <div class="claim-value">99%</div>
+            <div class="claim-mark">— 論文の主張 — 検証されておらず、このページが支持するものではありません</div>
+          </div>
+          <div class="claim">
+            <div class="claim-name">ワクチン有効性 <span style="color:#c9d4ee">（バッジ）</span></div>
+            <div class="claim-value">99.9%</div>
+            <div class="claim-mark">— 論文の主張 — 検証されておらず、このページが支持するものではありません</div>
+          </div>
+          <div class="claim">
+            <div class="claim-name">WHO 準拠 <span style="color:#c9d4ee">（バッジ）</span></div>
+            <div class="claim-value">Yes（はい）</div>
+            <div class="claim-mark">— 論文の主張 — 検証されておらず、このページが支持するものではありません</div>
+          </div>
+        </div>
+        <p>論文には同じ趣旨の表がさらに印刷されています — 「臨床検証」の結果、学術誌のバッジ、承認のバッジ。そのすべてが同じ仲間です。論文が自分自身について述べている主張です。</p>
+        <p><strong>なぜ、こうした数値をまだ信じられないのか、平たい言葉で：</strong>「99%有効」のような数値が信頼を得る道はひとつだけです。実際の患者による本物の治験を、独立した手が実施し検証し、その結果を世界が吟味できるよう公表すること。論文が自分自身について印刷したバッジは、治験ではありません。そのような裏づけが数値の背後に立つまでは、その数値は数字の姿をした希望であり — このページはそれを、まさにその通りに示しています。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ROOM 7 : THE HONEST LEDGER ============ -->
+  <section class="room">
+    <h2><button type="button" class="room-toggle" aria-expanded="false">
+      <span class="en">7 · THE HONEST LEDGER</span><span class="ja">7 · 正直な台帳</span>
+      <span class="arrow">▸</span>
+    </button></h2>
+    <div class="room-body closed">
+      <div class="en">
+        <h3>What stands proven</h3>
+        <ul>
+          <li>Three written documents and a README exist in the founder's own repository: a complete project package, a technical implementation paper, and a whitepaper — a whole pandemic-response system designed on paper, in unusual detail.</li>
+          <li>The design is the founder's own work, dated December 2025, and it openly builds on his earlier cancer treatment system design.</li>
+        </ul>
+        <h3>What does not stand</h3>
+        <ul>
+          <li>No deployed system. Nothing built from these papers is running anywhere.</li>
+          <li>No clinical testing. No patient has ever been treated by anything in these papers.</li>
+          <li>No results. Every performance number in the papers is a claim, as Room 6 records.</li>
+          <li>No endorsement. The WHO badge is the paper's own printing; no health authority stands behind this design.</li>
+        </ul>
+        <p>That is the whole ledger, kept honestly: a bold design, fully written — and nothing more claimed for it than the truth.</p>
+        <p style="font-size:21px; color:#ffd968; font-weight:700; margin-top:20px;">“Every invention tells a story. Every story protects a life.”</p>
+      </div>
+      <div class="ja">
+        <h3>証明されていること</h3>
+        <ul>
+          <li>創設者自身のリポジトリに、3つの文書と README が存在します。完全なプロジェクトパッケージ、技術実装の論文、そして白書 — 紙の上に、並外れた詳しさで設計されたパンデミック対応システムの全体です。</li>
+          <li>この設計は創設者自身の研究であり、2025年12月の日付を持ち、先の癌治療システムの設計の上に成り立つことを率直に示しています。</li>
+        </ul>
+        <h3>立っていないこと</h3>
+        <ul>
+          <li>運用されているシステムはありません。これらの論文から作られたものは、どこでも動いていません。</li>
+          <li>臨床試験はありません。これらの論文にあるもので治療を受けた患者は、一人もいません。</li>
+          <li>結果はありません。論文の性能数値はすべて主張であり、第6室に記録した通りです。</li>
+          <li>支持はありません。WHO のバッジは論文自身の印刷であり、この設計の背後に立つ保健当局はありません。</li>
+        </ul>
+        <p>これが台帳のすべてであり、正直に保たれています。大胆な設計が、完全に書き上げられている — そしてそれ以上は、真実を超えて主張しません。</p>
+        <p style="font-size:21px; color:#ffd968; font-weight:700; margin-top:20px;">「すべての発明は物語を語る。すべての物語は命を守る。」</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      <span class="en">Source: the founder's own repository —</span><span class="ja">出典：創設者自身のリポジトリ —</span>
+      <a href="https://github.com/nickjaimes/AETHERMIND-COVID-19-QUANTUM-BIOLOGICAL-TREATMENT-SYSTEM">github.com/nickjaimes/AETHERMIND-COVID-19-QUANTUM-BIOLOGICAL-TREATMENT-SYSTEM</a>
+    </p>
+    <p class="footer-banner">
+      <span class="en">A theoretical design study — not a medical service. The papers' numbers are their own unproven claims.</span>
+      <span class="ja">理論上の設計研究 — 医療サービスではありません。論文の数値は、論文自身の未検証の主張です。</span>
+    </p>
+    <p>
+      <span class="en">QUENNE Initiative · Built from the founder's own papers</span>
+      <span class="ja">QUENNE イニシアチブ · 創設者自身の論文から構築</span>
+    </p>
+  </footer>
+
+</div>
+
+<script>
+(function () {
+  var KEY = "quenne-lang";
+
+  function setLang(lang) {
+    if (lang !== "ja") { lang = "en"; }
+    document.body.setAttribute("data-lang", lang);
+    document.documentElement.setAttribute("lang", lang === "ja" ? "ja" : "en");
+    var bEn = document.getElementById("btn-en");
+    var bJa = document.getElementById("btn-ja");
+    if (bEn) { bEn.className = lang === "en" ? "active" : ""; }
+    if (bJa) { bJa.className = lang === "ja" ? "active" : ""; }
+    try { localStorage.setItem(KEY, lang); } catch (e) {}
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) {}
+  setLang(saved === "ja" ? "ja" : "en");
+
+  var bEn = document.getElementById("btn-en");
+  var bJa = document.getElementById("btn-ja");
+  if (bEn) { bEn.onclick = function () { setLang("en"); }; }
+  if (bJa) { bJa.onclick = function () { setLang("ja"); }; }
+
+  var toggles = document.querySelectorAll(".room-toggle");
+  for (var i = 0; i < toggles.length; i++) {
+    (function (btn) {
+      btn.onclick = function () {
+        var body = btn.parentNode.parentNode.querySelector(".room-body");
+        var arrow = btn.querySelector(".arrow");
+        var open = btn.getAttribute("aria-expanded") === "true";
+        if (open) {
+          btn.setAttribute("aria-expanded", "false");
+          if (body) { body.className = "room-body closed"; }
+          if (arrow) { arrow.innerHTML = "▸"; }
+        } else {
+          btn.setAttribute("aria-expanded", "true");
+          if (body) { body.className = "room-body"; }
+          if (arrow) { arrow.innerHTML = "▾"; }
+        }
+      };
+    })(toggles[i]);
+  }
+})();
+</script>
+</body>
+</html>
