@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>SG MY DREAM HOME</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#081426; --bg2:#0b1c36; --card:#10264a; --card2:#16335f;
+        --gold:#e9b949; --gold2:#f5d67b; --ink:#f4ecd7; --muted:#bccbe4;
+        --line:#2c4d80; --paper:#f6efdb; --paperink:#1d2c46;
+        --good:#8fd18a; --warn:#f0a35e;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust:100%; }
+      body{
+        margin:0; background:var(--bg); color:var(--ink);
+        font-family:-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;
+        font-size:19px; line-height:1.5;
+      }
+      .wrap{ max-width:1080px; margin:0 auto; padding:14px 14px 30px; }
+
+      /* top bar: language switch + guardian pill */
+      .topbar{ display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; padding:6px 2px 14px; }
+      .langswitch{ display:flex; border:2px solid var(--gold); border-radius:999px; overflow:hidden; }
+      .langswitch button{
+        background:transparent; color:var(--gold2); border:0; font-size:17px; font-weight:700;
+        padding:10px 20px; cursor:pointer; min-height:44px;
+      }
+      .langswitch button.on{ background:var(--gold); color:#14264a; }
+      .guardian{
+        display:inline-block; background:#ffd21f; color:#14264a; font-weight:800; font-size:16px;
+        text-decoration:none; border-radius:999px; padding:11px 18px; min-height:44px; line-height:22px;
+        border:2px solid #b8930a;
+      }
+
+      /* hero */
+      .hero{ border:2px solid var(--line); border-radius:18px; overflow:hidden; background:var(--card); }
+      .hero img{ display:block; width:100%; height:auto; }
+      .hero-text{ padding:20px 22px 24px; }
+      .hero-text h1{ margin:0 0 10px; font-size:34px; line-height:1.2; color:var(--gold2); }
+      .hero-text p{ margin:0; font-size:20px; color:var(--ink); }
+
+      /* rooms (folding) */
+      .room{ margin-top:16px; border:2px solid var(--line); border-radius:18px; background:linear-gradient(180deg,var(--card2),var(--card)); overflow:hidden; }
+      .room-head{
+        width:100%; display:flex; align-items:center; gap:12px; text-align:left; cursor:pointer;
+        background:transparent; border:0; color:var(--ink); padding:18px 20px; min-height:60px;
+      }
+      .room-num{
+        flex:0 0 auto; width:44px; height:44px; border-radius:50%; background:var(--gold); color:#14264a;
+        font-weight:900; font-size:21px; display:flex; align-items:center; justify-content:center;
+      }
+      .room-title{ flex:1 1 auto; font-size:25px; font-weight:800; color:var(--gold2); line-height:1.25; }
+      .room-arrow{ flex:0 0 auto; font-size:22px; color:var(--gold); }
+      .room-body{ display:none; padding:4px 20px 24px; border-top:1px solid var(--line); }
+      .room.open .room-body{ display:block; }
+      .room-body p.lead{ font-size:20px; margin:14px 0; }
+      .small{ font-size:16.5px; color:var(--muted); }
+
+      /* honest lines */
+      .honest{ display:flex; gap:14px; align-items:flex-start; background:rgba(233,185,73,.08); border:1.5px solid var(--gold); border-radius:14px; padding:16px 18px; margin:14px 0; }
+      .honest .mark{ flex:0 0 auto; width:40px; height:40px; border-radius:50%; background:var(--gold); color:#14264a; font-weight:900; font-size:20px; display:flex; align-items:center; justify-content:center; }
+      .honest p{ margin:0; font-size:21.5px; font-weight:600; }
+
+      /* dream path steps */
+      .steps{ display:block; }
+      .step{
+        display:flex; gap:14px; align-items:center; width:100%; text-align:left; cursor:pointer;
+        background:var(--bg2); border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; color:var(--ink);
+      }
+      .step .n{ flex:0 0 auto; width:46px; height:46px; border-radius:50%; border:2px solid var(--gold); color:var(--gold2); font-weight:900; font-size:22px; display:flex; align-items:center; justify-content:center; }
+      .step .t{ font-size:21px; font-weight:800; display:block; }
+      .step .d{ font-size:16.5px; color:var(--muted); display:block; }
+      .step .go{ margin-left:auto; color:var(--gold); font-size:24px; flex:0 0 auto; }
+      .step-arrow{ text-align:center; color:var(--gold); font-size:20px; line-height:1; margin:-4px 0; }
+
+      /* cards */
+      .card{ background:var(--bg2); border:1.5px solid var(--line); border-radius:16px; padding:16px; margin:18px 0; }
+      .card h3{ margin:4px 0 6px; font-size:25px; color:var(--gold2); }
+      .card .size{ font-size:18px; color:var(--muted); margin:0 0 8px; font-weight:700; }
+      .card .line{ font-size:19px; margin:8px 0 14px; }
+      .card img.photo{ display:block; width:100%; height:auto; border-radius:10px; }
+      .planbox{ background:var(--paper); border-radius:10px; padding:10px; }
+      .planbox svg{ display:block; width:100%; height:auto; }
+      .loftnote{ background:rgba(233,185,73,.1); border:1px dashed var(--gold); border-radius:10px; padding:10px 14px; font-size:17.5px; margin-top:12px; }
+
+      .choose-btn{
+        display:block; width:100%; background:transparent; color:var(--gold2); border:2px solid var(--gold);
+        border-radius:12px; font-size:19px; font-weight:800; padding:14px 16px; cursor:pointer; min-height:52px;
+      }
+      .choose-btn.chosen{ background:var(--gold); color:#14264a; }
+
+      /* views grid */
+      .views{ display:block; }
+      .view-card{ background:var(--bg2); border:1.5px solid var(--line); border-radius:16px; padding:14px; margin:16px 0; }
+      .view-card img{ display:block; width:100%; height:auto; border-radius:10px; }
+      .view-card .cap{ font-size:21px; font-weight:800; color:var(--gold2); margin:12px 2px 2px; }
+
+      /* materials */
+      .mat-group-title{ font-size:23px; font-weight:900; color:var(--gold2); margin:22px 0 4px; }
+      .mat-card{ background:var(--bg2); border:1.5px solid var(--line); border-radius:14px; padding:14px 16px; margin:12px 0; }
+      .mat-card h4{ margin:0 0 8px; font-size:21px; color:var(--ink); }
+      .mat-card p{ margin:5px 0; font-size:17.5px; }
+      .mat-card .lbl{ font-weight:800; }
+      .lbl.good{ color:var(--good); } .lbl.watch{ color:var(--warn); } .lbl.cost{ color:var(--gold2); }
+      .costarrow{ font-weight:900; }
+      .mat-card .choose-btn{ margin-top:10px; }
+
+      /* budget */
+      .rates{ background:rgba(233,185,73,.08); border:1.5px solid var(--gold); border-radius:14px; padding:14px 18px; margin:14px 0; }
+      .rates p{ margin:6px 0; font-size:18.5px; }
+      .rates .rname{ font-weight:900; color:var(--gold2); }
+      label.flabel{ display:block; font-size:19px; font-weight:800; margin:18px 0 8px; }
+      input.finput{
+        width:100%; background:var(--bg); color:var(--ink); border:2px solid var(--line); border-radius:12px;
+        font-size:24px; font-weight:700; padding:12px 14px; min-height:56px;
+      }
+      .levels{ display:flex; flex-wrap:wrap; gap:10px; }
+      .level-btn{
+        flex:1 1 30%; background:transparent; color:var(--gold2); border:2px solid var(--gold); border-radius:12px;
+        font-size:18px; font-weight:800; padding:12px 8px; cursor:pointer; min-height:54px;
+      }
+      .level-btn.on{ background:var(--gold); color:#14264a; }
+      .big-btn{
+        display:block; width:100%; background:var(--gold); color:#14264a; border:0; border-radius:12px;
+        font-size:21px; font-weight:900; padding:16px; cursor:pointer; min-height:58px; margin-top:20px;
+      }
+      .budget-out{ display:none; margin-top:20px; text-align:center; background:var(--bg2); border:2px solid var(--gold); border-radius:16px; padding:20px 16px; }
+      .budget-out .amt{ font-size:37px; font-weight:900; color:var(--gold2); line-height:1.25; word-break:break-word; }
+      .budget-out .stand{ font-size:18.5px; margin-top:12px; font-weight:600; }
+      .splitter{ margin-top:24px; }
+      .splitter h4{ font-size:21px; color:var(--gold2); margin:0 0 12px; }
+      .bar-row{ margin:12px 0; }
+      .bar-row .blabel{ display:flex; justify-content:space-between; font-size:17.5px; font-weight:700; margin-bottom:5px; }
+      .bar-track{ background:var(--bg); border:1px solid var(--line); border-radius:8px; height:22px; overflow:hidden; }
+      .bar-fill{ background:linear-gradient(90deg,#c9932b,var(--gold)); height:100%; border-radius:8px 0 0 8px; }
+
+      /* savings */
+      .save-out{ display:none; margin-top:20px; }
+      .save-line{ background:var(--bg2); border:1.5px solid var(--line); border-radius:14px; padding:16px 18px; margin:12px 0; font-size:20px; }
+      .save-line .big{ font-size:27px; font-weight:900; color:var(--gold2); }
+      .need-budget{ background:rgba(240,163,94,.12); border:1.5px solid var(--warn); border-radius:14px; padding:16px 18px; font-size:19px; font-weight:600; margin-top:16px; }
+
+      /* summary */
+      .sum-card{ background:var(--bg2); border:2px solid var(--gold); border-radius:16px; padding:18px; margin-top:16px; }
+      .sum-row{ display:flex; gap:12px; padding:11px 0; border-bottom:1px solid var(--line); }
+      .sum-row:last-child{ border-bottom:0; }
+      .sum-row .k{ flex:0 0 38%; font-weight:800; color:var(--muted); font-size:17.5px; }
+      .sum-row .v{ flex:1 1 auto; font-size:19.5px; font-weight:700; }
+      .sum-row .v.none{ color:var(--muted); font-weight:500; font-style:italic; }
+
+      /* ledger */
+      .ledger p{ font-size:19px; margin:12px 0; padding-left:30px; position:relative; }
+      .ledger p .tick{ position:absolute; left:0; color:var(--gold); font-weight:900; }
+
+      footer{ margin-top:26px; text-align:center; }
+      footer .foot-line{ color:var(--muted); font-size:16.5px; margin-top:14px; }
+
+      @media (min-width:760px){
+        .views{ display:flex; flex-wrap:wrap; gap:16px; }
+        .view-card{ flex:1 1 44%; margin:0; }
+        .facades-grid{ display:flex; flex-wrap:wrap; gap:16px; }
+        .facades-grid .card{ flex:1 1 44%; margin:0; }
+        .hero-text h1{ font-size:42px; }
+      }
+      @media print{
+        body{ background:#fff; color:#000; }
+        .topbar, .hero, footer, .no-print{ display:none !important; }
+        .room{ display:none; border:0; }
+        #room-summary{ display:block !important; }
+        #room-summary .room-body{ display:block !important; }
+        .sum-card{ border:2px solid #000; background:#fff; color:#000; }
+        .sum-row .k{ color:#333; } .sum-row .v{ color:#000; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="topbar">
+        <div class="langswitch" role="group" aria-label="Language">
+          <button type="button" id="btn-en" class="on" onclick="setLang('en')">EN</button>
+          <button type="button" id="btn-ja" onclick="setLang('ja')">日本語</button>
+        </div>
+        <a class="guardian" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener">SAFEWAY GUARDIAN</a>
+      </div>
+
+      <div class="hero">
+        <img src="assets/img-01.jpg" alt="Illustration of a warm tropical dream house with wide eaves, wooden posts and a garden path" />
+        <div class="hero-text">
+          <h1 data-i18n="heroTitle">See your dream home — before you build it.</h1>
+          <p data-i18n="heroSub">Pick a floor plan, choose a face for your house, walk around it, choose your materials — then see an honest budget range and the savings road that leads to it.</p>
+        </div>
+      </div>
+
+      <!-- ROOM 1 · HONEST START -->
+      <section class="room open" id="room-start">
+        <button type="button" class="room-head" onclick="toggleRoom('room-start')" aria-expanded="true">
+          <span class="room-num">1</span>
+          <span class="room-title" data-i18n="r1t">The Honest Start</span>
+          <span class="room-arrow">▾</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r1lead">This is a dream-home planner for anyone dreaming of a house in the Philippines. It lets you SEE the outcome — and the expenses — before anything is built. Three honest lines stand on its face:</p>
+          <div class="honest"><span class="mark">A</span><p data-i18n="honestA">Every picture here is an ILLUSTRATION drawn for this app — not a photo of a built house.</p></div>
+          <div class="honest"><span class="mark">B</span><p data-i18n="honestB">The budget is an ORIENTATION RANGE for planning — never a contractor's quotation. A real quotation comes from a builder standing on your land.</p></div>
+          <div class="honest"><span class="mark">C</span><p data-i18n="honestC">No builders are hired or endorsed here. This app helps you dream and plan — the building is yours to arrange.</p></div>
+        </div>
+      </section>
+
+      <!-- ROOM 2 · DREAM PATH -->
+      <section class="room" id="room-path">
+        <button type="button" class="room-head" onclick="toggleRoom('room-path')" aria-expanded="false">
+          <span class="room-num">2</span>
+          <span class="room-title" data-i18n="r2t">The Dream Path</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r2lead">Five steps, in order. Tap any step to walk straight to its room.</p>
+          <div class="steps">
+            <button type="button" class="step" onclick="openRoom('room-plans')"><span class="n">1</span><span><span class="t" data-i18n="step1t">Choose a Floor Plan</span><span class="d" data-i18n="step1d">The rooms, and their true sizes</span></span><span class="go">→</span></button>
+            <div class="step-arrow">↓</div>
+            <button type="button" class="step" onclick="openRoom('room-facades')"><span class="n">2</span><span><span class="t" data-i18n="step2t">Choose a Facade</span><span class="d" data-i18n="step2d">The face your house shows the street</span></span><span class="go">→</span></button>
+            <div class="step-arrow">↓</div>
+            <button type="button" class="step" onclick="openRoom('room-views')"><span class="n">3</span><span><span class="t" data-i18n="step3t">Walk Around the Views</span><span class="d" data-i18n="step3d">Front, side, back — and inside the rooms</span></span><span class="go">→</span></button>
+            <div class="step-arrow">↓</div>
+            <button type="button" class="step" onclick="openRoom('room-materials')"><span class="n">4</span><span><span class="t" data-i18n="step4t">Choose Materials</span><span class="d" data-i18n="step4d">Roof, walls, and floor — pros, cons, cost</span></span><span class="go">→</span></button>
+            <div class="step-arrow">↓</div>
+            <button type="button" class="step" onclick="openRoom('room-budget')"><span class="n">5</span><span><span class="t" data-i18n="step5t">See the Budget &amp; Your Savings Road</span><span class="d" data-i18n="step5d">An honest range — and your dream in months</span></span><span class="go">→</span></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOM 3 · FLOOR PLANS -->
+      <section class="room" id="room-plans">
+        <button type="button" class="room-head" onclick="toggleRoom('room-plans')" aria-expanded="false">
+          <span class="room-num">3</span>
+          <span class="room-title" data-i18n="r3t">Floor Plans</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r3lead">Four sample plans, drawn by this app itself. Every room name and size on the plan is true to the drawing. Choose one, and its floor area walks into the Budget room for you.</p>
+
+          <!-- THE KUBO -->
+          <div class="card">
+            <h3 data-i18n="kuboName">THE KUBO</h3>
+            <p class="size">6.0 × 4.0 m · <span data-i18n="about">about</span> 24 m² · <span data-i18n="bed1">1 bedroom</span></p>
+            <div class="planbox">
+              <svg viewBox="0 0 640 440" role="img" aria-label="Floor plan of the Kubo">
+                <rect x="20" y="20" width="600" height="400" fill="#fffdf4" stroke="#1d2c46" stroke-width="6"/>
+                <rect x="20" y="20" width="600" height="280" fill="#fdf6e0"/>
+                <rect x="20" y="300" width="600" height="120" fill="#e8f0dc"/>
+                <rect x="420" y="20" width="200" height="140" fill="#e3ecf7"/>
+                <rect x="420" y="160" width="200" height="140" fill="#f7e3e3"/>
+                <line x1="420" y1="20" x2="420" y2="300" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="420" y1="160" x2="620" y2="160" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="20" y1="300" x2="620" y2="300" stroke="#1d2c46" stroke-width="4"/>
+                <text x="220" y="150" text-anchor="middle" font-size="27" font-weight="700" fill="#1d2c46" data-i18n="rmLivSleep">LIVING / SLEEPING</text>
+                <text x="220" y="186" text-anchor="middle" font-size="23" fill="#41506b">4.0 × 2.8 m</text>
+                <text x="520" y="84" text-anchor="middle" font-size="25" font-weight="700" fill="#1d2c46" data-i18n="rmKitchen">KITCHEN</text>
+                <text x="520" y="116" text-anchor="middle" font-size="21" fill="#41506b">2.0 × 1.4 m</text>
+                <text x="520" y="224" text-anchor="middle" font-size="25" font-weight="700" fill="#1d2c46" data-i18n="rmBath">BATH</text>
+                <text x="520" y="256" text-anchor="middle" font-size="21" fill="#41506b">2.0 × 1.4 m</text>
+                <text x="320" y="352" text-anchor="middle" font-size="27" font-weight="700" fill="#1d2c46" data-i18n="rmVeranda">VERANDA</text>
+                <text x="320" y="386" text-anchor="middle" font-size="23" fill="#41506b">6.0 × 1.2 m</text>
+              </svg>
+            </div>
+            <p class="line" data-i18n="kuboLine">A first small home, or a guest kubo for family land.</p>
+            <button type="button" class="choose-btn" id="choose-plan-kubo" onclick="choosePlan('kubo')" data-i18n="choosePlan">CHOOSE THIS PLAN</button>
+          </div>
+
+          <!-- THE FAMILY 2-BED -->
+          <div class="card">
+            <h3 data-i18n="fam2Name">THE FAMILY 2-BED</h3>
+            <p class="size">9.0 × 6.0 m · <span data-i18n="about">about</span> 54 m² · <span data-i18n="bed2">2 bedrooms</span></p>
+            <div class="planbox">
+              <svg viewBox="0 0 940 640" role="img" aria-label="Floor plan of the Family 2-Bed">
+                <rect x="20" y="20" width="900" height="600" fill="#fffdf4" stroke="#1d2c46" stroke-width="6"/>
+                <rect x="20" y="20" width="450" height="300" fill="#fdf6e0"/>
+                <rect x="470" y="20" width="450" height="300" fill="#e3ecf7"/>
+                <rect x="20" y="320" width="320" height="300" fill="#f3e8f7"/>
+                <rect x="340" y="320" width="130" height="300" fill="#eef3e4"/>
+                <rect x="470" y="320" width="130" height="300" fill="#f7e3e3"/>
+                <rect x="600" y="320" width="320" height="300" fill="#f3e8f7"/>
+                <line x1="470" y1="20" x2="470" y2="620" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="20" y1="320" x2="920" y2="320" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="340" y1="320" x2="340" y2="620" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="600" y1="320" x2="600" y2="620" stroke="#1d2c46" stroke-width="4"/>
+                <text x="245" y="162" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2c46" data-i18n="rmLiving">LIVING</text>
+                <text x="245" y="200" text-anchor="middle" font-size="25" fill="#41506b">4.5 × 3.0 m</text>
+                <text x="695" y="150" text-anchor="middle" font-size="29" font-weight="700" fill="#1d2c46" data-i18n="rmKitDin">KITCHEN &amp;</text>
+                <text x="695" y="186" text-anchor="middle" font-size="29" font-weight="700" fill="#1d2c46" data-i18n="rmDining">DINING</text>
+                <text x="695" y="222" text-anchor="middle" font-size="25" fill="#41506b">4.5 × 3.0 m</text>
+                <text x="180" y="462" text-anchor="middle" font-size="29" font-weight="700" fill="#1d2c46" data-i18n="rmBed1">BEDROOM 1</text>
+                <text x="180" y="500" text-anchor="middle" font-size="25" fill="#41506b">3.2 × 3.0 m</text>
+                <text x="405" y="462" text-anchor="middle" font-size="24" font-weight="700" fill="#1d2c46" data-i18n="rmHall">HALL</text>
+                <text x="405" y="498" text-anchor="middle" font-size="20" fill="#41506b">1.3 × 3.0 m</text>
+                <text x="535" y="462" text-anchor="middle" font-size="24" font-weight="700" fill="#1d2c46" data-i18n="rmBath">BATH</text>
+                <text x="535" y="498" text-anchor="middle" font-size="20" fill="#41506b">1.3 × 3.0 m</text>
+                <text x="760" y="462" text-anchor="middle" font-size="29" font-weight="700" fill="#1d2c46" data-i18n="rmBed2">BEDROOM 2</text>
+                <text x="760" y="500" text-anchor="middle" font-size="25" fill="#41506b">3.2 × 3.0 m</text>
+              </svg>
+            </div>
+            <p class="line" data-i18n="fam2Line">A young family's first full house.</p>
+            <button type="button" class="choose-btn" id="choose-plan-fam2" onclick="choosePlan('fam2')" data-i18n="choosePlan">CHOOSE THIS PLAN</button>
+          </div>
+
+          <!-- THE FAMILY 3-BED -->
+          <div class="card">
+            <h3 data-i18n="fam3Name">THE FAMILY 3-BED</h3>
+            <p class="size">10.0 × 8.0 m · <span data-i18n="about">about</span> 80 m² · <span data-i18n="bed3">3 bedrooms</span></p>
+            <div class="planbox">
+              <svg viewBox="0 0 1040 840" role="img" aria-label="Floor plan of the Family 3-Bed">
+                <rect x="20" y="20" width="1000" height="800" fill="#fffdf4" stroke="#1d2c46" stroke-width="6"/>
+                <rect x="20" y="20" width="500" height="400" fill="#fdf6e0"/>
+                <rect x="520" y="20" width="500" height="400" fill="#e3ecf7"/>
+                <rect x="20" y="420" width="340" height="400" fill="#f3e8f7"/>
+                <rect x="360" y="420" width="300" height="400" fill="#f3e8f7"/>
+                <rect x="660" y="420" width="200" height="400" fill="#f3e8f7"/>
+                <rect x="860" y="420" width="160" height="220" fill="#f7e3e3"/>
+                <rect x="860" y="640" width="160" height="180" fill="#eef3e4"/>
+                <line x1="520" y1="20" x2="520" y2="420" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="20" y1="420" x2="1020" y2="420" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="360" y1="420" x2="360" y2="820" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="660" y1="420" x2="660" y2="820" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="860" y1="420" x2="860" y2="820" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="860" y1="640" x2="1020" y2="640" stroke="#1d2c46" stroke-width="4"/>
+                <text x="270" y="212" text-anchor="middle" font-size="32" font-weight="700" fill="#1d2c46" data-i18n="rmLiving">LIVING</text>
+                <text x="270" y="252" text-anchor="middle" font-size="27" fill="#41506b">5.0 × 4.0 m</text>
+                <text x="770" y="200" text-anchor="middle" font-size="31" font-weight="700" fill="#1d2c46" data-i18n="rmKitDin">KITCHEN &amp;</text>
+                <text x="770" y="238" text-anchor="middle" font-size="31" font-weight="700" fill="#1d2c46" data-i18n="rmDining">DINING</text>
+                <text x="770" y="276" text-anchor="middle" font-size="27" fill="#41506b">5.0 × 4.0 m</text>
+                <text x="190" y="612" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2c46" data-i18n="rmBed1">BEDROOM 1</text>
+                <text x="190" y="650" text-anchor="middle" font-size="26" fill="#41506b">3.4 × 4.0 m</text>
+                <text x="510" y="612" text-anchor="middle" font-size="30" font-weight="700" fill="#1d2c46" data-i18n="rmBed2">BEDROOM 2</text>
+                <text x="510" y="650" text-anchor="middle" font-size="26" fill="#41506b">3.0 × 4.0 m</text>
+                <text x="760" y="600" text-anchor="middle" font-size="26" font-weight="700" fill="#1d2c46" data-i18n="rmBed3">BEDROOM</text>
+                <text x="760" y="634" text-anchor="middle" font-size="26" font-weight="700" fill="#1d2c46">3</text>
+                <text x="760" y="672" text-anchor="middle" font-size="24" fill="#41506b">2.0 × 4.0 m</text>
+                <text x="940" y="522" text-anchor="middle" font-size="24" font-weight="700" fill="#1d2c46" data-i18n="rmBath">BATH</text>
+                <text x="940" y="556" text-anchor="middle" font-size="20" fill="#41506b">1.6 × 2.2 m</text>
+                <text x="940" y="722" text-anchor="middle" font-size="22" font-weight="700" fill="#1d2c46" data-i18n="rmLaundry">LAUNDRY</text>
+                <text x="940" y="754" text-anchor="middle" font-size="20" fill="#41506b">1.6 × 1.8 m</text>
+              </svg>
+            </div>
+            <p class="line" data-i18n="fam3Line">Room for a growing family and visiting parents.</p>
+            <button type="button" class="choose-btn" id="choose-plan-fam3" onclick="choosePlan('fam3')" data-i18n="choosePlan">CHOOSE THIS PLAN</button>
+          </div>
+
+          <!-- THE A-FRAME -->
+          <div class="card">
+            <h3 data-i18n="afName">THE A-FRAME</h3>
+            <p class="size">8.0 × 5.0 m · <span data-i18n="about">about</span> 40 m² · <span data-i18n="groundFloor">ground floor</span></p>
+            <div class="planbox">
+              <svg viewBox="0 0 840 540" role="img" aria-label="Floor plan of the A-Frame">
+                <rect x="20" y="20" width="800" height="500" fill="#fffdf4" stroke="#1d2c46" stroke-width="6"/>
+                <rect x="20" y="20" width="500" height="500" fill="#fdf6e0"/>
+                <rect x="520" y="20" width="300" height="280" fill="#f3e8f7"/>
+                <rect x="520" y="300" width="300" height="220" fill="#f7e3e3"/>
+                <line x1="520" y1="20" x2="520" y2="520" stroke="#1d2c46" stroke-width="4"/>
+                <line x1="520" y1="300" x2="820" y2="300" stroke="#1d2c46" stroke-width="4"/>
+                <text x="270" y="240" text-anchor="middle" font-size="29" font-weight="700" fill="#1d2c46" data-i18n="rmOpen1">OPEN LIVING /</text>
+                <text x="270" y="278" text-anchor="middle" font-size="29" font-weight="700" fill="#1d2c46" data-i18n="rmOpen2">KITCHEN</text>
+                <text x="270" y="318" text-anchor="middle" font-size="25" fill="#41506b">5.0 × 5.0 m</text>
+                <text x="670" y="152" text-anchor="middle" font-size="27" font-weight="700" fill="#1d2c46" data-i18n="rmBedroom">BEDROOM</text>
+                <text x="670" y="188" text-anchor="middle" font-size="23" fill="#41506b">3.0 × 2.8 m</text>
+                <text x="670" y="402" text-anchor="middle" font-size="27" font-weight="700" fill="#1d2c46" data-i18n="rmBath">BATH</text>
+                <text x="670" y="438" text-anchor="middle" font-size="23" fill="#41506b">3.0 × 2.2 m</text>
+              </svg>
+            </div>
+            <div class="loftnote" data-i18n="afLoft">Note on the plan: a sleeping LOFT sits above the living room — it is not counted in the 40 m².</div>
+            <p class="line" data-i18n="afLine">A hillside or garden escape.</p>
+            <button type="button" class="choose-btn" id="choose-plan-aframe" onclick="choosePlan('aframe')" data-i18n="choosePlan">CHOOSE THIS PLAN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOM 4 · FACADES -->
+      <section class="room" id="room-facades">
+        <button type="button" class="room-head" onclick="toggleRoom('room-facades')" aria-expanded="false">
+          <span class="room-num">4</span>
+          <span class="room-title" data-i18n="r4t">House Facades</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r4lead">Five faces for your dream house. Pick the one that feels like home.</p>
+          <div class="facades-grid">
+            <div class="card">
+              <img class="photo" src="assets/img-02.jpg" alt="Illustration: Modern Tropical house front with wide eaves and big windows" />
+              <h3 data-i18n="facModern">Modern Tropical</h3>
+              <p class="line" data-i18n="facModernCap">Wide eaves and big windows for sun and rain.</p>
+              <button type="button" class="choose-btn" id="choose-facade-modern" onclick="chooseFacade('modern')" data-i18n="chooseFacade">CHOOSE THIS FACADE</button>
+            </div>
+            <div class="card">
+              <img class="photo" src="assets/img-03.jpg" alt="Illustration: A-Frame house with a steep roof among trees" />
+              <h3 data-i18n="facAframe">A-Frame</h3>
+              <p class="line" data-i18n="facAframeCap">A steep roof that shrugs off rain, made for hills and gardens.</p>
+              <button type="button" class="choose-btn" id="choose-facade-aframe" onclick="chooseFacade('aframe')" data-i18n="chooseFacade">CHOOSE THIS FACADE</button>
+            </div>
+            <div class="card">
+              <img class="photo" src="assets/img-04.jpg" alt="Illustration: Kubo Modern house, raised and woven like a nipa house" />
+              <h3 data-i18n="facKubo">Kubo Modern</h3>
+              <p class="line" data-i18n="facKuboCap">The beloved nipa house, raised and woven, cool by nature.</p>
+              <button type="button" class="choose-btn" id="choose-facade-kubo" onclick="chooseFacade('kubo')" data-i18n="chooseFacade">CHOOSE THIS FACADE</button>
+            </div>
+            <div class="card">
+              <img class="photo" src="assets/img-05.jpg" alt="Illustration: Classic Filipino house, stone below and wood above" />
+              <h3 data-i18n="facClassic">Classic Filipino</h3>
+              <p class="line" data-i18n="facClassicCap">Stone below, wood above, capiz light — the heritage face.</p>
+              <button type="button" class="choose-btn" id="choose-facade-classic" onclick="chooseFacade('classic')" data-i18n="chooseFacade">CHOOSE THIS FACADE</button>
+            </div>
+            <div class="card">
+              <img class="photo" src="assets/img-06.jpg" alt="Illustration: Minimalist house with clean lines and flat planes" />
+              <h3 data-i18n="facMinimal">Minimalist</h3>
+              <p class="line" data-i18n="facMinimalCap">Clean lines, flat planes, the city face.</p>
+              <button type="button" class="choose-btn" id="choose-facade-minimal" onclick="chooseFacade('minimal')" data-i18n="chooseFacade">CHOOSE THIS FACADE</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOM 5 · WALK-AROUND VIEWS -->
+      <section class="room" id="room-views">
+        <button type="button" class="room-head" onclick="toggleRoom('room-views')" aria-expanded="false">
+          <span class="room-num">5</span>
+          <span class="room-title" data-i18n="r5t">Walk-Around Views</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r5lead">Illustrated views — the same dream house from every side.</p>
+          <p class="small" data-i18n="r5sub">The showcase house: the Family 2-Bed plan in Modern Tropical dress.</p>
+          <div class="views">
+            <div class="view-card">
+              <img src="assets/img-07.jpg" alt="Illustrated front view of the showcase house" />
+              <p class="cap" data-i18n="viewFront">FRONT</p>
+            </div>
+            <div class="view-card">
+              <img src="assets/img-08.jpg" alt="Illustrated side view of the showcase house" />
+              <p class="cap" data-i18n="viewSide">SIDE</p>
+            </div>
+            <div class="view-card">
+              <img src="assets/img-09.jpg" alt="Illustrated back view of the showcase house" />
+              <p class="cap" data-i18n="viewBack">BACK</p>
+            </div>
+            <div class="view-card">
+              <img src="assets/img-10.jpg" alt="Illustrated living room of the showcase house" />
+              <p class="cap" data-i18n="viewLiving">LIVING ROOM</p>
+            </div>
+            <div class="view-card">
+              <img src="assets/img-11.jpg" alt="Illustrated kitchen of the showcase house" />
+              <p class="cap" data-i18n="viewKitchen">KITCHEN</p>
+            </div>
+            <div class="view-card">
+              <img src="assets/img-12.jpg" alt="Illustrated bedroom of the showcase house" />
+              <p class="cap" data-i18n="viewBedroom">BEDROOM</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOM 6 · MATERIALS -->
+      <section class="room" id="room-materials">
+        <button type="button" class="room-head" onclick="toggleRoom('room-materials')" aria-expanded="false">
+          <span class="room-num">6</span>
+          <span class="room-title" data-i18n="r6t">The Materials Chooser</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r6lead">Learn the choices, part by part — plain pros, plain cons, and which way the cost leans. For learning only: your builder confirms what fits your land and your weather.</p>
+          <div id="materials-box"></div>
+        </div>
+      </section>
+
+      <!-- ROOM 7 · BUDGET ORIENTATION -->
+      <section class="room" id="room-budget">
+        <button type="button" class="room-head" onclick="toggleRoom('room-budget')" aria-expanded="false">
+          <span class="room-num">7</span>
+          <span class="room-title" data-i18n="r7t">Budget Orientation</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r7lead">Type your floor area, pick a finish level, and see an honest peso range to plan by.</p>
+          <div class="rates">
+            <p><span data-i18n="ratesNote">Planning rates — commonly published Philippine planning ranges, 2025. Prices move by place and year.</span></p>
+            <p><span class="rname" data-i18n="lvlSimple">SIMPLE</span> — ₱18,000–28,000 <span data-i18n="perSqm">per m²</span></p>
+            <p><span class="rname" data-i18n="lvlStandard">STANDARD</span> — ₱28,000–42,000 <span data-i18n="perSqm">per m²</span></p>
+            <p><span class="rname" data-i18n="lvlPremium">PREMIUM</span> — ₱42,000–65,000 <span data-i18n="perSqm">per m²</span></p>
+          </div>
+
+          <label class="flabel" for="area-input" data-i18n="areaLabel">Floor area (m²)</label>
+          <input class="finput" id="area-input" type="number" inputmode="decimal" min="1" step="any" value="" />
+          <p class="small" id="area-note" style="display:none;" data-i18n="areaNote">Area filled in from your chosen plan — you can change it.</p>
+
+          <label class="flabel" data-i18n="levelLabel">Finish level</label>
+          <div class="levels">
+            <button type="button" class="level-btn" id="lvl-simple" onclick="setLevel('simple')" data-i18n="lvlSimple">SIMPLE</button>
+            <button type="button" class="level-btn on" id="lvl-standard" onclick="setLevel('standard')" data-i18n="lvlStandard">STANDARD</button>
+            <button type="button" class="level-btn" id="lvl-premium" onclick="setLevel('premium')" data-i18n="lvlPremium">PREMIUM</button>
+          </div>
+
+          <button type="button" class="big-btn" onclick="computeBudget()" data-i18n="calcBtn">SEE MY BUDGET RANGE</button>
+
+          <div class="budget-out" id="budget-out">
+            <div class="small" data-i18n="outLabel" style="color:var(--gold2);font-weight:800;">YOUR BUDGET ORIENTATION</div>
+            <div class="amt" id="budget-amt">—</div>
+            <p class="stand" data-i18n="outStand">An orientation to plan by — not a quotation. A contractor on your land gives the true price.</p>
+          </div>
+
+          <div class="splitter">
+            <h4 data-i18n="splitTitle">The Cost Splitter — where the money usually goes</h4>
+            <div id="splitter-box"></div>
+            <p class="small" data-i18n="splitNote">Orientation shares of the whole budget. Every house differs — your builder's breakdown is the true one.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOM 8 · SAVINGS ROAD -->
+      <section class="room" id="room-savings">
+        <button type="button" class="room-head" onclick="toggleRoom('room-savings')" aria-expanded="false">
+          <span class="room-num">8</span>
+          <span class="room-title" data-i18n="r8t">The Savings Road</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r8lead">Type what you can save each month. The road answers in months — your dream in months.</p>
+          <div id="savings-need" class="need-budget" data-i18n="needBudget">First visit the Budget room and see your budget range — then this road can be measured.</div>
+          <div id="savings-form" style="display:none;">
+            <label class="flabel" for="monthly-input" data-i18n="monthlyLabel">I can save each month (₱)</label>
+            <input class="finput" id="monthly-input" type="number" inputmode="numeric" min="1" step="any" value="" />
+            <button type="button" class="big-btn" onclick="computeSavings()" data-i18n="saveBtn">WALK MY SAVINGS ROAD</button>
+            <div class="save-out" id="save-out">
+              <div class="save-line"><span data-i18n="saveLowT">To reach the LOW end</span> (<span id="save-low-amt"></span>):<br /><span class="big" id="save-low-out"></span></div>
+              <div class="save-line"><span data-i18n="saveHighT">To reach the HIGH end</span> (<span id="save-high-amt"></span>):<br /><span class="big" id="save-high-out"></span></div>
+              <p class="lead" data-i18n="saveHope">Every month saved is one month closer. Small and steady builds houses.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ROOM 9 · MY DREAM SUMMARY -->
+      <section class="room" id="room-summary">
+        <button type="button" class="room-head" onclick="toggleRoom('room-summary')" aria-expanded="false">
+          <span class="room-num">9</span>
+          <span class="room-title" data-i18n="r9t">My Dream Summary</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body">
+          <p class="lead" data-i18n="r9lead">Everything you chose, on one card. Take a screenshot, or print it and carry it to a real builder.</p>
+          <div class="sum-card" id="sum-card">
+            <div class="sum-row"><span class="k" data-i18n="sumPlan">Floor plan</span><span class="v" id="sum-plan"></span></div>
+            <div class="sum-row"><span class="k" data-i18n="sumFacade">Facade</span><span class="v" id="sum-facade"></span></div>
+            <div class="sum-row"><span class="k" data-i18n="sumRoof">Roof</span><span class="v" id="sum-roof"></span></div>
+            <div class="sum-row"><span class="k" data-i18n="sumWalls">Walls</span><span class="v" id="sum-walls"></span></div>
+            <div class="sum-row"><span class="k" data-i18n="sumFloor">Floor</span><span class="v" id="sum-floor"></span></div>
+            <div class="sum-row"><span class="k" data-i18n="sumBudget">Budget range</span><span class="v" id="sum-budget"></span></div>
+            <div class="sum-row"><span class="k" data-i18n="sumSavings">Savings road</span><span class="v" id="sum-savings"></span></div>
+          </div>
+          <p class="lead" data-i18n="sumPrivacy">Nothing is sent anywhere. Your choices live only on this device, on this page.</p>
+          <p class="lead no-print" data-i18n="printNote">To print this card: open this page in your browser and use its Print command — the summary comes out on its own clean page. A screenshot works just as well.</p>
+        </div>
+      </section>
+
+      <!-- ROOM 10 · HONEST LEDGER -->
+      <section class="room" id="room-ledger">
+        <button type="button" class="room-head" onclick="toggleRoom('room-ledger')" aria-expanded="false">
+          <span class="room-num">10</span>
+          <span class="room-title" data-i18n="r10t">The Honest Ledger</span>
+          <span class="room-arrow">▸</span>
+        </button>
+        <div class="room-body ledger">
+          <p><span class="tick">✓</span><span data-i18n="led1">Illustrations, not photos. Every picture in this app was drawn for it.</span></p>
+          <p><span class="tick">✓</span><span data-i18n="led2">The sample floor plans are this app's own drawings — starting ideas, not construction plans.</span></p>
+          <p><span class="tick">✓</span><span data-i18n="led3">Budget figures are published planning ranges — not quotations, and not live prices.</span></p>
+          <p><span class="tick">✓</span><span data-i18n="led4">Building anywhere needs local permits and a licensed engineer.</span></p>
+          <p><span class="tick">✓</span><span data-i18n="led5">This app orients. It does not design for construction.</span></p>
+        </div>
+      </section>
+
+      <footer>
+        <a class="guardian" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener">SAFEWAY GUARDIAN</a>
+        <p class="foot-line" data-i18n="footLine">SG MY DREAM HOME — illustrations and planning ranges only, never quotations.</p>
+      </footer>
+
+    </div>
+
+    <script>
+    var STR = {
+    en: {
+      heroTitle: "See your dream home — before you build it.",
+      heroSub: "Pick a floor plan, choose a face for your house, walk around it, choose your materials — then see an honest budget range and the savings road that leads to it.",
+      r1t: "The Honest Start",
+      r1lead: "This is a dream-home planner for anyone dreaming of a house in the Philippines. It lets you SEE the outcome — and the expenses — before anything is built. Three honest lines stand on its face:",
+      honestA: "Every picture here is an ILLUSTRATION drawn for this app — not a photo of a built house.",
+      honestB: "The budget is an ORIENTATION RANGE for planning — never a contractor's quotation. A real quotation comes from a builder standing on your land.",
+      honestC: "No builders are hired or endorsed here. This app helps you dream and plan — the building is yours to arrange.",
+      r2t: "The Dream Path",
+      r2lead: "Five steps, in order. Tap any step to walk straight to its room.",
+      step1t: "Choose a Floor Plan", step1d: "The rooms, and their true sizes",
+      step2t: "Choose a Facade", step2d: "The face your house shows the street",
+      step3t: "Walk Around the Views", step3d: "Front, side, back — and inside the rooms",
+      step4t: "Choose Materials", step4d: "Roof, walls, and floor — pros, cons, cost",
+      step5t: "See the Budget & Your Savings Road", step5d: "An honest range — and your dream in months",
+      r3t: "Floor Plans",
+      r3lead: "Four sample plans, drawn by this app itself. Every room name and size on the plan is true to the drawing. Choose one, and its floor area walks into the Budget room for you.",
+      kuboName: "THE KUBO", fam2Name: "THE FAMILY 2-BED", fam3Name: "THE FAMILY 3-BED", afName: "THE A-FRAME",
+      about: "about", bed1: "1 bedroom", bed2: "2 bedrooms", bed3: "3 bedrooms", groundFloor: "ground floor",
+      rmLivSleep: "LIVING / SLEEPING", rmKitchen: "KITCHEN", rmBath: "BATH", rmVeranda: "VERANDA",
+      rmLiving: "LIVING", rmKitDin: "KITCHEN &", rmDining: "DINING",
+      rmBed1: "BEDROOM 1", rmBed2: "BEDROOM 2", rmBed3: "BEDROOM", rmBedroom: "BEDROOM",
+      rmHall: "HALL", rmLaundry: "LAUNDRY", rmOpen1: "OPEN LIVING /", rmOpen2: "KITCHEN",
+      kuboLine: "A first small home, or a guest kubo for family land.",
+      fam2Line: "A young family's first full house.",
+      fam3Line: "Room for a growing family and visiting parents.",
+      afLine: "A hillside or garden escape.",
+      afLoft: "Note on the plan: a sleeping LOFT sits above the living room — it is not counted in the 40 m².",
+      choosePlan: "CHOOSE THIS PLAN", chosenPlan: "✓ CHOSEN — THIS PLAN",
+      r4t: "House Facades",
+      r4lead: "Five faces for your dream house. Pick the one that feels like home.",
+      facModern: "Modern Tropical", facModernCap: "Wide eaves and big windows for sun and rain.",
+      facAframe: "A-Frame", facAframeCap: "A steep roof that shrugs off rain, made for hills and gardens.",
+      facKubo: "Kubo Modern", facKuboCap: "The beloved nipa house, raised and woven, cool by nature.",
+      facClassic: "Classic Filipino", facClassicCap: "Stone below, wood above, capiz light — the heritage face.",
+      facMinimal: "Minimalist", facMinimalCap: "Clean lines, flat planes, the city face.",
+      chooseFacade: "CHOOSE THIS FACADE", chosenFacade: "✓ CHOSEN — THIS FACADE",
+      r5t: "Walk-Around Views",
+      r5lead: "Illustrated views — the same dream house from every side.",
+      r5sub: "The showcase house: the Family 2-Bed plan in Modern Tropical dress.",
+      viewFront: "FRONT", viewSide: "SIDE", viewBack: "BACK",
+      viewLiving: "LIVING ROOM", viewKitchen: "KITCHEN", viewBedroom: "BEDROOM",
+      r6t: "The Materials Chooser",
+      r6lead: "Learn the choices, part by part — plain pros, plain cons, and which way the cost leans. For learning only: your builder confirms what fits your land and your weather.",
+      prosLbl: "Good:", consLbl: "Watch:", costLbl: "Cost:",
+      chooseMat: "CHOOSE", chosenMat: "✓ CHOSEN",
+      costLower: "▼ LOWER", costLowMid: "▼–● LOWER–MIDDLE", costMiddle: "● MIDDLE",
+      costMidHigh: "●–▲ MIDDLE–HIGHER", costHigher: "▲ HIGHER",
+      r7t: "Budget Orientation",
+      r7lead: "Type your floor area, pick a finish level, and see an honest peso range to plan by.",
+      ratesNote: "Planning rates — commonly published Philippine planning ranges, 2025. Prices move by place and year.",
+      lvlSimple: "SIMPLE", lvlStandard: "STANDARD", lvlPremium: "PREMIUM", perSqm: "per m²",
+      areaLabel: "Floor area (m²)", areaNote: "Area filled in from your chosen plan — you can change it.",
+      levelLabel: "Finish level", calcBtn: "SEE MY BUDGET RANGE",
+      outLabel: "YOUR BUDGET ORIENTATION",
+      outStand: "An orientation to plan by — not a quotation. A contractor on your land gives the true price.",
+      splitTitle: "The Cost Splitter — where the money usually goes",
+      splitNote: "Orientation shares of the whole budget. Every house differs — your builder's breakdown is the true one.",
+      r8t: "The Savings Road",
+      r8lead: "Type what you can save each month. The road answers in months — your dream in months.",
+      needBudget: "First visit the Budget room and see your budget range — then this road can be measured.",
+      monthlyLabel: "I can save each month (₱)", saveBtn: "WALK MY SAVINGS ROAD",
+      saveLowT: "To reach the LOW end", saveHighT: "To reach the HIGH end",
+      saveHope: "Every month saved is one month closer. Small and steady builds houses.",
+      monthsW: "months", aboutW: "about", yearW: "year", yearsW: "years", monthOne: "month",
+      toLow: "to the low end", toHigh: "to the high end", perMonth: "/month",
+      r9t: "My Dream Summary",
+      r9lead: "Everything you chose, on one card. Take a screenshot, or print it and carry it to a real builder.",
+      sumPlan: "Floor plan", sumFacade: "Facade", sumRoof: "Roof", sumWalls: "Walls", sumFloor: "Floor",
+      sumBudget: "Budget range", sumSavings: "Savings road",
+      sumPrivacy: "Nothing is sent anywhere. Your choices live only on this device, on this page.",
+      printBtn: "PRINT MY SUMMARY",
+      printNote: "To print this card: open this page in your browser and use its Print command — the summary comes out on its own clean page. A screenshot works just as well.",
+      notChosen: "Not chosen yet", noBudgetYet: "See the Budget room first", noSavingsYet: "See the Savings Road room first",
+      r10t: "The Honest Ledger",
+      led1: "Illustrations, not photos. Every picture in this app was drawn for it.",
+      led2: "The sample floor plans are this app's own drawings — starting ideas, not construction plans.",
+      led3: "Budget figures are published planning ranges — not quotations, and not live prices.",
+      led4: "Building anywhere needs local permits and a licensed engineer.",
+      led5: "This app orients. It does not design for construction.",
+      footLine: "SG MY DREAM HOME — illustrations and planning ranges only, never quotations."
+    },
+    ja: {
+      heroTitle: "建てる前に、夢の家を見てみよう。",
+      heroSub: "間取りを選び、家の顔を選び、ぐるりと見まわして、材料を選ぶ — そして正直な予算の目安と、そこへ続く貯金の道を見てみよう。",
+      r1t: "正直なスタート",
+      r1lead: "これは、フィリピンで家を夢見るすべての人のための、夢の家プランナーです。何も建てる前に、できあがりの姿と費用の両方を見ることができます。その顔には、3つの正直な言葉が立っています。",
+      honestA: "ここにある絵はすべて、このアプリのために描かれたイラストです。実際に建った家の写真ではありません。",
+      honestB: "予算は計画のための目安の範囲です。工務店の正式な見積もりでは決してありません。本当の見積もりは、あなたの土地に立った大工さんからもらうものです。",
+      honestC: "ここでは大工さんを紹介したり、雇ったりはしません。このアプリは夢と計画のお手伝いです。建てる手配は、あなた自身のものです。",
+      r2t: "夢への道",
+      r2lead: "5つのステップを順番に。ステップを押すと、その部屋へまっすぐ行けます。",
+      step1t: "間取りを選ぶ", step1d: "部屋と、その本当の広さ",
+      step2t: "家の顔を選ぶ", step2d: "通りへ見せる、あなたの家の顔",
+      step3t: "ぐるり見まわす", step3d: "前・横・後ろ — そして部屋の中",
+      step4t: "材料を選ぶ", step4d: "屋根・壁・床 — 良い点、注意点、費用",
+      step5t: "予算と貯金の道を見る", step5d: "正直な目安 — そして夢までの月数",
+      r3t: "間取り",
+      r3lead: "見本の間取りは4つ。すべてこのアプリ自身が描きました。図面の部屋名と広さは、すべて本当の数字です。1つ選ぶと、その床面積が予算の部屋へ自動で入ります。",
+      kuboName: "ザ・クボ", fam2Name: "家族の家・2寝室", fam3Name: "家族の家・3寝室", afName: "Aフレーム",
+      about: "約", bed1: "1寝室", bed2: "2寝室", bed3: "3寝室", groundFloor: "1階",
+      rmLivSleep: "リビング／寝室", rmKitchen: "キッチン", rmBath: "バス", rmVeranda: "ベランダ",
+      rmLiving: "リビング", rmKitDin: "キッチン・", rmDining: "ダイニング",
+      rmBed1: "寝室 1", rmBed2: "寝室 2", rmBed3: "寝室", rmBedroom: "寝室",
+      rmHall: "ホール", rmLaundry: "ランドリー", rmOpen1: "オープン", rmOpen2: "リビング／キッチン",
+      kuboLine: "初めての小さな家、または家族の土地のゲスト用クボに。",
+      fam2Line: "若い家族の、初めての本格的な家。",
+      fam3Line: "育ちゆく家族と、訪ねてくる両親のための部屋。",
+      afLine: "丘の上や庭の片隅の、隠れ家のような家。",
+      afLoft: "図面の注意：リビングの上には寝るためのロフトがあります。40 m²には含まれません。",
+      choosePlan: "この間取りを選ぶ", chosenPlan: "✓ 選択中 — この間取り",
+      r4t: "家の顔（外観）",
+      r4lead: "夢の家の5つの顔。「我が家」と感じるものを選んでください。",
+      facModern: "モダン・トロピカル", facModernCap: "日差しと雨に備えた、広い軒と大きな窓。",
+      facAframe: "Aフレーム", facAframeCap: "雨をさらりと流す急な屋根。丘や庭のために。",
+      facKubo: "クボ・モダン", facKuboCap: "愛されるニッパハウス。高床と編み壁で、自然に涼しい。",
+      facClassic: "クラシック・フィリピーノ", facClassicCap: "下は石、上は木、カピスの光。受け継がれてきた家の顔。",
+      facMinimal: "ミニマリスト", facMinimalCap: "すっきりした線と平らな面。街の顔。",
+      chooseFacade: "この外観を選ぶ", chosenFacade: "✓ 選択中 — この外観",
+      r5t: "ぐるり見まわす",
+      r5lead: "イラストで見る — 同じ夢の家を、あらゆる側から。",
+      r5sub: "ショーケースの家：「家族の家・2寝室」の間取りに、モダン・トロピカルの装い。",
+      viewFront: "正面", viewSide: "横", viewBack: "後ろ",
+      viewLiving: "リビング", viewKitchen: "キッチン", viewBedroom: "寝室",
+      r6t: "材料えらび",
+      r6lead: "部分ごとに選択肢を学びましょう。分かりやすい良い点と注意点、そして費用の向き。学ぶためだけの部屋です。土地と天気に合うかどうかは、大工さんが確かめます。",
+      prosLbl: "良い点：", consLbl: "注意点：", costLbl: "費用：",
+      chooseMat: "選ぶ", chosenMat: "✓ 選択中",
+      costLower: "▼ 低め", costLowMid: "▼〜● 低め〜中くらい", costMiddle: "● 中くらい",
+      costMidHigh: "●〜▲ 中くらい〜高め", costHigher: "▲ 高め",
+      r7t: "予算の目安",
+      r7lead: "床面積を入れて、仕上げのレベルを選ぶと、正直なペソの目安が見えます。",
+      ratesNote: "計画用の単価 — フィリピンで一般に公表されている2025年の計画範囲です。価格は場所と年によって変わります。",
+      lvlSimple: "シンプル", lvlStandard: "スタンダード", lvlPremium: "プレミアム", perSqm: "／ m²",
+      areaLabel: "床面積（m²）", areaNote: "選んだ間取りから面積を入れました。変更できます。",
+      levelLabel: "仕上げレベル", calcBtn: "予算の目安を見る",
+      outLabel: "あなたの予算の目安",
+      outStand: "これは計画のための目安であり、見積もりではありません。本当の価格は、あなたの土地に立つ工務店が出します。",
+      splitTitle: "費用の分かれ方 — お金はふつうどこへ行くか",
+      splitNote: "予算全体に対する目安の割合です。家ごとに違います。本当の内訳は、あなたの大工さんのものが正解です。",
+      r8t: "貯金の道",
+      r8lead: "毎月ためられる金額を入れてください。道のりは月数で答えます — 夢までの月数です。",
+      needBudget: "まず「予算の目安」の部屋で予算範囲を見てください。そうすれば、この道の長さが測れます。",
+      monthlyLabel: "毎月ためられる金額（₱）", saveBtn: "貯金の道を計算する",
+      saveLowT: "低い方の金額まで", saveHighT: "高い方の金額まで",
+      saveHope: "ためた1か月が、夢に1か月近づきます。小さくても、続ければ家は建ちます。",
+      monthsW: "か月", aboutW: "約", yearW: "年", yearsW: "年", monthOne: "か月",
+      toLow: "低い方まで", toHigh: "高い方まで", perMonth: "／月",
+      r9t: "私の夢のまとめ",
+      r9lead: "選んだものすべてが、1枚のカードに。スクリーンショットを撮るか、印刷して本物の大工さんへ持って行ってください。",
+      sumPlan: "間取り", sumFacade: "外観", sumRoof: "屋根", sumWalls: "壁", sumFloor: "床",
+      sumBudget: "予算の目安", sumSavings: "貯金の道",
+      sumPrivacy: "何もどこへも送られません。あなたの選択は、この機械の、このページの中だけにあります。",
+      printBtn: "まとめを印刷する",
+      printNote: "このカードを印刷するには：このページをブラウザで開き、ブラウザの印刷を使ってください。まとめだけが、きれいな1ページで印刷されます。スクリーンショットでも同じです。",
+      notChosen: "まだ選んでいません", noBudgetYet: "まず予算の部屋を見てください", noSavingsYet: "まず貯金の道の部屋を見てください",
+      r10t: "正直な記録",
+      led1: "写真ではなく、イラストです。このアプリの絵はすべて、このアプリのために描かれました。",
+      led2: "間取りの見本はこのアプリ自身の図面です。出発点のアイデアであり、工事用の図面ではありません。",
+      led3: "予算の数字は公表された計画範囲です。見積もりでも、現在の実勢価格でもありません。",
+      led4: "どこで建てるにも、地元の許可と、有資格の技術者が必要です。",
+      led5: "このアプリは方向を示すものです。工事のための設計はしません。",
+      footLine: "SG MY DREAM HOME — イラストと計画範囲のみ。見積もりではありません。"
+    }
+    };
+
+    var PLANS = {
+      kubo:   { area: 24, name: { en: "THE KUBO — 6.0 × 4.0 m, about 24 m², 1 bedroom", ja: "ザ・クボ — 6.0 × 4.0 m、約24 m²、1寝室" } },
+      fam2:   { area: 54, name: { en: "THE FAMILY 2-BED — 9.0 × 6.0 m, about 54 m², 2 bedrooms", ja: "家族の家・2寝室 — 9.0 × 6.0 m、約54 m²、2寝室" } },
+      fam3:   { area: 80, name: { en: "THE FAMILY 3-BED — 10.0 × 8.0 m, about 80 m², 3 bedrooms", ja: "家族の家・3寝室 — 10.0 × 8.0 m、約80 m²、3寝室" } },
+      aframe: { area: 40, name: { en: "THE A-FRAME — 8.0 × 5.0 m, about 40 m² ground floor", ja: "Aフレーム — 8.0 × 5.0 m、1階約40 m²" } }
+    };
+    var FACADES = {
+      modern:  { en: "Modern Tropical", ja: "モダン・トロピカル" },
+      aframe:  { en: "A-Frame", ja: "Aフレーム" },
+      kubo:    { en: "Kubo Modern", ja: "クボ・モダン" },
+      classic: { en: "Classic Filipino", ja: "クラシック・フィリピーノ" },
+      minimal: { en: "Minimalist", ja: "ミニマリスト" }
+    };
+    var RATES = { simple: [18000, 28000], standard: [28000, 42000], premium: [42000, 65000] };
+    var LEVELKEY = { simple: "lvlSimple", standard: "lvlStandard", premium: "lvlPremium" };
+    var COSTKEY = { lower: "costLower", lowmid: "costLowMid", middle: "costMiddle", midhigh: "costMidHigh", higher: "costHigher" };
+
+    var SPLITTER = [
+      { pct: 25, name: { en: "Foundation & Structure", ja: "基礎と構造" } },
+      { pct: 23, name: { en: "Labor", ja: "人件費" } },
+      { pct: 20, name: { en: "Finishes", ja: "仕上げ" } },
+      { pct: 15, name: { en: "Walls", ja: "壁" } },
+      { pct: 12, name: { en: "Roof", ja: "屋根" } },
+      { pct: 5,  name: { en: "Permits & Others", ja: "許可とその他" } }
+    ];
+
+    var MATS = [
+      { group: "roof", title: { en: "ROOF", ja: "屋根" }, options: [
+        { name: { en: "Nipa", ja: "ニッパ" }, cost: "lower",
+          pros: { en: "Cool inside, local and light.", ja: "中が涼しく、地元の材料で軽い。" },
+          cons: { en: "Needs replacing every few years; care against fire.", ja: "数年ごとの張り替えが必要。火に注意。" } },
+        { name: { en: "GI sheet", ja: "GIシート（亜鉛鉄板）" }, cost: "lowmid",
+          pros: { en: "Light, fast and cheap to put up.", ja: "軽くて速く、安く張れる。" },
+          cons: { en: "Noisy in rain; can rust at the cuts.", ja: "雨音がうるさい。切り口が錆びることがある。" } },
+        { name: { en: "Long-span metal", ja: "ロングスパン金属屋根" }, cost: "midhigh",
+          pros: { en: "One clean run, few leaks, lasts long.", ja: "一枚で長く張れ、雨漏りが少なく長持ち。" },
+          cons: { en: "Needs insulation against heat and rain noise.", ja: "暑さと雨音のために、断熱が必要。" } },
+        { name: { en: "Clay / concrete tile", ja: "瓦・コンクリートタイル" }, cost: "higher",
+          pros: { en: "Beautiful, cool, long-lived.", ja: "美しく、涼しく、長持ち。" },
+          cons: { en: "Heavy — the frame must be built for it.", ja: "重い。その重さに耐える骨組みが必要。" } }
+      ]},
+      { group: "walls", title: { en: "WALLS", ja: "壁" }, options: [
+        { name: { en: "Concrete hollow block", ja: "コンクリートブロック" }, cost: "middle",
+          pros: { en: "The standard — strong, found everywhere.", ja: "標準の材料。強く、どこでも手に入る。" },
+          cons: { en: "Needs plaster to look finished.", ja: "仕上げには漆喰やモルタルが必要。" } },
+        { name: { en: "Bamboo / amakan", ja: "竹・アマカン" }, cost: "lower",
+          pros: { en: "Cool, light, local, beautiful weave.", ja: "涼しく、軽く、地元産で、編み目が美しい。" },
+          cons: { en: "Needs treatment against insects and weather.", ja: "虫と天気への対策（防虫処理）が必要。" } },
+        { name: { en: "Wood", ja: "木" }, cost: "higher",
+          pros: { en: "Warm and beautiful.", ja: "温かく美しい。" },
+          cons: { en: "Termites and upkeep.", ja: "シロアリと手入れに注意。" } },
+        { name: { en: "Brick-look", ja: "レンガ調仕上げ" }, cost: "middle",
+          pros: { en: "The classic face without full brick cost.", ja: "本物のレンガの費用なしで、伝統的な顔に。" },
+          cons: { en: "A finish, not a structure.", ja: "仕上げ材であり、構造ではない。" } }
+      ]},
+      { group: "floor", title: { en: "FLOOR", ja: "床" }, options: [
+        { name: { en: "Ceramic tile", ja: "セラミックタイル" }, cost: "middle",
+          pros: { en: "Easy to clean, many designs.", ja: "掃除が簡単で、デザインが豊富。" },
+          cons: { en: "Cold, slippery when wet.", ja: "冷たく、濡れると滑る。" } },
+        { name: { en: "Wood planks", ja: "木の板張り" }, cost: "higher",
+          pros: { en: "Warm underfoot.", ja: "足元が温かい。" },
+          cons: { en: "Scratches; termites to watch.", ja: "傷がつきやすい。シロアリに注意。" } },
+        { name: { en: "Polished concrete", ja: "磨きコンクリート" }, cost: "lowmid",
+          pros: { en: "Tough and simple.", ja: "丈夫でシンプル。" },
+          cons: { en: "Hard and plain unless finished well.", ja: "硬く、仕上げが悪いと素朴すぎる。" } }
+      ]}
+    ];
+
+    var S = {
+      lang: "en",
+      plan: null, facade: null,
+      mats: { roof: null, walls: null, floor: null },
+      level: "standard",
+      budget: null,       /* {area, level, low, high} */
+      monthly: 0,
+      saveMonths: null    /* {low, high} */
+    };
+
+    function t(k){ var d = STR[S.lang]; return (d && d[k]) ? d[k] : (STR.en[k] || k); }
+    function el(id){ return document.getElementById(id); }
+    function comma(n){ return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+    function fmtPeso(n){ return "₱" + comma(n); }
+
+    /* ---------- rooms (folding, one at a time) ---------- */
+    function setRoomState(sec, open){
+      if (open) { sec.className = "room open"; } else { sec.className = "room"; }
+      var head = sec.getElementsByClassName("room-head")[0];
+      if (head) { head.setAttribute("aria-expanded", open ? "true" : "false"); }
+      var arrow = sec.getElementsByClassName("room-arrow")[0];
+      if (arrow) { arrow.innerHTML = open ? "▾" : "▸"; }
+    }
+    function closeAllRooms(){
+      var rooms = document.getElementsByClassName("room");
+      for (var i = 0; i < rooms.length; i++) { setRoomState(rooms[i], false); }
+    }
+    function toggleRoom(id){
+      var sec = el(id); if (!sec) { return; }
+      var wasOpen = sec.className.indexOf("open") >= 0;
+      closeAllRooms();
+      if (!wasOpen) { setRoomState(sec, true); }
+    }
+    function openRoom(id){
+      var sec = el(id); if (!sec) { return; }
+      closeAllRooms(); setRoomState(sec, true);
+      if (sec.scrollIntoView) { sec.scrollIntoView(); }
+    }
+
+    /* ---------- language ---------- */
+    function applyI18n(){
+      var els = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < els.length; i++) {
+        var k = els[i].getAttribute("data-i18n");
+        if (k) { els[i].innerHTML = t(k); }
+      }
+      document.documentElement.lang = (S.lang === "ja") ? "ja" : "en";
+      el("btn-en").className = (S.lang === "en") ? "on" : "";
+      el("btn-ja").className = (S.lang === "ja") ? "on" : "";
+    }
+    function setLang(l){
+      S.lang = (l === "ja") ? "ja" : "en";
+      try { localStorage.setItem("quenne-lang", S.lang); } catch (e) {}
+      applyI18n();
+      renderMaterials();
+      renderSplitter();
+      refreshChooseButtons();
+      refreshDynamic();
+    }
+
+    /* ---------- choices ---------- */
+    function refreshChooseButtons(){
+      var p, b;
+      for (p in PLANS) {
+        if (!PLANS.hasOwnProperty(p)) { continue; }
+        b = el("choose-plan-" + p);
+        if (b) {
+          if (S.plan === p) { b.className = "choose-btn chosen"; b.innerHTML = t("chosenPlan"); }
+          else { b.className = "choose-btn"; b.innerHTML = t("choosePlan"); }
+        }
+      }
+      for (p in FACADES) {
+        if (!FACADES.hasOwnProperty(p)) { continue; }
+        b = el("choose-facade-" + p);
+        if (b) {
+          if (S.facade === p) { b.className = "choose-btn chosen"; b.innerHTML = t("chosenFacade"); }
+          else { b.className = "choose-btn"; b.innerHTML = t("chooseFacade"); }
+        }
+      }
+    }
+    function choosePlan(id){
+      S.plan = id;
+      var inp = el("area-input");
+      if (inp) { inp.value = PLANS[id].area; }
+      var note = el("area-note");
+      if (note) { note.style.display = "block"; }
+      refreshChooseButtons();
+      renderSummary();
+    }
+    function chooseFacade(id){
+      S.facade = id;
+      refreshChooseButtons();
+      renderSummary();
+    }
+    function chooseMat(group, idx){
+      S.mats[group] = idx;
+      renderMaterials();
+      renderSummary();
+    }
+
+    /* ---------- materials ---------- */
+    function renderMaterials(){
+      var box = el("materials-box"); if (!box) { return; }
+      var html = "";
+      for (var g = 0; g < MATS.length; g++) {
+        var grp = MATS[g];
+        html += '<div class="mat-group-title">' + grp.title[S.lang] + '</div>';
+        for (var i = 0; i < grp.options.length; i++) {
+          var o = grp.options[i];
+          var chosen = (S.mats[grp.group] === i);
+          html += '<div class="mat-card"><h4>' + o.name[S.lang] + '</h4>'
+            + '<p><span class="lbl good">' + t("prosLbl") + '</span> ' + o.pros[S.lang] + '</p>'
+            + '<p><span class="lbl watch">' + t("consLbl") + '</span> ' + o.cons[S.lang] + '</p>'
+            + '<p><span class="lbl cost">' + t("costLbl") + '</span> <span class="costarrow">' + t(COSTKEY[o.cost]) + '</span></p>'
+            + '<button type="button" class="choose-btn' + (chosen ? ' chosen' : '') + '" onclick="chooseMat(\'' + grp.group + '\',' + i + ')">'
+            + (chosen ? t("chosenMat") : t("chooseMat")) + '</button></div>';
+        }
+      }
+      box.innerHTML = html;
+    }
+
+    /* ---------- budget ---------- */
+    function setLevel(l){
+      S.level = l;
+      var names = ["simple", "standard", "premium"];
+      for (var i = 0; i < names.length; i++) {
+        var b = el("lvl-" + names[i]);
+        if (b) { b.className = "level-btn" + (names[i] === l ? " on" : ""); }
+      }
+    }
+    function computeBudget(){
+      var inp = el("area-input");
+      var area = parseFloat(inp.value);
+      if (isNaN(area) || area <= 0) {
+        inp.style.borderColor = "#e05e5e";
+        inp.focus();
+        return;
+      }
+      inp.style.borderColor = "";
+      var r = RATES[S.level];
+      S.budget = { area: area, level: S.level, low: area * r[0], high: area * r[1] };
+      /* if a monthly saving was already typed, re-measure the road */
+      var minp = el("monthly-input");
+      if (minp && minp.value) {
+        var m = parseFloat(minp.value);
+        if (!isNaN(m) && m > 0) { S.monthly = m; measureRoad(); }
+      }
+      refreshDynamic();
+    }
+    function renderSplitter(){
+      var box = el("splitter-box"); if (!box) { return; }
+      var html = "";
+      for (var i = 0; i < SPLITTER.length; i++) {
+        var s = SPLITTER[i];
+        html += '<div class="bar-row"><div class="blabel"><span>' + s.name[S.lang] + '</span><span>' + s.pct + '%</span></div>'
+          + '<div class="bar-track"><div class="bar-fill" style="width:' + s.pct + '%"></div></div></div>';
+      }
+      box.innerHTML = html;
+    }
+
+    /* ---------- savings road ---------- */
+    function fmtDuration(m){
+      var y = Math.floor(m / 12), r = m % 12;
+      if (S.lang === "ja") {
+        var s = m + "か月";
+        if (y > 0) { s += "（約" + y + "年" + (r > 0 ? r + "か月" : "") + "）"; }
+        return s;
+      }
+      var out = m + " " + (m === 1 ? t("monthOne") : t("monthsW"));
+      if (y > 0) {
+        out += " — " + t("aboutW") + " " + y + " " + (y === 1 ? t("yearW") : t("yearsW"));
+        if (r > 0) { out += " " + r + " " + (r === 1 ? t("monthOne") : t("monthsW")); }
+      }
+      return out;
+    }
+    function measureRoad(){
+      if (!S.budget || !(S.monthly > 0)) { S.saveMonths = null; return; }
+      S.saveMonths = {
+        low: Math.ceil(S.budget.low / S.monthly),
+        high: Math.ceil(S.budget.high / S.monthly)
+      };
+    }
+    function computeSavings(){
+      if (!S.budget) { return; }
+      var inp = el("monthly-input");
+      var m = parseFloat(inp.value);
+      if (isNaN(m) || m <= 0) {
+        inp.style.borderColor = "#e05e5e";
+        inp.focus();
+        return;
+      }
+      inp.style.borderColor = "";
+      S.monthly = m;
+      measureRoad();
+      refreshDynamic();
+    }
+
+    /* ---------- shared refresh of computed outputs ---------- */
+    function refreshDynamic(){
+      /* budget output */
+      var out = el("budget-out");
+      if (S.budget) {
+        out.style.display = "block";
+        el("budget-amt").innerHTML = fmtPeso(S.budget.low) + " – " + fmtPeso(S.budget.high);
+      } else {
+        out.style.display = "none";
+      }
+      /* savings room gate */
+      var need = el("savings-need"), form = el("savings-form");
+      if (S.budget) { need.style.display = "none"; form.style.display = "block"; }
+      else { need.style.display = "block"; form.style.display = "none"; }
+      /* savings output */
+      var sout = el("save-out");
+      if (S.budget && S.saveMonths) {
+        sout.style.display = "block";
+        el("save-low-amt").innerHTML = fmtPeso(S.budget.low);
+        el("save-high-amt").innerHTML = fmtPeso(S.budget.high);
+        el("save-low-out").innerHTML = fmtDuration(S.saveMonths.low);
+        el("save-high-out").innerHTML = fmtDuration(S.saveMonths.high);
+      } else {
+        sout.style.display = "none";
+      }
+      renderSummary();
+    }
+
+    /* ---------- summary ---------- */
+    function setSum(id, val, isNone){
+      var e = el(id); if (!e) { return; }
+      e.innerHTML = val;
+      e.className = isNone ? "v none" : "v";
+    }
+    function matName(group){
+      var idx = S.mats[group];
+      if (idx === null || idx === undefined) { return null; }
+      for (var g = 0; g < MATS.length; g++) {
+        if (MATS[g].group === group) { return MATS[g].options[idx].name[S.lang]; }
+      }
+      return null;
+    }
+    function renderSummary(){
+      if (S.plan) { setSum("sum-plan", PLANS[S.plan].name[S.lang], false); }
+      else { setSum("sum-plan", t("notChosen"), true); }
+      if (S.facade) { setSum("sum-facade", FACADES[S.facade][S.lang], false); }
+      else { setSum("sum-facade", t("notChosen"), true); }
+      var rn = matName("roof"), wn = matName("walls"), fn = matName("floor");
+      setSum("sum-roof", rn ? rn : t("notChosen"), !rn);
+      setSum("sum-walls", wn ? wn : t("notChosen"), !wn);
+      setSum("sum-floor", fn ? fn : t("notChosen"), !fn);
+      if (S.budget) {
+        setSum("sum-budget", fmtPeso(S.budget.low) + " – " + fmtPeso(S.budget.high) + " (" + t(LEVELKEY[S.budget.level]) + ")", false);
+      } else { setSum("sum-budget", t("noBudgetYet"), true); }
+      if (S.budget && S.saveMonths) {
+        setSum("sum-savings",
+          fmtPeso(S.monthly) + t("perMonth") + " → " + fmtDuration(S.saveMonths.low) + " (" + t("toLow") + ") · " + fmtDuration(S.saveMonths.high) + " (" + t("toHigh") + ")",
+          false);
+      } else { setSum("sum-savings", t("noSavingsYet"), true); }
+    }
+
+    /* ---------- init ---------- */
+    (function init(){
+      var saved = null;
+      try { saved = localStorage.getItem("quenne-lang"); } catch (e) {}
+      S.lang = (saved === "ja") ? "ja" : "en";
+      applyI18n();
+      renderMaterials();
+      renderSplitter();
+      refreshChooseButtons();
+      refreshDynamic();
+    })();
+    </script>
+  </body>
+</html>
