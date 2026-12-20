@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>QTSP — Orbital Solar Intelligence</title>
+    <script>
+      /* Set the saved language before first paint, so only one language ever shows. */
+      try {
+        var savedLang = localStorage.getItem('quenne-lang');
+        if (savedLang === 'ja' || savedLang === 'en') {
+          document.documentElement.setAttribute('data-lang', savedLang);
+          document.documentElement.setAttribute('lang', savedLang === 'ja' ? 'ja' : 'en');
+        }
+      } catch (e) {}
+    </script>
+    <style>
+      :root {
+        --navy: #060f2b;
+        --navy-deep: #040a1f;
+        --panel: #0c1c40;
+        --panel-2: #0a1734;
+        --gold: #e9c35c;
+        --gold-bright: #f6da8a;
+        --gold-dim: #b8933f;
+        --ink: #f0f3fb;
+        --muted: #bcc8e2;
+        --line: rgba(233, 195, 92, 0.38);
+        --guardian: #ffd21f;
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--navy-deep);
+        background-image: radial-gradient(1200px 600px at 50% -120px, #10224e 0%, var(--navy) 55%, var(--navy-deep) 100%);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", YuGothic, "Noto Sans JP", "Segoe UI", Arial, sans-serif;
+        font-size: 19px;
+        line-height: 1.75;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      /* Exactly one language visible at a time, across the whole page. */
+      html[data-lang="en"] .ja { display: none !important; }
+      html[data-lang="ja"] .en { display: none !important; }
+
+      .wrap { max-width: 1040px; margin: 0 auto; padding: 0 18px 8px; }
+
+      /* ---------- Header ---------- */
+      header.site-head { text-align: center; padding: 26px 0 10px; }
+      .head-bar {
+        display: flex; flex-wrap: wrap; gap: 12px;
+        align-items: center; justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .lang-toggle { display: flex; gap: 8px; }
+      .lang-btn {
+        min-height: 44px; min-width: 64px; padding: 8px 18px;
+        font-size: 1.05rem; font-weight: 700; letter-spacing: 0.04em;
+        color: var(--muted); background: var(--panel-2);
+        border: 2px solid var(--line); border-radius: 999px; cursor: pointer;
+        font-family: inherit;
+      }
+      .lang-btn.active { color: #0a1330; background: var(--gold); border-color: var(--gold); }
+      .lang-btn:focus-visible, .room-head:focus-visible, .guardian-pill:focus-visible {
+        outline: 3px solid var(--gold-bright); outline-offset: 2px;
+      }
+      .guardian-pill {
+        display: inline-flex; align-items: center; justify-content: center;
+        min-height: 44px; padding: 8px 18px;
+        background: var(--guardian); color: #141414;
+        font-weight: 800; font-size: 1rem; letter-spacing: 0.02em;
+        border-radius: 999px; text-decoration: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+      }
+      .mark {
+        margin: 6px 0 0; font-size: clamp(72px, 15vw, 132px); line-height: 1;
+        font-weight: 900; letter-spacing: 0.14em; color: var(--gold);
+        text-shadow: 0 0 34px rgba(233,195,92,0.28);
+      }
+      .subtitle {
+        margin: 12px auto 0; max-width: 820px;
+        font-size: clamp(1.25rem, 3.4vw, 1.7rem); font-weight: 700; color: var(--gold-bright);
+        line-height: 1.5;
+      }
+      .banner {
+        margin: 22px auto 6px; max-width: 900px;
+        border: 2px solid var(--gold-dim); border-radius: 14px;
+        background: var(--panel-2); padding: 16px 22px;
+        font-size: 1.08rem; color: var(--ink); text-align: left;
+      }
+      .banner p { margin: 0; }
+      .banner strong { color: var(--gold-bright); }
+
+      /* ---------- Rooms (accordion) ---------- */
+      main { padding-top: 14px; }
+      .room {
+        border: 2px solid var(--line); border-radius: 16px;
+        background: var(--panel); margin: 0 0 18px; overflow: hidden;
+      }
+      .room-title-wrap { margin: 0; }
+      .room-head {
+        width: 100%; min-height: 64px; cursor: pointer;
+        display: flex; align-items: center; gap: 14px;
+        padding: 16px 20px; text-align: left;
+        background: var(--panel-2); color: var(--gold-bright);
+        border: 0; font-family: inherit;
+        font-size: clamp(1.25rem, 3.6vw, 1.55rem); font-weight: 800; line-height: 1.4;
+      }
+      .room.open .room-head { background: #12254f; }
+      .room-num {
+        flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+        width: 46px; height: 46px; border-radius: 50%;
+        border: 2px solid var(--gold); color: var(--gold);
+        font-size: 1.15rem; font-weight: 900;
+      }
+      .room-name { flex: 1 1 auto; }
+      .chev { flex: 0 0 auto; color: var(--gold); font-size: 1.3rem; transition: transform 0.2s ease; }
+      .room.open .chev { transform: rotate(180deg); }
+      .room-body { display: none; padding: 22px 22px 26px; }
+      .room.open .room-body { display: block; }
+      .room-body p { margin: 0 0 16px; }
+      .room-body p:last-child { margin-bottom: 0; }
+
+      figure.poster { margin: 6px 0 22px; text-align: center; }
+      figure.poster img {
+        display: block; width: 100%; max-width: 720px; height: auto;
+        margin: 0 auto; border: 2px solid var(--line); border-radius: 12px;
+        background: var(--navy-deep);
+      }
+      figure.poster figcaption { margin-top: 12px; font-size: 1.05rem; color: var(--muted); }
+      .g-num {
+        display: inline-block; min-width: 34px; padding: 0 8px; margin-right: 8px;
+        border: 1.5px solid var(--gold); border-radius: 8px; color: var(--gold);
+        font-weight: 800; text-align: center;
+      }
+
+      .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 6px; }
+      .card {
+        background: var(--panel-2); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 18px 20px;
+      }
+      .card h3 { margin: 0 0 8px; font-size: 1.22rem; color: var(--gold); line-height: 1.45; }
+      .card p { margin: 0; font-size: 1.02rem; color: var(--ink); }
+
+      .steps { list-style: none; margin: 6px 0 0; padding: 0; }
+      .steps li {
+        display: flex; gap: 16px; align-items: flex-start;
+        background: var(--panel-2); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;
+      }
+      .step-num {
+        flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center;
+        width: 44px; height: 44px; border-radius: 50%;
+        background: var(--gold); color: #0a1330; font-weight: 900; font-size: 1.2rem;
+      }
+      .step-text h3 { margin: 2px 0 6px; font-size: 1.2rem; color: var(--gold); line-height: 1.45; }
+      .step-text p { margin: 0; font-size: 1.02rem; }
+
+      .ledger-row {
+        background: var(--panel-2); border: 1.5px solid var(--line);
+        border-radius: 12px; padding: 16px 20px; margin-bottom: 14px;
+      }
+      .ledger-row p { margin: 0; }
+
+      /* ---------- Footer ---------- */
+      footer.site-foot {
+        text-align: center; padding: 26px 0 34px; margin-top: 6px;
+        border-top: 2px solid var(--line);
+      }
+      footer.site-foot p { margin: 0 auto 18px; max-width: 860px; color: var(--muted); font-size: 1.05rem; }
+
+      @media (max-width: 560px) {
+        body { font-size: 18px; }
+        .head-bar { justify-content: center; }
+        .room-body { padding: 18px 14px 22px; }
+        .room-head { padding: 14px 14px; gap: 10px; }
+        .steps li, .card, .ledger-row { padding: 14px 16px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .chev { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="site-head">
+        <div class="head-bar">
+          <div class="lang-toggle" role="group" aria-label="Language / 言語">
+            <button type="button" id="btn-en" class="lang-btn active" aria-pressed="true">EN</button>
+            <button type="button" id="btn-ja" class="lang-btn" aria-pressed="false">日本語</button>
+          </div>
+          <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener">🛡️ SAFEWAY GUARDIAN</a>
+        </div>
+        <h1 class="mark">QTSP</h1>
+        <p class="subtitle"><span class="en">Orbital Solar Intelligence — A Concept Design Study</span><span class="ja">軌道太陽光インテリジェンス ― コンセプト設計研究</span></p>
+        <div class="banner">
+          <p class="en"><strong>Honest standing:</strong> QTSP is a concept design study. QUENNE has built no satellite, no panel, and no prototype. Every big figure in these posters — 48 satellites, 100× AI power, petabit throughput, the year 2040 — is the concept's own vision target, shown honestly as a target.</p>
+          <p class="ja"><strong>正直な立場：</strong>QTSPはコンセプト設計研究です。QUENNEは衛星もパネルも試作品も作っていません。ポスターの大きな数字――48基の衛星、100倍のAIパワー、ペタビットのスループット、2040年――はすべて、コンセプト自身のビジョンの目標であり、目標として正直に示されています。</p>
+        </div>
+      </header>
+
+      <main>
+
+        <!-- ROOM 1 — THE HONEST START -->
+        <section class="room open">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="true">
+              <span class="room-num">1</span>
+              <span class="room-name"><span class="en">The Honest Start</span><span class="ja">正直な始まり</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <p class="en">This edition gathers the Founder's ten QTSP posters into one flagship study. QTSP is his vision of solar intelligence in orbit: panels that harvest sunlight above the Earth, a small brain that learns to spend that power wisely, and a mesh of satellites thinking together. It is a design study — a map drawn before the road. QUENNE has built no satellite, no panel, and no prototype. Every figure in these posters is the concept's own target, shown honestly as a target. The letters QTSP are the Founder's mark; this edition carries them as his seal, unexplained — their meaning is his to teach.</p>
+            <p class="ja">この版は、創設者のQTSPポスター全10枚を、一つの旗艦研究にまとめたものです。QTSPは、軌道上の太陽光インテリジェンスについての彼のビジョンです。地球の上で太陽光を集めるパネル、その力を賢く使うことを学ぶ小さな頭脳、そして共に考える衛星のメッシュ。これは設計研究であり、道の前に描かれた地図です。QUENNEは衛星もパネルも試作品も作っていません。ポスターの数字はすべて、このコンセプト自身の目標であり、目標として正直に示されています。QTSPの文字は創設者の印です。この版では説明なく彼の印章として掲げます。その意味を教えるのは創設者自身です。</p>
+          </div>
+        </section>
+
+        <!-- ROOM 2 — THE PANEL -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">2</span>
+              <span class="room-name"><span class="en">The Panel</span><span class="ja">パネル</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <p class="en">The story begins with a panel that drinks more of the sunlight. Two posters draw it: the cell itself, and the intelligence that manages it.</p>
+            <p class="ja">物語は、太陽光をより多く飲み込むパネルから始まります。二枚のポスターがそれを描きます。セルそのものと、それを管理するインテリジェンスです。</p>
+            <figure class="poster">
+              <img src="assets/img-01.jpg" alt="QTSP poster artwork: Hybrid Solar Panel Technology" data-alt-en="QTSP poster artwork: Hybrid Solar Panel Technology" data-alt-ja="QTSPポスター作品：ハイブリッドソーラーパネル技術" />
+            </figure>
+            <figure class="poster">
+              <img src="assets/img-02.jpg" alt="QTSP poster artwork: Hybrid Solar Panel AI Architecture" data-alt-en="QTSP poster artwork: Hybrid Solar Panel AI Architecture" data-alt-ja="QTSPポスター作品：ハイブリッドソーラーパネルAIアーキテクチャ" />
+            </figure>
+            <div class="cards">
+              <article class="card">
+                <h3><span class="en">Hybrid Multi-Junction Cells</span><span class="ja">ハイブリッド多接合セル</span></h3>
+                <p class="en">Layers of multi-junction and perovskite cells stacked together, so each layer catches a different colour of sunlight — optimal spectral capture, in the poster's words.</p>
+                <p class="ja">多接合セルとペロブスカイトセルの層を重ね、各層が太陽光の異なる色を受け止めます。ポスターの言葉で、最適なスペクトル捕集です。</p>
+              </article>
+              <article class="card">
+                <h3><span class="en">Thermal Management</span><span class="ja">熱管理</span></h3>
+                <p class="en">Space swings between fierce heat and deep cold. An active thermal control system keeps the panel performing through the extremes.</p>
+                <p class="ja">宇宙は激しい熱と深い寒さの間を揺れ動きます。能動的な熱制御システムが、極端な環境でもパネルの性能を保ちます。</p>
+              </article>
+              <article class="card">
+                <h3><span class="en">Power Conditioning</span><span class="ja">電力調整</span></h3>
+                <p class="en">Advanced power electronics clean and convert the harvested energy, so what the panel gathers arrives usable.</p>
+                <p class="ja">高度なパワーエレクトロニクスが、集めたエネルギーを整え変換し、使える形で届けます。</p>
+              </article>
+              <article class="card">
+                <h3><span class="en">Scalable Deployment</span><span class="ja">拡張可能な展開</span></h3>
+                <p class="en">Modular panels, designed to deploy within large constellations — one panel's design, repeated across a fleet.</p>
+                <p class="ja">大きなコンステレーションの中に展開できるよう設計されたモジュール式パネル。一つの設計を、艦隊全体に繰り返します。</p>
+              </article>
+              <article class="card">
+                <h3><span class="en">The AI Architecture</span><span class="ja">AIアーキテクチャ</span></h3>
+                <p class="en">An AI Processing Module works through a Hybrid Energy Management Core: adjusting angle, tuning MPPT adaptively, and controlling the flow of energy moment by moment.</p>
+                <p class="ja">AI処理モジュールがハイブリッドエネルギー管理コアを通して働きます。角度の調整、MPPTの適応的チューニング、そしてエネルギーの流れの瞬時制御です。</p>
+              </article>
+              <article class="card">
+                <h3><span class="en">Prediction &amp; Self-Healing</span><span class="ja">予測と自己修復</span></h3>
+                <p class="en">The design predicts orbit and workload to allocate power ahead of need, routes energy through batteries and capacitors, watches for faults, and heals what it can — predictive maintenance, drawn as a design.</p>
+                <p class="ja">この設計は軌道と負荷を予測して必要の前に電力を割り当て、バッテリーとキャパシタを通してエネルギーを送り、故障を見張り、可能なものを修復します。予測保全を、設計として描いたものです。</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ROOM 3 — THE ENERGY BRAIN -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">3</span>
+              <span class="room-name"><span class="en">The Energy Brain</span><span class="ja">エナジーブレイン</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <p class="en">Of the whole vision, this is the one piece that could be built small and real on Earth today — a ground prototype, from parts anyone can buy. The crew honors it in its own room: it is the seed of QTSP. It is still a design — not yet built — and this room says so plainly.</p>
+            <p class="ja">ビジョン全体の中で、今日、地球の上で小さく本物として作れるのはこの一点だけです。誰でも買える部品で作る地上プロトタイプ。クルーはこれを専用の部屋で讃えます。QTSPの種です。ただしこれはまだ設計であり、作られてはいません。この部屋はそれをはっきりと言います。</p>
+            <figure class="poster">
+              <img src="assets/img-03.jpg" alt="QTSP poster artwork: Prototype v1.0, the Energy Brain" data-alt-en="QTSP poster artwork: Prototype v1.0, the Energy Brain" data-alt-ja="QTSPポスター作品：プロトタイプ v1.0、エナジーブレイン" />
+            </figure>
+            <ol class="steps">
+              <li>
+                <span class="step-num">1</span>
+                <div class="step-text">
+                  <h3><span class="en">Solar Panel Array</span><span class="ja">ソーラーパネルアレイ</span></h3>
+                  <p class="en">Ordinary commercial panels are fine — the poster says so. Sunlight in, DC power out.</p>
+                  <p class="ja">通常の市販パネルで十分です。ポスター自身がそう言っています。太陽光が入り、直流電力が出ます。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div class="step-text">
+                  <h3><span class="en">MPPT Controller</span><span class="ja">MPPTコントローラー</span></h3>
+                  <p class="en">The tracker that keeps the panels at their strongest point as light changes, segment by segment where possible.</p>
+                  <p class="ja">光の変化に合わせてパネルを最も強い点に保ち続ける追跡装置。可能ならセグメントごとに。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div class="step-text">
+                  <h3><span class="en">Power Bus &amp; Distribution</span><span class="ja">パワーバスと配電</span></h3>
+                  <p class="en">Regulated DC rides one power bus, and the distribution unit sends it where it is needed.</p>
+                  <p class="ja">安定化された直流が一つのパワーバスを流れ、配電ユニットが必要な場所へ送ります。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">4</span>
+                <div class="step-text">
+                  <h3><span class="en">Battery Pack &amp; BMS</span><span class="ja">バッテリーパックとBMS</span></h3>
+                  <p class="en">Storage for the quiet hours, watched over by its battery management system.</p>
+                  <p class="ja">静かな時間のための蓄え。バッテリー管理システムが見守ります。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">5</span>
+                <div class="step-text">
+                  <h3><span class="en">Supercap Buffer</span><span class="ja">スーパーキャパシタバッファ</span></h3>
+                  <p class="en">A fast buffer for burst loads and sudden peaks — the sprinter beside the battery's marathon runner.</p>
+                  <p class="ja">突発的な負荷と急なピークのための速いバッファ。バッテリーという長距離走者の隣に立つ短距離走者です。</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">6</span>
+                <div class="step-text">
+                  <h3><span class="en">The Energy Brain v1.0</span><span class="ja">エナジーブレイン v1.0</span></h3>
+                  <p class="en">The QTSP Energy AI Controller: solar prediction, load prediction, storage optimization, power routing &amp; scheduling, and fault detection — one small brain conducting the whole flow.</p>
+                  <p class="ja">QTSPエネルギーAIコントローラー。太陽予測、負荷予測、蓄電最適化、電力ルーティングとスケジューリング、故障検出。一つの小さな頭脳が全体の流れを指揮します。</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- ROOM 4 — THE MESH -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">4</span>
+              <span class="room-name"><span class="en">The Mesh</span><span class="ja">メッシュ</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <p class="en">One satellite is a tool. Forty-eight, thinking together, are a mesh — the poster's vision of one distributed intelligence wrapped around the Earth.</p>
+            <p class="ja">衛星一基は道具です。四十八基が共に考えればメッシュとなります。地球を包む一つの分散インテリジェンスという、ポスターのビジョンです。</p>
+            <figure class="poster">
+              <img src="assets/img-04.jpg" alt="QTSP poster artwork: The Orbital Intelligence Mesh" data-alt-en="QTSP poster artwork: The Orbital Intelligence Mesh" data-alt-ja="QTSPポスター作品：軌道インテリジェンスメッシュ" />
+            </figure>
+            <figure class="poster">
+              <img src="assets/img-05.jpg" alt="QTSP poster artwork: Earth–Orbit–Space integrated network" data-alt-en="QTSP poster artwork: Earth–Orbit–Space integrated network" data-alt-ja="QTSPポスター作品：地球―軌道―宇宙の統合ネットワーク" />
+            </figure>
+            <div class="cards">
+              <article class="card">
+                <h3><span class="en">48 Satellites — One Intelligence</span><span class="ja">48基の衛星 ― 一つのインテリジェンス</span></h3>
+                <p class="en">The constellation as drawn: 48 satellites. The number is the concept's vision figure, not a count of anything built.</p>
+                <p class="ja">描かれたコンステレーションは48基。その数字はコンセプトのビジョンの数字であり、作られたものの数ではありません。</p>
+              </article>
+              <article class="card">
+                <h3><span class="en">AI Compute Nodes</span><span class="ja">AIコンピュートノード</span></h3>
+                <p class="en">Each satellite processes in orbit, instead of sending everything down raw.</p>
+                <p class="ja">各衛星が軌道上で処理を行い、すべてを生のまま地上へ送ることはしません。</p>
+              </article>
+              <article class="card">
+                <h3><span class="en">Optical Links</span><span class="ja">光リンク</span></h3>
+                <p class="en">High-speed laser communication between satellites — light carrying the conversation.</p>
+                <p class="ja">衛星同士の高速レーザー通信。光が会話を運びます。</p>
+              </article>
+              <article class="card">
+                <h3><span class="en">Global Coverage &amp; Relay</span><span class="ja">全地球カバーと中継</span></h3>
+                <p class="en">A planet-wide network with a low-latency downlink, relaying data to Earth; and beyond it, the wider drawing — Earth, Orbit, and Space joined, with compute infrastructure on the Moon.</p>
+                <p class="ja">低遅延のダウンリンクを持つ全地球ネットワークが、データを地球へ中継します。そしてその先には、地球・軌道・宇宙を結び、月に計算基盤を置く、より大きな絵があります。</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- ROOM 5 — THE COMPUTE ENGINE -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">5</span>
+              <span class="room-name"><span class="en">The Compute Engine</span><span class="ja">コンピュートエンジン</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <figure class="poster">
+              <img src="assets/img-06.jpg" alt="QTSP poster artwork: Hybrid Compute Engine" data-alt-en="QTSP poster artwork: Hybrid Compute Engine" data-alt-ja="QTSPポスター作品：ハイブリッドコンピュートエンジン" />
+            </figure>
+            <p class="en">At the mesh's heart, the Hybrid Compute Engine: AI algorithms — large language models, deep learning, large-scale AI models — running on electronic compute, and then handed to silicon photonics, where light itself moves the data. The poster promises three fruits: smarter — next-generation AI processors; faster — accelerated data movement; lower energy — efficient satellite compute. Those are the concept's claims, framed as claims. One line of the Founder's own doctrine lives here: in his Three Intelligences, Photonic is the intelligence of light — it carries swiftly. In QTSP, light is not only the messenger; it is the road.</p>
+            <p class="ja">メッシュの心臓部に、ハイブリッドコンピュートエンジンがあります。大規模言語モデル、深層学習、大規模AIモデルといったAIアルゴリズムが電子計算の上で走り、次にシリコンフォトニクスへ渡されます。そこでは光そのものがデータを運びます。ポスターは三つの実りを約束します。より賢く（次世代AIプロセッサ）、より速く（加速されたデータ移動）、より低いエネルギーで（効率的な衛星計算）。これらはコンセプトの主張であり、主張として示します。ここには創設者自身の教義の一行が生きています。彼の三つのインテリジェンスにおいて、フォトニックは光のインテリジェンスであり、速やかに運びます。QTSPにおいて光は、伝令であるだけでなく、道そのものです。</p>
+          </div>
+        </section>
+
+        <!-- ROOM 6 — THE DATA DRIVE -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">6</span>
+              <span class="room-name"><span class="en">The Data Drive</span><span class="ja">データドライブ</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <figure class="poster">
+              <img src="assets/img-07.jpg" alt="QTSP poster artwork: Data, the Hyper Intelligent AI Drive" data-alt-en="QTSP poster artwork: Data, the Hyper Intelligent AI Drive" data-alt-ja="QTSPポスター作品：QTSPデータ、ハイパーインテリジェントAIドライブ" />
+            </figure>
+            <p class="en">The QTSP Data Drive is drawn as a data center that flies: a satellite AI accelerator fed by high-speed photonic data links, carrying a neural accelerator, quantum photonics, distributed orbits, and resilient security. Its poster speaks in the largest numbers of the set — '100X AI POWER' and 'PETABIT DATA THROUGHPUT'. This edition repeats them only as what they are: the concept's vision claims, printed on its poster. Nothing has been measured, because nothing has been built.</p>
+            <p class="ja">QTSPデータドライブは、飛ぶデータセンターとして描かれています。高速フォトニックデータリンクに支えられた衛星AIアクセラレータであり、ニューラルアクセラレータ、量子フォトニクス、分散軌道、そして堅牢なセキュリティを備えます。そのポスターは、このセットで最大の数字を語ります。「100倍のAIパワー」「ペタビットのデータスループット」。この版はそれらを、その正体どおりにのみ繰り返します。コンセプトのビジョンの主張であり、ポスターに印刷されたものです。何も作られていないので、何も測定されていません。</p>
+          </div>
+        </section>
+
+        <!-- ROOM 7 — THE ROADMAP -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">7</span>
+              <span class="room-name"><span class="en">The Roadmap</span><span class="ja">ロードマップ</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <figure class="poster">
+              <img src="assets/img-08.jpg" alt="QTSP poster artwork: Roadmap to Global Orbital Intelligence Infrastructure" data-alt-en="QTSP poster artwork: Roadmap to Global Orbital Intelligence Infrastructure" data-alt-ja="QTSPポスター作品：全地球軌道インテリジェンス基盤へのロードマップ" />
+            </figure>
+            <p class="en">The poster's road, in four climbs: 1 · Compute — AI algorithms on electronic AI compute. 2 · Silicon Photonics — light takes over the carrying. 3 · The Orbital Intelligence Mesh — the satellites join as one. 4 · The Global Intelligence Network — Earth, Moon, and Mars in one network. A roadmap is a promise of direction, not a schedule of arrivals; the poster gives the direction, and this edition keeps it as direction.</p>
+            <p class="ja">ポスターの道は四つの登りです。1・計算 ― 電子AI計算の上のAIアルゴリズム。2・シリコンフォトニクス ― 光が運搬を引き継ぎます。3・軌道インテリジェンスメッシュ ― 衛星が一つに結ばれます。4・全地球インテリジェンスネットワーク ― 地球、月、火星が一つのネットワークに。ロードマップは到着の予定表ではなく、方向の約束です。ポスターは方向を示し、この版はそれを方向として保ちます。</p>
+          </div>
+        </section>
+
+        <!-- ROOM 8 — THE 2040 VISION -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">8</span>
+              <span class="room-name"><span class="en">The 2040 Vision</span><span class="ja">2040ビジョン</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <figure class="poster">
+              <img src="assets/img-09.jpg" alt="QTSP poster artwork: 2040 Vision, Earth, Moon, Mars" data-alt-en="QTSP poster artwork: 2040 Vision, Earth, Moon, Mars" data-alt-ja="QTSPポスター作品：2040ビジョン、地球、月、火星" />
+            </figure>
+            <p class="en">The far poster: QTSP 2040 — an Earth, Moon, Mars Intelligence Network. Lunar AI stations developing the Moon's data; an Earth orbital data cloud, globally distributed and coordinated; Martian AI hubs putting Mars data to work — an interplanetary network for distributed and connected AI intelligence. And the twin poster beside it keeps the vision's heart on Earth: its own words name the purpose — connecting emergency responders and rescue operations. The farthest drawing in the set still points home, to people in danger. That is the QUENNE signature.</p>
+            <p class="ja">最も遠いポスター。QTSP 2040 ― 地球・月・火星インテリジェンスネットワーク。月のデータを開発する月面AIステーション、全地球に分散し協調する地球軌道データクラウド、火星のデータを活用する火星AIハブ。分散し接続されたAIインテリジェンスのための惑星間ネットワークです。そして隣の双子ポスターは、ビジョンの心を地球に保ちます。その自身の言葉が目的を名指します。緊急対応者と救助活動をつなぐこと。このセットで最も遠い絵が、なお家を、危険の中の人々を指しています。それがQUENNEの署名です。</p>
+            <figure class="poster">
+              <img src="assets/img-10.jpg" alt="QTSP poster artwork: Space Economy Infrastructure Vision" data-alt-en="QTSP poster artwork: Space Economy Infrastructure Vision" data-alt-ja="QTSPポスター作品：宇宙経済インフラビジョン" />
+            </figure>
+          </div>
+        </section>
+
+        <!-- ROOM 9 — THE FULL POSTER GALLERY -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">9</span>
+              <span class="room-name"><span class="en">The Full Poster Gallery</span><span class="ja">ポスターギャラリー全集</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <p class="en">All ten posters, as artwork, in the order of the story they tell.</p>
+            <p class="ja">全10枚のポスターを、作品として、物語の順に。</p>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-11.jpg" alt="QTSP poster 1: Hybrid Solar Panel Technology" data-alt-en="QTSP poster 1: Hybrid Solar Panel Technology" data-alt-ja="QTSPポスター1：ハイブリッドソーラーパネル技術" />
+              <figcaption><span class="g-num">1</span><span class="en">QTSP Hybrid Solar Panel Technology — the cell.</span><span class="ja">QTSPハイブリッドソーラーパネル技術 ― セル。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-12.jpg" alt="QTSP poster 2: Hybrid Solar Panel AI Architecture" data-alt-en="QTSP poster 2: Hybrid Solar Panel AI Architecture" data-alt-ja="QTSPポスター2：ハイブリッドソーラーパネルAIアーキテクチャ" />
+              <figcaption><span class="g-num">2</span><span class="en">QTSP Hybrid Solar Panel AI Architecture — the panel's mind.</span><span class="ja">QTSPハイブリッドソーラーパネルAIアーキテクチャ ― パネルの頭脳。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-13.jpg" alt="QTSP poster 3: Prototype v1.0, the Energy Brain" data-alt-en="QTSP poster 3: Prototype v1.0, the Energy Brain" data-alt-ja="QTSPポスター3：プロトタイプ v1.0、エナジーブレイン" />
+              <figcaption><span class="g-num">3</span><span class="en">QTSP Prototype v1.0 — the Energy Brain, the buildable seed.</span><span class="ja">QTSPプロトタイプ v1.0 ― エナジーブレイン、作れる種。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-14.jpg" alt="QTSP poster 4: The Orbital Intelligence Mesh" data-alt-en="QTSP poster 4: The Orbital Intelligence Mesh" data-alt-ja="QTSPポスター4：軌道インテリジェンスメッシュ" />
+              <figcaption><span class="g-num">4</span><span class="en">QTSP: The Orbital Intelligence Mesh — 48 satellites, one intelligence.</span><span class="ja">QTSP：軌道インテリジェンスメッシュ ― 48基、一つのインテリジェンス。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-15.jpg" alt="QTSP poster 5: Earth–Orbit–Space" data-alt-en="QTSP poster 5: Earth–Orbit–Space" data-alt-ja="QTSPポスター5：地球―軌道―宇宙" />
+              <figcaption><span class="g-num">5</span><span class="en">Earth–Orbit–Space — the integrated network.</span><span class="ja">地球―軌道―宇宙 ― 統合ネットワーク。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-16.jpg" alt="QTSP poster 6: Hybrid Compute Engine" data-alt-en="QTSP poster 6: Hybrid Compute Engine" data-alt-ja="QTSPポスター6：ハイブリッドコンピュートエンジン" />
+              <figcaption><span class="g-num">6</span><span class="en">QTSP Hybrid Compute Engine — light does the carrying.</span><span class="ja">QTSPハイブリッドコンピュートエンジン ― 光が運ぶ。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-17.jpg" alt="QTSP poster 7: Roadmap to Global Orbital Intelligence Infrastructure" data-alt-en="QTSP poster 7: Roadmap to Global Orbital Intelligence Infrastructure" data-alt-ja="QTSPポスター7：全地球軌道インテリジェンス基盤へのロードマップ" />
+              <figcaption><span class="g-num">7</span><span class="en">Roadmap to Global Orbital Intelligence Infrastructure.</span><span class="ja">全地球軌道インテリジェンス基盤へのロードマップ。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-18.jpg" alt="QTSP poster 8: Data, the Hyper Intelligent AI Drive" data-alt-en="QTSP poster 8: Data, the Hyper Intelligent AI Drive" data-alt-ja="QTSPポスター8：QTSPデータ、ハイパーインテリジェントAIドライブ" />
+              <figcaption><span class="g-num">8</span><span class="en">QTSP Data — the Hyper Intelligent AI Drive.</span><span class="ja">QTSPデータ ― ハイパーインテリジェントAIドライブ。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-19.jpg" alt="QTSP poster 9: Space Economy Infrastructure Vision" data-alt-en="QTSP poster 9: Space Economy Infrastructure Vision" data-alt-ja="QTSPポスター9：宇宙経済インフラビジョン" />
+              <figcaption><span class="g-num">9</span><span class="en">QTSP Space Economy Infrastructure Vision — the twin.</span><span class="ja">QTSP宇宙経済インフラビジョン ― 双子の一枚。</span></figcaption>
+            </figure>
+            <figure class="poster">
+              <img loading="lazy" src="assets/img-20.jpg" alt="QTSP poster 10: 2040 Vision" data-alt-en="QTSP poster 10: 2040 Vision" data-alt-ja="QTSPポスター10：2040ビジョン" />
+              <figcaption><span class="g-num">10</span><span class="en">QTSP 2040 Vision — Earth, Moon, Mars.</span><span class="ja">QTSP 2040ビジョン ― 地球、月、火星。</span></figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- ROOM 10 — THE HONEST LEDGER -->
+        <section class="room">
+          <h2 class="room-title-wrap">
+            <button type="button" class="room-head" aria-expanded="false">
+              <span class="room-num">10</span>
+              <span class="room-name"><span class="en">The Honest Ledger</span><span class="ja">正直な台帳</span></span>
+              <span class="chev" aria-hidden="true">▾</span>
+            </button>
+          </h2>
+          <div class="room-body">
+            <div class="ledger-row">
+              <p class="en">What is real: multi-junction and perovskite solar cells, MPPT control, battery management, silicon photonics, and satellite constellations are real fields of work in the world. This edition describes them at concept level.</p>
+              <p class="ja">実在するもの：多接合セルとペロブスカイト太陽電池、MPPT制御、バッテリー管理、シリコンフォトニクス、衛星コンステレーションは、世界に実在する仕事の分野です。この版はそれらをコンセプトの水準で述べます。</p>
+            </div>
+            <div class="ledger-row">
+              <p class="en">What is study: this edition, and the whole QTSP system exactly as the posters draw it — a design study, honestly labelled.</p>
+              <p class="ja">研究であるもの：この版と、ポスターが描くQTSPシステム全体。設計研究であり、正直にそう表示します。</p>
+            </div>
+            <div class="ledger-row">
+              <p class="en">What does not exist: no QTSP satellite, no QTSP panel, no QTSP prototype has been built. No orbital mesh operates. No result of any kind has been measured.</p>
+              <p class="ja">存在しないもの：QTSPの衛星も、パネルも、試作品も、作られていません。軌道メッシュは稼働していません。いかなる結果も測定されていません。</p>
+            </div>
+            <div class="ledger-row">
+              <p class="en">The numbers: 48 satellites · 100× AI power · petabit throughput · the year 2040 — every one is the concept's own vision figure or design target from its posters.</p>
+              <p class="ja">数字について：48基の衛星、100倍のAIパワー、ペタビットのスループット、2040年。そのすべてが、ポスターにあるコンセプト自身のビジョンの数字、あるいは設計目標です。</p>
+            </div>
+            <div class="ledger-row">
+              <p class="en">The name: the posters never spell out what QTSP stands for, and this edition does not invent it. QTSP is the Founder's mark. Its meaning is the Founder's to teach.</p>
+              <p class="ja">名前について：ポスターはQTSPが何の略かを決して示さず、この版もそれを作りません。QTSPは創設者の印です。その意味を教えるのは創設者です。</p>
+            </div>
+          </div>
+        </section>
+
+      </main>
+
+      <footer class="site-foot">
+        <p class="en">QTSP is a concept design study. No QTSP hardware exists. © QUENNE Initiative — Founder: Nicolas E. Santiago</p>
+        <p class="ja">QTSPはコンセプト設計研究です。QTSPのハードウェアは存在しません。© QUENNE Initiative ― 創設者：Nicolas E. Santiago</p>
+        <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener">🛡️ SAFEWAY GUARDIAN</a>
+      </footer>
+
+    </div>
+
+    <script>
+      (function () {
+        /* ---------- Language toggle: one language at a time, saved ---------- */
+        function setLang(lang, save) {
+          document.documentElement.setAttribute('data-lang', lang);
+          document.documentElement.setAttribute('lang', lang === 'ja' ? 'ja' : 'en');
+          var be = document.getElementById('btn-en');
+          var bj = document.getElementById('btn-ja');
+          if (be) {
+            be.className = 'lang-btn' + (lang === 'en' ? ' active' : '');
+            be.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
+          }
+          if (bj) {
+            bj.className = 'lang-btn' + (lang === 'ja' ? ' active' : '');
+            bj.setAttribute('aria-pressed', lang === 'ja' ? 'true' : 'false');
+          }
+          var imgs = document.getElementsByTagName('img');
+          for (var i = 0; i < imgs.length; i++) {
+            var a = imgs[i].getAttribute(lang === 'ja' ? 'data-alt-ja' : 'data-alt-en');
+            if (a) { imgs[i].setAttribute('alt', a); }
+          }
+          if (save) {
+            try { localStorage.setItem('quenne-lang', lang); } catch (e) {}
+          }
+        }
+        var current = document.documentElement.getAttribute('data-lang') === 'ja' ? 'ja' : 'en';
+        setLang(current, false);
+        document.getElementById('btn-en').onclick = function () { setLang('en', true); };
+        document.getElementById('btn-ja').onclick = function () { setLang('ja', true); };
+
+        /* ---------- Folding rooms: one open at a time ---------- */
+        var heads = document.querySelectorAll('.room-head');
+        function closeRoom(room) {
+          room.className = room.className.replace(/\s*\bopen\b/g, '');
+          var h = room.querySelector('.room-head');
+          if (h) { h.setAttribute('aria-expanded', 'false'); }
+        }
+        function openRoom(room) {
+          if (!/\bopen\b/.test(room.className)) { room.className += ' open'; }
+          var h = room.querySelector('.room-head');
+          if (h) { h.setAttribute('aria-expanded', 'true'); }
+        }
+        for (var i = 0; i < heads.length; i++) {
+          heads[i].onclick = function () {
+            var room = this.parentNode.parentNode;
+            var wasOpen = /\bopen\b/.test(room.className);
+            var rooms = document.querySelectorAll('.room');
+            for (var j = 0; j < rooms.length; j++) { closeRoom(rooms[j]); }
+            if (!wasOpen) { openRoom(room); }
+          };
+        }
+      })();
+    </script>
+  </body>
+</html>
