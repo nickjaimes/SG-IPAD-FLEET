@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>Hybrid Architecture</title>
+    <style>
+      :root{
+        --navy:#0a1430;
+        --navy-2:#0e1c42;
+        --navy-3:#12234f;
+        --panel:#101f47;
+        --panel-2:#0c1838;
+        --gold:#e8b93c;
+        --gold-bright:#f5cf5e;
+        --gold-soft:#c9a227;
+        --ink:#eef1fa;
+        --ink-soft:#c3cde8;
+        --line:#2a3d75;
+        --yellow:#ffd21a;
+        --yellow-ink:#1a1400;
+      }
+      *{ box-sizing:border-box; }
+      html,body{ margin:0; padding:0; }
+      body{
+        background:var(--navy);
+        color:var(--ink);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",Meiryo,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        font-size:18px;
+        line-height:1.65;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-text-size-adjust:100%;
+      }
+      /* Language visibility: exactly one language at a time */
+      body.lang-en .t-jp{ display:none !important; }
+      body.lang-jp .t-en{ display:none !important; }
+
+      .wrap{ max-width:980px; margin:0 auto; padding:0 16px 40px; }
+
+      /* ---------- Header ---------- */
+      header.top{
+        background:var(--navy-2);
+        border-bottom:3px solid var(--gold);
+        padding:22px 16px 18px;
+        text-align:center;
+      }
+      header.top .wrap{ padding-bottom:0; }
+      h1.title{
+        margin:0 0 6px;
+        font-size:38px;
+        line-height:1.15;
+        letter-spacing:1px;
+        color:var(--gold-bright);
+        font-weight:800;
+      }
+      .tagline{
+        margin:0 0 16px;
+        font-size:19px;
+        color:var(--ink-soft);
+      }
+      .tagline b{ color:var(--gold); font-weight:700; }
+
+      .head-row{
+        display:block;
+        text-align:center;
+      }
+      .lang-toggle{
+        display:inline-block;
+        border:2px solid var(--gold-soft);
+        border-radius:999px;
+        overflow:hidden;
+        margin:0 6px 12px;
+        vertical-align:middle;
+        background:var(--navy-3);
+      }
+      .lang-toggle button{
+        appearance:none;
+        border:0;
+        background:transparent;
+        color:var(--ink-soft);
+        font-size:17px;
+        font-weight:700;
+        padding:12px 20px;
+        min-height:48px;
+        min-width:64px;
+        cursor:pointer;
+        font-family:inherit;
+      }
+      .lang-toggle button.active{
+        background:var(--gold);
+        color:#141002;
+      }
+      .guardian-pill{
+        display:inline-block;
+        vertical-align:middle;
+        background:var(--yellow);
+        color:var(--yellow-ink);
+        font-weight:800;
+        font-size:16px;
+        text-decoration:none;
+        border-radius:999px;
+        padding:12px 20px;
+        min-height:48px;
+        line-height:24px;
+        margin:0 6px 12px;
+        border:2px solid #b8960a;
+      }
+      .guardian-pill:active{ background:#e6bc00; }
+
+      /* ---------- Rooms ---------- */
+      main{ padding-top:20px; }
+      .room{
+        background:var(--panel-2);
+        border:1px solid var(--line);
+        border-radius:14px;
+        margin:0 0 16px;
+        overflow:hidden;
+      }
+      .room-head{
+        display:block;
+        width:100%;
+        appearance:none;
+        border:0;
+        background:var(--navy-3);
+        color:var(--gold-bright);
+        font-family:inherit;
+        font-size:22px;
+        font-weight:800;
+        letter-spacing:.5px;
+        text-align:left;
+        padding:18px 52px 18px 20px;
+        min-height:56px;
+        cursor:pointer;
+        position:relative;
+        line-height:1.3;
+      }
+      .room-head .chev{
+        position:absolute;
+        right:18px;
+        top:50%;
+        margin-top:-13px;
+        font-size:20px;
+        color:var(--gold);
+      }
+      .room-body{
+        padding:20px;
+        border-top:1px solid var(--line);
+      }
+      .room-body p{ margin:0 0 14px; font-size:18px; }
+      .room-body p:last-child{ margin-bottom:0; }
+
+      .banner{
+        background:var(--navy-3);
+        border:2px solid var(--gold-soft);
+        border-radius:12px;
+        padding:18px 20px;
+        font-size:19px;
+        line-height:1.7;
+        margin:0 0 16px;
+      }
+      .banner p{ margin:0; font-size:19px; }
+
+      /* ---------- Poster ---------- */
+      figure.poster{ margin:0; }
+      figure.poster img{
+        display:block;
+        width:100%;
+        height:auto;
+        border-radius:10px;
+        border:1px solid var(--line);
+      }
+      figcaption{
+        margin-top:12px;
+        font-size:17px;
+        color:var(--ink-soft);
+        text-align:center;
+      }
+
+      /* ---------- Cards ---------- */
+      .cards{ display:block; }
+      .card{
+        background:var(--panel);
+        border:1px solid var(--line);
+        border-top:4px solid var(--gold);
+        border-radius:12px;
+        padding:18px 20px;
+        margin:0 0 14px;
+      }
+      .card:last-child{ margin-bottom:0; }
+      .card h3{
+        margin:0 0 10px;
+        font-size:22px;
+        color:var(--gold-bright);
+        line-height:1.3;
+      }
+      .card .unit{
+        font-size:20px;
+        font-weight:700;
+        color:var(--ink);
+        margin:0 0 10px;
+      }
+      .card p{ font-size:18px; margin:0 0 10px; }
+      .card p:last-child{ margin-bottom:0; }
+      .lbl{
+        display:inline-block;
+        color:var(--gold);
+        font-weight:800;
+        font-size:15px;
+        letter-spacing:.5px;
+        margin-right:6px;
+      }
+      .limit{ color:#f0b8b8; }
+      .limit .lbl{ color:#e88a8a; }
+
+      @media (min-width:760px){
+        .cards{ overflow:hidden; }
+        .card.half{ float:left; width:49%; margin-right:2%; }
+        .card.half:nth-child(2n){ margin-right:0; }
+        .card.half:nth-child(3){ clear:left; }
+      }
+
+      /* ---------- Orchestration loop ---------- */
+      .loop{ text-align:center; margin:6px 0 16px; }
+      .step{
+        display:block;
+        background:var(--navy-3);
+        border:2px solid var(--gold-soft);
+        border-radius:12px;
+        padding:14px 16px;
+        font-size:20px;
+        font-weight:800;
+        color:var(--ink);
+        max-width:520px;
+        margin:0 auto;
+      }
+      .step .num{
+        display:inline-block;
+        background:var(--gold);
+        color:#141002;
+        border-radius:999px;
+        width:32px; height:32px;
+        line-height:32px;
+        font-size:17px;
+        margin-right:8px;
+        vertical-align:middle;
+      }
+      .arrow{
+        display:block;
+        font-size:26px;
+        color:var(--gold);
+        line-height:1.2;
+        margin:4px 0;
+      }
+      .back-note{
+        display:block;
+        font-size:17px;
+        color:var(--gold-bright);
+        font-weight:700;
+        margin-top:2px;
+      }
+
+      .closing-line{
+        margin:22px 0 4px;
+        text-align:center;
+        font-size:30px;
+        line-height:1.3;
+        font-weight:800;
+        letter-spacing:1px;
+        color:var(--gold-bright);
+      }
+
+      /* ---------- Ledger ---------- */
+      .ledger-block{ margin:0 0 20px; }
+      .ledger-block:last-child{ margin-bottom:0; }
+      .ledger-block h3{
+        margin:0 0 8px;
+        font-size:20px;
+        color:var(--gold-bright);
+        letter-spacing:.5px;
+      }
+      .ledger-block ul{
+        margin:0;
+        padding-left:24px;
+        font-size:18px;
+      }
+      .ledger-block li{ margin:0 0 6px; }
+
+      /* ---------- Footer ---------- */
+      footer.bottom{
+        border-top:3px solid var(--gold);
+        background:var(--navy-2);
+        padding:22px 16px 26px;
+        text-align:center;
+        margin-top:8px;
+      }
+      footer.bottom .fine{
+        margin:14px auto 0;
+        max-width:760px;
+        font-size:15px;
+        color:var(--ink-soft);
+        line-height:1.6;
+      }
+
+      @media (max-width:480px){
+        h1.title{ font-size:31px; }
+        .room-head{ font-size:20px; }
+        .closing-line{ font-size:25px; }
+        body{ font-size:17px; }
+      }
+      @media (min-width:1400px){
+        body{ font-size:20px; }
+        h1.title{ font-size:46px; }
+        .wrap{ max-width:1100px; }
+      }
+    </style>
+  </head>
+  <body class="lang-en">
+    <header class="top">
+      <div class="wrap">
+        <h1 class="title">HYBRID ARCHITECTURE</h1>
+        <p class="tagline">
+          <span class="t-en">Classical <b>+</b> Quantum <b>+</b> Photonic <b>+</b> Neuromorphic — harnessing each strength, eliminating each limitation.</span>
+          <span class="t-jp">古典 <b>＋</b> 量子 <b>＋</b> フォトニック <b>＋</b> ニューロモルフィック ― それぞれの強みを活かし、それぞれの限界を取り除く。</span>
+        </p>
+        <div class="head-row">
+          <span class="lang-toggle" role="group" aria-label="Language / 言語">
+            <button type="button" id="btn-en" class="active">EN</button><button type="button" id="btn-jp">日本語</button>
+          </span>
+          <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+        </div>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <main>
+
+        <!-- ROOM 1 : THE HONEST START -->
+        <section class="room" id="room-1">
+          <button type="button" class="room-head" aria-expanded="true">
+            <span class="t-en">1 · THE HONEST START</span><span class="t-jp">1 · 正直なはじまり</span>
+            <span class="chev" aria-hidden="true">▾</span>
+          </button>
+          <div class="room-body">
+            <div class="banner">
+              <p>
+                <span class="t-en">A design study built from the Founder's poster — found among his photos on December 19, 2026. The four kinds of computing in this room are real fields of research, described simply and truly. QUENNE has built no hybrid hardware; its own works named here are software design studies.</span>
+                <span class="t-jp">これは創設者のポスターをもとに作られたデザイン研究です ― 2026年12月19日、彼の写真の中から見つかりました。この部屋で紹介する4種類のコンピューティングは、どれも実在する研究分野であり、わかりやすく、正直に説明しています。QUENNEはハイブリッド・ハードウェアを作っていません。ここに名前の出てくるQUENNEの作品は、ソフトウェアのデザイン研究です。</span>
+              </p>
+            </div>
+            <p>
+              <span class="t-en">The poster's claim, in plain words: the next supercomputer era will not be one kind of machine, but four kinds working together — each doing what it does best.</span>
+              <span class="t-jp">ポスターの主張を、わかりやすい言葉で言います。次のスーパーコンピュータの時代は、1種類の機械ではなく、4種類の機械が一緒に働く時代です。それぞれが、自分のいちばん得意な仕事をします。</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- ROOM 2 : THE POSTER -->
+        <section class="room" id="room-2">
+          <button type="button" class="room-head" aria-expanded="false">
+            <span class="t-en">2 · THE POSTER</span><span class="t-jp">2 · ポスター</span>
+            <span class="chev" aria-hidden="true">▸</span>
+          </button>
+          <div class="room-body" hidden>
+            <figure class="poster">
+              <img src="assets/img-01.jpg" alt="The Founder's poster: Why Hybrid Architecture Will Define the Next Supercomputer Era — Classical, Quantum, Photonic and Neuromorphic computing compared, with the orchestration loop and the closing line, The future is not a single machine." />
+              <figcaption>
+                <span class="t-en">The Founder's poster, shown as artwork.</span>
+                <span class="t-jp">創設者のポスターを、作品としてそのまま掲載しています。</span>
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        <!-- ROOM 3 : THE FOUR PARADIGMS -->
+        <section class="room" id="room-3">
+          <button type="button" class="room-head" aria-expanded="false">
+            <span class="t-en">3 · THE FOUR PARADIGMS</span><span class="t-jp">3 · 4つのパラダイム</span>
+            <span class="chev" aria-hidden="true">▸</span>
+          </button>
+          <div class="room-body" hidden>
+            <div class="cards">
+
+              <div class="card half">
+                <h3><span class="t-en">CLASSICAL COMPUTING</span><span class="t-jp">古典コンピューティング</span></h3>
+                <p class="unit"><span class="t-en">Works in bits (0 / 1).</span><span class="t-jp">ビット（0 / 1）で働きます。</span></p>
+                <p><span class="t-en">Steady and exact; the conductor of the whole system; general-purpose work.</span><span class="t-jp">安定していて正確です。システム全体の指揮者であり、あらゆる仕事に使えます。</span></p>
+                <p><span class="lbl"><span class="t-en">BEST FOR</span><span class="t-jp">得意な仕事</span></span><span class="t-en">Data processing, control systems, the simulation backbone.</span><span class="t-jp">データ処理、制御システム、シミュレーションの土台。</span></p>
+              </div>
+
+              <div class="card half">
+                <h3><span class="t-en">QUANTUM COMPUTING</span><span class="t-jp">量子コンピューティング</span></h3>
+                <p class="unit"><span class="t-en">Works in qubits.</span><span class="t-jp">量子ビット（キュービット）で働きます。</span></p>
+                <p><span class="t-en">Holds many possibilities at once (superposition) and links them (entanglement).</span><span class="t-jp">多くの可能性を同時に持ち（重ね合わせ）、それらをつなぐこと（もつれ）ができます。</span></p>
+                <p><span class="lbl"><span class="t-en">BEST FOR</span><span class="t-jp">得意な仕事</span></span><span class="t-en">Complex optimization, simulating molecules.</span><span class="t-jp">複雑な最適化、分子のシミュレーション。</span></p>
+                <p class="limit"><span class="lbl"><span class="t-en">HONEST LIMIT</span><span class="t-jp">正直な限界</span></span><span class="t-en">Today the hardware is fragile, the uses are specialized, and it is hard to scale.</span><span class="t-jp">今日の時点では、ハードウェアは壊れやすく、用途は限られていて、大きくするのが難しいことです。</span></p>
+              </div>
+
+              <div class="card half">
+                <h3><span class="t-en">PHOTONIC COMPUTING</span><span class="t-jp">フォトニック・コンピューティング</span></h3>
+                <p class="unit"><span class="t-en">Works in photons — light itself.</span><span class="t-jp">光子（フォトン）― 光そのもので働きます。</span></p>
+                <p><span class="t-en">Ultra-fast at matrix mathematics; speeds up AI; runs cool, with low heat.</span><span class="t-jp">行列計算が超高速です。AIを速くし、熱が少なく、冷たく動きます。</span></p>
+                <p><span class="lbl"><span class="t-en">BEST FOR</span><span class="t-jp">得意な仕事</span></span><span class="t-en">Optimization, drug discovery, advanced cryptography.</span><span class="t-jp">最適化、創薬（薬の発見）、高度な暗号技術。</span></p>
+              </div>
+
+              <div class="card half">
+                <h3><span class="t-en">NEUROMORPHIC COMPUTING</span><span class="t-jp">ニューロモルフィック・コンピューティング</span></h3>
+                <p class="unit"><span class="t-en">Works in spiking neurons, like a brain.</span><span class="t-jp">脳のようなスパイキング・ニューロンで働きます。</span></p>
+                <p><span class="t-en">Wakes only when an event happens; learns and adapts; thinks on very little power.</span><span class="t-jp">出来事が起きたときだけ目覚めます。学び、適応し、とても少ない電力で考えます。</span></p>
+                <p><span class="lbl"><span class="t-en">BEST FOR</span><span class="t-jp">得意な仕事</span></span><span class="t-en">Neural networks, fast AI inference, efficient data centers.</span><span class="t-jp">ニューラルネットワーク、高速なAI推論、効率のよいデータセンター。</span></p>
+              </div>
+
+            </div>
+          </div>
+        </section>
+
+        <!-- ROOM 4 : THE SHIFT — ORCHESTRATION -->
+        <section class="room" id="room-4">
+          <button type="button" class="room-head" aria-expanded="false">
+            <span class="t-en">4 · THE SHIFT — ORCHESTRATION</span><span class="t-jp">4 · 変化 ― オーケストレーション</span>
+            <span class="chev" aria-hidden="true">▸</span>
+          </button>
+          <div class="room-body" hidden>
+            <div class="loop">
+              <span class="step"><span class="num">1</span><span class="t-en">Classical Control</span><span class="t-jp">古典による制御</span></span>
+              <span class="arrow" aria-hidden="true">↓</span>
+              <span class="step"><span class="num">2</span><span class="t-en">Quantum Optimize</span><span class="t-jp">量子による最適化</span></span>
+              <span class="arrow" aria-hidden="true">↓</span>
+              <span class="step"><span class="num">3</span><span class="t-en">Photonic AI Acceleration</span><span class="t-jp">フォトニックによるAI加速</span></span>
+              <span class="arrow" aria-hidden="true">↓</span>
+              <span class="step"><span class="num">4</span><span class="t-en">Neuromorphic Memory</span><span class="t-jp">ニューロモルフィック・メモリ</span></span>
+              <span class="arrow" aria-hidden="true">↩</span>
+              <span class="back-note"><span class="t-en">…and back to the start.</span><span class="t-jp">…そして最初に戻ります。</span></span>
+            </div>
+            <p>
+              <span class="t-en">No single architecture dominates. Orchestration unlocks synergy — each job is handed to the machine that does it best, and the four cover each other's limits.</span>
+              <span class="t-jp">どれか1つの方式がすべてを支配するわけではありません。オーケストレーション（連携）が相乗効果を引き出します。それぞれの仕事は、それをいちばん得意とする機械に渡され、4つがお互いの限界を補い合います。</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- ROOM 5 : WHY HYBRID WINS -->
+        <section class="room" id="room-5">
+          <button type="button" class="room-head" aria-expanded="false">
+            <span class="t-en">5 · WHY HYBRID WINS</span><span class="t-jp">5 · ハイブリッドが勝つ理由</span>
+            <span class="chev" aria-hidden="true">▸</span>
+          </button>
+          <div class="room-body" hidden>
+            <div class="cards">
+              <div class="card half">
+                <h3><span class="t-en">Performance per Watt</span><span class="t-jp">ワットあたりの性能</span></h3>
+                <p><span class="t-en">Hybrid squeezes the most work out of every unit of energy.</span><span class="t-jp">ハイブリッドは、エネルギーの単位ごとに最大の仕事を引き出します。</span></p>
+              </div>
+              <div class="card half">
+                <h3><span class="t-en">Task Specialization</span><span class="t-jp">仕事の専門分化</span></h3>
+                <p><span class="t-en">Each workload is routed to the hardware that fits it.</span><span class="t-jp">それぞれの仕事は、それに合ったハードウェアへ送られます。</span></p>
+              </div>
+              <div class="card half">
+                <h3><span class="t-en">Scalable Intelligence</span><span class="t-jp">拡張できる知能</span></h3>
+                <p><span class="t-en">From small lab systems to planetary simulations.</span><span class="t-jp">小さな研究室のシステムから、惑星規模のシミュレーションまで。</span></p>
+              </div>
+              <div class="card half">
+                <h3><span class="t-en">Resilience &amp; Redundancy</span><span class="t-jp">回復力と冗長性</span></h3>
+                <p><span class="t-en">Many layers mean no single point of failure.</span><span class="t-jp">層が多いので、1か所の故障で全体が止まることがありません。</span></p>
+              </div>
+            </div>
+            <p class="closing-line">
+              <span class="t-en">THE FUTURE IS NOT A SINGLE MACHINE.</span>
+              <span class="t-jp">未来は、1台の機械ではない。</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- ROOM 6 : THE QUENNE KINSHIP -->
+        <section class="room" id="room-6">
+          <button type="button" class="room-head" aria-expanded="false">
+            <span class="t-en">6 · THE QUENNE KINSHIP</span><span class="t-jp">6 · QUENNEとのつながり</span>
+            <span class="chev" aria-hidden="true">▸</span>
+          </button>
+          <div class="room-body" hidden>
+            <p>
+              <span class="t-en">This poster was drawn outside QUENNE — and it walks the same road the Founder drew. QUENNE's THREE INTELLIGENCES stand beneath every project in the fleet: BINARY, the classical intelligence of exactness — one question, one true answer. QUANTUM, the intelligence of possibilities — many roads held at once, the best path chosen. PHOTONIC, the intelligence of light — the message carried swiftly. The fourth way on the poster, the neuromorphic, runs through the fleet too: NEUROMORPHIC SYSTEM FABRIC (№ 130) and the University's Neuromorphic Family. And TRI-CORE OS (№ 115) is the Founder's own built study of three of these four ways working as one — a software design study, honestly named. Two maps, drawn in different places, of the same country.</span>
+              <span class="t-jp">このポスターはQUENNEの外で描かれました ― それでも、創設者が描いた道と同じ道を歩んでいます。QUENNEの3つの知性（THREE INTELLIGENCES）は、フリートのすべてのプロジェクトの下に立っています。バイナリ（BINARY）は、正確さの古典的な知性 ― 1つの問いに、1つの真実の答え。クォンタム（QUANTUM）は、可能性の知性 ― 多くの道を同時に持ち、最良の道を選ぶ。フォトニック（PHOTONIC）は、光の知性 ― メッセージを速く運ぶ。ポスターの4つ目の道、ニューロモルフィックも、フリートの中を流れています。NEUROMORPHIC SYSTEM FABRIC（№ 130）と、大学のニューロモルフィック・ファミリーです。そしてTRI-CORE OS（№ 115）は、この4つの道のうち3つが1つとして働く姿を、創設者自身が作った研究です ― ソフトウェアのデザイン研究であり、正直にそう名乗っています。違う場所で描かれた2つの地図が、同じ国を描いているのです。</span>
+            </p>
+          </div>
+        </section>
+
+        <!-- ROOM 7 : THE HONEST LEDGER -->
+        <section class="room" id="room-7">
+          <button type="button" class="room-head" aria-expanded="false">
+            <span class="t-en">7 · THE HONEST LEDGER</span><span class="t-jp">7 · 正直な台帳</span>
+            <span class="chev" aria-hidden="true">▸</span>
+          </button>
+          <div class="room-body" hidden>
+            <div class="ledger-block">
+              <h3><span class="t-en">WHAT IS REAL</span><span class="t-jp">実在するもの</span></h3>
+              <ul>
+                <li><span class="t-en">The four paradigms are real research fields, described here at concept level.</span><span class="t-jp">4つのパラダイムは実在する研究分野であり、ここでは概念のレベルで説明しています。</span></li>
+              </ul>
+            </div>
+            <div class="ledger-block">
+              <h3><span class="t-en">WHAT IS STUDY</span><span class="t-jp">デザイン研究であるもの</span></h3>
+              <ul>
+                <li><span class="t-en">This edition, TRI-CORE OS, and the fleet's neuromorphic editions are software design studies and concept pages.</span><span class="t-jp">この版、TRI-CORE OS、そしてフリートのニューロモルフィック版は、ソフトウェアのデザイン研究と概念ページです。</span></li>
+              </ul>
+            </div>
+            <div class="ledger-block">
+              <h3><span class="t-en">WHAT DOES NOT EXIST</span><span class="t-jp">存在しないもの</span></h3>
+              <ul>
+                <li><span class="t-en">No QUENNE hybrid hardware, no QUENNE supercomputer, no benchmark or test stands behind this page — nothing here claims otherwise.</span><span class="t-jp">QUENNEのハイブリッド・ハードウェアは存在しません。QUENNEのスーパーコンピュータも存在しません。このページの後ろにベンチマークやテストはありません ― ここにある何も、それ以外のことを主張していません。</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+
+    <footer class="bottom">
+      <a class="guardian-pill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/">🛡️ SAFEWAY GUARDIAN</a>
+      <p class="fine">
+        <span class="t-en">HYBRID ARCHITECTURE — a design study from the Founder's poster · QUENNE Initiative</span>
+        <span class="t-jp">HYBRID ARCHITECTURE ― 創設者のポスターから生まれたデザイン研究 · QUENNE Initiative</span>
+      </p>
+    </footer>
+
+    <script>
+      (function () {
+        var KEY = 'quenne-lang';
+
+        function getLang() {
+          var v = null;
+          try { v = window.localStorage.getItem(KEY); } catch (e) { v = null; }
+          return (v === 'jp') ? 'jp' : 'en';
+        }
+        function setLang(lang) {
+          document.body.className = (lang === 'jp') ? 'lang-jp' : 'lang-en';
+          document.documentElement.lang = (lang === 'jp') ? 'ja' : 'en';
+          var be = document.getElementById('btn-en');
+          var bj = document.getElementById('btn-jp');
+          if (be) { be.className = (lang === 'en') ? 'active' : ''; }
+          if (bj) { bj.className = (lang === 'jp') ? 'active' : ''; }
+          try { window.localStorage.setItem(KEY, lang); } catch (e) {}
+        }
+
+        var be = document.getElementById('btn-en');
+        var bj = document.getElementById('btn-jp');
+        if (be) { be.onclick = function () { setLang('en'); }; }
+        if (bj) { bj.onclick = function () { setLang('jp'); }; }
+        setLang(getLang());
+
+        /* Folding rooms: one open at a time */
+        var heads = [];
+        var rooms = document.getElementsByClassName('room');
+        var i, j;
+        for (i = 0; i < rooms.length; i++) {
+          var h = rooms[i].getElementsByClassName('room-head')[0];
+          if (h) { heads.push(h); }
+        }
+        function setRoom(head, open) {
+          var body = head.parentNode.getElementsByClassName('room-body')[0];
+          var chev = head.getElementsByClassName('chev')[0];
+          if (body) { body.hidden = !open; }
+          head.setAttribute('aria-expanded', open ? 'true' : 'false');
+          if (chev) { chev.innerHTML = open ? '▾' : '▸'; }
+        }
+        for (i = 0; i < heads.length; i++) {
+          (function (head) {
+            head.onclick = function () {
+              var isOpen = head.getAttribute('aria-expanded') === 'true';
+              for (var k = 0; k < heads.length; k++) { setRoom(heads[k], false); }
+              if (!isOpen) { setRoom(head, true); }
+            };
+          })(heads[i]);
+        }
+      })();
+    </script>
+  </body>
+</html>
