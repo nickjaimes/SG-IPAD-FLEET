@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>SG FOG HARVEST</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: #0a1128;
+        color: #e9edfa;
+        font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+        font-size: 20px;
+        line-height: 1.55;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        overflow-x: hidden;
+      }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 18px 14px 30px 14px; }
+
+      /* ---------- Header ---------- */
+      header.top { text-align: center; padding: 14px 4px 20px 4px; }
+      h1.title {
+        color: #f2c14e;
+        font-size: 44px;
+        line-height: 1.15;
+        margin: 6px 0 8px 0;
+        letter-spacing: 1px;
+      }
+      .motto { color: #cdd7f5; font-size: 22px; margin: 0 0 18px 0; }
+      .langrow { margin: 0 0 16px 0; }
+      .langbtn {
+        min-height: 48px;
+        min-width: 120px;
+        padding: 10px 22px;
+        margin: 0 5px;
+        font-size: 20px;
+        font-weight: bold;
+        color: #e9edfa;
+        background: #16224d;
+        border: 2px solid #3a4f8f;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .langbtn.sel { background: #f2c14e; color: #0a1128; border-color: #f2c14e; }
+      .guardian {
+        display: inline-block;
+        min-height: 44px;
+        padding: 11px 22px;
+        background: #ffd21f;
+        color: #0a1128;
+        font-size: 19px;
+        font-weight: bold;
+        text-decoration: none;
+        border-radius: 999px;
+        border: 2px solid #b8860b;
+      }
+
+      /* ---------- Rooms ---------- */
+      .room { margin: 0 0 14px 0; }
+      .room-head {
+        display: block;
+        width: 100%;
+        min-height: 60px;
+        padding: 15px 16px;
+        text-align: left;
+        font-size: 24px;
+        font-weight: bold;
+        color: #f2c14e;
+        background: #16224d;
+        border: 2px solid #2e4076;
+        border-radius: 14px;
+        cursor: pointer;
+      }
+      .room-head .rnum { color: #8fa5dd; font-size: 19px; margin-right: 8px; }
+      .room-head .arrow { float: right; color: #8fa5dd; font-size: 22px; }
+      .room-body {
+        display: none;
+        background: #0d1734;
+        border: 2px solid #2e4076;
+        border-top: none;
+        border-radius: 0 0 14px 14px;
+        padding: 18px 16px 8px 16px;
+        margin-top: -8px;
+      }
+      .room.open .room-body { display: block; }
+      .room.open .room-head { border-radius: 14px 14px 0 0; }
+      .room-body p { margin: 0 0 16px 0; }
+      .room-body ul { margin: 0 0 16px 0; padding-left: 26px; }
+      .room-body li { margin: 0 0 14px 0; }
+
+      .poster {
+        display: block;
+        width: 100%;
+        max-width: 620px;
+        height: auto;
+        margin: 4px auto 18px auto;
+        border: 3px solid #f2c14e;
+        border-radius: 12px;
+      }
+
+      /* ---------- Story pictures ---------- */
+      .picblock { margin: 0 0 24px 0; }
+      .storypic {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 3px solid #f2c14e;
+        border-radius: 12px;
+      }
+      .piccap {
+        font-size: 23px;
+        font-weight: bold;
+        line-height: 1.5;
+        color: #e9edfa;
+        margin: 12px 2px 0 2px;
+      }
+      .idea .piccap { font-size: 21px; }
+
+      .banner {
+        border: 3px solid #f2c14e;
+        background: #18264f;
+        border-radius: 12px;
+        padding: 16px;
+        margin: 0 0 18px 0;
+        font-weight: bold;
+      }
+      .goldcard {
+        border: 3px solid #f2c14e;
+        background: #1a2a55;
+        border-radius: 12px;
+        padding: 16px;
+        margin: 0 0 18px 0;
+      }
+      .step {
+        background: #131f45;
+        border: 2px solid #33509e;
+        border-radius: 12px;
+        padding: 14px 16px;
+        margin: 0 0 12px 0;
+      }
+      .step p { margin: 0; }
+      .closing { font-weight: bold; color: #f2c14e; font-size: 22px; }
+
+      .warning {
+        border: 3px solid #e05252;
+        background: #43182a;
+        color: #ffd9a8;
+        border-radius: 12px;
+        padding: 18px 16px;
+        margin: 0 0 18px 0;
+        font-size: 26px;
+        font-weight: bold;
+        line-height: 1.45;
+      }
+
+      /* ---------- Idea cards (jewel tones) ---------- */
+      .idea { border-radius: 12px; padding: 16px; margin: 0 0 14px 0; border: 2px solid #888; }
+      .idea h3 { margin: 0 0 8px 0; font-size: 23px; }
+      .idea p { margin: 0; }
+      .idea-a { background: #0e2e3d; border-color: #2e7ea6; } .idea-a h3 { color: #7fd4f7; }
+      .idea-b { background: #2e2145; border-color: #7a5fc0; } .idea-b h3 { color: #c4aef2; }
+      .idea-c { background: #123526; border-color: #3f9e63; } .idea-c h3 { color: #8fe3ae; }
+      .idea-d { background: #3d2c10; border-color: #c99a2e; } .idea-d h3 { color: #f2c14e; }
+      .idea-e { background: #10333a; border-color: #2ea6a0; } .idea-e h3 { color: #8fe8e0; }
+      .idea-f { background: #3d1626; border-color: #c0507e; } .idea-f h3 { color: #f7a8c8; }
+      .standing { font-weight: bold; color: #cdd7f5; }
+
+      /* ---------- Estimator ---------- */
+      .estlabel { font-weight: bold; color: #f2c14e; font-size: 22px; margin: 18px 0 10px 0; }
+      .btnrow { margin: 0 0 6px 0; }
+      .pick {
+        min-height: 52px;
+        min-width: 76px;
+        padding: 10px 14px;
+        margin: 0 6px 10px 0;
+        font-size: 21px;
+        color: #e9edfa;
+        background: #1b2a5e;
+        border: 2px solid #3a4f8f;
+        border-radius: 12px;
+        cursor: pointer;
+      }
+      .pick.sel { background: #f2c14e; color: #0a1128; border-color: #f2c14e; font-weight: bold; }
+      .answer {
+        border: 3px solid #f2c14e;
+        background: #18264f;
+        border-radius: 12px;
+        padding: 18px 16px;
+        margin: 14px 0 18px 0;
+        font-size: 25px;
+        font-weight: bold;
+        line-height: 1.5;
+      }
+      .eststand { font-weight: bold; color: #f2c14e; font-size: 22px; }
+      .privacy { color: #aebadd; font-size: 18px; }
+
+      /* ---------- Footer ---------- */
+      footer.bottom { text-align: center; padding: 22px 10px 10px 10px; }
+      .footline { color: #cdd7f5; font-size: 19px; margin: 0 0 16px 0; }
+
+      @media (max-width: 480px) {
+        body { font-size: 19px; }
+        h1.title { font-size: 36px; }
+        .motto { font-size: 20px; }
+        .room-head { font-size: 21px; }
+        .warning { font-size: 23px; }
+        .answer { font-size: 22px; }
+        .pick { min-width: 64px; font-size: 19px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="top">
+        <h1 class="title" data-i18n="title">SG FOG HARVEST</h1>
+        <p class="motto" data-i18n="motto">Water from the clouds, carried by gravity alone.</p>
+        <div class="langrow">
+          <button type="button" class="langbtn" id="btnEn">ENGLISH</button>
+          <button type="button" class="langbtn" id="btnJp">日本語</button>
+        </div>
+        <a class="guardian" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" data-i18n="guardian">🛡 SAFEWAY GUARDIAN</a>
+      </header>
+
+      <!-- ROOM 1 -->
+      <div class="room open" id="room1">
+        <button type="button" class="room-head"><span class="rnum">1</span><span data-i18n="r1t">THE HONEST START</span><span class="arrow">▾</span></button>
+        <div class="room-body">
+          <img class="poster" src="assets/img-01.jpg" width="859" height="1540" data-i18n-alt="posterAlt" alt="Illustrated poster of the fog harvest hillside system: fog catcher meshes on posts, a gutter and pipe, an underground cistern, a sink station, and crop furrows." />
+          <p data-i18n="r1p1">This edition studies a hillside system that gathers water out of moving fog. It is drawn from a poster the Founder found and presented on December 20, 2026, with his order: build it — and add ideas, concepts, and innovations to make it more useful.</p>
+          <p data-i18n="r1p2">Fog collection is a real, proven technology. Working systems stand in Chile, Morocco, Nepal, and other dry highlands, giving water to villages where rain is scarce and the clouds walk low.</p>
+          <div class="banner" data-i18n="r1banner">QUENNE has built no fog system, and nothing here is a product. This page is a design study: the poster's own system first, then the crew's added ideas in their own labelled rooms.</div>
+        </div>
+      </div>
+
+      <!-- ROOM 1B — THE STORY IN PICTURES -->
+      <div class="room" id="roomPics">
+        <button type="button" class="room-head"><span class="rnum">1B</span><span data-i18n="rPicT">THE STORY IN PICTURES</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <p data-i18n="rPicIntro">Four pictures. The whole story. If you read nothing else, look here — the pictures teach by themselves.</p>
+          <div class="picblock">
+            <img class="storypic" src="assets/img-02.jpg" width="860" height="645" data-i18n-alt="pic1alt" alt="Painted picture: a fine mesh net stretched between two posts on a foggy green hillside, with droplets dripping into a gutter below." />
+            <p class="piccap" data-i18n="pic1cap">STEP 1 — THE NET CATCHES THE CLOUD. Fog blows through the fine net. Tiny drops gather, grow heavy, and drip down.</p>
+          </div>
+          <div class="picblock">
+            <img class="storypic" src="assets/img-03.jpg" width="666" height="1200" data-i18n-alt="pic2alt" alt="Painted picture: water running from a gutter into a pipe that carries it down a green hillside." />
+            <p class="piccap" data-i18n="pic2cap">STEP 2 — THE WATER RUNS DOWNHILL. The drops meet in the gutter and flow into the pipe. The pipe carries them down the hill — no pump; the hill does the work.</p>
+          </div>
+          <div class="picblock">
+            <img class="storypic" src="assets/img-04.jpg" width="666" height="1200" data-i18n-alt="pic3alt" alt="Painted picture: an underground cistern cutaway — water resting in a dark tank with gravel at the bottom and a tight lid on top." />
+            <p class="piccap" data-i18n="pic3cap">STEP 3 — THE TANK UNDER THE GROUND KEEPS IT. The water rests in the dark, cool cistern — gravel at the bottom, a tight lid on top, safe from the sun.</p>
+          </div>
+          <div class="picblock">
+            <img class="storypic" src="assets/img-05.jpg" width="666" height="1200" data-i18n-alt="pic4alt" alt="Painted picture: a tap filling buckets beside green garden rows, fed by gravity from the hillside tank." />
+            <p class="piccap" data-i18n="pic4cap">STEP 4 — GRAVITY GIVES IT TO THE HOME AND THE GARDEN. Open the tap and the water comes by itself — for the buckets, and for the green rows.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROOM 2 -->
+      <div class="room" id="room2">
+        <button type="button" class="room-head"><span class="rnum">2</span><span data-i18n="r2t">HOW IT WORKS</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <p data-i18n="r2intro">The poster's own system, in five plain steps:</p>
+          <div class="step"><p data-i18n="r2s1">1 · THE MESH — Fine mesh stands across the fog wind. Fog is tiny water droplets riding the wind; the mesh stands in their road.</p></div>
+          <div class="step"><p data-i18n="r2s2">2 · THE GUTTER — Droplets strike the mesh, join into bigger drops, and run down into the gutter below.</p></div>
+          <div class="step"><p data-i18n="r2s3">3 · THE PIPE — A pipe carries the water downhill. Gravity does all the work.</p></div>
+          <div class="step"><p data-i18n="r2s4">4 · THE CISTERN — Underground, the cistern stores the water, cool and dark, over its gravel bed.</p></div>
+          <div class="step"><p data-i18n="r2s5">5 · THE TAP &amp; THE GARDEN — From the cistern, gravity alone delivers: to the home tap station, and out to the crop rows.</p></div>
+          <p class="closing" data-i18n="r2close">The poster's own name for it: an AUTONOMOUS GRAVITY SYSTEM. No pump. No electricity. No fuel.</p>
+        </div>
+      </div>
+
+      <!-- ROOM 3 -->
+      <div class="room" id="room3">
+        <button type="button" class="room-head"><span class="rnum">3</span><span data-i18n="r3t">THE MESH</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <p data-i18n="r3p1">The catcher is a fine double-layer net — of the same family as shade cloth — stretched tight between strong posts and turned square into the fog wind, like a sail that catches water instead of pushing a boat.</p>
+          <p data-i18n="r3p2">Two layers catch more than one: droplets gather on both nets, join, grow heavy, and fall to the gutter.</p>
+          <div class="goldcard" data-i18n="r3yield">THE HONEST YIELD — Real collectors in good fog sites commonly gather a few litres per square metre of mesh on a foggy day. Published reports from strong sites run roughly 2–10 litres per m² per foggy day. Weak fog gives far less — some days, nothing at all.</div>
+          <p data-i18n="r3p3">Yield depends on the fog, the wind, the height, and the season. No honest number can be promised for a hill nobody has measured. The true first step is a small test mesh, watched for a whole season.</p>
+        </div>
+      </div>
+
+      <!-- ROOM 4 -->
+      <div class="room" id="room4">
+        <button type="button" class="room-head"><span class="rnum">4</span><span data-i18n="r4t">STORAGE &amp; SAFETY</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <p data-i18n="r4p1">Buried storage stays cool and dark. A tight lid keeps algae, mosquitoes, and dirt out of the water.</p>
+          <p data-i18n="r4p2">The poster's gravel bed rests at the cistern's floor. A leaf screen where the gutter meets the pipe stops leaves and grit; and the first flow of a run — which can carry the mesh's dust — is let to wash away or settle before the drinking store.</p>
+          <div class="picblock">
+            <img class="storypic" src="assets/img-06.jpg" width="666" height="1200" data-i18n-alt="r4alt" alt="Painted picture: an underground cistern cutaway — water resting in a dark tank with gravel at the bottom and a tight lid on top." />
+            <p class="piccap" data-i18n="r4cap">Under the ground, the water waits — cool, dark, and covered.</p>
+          </div>
+          <div class="warning" data-i18n="r4warn">FOG WATER IS NOT AUTOMATICALLY DRINKING WATER. Dust, droppings, and microbes can ride along. For drinking: filter it, and disinfect it or boil it, following your local health guidance. This page teaches — it does not certify any water safe.</div>
+          <p data-i18n="r4p3">Keep the lid closed. Clean the mesh and the screens on a regular round, the way you would sweep a yard.</p>
+        </div>
+      </div>
+
+      <!-- ROOM 5 -->
+      <div class="room" id="room5">
+        <button type="button" class="room-head"><span class="rnum">5</span><span data-i18n="r5t">THE GARDEN LINE</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <p data-i18n="r5p1">From the cistern, gravity feeds two mouths: the home tap station — a sink and buckets, as the poster draws — and the garden line.</p>
+          <p data-i18n="r5p2">In the garden, water runs in furrows between the rows, as drawn — or through drip lines that give each plant its share slowly and waste less.</p>
+          <p data-i18n="r5p3">Water early in the morning, before the sun takes its share. Cover the soil with mulch — straw, leaves, cut grass — and the water stays in the ground longer.</p>
+          <p data-i18n="r5p4">The garden drinks stored fog as it comes. The house drinks only treated fog. Keep the two uses honestly apart.</p>
+        </div>
+      </div>
+
+      <!-- ROOM 6 -->
+      <div class="room" id="room6">
+        <button type="button" class="room-head"><span class="rnum">6</span><span data-i18n="r6t">CREW IDEA ROOMS</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <p class="standing" data-i18n="r6label">Added by the crew, on the Founder's order — ideas beside the poster's system. None has been built or tested by QUENNE; each stands or falls on a real hill, measured honestly.</p>
+          <div class="idea idea-a">
+            <div class="picblock">
+              <img class="storypic" src="assets/img-07.jpg" width="666" height="1200" data-i18n-alt="r6aalt" alt="Painted picture: the fog frame catching rain as well as fog, the gutter running full." />
+              <p class="piccap" data-i18n="r6acap">Rainy days are harvest days too. The same frame catches the rain, and the gutter runs full.</p>
+            </div>
+            <h3 data-i18n="r6aT">FOG + RAIN COMBO</h3>
+            <p data-i18n="r6a">One frame, two harvests. In the wet season, spread a rain sheet on the same frame and let storm rain shed into the same gutter and pipe, while the mesh rests in its storm position below.</p>
+          </div>
+          <div class="idea idea-b">
+            <div class="picblock">
+              <img class="storypic" src="assets/img-08.jpg" width="666" height="1200" data-i18n-alt="r6balt" alt="Painted picture: the mesh folded down flat and tied tight against the ground before a storm." />
+              <p class="piccap" data-i18n="r6bcap">Before the typhoon comes, fold the net down flat and tie it tight. The wind cannot tear what lies low.</p>
+            </div>
+            <h3 data-i18n="r6bT">THE STORM POSITION</h3>
+            <p data-i18n="r6b">Philippines-true: a fixed sail is a torn sail. Panels hinged or lashed so they fold or lower flat before a typhoon — and rise again when the sky clears. A mesh that survives the storm harvests for years; a torn one harvests once.</p>
+          </div>
+          <div class="idea idea-c">
+            <div class="picblock">
+              <img class="storypic" src="assets/img-09.jpg" width="860" height="573" data-i18n-alt="r6calt" alt="Painted picture: a line of many mesh nets along a ridge above a village, feeding one large tank below." />
+              <p class="piccap" data-i18n="r6ccap">Many nets on one ridge, one big tank below — a whole village drinks from the clouds together.</p>
+            </div>
+            <h3 data-i18n="r6cT">THE RIDGE WALL</h3>
+            <p data-i18n="r6c">One mesh serves a family; a line of meshes along a ridge, feeding one shared cistern, can serve a whole barangay. Shared water needs shared agreements — the cleaning rota and the water rules, written together while everyone is friends.</p>
+          </div>
+          <div class="idea idea-d">
+            <div class="picblock">
+              <img class="storypic" src="assets/img-10.jpg" width="666" height="1200" data-i18n-alt="r6dalt" alt="Painted picture: a float gauge — a float on the cistern water with a weight beside a green, yellow and red level board." />
+              <p class="piccap" data-i18n="r6dcap">The float rides on the water. The weight beside the board shows the level — green is plenty, red is low. No need to open the lid.</p>
+            </div>
+            <h3 data-i18n="r6dT">THE FLOAT GAUGE</h3>
+            <p data-i18n="r6d">A float inside the cistern, a rod through the lid, marks on the rod. Anyone can read the water level at a glance — no lid lifted, no guessing. Low water seen early is a warning the whole village can act on.</p>
+          </div>
+          <div class="idea idea-e">
+            <h3 data-i18n="r6eT">OVERFLOW TO THE GARDEN</h3>
+            <p data-i18n="r6e">When the cistern fills, its overflow pipe runs to a garden bed or a small pond. A full tank is a gift — aim the gift. Nothing wasted, and no flood chewing at the posts.</p>
+          </div>
+          <div class="idea idea-f">
+            <h3 data-i18n="r6fT">THE EMERGENCY LINE</h3>
+            <p data-i18n="r6f">After an earthquake or a typhoon breaks a town's pipes, a standing fog-and-rain catcher on the hill above is a water point no broken pipe can stop — in the Guardian's spirit. An idea and a hope, not a promise: emergency water still needs treatment before drinking.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ROOM 7 -->
+      <div class="room" id="room7">
+        <button type="button" class="room-head"><span class="rnum">7</span><span data-i18n="r7t">THE ESTIMATOR</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <p data-i18n="r7intro">Plan with honest numbers. Pick a mesh size and the foggy days in a month — the answer comes as a range, the way honest water always does.</p>
+          <p class="estlabel" data-i18n="r7mesh">MESH SIZE</p>
+          <div class="btnrow" id="sizeRow">
+            <button type="button" class="pick" data-size="10">10 m²</button>
+            <button type="button" class="pick" data-size="25">25 m²</button>
+            <button type="button" class="pick sel" data-size="50">50 m²</button>
+            <button type="button" class="pick" data-size="100">100 m²</button>
+          </div>
+          <p class="estlabel" data-i18n="r7days">FOGGY DAYS PER MONTH</p>
+          <div class="btnrow" id="daysRow">
+            <button type="button" class="pick" data-days="5">5</button>
+            <button type="button" class="pick" data-days="10">10</button>
+            <button type="button" class="pick" data-days="15">15</button>
+            <button type="button" class="pick sel" data-days="20">20</button>
+            <button type="button" class="pick" data-days="25">25</button>
+            <button type="button" class="pick" data-days="30">30</button>
+          </div>
+          <div class="answer" id="estAnswer"></div>
+          <p data-i18n="r7note">The low end is a weak-fog day; the high end is a strong-fog day in a good site. Most hills live between — and only measuring tells where yours stands.</p>
+          <p class="eststand" data-i18n="r7stand">AN ESTIMATE TO PLAN BY, NOT A PROMISE — YOUR HILL MUST BE MEASURED.</p>
+          <p class="privacy" data-i18n="r7priv">This estimator runs on your device. Nothing you tap is sent anywhere.</p>
+        </div>
+      </div>
+
+      <!-- ROOM 8 -->
+      <div class="room" id="room8">
+        <button type="button" class="room-head"><span class="rnum">8</span><span data-i18n="r8t">PLACES IT SERVES</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <p data-i18n="r8p1">Fog collection already serves real villages. On the Atacama coast of Chile, collectors drink the camanchaca — the sea fog that rolls over one of the driest lands on Earth. In Morocco's Anti-Atlas hills and the high villages of Nepal, mesh collectors fill tanks through the dry season.</p>
+          <p data-i18n="r8p2">The kind of place it was made for: island highlands whose slopes meet the clouds — like the Founder's own Camiguin — coastal ridges where the fog passes daily but rain comes by season, and upland farms whose rain tanks run dry before the rains return.</p>
+          <p data-i18n="r8p3">Wherever the clouds walk low over dry land, a mesh, a pipe, and a hill can work together.</p>
+        </div>
+      </div>
+
+      <!-- ROOM 9 -->
+      <div class="room" id="room9">
+        <button type="button" class="room-head"><span class="rnum">9</span><span data-i18n="r9t">THE HONEST LEDGER</span><span class="arrow">▸</span></button>
+        <div class="room-body">
+          <ul>
+            <li data-i18n="r9l1">Fog collection is a real, proven technology. This edition is a concept-level study of it, drawn from the Founder's poster.</li>
+            <li data-i18n="r9l2">QUENNE has built no fog system. Nothing here is a product, and nothing here is a building plan.</li>
+            <li data-i18n="r9l3">Yields vary by site, season, and weather. No number on this page is a promise for any place.</li>
+            <li data-i18n="r9l4">Fog water is not automatically drinking water. Filter it, and disinfect it or boil it, before drinking — following local health guidance.</li>
+            <li data-i18n="r9l5">Building one needs local permission and the ridge's land rights. Posts and anchors must be set for storm wind. Mesh needs cleaning and repair, and wears out in sun and storm.</li>
+            <li data-i18n="r9l6">The crew's idea rooms are ideas — untested until a real hill measures them.</li>
+            <li data-i18n="r9l7">No prices are quoted. Mesh, posts, pipe, and cistern costs change with place and time.</li>
+          </ul>
+        </div>
+      </div>
+
+      <footer class="bottom">
+        <p class="footline" data-i18n="footer">SG FOG HARVEST — a QUENNE design study · Founder: Nick Santiago</p>
+        <a class="guardian" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" data-i18n="guardian">🛡 SAFEWAY GUARDIAN</a>
+      </footer>
+
+    </div>
+
+    <script>
+      var STR = {
+        en: {
+          title: "SG FOG HARVEST",
+          motto: "Water from the clouds, carried by gravity alone.",
+          guardian: "🛡 SAFEWAY GUARDIAN",
+          footer: "SG FOG HARVEST — a QUENNE design study · Founder: Nick Santiago",
+          posterAlt: "Illustrated poster of the fog harvest hillside system: fog catcher meshes on posts, a gutter and pipe, an underground cistern, a sink station, and crop furrows.",
+          r1t: "THE HONEST START",
+          r1p1: "This edition studies a hillside system that gathers water out of moving fog. It is drawn from a poster the Founder found and presented on December 20, 2026, with his order: build it — and add ideas, concepts, and innovations to make it more useful.",
+          r1p2: "Fog collection is a real, proven technology. Working systems stand in Chile, Morocco, Nepal, and other dry highlands, giving water to villages where rain is scarce and the clouds walk low.",
+          r1banner: "QUENNE has built no fog system, and nothing here is a product. This page is a design study: the poster's own system first, then the crew's added ideas in their own labelled rooms.",
+          rPicT: "THE STORY IN PICTURES",
+          rPicIntro: "Four pictures. The whole story. If you read nothing else, look here — the pictures teach by themselves.",
+          pic1cap: "STEP 1 — THE NET CATCHES THE CLOUD. Fog blows through the fine net. Tiny drops gather, grow heavy, and drip down.",
+          pic2cap: "STEP 2 — THE WATER RUNS DOWNHILL. The drops meet in the gutter and flow into the pipe. The pipe carries them down the hill — no pump; the hill does the work.",
+          pic3cap: "STEP 3 — THE TANK UNDER THE GROUND KEEPS IT. The water rests in the dark, cool cistern — gravel at the bottom, a tight lid on top, safe from the sun.",
+          pic4cap: "STEP 4 — GRAVITY GIVES IT TO THE HOME AND THE GARDEN. Open the tap and the water comes by itself — for the buckets, and for the green rows.",
+          pic1alt: "Painted picture: a fine mesh net stretched between two posts on a foggy green hillside, with droplets dripping into a gutter below.",
+          pic2alt: "Painted picture: water running from a gutter into a pipe that carries it down a green hillside.",
+          pic3alt: "Painted picture: an underground cistern cutaway — water resting in a dark tank with gravel at the bottom and a tight lid on top.",
+          pic4alt: "Painted picture: a tap filling buckets beside green garden rows, fed by gravity from the hillside tank.",
+          r2t: "HOW IT WORKS",
+          r2intro: "The poster's own system, in five plain steps:",
+          r2s1: "1 · THE MESH — Fine mesh stands across the fog wind. Fog is tiny water droplets riding the wind; the mesh stands in their road.",
+          r2s2: "2 · THE GUTTER — Droplets strike the mesh, join into bigger drops, and run down into the gutter below.",
+          r2s3: "3 · THE PIPE — A pipe carries the water downhill. Gravity does all the work.",
+          r2s4: "4 · THE CISTERN — Underground, the cistern stores the water, cool and dark, over its gravel bed.",
+          r2s5: "5 · THE TAP & THE GARDEN — From the cistern, gravity alone delivers: to the home tap station, and out to the crop rows.",
+          r2close: "The poster's own name for it: an AUTONOMOUS GRAVITY SYSTEM. No pump. No electricity. No fuel.",
+          r3t: "THE MESH",
+          r3p1: "The catcher is a fine double-layer net — of the same family as shade cloth — stretched tight between strong posts and turned square into the fog wind, like a sail that catches water instead of pushing a boat.",
+          r3p2: "Two layers catch more than one: droplets gather on both nets, join, grow heavy, and fall to the gutter.",
+          r3yield: "THE HONEST YIELD — Real collectors in good fog sites commonly gather a few litres per square metre of mesh on a foggy day. Published reports from strong sites run roughly 2–10 litres per m² per foggy day. Weak fog gives far less — some days, nothing at all.",
+          r3p3: "Yield depends on the fog, the wind, the height, and the season. No honest number can be promised for a hill nobody has measured. The true first step is a small test mesh, watched for a whole season.",
+          r4t: "STORAGE & SAFETY",
+          r4p1: "Buried storage stays cool and dark. A tight lid keeps algae, mosquitoes, and dirt out of the water.",
+          r4p2: "The poster's gravel bed rests at the cistern's floor. A leaf screen where the gutter meets the pipe stops leaves and grit; and the first flow of a run — which can carry the mesh's dust — is let to wash away or settle before the drinking store.",
+          r4cap: "Under the ground, the water waits — cool, dark, and covered.",
+          r4alt: "Painted picture: an underground cistern cutaway — water resting in a dark tank with gravel at the bottom and a tight lid on top.",
+          r4warn: "FOG WATER IS NOT AUTOMATICALLY DRINKING WATER. Dust, droppings, and microbes can ride along. For drinking: filter it, and disinfect it or boil it, following your local health guidance. This page teaches — it does not certify any water safe.",
+          r4p3: "Keep the lid closed. Clean the mesh and the screens on a regular round, the way you would sweep a yard.",
+          r5t: "THE GARDEN LINE",
+          r5p1: "From the cistern, gravity feeds two mouths: the home tap station — a sink and buckets, as the poster draws — and the garden line.",
+          r5p2: "In the garden, water runs in furrows between the rows, as drawn — or through drip lines that give each plant its share slowly and waste less.",
+          r5p3: "Water early in the morning, before the sun takes its share. Cover the soil with mulch — straw, leaves, cut grass — and the water stays in the ground longer.",
+          r5p4: "The garden drinks stored fog as it comes. The house drinks only treated fog. Keep the two uses honestly apart.",
+          r6t: "CREW IDEA ROOMS",
+          r6label: "Added by the crew, on the Founder's order — ideas beside the poster's system. None has been built or tested by QUENNE; each stands or falls on a real hill, measured honestly.",
+          r6aT: "FOG + RAIN COMBO",
+          r6a: "One frame, two harvests. In the wet season, spread a rain sheet on the same frame and let storm rain shed into the same gutter and pipe, while the mesh rests in its storm position below.",
+          r6bT: "THE STORM POSITION",
+          r6b: "Philippines-true: a fixed sail is a torn sail. Panels hinged or lashed so they fold or lower flat before a typhoon — and rise again when the sky clears. A mesh that survives the storm harvests for years; a torn one harvests once.",
+          r6cT: "THE RIDGE WALL",
+          r6c: "One mesh serves a family; a line of meshes along a ridge, feeding one shared cistern, can serve a whole barangay. Shared water needs shared agreements — the cleaning rota and the water rules, written together while everyone is friends.",
+          r6dT: "THE FLOAT GAUGE",
+          r6d: "A float inside the cistern, a rod through the lid, marks on the rod. Anyone can read the water level at a glance — no lid lifted, no guessing. Low water seen early is a warning the whole village can act on.",
+          r6eT: "OVERFLOW TO THE GARDEN",
+          r6e: "When the cistern fills, its overflow pipe runs to a garden bed or a small pond. A full tank is a gift — aim the gift. Nothing wasted, and no flood chewing at the posts.",
+          r6fT: "THE EMERGENCY LINE",
+          r6f: "After an earthquake or a typhoon breaks a town's pipes, a standing fog-and-rain catcher on the hill above is a water point no broken pipe can stop — in the Guardian's spirit. An idea and a hope, not a promise: emergency water still needs treatment before drinking.",
+          r6acap: "Rainy days are harvest days too. The same frame catches the rain, and the gutter runs full.",
+          r6aalt: "Painted picture: the fog frame catching rain as well as fog, the gutter running full.",
+          r6bcap: "Before the typhoon comes, fold the net down flat and tie it tight. The wind cannot tear what lies low.",
+          r6balt: "Painted picture: the mesh folded down flat and tied tight against the ground before a storm.",
+          r6ccap: "Many nets on one ridge, one big tank below — a whole village drinks from the clouds together.",
+          r6calt: "Painted picture: a line of many mesh nets along a ridge above a village, feeding one large tank below.",
+          r6dcap: "The float rides on the water. The weight beside the board shows the level — green is plenty, red is low. No need to open the lid.",
+          r6dalt: "Painted picture: a float gauge — a float on the cistern water with a weight beside a green, yellow and red level board.",
+          r7t: "THE ESTIMATOR",
+          r7intro: "Plan with honest numbers. Pick a mesh size and the foggy days in a month — the answer comes as a range, the way honest water always does.",
+          r7mesh: "MESH SIZE",
+          r7days: "FOGGY DAYS PER MONTH",
+          daysSuffix: " days",
+          estTpl: "On one foggy day: about {lowDay}–{highDay} litres. In a month like that: about {lowMonth}–{highMonth} litres.",
+          r7note: "The low end is a weak-fog day; the high end is a strong-fog day in a good site. Most hills live between — and only measuring tells where yours stands.",
+          r7stand: "AN ESTIMATE TO PLAN BY, NOT A PROMISE — YOUR HILL MUST BE MEASURED.",
+          r7priv: "This estimator runs on your device. Nothing you tap is sent anywhere.",
+          r8t: "PLACES IT SERVES",
+          r8p1: "Fog collection already serves real villages. On the Atacama coast of Chile, collectors drink the camanchaca — the sea fog that rolls over one of the driest lands on Earth. In Morocco's Anti-Atlas hills and the high villages of Nepal, mesh collectors fill tanks through the dry season.",
+          r8p2: "The kind of place it was made for: island highlands whose slopes meet the clouds — like the Founder's own Camiguin — coastal ridges where the fog passes daily but rain comes by season, and upland farms whose rain tanks run dry before the rains return.",
+          r8p3: "Wherever the clouds walk low over dry land, a mesh, a pipe, and a hill can work together.",
+          r9t: "THE HONEST LEDGER",
+          r9l1: "Fog collection is a real, proven technology. This edition is a concept-level study of it, drawn from the Founder's poster.",
+          r9l2: "QUENNE has built no fog system. Nothing here is a product, and nothing here is a building plan.",
+          r9l3: "Yields vary by site, season, and weather. No number on this page is a promise for any place.",
+          r9l4: "Fog water is not automatically drinking water. Filter it, and disinfect it or boil it, before drinking — following local health guidance.",
+          r9l5: "Building one needs local permission and the ridge's land rights. Posts and anchors must be set for storm wind. Mesh needs cleaning and repair, and wears out in sun and storm.",
+          r9l6: "The crew's idea rooms are ideas — untested until a real hill measures them.",
+          r9l7: "No prices are quoted. Mesh, posts, pipe, and cistern costs change with place and time."
+        },
+        jp: {
+          title: "SG フォグハーベスト",
+          motto: "雲からの水を、重力だけで届ける。",
+          guardian: "🛡 セーフウェイ・ガーディアン",
+          footer: "SGフォグハーベスト ― QUENNEのデザイン研究 ・ 創設者：ニック・サンティアゴ",
+          posterAlt: "霧採取の丘のシステムを描いたポスター：柱に張った霧採取メッシュ、といとパイプ、地下の貯水槽、流し台、作物の畝。",
+          r1t: "正直なはじまり",
+          r1p1: "この作品は、動く霧から水を集める丘のシステムを研究するものです。創設者が見つけ、2026年12月20日に提示したポスターをもとに作られました。その指示は ― 作れ、そしてアイデアと工夫を加えて、もっと役立つものにせよ ― でした。",
+          r1p2: "霧の採取は、本物で実績のある技術です。チリ、モロッコ、ネパールなど乾いた高地では実際に動くシステムが立ち、雨が少なく雲が低く流れる村々に水を届けています。",
+          r1banner: "QUENNEは霧のシステムを作ったことはなく、ここにあるものは製品ではありません。このページはデザイン研究です。まずポスター自身のシステム、次にクルーのアイデアを、印をつけた専用の部屋に置きます。",
+          rPicT: "絵のお話",
+          rPicIntro: "4まいの絵で、ぜんぶのお話。ほかをよまなくても、ここを見ればわかります。絵がひとりでにおしえます。",
+          pic1cap: "ステップ1 — あみが雲をつかまえる。霧が細かいあみを通り、しずくが集まって重くなり、したたり落ちます。",
+          pic2cap: "ステップ2 — 水は坂を下る。しずくは樋に集まり、パイプへ流れます。パイプが坂の下へ運びます。ポンプはいりません。坂が仕事をします。",
+          pic3cap: "ステップ3 — 地下のタンクが水を守る。水は暗く涼しいタンクで休みます。底には砂利、上にはしっかりした蓋。太陽から守られます。",
+          pic4cap: "ステップ4 — 重力が家と畑に届ける。蛇口を開ければ水はひとりでに来ます。バケツにも、緑の畝にも。",
+          pic1alt: "絵：霧の緑の丘に、2本の柱の間に張った細かい網。しずくが下の樋に落ちています。",
+          pic2alt: "絵：樋からパイプへ水が流れ、緑の丘を下っていきます。",
+          pic3alt: "絵：地下タンクの断面。暗いタンクに水が休み、底には砂利、上にはしっかりした蓋。",
+          pic4alt: "絵：蛇口がバケツに水を注ぎ、そばには緑の畑の畝。丘のタンクから重力で届きます。",
+          r2t: "仕組み",
+          r2intro: "ポスター自身のシステムを、5つのステップで：",
+          r2s1: "1 ・ メッシュ ― 細かい網が霧の風の前に立ちます。霧は風に乗る小さな水滴。その通り道に網が立つのです。",
+          r2s2: "2 ・ とい ― 水滴が網に当たり、大きな滴に集まり、下のといへ流れ落ちます。",
+          r2s3: "3 ・ パイプ ― パイプが水を丘の下へ運びます。仕事はすべて重力がします。",
+          r2s4: "4 ・ 貯水槽 ― 地下の貯水槽が、砂利の層の上に、冷たく暗く水を蓄えます。",
+          r2s5: "5 ・ 蛇口と畑 ― 貯水槽から、重力だけで届きます。家の蛇口へ、そして作物の畝へ。",
+          r2close: "ポスター自身の名前は「自律重力システム」。ポンプなし。電気なし。燃料なし。",
+          r3t: "メッシュ（網）",
+          r3p1: "採取器は細かい二重の網 ― 遮光ネットと同じ仲間 ― を強い柱の間に張り、霧の風に正面向きに立てます。水を捕まえる帆のようなものです。",
+          r3p2: "二重にすると一重より多く捕まえられます。水滴が両方の網に集まり、合わさって重くなり、といへ落ちます。",
+          r3yield: "正直な収量 ― 霧の良い場所の実物は、霧の日におよそ1平方メートルあたり数リットルを集めるのが普通です。強い場所の公表値は、霧の日におよそ1平方メートルあたり2〜10リットル。霧が弱ければずっと少なく、何も取れない日もあります。",
+          r3p3: "収量は霧、風、高さ、季節で変わります。測ったことのない丘に、正直な数字は約束できません。本当の第一歩は、小さな試験メッシュを一季節見守ることです。",
+          r4t: "貯水と安全",
+          r4p1: "地中に埋めた貯水は冷たく暗く保たれます。しっかりした蓋が、藻、蚊、汚れを水から遠ざけます。",
+          r4p2: "ポスターの砂利層は貯水槽の底にあります。といとパイプの境には葉よけの網を置き、流れの最初 ― 網のほこりを含むことがある水 ― は、飲み水の貯えに入る前に流すか沈めます。",
+          r4cap: "地下で水が待ちます — 涼しく、暗く、蓋をして。",
+          r4alt: "絵：地下タンクの断面。暗いタンクに水が休み、底には砂利、上にはしっかりした蓋。",
+          r4warn: "霧の水は、そのまま飲み水ではありません。ほこり、鳥のふん、微生物が混ざることがあります。飲むときは、ろ過して、消毒するか沸かし、地域の保健指導に従ってください。このページは教えるためのもので、水の安全を保証するものではありません。",
+          r4p3: "蓋は閉めておくこと。網と葉よけは、庭を掃くように定期的に掃除します。",
+          r5t: "畑への水",
+          r5p1: "貯水槽から重力が二つに分けます。家の蛇口 ― ポスターの描く流しとバケツ ― と、畑への水路です。",
+          r5p2: "畑では、描かれているように畝の間を水が流れます。あるいは点滴ラインで、一株ずつゆっくり分け、無駄を減らします。",
+          r5p3: "水やりは朝早く、太陽が分け前を取る前に。土にマルチ ― わら、葉、刈った草 ― をかぶせれば、水は長く土の中にとどまります。",
+          r5p4: "畑は蓄えた霧の水をそのまま飲みます。家は処理した水だけを飲みます。二つの使い方を正直に分けてください。",
+          r6t: "クルーのアイデア",
+          r6label: "クルーが創設者の指示で加えたアイデア ― ポスターのシステムの隣に置きます。どれもQUENNEが作ったり試したりしたものではありません。本物かどうかは、実際の丘で正直に測って決まります。",
+          r6aT: "霧＋雨の合わせ技",
+          r6a: "一つの枠で、二つの収穫。雨の季節には同じ枠に雨よけシートを広げ、嵐の雨を同じといとパイプへ流します。網は下で嵐の姿勢で休ませます。",
+          r6bT: "嵐の姿勢",
+          r6b: "フィリピンの真実 ― 張りっぱなしの帆は破れる帆。台風の前に折れる・倒せる作りにすれば、風に破られません。嵐を越えた網は何年も集め、破れた網は一度きりです。",
+          r6cT: "尾根の壁",
+          r6c: "一枚の網は一家のため。尾根に並べた網の列が一つの共同貯水槽を満たせば、バランガイ全体の水になります。共同の水には共同の約束 ― 掃除の当番と水のルールを、仲の良いうちに書いておくことです。",
+          r6dT: "浮きゲージ",
+          r6d: "貯水槽の中の浮き、蓋を通る棒、棒の印。誰でも一目で水位が読めます。蓋を開けず、当てずっぽうなし。水が少ないと早く分かれば、村全体への警告になります。",
+          r6eT: "あふれ水は畑へ",
+          r6e: "貯水槽が満ちたら、あふれ水は畑の床か小さな池へ。満ちた水は贈り物 ― その行き先を決めておくことです。無駄なく、柱を洗う洪水もなし。",
+          r6fT: "非常時の水",
+          r6f: "地震や台風で町の水道が壊れたあと、丘の上に立つ霧と雨の採取器は、壊れたパイプでは止められない給水点になります ― ガーディアンの心で。ただし約束ではなく、希望とアイデアです。非常時の水も、飲む前に処理が必要です。",
+          r6acap: "雨の日も収穫の日。同じ枠が雨を受け、樋は水でいっぱいになります。",
+          r6aalt: "絵：霧の枠が雨も受け、樋が水でいっぱいになっています。",
+          r6bcap: "台風が来る前に、あみをたたんで地面に縛ります。低いものは風に破られません。",
+          r6balt: "絵：嵐の前に、あみをたたんで地面に縛りつけています。",
+          r6ccap: "尾根にたくさんのあみ、下に大きなタンクがひとつ。村みんなで雲の水を分かち合います。",
+          r6calt: "絵：村の上の尾根にたくさんのあみが並び、下の大きなタンクひとつに水を集めています。",
+          r6dcap: "浮きは水の上に乗ります。板のそばのおもりが水の量を示します。緑はたっぷり、赤は残りわずか。蓋を開ける必要はありません。",
+          r6dalt: "絵：浮きゲージ。水の上の浮きと、緑・黄・赤の量を示す板のそばのおもり。",
+          r7t: "見積もり",
+          r7intro: "正直な数字で計画を。網の大きさと、ひと月の霧の日数を選ぶと、答えは幅（範囲）で出ます。正直な水はいつもそうです。",
+          r7mesh: "網の大きさ",
+          r7days: "ひと月の霧の日数",
+          daysSuffix: "日",
+          estTpl: "霧の日1日で：およそ {lowDay}〜{highDay} リットル。そんなひと月では：およそ {lowMonth}〜{highMonth} リットル。",
+          r7note: "低い方は霧の弱い日、高い方は良い場所の強い霧の日です。たいていの丘はその間 ― あなたの丘がどこかは、測って初めて分かります。",
+          r7stand: "これは計画のための見積もりで、約束ではありません ― あなたの丘は測らなければなりません。",
+          r7priv: "この見積もりはあなたの機器の中で動きます。タップした内容はどこにも送られません。",
+          r8t: "役立つ場所",
+          r8p1: "霧の採取はすでに本物の村々を支えています。チリのアタカマ海岸では、地球で最も乾いた土地に流れ込む海の霧 ― カマンチャカ ― を集めています。モロッコのアンティアトラスの丘やネパールの高い村々でも、網の採取器が乾季を通してタンクを満たします。",
+          r8p2: "この技術が向いている場所 ― 斜面が雲に触れる島の高地、創設者自身のカミギンのような島。霧は毎日通るのに雨は季節でしか来ない海岸の尾根。そして雨が戻る前に雨水タンクが空になる高地の農家です。",
+          r8p3: "雲が乾いた土地の低くを歩くところならどこでも、網とパイプと丘が一緒に働けます。",
+          r9t: "正直な記録",
+          r9l1: "霧の採取は本物で実績のある技術です。この作品はその概念レベルの研究で、創設者のポスターをもとにしています。",
+          r9l2: "QUENNEは霧のシステムを作っていません。ここにあるものは製品でも、建築の図面でもありません。",
+          r9l3: "収量は場所、季節、天候で変わります。このページの数字は、どの場所への約束でもありません。",
+          r9l4: "霧の水はそのまま飲み水ではありません。飲む前にろ過し、消毒するか沸かしてください ― 地域の保健指導に従って。",
+          r9l5: "作るには地域の許可と尾根の土地の権利が必要です。柱と固定は嵐の風に備えて設置し、網は掃除と修理が必要で、日差しと嵐で傷みます。",
+          r9l6: "クルーのアイデアルームはアイデアです。実際の丘で測るまでは未検証です。",
+          r9l7: "価格は載せていません。網、柱、パイプ、貯水槽の費用は場所と時期で変わります。"
+        }
+      };
+
+      var lang = "en";
+      try {
+        var saved = window.localStorage.getItem("quenne-lang");
+        if (saved === "jp" || saved === "en") { lang = saved; }
+      } catch (e) { lang = "en"; }
+
+      var selSize = 50;
+      var selDays = 20;
+
+      function fmt(n) {
+        var s = String(n);
+        var out = "";
+        while (s.length > 3) {
+          out = "," + s.substring(s.length - 3) + out;
+          s = s.substring(0, s.length - 3);
+        }
+        return s + out;
+      }
+
+      function updateEstimate() {
+        var lowDay = selSize * 2;
+        var highDay = selSize * 10;
+        var lowMonth = lowDay * selDays;
+        var highMonth = highDay * selDays;
+        var tpl = STR[lang].estTpl;
+        var txt = tpl.replace("{lowDay}", fmt(lowDay))
+                     .replace("{highDay}", fmt(highDay))
+                     .replace("{lowMonth}", fmt(lowMonth))
+                     .replace("{highMonth}", fmt(highMonth));
+        document.getElementById("estAnswer").innerHTML = txt;
+        var daysBtns = document.getElementById("daysRow").getElementsByTagName("button");
+        var i;
+        for (i = 0; i < daysBtns.length; i++) {
+          daysBtns[i].innerHTML = daysBtns[i].getAttribute("data-days") + STR[lang].daysSuffix;
+        }
+      }
+
+      function applyLang() {
+        var dict = STR[lang];
+        document.documentElement.lang = (lang === "jp") ? "ja" : "en";
+        var els = document.querySelectorAll("[data-i18n]");
+        var i, key;
+        for (i = 0; i < els.length; i++) {
+          key = els[i].getAttribute("data-i18n");
+          if (dict[key]) { els[i].innerHTML = dict[key]; }
+        }
+        var alts = document.querySelectorAll("[data-i18n-alt]");
+        for (i = 0; i < alts.length; i++) {
+          key = alts[i].getAttribute("data-i18n-alt");
+          if (dict[key]) { alts[i].setAttribute("alt", dict[key]); }
+        }
+        document.getElementById("btnEn").className = "langbtn" + (lang === "en" ? " sel" : "");
+        document.getElementById("btnJp").className = "langbtn" + (lang === "jp" ? " sel" : "");
+        updateEstimate();
+      }
+
+      function setLang(newLang) {
+        lang = newLang;
+        try { window.localStorage.setItem("quenne-lang", lang); } catch (e) {}
+        applyLang();
+      }
+
+      function hasClass(el, name) {
+        return (" " + el.className + " ").indexOf(" " + name + " ") >= 0;
+      }
+      function addClass(el, name) {
+        if (!hasClass(el, name)) { el.className += " " + name; }
+      }
+      function removeClass(el, name) {
+        el.className = (" " + el.className + " ").replace(" " + name + " ", " ").replace(/^\s+|\s+$/g, "");
+      }
+
+      function setArrow(room) {
+        var arrow = room.getElementsByClassName("arrow")[0];
+        if (arrow) { arrow.innerHTML = hasClass(room, "open") ? "▾" : "▸"; }
+      }
+
+      function toggleRoom(room) {
+        var rooms = document.getElementsByClassName("room");
+        var i;
+        var wasOpen = hasClass(room, "open");
+        for (i = 0; i < rooms.length; i++) {
+          removeClass(rooms[i], "open");
+          setArrow(rooms[i]);
+        }
+        if (!wasOpen) {
+          addClass(room, "open");
+          setArrow(room);
+        }
+      }
+
+      function wireRooms() {
+        var heads = document.getElementsByClassName("room-head");
+        var i;
+        for (i = 0; i < heads.length; i++) {
+          (function (head) {
+            head.onclick = function () { toggleRoom(head.parentNode); };
+          })(heads[i]);
+        }
+      }
+
+      function wirePicks(rowId, attr, isSize) {
+        var btns = document.getElementById(rowId).getElementsByTagName("button");
+        var i;
+        for (i = 0; i < btns.length; i++) {
+          (function (btn) {
+            btn.onclick = function () {
+              var siblings = btn.parentNode.getElementsByTagName("button");
+              var j;
+              for (j = 0; j < siblings.length; j++) { removeClass(siblings[j], "sel"); }
+              addClass(btn, "sel");
+              var v = parseInt(btn.getAttribute(attr), 10);
+              if (isSize) { selSize = v; } else { selDays = v; }
+              updateEstimate();
+            };
+          })(btns[i]);
+        }
+      }
+
+      document.getElementById("btnEn").onclick = function () { setLang("en"); };
+      document.getElementById("btnJp").onclick = function () { setLang("jp"); };
+
+      wireRooms();
+      wirePicks("sizeRow", "data-size", true);
+      wirePicks("daysRow", "data-days", false);
+      applyLang();
+    </script>
+  </body>
+</html>
