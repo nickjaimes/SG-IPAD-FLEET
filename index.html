@@ -16,14 +16,22 @@
   a.door.gold { background:#8a6d1c; background:#a8842a; border-color:#ffe873; }
   a.door.gold .jp { color:#fff2c4; }
   .foot { text-align:center; color:#acbcec; font-size:16px; margin-top:22px; line-height:1.5; }
+
+  .langbar { display:-webkit-flex; display:flex; gap:10px; margin:16px 0 8px; }
+  .langbar button { -webkit-flex:1; flex:1; font-size:23px; font-weight:bold; padding:16px 0; border-radius:14px; border:3px solid #d4af37; background:#16215e; color:#ffffff; cursor:pointer; }
+  .langbar button.on { background:#d4af37; color:#0a0f2e; }
+  body[data-lang="en"] .jp { display:none !important; }
+  body[data-lang="jp"] .en { display:none !important; }
+  body[data-lang="jp"] a.door .jp { font-size:27px; font-weight:bold; color:#ffffff; margin-top:0; }
 </style>
 </head>
-<body>
+<body data-lang="en">
 <div class="wrap">
   <h1>SG FLEET DECK</h1>
-  <p class="sub">iPad Harbor — plain doors for the old soldier</p>
-  <p class="sub">iPad ハーバー — 古い iPad のための入口</p>
-  <p class="count">⚓ 173 DOORS STANDING · 173 の扉が立っています</p>
+  <div class="langbar"><button id="btn-en" class="on" onclick="setLang('en')">ENGLISH</button><button id="btn-jp" onclick="setLang('jp')">日本語</button></div>
+  <p class="sub en">iPad Harbor — plain doors for the old soldier</p>
+  <p class="sub jp">iPad ハーバー — 古い iPad のための入口</p>
+  <p class="count"><span class="en">⚓ 173 DOORS STANDING</span><span class="jp">⚓ 173 の扉が立っています</span></p>
 
   <a class="door gold" href="https://nickjaimes.github.io/QUENNE-OS/"><span class="en">👑 QUENNE AI OS</span><span class="jp">クエンネAI OS — 私たちのシステム</span></a>
   <a class="door gold" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/"><span class="en">🛡 SAFEWAY GUARDIAN</span><span class="jp">セーフウェイ・ガーディアン — 本艦</span></a>
@@ -203,7 +211,24 @@
   <a class="door" href="philippine-festival-schedule/"><span class="en">🎉 PHILFEST — REALTIME SCHEDULE CHART</span><span class="jp">フィルフェス — リアルタイム・スケジュール表</span></a>
   <a class="door" href="philfest-official-magazine/"><span class="en">📖 PHILFEST — OFFICIAL MAGAZINE</span><span class="jp">フィルフェス — 公式マガジン</span></a>
   <a class="door" href="repo-crew-overall-report/"><span class="en">📊 REPO CREW OVERALL REPORT</span><span class="jp">リポジトリ・クルー総括</span></a>
-  <p class="foot">The fleet marches in waves — new doors appear here as each wave lands.<br>艦隊は波ごとに進みます — 新しい扉はここに増えます。<br><br>© 2026 Nick Santiago · QUENNE Initiative</p>
+  <p class="foot"><span class="en">The fleet marches in waves — new doors appear here as each wave lands.</span><span class="jp">艦隊は波ごとに進みます — 新しい扉はここに増えます。</span><br><br>© 2026 Nick Santiago · QUENNE Initiative</p>
 </div>
+
+<script>
+function setLang(l){
+  document.body.setAttribute('data-lang', l);
+  document.documentElement.lang = (l === 'jp') ? 'ja' : 'en';
+  var be = document.getElementById('btn-en');
+  var bj = document.getElementById('btn-jp');
+  if (be && bj) { be.className = (l === 'en') ? 'on' : ''; bj.className = (l === 'jp') ? 'on' : ''; }
+  try { localStorage.setItem('sg-fleet-deck-lang', l); } catch (e) {}
+}
+(function(){
+  var l = 'en';
+  try { l = localStorage.getItem('sg-fleet-deck-lang') || 'en'; } catch (e) {}
+  if (l !== 'jp') { l = 'en'; }
+  setLang(l);
+})();
+</script>
 </body>
 </html>
