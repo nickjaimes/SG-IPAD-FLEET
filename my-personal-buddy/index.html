@@ -18,7 +18,7 @@
     padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
     overflow-x: clip;
   }
-  .wrap { max-width: 62rem; margin: 0 auto; padding: 1rem 1rem 3rem; }
+  .wrap { max-width: 62rem; margin: 0 auto; padding: 1rem 1rem 6.5rem; }
   h1 {
     font-size: 2.1rem; line-height: 1.15; margin: 0.6rem 0 0.3rem;
     color: #ffd94d; letter-spacing: 0.02em; text-align: center;
@@ -26,6 +26,28 @@
   }
   .motto { text-align: center; font-size: 1.15rem; color: #ffe9a8; margin: 0.2rem 0 1rem; }
   .heart { text-align: center; font-size: 2.2rem; margin: 0.4rem 0 0; }
+  /* Her own emblem — two hands cupping a heart, in a thin gold ring */
+  .emblem { text-align: center; margin: 0.5rem 0 0; line-height: 0; }
+  .emblem svg { width: 84px; height: 84px; display: inline-block; }
+  /* Sun-and-moon greeting, beside the tagline */
+  .daygreet {
+    display: inline-flex; align-items: center; gap: 0.35rem;
+    margin-left: 0.55rem; vertical-align: middle; white-space: nowrap;
+    font-size: 1.02rem; font-weight: bold; color: #ffd94d;
+  }
+  .daygreet svg { width: 1.35em; height: 1.35em; flex: 0 0 auto; }
+  /* The inn window — white double frame on navy, for the feelings room */
+  .innwindow {
+    background: linear-gradient(#2f63c4, #173a75);
+    border: 3px solid #ffffff; border-radius: 1rem;
+    box-shadow: inset 0 0 0 3px #173a75, inset 0 0 0 5px #ffffff, 0 5px 0 #00000088;
+    padding: 1.1rem 1.1rem 1rem; margin: 0 0 1.2rem;
+  }
+  .innwelcome {
+    text-align: center; font-size: 1.18rem; font-weight: bold;
+    color: #ffe9a8; margin: 0 0 1rem; line-height: 1.4;
+  }
+  .innwindow .mood.dark { margin-bottom: 0; }
   /* Language switch */
   .langrow { display: flex; gap: 0.8rem; margin: 0.8rem 0 1.4rem; }
   .langrow button {
@@ -38,6 +60,37 @@
     background: linear-gradient(#ffe27a, #e8a90c); color: #231a00;
   }
   .langrow button:active { transform: translateY(3px); box-shadow: 0 1px 0 #00000088; }
+  /* Big-Print switch — one root class grows every rem on the page ~27% */
+  html.bigprint { font-size: 25.5px; }
+  .bigprintbtn {
+    display: block; width: 100%; min-height: 3.4rem; margin: 0 0 1rem;
+    padding: 0.6rem 1rem; font-size: 1.25rem; font-weight: bold; cursor: pointer;
+    background: #12294f; color: #f6f1de;
+    border: 3px solid #ffd94d; border-radius: 0.8rem; box-shadow: 0 4px 0 #00000088;
+  }
+  .bigprintbtn.on { background: linear-gradient(#ffe27a, #e8a90c); color: #231a00; }
+  .bigprintbtn:active { transform: translateY(3px); box-shadow: 0 1px 0 #00000088; }
+  /* Under Big Print the fixed Guardian pill eases its own type a touch,
+     so its one line always fits the phone width and stays clear of content */
+  html.bigprint .guardianpill { font-size: 1.05rem; padding-left: 0.9rem; padding-right: 0.9rem; letter-spacing: 0.01em; }
+  /* Voice Buddy */
+  .voicebtn {
+    display: none; width: 100%; min-height: 4rem; margin: 0 0 1rem;
+    padding: 0.8rem 1.2rem; font-size: 1.35rem; font-weight: bold; cursor: pointer;
+    color: #231a00; background: linear-gradient(#ffe27a, #e8a90c);
+    border: 3px solid #ffffff; border-radius: 0.9rem; box-shadow: 0 5px 0 #00000088;
+  }
+  .voicebtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #00000088; }
+  .voicebtn.listening {
+    background: linear-gradient(#e0684f, #b03318); color: #ffffff;
+    animation: voicepulse 1.2s ease-in-out infinite;
+  }
+  @keyframes voicepulse {
+    0%, 100% { box-shadow: 0 5px 0 #00000088, 0 0 0 0 rgba(255, 217, 77, 0.55); }
+    50% { box-shadow: 0 5px 0 #00000088, 0 0 0 14px rgba(255, 217, 77, 0); }
+  }
+  @media (prefers-reduced-motion: reduce) { .voicebtn.listening { animation: none; } }
+  .voicemsg { display: none; font-size: 1.1rem; color: #ffe9a8; text-align: center; margin: -0.3rem 0 1rem; }
   /* Room doors — royal-blue gradient panels, white double frame */
   .door {
     display: block; width: 100%; text-align: left; cursor: pointer;
@@ -77,7 +130,7 @@
     border: 3px solid #ffffff; border-radius: 0.8rem; box-shadow: 0 4px 0 #00000088;
   }
   .closebtn:active { transform: translateY(3px); }
-  .obody { max-width: 62rem; margin: 0 auto; padding: 1.1rem 1rem 4rem; }
+  .obody { max-width: 62rem; margin: 0 auto; padding: 1.1rem 1rem 6.5rem; }
   /* Mood grid */
   .moodgrid { display: block; }
   @media (min-width: 40rem) { .moodgrid { display: flex; flex-wrap: wrap; gap: 1rem; } .moodgrid .mood { flex: 1 1 42%; } }
@@ -149,14 +202,41 @@
   }
   .catbtn:active { transform: translateY(3px); }
   .appcard {
+    position: relative;
     background: #0e2142; border: 2px solid #7fa6e8; border-radius: 1rem;
     padding: 1rem 1.1rem; margin: 0 0 1.1rem;
   }
+  /* Favourite star toggle — gold, 55px tap area, never part of the OPEN door */
+  .favstar {
+    position: absolute; top: 0.35rem; right: 0.35rem;
+    width: 2.75rem; height: 2.75rem; min-width: 44px; min-height: 44px;
+    padding: 0; font-size: 1.7rem; line-height: 1; cursor: pointer;
+    background: transparent; border: none; color: #ffd94d;
+  }
+  .favstar:active { transform: scale(1.18); }
+  /* My Favourites on the home page */
+  .favbox .appcard:last-child { margin-bottom: 0; }
+  .favempty { font-size: 1.08rem; color: #d8e4f8; margin: 0.4rem 0 0; }
   .appcard .aicon { font-size: 2.4rem; line-height: 1; }
   .appcard .aname { font-size: 1.3rem; font-weight: bold; color: #ffffff; margin: 0.35rem 0 0.2rem; }
   .appcard .amotto { font-size: 1.1rem; color: #ffe9a8; font-style: italic; margin: 0 0 0.3rem; }
   .appcard .aintro { font-size: 1.08rem; color: #d8e4f8; margin: 0 0 0.8rem; }
   .appcard a.openbtn { margin-bottom: 0; }
+  /* Fleet Guide search */
+  .searchwrap { position: relative; margin: 0 0 1.2rem; }
+  .searchinput {
+    width: 100%; min-height: 3.2rem; font-size: 1.25rem; padding: 0.7rem 3.7rem 0.7rem 1rem;
+    border-radius: 0.8rem; border: 3px solid #ffd94d; background: #ffffff; color: #101828;
+    font-family: inherit;
+  }
+  .searchclear {
+    display: none; position: absolute; top: 50%; right: 0.45rem; transform: translateY(-50%);
+    width: 2.9rem; height: 2.9rem; padding: 0; font-size: 1.3rem; font-weight: bold; cursor: pointer;
+    background: linear-gradient(#ffe27a, #e8a90c); color: #231a00;
+    border: 3px solid #ffffff; border-radius: 50%; box-shadow: 0 3px 0 #00000088;
+  }
+  .searchclear:active { transform: translateY(-50%) translateY(2px); box-shadow: 0 1px 0 #00000088; }
+  .searchnone { font-size: 1.15rem; color: #ffe9a8; margin: 0 0 1.2rem; }
   /* Daily cards */
   .daycard { background: #0e2142; border: 2px solid #ffd94d; border-radius: 1rem; padding: 1.1rem 1.2rem; margin: 0 0 1.2rem; }
   .daycard h3 { margin: 0 0 0.5rem; color: #ffd94d; font-size: 1.3rem; }
@@ -184,17 +264,46 @@
     display: block; width: 100%; min-height: 3.6rem; font-size: 1.2rem; font-weight: bold; cursor: pointer;
     background: #12294f; color: #ffe9a8; border: 3px solid #ffd94d; border-radius: 0.9rem; margin: 1rem 0;
   }
+  /* SAFEWAY GUARDIAN standby pill — fixed, always visible */
+  .guardianpill {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 80;
+    bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+    display: flex; align-items: center; justify-content: center;
+    min-height: 3.4rem; padding: 0.6rem 1.6rem; max-width: calc(100vw - 1.5rem);
+    font-size: 1.2rem; font-weight: bold; letter-spacing: 0.03em; white-space: nowrap;
+    text-decoration: none; color: #231a00;
+    background: linear-gradient(#ffe27a, #e8a90c);
+    border: 3px solid #ffffff; border-radius: 999px; box-shadow: 0 5px 0 #00000088, 0 6px 18px #00000066;
+  }
+  .guardianpill:active { transform: translateX(-50%) translateY(3px); box-shadow: 0 2px 0 #00000088, 0 3px 10px #00000066; }
 </style>
+<script>
+/* Apply the saved Big-Print choice before the page paints, so nothing flashes. */
+try { if (window.localStorage.getItem("mpb_bigprint_v1") === "1") document.documentElement.classList.add("bigprint"); } catch (e) {}
+</script>
 </head>
 <body>
 <div class="wrap" id="home">
+  <p class="emblem"><svg viewBox="0 0 100 100" fill="none" stroke="#ffd94d" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Two hands cupping a heart"><circle cx="50" cy="50" r="46" stroke-width="2.5"/><circle cx="50" cy="50" r="41.5" stroke-width="1"/><path d="M50 59 C42.5 51.5 33 45 33 36.5 C33 30 37.5 26 42.5 26 C46.5 26 49.5 28.3 50 31.5 C50.5 28.3 53.5 26 57.5 26 C62.5 26 67 30 67 36.5 C67 45 57.5 51.5 50 59 Z" stroke-width="3.5"/><path d="M17 55 C20 70 31 79 46.5 80.5" stroke-width="3.5"/><path d="M83 55 C80 70 69 79 53.5 80.5" stroke-width="3.5"/><path d="M17 55 C18.5 61.5 21.5 66.5 25.5 70" stroke-width="2.5"/><path d="M83 55 C81.5 61.5 78.5 66.5 74.5 70" stroke-width="2.5"/></svg></p>
   <p class="heart">💛</p>
   <h1>MY PERSONAL BUDDY</h1>
-  <p class="motto" id="motto"></p>
+  <p class="motto"><span id="motto"></span><span class="daygreet" id="dayGreet"></span></p>
   <div class="langrow">
     <button type="button" id="btnEn">ENGLISH</button>
     <button type="button" id="btnJa">日本語</button>
   </div>
+
+  <button type="button" class="bigprintbtn" id="bigPrintBtn" aria-pressed="false"></button>
+
+  <button type="button" class="voicebtn" id="voiceBtn"></button>
+  <p class="voicemsg" id="voiceMsg" role="status"></p>
+
+  <section class="panelbox favbox" id="favBox">
+    <h2 id="favTitle"></h2>
+    <p id="favLine"></p>
+    <p class="favempty" id="favEmpty"></p>
+    <div id="favList"></div>
+  </section>
 
   <button type="button" class="door" id="door1"></button>
   <button type="button" class="door" id="door2"></button>
@@ -227,6 +336,8 @@
   <div class="obody" id="obody"></div>
 </div>
 
+<a class="guardianpill" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener">🛡️ SAFEWAY GUARDIAN</a>
+
 <script>
 "use strict";
 var LANG = "en";
@@ -236,6 +347,10 @@ function T(en, ja) { return LANG === "ja" ? ja : en; }
 var UI = {
   motto: { en: "A friend in your pocket — for every feeling, and every door.",
            ja: "ポケットの中の友だち ― どんな気持ちにも、艦隊のどのドアにも。" },
+  greetMorning: { en: "Good morning", ja: "おはようございます" },
+  greetAfternoon: { en: "Good afternoon", ja: "こんにちは" },
+  greetEvening: { en: "Good evening", ja: "こんばんは" },
+  innWelcome: { en: "Welcome in — rest here a while.", ja: "ようこそ — 少し休んでいってください。" },
   door1: { en: "💛 HOW ARE YOU TODAY?", ja: "💛 今日はどんな気持ち？" },
   door1sub: { en: "Tell your Buddy how you feel — it opens the right page for you.",
               ja: "今の気持ちを教えてください。あなたに合うページを開きます。" },
@@ -251,8 +366,8 @@ var UI = {
   privacyTitle: { en: "Your privacy", ja: "あなたのプライバシー" },
   privacy: { en: "Your feelings stay on this device. Check-ins are saved only here, in this browser, and are never sent anywhere. No sign-up.",
              ja: "あなたの気持ちは、この端末の中だけに残ります。チェックインはこのブラウザの中だけに保存され、どこにも送られません。登録も不要です。" },
-  footer: { en: "Created by Nick Santiago · Free to use · Copying or republishing without permission is not allowed.",
-            ja: "Created by Nick Santiago · 無料で使えます · 許可なくコピー・再公開することはできません。" },
+  footer: { en: "Created by Nick Santiago · Free to use · Copying or republishing without permission is not allowed. · 📶 This door lives in your pocket — it opens even with no signal. The apps beyond her doors still need signal.",
+            ja: "Created by Nick Santiago · 無料で使えます · 許可なくコピー・再公開することはできません。 · 📶 このドアはポケットの中にあります — 電波がなくても開きます。ドアの先のアプリには電波が必要です。" },
   close: { en: "✕ CLOSE", ja: "✕ 閉じる" },
   back: { en: "← BACK", ja: "← もどる" },
   speak: { en: "🔊 SPEAK", ja: "🔊 読み上げ" },
@@ -269,6 +384,11 @@ var UI = {
   askBtn: { en: "💛 ASK MY BUDDY", ja: "💛 バディに聞く" },
   askPlaceholder: { en: "Type here… for example: I feel tired today", ja: "ここに書いてください… 例：今日は疲れた" },
   listening: { en: "Listening… speak now.", ja: "聞いています…どうぞ話してください。" },
+  voiceBtn: { en: "🎙️ Talk to your Buddy", ja: "🎙️ バディに話す" },
+  bigPrint: { en: "Big print", ja: "大きな文字" },
+  voiceListening: { en: "Listening…", ja: "聞き取り中…" },
+  voiceNoMatch: { en: "I didn't quite catch that — try a feeling or a need, like 'tired' or 'music'.",
+                  ja: "うまく聞き取れませんでした ― 気持ち（例：「疲れた」）や、必要なこと（例：「音楽」）を言ってみてください。" },
   moodTitle: { en: "How are you today?", ja: "今日はどんな気持ち？" },
   moodLead: { en: "Tap the feeling that is closest to yours. Your Buddy will open its page for you.",
               ja: "今の気持ちにいちばん近いものを押してください。バディがそのページを開きます。" },
@@ -291,22 +411,33 @@ var UI = {
              ja: "その言葉のページは、わたしの本にはまだありません ― あるふりはしません。下から、いちばん近い気持ちを選んでください。または艦隊ガイドで、必要なアプリを探してください。" },
   seeMoods: { en: "💛 SEE THE FEELINGS", ja: "💛 気持ちの一覧を見る" },
   seeFleet: { en: "🧭 OPEN THE FLEET GUIDE", ja: "🧭 艦隊ガイドを開く" },
+  searchPh: { en: "What do you need? Type it here…", ja: "何が必要ですか？ここに入力…" },
+  searchNone: { en: "No door matches those words yet — try 'music', 'safety', or 'travel'.",
+                ja: "その言葉に合うドアはまだありません ― 「音楽」「安全」「旅行」で試してみてください。" },
+  searchClear: { en: "Clear search", ja: "検索を消す" },
+  favTitle: { en: "⭐ My Favourites", ja: "⭐ お気に入り" },
+  favLine: { en: "Your own doors, kept only on this device.",
+             ja: "あなたのドアは、この端末だけに保存されます。" },
+  favEmpty: { en: "No favourites yet — tap the ☆ on any app in your Fleet Guide.",
+              ja: "まだお気に入りはありません ― 艦隊ガイドのアプリの ☆ を押してください。" },
+  favAdd: { en: "Pin to My Favourites", ja: "お気に入りに追加" },
+  favRemove: { en: "Remove from My Favourites", ja: "お気に入りから外す" },
   catIntroLabel: { en: "Your Buddy says:", ja: "バディから：" }
 };
 function U(key) { var v = UI[key]; return v ? (LANG === "ja" ? v.ja : v.en) : key; }
 
 /* ============ DOOR URLS ============ */
 var URLS = {
-  daybook: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-daybook/",
-  morningboard: "https://nickjaimes.github.io/SG-MORNING-BOARD/",
-  eventstudio: "https://nickjaimes.github.io/SG-IPAD-FLEET/event-studio-first-edition/",
-  massage: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-diy-massage-tutorial/",
-  workroutine: "https://nickjaimes.github.io/SG-IPAD-FLEET/daily-work-routine/",
-  peoplecircle: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle/",
-  socialcircle: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-social-circle/",
-  guardian: "https://nickjaimes.github.io/SAFEWAY-GUARDIAN/",
-  cooking: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cooking-tutorial/",
-  games: "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/"
+  daybook: "https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE",
+  morningboard: "https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o",
+  eventstudio: "https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo",
+  massage: "https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ",
+  workroutine: "https://muse.ai/s/daily-work-routine-xoxt6lxhxjxghxv84/ntPgc-JBUkEdtfHxJV5IrvhsS-J948lWM-hchZKX67Y",
+  peoplecircle: "https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ",
+  socialcircle: "https://muse.ai/s/sg-social-circle-xzq6qkxtk8xrpp/Ftrmo7DhS5rz9HD_9ktRxak7pYwBsGIc55bqWTnGu9w",
+  guardian: "https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo",
+  cooking: "https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY",
+  games: "https://muse.ai/s/quenne-games-xwm6rmxvxvxkdfxg/OLEEh0qq76ykErT-xmlkvtNTmywI0EDc467xdrqVTAM"
 };
 
 /* ============ THE BOOK OF WEATHERS ============ */
@@ -554,162 +685,132 @@ var FLEET = [
   introEn:"When the ground shakes or the sky turns, these are the doors that guard life. Your Buddy keeps them at the front of the shelf.",
   introJa:"地面が揺れたり、空が荒れたりしたとき、命を守るドアたちです。バディは棚のいちばん前に置いています。",
   apps:[
-   ["🛡️","SAFEWAY GUARDIAN","Every second counts. Stay safe.","","","https://nickjaimes.github.io/SAFEWAY-GUARDIAN/"],
-   ["📍","CALAMITY REPORT","So your loved ones know.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/calamity-report/"],
-   ["⛈️","SG STORM CHASER",null,"For watching a storm with your own eyes.","嵐を自分の目で見守るために。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-storm-chaser/"],
-   ["🛟","SAFEWAY GUARDIAN — THE RESCUE SYSTEM","Find them. Reach them. Keep them alive.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/safeway-guardian-rescue-system/"],
-   ["📡","SAFE WATER RADAR",null,"For finding safe drinking water.","安全な飲み水を見つけるために。","https://nickjaimes.github.io/SG-IPAD-FLEET/safe-water-radar/"],
-   ["🛟","SG COCOON X-T",null,"The one-person survival capsule for tsunami and flood.","津波と洪水のための、一人用生存カプセル。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cocoon-x-t/"],
-   ["🌍","SG EARTH GUARDIAN","A Guardian's Earth — spin it, speak to it, see its places.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-earth-guardian/"]
+   ["🛡️","SAFEWAY GUARDIAN","Every second counts. Stay safe.","","","https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo"],
+   ["📍","CALAMITY REPORT","So your loved ones know.","","","https://muse.ai/s/calamity-report-xps6lxtxd1xwxkxvb/KGHahnBnompqNN150wNJnbSSrM5jmOqgrgaRbszdOAM"],
+   ["⛈️","SG STORM CHASER",null,"For watching a storm with your own eyes.","嵐を自分の目で見守るために。","https://muse.ai/s/sg-storm-chaser-txp6ovwbskxbl/dKW7du8OqHezNNLs76cDdrE7SjadwcyU5IRB_qjXGi4"],
+   ["🛟","SAFEWAY GUARDIAN — THE RESCUE SYSTEM","Find them. Reach them. Keep them alive.","","","https://muse.ai/s/safeway-guardian-rescue-system-tb6sslxvxoxbm3/bHLZ_SsYYKLMrPZNJ5wEzmHvGduultpekINQBCwJ8SA"],
+   ["📡","SAFE WATER RADAR",null,"For finding safe drinking water.","安全な飲み水を見つけるために。","https://muse.ai/s/safe-water-radar-xko6txmhx0xyi7xo/uh67lQmHwdDwio5iDh-GDNna9Lr-t6B4hZ4EN2zw32Q"],
+   ["🛟","SG COCOON X-T",null,"The one-person survival capsule for tsunami and flood.","津波と洪水のための、一人用生存カプセル。","https://muse.ai/s/sg-cocoon-x-t-oxt6txo5xwlxafxu/PwUApCfEPufp0AKSPnUz_6_bHf309CBaN6UPa8FpdRs"],
+   ["🌍","SG EARTH GUARDIAN","A Guardian's Earth — spin it, speak to it, see its places.","","","https://muse.ai/s/sg-earth-guardian-xqp6ruf9axtxkq/UAyqY8oQQ0sj9sGJxDE-4eRoMdw1BmcIzhMjiE32OGg"]
   ]},
 { id:"learning", icon:"📚", en:"Learning", ja:"学び",
   introEn:"For the mind that wants to grow — lessons, books, languages and knowledge, all in plain words.",
   introJa:"育ちたい心のために ― レッスン、本、言葉と知識、すべて平易な言葉で。",
   apps:[
-   ["📚","MY TUTOR","Every page becomes a lesson.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tutor/"],
-   ["🎓","SG WEB APP UNIVERSITY",null,"The record house — every work and its story.","記録の家 ― すべての作品と、その物語。","https://nickjaimes.github.io/SG-UNIVERSITY/"],
-   ["📚","SG eLIBRARY",null,"Every app bound as its own book.","すべてのアプリが、それぞれ一冊の本に。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-elibrary/"],
-   ["💻","SG LEARN PROGRAMMING",null,"Learn programming, from the first step up.","プログラミングを、最初の一歩から学ぶ。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-learn-programming/"],
-   ["🈁","SG NIHONGO & KANJI",null,"Learn the writing of the country you live in.","住んでいる国の文字を学ぶ。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-nihongo-kanji/"],
-   ["🌏","SG KNOWLEDGE ATLAS",null,"An encyclopedia that maps its knowledge honestly.","知識を正直に地図にする百科事典。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-encyclopedia/"],
-   ["🗂️","THE EXPANDED ARCHIVE","The gold mine, refined.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/the-expanded-archive/"]
+   ["📚","MY TUTOR","Every page becomes a lesson.","","","https://muse.ai/s/my-tutor-gxv6uhx0tdv3xq/v4jZ15EvY5gP3sW6F7DJtZsoA1ADDrEQsSxXL3B4PxU"],
+   ["🎓","SG WEB APP UNIVERSITY",null,"The record house — every work and its story.","記録の家 ― すべての作品と、その物語。","https://muse.ai/s/sg-web-app-university-bxn6q6pdxsaxvb/StN419kGs-LnSJSHH95x736qVAdTVcuN1b0mzRU5fsg"],
+   ["📚","SG eLIBRARY",null,"Every app bound as its own book.","すべてのアプリが、それぞれ一冊の本に。","https://muse.ai/s/sg-elibrary-xkxz6oyrxljxupa/XLvlC5OJIHTDk3y7hscBFqmhklAIX45d0d1dbF72BFI"],
+   ["💻","SG LEARN PROGRAMMING",null,"Learn programming, from the first step up.","プログラミングを、最初の一歩から学ぶ。","https://muse.ai/s/sg-learn-programming-zxt6nk5xek1xi5/tdX9Qz1zJyDCDHChVnspRl0NCF1wm689h6_aKF975Ms"],
+   ["🈁","SG NIHONGO & KANJI",null,"Learn the writing of the country you live in.","住んでいる国の文字を学ぶ。","https://muse.ai/s/sg-nihongo-kanji-xea6o6qs7cxhs/VutMZn2LLGaDTAL69sDKArCvgvqH6OcEXaL1q3Ak8eo"],
+   ["🌏","SG KNOWLEDGE ATLAS",null,"An encyclopedia that maps its knowledge honestly.","知識を正直に地図にする百科事典。","https://muse.ai/s/sg-encyclopedia-xgx06nsxmxnpxlmxe/6vHD3Xwe5Re-kv4DQ67lHIzSPUFSt2DYcvCA4FceMJc"],
+   ["🗂️","THE EXPANDED ARCHIVE","The gold mine, refined.","","","https://muse.ai/s/the-expanded-archive-xrb6qkxttajuxp/aPkdTGPX9RLOA4bgJwWpgD8CtfH7deBh-eYNV4LCzuo"]
   ]},
 { id:"travel", icon:"🧭", en:"Travel & Places", ja:"旅と場所",
   introEn:"For journeys near and far — guides, maps, tickets and holiday plans, so every place becomes a story.",
   introJa:"近くの旅にも遠くの旅にも ― ガイド、地図、チケットと休日の計画で、すべての場所が物語になります。",
   apps:[
-   ["🧭","MY TOUR GUIDE","Every place becomes a story.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/my-tour-guide/"],
-   ["✈️","SG TRAVEL",null,"Every journey planned before your feet leave the ground.","足が地面を離れる前に、すべての旅を計画する。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-travel/"],
-   ["🧳","SG JAPAN TRAVEL BUDDY",null,"A companion for travelling in Japan.","日本を旅する仲間。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-japan-travel-buddy/"],
-   ["🇵🇭","SG PHILIPPINES TRAVEL BUDDY",null,"The mirror companion for the Philippines.","フィリピンのための、鏡の仲間。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-philippines-travel-buddy/"],
-   ["🌍","SG WORLD TRAVEL BUDDY",null,"A companion for the whole world.","世界全体のための仲間。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-world-travel-buddy/"],
-   ["🗺️","SG MAP",null,"The guardian's own map, with gold pins.","守護者自身の地図、金のピン付き。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-map/"],
-   ["🎫","SG BUDGET TICKET CHASER",null,"A big-print hunter for cheaper fares.","安い運賃を探す、大きな文字のハンター。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-budget-ticket-chaser/"],
-   ["🏖️","SG HOLIDAY PLANNER",null,"Plan the next holiday, with a live countdown.","次の休日を計画、ライブカウントダウン付き。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-holiday-planner/"]
+   ["🧭","MY TOUR GUIDE","Every place becomes a story.","","","https://muse.ai/s/my-tour-guide-xsb6uixmxhou7xw/riYso2TVvnkeoTpv7aLLuH82PX_SiNwQ1RqvVxr6Uns"],
+   ["✈️","SG TRAVEL",null,"Every journey planned before your feet leave the ground.","足が地面を離れる前に、すべての旅を計画する。","https://muse.ai/s/sg-travel-xkxq6n5xjc0xbxxxo/ug_Eow-2uOH9hdPCEkilgOCn3lfPDW7hKemPA69W37M"],
+   ["🧳","SG JAPAN TRAVEL BUDDY",null,"A companion for travelling in Japan.","日本を旅する仲間。","https://muse.ai/s/sg-japan-travel-buddy-xmxj6obxvs1xdv0/5h7jrR9lJtg827LbPLGp-g8ms4Zmx9Lo17RdsiCGh1A"],
+   ["🇵🇭","SG PHILIPPINES TRAVEL BUDDY",null,"The mirror companion for the Philippines.","フィリピンのための、鏡の仲間。","https://muse.ai/s/sg-philippines-travel-buddy-kh6ooa14xjxgq/I6V7KaQ1NEXRLFjlY9dFeAehmRYo02x53fgxYWtKY2o"],
+   ["🌍","SG WORLD TRAVEL BUDDY",null,"A companion for the whole world.","世界全体のための仲間。","https://muse.ai/s/sg-world-travel-buddy-xiq6osrzexixlxm/D5ZXrMvxyrVAk9L75yN205mDqYYFl8OGIuxotGE_eho"],
+   ["🗺️","SG MAP",null,"The guardian's own map, with gold pins.","守護者自身の地図、金のピン付き。","https://muse.ai/s/sg-map-ii6te1xaxgpqxy/NPg8Z1nFFvYSPbyJsHA5FiceKDby461F0bXmifJNY1c"],
+   ["🎫","SG BUDGET TICKET CHASER",null,"A big-print hunter for cheaper fares.","安い運賃を探す、大きな文字のハンター。","https://muse.ai/s/sg-budget-ticket-chaser-xio6oylxbb4xbs/bAfNnLYKl4_OD0ijHIZFE2L2wy8-sOXiWEWfVFNBAB4"],
+   ["🏖️","SG HOLIDAY PLANNER",null,"Plan the next holiday, with a live countdown.","次の休日を計画、ライブカウントダウン付き。","https://muse.ai/s/sg-holiday-planner-qxs6oxfru3xruxa/qb_lm7DFp90MSe8FWPJ9wKnnqa_aViSgeHwVdlvt_ks"]
   ]},
 { id:"photos", icon:"🎬", en:"Photos, Film & Cameras", ja:"写真・映画・カメラ",
   introEn:"For the eye that captures — editing studios, camera wisdom, and guides for shooters of every level.",
   introJa:"撮る目のために ― 編集スタジオ、カメラの知恵、あらゆる腕前の撮影者のガイド。",
   apps:[
-   ["🎬","PROCUT STUDIO","Cut. Create. Conquer.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/procut-studio/"],
-   ["✨","SnapMagic","Edit Smarter. Create Faster.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/snapmagic-first-edition/"],
-   ["📷","SG CAMERA TREASURES",null,"The hunter's guide to Japan's second-hand camera kingdom.","日本の中古カメラ王国への、ハンターのガイド。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-camera-treasures/"],
-   ["👁️","SG SHOOTER'S EYE",null,"A school of photography and videography.","写真と映像の学校。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shooter-s-eye/"],
-   ["📸","SG STANDOUT CAMERA",null,"Which camera stands out, for every kind of shot.","どんな撮影にも、際立つカメラはどれか。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-standout-camera/"],
-   ["🗾","SG SHOOTER'S MAP JAPAN",null,"A shooter's map of Japan's best places.","日本の最高の場所の、撮影者の地図。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shooter-s-map-japan/"],
-   ["🔧","SG CAMERA DIY MAINTENANCE",null,"A bench book for safe camera care.","安全なカメラケアの作業台の本。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-camera-diy-maintenance/"],
-   ["📷","SG WB + ISO METER",null,"A light guide that reads a venue photo for you.","会場の写真を読んでくれる、光のガイド。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-wb-iso-meter/"],
-   ["🎥","EVENT STUDIO","The studio that knows it's a festival.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/event-studio-first-edition/"],
-   ["📸","SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE",null,"A field guide for event shooters.","イベント撮影者のフィールドガイド。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-event-photographers-videographers-guide/"]
+   ["🎬","PROCUT STUDIO","Cut. Create. Conquer.","","","https://muse.ai/s/procut-studio-xnw6kxc4xj3xjxzxr/P9I6pxLHDU_1vifFCfMQkufAfBwfn4onSOVPBkQdbVc"],
+   ["✨","SnapMagic","Edit Smarter. Create Faster.","","","https://muse.ai/s/snapmagic-first-edition-xpxm6kxvx0xlu6x0xd/yicYCT4hugklwDuCzUQ-vE48aQRc7bZITuEWVLNIrm8"],
+   ["📷","SG CAMERA TREASURES",null,"The hunter's guide to Japan's second-hand camera kingdom.","日本の中古カメラ王国への、ハンターのガイド。","https://muse.ai/s/sg-camera-treasures-xdxr6oa2ekby1/KEs5BRvoc003DjAr6IgSDYYMiMZlfyqaRS8XO3pt8_A"],
+   ["👁️","SG SHOOTER'S EYE",null,"A school of photography and videography.","写真と映像の学校。","https://muse.ai/s/sg-shooter-s-eye-vp6ob7gwfpn/XamRZVk7HdcufVPp5MPLG3_LD6pbKHX4o9yMDYmbsLI"],
+   ["📸","SG STANDOUT CAMERA",null,"Which camera stands out, for every kind of shot.","どんな撮影にも、際立つカメラはどれか。","https://muse.ai/s/sg-standout-camera-xaxe6oqqxeqbxwxk/uoyNNCNVZ3GyEhtN2W7zg_rmV7PMrz_B6O-mVGguJ80"],
+   ["🗾","SG SHOOTER'S MAP JAPAN",null,"A shooter's map of Japan's best places.","日本の最高の場所の、撮影者の地図。","https://muse.ai/s/sg-shooter-s-map-japan-xfr6oqxvmxaxlxzxf/bYBz4lz1zODaS8zuh3rDdrNSatrxWbZ00y74uAkmEIs"],
+   ["🔧","SG CAMERA DIY MAINTENANCE",null,"A bench book for safe camera care.","安全なカメラケアの作業台の本。","https://muse.ai/s/sg-camera-diy-maintenance-xld6opx0f5cxzf/tSut8PVh0RuH61Fkbx1uGduvYHZj5h2b-Y9Hlvb7bw0"],
+   ["📷","SG WB + ISO METER",null,"A light guide that reads a venue photo for you.","会場の写真を読んでくれる、光のガイド。","https://muse.ai/s/sg-wb-iso-meter-tj6txr49xzgf1/HtjtHmG81AeSioOQPRgIY5CQk0P7J2-WquR7th4I_AI"],
+   ["🎥","EVENT STUDIO","The studio that knows it's a festival.","","","https://muse.ai/s/event-studio-first-edition-xej6lxm9xyj3xls/bv-sAxeAO_OHUj23yMjtzDnfhwaOScuANcYciFebcmo"],
+   ["📸","SG EVENT PHOTOGRAPHERS/VIDEOGRAPHERS GUIDE",null,"A field guide for event shooters.","イベント撮影者のフィールドガイド。","https://muse.ai/s/sg-event-photographers-699ce3fd-xvb6oprv01az/F_uCYWHChZVJ-NGuRZRxLN8jkJTslS5-qH4Cd0eP1gc"]
   ]},
 { id:"money", icon:"💰", en:"Money & Shopping", ja:"お金と買い物",
   introEn:"For a household that runs kindly — budgets, ledgers, markets and honest planning for the long road.",
   introJa:"やさしく回る家計のために ― 予算、帳簿、市場、そして長い道のりの正直な計画。",
   apps:[
-   ["💰","SG BUDGET WISE",null,"A budget planner for any situation.","どんな状況にも合う予算プランナー。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-budget-wise/"],
-   ["📡","SG MARKET RADAR",null,"See the whole market from above.","市場全体を上から見る。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-market-radar/"],
-   ["🧺","SG SHOPPING BUDDY",null,"The friend who walks beside you in the store.","店の中で隣を歩いてくれる友だち。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-shopping-buddy/"],
-   ["📒","SG LEDGER",null,"Keep the record straight.","記録を正しく保つ。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-ledger/"],
-   ["🏪","SG MARKETPLACE","Post it. Find it. Give it a new home.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-marketplace/"],
-   ["🎁","SG PROMO DESK",null,"For offers and promotions.","お得な情報とプロモーションのために。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-promo-desk/"],
-   ["🌅","SG RETIREMENT PLANNER",null,"Plan the long road kindly.","長い道のりを、やさしく計画する。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-retirement-planner/"],
-   ["🔄","SG CONVERTER",null,"Convert anything to anything.","何でも何にでも変換する。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-converter/"]
+   ["💰","SG BUDGET WISE",null,"A budget planner for any situation.","どんな状況にも合う予算プランナー。","https://muse.ai/s/sg-budget-wise-xuxg6os9p6x03xq/O8gBRj7IxXQtrQsYUI607pVqbnnoWAoVKyyNdG0F0u0"],
+   ["📡","SG MARKET RADAR",null,"See the whole market from above.","市場全体を上から見る。","https://muse.ai/s/sg-market-radar-kr6n5xuxkxv9xbxm/RBul0RCISBrFgGadOGcZf3CJMYnv1n-sYyX69aBmE8c"],
+   ["🧺","SG SHOPPING BUDDY",null,"The friend who walks beside you in the store.","店の中で隣を歩いてくれる友だち。","https://muse.ai/s/sg-shopping-buddy-oxb6nxpc0mxjcxk/4ultqMRTdMkUG9xhbbybA556Qne49D38nS160FHr6aU"],
+   ["📒","SG LEDGER",null,"Keep the record straight.","記録を正しく保つ。","https://muse.ai/s/sg-ledger-xdr6nsxnyyxuaxf/ggATgoF1ah606maHhwX8viWjfwGMtcyX7Wl78_GpcaQ"],
+   ["🏪","SG MARKETPLACE","Post it. Find it. Give it a new home.","","","https://muse.ai/s/sg-marketplace-vxr6qeyxaxqxqxq9/qQ1pxyArgyvzXeWEbPveas7rk_x_3e9k5-gIfEDi9lY"],
+   ["🎁","SG PROMO DESK",null,"For offers and promotions.","お得な情報とプロモーションのために。","https://muse.ai/s/sg-promo-desk-vi6nyxpxsxq4x0f/4VLL23bs0CPfoQxw3a-jRnYX91xLKDzKtURrB3OzcIU"],
+   ["🌅","SG RETIREMENT PLANNER",null,"Plan the long road kindly.","長い道のりを、やさしく計画する。","https://muse.ai/s/sg-retirement-planner-xxxq6osxppxx5ln/6G952I4G80Xx-nxVk9y6Q1VSKN90TVM0Pr5AeKuksew"],
+   ["🔄","SG CONVERTER",null,"Convert anything to anything.","何でも何にでも変換する。","https://muse.ai/s/sg-converter-lg6tib0cx059/DajVc74VBsklic_fI9fdA2QcMBDbev1BwVmq0GnLZMY"]
   ]},
 { id:"health", icon:"🩺", en:"Health Awareness", ja:"健康への気づき",
   introEn:"These pages educate and warn — they never diagnose. For real illness, always a real doctor; for daily awareness, start here.",
   introJa:"これらのページは、教え、注意を促すためのものです ― 診断は決してしません。本当の病気には本当の医者を。毎日の気づきには、ここから。",
   apps:[
-   ["🩺","BP DIARY — Public Edition",null,"A public diary for blood-pressure records.","血圧記録のための、公開版日記。","https://nickjaimes.github.io/SG-IPAD-FLEET/bp-diary-public-edition/"],
-   ["🩺","SG HEALTH DESK",null,"Health information in plain words.","健康の情報を、平易な言葉で。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-health-desk/"],
-   ["⚠️","SG HEALTH RISK AWARENESS",null,"Know the risks early, in plain words.","リスクを早く知る、平易な言葉で。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-health-risk-awareness/"],
-   ["🌿","HERBAL GUARDIAN","The plants are near, when the hospital is far.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/herbal-guardian/"],
-   ["💆","SG DIY MASSAGE TUTORIAL",null,"Gentle self-massage lessons.","やさしいセルフマッサージのレッスン。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-diy-massage-tutorial/"],
-   ["🔭","PANORAMA — Outbreak Radar",null,"An early-warning radar for outbreaks.","感染症の早期警戒レーダー。","https://nickjaimes.github.io/SG-IPAD-FLEET/panorama-outbreak-radar/"]
+   ["🩺","BP DIARY — Public Edition",null,"A public diary for blood-pressure records.","血圧記録のための、公開版日記。","https://muse.ai/s/bp-diary-public-edition-xjxd6mxuxoxelfuv/aQtLpdumS90EUbBvu_-TG5QP_2JaGc7gNM1YJ5XvzWY"],
+   ["🩺","SG HEALTH DESK",null,"Health information in plain words.","健康の情報を、平易な言葉で。","https://muse.ai/s/sg-health-desk-uxj6nxzb5mqiw/zsexB99HOQWsu3a9i9JLeqEjbg2PUPIqqhohuiSMeOo"],
+   ["⚠️","SG HEALTH RISK AWARENESS",null,"Know the risks early, in plain words.","リスクを早く知る、平易な言葉で。","https://muse.ai/s/sg-health-risk-awareness-xaf6ozxvxixmixjxa/J72UyJrJND_MeqXD5EL9x8H-elglIvI_x_KAPGQcvBI"],
+   ["🌿","HERBAL GUARDIAN","The plants are near, when the hospital is far.","","","https://muse.ai/s/herbal-guardian-xexn6lxsxfxqlcka/PeM4Ht2riC-kebf4OuEUmcIw12tU10K1vOPWUhq-Zik"],
+   ["💆","SG DIY MASSAGE TUTORIAL",null,"Gentle self-massage lessons.","やさしいセルフマッサージのレッスン。","https://muse.ai/s/sg-diy-massage-tutorial-ek6o1yxk57cg/5vlQKSPtqEqZ8a8MJqJmIm0v5Skq2o-nbjbdLiDj8oQ"],
+   ["🔭","PANORAMA — Outbreak Radar",null,"An early-warning radar for outbreaks.","感染症の早期警戒レーダー。","https://muse.ai/s/panorama-outbreak-radar-xvn6txibxhx0x03h/vmtT-KZXIr2US7cfamjsDtmLIIdMsRdmc8BhPGHzTz4"]
   ]},
 { id:"work", icon:"💼", en:"Work & Business", ja:"仕事とビジネス",
   introEn:"For the working road — finding jobs, building businesses, fixing computers, and plain legal directions.",
   introJa:"働く道のために ― 仕事探し、ビジネスづくり、パソコン修理、そして平易な法律の道案内。",
   apps:[
-   ["💼","SG JOB FINDER",null,"Find the next job.","次の仕事を見つける。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-job-finder/"],
-   ["🧭","SG CAREER ADVISER",null,"Plain advice for your working road.","働く道への、平易なアドバイス。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-career-adviser/"],
-   ["🏗️","BUSINESS ARCHITECT / ENGINEER","Design the business. Engineer the system.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/business-architect-engineer/"],
-   ["🗂️","SG OFFICE",null,"The office desk, in one place.","オフィスの机を、一か所に。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-office/"],
-   ["🩺💻","COMPUTER MEDIC",null,"A doctor for sick computers.","病気のパソコンの医者。","https://nickjaimes.github.io/SG-IPAD-FLEET/computer-medic/"],
-   ["🔨","SG BUILDMASTER",null,"For builders and their work.","建てる人と、その仕事のために。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-buildmaster/"],
-   ["📶","SG WIFI SPEED",null,"An honest Wi-Fi toolkit.","正直なWi-Fiツールキット。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-wifi-speed/"],
-   ["⚖️","SG LEGAL COMPASS",null,"Legal directions in plain words.","法律の道案内を、平易な言葉で。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-legal-compass/"]
+   ["💼","SG JOB FINDER",null,"Find the next job.","次の仕事を見つける。","https://muse.ai/s/sg-job-finder-yj6n4xsz8oxkxy/0UmKGchkARMLeFUt5OYJa3Cv-fjsk74j1ZyogN45VzU"],
+   ["🧭","SG CAREER ADVISER",null,"Plain advice for your working road.","働く道への、平易なアドバイス。","https://muse.ai/s/sg-career-adviser-xsxl6npvxdxbhxwxy/GJM__0LoSgq7d50Jgbo47tz-4ZlE6_QedxRLBoVy9ek"],
+   ["🏗️","BUSINESS ARCHITECT / ENGINEER","Design the business. Engineer the system.","","","https://muse.ai/s/business-architect-engineer-kxv6lxqvxb7xjiy/qD7SrSeQY6i-eTwvwmQJ5l3giTbCYMOMOYUIHsYHZG0"],
+   ["🗂️","SG OFFICE",null,"The office desk, in one place.","オフィスの机を、一か所に。","https://muse.ai/s/sg-office-xeu6ozxfxs7xrxoxc/04vBqG0msjA6ifa1dEPhG7tYyIQ-xWeEQUyeHJ4o1Xc"],
+   ["🩺💻","COMPUTER MEDIC",null,"A doctor for sick computers.","病気のパソコンの医者。","https://muse.ai/s/computer-medic-yz6lxwxlj6xbxqxq/851oo3EhQqLPaxVr2pWwclhxSUipj9zS55kHxXUVu2w"],
+   ["🔨","SG BUILDMASTER",null,"For builders and their work.","建てる人と、その仕事のために。","https://muse.ai/s/sg-buildmaster-xpl6mxxtcxgxodxh/NtSchKyrLKA_1mrKJhXfGIGVmeFtFCxlcv4YRW4osXo"],
+   ["📶","SG WIFI SPEED",null,"An honest Wi-Fi toolkit.","正直なWi-Fiツールキット。","https://muse.ai/s/sg-wifi-speed-av6txqhrxcjxwc/oN0hw_tDzlTYEyz1vKRhtx7bYR0iAXKnBRH13nKZmD4"],
+   ["⚖️","SG LEGAL COMPASS",null,"Legal directions in plain words.","法律の道案内を、平易な言葉で。","https://muse.ai/s/sg-legal-compass-vw6nvjxjxbxwzn/oc-3w4HQPhZsy0WHM5kuRhb6DjRRd5_ogkBgeuSnFho"],
+   ["🏥","QUADRACORE RECOVERY — № 186",null,"Recovery conductor and field kit for hurt digital infrastructure — health board, quarantine, true-copy fingerprint checks, offline recovery runbooks and a repair log. Quarantine · Heal · Recover · Rebuild.","傷ついたデジタル基盤のための復旧の指揮者とフィールドキット ― ヘルスボード、隔離、真正コピーの指紋チェック、オフライン復旧手順書、修理ログ。隔離 · 治す · 復旧 · 再建。","https://muse.ai/s/quadracore-recovery-qk6xbsyxgpfxexq/mRYnC-9FLxDlmf-CfdbCED_njvCv8Tg7gFzitVas-j8"]
   ]},
 { id:"family", icon:"👨‍👩‍👧", en:"Family & People", ja:"家族と人々",
   introEn:"For the people you love — circles that keep everyone close, and family stories kept safe.",
   introJa:"大切な人々のために ― みんなを近くに保つ輪と、安全に守られる家族の物語。",
   apps:[
-   ["👨‍👩‍👧","SG PEOPLE CIRCLE",null,"Your people, in one circle.","あなたの人々を、一つの輪の中に。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle/"],
-   ["🔒","SG SOCIAL CIRCLE","Your circle. Your data.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-social-circle/"],
-   ["🌳","SG FAMILY TREE ARCHIVE",null,"Keep the family's story safe.","家族の物語を安全に守る。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-family-tree-archive/"],
-   ["🛡️","SG PEOPLE CIRCLE + SAFEWAY GUARDIAN","Every circle. Every member.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle-safeway-guardian/"]
+   ["👨‍👩‍👧","SG PEOPLE CIRCLE",null,"Your people, in one circle.","あなたの人々を、一つの輪の中に。","https://muse.ai/s/sg-people-circle-xce6otey4xdug/tY4eysTPpSFHQpIfh899o1gRftXEwOWGXZReEDp1PfQ"],
+   ["🔒","SG SOCIAL CIRCLE","Your circle. Your data.","","","https://muse.ai/s/sg-social-circle-xzq6qkxtk8xrpp/Ftrmo7DhS5rz9HD_9ktRxak7pYwBsGIc55bqWTnGu9w"],
+   ["🌳","SG FAMILY TREE ARCHIVE",null,"Keep the family's story safe.","家族の物語を安全に守る。","https://muse.ai/s/sg-family-tree-archive-txg6nsxnixlxrwb/XquGP2luCXefEiMkmTdMB2xV3XYTZ79oQmviIgjPTQU"],
+   ["🛡️","SG PEOPLE CIRCLE + SAFEWAY GUARDIAN","Every circle. Every member.","","","https://muse.ai/s/sg-people-circle-safeway-guardian-xexo6pxnxbv5hxkxo/-h7VsXIUPofixkrvhTgGNd8OIlBnLd09wEBQLBigmQk"]
   ]},
 { id:"fun", icon:"🎵", en:"Fun, Music & Food", ja:"遊び・音楽・食べ物",
   introEn:"For the joyful hours — music made from nothing, games that teach, cooking that comforts, and light that is kept.",
   introJa:"楽しい時間のために ― 何もないところから生まれる音楽、学べるゲーム、心を温める料理、そして守られる光。",
   apps:[
-   ["🎵","SG AI BAND","Can't sing? Can't write? Can't play? No problem.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-ai-band-first-edition/"],
-   ["🎮","QUENNE GAMES","Ten games. One hall. Learn while you play.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-games/"],
-   ["🍳","SG COOKING TUTORIAL",null,"Learn to cook, step by step.","料理を、一歩ずつ学ぶ。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cooking-tutorial/"],
-   ["🍱","SG COOKING PLANNER",null,"Plan the week's meals.","一週間の食事を計画する。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cooking-planner/"],
-   ["👗","SG FASHION DESIGN",null,"Design your own style.","自分のスタイルをデザインする。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-fashion-design/"],
-   ["📖","SG LOOKBOOK",null,"A book of looks and ideas.","装いとアイデアの本。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-lookbook/"],
-   ["🏛️","MUSEUM OF LIGHT — GENESIS HALL","Where light is kept.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/museum-of-light-genesis-hall/"]
+   ["🎵","SG AI BAND","Can't sing? Can't write? Can't play? No problem.","","","https://muse.ai/s/sg-ai-band-first-edition-tv6lxmxznv5xlxv/VjWh3SJxkB4utWhq1uUnUfAYS4_ObGwOVAzDU_9lVDE"],
+   ["🎮","QUENNE GAMES","Ten games. One hall. Learn while you play.","","","https://muse.ai/s/quenne-games-xwm6rmxvxvxkdfxg/OLEEh0qq76ykErT-xmlkvtNTmywI0EDc467xdrqVTAM"],
+   ["🍳","SG COOKING TUTORIAL",null,"Learn to cook, step by step.","料理を、一歩ずつ学ぶ。","https://muse.ai/s/sg-cooking-tutorial-kxm6o5qxoxgxqxgm/pPs9IfDTsUfjlmVErl-kjUWW1mbGJmVbusdQNwRlLjY"],
+   ["🍱","SG COOKING PLANNER",null,"Plan the week's meals.","一週間の食事を計画する。","https://muse.ai/s/sg-cooking-planner-xpxn6osxcxlxoxclxd/p_tYwyEHrltX5_FLHPM2RwrGy7tz78vL4VmGjSaG8Uk"],
+   ["👗","SG FASHION DESIGN",null,"Design your own style.","自分のスタイルをデザインする。","https://muse.ai/s/sg-fashion-design-vxk6oatxlyxhhxl/ZJbKOvYlEhyfM-BZawRp45oc-SzDk8Yh8x1ROYKUWOQ"],
+   ["📖","SG LOOKBOOK",null,"A book of looks and ideas.","装いとアイデアの本。","https://muse.ai/s/sg-lookbook-xfv6oxfxqqs7xixp/VdgCWq-jDBKoPZ2Etybq6yoRWl9Xcc2cjZtlBSs1Uek"],
+   ["🏛️","MUSEUM OF LIGHT — GENESIS HALL","Where light is kept.","","","https://muse.ai/s/museum-of-light-genesis-hall-yxj6qkxtw68tu/ldqL2s9EVGjjHhlMpi65lHw13vqQlxNZwviVAswcArQ"]
   ]},
 { id:"daily", icon:"🌅", en:"Daily Life & The Big Systems", ja:"毎日の暮らしと大きなシステム",
   introEn:"For every day and for the whole house — morning boards, daybooks, and the great systems that carry the fleet.",
   introJa:"毎日のために、そして家全体のために ― 朝のボード、日記、そして艦隊を運ぶ大きなシステムたち。",
   apps:[
-   ["🌅","SG MORNING BOARD",null,"Start the day relaxed and energetic.","一日を、くつろいで元気に始める。","https://nickjaimes.github.io/SG-MORNING-BOARD/"],
-   ["📔","SG DAYBOOK",null,"Your day, written kindly.","あなたの日を、やさしく書く。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-daybook/"],
-   ["⏰","Daily Work Routine",null,"The shape of a good working day.","良い仕事の日の形。","https://nickjaimes.github.io/SG-IPAD-FLEET/daily-work-routine/"],
-   ["🖥️","SG CORE OS","Easy to understand, built to serve.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-core-os/"],
-   ["📱","QUENNE AI OS",null,"The house's own system for any old iPad.","どんな古いiPadにも合う、この家自身のシステム。","https://nickjaimes.github.io/QUENNE-OS/"],
-   ["🚪","SG OS GATE",null,"One gate to every operating system in the fleet.","艦隊のすべてのOSへの、一つの門。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-os-gate/"],
-   ["🛡️","SG CYBER SHIELD X","AI-Assisted Hybrid Cyber Defense.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-cyber-shield-x/"],
-   ["⚡","QUENNE SUPERCOMPUTER",null,"The fleet's big thinking engine.","艦隊の大きな思考エンジン。","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-supercomputer/"],
-   ["🌌","Nick's GitHub Universe","439 experiments · one imagination.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/nick-s-github-universe/"],
-   ["🏠","QUENNE INITIATIVE","The founder's home.","","","https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-initiative/"],
+   ["🌅","SG MORNING BOARD",null,"Start the day relaxed and energetic.","一日を、くつろいで元気に始める。","https://muse.ai/s/sg-morning-board-xen6oyxwyecce/X03KjXZwThlYBK7gkydq3gHwsxsknhQmt0x7y3lDQ2o"],
+   ["📔","SG DAYBOOK",null,"Your day, written kindly.","あなたの日を、やさしく書く。","https://muse.ai/s/sg-daybook-xtxr6n8ou9oxap/mhWfaHySYu-7yG5Kr1sgLfvjkz-W34bFbXt4O_aOWxE"],
+   ["⏰","Daily Work Routine",null,"The shape of a good working day.","良い仕事の日の形。","https://muse.ai/s/daily-work-routine-xoxt6lxhxjxghxv84/ntPgc-JBUkEdtfHxJV5IrvhsS-J948lWM-hchZKX67Y"],
+   ["🖥️","SG CORE OS","Easy to understand, built to serve.","","","https://muse.ai/s/sg-core-os-ne6oxciuxgxgxjz/oByUA3lw3__FAGqT142QG5IL_OG2-FQ5LnAV9JUT0vc"],
+   ["📱","QUENNE AI OS",null,"The house's own system for any old iPad.","どんな古いiPadにも合う、この家自身のシステム。","https://muse.ai/s/quenne-os-ipad-edition-po6tr9xo4mi7/pitcKtDY1I8B9xrtE1BLoK9auq-l27NhsrIXjucLKJk"],
+   ["🚪","SG OS GATE",null,"One gate to every operating system in the fleet.","艦隊のすべてのOSへの、一つの門。","https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk"],
+   ["🛡️","SG CYBER SHIELD X","AI-Assisted Hybrid Cyber Defense.","","","https://muse.ai/s/sg-cyber-shield-x-xpxa6lxnxcrxx19xd/4VHT-Q5oGRxIV2sv59dTxBu4KtgtxTy3X9LaDsoL3tU"],
+   ["⚡","QUENNE SUPERCOMPUTER",null,"The fleet's big thinking engine.","艦隊の大きな思考エンジン。","https://muse.ai/s/quenne-supercomputer-nq6qkxtqxurxyt/5SCQb3M-f8TmBY_shfo4LsTkpRJ1qVbwuvcOlHSV7EA"],
+   ["🌌","Nick's GitHub Universe","412 experiments · one imagination.","","","https://muse.ai/s/nick-s-github-universe-vxs6kxdruxl99xl/a1SvZaruaXUS0si8RsyE2ksTJjZqew_0K-00eIeHx_8"],
+   ["🏠","QUENNE INITIATIVE","The founder's home.","","","https://muse.ai/s/quenne-initiative-gb6ljhxz61xqxo/KeYCb1membJrJDMcRqMdd6pCqXQpEqVW7thyHuCIGEU"],
    ["📱","№ 116 — ULTIMATE ADVENTURE PHONE",null,"“A phone that still works when the network dies.” A CONCEPT design study — no device has been manufactured. The founder's concept design: armored waterproof body, offline maps already inside, a solar back, satellite SOS and a red side button. Born from his March 11, 2011 walk home with no signal and no map.","「ネットワークが死んでも使える電話。」コンセプトデザインの研究です ― 実機はまだ作られていません。創設者のコンセプトデザイン：装甲防水ボディ、内蔵オフライン地図、ソーラー背面、衛星SOS、赤いサイドボタン。2011年3月11日、電波も地図もなく歩いて帰った体験から生まれました。","https://nickjaimes.github.io/SG-IPAD-FLEET/ultimate-adventure-phone/"],
    ["🖥","№ 117 — SG HYBRID TERMINAL",null,"“Speak plain. It understands.” The web edition of the founder's Mac-born hybrid terminal: type in your own plain words, even with wrong spelling, and it understands — big doors, calculator, converter, the Creation Chain and SOS, in Binary, Quantum or Photonic answer modes. The Mac original stays untouched.","「平易な言葉で話せば、分かってくれる。」創設者のMac生まれハイブリッド端末のウェブ版：自分の平易な言葉で書けば、つづりが間違っていても理解します ― 大きなドア、計算機、変換、創造の連鎖とSOS、バイナリ・量子・フォトニックの回答モード付き。Macの原作はそのままです。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-hybrid-terminal/"],
    ["👁","№ 118 — QuantumGuardianPro",null,"“The Guardian, in plain words.” The web edition of the founder's Mac-born guardian engine: a forgiving terminal that scores file threats with three signals — Heuristic, Behavioural and EAGLE EYE — fused by TRINITY into one risk score, with a real in-browser file scan that uploads nothing. The Mac original stays untouched.","「ガーディアンを、平易な言葉で。」創設者のMac生まれ守護エンジンのウェブ版：三つの信号 ― ヒューリスティック、振る舞い、EAGLE EYE ― をTRINITYが一つのリスクスコアに融合し、ファイルの脅威を測る寛容な端末。何もアップロードしない、本物のブラウザ内ファイルスキャン付き。Macの原作はそのままです。","https://nickjaimes.github.io/SG-IPAD-FLEET/quantumguardianpro/"],
    ["🧠","№ 119 — SG-HIMS",null,"“A mind for the memory of a small machine.” SG HYBRID INTELLIGENT MEMORY SYSTEM, the web edition of the memory system built for the founder's struggling 8 GB MacBook Pro 2015: a faithful working simulation in the browser, with one real room that reads your own device's memory. The Mac original stays untouched.","「小さなマシンのメモリのための、心。」SG HYBRID INTELLIGENT MEMORY SYSTEM ― 創設者の苦労する8GB MacBook Pro 2015のために作られたメモリシステムのウェブ版：ブラウザの中で忠実に動くシミュレーションと、自分の端末のメモリを実際に読む一つの部屋。Macの原作はそのままです。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-hims/"],
-   ["✋","№ 120 — HAND SIGN CONTROL",null,"“Your hand is the remote.” Show one of five signs to the camera — STOP, OPEN, NEXT, BACK, SOS — and the Guardian deck obeys, no touching. The camera picture never leaves the device; practice signs and a trainer work with no camera at all. Founder-rated ⭐⭐⭐⭐⭐.","「あなたの手がリモコン。」カメラに五つのサイン ― STOP、OPEN、NEXT、BACK、SOS ― のどれかを見せると、触れなくてもガーディアンのデッキが従います。カメラの映像は端末の外に出ません。カメラがなくても、サインの練習とトレーナーが使えます。創設者評価 ⭐⭐⭐⭐⭐。","https://nickjaimes.github.io/SG-IPAD-FLEET/hand-sign-control/"],
-    ["📺","№ 121 — SG BROADCAST STUDIO",null, "“Welcome to your own broadcast studio.” A TV and radio broadcast studio for everyone: sit at the desk as a newscaster on camera or an FM radio announcer — changeable backgrounds, camera filters, advanced voice effects with reverb, lower thirds, a news ticker and a teleprompter. Clara Shields, the studio’s AI anchor, reads any script aloud after the onboard editor polishes it. Broadcasts save on the device and share onward. No sign-up; everything runs on your own device.","「あなた自身の放送スタジオへようこそ」誰もが使えるテレビとラジオの放送スタジオ：カメラの前でニュースキャスターとしてデスクに座ることも、FMラジオのアナウンサーになることもできます ― 変更できる背景、カメラフィルター、リバーブ付きの高度な音声エフェクト、ローワーサード、ニュースティッカー、テレプロンプター付き。スタジオのAIアンカー、クララ・シールズが、内蔵エディターで磨かれた原稿を読み上げます。放送は端末に保存され、そのまま共有できます。登録不要；すべて自分の端末の中で動きます。","https://nickjaimes.github.io/SG-IPAD-FLEET/sg-tv-studio/"],
-    ["🖥️", "TRI-CORE SERVER", "Binary · Quantum · Photonic — Three Intelligences, One System, Serving Others", "The TRI-CORE family’s server hall — the end point of the Creation Chain.", "TRI-COREファミリーのサーバーホール ― 創造の連鎖の終点。", "https://nickjaimes.github.io/SG-IPAD-FLEET/tri-core-server/"],
-    ["🧠", "TRI-CORE SERVER LLM", "A server that serves well must first learn how to listen, route honestly, and answer plainly.", "The server’s paired mind — a curriculum edition, not a trained model.", "サーバーの相棒の心 ― カリキュラム版であり、訓練されたモデルではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/tri-core-server-llm/"],
-    ["🔐", "SG CODE", "Make it. Seal it. Read it true.", "A code like a QR code — but stronger. It carries a seal that exposes any change, armour that survives scratches, and a password lock only you can open.", "QRコードのようなコード ― でももっと強い。変更を暴く封、傷に耐える鎧、そしてあなただけが開けられるパスワードロック付き。", "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-code/"],
-    ["🛡️", "TRI-CORE GRID GUARDIAN", "The center pays for its own power. The town pays nothing — and here is the proof, in public.", "The fairness shield for data-center power — an exact cap the center can never cross, proven on a public board. A concept / design study; every figure simulated.", "データセンター電力の「公平の盾」― 決して超えられない正確な上限を、公開のボードで証明します。コンセプト / 設計研究；数値はすべてシミュレーションです。", "https://nickjaimes.github.io/SG-IPAD-FLEET/tri-core-grid-guardian/"],
-    ["💡", "PHOTONIC LIGHT ROAD", "Electrons push and heat. Photons glide. Let light do the carrying.", "A design study of roads made of light inside a data center — the same load over the electric road and the light road, measured with the same ruler.", "データセンターの中の道路を光で作る設計研究 ― 電気の道と光の道を、同じ物差しで比べます。", "https://nickjaimes.github.io/SG-IPAD-FLEET/photonic-light-road/"],
-    ["🔥", "HEAT HARVEST", "The center's burden becomes the town's gift.", "The data center's thrown-away heat, captured and piped to the town — warm homes, warm greenhouses, warm water. A concept / design study; all figures simulated.", "データセンターが捨てていた熱を集めて、町へ届ける。暖かい家、暖かい温室、暖かいお湯。コンセプト / 設計研究；数値はすべてシミュレーションです。", "https://nickjaimes.github.io/SG-IPAD-FLEET/heat-harvest/"],
-    ["🌊", "WATER-FLOW SCHEDULER", "Water never fights the mountain. It waits, it pools, it flows when the way is open.", "Heavy jobs held back, then flowed into the grid's deep, quiet hours — the evening peak shaved flat, the town never strained. A concept / design study; all data simulated.", "重い仕事をいったん留め、送電網の深く静かな時間帯へ流します。夕方のピークは平らに削られ、町に負担はかかりません。コンセプト / 設計研究；データはすべてシミュレーションです。", "https://nickjaimes.github.io/SG-IPAD-FLEET/water-flow-scheduler/"],
-    ["🏘️", "MANY SMALL CENTERS", "Many small cups, not one giant bucket.", "Small data centers spread across many towns — each under its own local cap, all linked by light, work sent to wherever power is free. A concept / design study; all sites simulated.", "多くの町に広がる小さなデータセンター ― それぞれ地元の上限の下にあり、すべて光で結ばれ、仕事は電力に余裕のある場所へ。コンセプト / 設計研究です。", "https://nickjaimes.github.io/SG-IPAD-FLEET/many-small-centers/"],
-    ["🧠", "NEUROMORPHIC SYSTEM FABRIC", "Event-Driven Brain-Inspired Compute Mesh", "A mesh of nodes that sleeps until an event touches it — firing only when needed, spending almost no power at rest.", "イベントが触れるまで眠り続けるノードのメッシュ ― 必要なときだけ発火し、休んでいるときはほとんど電力を使いません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/neuromorphic-system-fabric/"],
-    ["🏛️", "QUENNE STACKED INTELLIGENCE", "The ordered intelligence architecture where cognition emerges from aligned layers of physics, software, algorithms, and ethics.", "Ten layers in a fixed order — Human Authority at the crown — and thinking rises when they stand aligned. Each project chooses only the layers it needs. An architecture / design study, LOCKED V1.1.", "人間の権威を頂点に、10の層が固定された順序で立ちます。すべての層がそろって立つとき、思考が生まれます。各プロジェクトは、本当に必要な層だけを選びます。アーキテクチャ／設計研究、LOCKED V1.1です。", "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-stacked-intelligence/"],
-    ["🧠", "CLEAR-AD PLATFORM", "Combination Led Early And Rationally", "A biomarker-guided platform-trial proposal for early Alzheimer's — four fronts at once, aiming honestly for durable remission. Research proposal · design study — not a medical service.", "血液バイオマーカーに導かれる、早期アルツハイマー病のためのプラットフォーム試験の提案です。四つの前線を同時に進め、持続的な寛解を正直に目指します。研究提案／デザイン・スタディであり、医療サービスではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/clear-ad-platform/"],
-    ["💎", "CORONA CRYSTALLINE MATRIX", "A Decoding · The Founder's Mathematical Framework", "A mathematical language built in the founder's papers. It takes the mathematics of viruses — how they copy themselves, change, and endure — and maps it onto economic restoration: how a broken economy heals and grows again. A theoretical design study — the formulas are untested ideas, presented for study; not a medical service.", "創設者の論文の中で築かれた数学の言語です。ウイルスの数学——複製し、変化し、生き延びる仕組み——を取り上げ、壊れた経済が癒え、再び成長する働きへと写し取ります。理論上の設計研究です。数式は未検証のアイデアであり、医療サービスではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/corona-crystalline-matrix/"],
-    ["👑", "THE CORONA PROTOCOL", "The same mathematics that once unleashed a global crisis… now becomes the foundation to prevent the next one.", "The parent house of the Corona family. The logic of the virus taken apart and rewired: spread becomes a plan for spreading protection — early-warning systems, rapid humanitarian deployment, economic stability algorithms, AI-driven outbreak detection. A theoretical design study — untested ideas on paper; not a medical service, and no cure or result is promised or proven.", "コロナ・ファミリーの親なる家です。ウイルスの論理を解体し、組み直します。広がりは守りを広げる計画へ——早期警戒、迅速な人道支援、経済の安定、AIによる感染検知です。理論上の設計研究であり、医療サービスではありません。治癒や成果を約束するものではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/the-corona-protocol/"],
-    ["🧬", "AETHERMIND COVID-19", "Quantum-Biological Treatment System — A Design Study", "A quantum-biological treatment system for COVID-19, designed on paper in the founder's papers and read here as an inventor's blueprint. A theoretical design study — not a medical service; numbers printed in the source papers are the papers' own unproven claims, shown as claims, not facts.", "創設者の論文に書かれた、COVID-19のための量子生物学的治療システムの設計です。発明者の設計図として読みます。理論上の設計研究であり、医療サービスではありません。論文の数値は、論文自身の未検証の主張として示しています。", "https://nickjaimes.github.io/SG-IPAD-FLEET/aethermind-covid-19/"],
-    ["🧠", "CORONA PROTOCOL LLM", "The Medical Mind for Humanity in the Quantum Age", "A design on paper for a quantum-enhanced large language model devoted to one subject: the health of the whole world — global health intelligence, pandemic prevention, and medical decision support that helps doctors decide, not replaces them. A design study — the model has not been trained and is not running; not a medical service.", "世界の健康情報、パンデミック予防、医療の意思決定支援のために設計された、量子強化の大規模言語モデルの設計図です。医師の判断を助けるもので、置き換えるものではありません。設計研究であり、モデルは訓練されておらず、稼働もしていません。医療サービスではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/corona-protocol-llm/"],
-    ["🤖", "CORONA PROTOCOL ROBOTIC (CP-R)", "Quantum-Enhanced Robotic Platform for Global Health Operations — A Design Study", "The body designed for the Corona Protocol mind: the NORYEL human-shaped frame joined with the CP-LLM medical intelligence — a healthcare assistant designed for hospitals to disaster zones. A design study — no robot has been built or tested; not a medical service.", "コロナ・プロトコルの心のために設計された身体です。人型のNORYELフレームに、医療知性CP-LLMを組み合わせます。病院から災害地まで働く医療助手の設計です。設計研究であり、ロボットは製作も試験もされていません。医療サービスではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/corona-protocol-robotic-cp-r/"],
-    ["🦠", "CORONA PROTOCOL FOR EBOLA", "The Ebola Endgame — A Research Proposal", "The web edition of the founder's own research proposal: a framework on paper for how Ebola might one day be detected, treated, prevented, and contained. A theoretical research proposal — no vaccine, treatment, or cure in this paper exists or has been tested; not a medical service.", "創設者自身の研究提案のウェブ版です。エボラをいつか検知し、治療し、予防し、封じ込めるための枠組みを紙の上に描きました。理論上の研究提案であり、この論文のワクチン・治療法・治癒法は存在せず、試験もされていません。医療サービスではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/corona-protocol-for-ebola/"],
-    ["🎗️", "CORONA PROTOCOL FOR HIV/AIDS", "From Viral Reservoir Elimination to Sterilizing Immunity — A Research Blueprint", "A research blueprint on paper, following the papers' own road: first see every hidden copy of the virus sleeping in the latent reservoir, then remove it — toward sterilizing immunity. A theoretical research blueprint — no cure for HIV exists in these papers; antiretroviral therapy is the proven standard of care; not a medical service.", "論文自身の道を描く研究ブループリントです。潜伏貯蔵庫に眠るウイルスの隠れた複製をすべて見つけ、取り除く——滅菌的免疫への道です。理論上の研究ブループリントであり、HIVの治癒法は存在しません。抗レトロウイルス療法が証明された標準治療です。医療サービスではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/corona-protocol-for-hiv-aids/"],
-    ["📜", "CORONA PROTOCOL FOR HIV CURE", "A Systems-Oriented Framework — The Manuscript Package", "A package of papers dated December 17, 2025 — a master manuscript in journal form, a draft cover letter, and two whitepapers — proposing a systems-oriented framework for HIV cure research. A theoretical research manuscript — not a published study, not a cure, not a medical service; antiretroviral therapy is the proven standard of care.", "2025年12月17日付の論文一式です。中核原稿、編集長宛ての下書きの手紙、2本のホワイトペーパーを収め、HIV治癒研究のためのシステム志向の枠組みを提案します。理論上の研究原稿であり、公表された研究でも、治癒法でも、医療サービスでもありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/corona-protocol-for-hiv-cure/"],
-    ["🌍", "CORONA PROTOCOL FOR WHO TRANSFORMATION", "The Catalyst for a Global Health Revolution — Whitepaper v1.0", "The web edition of the founder's whitepaper (Version 1.0, December 2024): a proposal to transform the World Health Organization from reactive crisis management to predictive health assurance — “WHO 3.0, the Predictive Global Health Guardian.” A theoretical research proposal — not adopted by the WHO or any body; its targets are the paper's goals, not results; not a medical service.", "創設者のホワイトペーパー（v1.0、2024年12月）のウェブ版です。世界保健機関（WHO）を、事後対応の危機管理から予測型の健康保証へ移す提案です。理論上の研究提案であり、WHOやいかなる機関にも採用されていません。目標は論文の目標であり、成果ではありません。医療サービスではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/corona-protocol-for-who-transformation/"],
-    ["🌐", "SG TRANSLATION", "Every word carried safely across.", "A translation companion in three languages — English, 日本語 and Filipino — with four rooms: TEXT (type or paste and translate; a built-in phrase book answers with no connection, live text rides a free service, honestly labelled), NAME (a name turned into its katakana form, sound by sound), POSTER (ready big-print sign cards in all three languages at once) and AUDIO (the device's own voice speaks the words aloud). First edition — its home is its harbor plain door, the first numbered release to live there, live translation kept.", "英語・日本語・フィリピン語の3言語を扱う翻訳の相棒です。文字・名前・ポスター・音声の4つの部屋を持ちます。内蔵フレーズ集は接続なしで答え、ライブ翻訳は無料サービスに乗り正直に明示されます。名前は音を一つずつ組み立ててカタカナ形になり、大きな3言語の案内カードを用意し、端末の声が読み上げます。初版 ― 家は港のプレーンドアで、そこに住む最初の番号付き作品です。ライブ翻訳は保たれています。", "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-translation/"],
-    ["⚡", "QUENNE ENERGY SYSTEM", "Harvest the Motion. Power the Intelligent Future.", "The flagship of the QUENNE Energy family: a concept for harvesting the motion of roads and vehicles — magnetic generators in the roadway and regenerative suspension in the vehicle — into electric power, conducted by an AI orchestrator that routes it to grid, storage and EVs. A concept / design study — no hardware, prototype or trial exists; every figure is the concept's own claim or design target.", "QUENNEエネルギー家族の旗艦です。道路と車両の動きを収穫して電力に変える概念で、AIオーケストレーターがグリッド・蓄電・EVへ送ります。概念／デザインスタディです。ハードウェアも試作品も試験も存在せず、すべての数字は概念自身の主張または設計目標です。", "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-energy-system/"],
-    ["⚛️", "QUENNE HYDROGEN DRIVE UNIT", "Powering the Future with Intelligent Hydrogen Mobility.", "A hydrogen fuel-cell drive unit drawn whole: 700-bar tanks, a PEM stack, SiC inverter and PMSM motor, conducted by the QCO orchestrator with its named design roles — Michael (Safety AI), Gabriel (Optimization AI) and Rafael (Resilience AI). Its specifications — 800 km range, 5-minute refuel, 200 kW, 500 Nm — stand as design targets. A concept / design study — no unit built, no prototype, no bench or road test, no certification.", "全体が描かれた水素燃料電池ドライブユニットです。700バールのタンク、PEMスタック、SiCインバーター、PMSMモーターを、QCOオーケストレーターが指揮します。ミカエル（安全AI）、ガブリエル（最適化AI）、ラファエル（回復力AI）は名づけられた設計上の役割です。仕様（航続距離800km・充填5分・出力200kW・トルク500Nm）は設計目標です。概念／デザインスタディ — ユニットは作られておらず、試作品も試験も認証もありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-hydrogen-drive-unit/"],
-    ["🎛️", "QUENNE HYDROGEN FLEET COMMAND CENTER", "Centralized Intelligence & Clean Mobility Management.", "One room watching a whole hydrogen fleet: a watch wall of fleet overview, vehicle status, hydrogen grid levels, queue optimizer, safety alerts, response teams and fleet analytics, with mission intelligence planning routes, loads, maintenance and H2 filling ahead. A concept / design study — nothing operates and no fleet is connected; every screen is concept art.", "水素フリート全体を見守る一つの部屋です。フリート概要、車両状態、水素グリッドの残量、キュー最適化、安全アラート、対応チーム、フリート分析のウォッチウォールを持ち、ミッション・インテリジェンスが先に計画します。概念／デザインスタディです。稼働しているものはなく、フリートも接続されておらず、すべての画面は概念アートです。", "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-hydrogen-fleet-command-center/"],
-    ["⚛️", "HYBRID ARCHITECTURE", "The Future Is Not a Single Machine.", "A design study built from the Founder's poster — found among his photos on Dec 19, 2026 — drawing the next supercomputer era as four kinds of computing (classical · quantum · photonic · neuromorphic) orchestrated as one. QUENNE has built no hybrid hardware.", "創設者のポスターをもとに作られたデザイン研究です ― 2026年12月19日、彼の写真の中から見つかりました。次のスーパーコンピュータの時代を、4種類のコンピューティング（古典・量子・フォトニック・ニューロモルフィック）が連携して一つとして働く姿として描きます。QUENNEはハイブリッド・ハードウェアを作っていません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/hybrid-architecture/"],
-    ["🛰️", "QTSP", "Orbital Solar Intelligence — A Concept Design Study", "One flagship concept edition drawn from the Founder's ten posters — hybrid solar panels, an Energy Brain, an orbital intelligence mesh and a 2040 Earth–Moon–Mars vision. Its posters' heart-line: “Connecting emergency responders and rescue operations.” No satellite, panel or prototype has been built, and every big figure is a vision target.", "創設者の10枚のポスターから生まれた、一つの旗艦コンセプト版です。ハイブリッド太陽光パネル、エナジーブレイン、軌道インテリジェンス・メッシュ、そして2040年の地球・月・火星ビジョンを描きます。衛星もパネルも試作品も作られておらず、大きな数字はすべてビジョンの目標です。", "https://nickjaimes.github.io/SG-IPAD-FLEET/qtsp/"],
-    ["🏠", "SG CONTAINER HOME STUDIO", "QUENNE INITIATIVE · AN IDEA STUDIO FOR CONTAINER HOMES", "An idea studio for container homes, built from the Founder's ten presented drawings, with an on-device Room Maker. An idea tool, not construction plans — no container home has been built by QUENNE.", "創設者の10枚の提示図面から生まれた、コンテナハウスのためのアイデアスタジオです。端末上で動くルームメーカーを備えています。アイデアのための道具であり、施工図面ではありません。QUENNEがコンテナハウスを建てたことはありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-container-home-studio/"],
-    ["💧", "SG FOG HARVEST", "Water from the Clouds", "A design study of a real, proven technology — fog collection, at work in Chile, Morocco and Nepal — drawn from the Founder's presented poster, with picture-first teaching and an on-device Estimator. QUENNE has built no fog system; nothing here is a product. Fog water is not automatically drinking water — filter and boil.", "チリ、モロッコ、ネパールで実際に働く、実在し実証された技術 — 霧の収集 — のデザインスタディです。創設者の提示したポスターから生まれ、絵を第一に教え、端末上で動く見積もりを備えています。QUENNEが霧のシステムを建てたことはなく、ここにあるものは製品ではありません。霧の水は自動的に飲み水ではありません — ろ過し、煮沸してください。", "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-fog-harvest/"],
-    ["🚀", "QUENNE SOCIAL CREW", "One Founder. A Whole Crew.", "A design study of the one-founder social media crew — the found poster's six desks widened with five of the house's own (Film & Photo · Language · Records · Guardian · Honesty) under the Crown: YOU approve every post. Desks are marked alive vs design, plainly. Nothing posts by itself; nothing is for sale.", "一人の創設者のためのソーシャルメディア・クルーのデザインスタディです。見つけたポスターの6つのデスクに、この家独自の5つ（映像と写真・言語・記録・ガーディアン・正直）を広げ、王冠『投稿はすべて、あなたが承認する』の下に置きました。デスクは、すでに生きているものとデザインのものを正直に分けています。何も勝手に投稿しません。何も売り物ではありません。", "https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-social-crew/"],
-    ["🏠", "SG MY DREAM HOME", "See your dream house — and its price — before you build.", "A public dream-home planner — choose a floor plan and a facade, walk around the house in illustrated views, choose materials, and see the honest budget orientation and the savings road. Every picture is an illustration; the budget is an orientation range, never a contractor's quotation; no builders are hired or endorsed here; and everything works on the visitor's own device.", "公開の夢の家プランナーです。間取りと外観を選び、イラストのビューで家をぐるりと見まわし、材料を選んで、正直な予算の目安と貯金の道を見ることができます。絵はすべてイラストです。予算は目安の範囲であり、工務店の見積もりでは決してありません。ここで工務店を雇ったり推薦したりすることはありません。すべて訪問者自身の端末の中で動きます。", "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-my-dream-home/"]
+   ["✋","№ 120 — HAND SIGN CONTROL",null,"“Your hand is the remote.” Show one of five signs to the camera — STOP, OPEN, NEXT, BACK, SOS — and the Guardian deck obeys, no touching. The camera picture never leaves the device; practice signs and a trainer work with no camera at all. Founder-rated ⭐⭐⭐⭐⭐.","「あなたの手がリモコン。」カメラに五つのサイン ― STOP、OPEN、NEXT、BACK、SOS ― のどれかを見せると、触れなくてもガーディアンのデッキが従います。カメラの映像は端末の外に出ません。カメラがなくても、サインの練習とトレーナーが使えます。創設者評価 ⭐⭐⭐⭐⭐。","https://nickjaimes.github.io/SG-IPAD-FLEET/hand-sign-control/"]
   ]}
 ];
 
@@ -782,6 +883,69 @@ function renderCheckins() {
   document.getElementById("checkinList").innerHTML = html;
 }
 
+/* ============ MY FAVOURITES (this device only) ============ */
+/* Pinned app URLs, in pin order. One list for both languages. */
+var FAV_KEY = "mpb_favourites_v1";
+function loadFavs() {
+  try { var v = window.localStorage.getItem(FAV_KEY); var a = v ? JSON.parse(v) : []; return (a && a.length !== undefined) ? a : []; } catch (e) { return []; }
+}
+var FAVS = loadFavs();
+function saveFavs() {
+  try { window.localStorage.setItem(FAV_KEY, JSON.stringify(FAVS)); } catch (e) {}
+}
+function isFav(url) { return FAVS.indexOf(url) !== -1; }
+function appByUrl(url) {
+  for (var ci = 0; ci < FLEET.length; ci++)
+    for (var ai = 0; ai < FLEET[ci].apps.length; ai++)
+      if (FLEET[ci].apps[ai][5] === url) return FLEET[ci].apps[ai];
+  return null;
+}
+function toggleFav(url) {
+  var i = FAVS.indexOf(url);
+  if (i !== -1) FAVS.splice(i, 1); else FAVS.push(url);
+  saveFavs();
+  renderFavs();
+  refreshStars();
+}
+/* Keep every star on screen (shelf, search results, favourites) in step. */
+function refreshStars() {
+  var stars = document.querySelectorAll(".favstar");
+  for (var i = 0; i < stars.length; i++) {
+    var url = stars[i].getAttribute("data-fav");
+    var fav = isFav(url);
+    stars[i].textContent = fav ? "⭐" : "☆";
+    stars[i].setAttribute("aria-pressed", fav ? "true" : "false");
+    stars[i].setAttribute("aria-label", fav ? U("favRemove") : U("favAdd"));
+  }
+}
+/* Wire the star toggles inside a freshly rendered block of cards.
+   The star is its own button — a tap never reaches the card's OPEN door. */
+function bindStars(root) {
+  var stars = root.querySelectorAll(".favstar");
+  for (var i = 0; i < stars.length; i++) {
+    stars[i].addEventListener("click", function (ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      toggleFav(this.getAttribute("data-fav"));
+    });
+  }
+}
+function renderFavs() {
+  document.getElementById("favTitle").textContent = U("favTitle");
+  document.getElementById("favLine").textContent = U("favLine");
+  var empty = document.getElementById("favEmpty");
+  var list = document.getElementById("favList");
+  var html = "", found = 0;
+  for (var i = 0; i < FAVS.length; i++) {
+    var a = appByUrl(FAVS[i]);
+    if (a) { html += appCardHTML(a); found++; }
+  }
+  list.innerHTML = html;
+  empty.textContent = U("favEmpty");
+  empty.style.display = found ? "none" : "block";
+  bindStars(list);
+}
+
 /* ============ OVERLAY NAVIGATION ============ */
 var overlay = document.getElementById("overlay");
 var obody = document.getElementById("obody");
@@ -807,6 +971,7 @@ function showMoods() {
   openOverlay(U("moodTitle"));
   var html = '<p class="gtext" style="font-size:1.15rem">' + esc(U("moodLead")) + "</p>";
   html += speakBlock(U("moodLead"));
+  html += '<div class="innwindow"><p class="innwelcome">' + esc(U("innWelcome")) + "</p>";
   html += '<div class="moodgrid">';
   for (var i = 0; i < MOODS.length; i++) {
     var m = MOODS[i];
@@ -815,6 +980,7 @@ function showMoods() {
   html += "</div>";
   html += '<button type="button" class="mood dark" data-mood="darkest" style="margin-top:1rem">' +
           (LANG === "ja" ? "🖤 とても重い／暗い日" : "🖤 Very heavy / dark today") + "</button>";
+  html += "</div>";
   html += '<div class="panelbox askbox" style="margin-top:1.4rem"><h2>' + esc(U("askTitle")) + "</h2>" +
           '<p style="font-size:1.05rem">' + esc(U("askNote")) + "</p>" +
           '<textarea id="askText" placeholder="' + esc(U("askPlaceholder")) + '"></textarea>' +
@@ -960,19 +1126,103 @@ function saveCheckinSilent(id, label) {
 }
 
 /* ---- Room 2: Fleet Guide ---- */
+/* One app card, exactly as the shelves show it — search results reuse it. */
+function appCardHTML(a) {
+  var fav = isFav(a[5]);
+  var html = '<div class="appcard"><button type="button" class="favstar" data-fav="' + esc(a[5]) + '" aria-pressed="' + (fav ? "true" : "false") + '" aria-label="' + esc(fav ? U("favRemove") : U("favAdd")) + '">' + (fav ? "⭐" : "☆") + '</button><div class="aicon">' + a[0] + '</div><div class="aname">' + esc(a[1]) + "</div>";
+  if (a[2]) html += '<p class="amotto">&ldquo;' + esc(a[2]) + '&rdquo;</p>';
+  else html += '<p class="aintro">' + esc(LANG === "ja" ? a[4] : a[3]) + "</p>";
+  html += '<a class="openbtn" href="' + a[5] + '" target="_blank" rel="noopener">🚪 ' + esc(U("open")) + "</a></div>";
+  return html;
+}
+/* Need words for a shelf come from the Voice Buddy table (NEED_KW, below). */
+function needWordsFor(catId) {
+  for (var i = 0; i < NEED_KW.length; i++) if (NEED_KW[i][0] === catId) return NEED_KW[i][1];
+  return [];
+}
+/* Live search over the guide's own entries: app names first, then mottos,
+   plain descriptions, shelf names and need words — in BOTH languages.
+   Returns matching apps, best first. It only arranges; it never navigates. */
+function fleetSearch(q) {
+  var tokens = q.toLowerCase().split(/\s+/), t2 = [], i;
+  for (i = 0; i < tokens.length; i++) if (tokens[i]) t2.push(tokens[i]);
+  tokens = t2;
+  if (!tokens.length) return [];
+  var results = [];
+  for (var ci = 0; ci < FLEET.length; ci++) {
+    var cat = FLEET[ci];
+    var catText = (cat.en + " " + cat.ja + " " + needWordsFor(cat.id).join(" ")).toLowerCase();
+    for (var ai = 0; ai < cat.apps.length; ai++) {
+      var a = cat.apps[ai];
+      var name = a[1].toLowerCase();
+      var hay = (name + " " + (a[2] || "") + " " + a[3] + " " + a[4] + " " + catText).toLowerCase();
+      var score = 0, ok = true;
+      for (var ti = 0; ti < tokens.length; ti++) {
+        var t = tokens[ti];
+        if (name.indexOf(t) !== -1) score += 3;
+        else if (hay.indexOf(t) !== -1) score += 1;
+        else { ok = false; break; }
+      }
+      if (ok) results.push({ app: a, score: score, ord: ci * 1000 + ai });
+    }
+  }
+  results.sort(function (x, y) { return (y.score - x.score) || (x.ord - y.ord); });
+  return results;
+}
 function showFleet() {
   openOverlay(U("fleetTitle"));
   var html = '<p style="font-size:1.15rem">' + esc(U("fleetLead")) + "</p>";
   html += speakBlock(U("fleetLead"));
+  html += '<div class="searchwrap"><input type="search" class="searchinput" id="fleetSearch" placeholder="' + esc(U("searchPh")) + '" autocomplete="off" aria-label="' + esc(U("searchPh")) + '">' +
+          '<button type="button" class="searchclear" id="fleetClear" aria-label="' + esc(U("searchClear")) + '">✕</button></div>';
+  html += '<p class="searchnone" id="fleetNone" style="display:none">' + esc(U("searchNone")) + "</p>";
+  html += '<div id="fleetResults" style="display:none"></div>';
+  html += '<div id="fleetCats">';
   for (var i = 0; i < FLEET.length; i++) {
     var c = FLEET[i];
     html += '<button type="button" class="catbtn" data-cat="' + c.id + '">' + c.icon + " " + esc(LANG === "ja" ? c.ja : c.en) + " (" + c.apps.length + ")</button>";
   }
+  html += "</div>";
   obody.innerHTML = html;
   var btns = obody.querySelectorAll("[data-cat]");
   for (var j = 0; j < btns.length; j++) {
     btns[j].addEventListener("click", function () { showShelf(this.getAttribute("data-cat")); });
   }
+  var input = document.getElementById("fleetSearch");
+  var clearBtn = document.getElementById("fleetClear");
+  var catsBox = document.getElementById("fleetCats");
+  var resBox = document.getElementById("fleetResults");
+  var noneLine = document.getElementById("fleetNone");
+  function applySearch() {
+    var q = input.value.replace(/^\s+|\s+$/g, "");
+    clearBtn.style.display = input.value ? "block" : "none";
+    if (!q) {
+      /* Empty search: the full guide stands again, instantly. */
+      catsBox.style.display = "";
+      resBox.style.display = "none"; resBox.innerHTML = "";
+      noneLine.style.display = "none";
+      return;
+    }
+    var found = fleetSearch(q);
+    catsBox.style.display = "none";
+    if (!found.length) {
+      resBox.style.display = "none"; resBox.innerHTML = "";
+      noneLine.style.display = "block";
+      return;
+    }
+    noneLine.style.display = "none";
+    var h = "";
+    for (var k = 0; k < found.length; k++) h += appCardHTML(found[k].app);
+    resBox.innerHTML = h;
+    bindStars(resBox);
+    resBox.style.display = "";
+  }
+  input.addEventListener("input", applySearch);
+  clearBtn.addEventListener("click", function () {
+    input.value = "";
+    applySearch();
+    input.focus();
+  });
 }
 function showShelf(catId) {
   var cat = null, i;
@@ -983,14 +1233,11 @@ function showShelf(catId) {
   var html = '<p style="font-size:1.12rem"><strong>' + esc(U("catIntroLabel")) + "</strong> " + esc(intro) + "</p>";
   html += speakBlock(intro);
   for (i = 0; i < cat.apps.length; i++) {
-    var a = cat.apps[i];
-    html += '<div class="appcard"><div class="aicon">' + a[0] + '</div><div class="aname">' + esc(a[1]) + "</div>";
-    if (a[2]) html += '<p class="amotto">&ldquo;' + esc(a[2]) + '&rdquo;</p>';
-    else html += '<p class="aintro">' + esc(LANG === "ja" ? a[4] : a[3]) + "</p>";
-    html += '<a class="openbtn" href="' + a[5] + '" target="_blank" rel="noopener">🚪 ' + esc(U("open")) + "</a></div>";
+    html += appCardHTML(cat.apps[i]);
   }
   html += '<button type="button" class="backbtn" id="sBack">' + esc(U("back")) + "</button>";
   obody.innerHTML = html;
+  bindStars(obody);
   document.getElementById("sBack").addEventListener("click", showFleet);
 }
 
@@ -1016,12 +1263,36 @@ function showDaily() {
   obody.innerHTML = html;
 }
 
+/* ============ SUN-AND-MOON GREETING ============ */
+/* Small gold marks drawn by hand; the greeting follows the visitor's
+   own hour on their own device, and re-renders with the language. */
+var GREET_MARKS = {
+  rising: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd94d" stroke-linecap="round" aria-hidden="true"><path d="M5 17a7 7 0 0 1 14 0" fill="#ffd94d" stroke="none"/><path d="M12 4v3M4.9 7.9l2 2M19.1 7.9l-2 2M2 20h20M6 23h12" stroke-width="1.8"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd94d" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.6" fill="#ffd94d" stroke="none"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19" stroke-width="1.8"/></svg>',
+  low: '<svg viewBox="0 0 24 24" fill="none" stroke="#ffd94d" stroke-linecap="round" aria-hidden="true"><path d="M5 15a7 7 0 0 1 14 0Z" fill="#ffd94d" stroke="none"/><path d="M12 3v2.5M5.2 6.2l1.7 1.9M18.8 6.2l-1.7 1.9M2 18.5h20M5 22h14" stroke-width="1.8"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5Z" fill="#ffd94d"/></svg>'
+};
+function greetingForHour(h) {
+  if (h >= 5 && h < 12) return { mark: GREET_MARKS.rising, key: "greetMorning" };
+  if (h >= 12 && h < 17) return { mark: GREET_MARKS.sun, key: "greetAfternoon" };
+  if (h >= 17 && h < 22) return { mark: GREET_MARKS.low, key: "greetEvening" };
+  return { mark: GREET_MARKS.moon, key: "greetEvening" };
+}
+function renderGreeting() {
+  var el = document.getElementById("dayGreet");
+  if (!el) return;
+  var g = greetingForHour(new Date().getHours());
+  el.innerHTML = g.mark + "<span>" + esc(U(g.key)) + "</span>";
+}
+
 /* ============ HOME / LANGUAGE ============ */
 function renderHome() {
   document.documentElement.lang = (LANG === "ja") ? "ja" : "en";
   document.getElementById("motto").textContent = U("motto");
+  renderGreeting();
   document.getElementById("btnEn").className = (LANG === "en") ? "active" : "";
   document.getElementById("btnJa").className = (LANG === "ja") ? "active" : "";
+  document.getElementById("bigPrintBtn").textContent = U("bigPrint");
   document.getElementById("door1").innerHTML = esc(U("door1")) + '<span class="sub">' + esc(U("door1sub")) + "</span>";
   document.getElementById("door2").innerHTML = esc(U("door2")) + '<span class="sub">' + esc(U("door2sub")) + "</span>";
   document.getElementById("door3").innerHTML = esc(U("door3")) + '<span class="sub">' + esc(U("door3sub")) + "</span>";
@@ -1031,6 +1302,9 @@ function renderHome() {
   document.getElementById("privacyText").textContent = U("privacy");
   document.getElementById("footerText").textContent = U("footer");
   document.getElementById("closeBtn").textContent = U("close");
+  var vb = document.getElementById("voiceBtn");
+  if (vb && !voiceOn) vb.textContent = U("voiceBtn");
+  renderFavs();
   renderCheckins();
 }
 function setLang(l) {
@@ -1042,6 +1316,30 @@ function setLang(l) {
 }
 document.getElementById("btnEn").addEventListener("click", function () { setLang("en"); });
 document.getElementById("btnJa").addEventListener("click", function () { setLang("ja"); });
+
+/* ============ BIG-PRINT SWITCH (this device only) ============ */
+/* One root class ("bigprint" on <html>) scales the root font size, so every
+   rem-sized word on the page — home, Fleet Guide, overlay rooms — grows
+   together. OFF removes the class and the exact original sizes return. */
+var BP_KEY = "mpb_bigprint_v1";
+function loadBigPrint() {
+  try { return window.localStorage.getItem(BP_KEY) === "1"; } catch (e) { return false; }
+}
+function applyBigPrint(on) {
+  if (on) document.documentElement.classList.add("bigprint");
+  else document.documentElement.classList.remove("bigprint");
+  var b = document.getElementById("bigPrintBtn");
+  if (b) {
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    if (on) b.classList.add("on"); else b.classList.remove("on");
+  }
+}
+document.getElementById("bigPrintBtn").addEventListener("click", function () {
+  var on = !document.documentElement.classList.contains("bigprint");
+  try { window.localStorage.setItem(BP_KEY, on ? "1" : "0"); } catch (e) {}
+  applyBigPrint(on);
+});
+applyBigPrint(loadBigPrint());
 document.getElementById("door1").addEventListener("click", showMoods);
 document.getElementById("door2").addEventListener("click", showFleet);
 document.getElementById("door3").addEventListener("click", showDaily);
@@ -1049,7 +1347,147 @@ document.getElementById("checkinClear").addEventListener("click", function () {
   try { window.localStorage.removeItem(CK_KEY); } catch (e) {}
   renderCheckins();
 });
+
+/* ============ VOICE BUDDY (home) ============ */
+/* Need words route to the SAME Fleet Guide shelves a tap opens.
+   [FLEET category id, spoken words] — destinations come from FLEET itself. */
+var NEED_KW = [
+  ["safety", ["safety","safe","disaster","earthquake","emergency","guardian","tsunami","安全","防災","災害","地震","緊急","津波"]],
+  ["learning", ["learn","study","book","school","lesson","language","kanji","knowledge","学び","勉強","本","学校","レッスン","言葉","漢字","知識"]],
+  ["travel", ["travel","trip","tour","map","ticket","holiday","vacation","journey","旅","旅行","ツアー","地図","チケット","休日"]],
+  ["photos", ["photo","camera","film","video","picture","写真","カメラ","映画","映像","ビデオ"]],
+  ["money", ["money","budget","shopping","shop","market","price","save money","お金","予算","買い物","市場","値段"]],
+  ["health", ["health","doctor","blood pressure","medicine","massage","健康","医者","血圧","薬","マッサージ"]],
+  ["work", ["job","career","business","computer","wifi","仕事探し","就職","キャリア","ビジネス","パソコン"]],
+  ["family", ["people","friends","circle","人々","友だち","友達","輪"]],
+  ["fun", ["music","song","game","food","cook","fashion","音楽","歌","ゲーム","食べ物","料理","ファッション"]],
+  ["daily", ["morning","evening","routine","daybook","朝","夜","日課","日記"]]
+];
+/* Spoken words follow the SAME path as typed words in the ask box:
+   darkest words first, then feelings, then needs. Returns true when routed. */
+function routeSpoken(raw) {
+  var text = raw.toLowerCase();
+  var i, w;
+  for (i = 0; i < DARK_WORDS.length; i++) {
+    var dw = DARK_WORDS[i], hit = false;
+    if (dw === "die" || dw === "dying") {
+      hit = new RegExp("(^|[^a-z])" + dw + "([^a-z]|$)").test(text);
+    } else {
+      hit = (text.indexOf(dw) !== -1 || raw.indexOf(dw) !== -1);
+    }
+    if (hit) { showDarkest(); return true; }
+  }
+  for (i = 0; i < MOODS.length; i++) {
+    var m = MOODS[i];
+    for (w = 0; w < m.kw.length; w++) {
+      var kw = m.kw[w];
+      if (text.indexOf(kw.toLowerCase()) !== -1 || raw.indexOf(kw) !== -1) {
+        saveCheckin(m.id, m.emoji + " " + (LANG === "ja" ? m.ja : m.en));
+        showGuide(m);
+        return true;
+      }
+    }
+  }
+  for (i = 0; i < NEED_KW.length; i++) {
+    var words = NEED_KW[i][1];
+    for (w = 0; w < words.length; w++) {
+      var nw = words[w];
+      if (text.indexOf(nw.toLowerCase()) !== -1 || raw.indexOf(nw) !== -1) {
+        showShelf(NEED_KW[i][0]);
+        return true;
+      }
+    }
+  }
+  return false;
+}
+var voiceRec = null, voiceOn = false;
+function setVoiceBtn() {
+  var b = document.getElementById("voiceBtn");
+  if (!b) return;
+  b.textContent = voiceOn ? U("voiceListening") : U("voiceBtn");
+  if (voiceOn) b.classList.add("listening"); else b.classList.remove("listening");
+}
+function voiceReset() {
+  voiceOn = false; voiceRec = null;
+  setVoiceBtn();
+}
+function showVoiceMsg() {
+  var p = document.getElementById("voiceMsg");
+  if (p) { p.textContent = U("voiceNoMatch"); p.style.display = "block"; }
+}
+function hideVoiceMsg() {
+  var p = document.getElementById("voiceMsg");
+  if (p) p.style.display = "none";
+}
+function toggleVoice() {
+  if (voiceOn) {
+    var r = voiceRec;
+    voiceReset();
+    if (r) { try { r.stop(); } catch (e) {} }
+    return;
+  }
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return;
+  hideVoiceMsg();
+  var rec;
+  try { rec = new SR(); } catch (e) { return; }
+  voiceRec = rec;
+  rec.lang = (LANG === "ja") ? "ja-JP" : "en-US";
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  rec.onresult = function (ev) {
+    var t = "";
+    try { t = ev.results[0][0].transcript || ""; } catch (e) {}
+    voiceReset();
+    if (!t || !routeSpoken(t)) showVoiceMsg();
+  };
+  rec.onerror = function () { voiceReset(); };
+  rec.onend = function () { if (voiceRec === rec) voiceReset(); };
+  voiceOn = true;
+  setVoiceBtn();
+  try { rec.start(); } catch (e) { voiceReset(); }
+}
+(function initVoice() {
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var b = document.getElementById("voiceBtn");
+  if (!SR || !b) return; /* unsupported browser: the button stays hidden */
+  b.style.display = "block";
+  b.addEventListener("click", toggleVoice);
+  setVoiceBtn();
+})();
+
 renderHome();
+</script>
+
+<script>
+/* Offline pocket (Step 6, part 1) — best effort, fail-silent.
+   Two roads, both guarded so a failure can never break the page:
+   1) register the pocket service worker (sw.js);
+   2) warm the same versioned on-device cache straight from the page,
+      so the door page itself is stored on the device even where a
+      service worker cannot take control of this page.
+   The pocket holds THIS door page only — the apps beyond her doors
+   still need signal. */
+(function(){
+  var POCKET_FILES = [
+    "./", "index.html"
+  ];
+  function warmPocket(){
+    try {
+      if (!("caches" in window)) return;
+      caches.open("mpb-pocket-v2").then(function(cache){
+        return cache.addAll(POCKET_FILES);
+      }).catch(function(){});
+    } catch (e) {}
+  }
+  if ("serviceWorker" in navigator) {
+    try {
+      navigator.serviceWorker.register("sw.js").then(warmPocket, warmPocket);
+    } catch (e) { warmPocket(); }
+  } else {
+    warmPocket();
+  }
+})();
 </script>
 </body>
 </html>
