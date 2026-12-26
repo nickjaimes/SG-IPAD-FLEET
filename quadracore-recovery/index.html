@@ -1,0 +1,939 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+    <title>QUADRACORE RECOVERY — № 186</title>
+    <style>
+      :root{
+        --navy:#050B24; --navy2:#04081C;
+        --panel:#0B173D; --panel2:#0E1E4E; --field:#081230;
+        --gold:#C9A227; --goldlight:#ECD27C;
+        --cream:#F7F1DE; --dim:#B9C2DE; --line:#2A3A75;
+        --green:#57B87E; --amber:#E8A33D; --violet:#B48CE0;
+        --grey:#8E97B5; --teal:#4FC4B5; --red:#E86A5E;
+      }
+      *{ box-sizing:border-box; }
+      html{ -webkit-text-size-adjust:100%; }
+      body{
+        margin:0;
+        background:linear-gradient(180deg,#060D2A 0%, var(--navy) 240px, var(--navy2) 100%);
+        background-color:var(--navy);
+        color:var(--cream);
+        font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic",YuGothic,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        font-size:19px; line-height:1.55;
+        padding-bottom:max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      body.lang-en .jp{ display:none !important; }
+      body.lang-jp .en{ display:none !important; }
+      .wrap{ max-width:900px; margin:0 auto; padding:20px 16px 48px; }
+      h1,h2,h3{ line-height:1.25; margin:0; }
+      p{ margin:0 0 12px; }
+      button, input, select, textarea{ font:inherit; color:var(--cream); }
+      button{ cursor:pointer; }
+
+      .hero{ text-align:center; padding:26px 8px 8px; }
+      .bignum{ font-size:30px; font-weight:800; color:var(--goldlight); letter-spacing:.14em; }
+      .hero h1{ font-size:42px; font-weight:900; letter-spacing:.03em; color:#fff; margin:6px 0 8px; }
+      .motto{ font-size:23px; font-weight:700; color:var(--goldlight); }
+      .founded{ color:var(--dim); font-size:17px; margin-top:10px; }
+
+      .langrow{ display:flex; gap:10px; justify-content:center; margin:20px 0 6px; }
+      .langbtn{
+        min-height:52px; min-width:130px; padding:10px 22px;
+        border-radius:12px; border:2px solid var(--gold);
+        background:transparent; color:var(--goldlight);
+        font-size:20px; font-weight:800; letter-spacing:.04em;
+      }
+      .langbtn.active{ background:var(--gold); color:#0A1030; }
+
+      #savedBanner{
+        margin:14px 0 4px; text-align:center;
+        font-size:23px; font-weight:900; letter-spacing:.02em;
+        color:#0A1030; background:var(--goldlight);
+        border-radius:12px; padding:14px 10px;
+        opacity:0; transition:opacity .3s ease;
+      }
+      #savedBanner.show{ opacity:1; animation:savedpulse .5s ease; }
+      @keyframes savedpulse{ 0%{ transform:scale(.97);} 60%{ transform:scale(1.02);} 100%{ transform:scale(1);} }
+      @media (prefers-reduced-motion: reduce){ #savedBanner.show{ animation:none; } }
+      .storenote{
+        border:1px solid var(--line); border-radius:12px;
+        background:var(--panel); padding:14px 16px; color:var(--dim); font-size:17px;
+      }
+
+      .honest{
+        margin:18px 0 6px; border:2px solid var(--gold); border-radius:14px;
+        background:var(--panel); padding:18px; font-size:19px;
+      }
+      .honest strong{ color:var(--goldlight); }
+
+      section.ward{
+        margin:30px 0 0; background:var(--panel);
+        border:1px solid var(--line); border-radius:16px; padding:22px 18px;
+      }
+      .wardtag{ color:var(--goldlight); font-weight:800; font-size:17px; letter-spacing:.1em; }
+      .ward h2{ font-size:29px; font-weight:900; color:#fff; margin:4px 0 2px; }
+      .core{ color:var(--goldlight); font-size:20px; font-weight:700; margin-bottom:10px; }
+      .wardintro{ color:var(--dim); }
+
+      label.fld{ display:block; margin:14px 0 6px; font-weight:700; }
+      input[type="text"], textarea, select{
+        width:100%; min-height:52px; padding:12px 14px;
+        background:var(--field); border:2px solid var(--line); border-radius:10px;
+        color:var(--cream); font-size:19px;
+      }
+      textarea{ min-height:84px; resize:vertical; }
+      input[type="text"]:focus, textarea:focus, select:focus{ outline:none; border-color:var(--gold); }
+      select option{ background:var(--field); color:var(--cream); }
+      .btn{
+        display:inline-block; min-height:52px; padding:12px 22px;
+        border-radius:12px; font-size:19px; font-weight:800;
+        border:2px solid var(--gold); background:transparent; color:var(--goldlight);
+      }
+      .btn-gold{ background:var(--gold); color:#0A1030; border-color:var(--gold); }
+      .btn-block{ display:block; width:100%; margin-top:16px; text-align:center; }
+      .btn-small{ min-height:48px; padding:8px 14px; font-size:17px; }
+
+      .counts{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin:16px 0 6px; }
+      .countbox{ background:var(--field); border:1px solid var(--line); border-radius:12px; padding:12px 6px; text-align:center; }
+      .countbox .n{ font-size:36px; font-weight:900; line-height:1.1; }
+      .countbox .l{ font-size:15px; color:var(--dim); font-weight:700; }
+      .dot{ display:inline-block; width:13px; height:13px; border-radius:50%; margin-right:6px; }
+      .dot-standing{ background:var(--green); } .dot-hurt{ background:var(--amber); }
+      .dot-quarantine{ background:var(--violet); } .dot-dark{ background:var(--grey); }
+      .dot-standingagain{ background:var(--teal); }
+      .syscard{ background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:14px; }
+      .sysname{ font-size:23px; font-weight:900; color:#fff; overflow-wrap:anywhere; }
+      .sysmeta{ color:var(--dim); font-size:17px; overflow-wrap:anywhere; }
+      .sysstatus{ font-size:20px; font-weight:800; margin:8px 0 2px; }
+      .systime{ color:var(--dim); font-size:16px; }
+      .statusbtns{ display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+      .statusbtn{
+        min-height:48px; padding:8px 13px; border-radius:10px; font-size:16px; font-weight:800;
+        background:var(--field); border:2px solid var(--line); color:var(--cream);
+      }
+      .statusbtn.on-standing{ background:var(--green); border-color:var(--green); color:#06130B; }
+      .statusbtn.on-hurt{ background:var(--amber); border-color:var(--amber); color:#170E02; }
+      .statusbtn.on-quarantine{ background:var(--violet); border-color:var(--violet); color:#150A24; }
+      .statusbtn.on-dark{ background:var(--grey); border-color:var(--grey); color:#0B0E1A; }
+      .statusbtn.on-standingagain{ background:var(--teal); border-color:var(--teal); color:#04201C; }
+      .removebtn{ margin-top:12px; border-color:var(--red); color:#F2A49C; }
+      .empty{ color:var(--dim); border:1px dashed var(--line); border-radius:12px; padding:16px; margin-top:14px; text-align:center; }
+
+      .progress{ font-size:21px; font-weight:800; color:var(--goldlight); margin:10px 0 4px; }
+      .check{
+        display:flex; gap:14px; align-items:flex-start;
+        background:var(--field); border:1px solid var(--line); border-radius:12px;
+        padding:14px; margin-top:10px; min-height:58px; cursor:pointer;
+      }
+      .check input[type="checkbox"]{
+        width:34px; height:34px; flex:0 0 auto; margin:2px 0 0;
+        accent-color:var(--gold); cursor:pointer;
+      }
+      .check .step{ flex:1; }
+      .check.done{ border-color:var(--gold); }
+      .check.done .step{ color:var(--dim); }
+      .check .stepnum{ color:var(--goldlight); font-weight:900; margin-right:6px; }
+
+      input[type="file"]{
+        width:100%; min-height:52px; padding:10px;
+        background:var(--field); border:2px solid var(--line); border-radius:10px; color:var(--cream);
+      }
+      input[type="file"]::file-selector-button{
+        min-height:48px; padding:8px 16px; margin-right:12px;
+        border-radius:9px; border:2px solid var(--gold); background:var(--gold);
+        color:#0A1030; font-weight:800; font-size:17px; cursor:pointer;
+      }
+      .fp{
+        font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+        font-size:16px; word-break:break-all; overflow-wrap:anywhere;
+        background:var(--field); border:1px solid var(--line); border-radius:10px;
+        padding:12px 14px; margin-top:8px; color:var(--goldlight); min-height:52px;
+      }
+      .filename{ color:var(--dim); font-size:16px; margin-top:6px; overflow-wrap:anywhere; }
+      .verdict{ border-radius:14px; padding:18px; margin-top:16px; font-size:24px; font-weight:900; text-align:center; }
+      .verdict-same{ background:#0E2E1E; border:2px solid var(--green); color:#A9E8C3; }
+      .verdict-diff{ background:#331512; border:2px solid var(--red); color:#F6BDB6; }
+      .verdict-wait{ background:var(--field); border:2px solid var(--line); color:var(--dim); font-size:20px; }
+      .guide{ background:var(--field); border:1px solid var(--line); border-radius:12px; padding:16px; margin-top:18px; }
+      .guide h3{ font-size:21px; color:var(--goldlight); margin-bottom:8px; }
+
+      .runbook{ background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:16px; }
+      .runbook h3{ font-size:23px; font-weight:900; color:#fff; }
+      .logentry{ background:var(--panel2); border:1px solid var(--line); border-radius:14px; padding:16px; margin-top:14px; }
+      .logentry h3{ font-size:22px; font-weight:900; color:#fff; overflow-wrap:anywhere; }
+      .logentry .row{ margin-top:8px; overflow-wrap:anywhere; }
+      .logentry .k{ color:var(--goldlight); font-weight:800; }
+      .matchbadge{
+        display:inline-block; margin-top:10px; padding:6px 14px; border-radius:999px;
+        border:2px solid var(--gold); color:var(--goldlight); font-weight:800; font-size:16px;
+      }
+      .crewline{
+        background:var(--field); border:1px solid var(--line); border-radius:12px;
+        padding:14px 16px; margin-top:10px; font-size:20px;
+      }
+      .crewline strong{ color:var(--goldlight); }
+      footer{ margin-top:34px; text-align:center; color:var(--dim); font-size:17px; }
+      footer .footname{ color:var(--cream); font-weight:800; margin-top:10px; }
+      @media (max-width:480px){
+        .hero h1{ font-size:34px; }
+        .counts{ grid-template-columns:repeat(2,1fr); }
+        .countbox .n{ font-size:32px; }
+      }
+    </style>
+  </head>
+  <body class="lang-en">
+    <div class="wrap">
+
+      <header class="hero">
+        <div class="bignum">№ 186</div>
+        <h1>QUADRACORE RECOVERY</h1>
+        <div class="motto">
+          <span class="en">Quarantine · Heal · Recover · Rebuild</span>
+          <span class="jp">隔離 · 治癒 · 復旧 · 再建</span>
+        </div>
+        <div class="founded">
+          <span class="en">A field kit for healing, recovery, reconstruction, repairs and quarantine of digital infrastructure — built on the QUADRACORE FOUNDATION, with the multi-modal crew taking part.</span>
+          <span class="jp">デジタル基盤の治癒・回復・再建・修理・隔離のための現場キット — QUADRACORE FOUNDATION の上に建ち、マルチモーダル・クルーが参加します。</span>
+        </div>
+      </header>
+
+      <div class="langrow" role="group" aria-label="Language">
+        <button type="button" class="langbtn active" id="btnEn">ENGLISH</button>
+        <button type="button" class="langbtn" id="btnJp">日本語</button>
+      </div>
+
+      <div id="savedBanner" aria-live="polite">
+        <span class="en">✓ SAVED ON THIS DEVICE</span>
+        <span class="jp">✓ この端末に保存しました</span>
+      </div>
+
+      <div class="honest">
+        <span class="en"><strong>Honest label.</strong> This is a recovery conductor and field kit. It guides people through healing, recovery and rebuilding of digital infrastructure. It does not repair physical cables or power lines. It cannot reach into remote systems. Its strongest verdict is “no damage signs found” — never “100% healed” and never “100% safe”.</span>
+        <span class="jp"><strong>正直な表示。</strong>これは回復の指揮者であり、現場キットです。デジタル基盤の治癒・回復・再建へ人を導きます。物理的なケーブルや電力線を直すものではありません。遠くのシステムに手を伸ばすことはできません。最も強い判定は「損傷の兆しは見つかりませんでした」であり、「100%治った」「100%安全」とは決して言いません。</span>
+      </div>
+
+      <p class="storenote">
+        <span class="en">Your entries live in this browser on this device. They are not sent anywhere. If you open this page in a different browser, that browser keeps its own separate entries.</span>
+        <span class="jp">あなたの記録は、この端末のこのブラウザの中に住んでいます。どこへも送られません。別のブラウザでこのページを開くと、そのブラウザは別の記録を保持します。</span>
+      </p>
+
+      <!-- ============ WARD 1 — HEALTH BOARD ============ -->
+      <section class="ward" id="ward1">
+        <div class="wardtag"><span class="en">WARD 1</span><span class="jp">第1病棟</span></div>
+        <h2><span class="en">HEALTH BOARD</span><span class="jp">健康ボード</span></h2>
+        <div class="core"><span class="en">The crew's board — every system, and how it stands</span><span class="jp">クルーのボード — すべてのシステムと、その状態</span></div>
+        <p class="wardintro">
+          <span class="en">Write down each system you care for. When its health changes, set its status by hand. The board remembers the time each status was set.</span>
+          <span class="jp">世話をするシステムを書き留めてください。状態が変わったら、手で状態を設定します。ボードは、状態が設定された時刻を覚えています。</span>
+        </p>
+
+        <div class="counts" id="boardCounts">
+          <div class="countbox"><div class="n" id="countStanding">0</div><div class="l"><span class="dot dot-standing"></span><span class="en">Standing</span><span class="jp">立っている</span></div></div>
+          <div class="countbox"><div class="n" id="countHurt">0</div><div class="l"><span class="dot dot-hurt"></span><span class="en">Hurt</span><span class="jp">傷ついている</span></div></div>
+          <div class="countbox"><div class="n" id="countQuarantine">0</div><div class="l"><span class="dot dot-quarantine"></span><span class="en">In Quarantine</span><span class="jp">隔離中</span></div></div>
+          <div class="countbox"><div class="n" id="countDark">0</div><div class="l"><span class="dot dot-dark"></span><span class="en">Dark</span><span class="jp">暗い</span></div></div>
+        </div>
+
+        <form id="addSystemForm">
+          <label class="fld" for="sysName"><span class="en">System name</span><span class="jp">システムの名前</span></label>
+          <input type="text" id="sysName" autocomplete="off" />
+          <label class="fld" for="sysKind"><span class="en">Kind</span><span class="jp">種類</span></label>
+          <select id="sysKind"></select>
+          <label class="fld" for="sysPlace"><span class="en">Place or address note</span><span class="jp">場所またはアドレスのメモ</span></label>
+          <input type="text" id="sysPlace" autocomplete="off" />
+          <button type="submit" class="btn btn-gold btn-block">
+            <span class="en">Add to the board</span><span class="jp">ボードに追加</span>
+          </button>
+        </form>
+
+        <div id="boardList"></div>
+        <div class="empty" id="boardEmpty">
+          <span class="en">No systems on the board yet. Add the first one above.</span>
+          <span class="jp">まだボードにシステムがありません。上の欄から最初の一つを追加してください。</span>
+        </div>
+      </section>
+
+      <!-- ============ WARD 2 — QUARANTINE WARD · BINARY CORE ============ -->
+      <section class="ward" id="ward2">
+        <div class="wardtag"><span class="en">WARD 2</span><span class="jp">第2病棟</span></div>
+        <h2><span class="en">QUARANTINE WARD</span><span class="jp">隔離病棟</span></h2>
+        <div class="core"><span class="en">Binary Core</span><span class="jp">二進の核</span></div>
+        <p class="wardintro">
+          <span class="en">When a part falls sick, isolate it first — in this order. Tick each step as you finish it.</span>
+          <span class="jp">一部が病気になったら、まず隔離してください — この順番で。終わった手順に印をつけてください。</span>
+        </p>
+        <div class="progress" id="quarantineProgress"></div>
+        <div id="quarantineList"></div>
+      </section>
+
+      <!-- ============ WARD 3 — HEALING WARD · QUANTUM CORE ============ -->
+      <section class="ward" id="ward3">
+        <div class="wardtag"><span class="en">WARD 3</span><span class="jp">第3病棟</span></div>
+        <h2><span class="en">HEALING WARD</span><span class="jp">治癒病棟</span></h2>
+        <div class="core"><span class="en">Quantum Core — the backup truth-checker</span><span class="jp">量子の核 — バックアップの真実チェッカー</span></div>
+        <p class="wardintro">
+          <span class="en">A file's fingerprint is its SHA-256 mark, computed here on your device. Two files with the same fingerprint are the same file. Pick a file and see its true fingerprint.</span>
+          <span class="jp">ファイルの指紋とは、そのSHA-256の印であり、ここであなたの端末の上で計算されます。指紋が同じ2つのファイルは、同じファイルです。ファイルを選んで、本物の指紋を見てください。</span>
+        </p>
+
+        <label class="fld" for="fileA"><span class="en">First file</span><span class="jp">1つ目のファイル</span></label>
+        <input type="file" id="fileA" />
+        <div class="filename" id="fileAName"></div>
+        <div class="fp" id="fpA"><span class="en">No fingerprint yet.</span><span class="jp">まだ指紋がありません。</span></div>
+
+        <label class="fld" for="fileB"><span class="en">Second file</span><span class="jp">2つ目のファイル</span></label>
+        <input type="file" id="fileB" />
+        <div class="filename" id="fileBName"></div>
+        <div class="fp" id="fpB"><span class="en">No fingerprint yet.</span><span class="jp">まだ指紋がありません。</span></div>
+
+        <label class="fld" for="pasteB"><span class="en">Or paste a fingerprint to compare with the first file</span><span class="jp">または、1つ目のファイルと比べる指紋を貼ってください</span></label>
+        <input type="text" id="pasteB" autocomplete="off" spellcheck="false" />
+
+        <button type="button" class="btn btn-gold btn-block" id="compareBtn">
+          <span class="en">Compare the fingerprints</span><span class="jp">指紋を比べる</span>
+        </button>
+
+        <div class="verdict verdict-wait" id="verdictWait">
+          <span class="en">Fingerprint two files — or one file and one pasted fingerprint — then compare.</span>
+          <span class="jp">2つのファイルの指紋を取るか、1つのファイルと1つの貼った指紋を用意して、比べてください。</span>
+        </div>
+        <div class="verdict verdict-same" id="verdictSame" hidden>
+          <span class="en">TRUE COPY — the fingerprints are identical</span>
+          <span class="jp">本物のコピー — 指紋が一致しました</span>
+        </div>
+        <div class="verdict verdict-diff" id="verdictDiff" hidden>
+          <span class="en">NOT THE SAME — the fingerprints differ</span>
+          <span class="jp">同じではありません — 指紋が異なります</span>
+        </div>
+
+        <div class="guide">
+          <h3><span class="en">How to choose the true copy</span><span class="jp">本物のコピーの選び方</span></h3>
+          <p>
+            <span class="en">Weigh the date — the newer copy is often the one you want. Weigh the size — a copy that suddenly shrank may be broken. But the fingerprint decides: two files with the same SHA-256 fingerprint are the same file, and a backup whose fingerprint matches the true original is a true copy.</span>
+            <span class="jp">日付を比べてください — 新しいコピーが欲しいものであることが多いです。大きさを比べてください — 急に小さくなったコピーは壊れているかもしれません。しかし決めるのは指紋です。SHA-256の指紋が同じ2つのファイルは同じファイルであり、本物の原本と指紋が一致するバックアップは、本物のコピーです。</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ============ WARD 4 — RECOVERY WARD · PHOTONIC CORE ============ -->
+      <section class="ward" id="ward4">
+        <div class="wardtag"><span class="en">WARD 4</span><span class="jp">第4病棟</span></div>
+        <h2><span class="en">RECOVERY WARD</span><span class="jp">復旧病棟</span></h2>
+        <div class="core"><span class="en">Photonic Core — runbooks that work offline</span><span class="jp">光子の核 — オフラインで使える手順書</span></div>
+        <p class="wardintro">
+          <span class="en">Six plain recovery runbooks. Follow the steps in order and tick each one as you finish it. They live in this page — no connection is needed.</span>
+          <span class="jp">6つの平易な復旧手順書です。順番に進み、終わった手順に印をつけてください。このページの中にあります — 接続は要りません。</span>
+        </p>
+        <div id="runbookList"></div>
+      </section>
+
+      <!-- ============ WARD 5 — RECONSTRUCTION & REPAIR LOG · NEUROMORPHIC CORE ============ -->
+      <section class="ward" id="ward5">
+        <div class="wardtag"><span class="en">WARD 5</span><span class="jp">第5病棟</span></div>
+        <h2><span class="en">RECONSTRUCTION &amp; REPAIR LOG</span><span class="jp">再建と修理の記録</span></h2>
+        <div class="core"><span class="en">Neuromorphic Core — the lesson memory</span><span class="jp">神経形態の核 — 教訓の記憶</span></div>
+        <p class="wardintro">
+          <span class="en">Every healed sickness teaches the next one. Write the incident down here, and search the log when a new sickness looks familiar.</span>
+          <span class="jp">治した病気の一つひとつが、次の病気を教えてくれます。出来事をここに書き留め、新しい病気が見覚えのあるものだったら、記録を探してください。</span>
+        </p>
+
+        <form id="logForm">
+          <label class="fld" for="logName"><span class="en">Incident name</span><span class="jp">出来事の名前</span></label>
+          <input type="text" id="logName" autocomplete="off" />
+          <label class="fld" for="logSick"><span class="en">What was sick</span><span class="jp">何が病気だったか</span></label>
+          <textarea id="logSick"></textarea>
+          <label class="fld" for="logHealed"><span class="en">What healed it</span><span class="jp">何が治したか</span></label>
+          <textarea id="logHealed"></textarea>
+          <label class="fld" for="logLesson"><span class="en">The lesson learned</span><span class="jp">学んだ教訓</span></label>
+          <textarea id="logLesson"></textarea>
+          <button type="submit" class="btn btn-gold btn-block">
+            <span class="en">Write it in the log</span><span class="jp">記録に書く</span>
+          </button>
+        </form>
+
+        <label class="fld" for="searchBox"><span class="en">Find a past lesson — type the sickness in words</span><span class="jp">過去の教訓を探す — 病気を言葉で書いてください</span></label>
+        <input type="text" id="searchBox" autocomplete="off" />
+        <button type="button" class="btn btn-block" id="searchBtn">
+          <span class="en">Search the lessons</span><span class="jp">教訓を探す</span>
+        </button>
+        <div id="searchResults"></div>
+
+        <div id="logList"></div>
+        <div class="empty" id="logEmpty">
+          <span class="en">The log is empty. The first lesson will live here.</span>
+          <span class="jp">記録はまだ空です。最初の教訓がここに住みます。</span>
+        </div>
+      </section>
+
+      <!-- ============ CREW STRIP ============ -->
+      <section class="ward" id="crew">
+        <div class="wardtag"><span class="en">THE CREW</span><span class="jp">クルー</span></div>
+        <h2><span class="en">THE MULTI-MODAL CREW</span><span class="jp">マルチモーダル・クルー</span></h2>
+        <div class="crewline"><strong><span class="en">Guardian Watch</span><span class="jp">ガーディアン・ウォッチ</span></strong> — <span class="en">Guardian Watch keeps the Health Board.</span><span class="jp">ガーディアン・ウォッチは健康ボードを見守ります。</span></div>
+        <div class="crewline"><strong><span class="en">Building Crew</span><span class="jp">ビルディング・クルー</span></strong> — <span class="en">Building Crew works Reconstruction.</span><span class="jp">ビルディング・クルーは再建を担当します。</span></div>
+        <div class="crewline"><strong><span class="en">Maintenance Crew</span><span class="jp">メンテナンス・クルー</span></strong> — <span class="en">Maintenance Crew works Repairs.</span><span class="jp">メンテナンス・クルーは修理を担当します。</span></div>
+        <div class="crewline"><strong><span class="en">Release Crew</span><span class="jp">リリース・クルー</span></strong> — <span class="en">Release Crew guards the true copies.</span><span class="jp">リリース・クルーは本物のコピーを守ります。</span></div>
+      </section>
+
+      <footer>
+        <p>
+          <span class="en">A recovery conductor and field kit — it guides people; it does not repair cables or power lines, and it cannot reach into remote systems. Its strongest verdict is “no damage signs found”.</span>
+          <span class="jp">回復の指揮者と現場キットです — 人を導きますが、ケーブルや電力線を直すことはなく、遠くのシステムに手を伸ばすこともできません。最も強い判定は「損傷の兆しは見つかりませんでした」です。</span>
+        </p>
+        <p class="footname">QUENNE Initiative · Founder: Nicolas E. Santiago · Asaka City, Japan</p>
+      </footer>
+    </div>
+
+    <script>
+    "use strict";
+    /* ================================================================
+       QUADRACORE RECOVERY № 186 — all logic runs on this device.
+       Pure logic first (testable), then storage, then the wards.
+       ================================================================ */
+
+    /* ---------- PURE LOGIC ---------- */
+
+    // Normalise a fingerprint: lower-case, keep only hex characters.
+    function normalizeFingerprint(s){
+      return String(s == null ? "" : s).toLowerCase().replace(/[^0-9a-f]/g, "");
+    }
+
+    // Verdict for two fingerprints: "same" | "different" | "incomplete".
+    function fingerprintVerdict(a, b){
+      var x = normalizeFingerprint(a), y = normalizeFingerprint(b);
+      if (!x || !y) return "incomplete";
+      return x === y ? "same" : "different";
+    }
+
+    // Count board systems by status.
+    function countStatuses(systems){
+      var c = { standing:0, hurt:0, quarantine:0, dark:0, standingagain:0 };
+      (systems || []).forEach(function(s){
+        if (Object.prototype.hasOwnProperty.call(c, s.status)) c[s.status] += 1;
+      });
+      return c;
+    }
+
+    // Progress of a checklist from an array of true/false states.
+    function checklistProgress(states){
+      var list = states || [];
+      var done = 0;
+      list.forEach(function(v){ if (v) done += 1; });
+      return { done: done, total: list.length };
+    }
+
+    // Tokens for lesson search: English words (2+ chars) + Japanese bigrams.
+    function searchTokens(text){
+      var out = [], seen = {};
+      function add(t){ if (t && !seen[t]){ seen[t] = 1; out.push(t); } }
+      var s = String(text == null ? "" : text).toLowerCase();
+      var words = s.match(/[a-z0-9]+/g) || [];
+      words.forEach(function(w){ if (w.length >= 2) add(w); });
+      var cjk = s.match(/[぀-ヿ一-鿿]+/g) || [];
+      cjk.forEach(function(run){
+        if (run.length === 1){ add(run); return; }
+        for (var i = 0; i + 1 < run.length; i++) add(run.substr(i, 2));
+      });
+      return out;
+    }
+
+    // Lesson-search score: fraction of the query's tokens found in the lesson.
+    // Returns { score: 0..1, matched: n, total: n }.
+    function scoreLesson(query, lessonText){
+      var q = searchTokens(query);
+      if (!q.length) return { score: 0, matched: 0, total: 0 };
+      var hay = {};
+      searchTokens(lessonText).forEach(function(t){ hay[t] = 1; });
+      var matched = 0;
+      q.forEach(function(t){ if (hay[t]) matched += 1; });
+      return { score: matched / q.length, matched: matched, total: q.length };
+    }
+
+    // Plain match strength from a score.
+    function matchStrength(score){
+      if (score >= 0.6) return "strong";
+      if (score >= 0.3) return "fair";
+      return "weak";
+    }
+
+    /* ---------- DATA ---------- */
+
+    var KINDS = [
+      { v:"server",  en:"Server",  jp:"サーバー" },
+      { v:"network", en:"Network", jp:"ネットワーク" },
+      { v:"website", en:"Website", jp:"ウェブサイト" },
+      { v:"data",    en:"Data",    jp:"データ" },
+      { v:"other",   en:"Other",   jp:"その他" }
+    ];
+
+    var STATUSES = [
+      { v:"standing",      en:"STANDING",       jp:"立っている" },
+      { v:"hurt",          en:"HURT",           jp:"傷ついている" },
+      { v:"quarantine",    en:"IN QUARANTINE",  jp:"隔離中" },
+      { v:"dark",          en:"DARK",           jp:"暗い" },
+      { v:"standingagain", en:"STANDING AGAIN", jp:"再び立った" }
+    ];
+
+    var QUARANTINE_STEPS = [
+      { en:"Take the sick part off the network — unplug it or switch off its connection.",
+        jp:"病気の部分をネットワークから外す — プラグを抜くか、接続を切る。" },
+      { en:"Stop the accounts the sick part can reach — change their passwords from a healthy device.",
+        jp:"病気の部分が届くアカウントを止める — 健康な端末からパスワードを変更する。" },
+      { en:"Keep the evidence untouched — do not delete, do not reinstall yet.",
+        jp:"証拠には手を触れない — 削除しない、まだ再インストールしない。" },
+      { en:"Mark the ward — write down what is quarantined, when, and who did it.",
+        jp:"病棟に印をつける — 何を隔離したか、いつ、誰がしたかを書き留める。" },
+      { en:"Tell the crew — every person who uses the system hears it from you, not from rumour.",
+        jp:"クルーに伝える — そのシステムを使う全員に、うわさではなく、あなたから伝える。" },
+      { en:"Work only from a healthy device until the ward is cleared.",
+        jp:"病棟が解除されるまで、健康な端末だけから作業する。" },
+      { en:"Write the first line of the repair log while it is fresh.",
+        jp:"まだ新しいうちに、修理記録の最初の一行を書く。" }
+    ];
+
+    var RUNBOOKS = [
+      { id:"server", titleEn:"Server Down", titleJp:"サーバーが止まった", steps:[
+        { en:"Check the power and lights.", jp:"電源とランプを確認する。" },
+        { en:"Check the cables.", jp:"ケーブルを確認する。" },
+        { en:"Restart once, cleanly.", jp:"一度だけ、きれいに再起動する。" },
+        { en:"Watch what it says as it wakes.", jp:"起きるときに何と表示されるか見る。" },
+        { en:"If it does not wake, take it to the quarantine ward and work from the backup.", jp:"起きなければ、隔離病棟へ運び、バックアップから作業する。" },
+        { en:"Write the log.", jp:"記録を書く。" }
+      ]},
+      { id:"network", titleEn:"Network Cut", titleJp:"ネットワークが切れた", steps:[
+        { en:"Check whether only you or everyone is cut.", jp:"自分だけか、全員が切れているか確認する。" },
+        { en:"Check the router lights.", jp:"ルーターのランプを確認する。" },
+        { en:"Restart the router once.", jp:"ルーターを一度だけ再起動する。" },
+        { en:"If the line is dark outside your walls, it is the provider's repair, not yours — report it and wait.", jp:"壁の外の回線が暗いなら、それはプロバイダーの修理であって、あなたの修理ではない — 報告して待つ。" },
+        { en:"Use the offline plan meanwhile.", jp:"その間、オフラインの計画を使う。" }
+      ]},
+      { id:"website", titleEn:"Website Dark", titleJp:"ウェブサイトが真っ暗", steps:[
+        { en:"Check the domain name is still yours and not expired.", jp:"ドメイン名がまだあなたのもので、期限切れでないか確認する。" },
+        { en:"Check the hosting is paid and standing.", jp:"ホスティングが支払い済みで、立っているか確認する。" },
+        { en:"Check the newest change — undo it first.", jp:"一番新しい変更を確認する — まずそれを元に戻す。" },
+        { en:"Bring the true copy back from backup.", jp:"バックアップから本物のコピーを戻す。" },
+        { en:"Check it on a second device before you announce.", jp:"発表する前に、別の端末で確認する。" }
+      ]},
+      { id:"data", titleEn:"Data Corrupted", titleJp:"データが壊れた", steps:[
+        { en:"Stop writing to it at once.", jp:"すぐに書き込むのを止める。" },
+        { en:"Quarantine the sick copy.", jp:"病気のコピーを隔離する。" },
+        { en:"Fingerprint the sick copy and the backup copy.", jp:"病気のコピーとバックアップのコピーの指紋を取る。" },
+        { en:"Restore the true copy.", jp:"本物のコピーを復元する。" },
+        { en:"Check the restored copy opens whole before anyone uses it.", jp:"復元したコピーが、誰か使う前に、丸ごと開けるか確認する。" }
+      ]},
+      { id:"restore", titleEn:"Restore From Backup", titleJp:"バックアップから戻す", steps:[
+        { en:"Choose the true copy by its fingerprint.", jp:"指紋で本物のコピーを選ぶ。" },
+        { en:"Restore to a safe place first, not over the only original.", jp:"まず安全な場所へ復元する — 唯一の原本の上には戻さない。" },
+        { en:"Open and check it whole.", jp:"開いて、丸ごと確認する。" },
+        { en:"Only then put it back to work.", jp:"そのあとで初めて、仕事に戻す。" },
+        { en:"Keep the sick copy quarantined until the lesson is written.", jp:"教訓が書かれるまで、病気のコピーを隔離したままにする。" }
+      ]},
+      { id:"account", titleEn:"Account Locked Out", titleJp:"アカウントに入れない", steps:[
+        { en:"Prove who you are by the service's own road.", jp:"そのサービス自身の道で、本人であることを証明する。" },
+        { en:"Use the recovery address or key you kept.", jp:"保管しておいた復旧用アドレスやキーを使う。" },
+        { en:"Change the password from a healthy device.", jp:"健康な端末からパスワードを変更する。" },
+        { en:"Check which devices and apps the account still trusts, and remove strangers.", jp:"アカウントがまだ信頼している端末とアプリを確認し、知らないものを外す。" },
+        { en:"Write down the new recovery road and keep it safe.", jp:"新しい復旧の道を書き留めて、安全に保管する。" }
+      ]}
+    ];
+
+    /* ---------- STORAGE (this browser, this device only) ---------- */
+    var LS = {
+      systems: "qr186_systems",
+      quarantine: "qr186_quarantine",
+      runbooks: "qr186_runbooks",
+      log: "qr186_log",
+      lang: "qr186_lang"
+    };
+    function loadJSON(key, fallback){
+      try {
+        var raw = localStorage.getItem(key);
+        if (!raw) return fallback;
+        var v = JSON.parse(raw);
+        return v == null ? fallback : v;
+      } catch (e) { return fallback; }
+    }
+    function saveJSON(key, value){
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+      flashSaved();
+    }
+
+    var savedTimer = null;
+    function flashSaved(){
+      var b = document.getElementById("savedBanner");
+      b.classList.remove("show");
+      void b.offsetWidth; /* restart the pulse */
+      b.classList.add("show");
+      if (savedTimer) clearTimeout(savedTimer);
+      savedTimer = setTimeout(function(){ b.classList.remove("show"); }, 2200);
+    }
+
+    /* ---------- LANGUAGE ---------- */
+    var lang = loadJSON(LS.lang, "en") === "jp" ? "jp" : "en";
+    function applyLang(){
+      document.body.classList.toggle("lang-en", lang === "en");
+      document.body.classList.toggle("lang-jp", lang === "jp");
+      document.documentElement.lang = lang === "jp" ? "ja" : "en";
+      document.getElementById("btnEn").classList.toggle("active", lang === "en");
+      document.getElementById("btnJp").classList.toggle("active", lang === "jp");
+      fillKindOptions();
+      renderQuarantineProgress();
+    }
+    function setLang(next){
+      lang = next;
+      try { localStorage.setItem(LS.lang, JSON.stringify(lang)); } catch (e) {}
+      applyLang();
+      renderBoard();
+      renderLog();
+    }
+    document.getElementById("btnEn").addEventListener("click", function(){ setLang("en"); });
+    document.getElementById("btnJp").addEventListener("click", function(){ setLang("jp"); });
+
+    function esc(s){
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function fmtTime(ms){
+      try {
+        return new Date(ms).toLocaleString(lang === "jp" ? "ja-JP" : "en-GB", {
+          year:"numeric", month:"short", day:"numeric", hour:"2-digit", minute:"2-digit"
+        });
+      } catch (e) { return new Date(ms).toString(); }
+    }
+    function kindLabel(v){
+      for (var i = 0; i < KINDS.length; i++) if (KINDS[i].v === v) return KINDS[i];
+      return KINDS[KINS_FALLBACK];
+    }
+    var KINS_FALLBACK = 4;
+    function statusLabel(v){
+      for (var i = 0; i < STATUSES.length; i++) if (STATUSES[i].v === v) return STATUSES[i];
+      return STATUSES[0];
+    }
+    function bi(enText, jpText){
+      return '<span class="en">' + enText + '</span><span class="jp">' + jpText + '</span>';
+    }
+
+    /* ---------- WARD 1 — HEALTH BOARD ---------- */
+    var systems = loadJSON(LS.systems, []);
+    if (!Array.isArray(systems)) systems = [];
+
+    function fillKindOptions(){
+      var sel = document.getElementById("sysKind");
+      var cur = sel.value;
+      sel.innerHTML = "";
+      KINDS.forEach(function(k){
+        var o = document.createElement("option");
+        o.value = k.v;
+        o.textContent = lang === "jp" ? k.jp : k.en;
+        sel.appendChild(o);
+      });
+      if (cur) sel.value = cur;
+    }
+
+    function renderBoard(){
+      var counts = countStatuses(systems);
+      document.getElementById("countStanding").textContent = counts.standing;
+      document.getElementById("countHurt").textContent = counts.hurt;
+      document.getElementById("countQuarantine").textContent = counts.quarantine;
+      document.getElementById("countDark").textContent = counts.dark;
+
+      var list = document.getElementById("boardList");
+      document.getElementById("boardEmpty").style.display = systems.length ? "none" : "block";
+      list.innerHTML = "";
+      systems.forEach(function(sys){
+        var st = statusLabel(sys.status);
+        var kind = kindLabel(sys.kind);
+        var card = document.createElement("div");
+        card.className = "syscard";
+        var btns = STATUSES.map(function(s){
+          var on = sys.status === s.v ? " on-" + s.v : "";
+          return '<button type="button" class="statusbtn' + on + '" data-act="status" data-id="' + sys.id + '" data-status="' + s.v + '">' +
+            bi(esc(s.en), esc(s.jp)) + '</button>';
+        }).join("");
+        card.innerHTML =
+          '<div class="sysname">' + esc(sys.name) + '</div>' +
+          '<div class="sysmeta">' + bi(esc(kind.en), esc(kind.jp)) +
+            (sys.place ? ' · ' + esc(sys.place) : '') + '</div>' +
+          '<div class="sysstatus"><span class="dot dot-' + sys.status + '"></span>' +
+            bi(esc(st.en), esc(st.jp)) + '</div>' +
+          '<div class="systime">' + bi("Status set:", "状態の設定時刻:") + ' ' + esc(fmtTime(sys.statusAt)) + '</div>' +
+          '<div class="statusbtns">' + btns + '</div>' +
+          '<button type="button" class="btn btn-small removebtn" data-act="remove" data-id="' + sys.id + '">' +
+            bi("Remove from the board", "ボードから外す") + '</button>';
+        list.appendChild(card);
+      });
+    }
+
+    document.getElementById("boardList").addEventListener("click", function(ev){
+      var btn = ev.target.closest("button[data-act]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-id");
+      if (btn.getAttribute("data-act") === "status"){
+        var next = btn.getAttribute("data-status");
+        systems.forEach(function(s){
+          if (String(s.id) === String(id)){ s.status = next; s.statusAt = Date.now(); }
+        });
+        saveJSON(LS.systems, systems);
+        renderBoard();
+      } else if (btn.getAttribute("data-act") === "remove"){
+        systems = systems.filter(function(s){ return String(s.id) !== String(id); });
+        saveJSON(LS.systems, systems);
+        renderBoard();
+      }
+    });
+
+    document.getElementById("addSystemForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var name = document.getElementById("sysName").value.trim();
+      if (!name) { document.getElementById("sysName").focus(); return; }
+      systems.push({
+        id: Date.now() + "-" + Math.floor(Math.random() * 100000),
+        name: name,
+        kind: document.getElementById("sysKind").value || "other",
+        place: document.getElementById("sysPlace").value.trim(),
+        status: "standing",
+        statusAt: Date.now()
+      });
+      saveJSON(LS.systems, systems);
+      document.getElementById("sysName").value = "";
+      document.getElementById("sysPlace").value = "";
+      renderBoard();
+    });
+
+    /* ---------- CHECKLISTS (WARD 2 + WARD 4) ---------- */
+    var quarantineState = loadJSON(LS.quarantine, []);
+    if (!Array.isArray(quarantineState)) quarantineState = [];
+    while (quarantineState.length < QUARANTINE_STEPS.length) quarantineState.push(false);
+
+    var runbookState = loadJSON(LS.runbooks, {});
+    if (!runbookState || typeof runbookState !== "object") runbookState = {};
+    RUNBOOKS.forEach(function(rb){
+      if (!Array.isArray(runbookState[rb.id])) runbookState[rb.id] = rb.steps.map(function(){ return false; });
+      while (runbookState[rb.id].length < rb.steps.length) runbookState[rb.id].push(false);
+    });
+
+    function checkItem(checked, num, enText, jpText, dataAttrs){
+      return '<label class="check' + (checked ? " done" : "") + '">' +
+        '<input type="checkbox" ' + dataAttrs + (checked ? " checked" : "") + ' />' +
+        '<span class="step"><span class="stepnum">' + num + '.</span>' +
+        bi(esc(enText), esc(jpText)) + '</span></label>';
+    }
+
+    function renderQuarantine(){
+      var html = "";
+      QUARANTINE_STEPS.forEach(function(step, i){
+        html += checkItem(!!quarantineState[i], i + 1, step.en, step.jp,
+          'data-check="quarantine" data-idx="' + i + '"');
+      });
+      document.getElementById("quarantineList").innerHTML = html;
+      renderQuarantineProgress();
+    }
+    function renderQuarantineProgress(){
+      var p = checklistProgress(quarantineState);
+      var el = document.getElementById("quarantineProgress");
+      if (el) el.innerHTML = bi(p.done + " of " + p.total + " done", p.total + "つ中 " + p.done + "つ完了");
+    }
+
+    function renderRunbooks(){
+      var html = "";
+      RUNBOOKS.forEach(function(rb){
+        html += '<div class="runbook"><h3>' + bi(esc(rb.titleEn), esc(rb.titleJp)) + '</h3>';
+        var p = checklistProgress(runbookState[rb.id]);
+        html += '<div class="progress">' + bi(p.done + " of " + p.total + " done", p.total + "つ中 " + p.done + "つ完了") + '</div>';
+        rb.steps.forEach(function(step, i){
+          html += checkItem(!!runbookState[rb.id][i], i + 1, step.en, step.jp,
+            'data-check="runbook" data-rb="' + rb.id + '" data-idx="' + i + '"');
+        });
+        html += '</div>';
+      });
+      document.getElementById("runbookList").innerHTML = html;
+    }
+
+    document.addEventListener("change", function(ev){
+      var box = ev.target;
+      if (!box || box.type !== "checkbox" || !box.getAttribute("data-check")) return;
+      var label = box.closest("label.check");
+      if (label) label.classList.toggle("done", box.checked);
+      if (box.getAttribute("data-check") === "quarantine"){
+        quarantineState[Number(box.getAttribute("data-idx"))] = box.checked;
+        saveJSON(LS.quarantine, quarantineState);
+        renderQuarantineProgress();
+      } else if (box.getAttribute("data-check") === "runbook"){
+        var rbId = box.getAttribute("data-rb");
+        runbookState[rbId][Number(box.getAttribute("data-idx"))] = box.checked;
+        saveJSON(LS.runbooks, runbookState);
+        renderRunbooks();
+      }
+    });
+
+    /* ---------- WARD 3 — FINGERPRINTS (SHA-256, WebCrypto) ---------- */
+    var fpValueA = "", fpValueB = "";
+
+    function bufToHex(buf){
+      var bytes = new Uint8Array(buf), out = "";
+      for (var i = 0; i < bytes.length; i++){
+        var h = bytes[i].toString(16);
+        out += (h.length === 1 ? "0" : "") + h;
+      }
+      return out;
+    }
+    function fingerprintFile(file){
+      return file.arrayBuffer()
+        .then(function(buf){ return crypto.subtle.digest("SHA-256", buf); })
+        .then(function(hash){ return bufToHex(hash); });
+    }
+    function fmtSize(n){
+      if (n < 1024) return n + " B";
+      if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+      return (n / (1024 * 1024)).toFixed(2) + " MB";
+    }
+    function wireFile(inputId, nameId, fpId, which){
+      document.getElementById(inputId).addEventListener("change", function(ev){
+        var file = ev.target.files && ev.target.files[0];
+        var fpEl = document.getElementById(fpId);
+        var nameEl = document.getElementById(nameId);
+        if (!file) return;
+        nameEl.textContent = file.name + " · " + fmtSize(file.size);
+        fpEl.textContent = lang === "jp" ? "計算中…" : "Working…";
+        fingerprintFile(file).then(function(hex){
+          if (which === "A") fpValueA = hex; else fpValueB = hex;
+          fpEl.textContent = hex;
+          hideVerdicts();
+        }).catch(function(){
+          fpEl.textContent = lang === "jp"
+            ? "この端末では指紋を計算できませんでした。"
+            : "The fingerprint could not be computed on this device.";
+        });
+      });
+    }
+    function hideVerdicts(){
+      document.getElementById("verdictSame").hidden = true;
+      document.getElementById("verdictDiff").hidden = true;
+      document.getElementById("verdictWait").hidden = false;
+    }
+    wireFile("fileA", "fileAName", "fpA", "A");
+    wireFile("fileB", "fileBName", "fpB", "B");
+
+    document.getElementById("compareBtn").addEventListener("click", function(){
+      var pasted = document.getElementById("pasteB").value;
+      var b = normalizeFingerprint(pasted) ? pasted : fpValueB;
+      var verdict = fingerprintVerdict(fpValueA, b);
+      document.getElementById("verdictSame").hidden = verdict !== "same";
+      document.getElementById("verdictDiff").hidden = verdict !== "different";
+      document.getElementById("verdictWait").hidden = verdict !== "incomplete";
+    });
+
+    /* ---------- WARD 5 — REPAIR LOG & LESSON SEARCH ---------- */
+    var logEntries = loadJSON(LS.log, []);
+    if (!Array.isArray(logEntries)) logEntries = [];
+
+    function logCard(entry, strength){
+      var card = document.createElement("div");
+      card.className = "logentry";
+      var badge = "";
+      if (strength){
+        var word = strength === "strong"
+          ? bi("Strong match", "強い一致")
+          : strength === "fair"
+            ? bi("Fair match", "まあまあの一致")
+            : bi("Weak match", "弱い一致");
+        badge = '<div><span class="matchbadge">' + word + '</span></div>';
+      }
+      card.innerHTML =
+        '<h3>' + esc(entry.name) + '</h3>' +
+        '<div class="systime">' + esc(fmtTime(entry.at)) + '</div>' +
+        '<div class="row"><span class="k">' + bi("What was sick:", "何が病気だったか:") + '</span> ' + esc(entry.sick) + '</div>' +
+        '<div class="row"><span class="k">' + bi("What healed it:", "何が治したか:") + '</span> ' + esc(entry.healed) + '</div>' +
+        '<div class="row"><span class="k">' + bi("The lesson:", "教訓:") + '</span> ' + esc(entry.lesson) + '</div>' +
+        badge +
+        '<button type="button" class="btn btn-small removebtn" data-logremove="' + entry.id + '">' +
+          bi("Remove this entry", "この記録を外す") + '</button>';
+      return card;
+    }
+
+    function renderLog(){
+      var list = document.getElementById("logList");
+      document.getElementById("logEmpty").style.display = logEntries.length ? "none" : "block";
+      list.innerHTML = "";
+      logEntries.forEach(function(e){ list.appendChild(logCard(e, null)); });
+    }
+
+    document.getElementById("logList").addEventListener("click", removeLogHandler);
+    document.getElementById("searchResults").addEventListener("click", removeLogHandler);
+    function removeLogHandler(ev){
+      var btn = ev.target.closest("button[data-logremove]");
+      if (!btn) return;
+      var id = btn.getAttribute("data-logremove");
+      logEntries = logEntries.filter(function(e){ return String(e.id) !== String(id); });
+      saveJSON(LS.log, logEntries);
+      renderLog();
+      document.getElementById("searchResults").innerHTML = "";
+    }
+
+    document.getElementById("logForm").addEventListener("submit", function(ev){
+      ev.preventDefault();
+      var name = document.getElementById("logName").value.trim();
+      if (!name) { document.getElementById("logName").focus(); return; }
+      logEntries.unshift({
+        id: Date.now() + "-" + Math.floor(Math.random() * 100000),
+        name: name,
+        sick: document.getElementById("logSick").value.trim(),
+        healed: document.getElementById("logHealed").value.trim(),
+        lesson: document.getElementById("logLesson").value.trim(),
+        at: Date.now()
+      });
+      saveJSON(LS.log, logEntries);
+      document.getElementById("logName").value = "";
+      document.getElementById("logSick").value = "";
+      document.getElementById("logHealed").value = "";
+      document.getElementById("logLesson").value = "";
+      document.getElementById("searchResults").innerHTML = "";
+      renderLog();
+    });
+
+    function runLessonSearch(){
+      var q = document.getElementById("searchBox").value.trim();
+      var box = document.getElementById("searchResults");
+      box.innerHTML = "";
+      if (!q) return;
+      var scored = [];
+      logEntries.forEach(function(e){
+        var text = e.name + " " + e.sick + " " + e.healed + " " + e.lesson;
+        var r = scoreLesson(q, text);
+        if (r.score > 0) scored.push({ entry: e, score: r.score });
+      });
+      scored.sort(function(a, b){ return b.score - a.score; });
+      if (!scored.length){
+        var msg = document.createElement("div");
+        msg.className = "empty";
+        msg.innerHTML = bi(
+          "No lesson like this yet — write the first one when you heal it.",
+          "まだこの教訓はありません — 治したときに、最初の教訓を書いてください。"
+        );
+        box.appendChild(msg);
+        return;
+      }
+      scored.forEach(function(item){
+        box.appendChild(logCard(item.entry, matchStrength(item.score)));
+      });
+    }
+    document.getElementById("searchBtn").addEventListener("click", runLessonSearch);
+    document.getElementById("searchBox").addEventListener("keydown", function(ev){
+      if (ev.key === "Enter"){ ev.preventDefault(); runLessonSearch(); }
+    });
+
+    /* ---------- START ---------- */
+    applyLang();
+    renderBoard();
+    renderQuarantine();
+    renderRunbooks();
+    renderLog();
+    </script>
+  </body>
+</html>
