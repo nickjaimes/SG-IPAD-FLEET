@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="dark" />
 <link rel="icon" href="data:," />
-<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Shippori+Mincho:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>
+  /* Restore the Big-Print choice before first paint (no flash of small text). */
+  try{ if(localStorage.getItem("sgwb-bigprint") === "1"){ document.documentElement.classList.add("bigprint"); } }catch(e){}
+</script>
 <title>SG WEB BROWSER</title>
 <style>
   :root{
@@ -66,6 +72,15 @@
   .lang-toggle button[aria-pressed="true"]{ background:var(--gold); color:#14213d; }
   .lang-toggle button:focus-visible{ outline:3px solid #fff; outline-offset:-3px; }
 
+  /* ---------- Top controls (language + big print) ---------- */
+  .top-controls{ display:flex; flex-wrap:wrap; gap:12px; align-items:flex-start; justify-content:flex-end; }
+  .bigprint-btn{
+    border:2px solid var(--line); background:var(--navy2); color:var(--ink2); cursor:pointer;
+    padding:10px 20px; font-weight:700; font-size:18px; min-height:54px; border-radius:999px;
+  }
+  .bigprint-btn[aria-pressed="true"]{ background:var(--gold); color:#14213d; border-color:var(--gold); }
+  .bigprint-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+
   /* ---------- Browser bar ---------- */
   .bar-card{
     margin-top:26px; background:var(--panel); border:1px solid var(--line);
@@ -88,6 +103,43 @@
   }
   .go-btn:hover{ background:var(--gold2); }
   .go-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  .mic-btn{
+    flex:0 0 auto; min-width:64px; min-height:64px; padding:12px 16px;
+    background:var(--gold); color:#14213d; border:0; border-radius:10px;
+    font-size:28px; line-height:1; cursor:pointer;
+  }
+  .mic-btn:hover{ background:var(--gold2); }
+  .mic-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  .mic-btn[hidden]{ display:none; }
+  .mic-btn.listening{
+    background:#c62f3b; color:#fff; font-size:19px; font-weight:800;
+    animation:mic-pulse 1.1s ease-in-out infinite;
+  }
+  @keyframes mic-pulse{
+    0%,100%{ box-shadow:0 0 0 0 rgba(198,47,59,.55); }
+    50%{ box-shadow:0 0 0 12px rgba(198,47,59,0); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .mic-btn.listening{ animation:none; }
+  }
+
+  /* ---------- Fleet-first suggestions ---------- */
+  .suggest{ display:none; flex-direction:column; gap:8px; margin-top:12px; }
+  .suggest.show{ display:flex; }
+  .sug-row{
+    display:flex; align-items:center; gap:12px; text-align:left; width:100%;
+    min-height:54px; padding:10px 16px; border-radius:10px; cursor:pointer;
+    background:var(--navy2); border:2px solid var(--line); color:var(--ink);
+  }
+  .sug-row:hover{ border-color:var(--gold-dim); background:var(--navy3); }
+  .sug-row:focus-visible{ outline:3px solid var(--gold); outline-offset:2px; }
+  .sug-main{ display:flex; flex-direction:column; gap:1px; flex:1 1 auto; }
+  .sug-name{ font-size:19px; font-weight:800; color:#fff; line-height:1.3; overflow-wrap:anywhere; }
+  .sug-sub{ font-size:15px; color:var(--ink3); line-height:1.35; overflow-wrap:anywhere; }
+  .sug-fleet{
+    flex:0 0 auto; background:var(--gold); color:#14213d; font-size:12.5px; font-weight:900;
+    letter-spacing:.08em; padding:3px 9px; border-radius:999px;
+  }
 
   .engines{ display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; align-items:center; }
   .engines .eng-label{ font-size:17px; color:var(--ink2); font-weight:700; margin-right:2px; }
@@ -163,6 +215,59 @@
   }
   .del-btn:hover{ border-color:#e06c5a; color:#ff9c8a; }
   .del-btn:focus-visible{ outline:3px solid #fff; outline-offset:1px; }
+  .md-edit-btn{
+    margin-left:auto; border:2px solid var(--line); background:var(--navy2); color:var(--ink);
+    border-radius:999px; padding:8px 20px; font-size:17px; font-weight:700; cursor:pointer; min-height:52px;
+  }
+  .md-edit-btn[aria-pressed="true"]{ border-color:var(--gold); background:var(--navy3); color:var(--gold2); }
+  .md-edit-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
+  .md-add-btn{ min-height:56px; padding:12px 28px; font-size:20px; }
+  .md-form-wrap{ margin-top:16px; }
+  .md-form-wrap[hidden]{ display:none; }
+  .sug-mine{
+    flex:0 0 auto; background:transparent; border:1.5px solid var(--gold-dim); color:var(--gold2);
+    font-size:13px; font-weight:900; padding:2px 9px; border-radius:999px;
+  }
+
+  /* ---------- Fleet doors — DQ window framing on the fleet's original navy ---------- */
+  .fleet-dq{
+    background:linear-gradient(180deg,var(--navy2) 0%,var(--navy) 100%);
+    border:3px solid #fff; border-radius:16px;
+    box-shadow:0 0 0 3px #050b24, 0 0 0 6px #fff;
+    padding:24px 20px 26px;
+  }
+  .fleet-dq .sec-head{ border-bottom:0; padding-bottom:2px; }
+  #fleetHead{
+    font-family:"Cinzel","Shippori Mincho",Georgia,"Times New Roman",serif;
+    font-weight:700; letter-spacing:.05em; color:#fff;
+    text-shadow:2px 2px 0 rgba(0,0,0,.5);
+  }
+  #fleetHead::before{ content:"▶"; color:var(--gold); margin-right:12px; text-shadow:2px 2px 0 rgba(0,0,0,.5); }
+  #fleetHead::after{ content:"★"; color:var(--gold); font-size:.55em; margin-left:10px; vertical-align:.9em; text-shadow:2px 2px 0 rgba(0,0,0,.5); }
+  .fleet-dq .sec-note{ color:var(--ink2); }
+  #fleetGrid .tile{
+    background:linear-gradient(180deg,var(--panel2),var(--panel));
+    border:2.5px solid #fff; border-radius:12px;
+  }
+  #fleetGrid .tile:hover, #fleetGrid .tile:active{
+    border-color:var(--gold); background:linear-gradient(180deg,#1b4070,#132f58);
+  }
+  #fleetGrid .tile .mark{
+    width:64px; height:64px; flex:0 0 64px;
+    background:var(--navy); border:3px solid var(--gold); color:var(--gold2);
+    box-shadow:0 0 0 2px var(--panel), 0 0 0 4.5px #fff;
+  }
+  #fleetGrid .tile .mark svg{ width:36px; height:36px; display:block; }
+  #fleetGrid .tile .name{
+    font-family:"Cinzel","Shippori Mincho",Georgia,"Times New Roman",serif;
+    font-weight:700; font-size:20px; color:#fff; letter-spacing:.04em;
+    text-shadow:1px 1px 0 rgba(0,0,0,.5);
+  }
+  #fleetGrid .tile .sub{ color:var(--ink2); }
+  @media (max-width:480px){
+    .fleet-dq{ padding:18px 12px 20px; }
+    #fleetGrid .tile .name{ font-size:17px; }
+  }
 
   /* ---------- SG SHIELD ---------- */
   .shield h2{ display:flex; align-items:center; gap:12px; }
@@ -205,23 +310,6 @@
   .shield-open-btn:hover{ background:var(--gold2); }
   .shield-open-btn.careful{ background:transparent; border:3px solid #e8a33c; color:#ffc65c; }
   .shield-open-btn:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
-  /* ---------- SG DIGITAL GUARD — CHECK BEFORE YOU OPEN gate ---------- */
-  .go-gate{ display:none; margin-top:18px; border-radius:12px; padding:20px; border:3px solid var(--line); text-align:left; }
-  .go-gate.show{ display:block; }
-  .go-gate.danger{ background:#331016; border-color:#e5484d; }
-  .go-gate.careful{ background:#2e230d; border-color:#e8a33c; }
-  .go-gate .v-title{ margin:0; font-size:clamp(25px,5.4vw,34px); font-weight:900; line-height:1.25; color:#fff; }
-  .go-gate.danger .v-title{ color:#ff8a8e; }
-  .go-gate.careful .v-title{ color:#ffc65c; }
-  .go-gate .v-dest{ margin:10px 0 0; font-size:17px; color:var(--ink2); overflow-wrap:anywhere; }
-  .go-gate .v-dest b{ color:#fff; overflow-wrap:anywhere; }
-  .go-gate-dont{
-    margin-top:16px; min-height:60px; padding:12px 24px; border-radius:10px; cursor:pointer;
-    font-size:20px; font-weight:900; background:transparent; border:3px solid var(--line); color:var(--ink);
-  }
-  .go-gate .shield-open-btn + .go-gate-dont{ margin-left:12px; }
-  .go-gate-dont:focus-visible{ outline:3px solid #fff; outline-offset:2px; }
-
 
   .threat-grid{ display:grid; gap:14px; margin-top:16px; grid-template-columns:minmax(0,1fr); }
   @media (min-width:760px){ .threat-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); } }
@@ -309,6 +397,76 @@
     body{ font-size:21px; }
     .grid{ grid-template-columns:repeat(5, minmax(0,1fr)); }
   }
+
+  /* ---------- Big print (root class on <html>; OFF = original sizes, untouched) ---------- */
+  html.bigprint body{ font-size:24px; }
+  html.bigprint h1{ font-size:clamp(38px,7.6vw,58px); }
+  html.bigprint .tagline{ font-size:clamp(21.5px,4.3vw,26.5px); }
+  html.bigprint .lang-toggle button{ font-size:23px; }
+  html.bigprint .bigprint-btn{ font-size:23px; }
+  html.bigprint .bar-label{ font-size:26.5px; }
+  html.bigprint .bar-row input[type="text"]{ font-size:28px; }
+  html.bigprint .go-btn{ font-size:30.5px; }
+  html.bigprint .mic-btn{ font-size:35.5px; }
+  html.bigprint .mic-btn.listening{ font-size:24px; }
+  html.bigprint .sug-name{ font-size:24px; }
+  html.bigprint .sug-sub{ font-size:19px; }
+  html.bigprint .sug-fleet{ font-size:16px; }
+  html.bigprint .sug-mine{ font-size:16.5px; }
+  html.bigprint .engines .eng-label{ font-size:21.5px; }
+  html.bigprint .eng-btn{ font-size:23px; }
+  html.bigprint .hint{ font-size:21px; }
+  html.bigprint .examples{ font-size:21px; }
+  html.bigprint .examples button{ font-size:21px; }
+  html.bigprint h2{ font-size:clamp(30.5px,5.8vw,40.5px); }
+  html.bigprint .sec-note{ font-size:21.5px; }
+  html.bigprint .tile .mark{ font-size:25.5px; width:68px; height:68px; }
+  html.bigprint .tile .mark svg{ width:36px; height:36px; }
+  html.bigprint .tile.fb .mark{ font-size:43px; }
+  html.bigprint .tile .name{ font-size:23px; }
+  html.bigprint .tile .sub{ font-size:18.5px; }
+  html.bigprint .md-row input{ font-size:24px; }
+  html.bigprint .add-btn{ font-size:24px; }
+  html.bigprint .md-add-btn{ font-size:25.5px; }
+  html.bigprint .md-note{ font-size:20.5px; }
+  html.bigprint .md-empty{ font-size:21.5px; }
+  html.bigprint .del-btn{ font-size:25.5px; }
+  html.bigprint .md-edit-btn{ font-size:21.5px; }
+  html.bigprint #fleetGrid .tile .name{ font-size:25.5px; }
+  html.bigprint .shield-sub{ font-size:clamp(26.5px,5.1vw,33px); }
+  html.bigprint .check-label{ font-size:24px; }
+  html.bigprint .check-btn{ font-size:28px; }
+  html.bigprint .verdict .v-title{ font-size:clamp(32px,6.9vw,43px); }
+  html.bigprint .verdict .v-dest{ font-size:21.5px; }
+  html.bigprint .verdict .v-none{ font-size:22px; }
+  html.bigprint .reasons li{ font-size:22px; }
+  html.bigprint .reasons li .r-ico{ font-size:24px; }
+  html.bigprint .shield-open-btn{ font-size:25.5px; }
+  html.bigprint .threat h4{ font-size:25.5px; }
+  html.bigprint .threat .t-lbl{ font-size:19px; }
+  html.bigprint .threat p{ font-size:21px; }
+  html.bigprint .rules .num{ font-size:25.5px; }
+  html.bigprint .rules .r-text{ font-size:23px; }
+  html.bigprint .fb-invite{ font-size:24px; }
+  html.bigprint .fb-label{ font-size:24px; }
+  html.bigprint .fb-star{ font-size:40.5px; }
+  html.bigprint .fb-thanks{ font-size:24px; }
+  html.bigprint .fb-chip{ font-size:23px; }
+  html.bigprint .fb-message{ font-size:24px; }
+  html.bigprint .fb-send{ font-size:26.5px; }
+  html.bigprint .fb-honest{ font-size:21px; }
+  html.bigprint .fb-direct{ font-size:23px; }
+  html.bigprint footer .f1{ font-size:25.5px; }
+  html.bigprint footer .f2{ font-size:20.5px; }
+  html.bigprint footer .f3{ font-size:17px; }
+  @media (max-width:480px){
+    html.bigprint body{ font-size:23px; }
+    html.bigprint .tile .name{ font-size:21px; }
+    html.bigprint #fleetGrid .tile .name{ font-size:21.5px; }
+  }
+  @media (min-width:1600px){
+    html.bigprint body{ font-size:26.5px; }
+  }
 </style>
 </head>
 <body>
@@ -330,9 +488,12 @@
           <p class="tagline" data-en="The front door of the internet — for the QUENNE fleet and the whole world." data-ja="インターネットの玄関 — QUENNEフリートと世界への扉です。">The front door of the internet — for the QUENNE fleet and the whole world.</p>
         </div>
       </div>
-      <div class="lang-toggle" role="group" aria-label="Language / 言語">
-        <button type="button" id="langEn" aria-pressed="true">EN</button>
-        <button type="button" id="langJa" aria-pressed="false">日本語</button>
+      <div class="top-controls">
+        <button type="button" class="bigprint-btn" id="bigPrintBtn" aria-pressed="false" data-en="Big print" data-ja="大きな文字">Big print</button>
+        <div class="lang-toggle" role="group" aria-label="Language / 言語">
+          <button type="button" id="langEn" aria-pressed="true">EN</button>
+          <button type="button" id="langJa" aria-pressed="false">日本語</button>
+        </div>
       </div>
     </div>
   </header>
@@ -348,9 +509,10 @@
           placeholder="Type an address (nhk.or.jp) or words (weather tokyo)"
           aria-label="Address or search / アドレスまたは検索" />
         <button type="submit" class="go-btn" data-en="GO →" data-ja="GO →">GO →</button>
+        <button type="button" class="mic-btn" id="micBtn" hidden aria-label="Voice input / 音声入力" title="Voice input / 音声入力">🎙️</button>
       </div>
+      <div class="suggest" id="suggestStrip" aria-label="Matching doors / 一致するドア"></div>
     </form>
-    <div class="go-gate" id="goGate" role="alert"></div>
 
     <div class="engines" role="group" aria-label="Search engine / 検索エンジン">
       <span class="eng-label" data-en="Search with:" data-ja="検索エンジン：">Search with:</span>
@@ -454,60 +616,96 @@
     </ol>
   </section>
 
+  <!-- ===== My Doors ===== -->
+  <section aria-labelledby="myHead">
+    <div class="sec-head">
+      <h2 id="myHead" data-en="⭐ My Doors" data-ja="⭐ 私のドア">⭐ My Doors</h2>
+      <button type="button" class="md-edit-btn" id="mdEditBtn" aria-pressed="false" data-en="✏️ Edit" data-ja="✏️ 編集">✏️ Edit</button>
+    </div>
+    <div class="mydoors-card">
+      <button type="button" class="add-btn md-add-btn" id="mdAddBtn" aria-expanded="false" data-en="＋ Add a door" data-ja="＋ ドアを追加">＋ Add a door</button>
+      <div class="md-form-wrap" id="mdFormWrap" hidden>
+        <form id="mdForm" autocomplete="off">
+          <div class="md-row">
+            <input type="text" id="mdName" maxlength="40"
+              data-en-ph="Name"
+              data-ja-ph="名前"
+              placeholder="Name"
+              aria-label="Name / 名前" />
+            <input type="text" id="mdAddr" inputmode="url"
+              data-en-ph="Address (example: nhk.or.jp)"
+              data-ja-ph="アドレス（例：nhk.or.jp）"
+              placeholder="Address (example: nhk.or.jp)"
+              aria-label="Address / アドレス" />
+            <button type="submit" class="add-btn" data-en="Save" data-ja="保存">Save</button>
+          </div>
+        </form>
+        <p class="md-note" data-en="Your doors live only on this device. Nothing is sent anywhere." data-ja="あなたのドアはこの端末の中だけに保存されます。どこにも送られません。">Your doors live only on this device. Nothing is sent anywhere.</p>
+      </div>
+      <p class="md-empty" id="mdEmpty" data-en="No doors yet — add your first, and it will stand here." data-ja="まだドアがありません — 最初のドアを追加すると、ここに立ちます。">No doors yet — add your first, and it will stand here.</p>
+      <div class="grid" id="mdGrid" style="margin-top:16px;"></div>
+    </div>
+  </section>
+
   <!-- ===== QUENNE Fleet ===== -->
-  <section aria-labelledby="fleetHead">
+  <section class="fleet-dq" aria-labelledby="fleetHead">
     <div class="sec-head">
       <h2 id="fleetHead" data-en="The QUENNE Fleet" data-ja="QUENNE フリート">The QUENNE Fleet</h2>
       <p class="sec-note" data-en="Nick Santiago's own apps — tap a door to open it." data-ja="Nick Santiago のアプリ集 — ドアをタップして開きます。">Nick Santiago's own apps — tap a door to open it.</p>
     </div>
     <div class="grid" id="fleetGrid">
-      <a class="tile" href="https://nickjaimes.github.io/SG-IPAD-FLEET/nick-santiago-app-dashboard/" target="_blank" rel="noopener">
-        <span class="mark">AD</span>
+      <a class="tile" href="https://muse.ai/s/nick-santiago-app-dashboard-xbt6kx00zw2uf/IRxazsReIikAtzbrryKWiCqw88P1-xzlSYFr752sS0U" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M24 6 L28.5 19.5 L42 24 L28.5 28.5 L24 42 L19.5 28.5 L6 24 L19.5 19.5 Z"/><circle cx="24" cy="24" r="6.5" stroke-width="2.2"/><circle cx="24" cy="24" r="2.6" fill="#f0c94f" stroke="none"/></svg></span>
         <span class="name" data-en="App Dashboard" data-ja="アプリ・ダッシュボード">App Dashboard</span>
         <span class="sub" data-en="Every app in one place" data-ja="すべてのアプリがここに">Every app in one place</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SG-IPAD-FLEET/quenne-initiative/" target="_blank" rel="noopener">
-        <span class="mark">QI</span>
+      <a class="tile" href="https://muse.ai/s/quenne-initiative-gb6ljhxz61xqxo/KeYCb1membJrJDMcRqMdd6pCqXQpEqVW7thyHuCIGEU" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 24 L13.5 11 L20 17.5 L24 9 L28 17.5 L34.5 11 L37 24 Z"/><path d="M11 28.5 H37"/><g transform="translate(24 37.5) scale(0.85)"><path d="M0 -7 L1.7 -2.35 L6.66 -2.16 L2.76 0.9 L4.11 5.66 L0 2.9 L-4.11 5.66 L-2.76 0.9 L-6.66 -2.16 L-1.7 -2.35 Z" fill="#f0c94f" stroke="none"/></g></svg></span>
         <span class="name" data-en="QUENNE Initiative" data-ja="QUENNE イニシアチブ">QUENNE Initiative</span>
         <span class="sub" data-en="The founder's vision" data-ja="創設者のビジョン">The founder's vision</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SAFEWAY-GUARDIAN/" target="_blank" rel="noopener">
-        <span class="mark">SG</span>
+      <a class="tile" href="https://nickjaimes.github.io/QUENNE-MUSIC/" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M20.5 15.5 L37.5 11.5 L37.5 19 L20.5 23 Z" fill="#f0c94f" stroke="none"/><path d="M20.5 15.5 V32 M37.5 11.5 V28"/><ellipse cx="16" cy="33.5" rx="4.6" ry="3.4" transform="rotate(-18 16 33.5)" fill="#f0c94f" stroke="none"/><ellipse cx="33" cy="29.5" rx="4.6" ry="3.4" transform="rotate(-18 33 29.5)" fill="#f0c94f" stroke="none"/></svg></span>
+        <span class="name" data-en="QUENNE-MUSIC" data-ja="QUENNE-MUSIC">QUENNE-MUSIC</span>
+        <span class="sub" data-en="176 songs — every story, sung" data-ja="176曲 — すべての物語を、歌に">176 songs — every story, sung</span>
+      </a>
+      <a class="tile" href="https://muse.ai/s/safeway-guardian-xcw6kixhzxxxyxhxc/iC2VyrNX7te71ktWoQac8x7uRUyKXBWn-3r0yyciPNo" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linejoin="round" aria-hidden="true"><path d="M24 6 L38 10.5 V23 C38 32.5 32 38.5 24 42 C16 38.5 10 32.5 10 23 V10.5 Z"/><path d="M24 15.5 V30.5 M16.5 23 H31.5" stroke-width="3.6" stroke-linecap="round"/></svg></span>
         <span class="name" data-en="SAFEWAY GUARDIAN" data-ja="SAFEWAY GUARDIAN">SAFEWAY GUARDIAN</span>
         <span class="sub" data-en="Safety, wherever you are" data-ja="どこにいても安全を">Safety, wherever you are</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-channel/" target="_blank" rel="noopener">
-        <span class="mark">CH</span>
+      <a class="tile" href="https://muse.ai/s/sg-channel-xmxj6qkxtmxcxi5c/WJ8DwlZ04YWFV1HQYVH0VZTH235BEGPL5iE97jSi5Co" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M16.5 20.5 A10.5 10.5 0 0 1 31.5 20.5"/><path d="M11 14.5 A18 18 0 0 1 37 14.5"/><circle cx="24" cy="27" r="3" fill="#f0c94f" stroke="none"/><path d="M24 30.5 V39 M17.5 39 H30.5"/></svg></span>
         <span class="name" data-en="SG CHANNEL" data-ja="SG チャンネル">SG CHANNEL</span>
         <span class="sub" data-en="Stories and regions" data-ja="物語と地域">Stories and regions</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SG-UNIVERSITY/" target="_blank" rel="noopener">
-        <span class="mark">UN</span>
+      <a class="tile" href="https://muse.ai/s/sg-web-app-university-bxn6q6pdxsaxvb/StN419kGs-LnSJSHH95x736qVAdTVcuN1b0mzRU5fsg" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 14.5 L24 6.5 L41 14.5"/><path d="M24 21 C20.5 17.8 14.5 17.2 10 18.8 V35.5 C14.5 33.9 20.5 34.4 24 37.5 C27.5 34.4 33.5 33.9 38 35.5 V18.8 C33.5 17.2 27.5 17.8 24 21 Z"/><path d="M24 21 V37.5"/></svg></span>
         <span class="name" data-en="SG WEB APP UNIVERSITY" data-ja="SG ウェブアプリ大学">SG WEB APP UNIVERSITY</span>
         <span class="sub" data-en="Where the fleet learns" data-ja="フリートが学ぶ場所">Where the fleet learns</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-os-gate/" target="_blank" rel="noopener">
-        <span class="mark">OS</span>
+      <a class="tile" href="https://muse.ai/s/sg-os-gate-xdr6oxyxh7x0xowxr/0AWyAucl_O442r2T1tg7R-sIaQkIk2jVCaPFBl8hVVk" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M7 12 H41"/><path d="M14.5 12 V41 M33.5 12 V41"/><path d="M11 22.5 H37"/><path d="M24 12 V22.5" stroke-width="2.4"/></svg></span>
         <span class="name" data-en="SG OS GATE" data-ja="SG OS ゲート">SG OS GATE</span>
         <span class="sub" data-en="The gate to every OS" data-ja="すべてのOSへの門">The gate to every OS</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SG-IPAD-FLEET/museum-of-light-genesis-hall/" target="_blank" rel="noopener">
-        <span class="mark">ML</span>
+      <a class="tile" href="https://muse.ai/s/museum-of-light-genesis-hall-yxj6qkxtw68tu/ldqL2s9EVGjjHhlMpi65lHw13vqQlxNZwviVAswcArQ" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M15 33 A9 9 0 0 1 33 33"/><path d="M24 20.5 V14 M16.8 24.8 L12.8 20.8 M31.2 24.8 L35.2 20.8"/><path d="M6 33 H42 M11 39.5 H37"/></svg></span>
         <span class="name" data-en="Museum of Light" data-ja="光の博物館">Museum of Light</span>
         <span class="sub" data-en="Genesis Hall" data-ja="ジェネシス・ホール">Genesis Hall</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-marketplace/" target="_blank" rel="noopener">
-        <span class="mark">MP</span>
+      <a class="tile" href="https://muse.ai/s/sg-marketplace-vxr6qeyxaxqxqxq9/qQ1pxyArgyvzXeWEbPveas7rk_x_3e9k5-gIfEDi9lY" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21 L13 11 H35 L39 21 A3.75 3.75 0 0 1 31.5 21 A3.75 3.75 0 0 1 24 21 A3.75 3.75 0 0 1 16.5 21 A3.75 3.75 0 0 1 9 21 Z"/><path d="M14.5 26.5 V38 M33.5 26.5 V38 M11 38 H37 M12.5 31.5 H35.5"/></svg></span>
         <span class="name" data-en="SG MARKETPLACE" data-ja="SG マーケットプレイス">SG MARKETPLACE</span>
         <span class="sub" data-en="The fleet's shop window" data-ja="フリートのお店">The fleet's shop window</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-social-circle/" target="_blank" rel="noopener">
-        <span class="mark">SC</span>
+      <a class="tile" href="https://muse.ai/s/sg-social-circle-xzq6qkxtk8xrpp/Ftrmo7DhS5rz9HD_9ktRxak7pYwBsGIc55bqWTnGu9w" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="#f0c94f" stroke-width="3" stroke-linecap="round" aria-hidden="true"><circle cx="24" cy="11.5" r="3.6"/><path d="M17.5 21.5 A7 7 0 0 1 30.5 21.5"/><circle cx="13.5" cy="29" r="3.4"/><path d="M7.5 37.5 A6.5 6.5 0 0 1 19.5 37.5"/><circle cx="34.5" cy="29" r="3.4"/><path d="M28.5 37.5 A6.5 6.5 0 0 1 40.5 37.5"/></svg></span>
         <span class="name" data-en="SG SOCIAL CIRCLE" data-ja="SG ソーシャルサークル">SG SOCIAL CIRCLE</span>
         <span class="sub" data-en="Your own circle, your own data" data-ja="自分のサークル、自分のデータ">Your own circle, your own data</span>
       </a>
-      <a class="tile" href="https://nickjaimes.github.io/SG-IPAD-FLEET/sg-people-circle/" target="_blank" rel="noopener">
-        <span class="mark">T3</span>
+      <a class="tile" href="https://muse.ai/s/sg-people-circle-safeway-9c75231d-xjxn6qq6uxgiv5/tTXa_5P_iohjV5Bz5nFbN0nViMShBY9qfPqs6AWi9zA" target="_blank" rel="noopener">
+        <span class="mark" aria-hidden="true"><svg viewBox="0 0 48 48" fill="#f0c94f" aria-hidden="true"><g transform="translate(24 13.5)"><path d="M0 -7 L1.7 -2.35 L6.66 -2.16 L2.76 0.9 L4.11 5.66 L0 2.9 L-4.11 5.66 L-2.76 0.9 L-6.66 -2.16 L-1.7 -2.35 Z"/></g><g transform="translate(14 32) scale(0.92)"><path d="M0 -7 L1.7 -2.35 L6.66 -2.16 L2.76 0.9 L4.11 5.66 L0 2.9 L-4.11 5.66 L-2.76 0.9 L-6.66 -2.16 L-1.7 -2.35 Z"/></g><g transform="translate(34 32) scale(0.92)"><path d="M0 -7 L1.7 -2.35 L6.66 -2.16 L2.76 0.9 L4.11 5.66 L0 2.9 L-4.11 5.66 L-2.76 0.9 L-6.66 -2.16 L-1.7 -2.35 Z"/></g></svg></span>
         <span class="name" data-en="THE TRIO" data-ja="THE TRIO（トリオ）">THE TRIO</span>
         <span class="sub" data-en="People · Circle · Safeway" data-ja="人々・サークル・セーフウェイ">People · Circle · Safeway</span>
       </a>
@@ -521,7 +719,7 @@
       <p class="sec-note" data-en="The web's essential doors — official homepages." data-ja="ウェブの大切な扉 — 公式ホームページ。">The web's essential doors — official homepages.</p>
     </div>
     <div class="grid" id="worldGrid">
-      <a class="tile world fb" href="https://m.facebook.com" target="_blank" rel="noopener">
+      <a class="tile world fb" href="https://www.facebook.com" target="_blank" rel="noopener">
         <span class="mark">f</span>
         <span class="name">Facebook</span>
         <span class="sub" data-en="Friends, groups and community" data-ja="友だち・グループ・コミュニティ">Friends, groups and community</span>
@@ -553,7 +751,7 @@
         <span class="name">Google</span>
         <span class="sub" data-en="Search the web" data-ja="ウェブを検索">Search the web</span>
       </a>
-      <a class="tile world" href="https://m.youtube.com" target="_blank" rel="noopener">
+      <a class="tile world" href="https://www.youtube.com" target="_blank" rel="noopener">
         <span class="mark">▶</span>
         <span class="name">YouTube</span>
         <span class="sub" data-en="Watch videos" data-ja="動画を見る">Watch videos</span>
@@ -601,34 +799,6 @@
     </div>
   </section>
 
-  <!-- ===== My Doors ===== -->
-  <section aria-labelledby="myHead">
-    <div class="sec-head">
-      <h2 id="myHead" data-en="My Doors" data-ja="マイ・ドア">My Doors</h2>
-      <p class="sec-note" data-en="Add your own favourite places." data-ja="お気に入りの場所を追加できます。">Add your own favourite places.</p>
-    </div>
-    <div class="mydoors-card">
-      <form id="mdForm" autocomplete="off">
-        <div class="md-row">
-          <input type="text" id="mdName" maxlength="40"
-            data-en-ph="Door name (e.g. My Bank)"
-            data-ja-ph="ドアの名前（例：私の銀行）"
-            placeholder="Door name (e.g. My Bank)"
-            aria-label="Door name / ドアの名前" />
-          <input type="text" id="mdAddr" inputmode="url"
-            data-en-ph="Address (e.g. example.jp)"
-            data-ja-ph="住所（例：example.jp）"
-            placeholder="Address (e.g. example.jp)"
-            aria-label="Door address / ドアの住所" />
-          <button type="submit" class="add-btn" data-en="+ Add Door" data-ja="+ ドアを追加">+ Add Door</button>
-        </div>
-      </form>
-      <p class="md-note" data-en="Your doors live on this page for this visit only — close the page and they are gone. Nothing is saved or sent anywhere." data-ja="あなたのドアはこのページに今回の訪問の間だけあります — ページを閉じると消えます。保存も送信もされません。">Your doors live on this page for this visit only — close the page and they are gone. Nothing is saved or sent anywhere.</p>
-      <p class="md-empty" id="mdEmpty" data-en="No doors yet — add your first one above." data-ja="まだドアがありません — 上から最初のドアを追加してください。">No doors yet — add your first one above.</p>
-      <div class="grid" id="mdGrid" style="margin-top:16px;"></div>
-    </div>
-  </section>
-
   <!-- ===== Feedback ===== -->
   <section class="feedback" aria-labelledby="feedback-title">
     <div class="sec-head">
@@ -662,6 +832,7 @@
   <footer>
     <p class="f1" data-en="Created by Nick Santiago" data-ja="Created by Nick Santiago">Created by Nick Santiago</p>
     <p class="f2">Powered by Muse AI</p>
+    <p class="f2" data-en="📶 This door lives in your pocket — it opens even with no signal. The sites beyond the doors still need signal." data-ja="📶 このドアはポケットの中にあります — 電波がなくても開きます。ドアの先のサイトには電波が必要です。">📶 This door lives in your pocket — it opens even with no signal. The sites beyond the doors still need signal.</p>
     <p class="f3">© 2026 Nick Santiago · Free to use · Copying or republishing without permission is not allowed.</p>
   </footer>
 
@@ -703,189 +874,12 @@
     return ENGINES[currentEngine] + encodeURIComponent(q);
   }
 
-  /* ---------- SG DIGITAL GUARD — CHECK BEFORE YOU OPEN (the GO gate) ----------
-     An address typed or pasted into the bar is read by the Shield before
-     it opens. DANGER stops behind the STOP banner, with no open button;
-     BE CAREFUL asks first; plain search words are not addresses and pass
-     straight through to the search engine, exactly as before. */
-  var GO_GATE_STR = {
-    en: {
-      stop: "🛑 STOP — DO NOT OPEN",
-      careful: "🟡 BE CAREFUL — CHECK BEFORE YOU OPEN",
-      first: "SG Digital Guard checked this address before opening:",
-      dont: "✕ DON'T OPEN",
-      openCareful: "Open anyway — carefully →",
-      download: "The link ends in a download file (.apk / .exe / .dmg / .zip / .scr) — a common way malware travels."
-    },
-    ja: {
-      stop: "🛑 止まってください — 開かないでください",
-      careful: "🟡 注意 — 開く前にチェック",
-      first: "SGデジタルガードが、開く前にこの住所をチェックしました：",
-      dont: "✕ 開かない",
-      openCareful: "それでも開く — 注意して →",
-      download: "リンクの先がダウンロードファイル（.apk / .exe / .dmg / .zip / .scr）です — マルウェアのよくある運び方です。"
-    }
-  };
-  /* The gate reads with the Digital Guard's sharper eyes — the same signs
-     the SAFEWAY GUARDIAN room uses: misspelled famous names (edit
-     distance), pressure words on an unknown name, and download endings
-     are DANGER here, so a lookalike login page stops behind the banner
-     instead of merely asking. The Shield panel below keeps its own
-     gentler reading; the gate is the strict door. */
-  var GATE_BRANDS = [["paypal","PayPal"],["amazon","Amazon"],["apple","Apple"],["google","Google"],["microsoft","Microsoft"],["facebook","Facebook"],["instagram","Instagram"],["netflix","Netflix"],["rakuten","Rakuten"],["yahoo","Yahoo! JAPAN"],["mercari","Mercari"],["mizuho","Mizuho Bank"],["smbc","SMBC"],["line","LINE"]];
-  function gateLevenshtein(a, b){
-    var i, j, row = [], prev, tmp;
-    for(j = 0; j <= b.length; j++) row[j] = j;
-    for(i = 1; i <= a.length; i++){
-      prev = row[0]; row[0] = i;
-      for(j = 1; j <= b.length; j++){
-        tmp = row[j];
-        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a.charAt(i - 1) === b.charAt(j - 1) ? 0 : 1));
-        prev = tmp;
-      }
-    }
-    return row[b.length];
-  }
-  function gateLeet(s){
-    return s.replace(/0/g, "o").replace(/1/g, "l").replace(/3/g, "e").replace(/5/g, "s").replace(/7/g, "t").replace(/@/g, "a");
-  }
-  function gateEscalate(chk, url){
-    if(!chk || chk.notLink) return chk;
-    var rest = url.replace(/^([a-z][a-z0-9+.-]*):\/\//i, "");
-    var hostPart = rest.split(/[/?#]/)[0];
-    var atIdx = hostPart.lastIndexOf("@");
-    var host = (atIdx >= 0 ? hostPart.slice(atIdx + 1) : hostPart).split(":")[0].toLowerCase();
-    var tail = rest.slice(hostPart.length).toLowerCase();
-    var pathOnly = tail.split(/[?#]/)[0];
-    var i, j;
-    var downloads = [".apk",".exe",".dmg",".zip",".scr"];
-    for(i = 0; i < downloads.length; i++){
-      if(pathOnly.slice(-downloads[i].length) === downloads[i]){ chk.dangers.push({ key:"download" }); break; }
-    }
-    if(!shieldIsReal(host)){
-      var labels = host.split(".");
-      var tokens = [];
-      for(i = 0; i < labels.length - 1; i++){
-        labels[i].split("-").forEach(function(t){ if(t) tokens.push(t); });
-      }
-      var hasLook = false;
-      chk.dangers.forEach(function(r){ if(r.key === "lookalike") hasLook = true; });
-      if(!hasLook){
-        for(i = 0; i < GATE_BRANDS.length && !hasLook; i++){
-          var bk = GATE_BRANDS[i][0];
-          for(j = 0; j < tokens.length; j++){
-            var tok = gateLeet(tokens[j]);
-            if(tok.length >= 4 && bk.length >= 5){
-              var d = gateLevenshtein(tok, bk);
-              if(d > 0 && d <= (bk.length >= 6 ? 2 : 1)){
-                chk.dangers.push({ key:"lookalike", brand: GATE_BRANDS[i][1] });
-                hasLook = true; break;
-              }
-            }
-          }
-        }
-      }
-      var pressure = ["verify","login","signin","secure","account","password","payment","billing","wallet"];
-      var pHit = false;
-      for(i = 0; i < pressure.length; i++){
-        if(tail.indexOf(pressure[i]) !== -1){ pHit = true; break; }
-      }
-      if(pHit){
-        chk.cautions = chk.cautions.filter(function(r){ return r.key !== "pressure"; });
-        chk.dangers.push({ key:"pressure" });
-      }
-    }
-    if(chk.dangers.length){ chk.status = "danger"; }
-    return chk;
-  }
-  function gateReasonItem(r, isDanger){
-    if(r.key !== "download"){ return shieldReasonItem(r, isDanger); }
-    var G = GO_GATE_STR[lang] || GO_GATE_STR.en;
-    var li = document.createElement("li");
-    var ico = document.createElement("span");
-    ico.className = "r-ico";
-    ico.setAttribute("aria-hidden", "true");
-    ico.textContent = "⛔";
-    li.appendChild(ico);
-    li.appendChild(document.createTextNode(G.download));
-    return li;
-  }
-  var goGateState = null;
-
-  function hideGoGate(){
-    goGateState = null;
-    var gate = document.getElementById("goGate");
-    if(gate){ gate.className = "go-gate"; gate.innerHTML = ""; }
-  }
-  function showGoGate(chk, url){
-    goGateState = { chk: chk, url: url };
-    renderGoGate();
-    var gate = document.getElementById("goGate");
-    if(gate){ gate.scrollIntoView({ block: "nearest" }); }
-  }
-  function renderGoGate(){
-    var gate = document.getElementById("goGate");
-    if(!gate) return;
-    gate.innerHTML = "";
-    if(!goGateState){ gate.className = "go-gate"; return; }
-    var chk = goGateState.chk;
-    var url = goGateState.url;
-    var G = GO_GATE_STR[lang] || GO_GATE_STR.en;
-    gate.className = "go-gate show " + chk.status;
-    var title = document.createElement("p");
-    title.className = "v-title";
-    title.textContent = chk.status === "danger" ? G.stop : G.careful;
-    gate.appendChild(title);
-    var first = document.createElement("p");
-    first.className = "v-dest";
-    first.appendChild(document.createTextNode(G.first + " "));
-    var b = document.createElement("b");
-    b.textContent = chk.host;
-    first.appendChild(b);
-    gate.appendChild(first);
-    if(chk.dangers.length || chk.cautions.length){
-      var ul = document.createElement("ul");
-      ul.className = "reasons";
-      chk.dangers.forEach(function(r){ ul.appendChild(gateReasonItem(r, true)); });
-      chk.cautions.forEach(function(r){ ul.appendChild(gateReasonItem(r, false)); });
-      gate.appendChild(ul);
-    }
-    if(chk.status === "careful"){
-      var openBtn = document.createElement("button");
-      openBtn.type = "button";
-      openBtn.className = "shield-open-btn careful";
-      openBtn.textContent = G.openCareful;
-      openBtn.addEventListener("click", function(){
-        hideGoGate();
-        window.open(url, "_blank", "noopener");
-      });
-      gate.appendChild(openBtn);
-    }
-    var dontBtn = document.createElement("button");
-    dontBtn.type = "button";
-    dontBtn.className = "go-gate-dont";
-    dontBtn.textContent = G.dont;
-    dontBtn.addEventListener("click", function(){ hideGoGate(); });
-    gate.appendChild(dontBtn);
-  }
-
   var goForm = document.getElementById("goForm");
   var goInput = document.getElementById("goInput");
   goForm.addEventListener("submit", function(e){
     e.preventDefault();
     var url = resolveTarget(goInput.value);
-    if(!url){ return; }
-    var rawQ = (goInput.value || "").trim();
-    var isAddress = /^https?:\/\//i.test(rawQ) || (rawQ.indexOf(".") !== -1 && !/\s/.test(rawQ));
-    if(isAddress){
-      var chk = gateEscalate(analyzeLink(url), url);
-      if(chk && !chk.notLink && (chk.status === "danger" || chk.status === "careful")){
-        showGoGate(chk, url);
-        return;
-      }
-    }
-    hideGoGate();
-    window.open(url, "_blank", "noopener");
+    if(url){ window.open(url, "_blank", "noopener"); }
   });
 
   /* Example chips fill the bar */
@@ -916,13 +910,112 @@
     });
     renderMyDoors();
     renderShieldResult();
-    renderGoGate();
+    updateMicBtn();
   }
   langEn.addEventListener("click", function(){ applyLang("en"); });
   langJa.addEventListener("click", function(){ applyLang("ja"); });
 
-  /* ---------- My Doors (in-memory, this visit only) ---------- */
+  /* ---------- Big print (choice saved on this device, in localStorage) ---------- */
+  var BP_KEY = "sgwb-bigprint";
+  var bigPrintBtn = document.getElementById("bigPrintBtn");
+
+  function syncBigPrintBtn(){
+    bigPrintBtn.setAttribute("aria-pressed",
+      document.documentElement.classList.contains("bigprint") ? "true" : "false");
+  }
+  syncBigPrintBtn();
+  bigPrintBtn.addEventListener("click", function(){
+    var on = document.documentElement.classList.toggle("bigprint");
+    bigPrintBtn.setAttribute("aria-pressed", on ? "true" : "false");
+    try{ localStorage.setItem(BP_KEY, on ? "1" : "0"); }catch(e){}
+  });
+
+  /* ---------- Voice GO (device speech recognition; button stays hidden without it) ---------- */
+  var micBtn = document.getElementById("micBtn");
+  var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  var micListening = false;
+  var micRec = null;
+
+  var MIC_STR = {
+    en: { idle: "Voice input — tap and speak", listening: "Listening…" },
+    ja: { idle: "音声入力 — タップして話してください", listening: "聞き取り中…" }
+  };
+
+  function updateMicBtn(){
+    if(!micBtn) return;
+    var S = MIC_STR[lang];
+    if(micListening){
+      micBtn.textContent = S.listening;
+      micBtn.title = S.listening;
+      micBtn.setAttribute("aria-label", S.listening);
+    } else {
+      micBtn.textContent = "🎙️";
+      micBtn.title = S.idle;
+      micBtn.setAttribute("aria-label", S.idle);
+    }
+  }
+
+  function micStop(){
+    micListening = false;
+    if(micBtn){ micBtn.classList.remove("listening"); }
+    updateMicBtn();
+  }
+
+  if(SpeechRec && micBtn){
+    micBtn.hidden = false;
+    updateMicBtn();
+    micBtn.addEventListener("click", function(){
+      if(micListening){
+        try{ micRec.stop(); }catch(e){}
+        return;
+      }
+      var rec;
+      try{ rec = new SpeechRec(); }catch(e){ return; }
+      micRec = rec;
+      rec.lang = (lang === "ja") ? "ja-JP" : "en-US";
+      rec.interimResults = false;
+      rec.maxAlternatives = 1;
+      rec.onresult = function(ev){
+        var heard = "";
+        try{ heard = ev.results[0][0].transcript || ""; }catch(e){}
+        micStop();
+        if(heard.trim()){
+          goInput.value = heard;
+          /* Light up the fleet-first suggestions for the spoken words too. */
+          goInput.dispatchEvent(new Event("input", { bubbles: true }));
+          /* Exactly what GO does: submit the same form. */
+          if(goForm.requestSubmit){ goForm.requestSubmit(); }
+          else{ goForm.dispatchEvent(new Event("submit", { cancelable: true })); }
+        }
+      };
+      rec.onerror = function(){ micStop(); };
+      rec.onend = function(){ micStop(); };
+      micListening = true;
+      micBtn.classList.add("listening");
+      updateMicBtn();
+      try{ rec.start(); }catch(e){ micStop(); }
+    });
+  }
+
+  /* ---------- My Doors (saved on this device only, in localStorage) ---------- */
+  var MD_KEY = "sgwb-my-doors";
   var myDoors = [];
+  try{
+    var savedDoors = JSON.parse(localStorage.getItem(MD_KEY) || "[]");
+    if(savedDoors && savedDoors.length){
+      savedDoors.forEach(function(d){
+        if(d && typeof d.name === "string" && typeof d.url === "string" && d.name && d.url){
+          myDoors.push({ name: d.name, url: d.url });
+        }
+      });
+    }
+  }catch(e){ myDoors = []; }
+  var mdEdit = false;
+
+  function saveMyDoors(){
+    try{ localStorage.setItem(MD_KEY, JSON.stringify(myDoors)); }catch(e){}
+  }
+
   var mdForm = document.getElementById("mdForm");
   var mdName = document.getElementById("mdName");
   var mdAddr = document.getElementById("mdAddr");
@@ -935,10 +1028,9 @@
     if(/^https?:\/\//i.test(q)) return q;
     return "https://" + q.replace(/\s+/g, "");
   }
-  function initials(name){
-    var parts = name.trim().split(/\s+/);
-    if(parts.length >= 2){ return (parts[0].charAt(0) + parts[1].charAt(0)).toUpperCase(); }
-    return name.trim().slice(0,2).toUpperCase();
+  function doorInitial(name){
+    var t = (name || "").trim();
+    return t ? t.charAt(0).toUpperCase() : "?";
   }
 
   function renderMyDoors(){
@@ -957,7 +1049,7 @@
 
       var mark = document.createElement("span");
       mark.className = "mark";
-      mark.textContent = initials(door.name);
+      mark.textContent = doorInitial(door.name);
 
       var nm = document.createElement("span");
       nm.className = "name";
@@ -969,18 +1061,20 @@
 
       link.appendChild(mark); link.appendChild(nm); link.appendChild(sb);
 
-      var del = document.createElement("button");
-      del.type = "button";
-      del.className = "del-btn";
-      del.textContent = "×";
-      del.setAttribute("aria-label", (lang === "ja" ? "削除：" : "Delete: ") + door.name);
-      del.addEventListener("click", function(){
-        myDoors.splice(idx, 1);
-        renderMyDoors();
-      });
-
       tile.appendChild(link);
-      tile.appendChild(del);
+      if(mdEdit){
+        var del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "×";
+        del.setAttribute("aria-label", (lang === "ja" ? "削除：" : "Delete: ") + door.name);
+        del.addEventListener("click", function(){
+          myDoors.splice(idx, 1);
+          saveMyDoors();
+          renderMyDoors();
+        });
+        tile.appendChild(del);
+      }
       mdGrid.appendChild(tile);
     });
   }
@@ -991,10 +1085,29 @@
     var url = normalizeAddr(mdAddr.value);
     if(!name || !url){ return; }
     myDoors.push({ name: name, url: url });
+    saveMyDoors();
     mdName.value = "";
     mdAddr.value = "";
     renderMyDoors();
     mdName.focus();
+  });
+
+  /* "Add a door" button opens / closes the form */
+  var mdAddBtn = document.getElementById("mdAddBtn");
+  var mdFormWrap = document.getElementById("mdFormWrap");
+  mdAddBtn.addEventListener("click", function(){
+    var opening = mdFormWrap.hidden;
+    mdFormWrap.hidden = !opening;
+    mdAddBtn.setAttribute("aria-expanded", opening ? "true" : "false");
+    if(opening){ mdName.focus(); }
+  });
+
+  /* Edit toggle reveals the remove buttons on my doors */
+  var mdEditBtn = document.getElementById("mdEditBtn");
+  mdEditBtn.addEventListener("click", function(){
+    mdEdit = !mdEdit;
+    mdEditBtn.setAttribute("aria-pressed", mdEdit ? "true" : "false");
+    renderMyDoors();
   });
 
   /* ---------- SG SHIELD — Link Checker (on-device only, nothing is sent) ---------- */
@@ -1282,7 +1395,200 @@
     window.location.href = "mailto:safewayguardian@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(parts.join("\n\n"));
   });
 
+  /* ---------- Fleet-first search (suggestions under the bar) ---------- */
+  var suggestStrip = document.getElementById("suggestStrip");
+  var doorIndex = [];
+
+  function doorText(el){
+    if(!el) return { en: "", ja: "" };
+    var en = el.getAttribute("data-en");
+    var ja = el.getAttribute("data-ja");
+    var txt = el.textContent.trim();
+    return { en: en !== null ? en : txt, ja: ja !== null ? ja : txt };
+  }
+
+  function collectDoors(gridId, fleet){
+    var grid = document.getElementById(gridId);
+    if(!grid) return;
+    grid.querySelectorAll("a.tile").forEach(function(tile){
+      var nm = doorText(tile.querySelector(".name"));
+      var sb = doorText(tile.querySelector(".sub"));
+      if(!nm.en && !nm.ja) return;
+      doorIndex.push({
+        href: tile.getAttribute("href"),
+        fleet: fleet,
+        nameEn: nm.en, nameJa: nm.ja,
+        subEn: sb.en, subJa: sb.ja,
+        aliases: []
+      });
+    });
+  }
+  collectDoors("fleetGrid", true);
+
+  /* Extra fleet doors (verified addresses) */
+  doorIndex.push(
+    { href: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-japan-travel-buddy/", fleet: true,
+      nameEn: "SG JAPAN TRAVEL BUDDY", nameJa: "SG JAPAN TRAVEL BUDDY",
+      subEn: "Your travel guide for Japan", subJa: "日本旅行のガイド",
+      aliases: ["travel", "japan", "trip", "旅行", "日本", "旅"] },
+    { href: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-philippines-travel-buddy/", fleet: true,
+      nameEn: "SG PHILIPPINES TRAVEL BUDDY", nameJa: "SG PHILIPPINES TRAVEL BUDDY",
+      subEn: "Your travel guide for the Philippines", subJa: "フィリピン旅行のガイド",
+      aliases: ["travel", "philippines", "trip", "旅行", "フィリピン", "旅"] },
+    { href: "https://nickjaimes.github.io/SG-IPAD-FLEET/sg-world-travel-buddy/", fleet: true,
+      nameEn: "SG WORLD TRAVEL BUDDY", nameJa: "SG WORLD TRAVEL BUDDY",
+      subEn: "Your travel guide for the world", subJa: "世界旅行のガイド",
+      aliases: ["travel", "world", "trip", "旅行", "世界", "旅"] }
+  );
+
+  collectDoors("worldGrid", false);
+
+  /* Aliases for the doors already on this page, keyed by their English name */
+  var DOOR_ALIASES = {
+    "App Dashboard": ["apps", "アプリ", "dashboard", "ダッシュボード"],
+    "QUENNE Initiative": ["quenne", "founder", "創設者"],
+    "QUENNE-MUSIC": ["music", "songs", "song", "音楽", "歌", "quenne-music", "クエンネミュージック"],
+    "SAFEWAY GUARDIAN": ["guardian", "safety", "safe", "安全", "ガーディアン"],
+    "SG CHANNEL": ["news", "ニュース", "channel", "チャンネル", "stories", "物語"],
+    "SG WEB APP UNIVERSITY": ["university", "learn", "learning", "大学", "学ぶ", "学習"],
+    "SG OS GATE": ["gate", "ゲート"],
+    "Museum of Light": ["museum", "博物館", "genesis", "光"],
+    "SG MARKETPLACE": ["shop", "market", "shopping", "買い物", "ショップ", "マーケット"],
+    "SG SOCIAL CIRCLE": ["social", "circle", "サークル", "ソーシャル"],
+    "THE TRIO": ["trio", "トリオ", "people", "人々"],
+    "Facebook": ["facebook", "フェイスブック"],
+    "Instagram": ["instagram", "インスタ", "写真"],
+    "TikTok": ["tiktok", "ティックトック"],
+    "Google": ["google", "グーグル", "search", "検索"],
+    "YouTube": ["video", "videos", "動画", "youtube", "ユーチューブ", "watch"],
+    "Google Maps": ["map", "maps", "地図", "マップ", "directions", "経路"],
+    "Wikipedia": ["wikipedia", "ウィキペディア", "encyclopedia", "百科事典"],
+    "NHK WORLD": ["nhk"],
+    "Yahoo! JAPAN": ["yahoo", "ヤフー"],
+    "Japan Weather (tenki.jp)": ["weather", "天気", "tenki", "forecast", "予報"],
+    "JMA": ["jma", "気象庁", "meteorological"],
+    "GitHub": ["github", "code", "コード", "ギットハブ"],
+    "LinkedIn": ["linkedin", "work", "仕事", "リンクトイン"]
+  };
+  doorIndex.forEach(function(d){
+    var extra = DOOR_ALIASES[d.nameEn];
+    if(extra){ d.aliases = d.aliases.concat(extra); }
+  });
+
+  function doorMatches(d, q){
+    var fields = [d.nameEn, d.nameJa, d.subEn, d.subJa].concat(d.aliases);
+    var i, f;
+    for(i = 0; i < fields.length; i++){
+      f = (fields[i] || "").toLowerCase();
+      if(f && f.indexOf(q) !== -1) return true;
+    }
+    for(i = 0; i < d.aliases.length; i++){
+      var a = d.aliases[i].toLowerCase();
+      if(a.length >= 2 && q.indexOf(a) !== -1) return true;
+    }
+    return false;
+  }
+
+  function hideSuggest(){
+    suggestStrip.classList.remove("show");
+    suggestStrip.innerHTML = "";
+  }
+
+  function updateSuggest(){
+    var q = goInput.value.trim().toLowerCase();
+    if(!q){ hideSuggest(); return; }
+    var hits = [];
+    var mine = myDoors.map(function(door){
+      var addr = door.url.replace(/^https?:\/\//i, "");
+      return {
+        href: door.url, fleet: false, mine: true,
+        nameEn: door.name, nameJa: door.name,
+        subEn: addr, subJa: addr,
+        aliases: []
+      };
+    });
+    /* One candidate list: my doors sort with the fleet and world doors,
+       in the same single pass and the same order as Step 2. */
+    doorIndex.concat(mine).forEach(function(d){
+      if(hits.length < 6 && doorMatches(d, q)) hits.push(d);
+    });
+    if(!hits.length){ hideSuggest(); return; }
+    suggestStrip.innerHTML = "";
+    hits.forEach(function(d){
+      var row = document.createElement("button");
+      row.type = "button";
+      row.className = "sug-row";
+      var main = document.createElement("span");
+      main.className = "sug-main";
+      var nm = document.createElement("span");
+      nm.className = "sug-name";
+      nm.textContent = (lang === "ja") ? d.nameJa : d.nameEn;
+      var sb = document.createElement("span");
+      sb.className = "sug-sub";
+      sb.textContent = (lang === "ja") ? d.subJa : d.subEn;
+      main.appendChild(nm);
+      main.appendChild(sb);
+      row.appendChild(main);
+      if(d.fleet){
+        var tag = document.createElement("span");
+        tag.className = "sug-fleet";
+        tag.textContent = "FLEET";
+        row.appendChild(tag);
+      } else if(d.mine){
+        var mtag = document.createElement("span");
+        mtag.className = "sug-mine";
+        mtag.textContent = "⭐";
+        row.appendChild(mtag);
+      }
+      row.addEventListener("click", function(){
+        window.open(d.href, "_blank", "noopener");
+        hideSuggest();
+      });
+      suggestStrip.appendChild(row);
+    });
+    suggestStrip.classList.add("show");
+  }
+
+  goInput.addEventListener("input", updateSuggest);
+  goInput.addEventListener("keydown", function(e){
+    if(e.key === "Escape"){ hideSuggest(); }
+  });
+  /* Re-render the open strip in the new language (runs after applyLang) */
+  langEn.addEventListener("click", updateSuggest);
+  langJa.addEventListener("click", updateSuggest);
+
   renderMyDoors();
+})();
+</script>
+
+<script>
+/* Offline pocket (Step 5) — best effort, fail-silent.
+   Two roads, both guarded so a failure can never break the page:
+   1) register the pocket service worker (sw.js);
+   2) warm the same versioned on-device cache straight from the page,
+      so the door page itself is stored on the device even where a
+      service worker cannot take control of this page.
+   The pocket holds THIS door page only — the sites beyond the doors
+   still need signal. */
+(function(){
+  var POCKET_FILES = [
+    "./", "index.html"
+  ];
+  function warmPocket(){
+    try {
+      if (!("caches" in window)) return;
+      caches.open("sgwb-pocket-v2").then(function(cache){
+        return cache.addAll(POCKET_FILES);
+      }).catch(function(){});
+    } catch (e) {}
+  }
+  if ("serviceWorker" in navigator) {
+    try {
+      navigator.serviceWorker.register("sw.js").then(warmPocket, warmPocket);
+    } catch (e) { warmPocket(); }
+  } else {
+    warmPocket();
+  }
 })();
 </script>
 </body>
